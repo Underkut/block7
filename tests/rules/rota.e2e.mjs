@@ -974,6 +974,31 @@ console.log('㉚ 토요 모임 · 늦은 도착 급함 (1128 D) — 지어낸 �
   ok('㉚ 낡은 앱이 써도 계정의 대처 기록 그대로 · HB 앱도 그대로', [(await getDoc('rota/' + HB)).b18.sats.length, await hb.evaluate(() => S.book.sats.filter(x => !x.del).length), await satAl(hb)], [2, 2, ['예배팀']]);
   await hb.evaluate(() => closePane()); await ga.evaluate(() => closePane()); await sleep(300);
 }
+console.log('㉛ 내 자리 변경 알림 기록 (1128 F1) — 책과 같은 쓰기에 chg · chgAt');
+{
+  await admin(async db => { const d = (await db.doc('rota/' + HB).get()).data(); delete d.chg; delete d.chgAt; await db.doc('rota/' + HB).set(d); }); await sleep(800);   // 서버가 보낸 뒤 비운 것처럼
+  const keys = async () => Object.keys((await getDoc('rota/' + HB)).chg || {}).sort();
+  const SID = await hb.evaluate(() => { const id = slotId(addDays(sunOf(todayYmd()), 21), 'sun2', 'preach'); setSlot(S.book, id, ['pa'], '', byNow(), Date.now()); saveBook(); render(); return id; });
+  const c1 = await until(async () => { const d = await getDoc('rota/' + HB); return d.chg && d.chg['pa|' + SID] ? d : null; });
+  ok('㉛ HB 가 가나다를 3주 뒤 2부 설교에 넣음 → chg 한 줄(처음 모양 \'\' · 때) · chgAt · 책(b18)에도 같은 쓰기', [c1 && Object.keys(c1.chg), c1 && c1.chg['pa|' + SID].o, c1 && c1.chgAt === c1.chg['pa|' + SID].t, c1 && c1.b18.slots.some(x => x.id === SID && x.who.includes('pa'))],
+    [['pa|' + SID], '', true, true]);
+  await hb.evaluate((id) => { setSlot(S.book, id, [], '', byNow(), Date.now()); saveBook(); }, SID);
+  const c2 = await until(async () => { const d = await getDoc('rota/' + HB); return d.chgAt > c1.chgAt ? d : null; });
+  ok('㉛ 다시 뺌 → 같은 줄 · 처음 모양은 그대로(\'\' — 서버가 되돌린 것으로 알아봄) · 때만 새로', [c2 && Object.keys(c2.chg), c2 && c2.chg['pa|' + SID].o, c2 && c2.chg['pa|' + SID].t > c1.chg['pa|' + SID].t], [['pa|' + SID], '', true]);
+  // 교역자가 자기 부산 일정 교통을 적음 → HB 앱이 받아들여 책에 씀 — 자리 변경이 아니므로 chg 그대로
+  const VID = await hb.evaluate(() => live(S.book.visits).filter(v => v.who.includes('pa') && v.date >= todayYmd()).map(v => v.id).sort().pop());
+  await ga.evaluate((id) => staffWrite('travel', id, [{ dir: 'down', mode: 'KTX', time: '토 09:00', who: '' }]), VID);
+  await until(async () => { const d = await getDoc('rota/' + HB); const v = d.b18.visits.find(x => x.id === VID); return v && (v.travel || []).some(t => t.time === '토 09:00'); });
+  await sleep(800);
+  ok('㉛ 교역자 칸 받아들이기(교통)는 기록 안 함', [await keys(), (await getDoc('rota/' + HB)).chg['pa|' + SID].t === c2.chg['pa|' + SID].t], [['pa|' + SID], true]);
+  // 빈 HB 기기로 로그인 — 계정과 같아 기록하지 않음
+  const hb3 = await device('HB3'); await hbLogin(hb3);
+  await until(() => hb3.evaluate(() => FB.role === 'owner' && FB.synced)); await sleep(1500);
+  const c3 = await getDoc('rota/' + HB);
+  ok('㉛ 빈 기기 로그인: 기록 그대로(새 줄 없음 · 때 그대로) · 책 그대로 · 쓰는 칸 b18', [Object.keys(c3.chg), c3.chgAt === c2.chgAt, c3.b18.slots.length === c2.b18.slots.length, await hb3.evaluate(() => [WRITE_FIELD, !!FB.cloud])], [['pa|' + SID], true, true, ['b18', true]]);
+  ok('㉛ 교역자 화면 · 칸에는 기록 없음', [await ga.evaluate(() => 'chg' in FB.my), JSON.stringify(await getDoc('rota/' + HB + '/staff/' + await ga.evaluate(() => FB.user.uid))).includes('chg')], [false, false]);
+  S3P.push(hb3);
+}
 console.log('⑥ HB 가 이메일을 지우면');
 await hb.evaluate(() => personApply('pa', p => { delete p.email; }));
 await until(async () => { const d = await getDoc('rota/' + HB); return d.team && d.team.length === 0; });
