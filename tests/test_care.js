@@ -36,6 +36,7 @@
 //  (56) (1122-F) 이름 칸 빈칸으로도 여럿 — 모두 아는 이름 · 나누는 길이 하나일 때만 · 셀 표시 · 아는 한 이름 · 모르는 낱말은 그대로 · 쉼표는 예전 그대로
 //  (57) (1128-P1) 성도 삭제 — 기록 0건이면 '성도' 탭 그분 줄만 지움(아래 줄부터 · 원래 칸 보관 = 되돌리기) · 기록이 있으면 '상태' 칸에 삭제됨(숨김) · 상한 · 숨김 풀기 · 목록에서 빠짐
 //  (58) (1128-P2) 주요 시기 — '주요 시기' 탭(한 줄 = 한 사건) · 정확한 날 또는 대략('2026년 11월 초') · 대략은 기간(초 1~10 · 중순 11~20 · 말 21~끝) · 지난 · 다가올 나누기 · 한눈에 2주 · 줄 쓰기 · 고치기는 바뀐 칸만 · 같은 ID 둘이면 안 씀
+//  (59) (1128-P3) 이야기 대상 — 응답 탭 끝 '이야기 대상' 열(쉼표) · 열이 없는 옛 시트도 읽힘 · v.names 에 넣지 않음(셀 inside · 기도노트 꼴 그대로) · 그 기록의 이름은 빼고 · 안 바꾸면 칸이 안 바뀜 · @이름 찾기 · 고르기 · B 쪽 모음(B 심방 셈 밖)
 //  ⑧ 열쇠 서버: 심방 노트는 '고른 파일만'(drive.file) 권한만 더 묻고, sweeter.my/care/ 로만 돌아간다
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -67,7 +68,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PROLE_NONE, PROLE_MAX, proleSplit, proleCell, parsePeopleTab, roleUnion, personRoleMap, applyPersonRoles, roleDiff, roleApply, roleCarry, personRoleChanges, peopleRolePlan, roleMerge, roleState, roleTogAll, roleTogOne, rolePerChanges, attrOrderPlan, attrOrderCells, attWithAuto, attPerRows,
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
-  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate };`, ctx);
+  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1598,6 +1599,39 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const names = (HTML.match(/^(?:async )?function [A-Za-z0-9_$]+/gm) || []).map(x => x.split(' ').pop()), seen = new Set(), dup = [];
   names.forEach(n => { if (seen.has(n)) dup.push(n); seen.add(n); });
   sc.eq('(58) care/index.html 안에 같은 이름의 함수 선언이 둘 없다', dup, []);
+}
+
+// ── (59) 1128-P3 이야기 대상 ──
+{
+  const H = ['Timestamp', '심방 날짜', '성도 이름', '구분', '전화 / 만남', '내용', '태그', '액션', '대화 깊이', '기록ID', '출처', '심방일', '수정', '확인', '보관', '이야기 대상'];
+  const hm = A.headerMap(H).map;
+  sc.eq("(59) 열 이름 '이야기 대상' · 머리글로 찾는다", [A.STORY_COL, hm['@이야기 대상']], ['이야기 대상', 15]);
+  const row = ['', '11/20', '가온', '', '식사', '나래 이야기를 많이 함', '', '', '중간', 'C1', '앱', '2026-11-20', '', '', '', '나래, 다온'];
+  const v = A.rowToVisit(row, hm, {});
+  sc.eq('(59) 읽기 — about 따로 · names 에는 안 들어감(1112-M 꼴 그대로)', J([v.names, v.who, v.about]), [['가온'], ['가온'], ['나래', '다온']]);
+  const old = A.rowToVisit(row.slice(0, 15), A.headerMap(H.slice(0, 15)).map, {});
+  sc.eq('(59) 열이 없는 옛 시트 — 빈 목록 · 나머지는 그대로', J([old.about, old.names, old.text]), [[], ['가온'], '나래 이야기를 많이 함']);
+  sc.eq('(59) 옛 이름(1122-C)도 새 이름으로', J(A.rowToVisit(row, hm, { alias: { '나래': '나래빛' } }).about), ['나래빛', '다온']);
+  // 쓰기
+  const r = A.recordFromVisit(v);
+  sc.eq('(59) 고치기 꼴 — about 글', r.about, '나래, 다온');
+  sc.eq('(59) 안 바꾸면 칸이 하나도 안 바뀐다', A.editPatch(H, hm, row, r, 0).cells.length, 0);
+  r.about = '다온, 라온';
+  sc.eq('(59) 바꾸면 그 칸만', J(A.editPatch(H, hm, row, r, 0).cells.filter(c => c.k !== '@수정').map(c => [c.k, c.value])), [['@이야기 대상', '다온, 라온']]);
+  sc.eq('(59) 차례만 다르면 같은 값', A.editPatch(H, hm, row, Object.assign({}, r, { about: '다온, 나래' }), 0).cells.length, 0);
+  const nr = A.newRowValues(H, hm, Object.assign(A.blankRecord('2026-11-20'), { name: '가온', text: '이야기', about: '나래' }), 'C2', 0);
+  sc.eq('(59) 새 줄 — 이야기 대상 칸에', [nr.row[15], nr.lost], ['나래', []]);
+  const nr0 = A.newRowValues(H.slice(0, 15), A.headerMap(H.slice(0, 15)).map, Object.assign(A.blankRecord('2026-11-20'), { name: '가온', text: '이야기', about: '나래' }), 'C3', 0);
+  sc.eq('(59) 열이 없는 시트에 쓰면 lost 로 알림(앱이 먼저 열을 더한다)', nr0.lost, ['@이야기 대상']);
+  sc.eq("(59) 이름 다듬기 — 그 기록의 이름 · 셀 표시 · 같은 이름(띄어쓰기) 빼고", J(A.storyNames('나래, 가온, 나 래, 나무 셀, , 다온', '가온, 라온')), ['나래', '다온']);
+  // @이름
+  sc.eq('(59) @ 찾기 — 커서 앞 @ 뒤 글', J([A.atQuery('어제 @나', 5), A.atQuery('@', 1), A.atQuery('a@b.com', 7), A.atQuery('@나래 이야기', 9), A.atQuery('글 @나래 @다', 10)]),
+    [{ start: 3, q: '나' }, { start: 0, q: '' }, null, null, { start: 6, q: '다' }]);
+  sc.eq('(59) 고르면 @글 → 이름 + 빈칸 · 커서는 그 뒤', J(A.atApply('어제 @나 만남', 3, 5, '나래')), { text: '어제 나래 만남', pos: 6 });
+  sc.eq('(59) 줄 끝에서 고르면 빈칸 하나', J(A.atApply('어제 @나', 3, 5, '나래')), { text: '어제 나래 ', pos: 6 });
+  // B 쪽 모음
+  const V = [Object.assign({}, v, { key: 'k1', ymd: '2026-11-20' }), { key: 'k2', ymd: '2026-11-21', names: ['나래'], who: ['나래'], about: [] }, { key: 'k3', ymd: '2026-11-22', names: ['나래', '라온'], who: ['나래', '라온'], about: ['나래'] }, { key: 'k4', ymd: '2026-11-18', names: ['다온'], who: ['다온'], about: ['나 래'], archived: true }];
+  sc.eq('(59) B 쪽 — 다른 분 기록에서 B 를 말한 것만(B 본인 기록은 빼고) · 최근 순 · 보관은 따로', J([A.storyOf(V, '나래').map(x => x.key), A.storyOf(V, '나래', true).map(x => x.key)]), [['k1'], ['k1', 'k4']]);
 }
 
 sc.done();

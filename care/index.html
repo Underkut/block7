@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1128-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1128-3 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -674,6 +674,10 @@ textarea.inp.pn-t{min-height:64px}
 .pnv .pn-h{display:block;font-size:14px;font-weight:600;margin-bottom:4px;text-align:left}
 .pnv .pn-h span{font-weight:400;color:var(--tx3)}
 .tl .withn{font-size:11.5px;color:var(--tx3);margin-left:6px;font-weight:400}
+.tl .tl-by{font-weight:500;margin-right:6px}
+.abt{font-size:11.5px;color:var(--tx2);margin-left:6px;padding:1px 7px;border-radius:10px;background:var(--s1);font-weight:400;white-space:nowrap}
+.ab-box{margin-top:6px}.ab-h{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 0;font-size:13px;color:var(--tx2)}.ab-h .ab-sum{flex:1;color:var(--tx1);font-size:13px}.ab-h .ab-sum.muted{color:var(--tx3)}.ab-h svg{width:14px;height:14px;transition:transform .2s}.ab-h[aria-expanded="true"] svg{transform:rotate(180deg)}.wc.ab{background:var(--s1)}
+.at-sugg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.at-sugg .at-l{font-size:11.5px;color:var(--tx3)}
 .actd{border-left:3px solid var(--k);padding:8px 0 8px 12px;margin-top:10px;background:color-mix(in srgb,var(--k) 6%,transparent);border-radius:0 10px 10px 0}
 .actd .lb{color:var(--tx);font-weight:500}
 .ph-foot{position:absolute;left:0;right:0;bottom:0;padding:10px 18px 18px;background:var(--paper);border-top:1px solid var(--line);z-index:3}
@@ -1093,7 +1097,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1128-2';
+const APP_VERSION = 'v. 26-1128-3';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -1104,6 +1108,8 @@ const C0_MAX_ROWS = 10;                  // C0 쓰기 시험은 이 줄 수 이�
 
 // 응답 탭 오른쪽 끝에 앱이 더하는 열. 폼은 이 열을 건드리지 않는다
 const APP_COLS = ['기록ID', '출처', '심방일', '수정', '확인', '보관'];
+// 1128-P3 이야기 대상 — 이 기록에서 주로 이야기한 다른 분(쉼표). 처음 적을 때 응답 탭 오른쪽 끝에 더한다(없는 옛 시트도 그대로 읽힘)
+const STORY_COL = '이야기 대상', XT_COLS = [STORY_COL];
 // 앱이 만드는 탭과 머리글 (시안 2차 '시트 모양')
 const TABS = {
   '성도': ['성도ID', '이름', '부르는 이름', '구분', '메모', '기도노트', 'BLOCK7 연락처', '상태'],
@@ -1138,9 +1144,9 @@ function headerMap(row) {
   const cols = {}, map = {};
   (row || []).forEach((h, i) => { const n = norm(h); if (n && !(n in cols)) cols[n] = i; });
   for (const k in Q) for (const name of Q[k]) if (name in cols) { map[k] = cols[name]; break; }
-  APP_COLS.concat(NX_COLS).forEach(c => { if (c in cols) map['@' + c] = cols[c]; });
+  APP_COLS.concat(NX_COLS, XT_COLS).forEach(c => { if (c in cols) map['@' + c] = cols[c]; });
   const used = new Set(Object.values(map));
-  for (const k in Q_LIKE) if (map[k] == null) { const n = Object.keys(cols).find(h => !used.has(cols[h]) && !APP_COLS.includes(h) && !NX_COLS.includes(h) && qLike(k, h)); if (n != null) { map[k] = cols[n]; used.add(cols[n]); } }
+  for (const k in Q_LIKE) if (map[k] == null) { const n = Object.keys(cols).find(h => !used.has(cols[h]) && !APP_COLS.includes(h) && !NX_COLS.includes(h) && !XT_COLS.includes(h) && qLike(k, h)); if (n != null) { map[k] = cols[n]; used.add(cols[n]); } }
   return { map, cols };
 }
 function isResponsesHeader(row) { const { map } = headerMap(row); return map.name != null && map.text != null; }
@@ -1217,6 +1223,7 @@ function rowToVisit(row, map, opts) {
     // 1112-N vNext 칸 — 시트에 그 열이 없으면 모두 빈 값(옛 시트 · 운영 시트는 예전과 같다)
     core: norm(at('@핵심 한줄')), detail: longText(at('@상세 기록')), longObs: longText(at('@장기 관찰')), prio: norm(at('@우선순위')), basis: norm(at('@정보 성격')),
     meetId: norm(at('@모임ID')), srcId: norm(at('@원본ID')), hash: norm(at('@가져오기 해시')), mentions: o.alias ? aliasNames(o.alias, splitEtc(at('@언급된 성도'))) : splitEtc(at('@언급된 성도')),
+    about: o.alias ? aliasNames(o.alias, splitEtc(at('@' + STORY_COL))) : splitEtc(at('@' + STORY_COL)),   // 1128-P3 이야기 대상 — names 에는 넣지 않는다(셀 inside · 기도노트가 읽는 꼴 그대로)
   };
 }
 
@@ -1236,7 +1243,7 @@ function formSummary(form) {
 // 폼 질문과 시트 머리글이 같은지 — 폼이 쓰는 열 이름 = 질문 제목
 function formVsSheet(summary, header) {
   const have = new Set((header || []).map(norm)), titles = new Set((summary || []).map(q => q.title));
-  const skip = new Set(APP_COLS.concat(NX_COLS, Q.ts));
+  const skip = new Set(APP_COLS.concat(NX_COLS, XT_COLS, Q.ts));
   return {
     notInSheet: (summary || []).map(q => q.title).filter(t => !have.has(t)),
     notInForm: (header || []).map(norm).filter(h => h && !skip.has(h) && !titles.has(h)),
@@ -1412,7 +1419,7 @@ function talkPaste(text, w) {
 }
 function blankRecord(today, last) {
   return { name: '', ymd: today, roles: (last && last.roles) || [], rolesEtc: '', method: '', methodEtc: '', place: '', pay: '', text: '', pn: {}, depth: '', tags: [], tagsEtc: '', acts: [], actsEtc: '',
-    core: '', detail: '', longObs: '', prio: '', basis: '', qn: '' };
+    core: '', detail: '', longObs: '', prio: '', basis: '', qn: '', about: '' };
 }
 // 시트에서 읽은 기록 → 고치기 입력 꼴 (그대로 다시 쓰면 칸이 하나도 안 바뀌어야 한다 — 시험 ⑫)
 // 1109-T: 기록 태그 = 주제 칸 태그 ∪ 직접 고른 태그. 1109-T6(HB): 칸에서 고른 태그는 '정리' 태그 알약에도 켜진다 →
@@ -1420,7 +1427,7 @@ function blankRecord(today, last) {
 function recordFromVisit(v) {
   return { name: v.name, ymd: v.ymd, roles: v.roles.slice(), rolesEtc: v.rolesEtc.join(', '), method: v.method, methodEtc: v.methodEtc,
     place: v.place, pay: v.pay || '', text: v.text, pn: pnOf(v.notes), depth: v.depth, tags: v.tags.slice(), tagsEtc: v.tagsEtc.join(', '), acts: v.acts.slice(), actsEtc: v.actsEtc.join(', '),
-    core: v.core || '', detail: v.detail || '', longObs: v.longObs || '', prio: v.prio || '', basis: v.basis || '' };
+    core: v.core || '', detail: v.detail || '', longObs: v.longObs || '', prio: v.prio || '', basis: v.basis || '', about: (v.about || []).join(', ') };
 }
 // 사람별 글 목록 → {이름열쇠: {name, text}} (같은 분 칸이 둘이면 이어 붙인다)
 function pnOf(notes) { const o = {}; (notes || []).forEach(n => { const k = nameKey(n.name); if (!k) return; if (o[k]) o[k].text += '\n' + n.text; else o[k] = { name: n.name, text: n.text }; }); return o; }
@@ -1457,6 +1464,7 @@ function recordCells(r) {
     tags: joinMulti(recordTags(r).vals, recordTags(r).etc), acts: joinMulti(r.acts, splitEtc(r.actsEtc)), depth: norm(r.depth),
     '@심방일': y,
     '@핵심 한줄': norm(r.core), '@상세 기록': longText(r.detail), '@장기 관찰': longText(r.longObs), '@우선순위': norm(r.prio), '@정보 성격': norm(r.basis),
+    ['@' + STORY_COL]: storyNames(r.about, r.name).join(', '),
   };
 }
 function sheetSerial(nowMs) { const off = new Date(nowMs).getTimezoneOffset(); return nowMs / 86400000 + 25569 - off / 1440; }
@@ -1479,7 +1487,7 @@ function editPatch(header, map, cur, r, nowMs) {
     if (col == null) { if (v) lost.push(k); return; }
     const was = cur[col] == null ? '' : cur[col];
     if (k === 'date' && norm(was) !== norm(v) && visitYmd(was, map.ts == null ? '' : cur[map.ts]) === r.ymd) return;   // 같은 날을 다른 꼴로 적은 것은 그대로
-    if (MULTI_KEYS.includes(k) && sameMulti(was, v)) return;   // 순서만 다르면 같은 값
+    if ((MULTI_KEYS.includes(k) || k === '@' + STORY_COL) && sameMulti(was, v)) return;   // 순서만 다르면 같은 값
     if (k === 'name' && sameNames(was, v)) return;             // 1112-M 쉼표 · 띄어쓰기 꼴만 다르면 같은 값 (이름 차례는 본다)
     if (NX_LONG.includes(k)) { if (longText(was) !== v) out.push({ k, col, value: v, prev: was }); return; }   // 1112-N 긴 글은 줄바꿈도 값
     if (norm(was) !== norm(v)) out.push({ k, col, value: v, prev: was });
@@ -2181,6 +2189,24 @@ function personShowPlan(values, name) {
   (values || []).slice(1).forEach((r, i) => { if (nameKey(norm((r || [])[ci])) === k && norm((r || [])[cs]) === PGONE) out.push({ row: i + 2, col: cs, value: '' }); });
   return out.slice(0, PDEL_MAX);
 }
+// ── 1128-P3 이야기 대상 (HB 2026-11-28) — A 와 나눈 이야기가 주로 B 에 관한 것일 때 ──
+// 이름 칸은 건드리지 않는다(예전 '가온(나래)' 괄호 꼴은 이름이 깨져 이것으로 대신 — 옛 기록은 고치지 않음). B 는 그 기록의 사람이 아니라
+// B 의 심방 횟수에는 세지 않고, B 페이지 '다른 분을 통해 나온 이야기' 에만 보인다.
+function storyNames(about, nameCell) {
+  const own = new Set(parseWho(nameCell).names.map(nameKey)), seen = new Set(), out = [];
+  splitEtc(about).forEach(n => { const k = nameKey(n); if (!k || groupCanon(n) || own.has(k) || seen.has(k)) return; seen.add(k); out.push(n); });
+  return out;
+}
+// 글 칸에서 '@이름' — 커서 앞의 @ 뒤 글(빈칸 · 쉼표 · 다른 @ 없이). @ 바로 앞이 글자 · 숫자면 메일 주소로 보고 안 잡는다
+function atQuery(text, pos) {
+  const t = String(text || '').slice(0, pos), i = t.lastIndexOf('@'); if (i < 0) return null;
+  const q = t.slice(i + 1); if (/[\s,，@.]/.test(q) || q.length > 20) return null;
+  if (i > 0 && /[0-9A-Za-z가-힣._-]/.test(t[i - 1])) return null;
+  return { start: i, q };
+}
+function atApply(text, start, pos, name) { const t = String(text || ''), after = t.slice(pos); return { text: t.slice(0, start) + name + (/^\s/.test(after) ? '' : ' ') + after, pos: start + name.length + 1 }; }
+// B 쪽 — 다른 분 기록에서 B 를 이야기 대상으로 적은 것(B 본인 기록은 빼고) · 최근 순
+function storyOf(visits, name, withArch) { const k = nameKey(name); return (visits || []).filter(v => (v.about || []).some(x => nameKey(x) === k) && !hasPerson(v, name) && (withArch || !v.archived)).sort((a, b) => (b.ymd || '').localeCompare(a.ymd || '')); }
 // ── 1128-P2 주요 시기 (HB 2026-11-28) — 이사 · 이직 · 시험 · 갈등 … 지난 것과 다가올 것 ──
 // 시트 '주요 시기' 탭(한 줄 = 한 사건, HB 결정 11/28). 날짜는 정확한 날(날짜 칸) 또는 대략(대략 칸 '2026년 11월 초').
 // 대략은 기간으로 읽는다(초 1~10 · 중순 11~20 · 말 21~끝 · 달만 = 그 달 · 해만 = 그 해) — 해가 없는 글은 짐작하지 않는다.
@@ -3990,12 +4016,14 @@ async function readRowById(s, title, map, id) {
   throw new Error('시트 줄이 계속 움직여 이 기록을 확실히 찾지 못했습니다.\n잠시 뒤 다시 해 주세요 — 아무것도 쓰지 않았습니다.');
 }
 async function writeNew(rec) {
+  await storyColReady(rec);   // 1128-P3
   const { s, title, head, map } = await freshHead(), now = Date.now(), id = newId('C', now, Math.random());
   const { row, lost } = newRowValues(head, map, rec, id, now);
   await gapi(SH + s.id + '/values/' + rng(title, 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: [row] } });
   return { id, lost };
 }
 async function writeEdit(v, rec) {
+  await storyColReady(rec);   // 1128-P3
   const { s, title, head, map } = await freshHead(), now = Date.now();
   const { r, cur } = await readRowById(s, title, map, v.id);
   const was = (DATA.vals && DATA.vals[v.row - 1]) || cur, pt = editPatch(head, map, cur, rec, now);
@@ -4747,6 +4775,7 @@ function lDetail(L) {
   if (v.core || v.prio || v.basis) h += '<div class="nx-core-v">' + (v.prio ? '<span class="nx-prio p' + Math.max(0, NX_PRIO.indexOf(v.prio)) + '">' + esc(v.prio) + '</span>' : '') + (v.basis === '전언' ? '<span class="nx-heard">전해 들음</span>' : v.basis && v.basis !== '직접' ? '<span class="nx-heard soft">' + esc(v.basis) + '</span>' : '') + (v.core ? '<b>' + esc(v.core) + '</b>' : '') + '</div>';
   h += '<div class="attrs">' +
     '<div><span class="k">소속 · 역할</span><span>' + (esc(v.allRoles.join(' · ')) || '<span class="muted">—</span>') + '</span></div>' +
+    ((v.about || []).length ? '<div><span class="k">이야기 대상</span><span style="display:flex;gap:6px;flex-wrap:wrap">' + v.about.map(n => '<button class="abt" style="margin:0" data-act="person" data-v="' + esc(n) + '">→ ' + nm(n) + '</button>').join('') + '</span></div>' : '') +   // 1128-P3
     '<div><span class="k">방식</span><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' + (meth(v) || '<span class="muted">—</span>') + (v.place ? '<span class="muted">· ' + esc(v.place) + '</span>' : '') + (v.pay ? '<span class="muted">· ' + esc(v.pay) + '</span>' : '') + '</span></div>' +
     '<div><span class="k">깊이</span><span>' + depth(v.depthN) + '</span></div>' +
     '<div><span class="k">태그</span><span style="display:flex;gap:8px;flex-wrap:wrap">' + (tags(v) || '<span class="muted">—</span>') + '</span></div></div>';
@@ -4825,9 +4854,9 @@ function openB7Send(vkey, i) {
   openLayer('b7send', { vkey, i, form: { date: today(), text: b7Text(v, a) } });
 }
 // who: 그 분 화면에서 부를 때 — 그 분 몫 글이 있으면 그것을, 여럿이 함께한 심방이면 '함께 N분'
-function tlRow(x, who) {
+function tlRow(x, who, byName) {   // byName — 1128-P3 줄 앞에 그 기록의 이름(다른 분을 통해 나온 이야기)
   const mine = (who ? personNote(x, who) : '') || x.core || '', n = who ? vWho(x).length - 1 : 0;   // 1112-N 6 그 분 몫 글 → 핵심 한줄 → 미리보기
-  return '<button data-act="open" data-v="' + esc(x.key) + '"' + (x.archived ? ' class="arch"' : '') + '><span class="d">' + md(x.ymd) + (x.ymd && x.ymd.slice(0, 4) !== today().slice(0, 4) ? '<br>' + x.ymd.slice(2, 4) + '년' : '') + '</span><span><span class="t1">' + depth(x.depthN) + meth(x) + (n > 0 ? '<span class="withn">함께 ' + n + '분</span>' : '') + '</span><span class="t2">' + esc((mine ? firstLine(mine) : visitPreview(x)) || '(내용 없음)') + '</span></span></button>';
+  return '<button data-act="open" data-v="' + esc(x.key) + '"' + (x.archived ? ' class="arch"' : '') + '><span class="d">' + md(x.ymd) + (x.ymd && x.ymd.slice(0, 4) !== today().slice(0, 4) ? '<br>' + x.ymd.slice(2, 4) + '년' : '') + '</span><span><span class="t1">' + (byName ? '<b class="tl-by">' + esc(whoShort(x.name)) + '</b>' : '') + depth(x.depthN) + meth(x) + (n > 0 ? '<span class="withn">함께 ' + n + '분</span>' : '') + aboutPill(x) + '</span><span class="t2">' + esc((mine ? firstLine(mine) : visitPreview(x)) || '(내용 없음)') + '</span></span></button>';
 }
 function lhead(title, L, left) {
   return '<div class="ph-head">' + (left ? '<button class="ic" data-act="' + left[0] + '" data-v="' + esc(L.key || '') + '" aria-label="' + left[1] + '">' + IC[left[2]] + '</button>' : '<span></span>') + '<h3>' + title + '</h3><button class="ic" data-act="close" aria-label="닫기">' + IC.x + '</button></div>';
@@ -4892,7 +4921,9 @@ function lPerson(L) {
   up.forEach(e => { h += e.planId ? '<button class="tlx" data-act="planopen" data-v="' + esc(e.planId) + '"><span class="d">' + md(e.ymd) + '</span><span><span class="t1"><span class="planbadge">계획' + (e.time ? ' ' + e.time : '') + '</span></span><span class="t2">' + esc(((DATA.plans || []).find(p => p.id === e.planId) || {}).why || '물어볼 것 없음').split('\n')[0] + '</span></span></button>' : '<a class="tlx" href="' + esc(e.link) + '" target="_blank" rel="noopener"><span class="d">' + md(e.ymd) + '</span><span><span class="t1"><span class="planbadge">\'심방\' 캘린더' + (e.time ? ' ' + e.time : '') + '</span></span><span class="t2">' + esc(e.title) + '</span></span></a>'; });
   h += vs.map(x => tlRow(x, n)).join('') + '</div>';
   if (all.length > vs.length) h += '<button class="send" data-act="arch" style="margin-top:10px">보관 기록 함께 보기</button>';
-  const ment = M().visits.filter(v => !hasPerson(v, n) && (v.mentions || []).some(x => nameKey(x) === nameKey(n)) && (S.showArch || !v.archived));   // 1112-N 다른 분 기록에 이름만 나온 것(그 분 기록은 안 만듦)
+  const told = storyOf(M().visits, n, S.showArch), toldK = new Set(told.map(x => x.key));   // 1128-P3 다른 분 기록에서 이분을 이야기 대상으로 — 이분 심방 횟수에는 세지 않는다
+  if (told.length) h += '<div class="h-sec">다른 분을 통해 나온 이야기<small>' + told.length + '번</small></div><div class="tl">' + told.map(x => tlRow(x, '', true)).join('') + '</div>';
+  const ment = M().visits.filter(v => !hasPerson(v, n) && !toldK.has(v.key) && (v.mentions || []).some(x => nameKey(x) === nameKey(n)) && (S.showArch || !v.archived));   // 1112-N 다른 분 기록에 이름만 나온 것(그 분 기록은 안 만듦)
   if (ment.length) h += '<div class="h-sec">다른 기록에서 언급됨<small>' + ment.length + '번</small></div><div class="tl">' + ment.map(x => tlRow(x)).join('') + '</div>';
   if (sm.src.length) h += '<div class="h-sec">원본</div>' + sm.src.map(x => '<div class="nx-src">' + (x.url && /^https:\/\//.test(x.url) ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.id) + ' ↗</a>' : esc(x.id)) + ' <small>' + md(x.ymd) + '</small></div>').join('');
   h += '<div class="h-sec">다른 앱으로</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="send" data-act="b7person" data-v="' + esc(n) + '">BLOCK7으로</button><button class="send" data-act="praysend" data-v="' + esc(n) + '">기도노트앱으로</button></div>';   // 1115-5 5-D
@@ -5072,6 +5103,66 @@ async function delSigi(L) {
     try { await gapi(SH + s.id + '/values/' + rng(SIGI_TAB, 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: [keep] } }); toast('되돌렸습니다'); await loadData(true); } catch (e) { toast('되돌리지 못했습니다\n' + e.message); } }) });
   await loadData(true);
 }
+
+// ── 1128-P3 이야기 대상 — 입력 창 접는 칸(알약) · 글 칸 '@이름' · 기록 줄 '→ B' · 응답 탭 끝 열 ──
+function aboutPill(v) { const a = (v && v.about) || []; return a.length ? '<span class="abt">→ ' + a.slice(0, 2).map(esc).join(', ') + (a.length > 2 ? ' 외 ' + (a.length - 2) : '') + '</span>' : ''; }
+function aboutList(L) { return storyNames(L.form.about, L.form.name); }
+function aboutBoxInner(L) {
+  const a = aboutList(L), op = !!L.aboutOpen || !!L.aq;
+  let h = '<button class="ab-h" data-act="abtog" aria-expanded="' + op + '"><span>이야기 대상</span>' + (a.length && !op ? '<span class="ab-sum">' + a.map(n => '→ ' + esc(n)).join(' ') + '</span>' : '<span class="ab-sum muted">' + (a.length ? a.length + '분' : '주로 다른 분 이야기였다면') + '</span>') + IC_CHEV + '</button>';
+  if (!op) return h;
+  h += '<div class="who ab-in"><div class="wchips">' + a.map(n => '<span class="wc ab">→ ' + nm(n) + '<button data-act="abx" data-v="' + esc(n) + '" aria-label="' + esc(n) + ' 빼기">' + IC.x + '</button></span>').join('') + '</div>' +
+    '<input class="inp wq" data-f="aboutq" value="' + esc(L.aq || '') + '" placeholder="' + (a.length ? '+ 이름' : '누구 이야기였나요 · 내용에 @이름 도 됩니다') + '" autocomplete="off" enterkeyhint="done" aria-label="이야기 대상 더하기"></div>' +
+    '<div class="sugg" id="aboutSugg">' + aboutSuggHtml(L) + '</div><p class="hint">이름 칸은 그대로 두고 따로 적습니다. 그분 페이지 \'다른 분을 통해 나온 이야기\' 에 보이고, 그분 심방 횟수에는 세지 않습니다.</p>';
+  return h;
+}
+function aboutHtml(L) { return '<div class="fld ab-box" id="aboutBox">' + aboutBoxInner(L) + '</div>'; }
+function aboutRefresh(L) { const b = $('aboutBox'); if (b) b.innerHTML = aboutBoxInner(L); }
+function atNames(L, q) {   // @ · 이야기 대상 후보 — 아는 이름 중 그 기록의 사람 · 이미 고른 분은 빼고
+  const own = new Set(parseWho(L.form.name).names.concat(aboutList(L)).map(nameKey)), seen = new Set(), qk = nameKey(q || ''), out = [];
+  knownNames().forEach(n => { const k = nameKey(n); if (!k || own.has(k) || seen.has(k) || groupCanon(n) || isGone(n) || (qk && !k.includes(qk))) return; seen.add(k); out.push(n); });
+  return out.slice(0, 6);
+}
+function aboutSuggHtml(L) { const q = norm(L.aq); return q ? atNames(L, q).map(n => '<button data-act="abpick" data-v="' + esc(n) + '">' + nm(n) + '</button>').join('') : ''; }
+function aboutAdd(L, n) { n = norm(n); if (!n) return; L.form.about = storyNames(splitEtc(L.form.about).concat(n).join(', '), L.form.name).join(', '); L.dirty = true; }
+function aboutFlush(L) { const q = norm(L.aq); L.aq = ''; if (q) splitEtc(q).forEach(n => aboutAdd(L, n)); }
+// 응답 탭에 '이야기 대상' 열이 없으면 오른쪽 끝에 하나 더한다(적을 분이 있을 때만 · 있던 칸은 안 건드림)
+async function storyColReady(rec) {
+  if (!storyNames(rec.about, rec.name).length) return;
+  const s = saved().sheet, title = DATA.tab.title, head = ((await readRange(s.id, title, '1:1'))[0]) || [];
+  if (headerMap(head).map['@' + STORY_COL] != null) return;
+  const m = await sheetMeta(s.id), tp = (m.sheets || []).map(x => x.properties).find(x => x.title === title), pc = planColumns(head, ((tp || {}).gridProperties || {}).columnCount || 0, [STORY_COL]);
+  if (pc.grow) await gapi(SH + s.id + ':batchUpdate', { method: 'POST', body: { requests: [{ appendDimension: { sheetId: tp.sheetId, dimension: 'COLUMNS', length: pc.grow } }] } });
+  if (pc.add.length) await batchValues(s.id, [{ range: "'" + title.replace(/'/g, "''") + "'!" + colLetter(pc.start) + '1', values: [pc.add] }]);
+}
+// 글 칸 '@이름' — 칸 바로 아래 후보 줄(다시 그리지 않음 · 글자 칸 커서를 지킨다)
+const AT_FIELDS = /^(tk:in|tk:l:|pn:|detail$|core$|longObs$)/;
+function atSuggHide() { const x = $('atSugg'); if (x) x.remove(); }
+function atSuggShow(el) {
+  const L = topLayer(); if (!L || L.type !== 'edit' || !AT_FIELDS.test((el.dataset && el.dataset.f) || '')) { atSuggHide(); return; }
+  const at = atQuery(el.value, el.selectionStart == null ? el.value.length : el.selectionStart); if (!at) { atSuggHide(); return; }
+  const list = atNames(L, at.q);
+  if (!list.length) { atSuggHide(); return; }
+  let box = $('atSugg'); if (!box || box._for !== el) { atSuggHide(); box = document.createElement('div'); box.id = 'atSugg'; box.className = 'sugg at-sugg'; box._for = el; (el.closest('.cmp-row') || el).insertAdjacentElement('afterend', box); }   // 넣기 줄 안이면 그 줄 아래에
+  box.innerHTML = '<span class="at-l">이야기 대상으로</span>' + list.map(n => '<button data-atpick="' + esc(n) + '">' + nm(n) + '</button>').join('');
+}
+function atPick(name) {
+  const box = $('atSugg'), el = box && box._for, L = topLayer(); if (!el || !L) return;
+  const at = atQuery(el.value, el.selectionStart == null ? el.value.length : el.selectionStart); if (!at) { atSuggHide(); return; }
+  const r = atApply(el.value, at.start, el.selectionStart == null ? el.value.length : el.selectionStart, name);
+  el.value = r.text; try { el.setSelectionRange(r.pos, r.pos); } catch (e) { }
+  atSuggHide(); el.dispatchEvent(new Event('input', { bubbles: true }));
+  aboutAdd(L, name); aboutRefresh(L); el.focus();
+}
+document.addEventListener('input', e => { if (e.target && e.target.dataset) atSuggShow(e.target); });
+document.addEventListener('pointerdown', e => { const b = e.target.closest && e.target.closest('[data-atpick]'); if (b) { e.preventDefault(); atPick(b.dataset.atpick); } else if (!(e.target.closest && e.target.closest('#atSugg'))) atSuggHide(); }, true);
+document.addEventListener('input', e => {   // 이야기 대상 칸 — 쉼표 · Enter 로 알약
+  const L = topLayer(); if (!L || L.type !== 'edit' || !e.target.dataset || e.target.dataset.f !== 'aboutq') return;
+  const v = e.target.value;
+  if (/[,，]/.test(v)) { const ps = v.split(/[,，]/), rest = ps.pop(); ps.forEach(n => aboutAdd(L, n)); L.aq = rest; aboutRefresh(L); const i = document.querySelector('[data-f="aboutq"]'); if (i) { i.focus(); i.setSelectionRange(rest.length, rest.length); } return; }
+  L.aq = v; const sg = $('aboutSugg'); if (sg) sg.innerHTML = aboutSuggHtml(L);
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.dataset && e.target.dataset.f === 'aboutq') { e.preventDefault(); const L = topLayer(); if (!L) return; L.aq = e.target.value; aboutFlush(L); aboutRefresh(L); const i = document.querySelector('[data-f="aboutq"]'); if (i) i.focus(); } });
 
 // ───────────────────────────── 출석 (1108-A) ─────────────────────────────
 function AT() { return DATA.attend || []; }
@@ -6445,12 +6536,12 @@ function lEdit(L) {
   const longF = nx ? '<div class="fld"><span class="lb">장기 관찰</span><textarea class="inp" data-f="longObs" rows="3" placeholder="오래 두고 볼 것 (예: 아버지와의 관계, 직장 스트레스)" aria-label="장기 관찰">' + esc(f.longObs || '') + '</textarea></div>' : '';
   const qnF = nx ? '<div class="fld"><span class="lb">다음 질문</span><textarea class="inp" data-f="qn" rows="3" placeholder="다음 심방 때 여쭤볼 것 — 한 줄에 하나" aria-label="다음 질문">' + esc(f.qn || '') + '</textarea></div>' : '';
   if (wide) {
-    h += '<div class="eblk">' + sec('who', '누구를') + nameF + rolesF + coreF + '</div>';
+    h += '<div class="eblk">' + sec('who', '누구를') + nameF + aboutHtml(L) + rolesF + coreF + '</div>';
     h += '<div class="eblk">' + sec('when', '언제 · 어디서 · 어떻게', whereInfo + pillInfo) + attDateHtml(f, 'ymd') + methodF + placeF + payF + planF + '</div>';
     h += '<div class="eblk">' + talkHtml(L) + pnHtml(L) + detF + '</div>';
     h += '<div class="eblk">' + sec('sum', '정리', pillInfo) + prioF + basisF + depthF + tagsF + ttF + actsF + longF + qnF + '</div>';
   } else {
-    h += sec('who', '누구를 · 언제') + nameF + attDateHtml(f, 'ymd') + coreF + planF;
+    h += sec('who', '누구를 · 언제') + nameF + aboutHtml(L) + attDateHtml(f, 'ymd') + coreF + planF;
     h += talkHtml(L) + pnHtml(L) + detF;
     h += sec('sum', '정리', whereInfo + pillInfo) + '<div class="crows">' + (nx ? crow(L, 'prio', '우선순위', segOf('prio', NX_PRIO)) + crow(L, 'basis', '정보 성격', segOf('basis', NX_BASIS)) : '') + crow(L, 'roles', '소속 · 역할', rolesF) + crow(L, 'method', '어떻게', methodF) +
       (placeF ? crow(L, 'place', visOptLabel('place'), placeF) : '') + (payF ? crow(L, 'pay', visOptLabel('pay'), payF) : '') +
@@ -6525,7 +6616,7 @@ function openEdit(key, name) {
 }
 async function saveRecord(L) {
   if (L.impSlot) { impSlotSave(L); return; }   // 1112-N 붙여넣기 미리보기에서 연 고치기 — 시트가 아니라 미리보기로
-  whoFlush(L);   // 1112-M 아직 알약이 안 된 이름도
+  whoFlush(L); aboutFlush(L);   // 1112-M 아직 알약이 안 된 이름도 · 1128-P3 이야기 대상도
   if (L.form.actLines) document.querySelectorAll('.layer:last-child .al-in').forEach(i => { const t = i.dataset.f.slice(3), x = actLineText(i.value); if (!x) return; const a = L.form.actLines[t] = L.form.actLines[t] || []; if (!a.includes(x)) a.push(x); i.value = ''; });   // 1113-E 치다 만 줄도
   const errs = validateRecord(L.form); if (errs.length) { toast(errs.join('\n')); return; }
   if (!(await waitData())) return;   // 1115-X 읽기 전에 연 창 — 다 읽은 뒤에 쓴다
@@ -7661,6 +7752,9 @@ document.addEventListener('click', e => {
     const ppl = cellPeople(g); E.form.name = whoMerge(E.form.name, [cellLabel(g)].concat(ppl)); E.dirty = true;
     S.layers.pop(); render(); toast(cellLabel(g) + ' ' + ppl.length + '명을 넣었습니다\n안 오신 분은 × 로 빼 주세요'); return;
   }
+  if (a === 'abtog') { const L = topLayer(); if (L) { if (L.aboutOpen) { L.aq = norm(L.aq) ? L.aq : ''; aboutFlush(L); } L.aboutOpen = !L.aboutOpen; aboutRefresh(L); if (L.aboutOpen) { const i = document.querySelector('[data-f="aboutq"]'); if (i) i.focus(); } } return; }   // 1128-P3
+  if (a === 'abx') { const L = topLayer(); if (L) { L.form.about = splitEtc(L.form.about).filter(x => nameKey(x) !== nameKey(v)).join(', '); L.dirty = true; aboutRefresh(L); } return; }
+  if (a === 'abpick') { const L = topLayer(); if (L) { aboutAdd(L, v); L.aq = ''; aboutRefresh(L); const i = document.querySelector('[data-f="aboutq"]'); if (i) i.focus(); } return; }
   if (a === 'whox') {   // 1112-M 이름 빼기 — 그 분 몫 글이 있으면 함께 빼고 되돌리기를 띄운다
     const L = topLayer(); if (!L || !L.form || (L.type !== 'edit' && L.type !== 'planedit')) return;
     const k = nameKey(v), pn = L.form.pn || {}, note = pn[k];
