@@ -85,9 +85,9 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   // ④ 성도 카드
   await page.evaluate(() => { S.layers = []; S.view = 'people'; render(); openLayer('person', { name: '가온' }); }); await page.waitForTimeout(400);
   const card = await page.evaluate(() => { const L = document.querySelector('#layers > .layer:last-child'); return { secs: [...L.querySelectorAll('.h-sec')].map(x => x.textContent.replace(/\s+/g, '')), adds: [...L.querySelectorAll('.hs-add')].map(x => x.dataset.act), sends: [...L.querySelectorAll('.send')].map(x => x.textContent), row: (L.querySelector('.tl button .t2') || {}).textContent || '', text: L.textContent }; });
-  eq('④ 소제목 순서', card.secs.map(x => x.replace(/[0-9번·마지막기록없음오늘일전+]/g, '')).slice(0, 2), ['출석', '심방']);
+  eq('④ 소제목 순서 — 주요 시기(1128-P2) · 출석 · 심방', card.secs.map(x => x.replace(/[0-9번·마지막기록없음오늘일전+]/g, '').replace(/^주요시.*/, '주요 시기')).slice(0, 3), ['주요 시기', '출석', '심방']);
   eq('④ 흐름 글자 없음', /흐름/.test(card.secs.join('')), false);
-  eq('④ 제목 옆 + 둘(출석 · 심방)', card.adds, ['attadd', 'addrecp']);
+  eq('④ 제목 옆 + 셋(주요 시기 · 출석 · 심방)', card.adds, ['evadd', 'attadd', 'addrecp']);
   eq('④ 맨 아래 다른 앱으로 · 두 단추', [card.secs[card.secs.length - 1], card.sends], ['다른앱으로', ['BLOCK7으로', '기도노트앱으로']]);
   eq('④ 출석 줄에 구분 없음', /지어낸팀/.test(card.row), false);
   eq('④ 옛 단추 글자 없음', /\+ 출석했어요|BLOCK7 할일로/.test(card.text), false);

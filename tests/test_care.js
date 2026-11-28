@@ -35,6 +35,7 @@
 //  (55) (1122-C) 개인 페이지에서 이름 · 소속 · 역할 고치기 — 성도 탭 그분 줄만(이름 · 구분 · '예전 이름') · 옛 기록은 안 고침 · 옛 이름 기록을 새 이름에 잇기 · 합치기 · 되돌리기
 //  (56) (1122-F) 이름 칸 빈칸으로도 여럿 — 모두 아는 이름 · 나누는 길이 하나일 때만 · 셀 표시 · 아는 한 이름 · 모르는 낱말은 그대로 · 쉼표는 예전 그대로
 //  (57) (1128-P1) 성도 삭제 — 기록 0건이면 '성도' 탭 그분 줄만 지움(아래 줄부터 · 원래 칸 보관 = 되돌리기) · 기록이 있으면 '상태' 칸에 삭제됨(숨김) · 상한 · 숨김 풀기 · 목록에서 빠짐
+//  (58) (1128-P2) 주요 시기 — '주요 시기' 탭(한 줄 = 한 사건) · 정확한 날 또는 대략('2026년 11월 초') · 대략은 기간(초 1~10 · 중순 11~20 · 말 21~끝) · 지난 · 다가올 나누기 · 한눈에 2주 · 줄 쓰기 · 고치기는 바뀐 칸만 · 같은 ID 둘이면 안 씀
 //  ⑧ 열쇠 서버: 심방 노트는 '고른 파일만'(drive.file) 권한만 더 묻고, sweeter.my/care/ 로만 돌아간다
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -65,7 +66,8 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   INBOX_TAB, INBOX_ST, parseInbox, inboxCheck, inboxFind, inboxDoneCells, chatgptGuide, pkContext, prayNote, mdSafe, personSummary, planForRecord, actLineText, actLinesOf, actLinesPlan, actLineRow, ACT_HINT, kstOf, inboxRecAt, clockOf, cellGroups, rosterClean, rosterCount, rosterSig, rosterCheck, rosterUse, ROSTER_MAX_G, ROSTER_MAX_N,
   PROLE_NONE, PROLE_MAX, proleSplit, proleCell, parsePeopleTab, roleUnion, personRoleMap, applyPersonRoles, roleDiff, roleApply, roleCarry, personRoleChanges, peopleRolePlan, roleMerge, roleState, roleTogAll, roleTogOne, rolePerChanges, attrOrderPlan, attrOrderCells, attWithAuto, attPerRows,
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
-  PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan };`, ctx);
+  PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
+  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -642,7 +644,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('㉕ 같거나 옛것 · 꼴이 이상하면 새 버전이 아니다(다시 열기 되풀이 막기)', [A.isNewer('v. 26-1109-4', 'v. 26-1109-4'), A.isNewer('v. 26-1109-3', 'v. 26-1109-4'), A.isNewer('', 'v. 26-1109-4'), A.isNewer('<html>', 'v. 26-1109-4')], [false, false, false, false]);
   sc.eq('㉕ 지금 앱 버전도 그 꼴이다', A.verNum(A.APP_VERSION) > 0, true);
   sc.eq('㉕ 개발자 배지는 HB 계정에만(대소문자 무시)', [A.isDevEmail('denartist@gmail.com'), A.isDevEmail('DenArtist@Gmail.com'), A.isDevEmail('test@example.com'), A.isDevEmail(undefined)], [true, true, false, false]);
-  sc.eq("㉕ 탭 이름 '심방 선택지' · 칸 어떻게 · 장소 · 사주심", [A.VIS_OPT_TAB, J(A.VIS_OPT_FIELDS.map(f => f[0]))], ['심방 선택지', ['method', 'place', 'pay']]);
+  sc.eq("㉕ 탭 이름 '심방 선택지' · 칸 어떻게 · 장소 · 사주심 · 주요 시기(1128-P2)", [A.VIS_OPT_TAB, J(A.VIS_OPT_FIELDS.map(f => f[0]))], ['심방 선택지', ['method', 'place', 'pay', 'event']]);
   sc.eq('㉕ 어떻게 알약 — 폼 선택지가 처음 목록 · 없으면 지난 기록에서 · 더하기 · 이름 바꾸기 · 지우기', (() => { const a = A.visOptDefaults([], { methods: ['전화', '만남'] }).method, b = A.visOptDefaults([{ methodLabel: '카톡' }, { methodLabel: '카톡' }, { methodLabel: '전화' }], {}).method, o = { method: ['전화', '만남'] }; A.attOptAdd(o, 'method', '화상'); A.attOptRename(o, 'method', '만남', '방문'); A.attOptRemove(o, 'method', '전화'); return J([a, b, o.method]); })(), J([['전화', '만남'], ['카톡', '전화'], ['방문', '화상']]));
   const vis = [{ place: '역 앞 카페' }, { place: '역 앞 카페' }, { place: '교회 카페' }, { place: '' }];
   const d0 = A.visOptDefaults(vis, {});
@@ -1544,6 +1546,58 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const V = [{ ymd: '2026-11-01', name: '가온', who: ['가온'], allRoles: [], actions: [], depthN: 1 }, { ymd: '2026-11-02', name: '나래', who: ['나래'], allRoles: [], actions: [], depthN: 1 }];
   const g0 = A.glanceModel({ model: { people: {} }, visits: V, attend: [], today: '2026-11-28' }), g1 = A.glanceModel({ model: { people: {} }, visits: V, attend: [], today: '2026-11-28', gone: { '가온': true } });
   sc.eq('(57) 한눈에 — 숨긴 분은 사람 셈에서 빠짐', [g0.people.length, g1.people.length, g1.people[0].name], [2, 1, '나래']);
+}
+
+// ── (58) 1128-P2 주요 시기 ──
+{
+  sc.eq('(58) 기본 종류 열 가지 · 탭 머리글', [A.SIGI_KINDS.length, J(A.SIGI_HEAD)], [10, ['시기ID', '성도', '종류', '날짜', '대략', '메모', '적은 시각']]);
+  sc.eq("(58) 대략 — '2026년 11월 초' = 1~10일", J(A.sigiApprox('2026년 11월 초')), { s: '2026-11-01', e: '2026-11-10', text: '2026년 11월 초' });
+  sc.eq('(58) 대략 — 중순 · 말(달 끝까지 · 2월 윤년)', J([A.sigiApprox('2026년 11월 중순'), A.sigiApprox('2028년 2월 말')]), [{ s: '2026-11-11', e: '2026-11-20', text: '2026년 11월 중순' }, { s: '2028-02-21', e: '2028-02-29', text: '2028년 2월 말' }]);
+  sc.eq("(58) 대략 — 달만 · 해만 · 띄어쓰기 · '중' 도 중순 · 2026-11 꼴", J([A.sigiApprox('2026년 11월'), A.sigiApprox('2027년'), A.sigiApprox('2026년11월중'), A.sigiApprox('2026-11')]),
+    [{ s: '2026-11-01', e: '2026-11-30', text: '2026년 11월' }, { s: '2027-01-01', e: '2027-12-31', text: '2027년' }, { s: '2026-11-11', e: '2026-11-20', text: '2026년 11월 중순' }, { s: '2026-11-01', e: '2026-11-30', text: '2026년 11월' }]);
+  sc.eq('(58) 대략 — 해가 없거나 틀린 달은 못 읽음(짐작하지 않음)', J([A.sigiApprox('11월 초'), A.sigiApprox('2026년 13월'), A.sigiApprox(''), A.sigiApprox('언젠가')]), [null, null, null, null]);
+  sc.eq('(58) 글 만들기', [A.sigiText(2026, 11, '초'), A.sigiText(2026, 11, ''), A.sigiText(2026, 0, '')], ['2026년 11월 초', '2026년 11월', '2026년']);
+  sc.eq('(58) 기간 — 정확한 날이 대략보다 먼저 · 둘 다 없으면 없음', J([A.sigiRange({ ymd: '2026-11-16', approx: '2026년 11월' }), A.sigiRange({ approx: '2026년 11월 말' }), A.sigiRange({})]), [{ s: '2026-11-16', e: '2026-11-16' }, { s: '2026-11-21', e: '2026-11-30' }, null]);
+  sc.eq('(58) 보이는 날짜 글', [A.sigiLabel({ ymd: '2026-11-16' }), A.sigiLabel({ approx: '2027년 2월 초' }), A.sigiLabel({})], ['2026년 11월 16일', '2027년 2월 초', '날짜 미정']);
+  // 탭 읽기
+  const T = [A.SIGI_HEAD, ['E1', '가온', '이사', '2026-11-16', '', '교회 근처로', '2026-11-28 10:00'], ['E2', '가온', '시험', '', '2027년 2월 초', '', ''],
+    ['E3', '나래', '셀리더 시작', 46266, '', '', ''], ['', '', '', '', '', '', ''], ['E4', '옛이름', '이직', '2026-12-01', '', '', '']];
+  const L = A.parseSigiTab(T, { '옛이름': '다온' });
+  sc.eq('(58) 탭 읽기 — 빈 줄 빼고 · 시트 날짜 숫자도 · 옛 이름은 새 이름에(시트 글은 name0)', J(L.map(e => [e.row, e.id, e.name, e.kind, e.ymd, e.approx, e.s, e.e])),
+    [[2, 'E1', '가온', '이사', '2026-11-16', '', '2026-11-16', '2026-11-16'], [3, 'E2', '가온', '시험', '', '2027년 2월 초', '2027-02-01', '2027-02-10'], [4, 'E3', '나래', '셀리더 시작', '2026-09-01', '', '2026-09-01', '2026-09-01'], [6, 'E4', '다온', '이직', '2026-12-01', '', '2026-12-01', '2026-12-01']]);
+  sc.eq('(58) 열은 이름으로 찾는다(차례가 달라도)', A.parseSigiTab([['종류', '성도', '날짜', '시기ID'], ['이사', '가온', '2026-11-16', 'E9']])[0].id, 'E9');
+  sc.eq('(58) 탭이 없거나 머리글이 다르면 빈 목록', J([A.parseSigiTab([]), A.parseSigiTab([['이름', '값']])]), [[], []]);
+  // 사람마다 — 다가올(가까운 순) · 지난(최근 순)
+  const P = A.parseSigiTab([A.SIGI_HEAD, ['A', '가온', '이사', '2026-11-16', '', '', ''], ['B', '가온', '시험', '', '2027년 2월 초', '', ''], ['C', '가온', '갈등', '2026-10-01', '', '', ''],
+    ['D', '가 온', '이직', '', '2026년 11월 말', '', ''], ['F', '가온', '안수기도', '', '', '', ''], ['G', '나래', '이사', '2026-12-01', '', '', '']]);
+  const o = A.sigiOfPerson(P, '가온', '2026-11-28');
+  sc.eq("(58) 다가올 시기 — 기간 끝이 오늘 이후면 다가올(이번 달 '말' 도) · 가까운 순", o.soon.map(e => e.id), ['D', 'B']);
+  sc.eq('(58) 지난 시기 — 최근 순 · 날짜 없는 것은 따로', [o.past.map(e => e.id), o.undated.map(e => e.id)], [['A', 'C'], ['F']]);
+  sc.eq('(58) 한눈에 — 앞으로 2주 안에 걸치는 것만 · 가까운 순', A.sigiSoon(P, '2026-11-28', A.SIGI_SOON_DAYS).map(e => e.id), ['D', 'G']);
+  sc.eq('(58) 한눈에 — 사람 거르기(숨긴 분 · 구분 알약)', A.sigiSoon(P, '2026-11-28', 14, n => n !== '나래').map(e => e.id), ['D']);
+  // 쓰기
+  const ev = { name: '가온', kind: '이사', ymd: '2026-11-16', approx: '', memo: '교회 근처로' };
+  const r0 = A.sigiRow([], ev, Date.UTC(2026, 10, 28, 1, 0), 0.5);
+  sc.eq('(58) 새 탭이면 머리글째 · 줄은 머리글 차례대로', [J(r0.head), r0.row.slice(1)], [{ col: 0, cells: A.SIGI_HEAD }, ['가온', '이사', '2026-11-16', '', '교회 근처로', '2026-11-28 10:00']]);
+  sc.eq('(58) 시기ID 는 E 로 시작', /^E/.test(r0.row[0]), true);
+  const r1 = A.sigiRow([['시기ID', '종류', '성도', '날짜', '대략', '메모', '적은 시각']], ev, 0, 0.5);
+  sc.eq('(58) 있는 탭 — 그 탭 머리글 차례 · 머리글 안 씀', [r1.head, r1.row.slice(1, 4)], [null, ['이사', '가온', '2026-11-16']]);
+  sc.eq('(58) 정확한 날을 고르면 대략은 비운다', A.sigiRow([], { name: '가온', kind: '이사', ymd: '2026-11-16', approx: '2026년 11월' }, 0, 0.5).row[4], '');
+  const TT = [A.SIGI_HEAD, ['E1', '가온', '이사', '2026-11-16', '', '교회 근처로', '2026-11-28 10:00'], ['E2', '가온', '시험', '', '2027년 2월 초', '', '']];
+  sc.eq('(58) 고치기 — 바뀐 칸만', J(A.sigiPatch(TT, 'E2', { name: '가온', kind: '임용 시험', ymd: '', approx: '2027년 2월 초', memo: '' })), { row: 3, cells: [{ col: 2, value: '임용 시험', prev: '시험' }] });
+  sc.eq('(58) 고치기 — 대략 → 정확한 날(대략 칸 비움)', J(A.sigiPatch(TT, 'E2', { name: '가온', kind: '시험', ymd: '2027-02-03', approx: '2027년 2월 초', memo: '' }).cells), [{ col: 3, value: '2027-02-03', prev: '' }, { col: 4, value: '', prev: '2027년 2월 초' }]);
+  sc.eq('(58) 줄 찾기 — 없으면 -1 · 둘이면 -2(쓰지 않음)', [A.sigiFindRow(TT, 'E2'), A.sigiFindRow(TT, 'E9'), A.sigiFindRow(TT.concat([['E2']]), 'E2')], [3, -1, -2]);
+  let pe = ''; try { A.sigiPatch(TT.concat([['E2']]), 'E2', ev); } catch (e) { pe = e.message; }
+  sc.eq('(58) 같은 시기ID 가 둘이면 고치지 않는다', /쓰지 않았습니다/.test(pe), true);
+  sc.eq("(58) 종류 알약 — '심방 선택지' 칸 '주요 시기' 가 비면 기본 열 가지 · 적어 둔 것이 있으면 그것", J([A.visOptsUse(null, [], {}).event, A.visOptsUse(A.optsParse([['칸', '값'], ['주요 시기', '이사'], ['주요 시기', '전역']], A.VIS_OPT_FIELDS), [], {}).event]), [A.SIGI_KINDS, ['이사', '전역']]);
+  sc.eq('(58) 확인 — 이름 · 종류 · 날짜(정확 또는 읽을 수 있는 대략)', J([A.sigiValidate(ev), A.sigiValidate({ name: '', kind: '', ymd: '', approx: '11월 초' })]), [[], ['성도 이름이 없습니다', '종류를 골라 주세요', '날짜를 골라 주세요 (정확한 날 또는 대략)']]);
+}
+
+// ── 1128-P2 에서 잡힌 것: 같은 이름 함수를 두 번 선언하면 뒤의 것이 앞의 것을 조용히 덮는다(캘린더 evPatch · evWhen 과 겹칠 뻔) ──
+{
+  const names = (HTML.match(/^(?:async )?function [A-Za-z0-9_$]+/gm) || []).map(x => x.split(' ').pop()), seen = new Set(), dup = [];
+  names.forEach(n => { if (seen.has(n)) dup.push(n); seen.add(n); });
+  sc.eq('(58) care/index.html 안에 같은 이름의 함수 선언이 둘 없다', dup, []);
 }
 
 sc.done();
