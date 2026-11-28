@@ -128,7 +128,7 @@ await t('(P4) 남은 초안을 못 읽는다', out.doc('plaud/hb/draft/' + ID).g
 await t('(P4) HB 는 초안을 지운다', hb.doc('plaud/hb/draft/' + ID).delete(), true);
 await t('(P4) 잠근 지침(cfg/guide)', hb.doc('plaud/hb/cfg/guide').set({ c: 'QUJD', iv: 'aXY=', v: 1 }), true);
 await t('(P4) 지침에 평문(text)은 못 넣는다', hb.doc('plaud/hb/cfg/guide').set({ c: 'QUJD', iv: 'aXY=', text: '지침' }), false);
-await t('(P4) cfg 에는 guide 한 장뿐', hb.doc('plaud/hb/cfg/other').set({ c: 'QUJD', iv: 'aXY=', v: 1 }), false);
+await t('(P4) cfg 에는 guide · 더한 지침(g_…) 말고는 못 둔다', hb.doc('plaud/hb/cfg/other').set({ c: 'QUJD', iv: 'aXY=', v: 1 }), false);
 await t('(P4) 남은 지침을 못 읽는다', out.doc('plaud/hb/cfg/guide').get(), false);
 // (P4e) 모델 두 칸 · 단가 · 환율 · 전사까지만 키워드 · 이번 달 사용량
 const INC = x => firebase.firestore.FieldValue.increment(x);
@@ -147,6 +147,28 @@ await t('(P4e) 13월은 없다', hb.doc('plaud/hb/use/2026-13').set({ x: { n: IN
 await t('(P4e) 남은 사용량을 못 읽는다 · 못 쓴다', out.doc('plaud/hb/use/2026-11').get(), false);
 await t('(P4e) 남은 사용량에 못 더한다', out.doc('plaud/hb/use/2026-11').set({ x: { n: INC(1) } }, { merge: true }), false);
 await t('(P4e) 로그인 안 하면 못 읽는다', anon.doc('plaud/hb/use/2026-11').get(), false);
+// (1128 ①) 지침 여럿 — 설정 gd(이름 · 키워드만) · 더한 지침 cfg/g_… (잠근 글만) · 일감 gd
+await t('(1128 ①) 예전 지침(cfg/guide)은 그대로 읽힘 — 옮기지 않음', hb.doc('plaud/hb/cfg/guide').get().then(d => { if (!d.exists || d.data().c !== 'QUJD') throw new Error('없음'); }), true);
+await t('(1128 ①) 설정에 더한 지침 목록(gd)', hb.doc('plaud/hb').set({ gd: [{ id: 'g_cell0001', n: '셀모임', kw: ['셀모임'] }] }, { merge: true }), true);
+await t('(1128 ①) gd 는 12개까지', hb.doc('plaud/hb').set({ gd: Array.from({ length: 13 }, (_, i) => ({ id: 'g_many' + String(i).padStart(4, '0'), n: 'n' + i, kw: [] })) }, { merge: true }), false);
+await t('(1128 ①) gd 는 목록 꼴만', hb.doc('plaud/hb').set({ gd: { a: 1 } }, { merge: true }), false);
+await t('(1128 ①) 더한 지침 본문(cfg/g_…) — 잠근 글', hb.doc('plaud/hb/cfg/g_cell0001').set({ c: 'QUJD', iv: 'aXY=', v: 1 }), true);
+await t('(1128 ①) 더한 지침에도 평문(text)은 못 넣는다', hb.doc('plaud/hb/cfg/g_cell0001').set({ c: 'QUJD', iv: 'aXY=', text: '지침 본문' }), false);
+await t('(1128 ①) 더한 지침에 이름 · 키워드 칸도 없다(설정 gd 에만)', hb.doc('plaud/hb/cfg/g_cell0001').set({ c: 'QUJD', iv: 'aXY=', n: '셀모임' }), false);
+await t('(1128 ①) 이름표 꼴이 틀리면 못 둔다(대문자 · 너무 짧음)', hb.doc('plaud/hb/cfg/g_ABCD').set({ c: 'QUJD', iv: 'aXY=', v: 1 }), false);
+await t('(1128 ①) 너무 짧은 이름표', hb.doc('plaud/hb/cfg/g_ab').set({ c: 'QUJD', iv: 'aXY=', v: 1 }), false);
+await t('(1128 ①) 남은 더한 지침을 못 읽는다 · 못 쓴다', out.doc('plaud/hb/cfg/g_cell0001').get(), false);
+await t('(1128 ①) 남은 더한 지침에 못 쓴다', out.doc('plaud/hb/cfg/g_cell0001').set({ c: 'QUJD', iv: 'aXY=', v: 1 }), false);
+await t('(1128 ①) 지운 지침은 HB 가 지운다', hb.doc('plaud/hb/cfg/g_cell0001').delete(), true);
+await t('(1128 ①) 일감에 고른 지침(gd) — 더한 지침', hb.doc('plaud/hb/job/' + ID).set({ dr: 'wait', gd: 'g_cell0001' }, { merge: true }), true);
+await t('(1128 ①) 일감에 고른 지침(gd) — 기본 심방', hb.doc('plaud/hb/job/' + ID).set({ gd: 'guide' }, { merge: true }), true);
+await t('(1128 ①) 일감 gd 는 지침 이름표 꼴만(이름 · 글은 안 됨)', hb.doc('plaud/hb/job/' + ID).set({ gd: '셀모임 지침' }, { merge: true }), false);
+await t('(1128 ①) 일감 gd 는 글자만', hb.doc('plaud/hb/job/' + ID).set({ gd: 3 }, { merge: true }), false);
+// (1128 ④) 전사 힘 — Mac 마다
+await t('(1128 ④) Mac 마다 전사 힘(res)', hb.doc('plaud/hb').set({ res: { 사무실: 'light', 집: 'mid' } }, { merge: true }), true);
+await t('(1128 ④) res 는 묶음(map) 꼴만', hb.doc('plaud/hb').set({ res: 'light' }, { merge: true }), false);
+await t('(1128 ④) res 는 12대까지', hb.doc('plaud/hb').set({ res: Object.fromEntries(Array.from({ length: 13 }, (_, i) => ['m' + i, 'light'])) }, { merge: true }), false);
+await t('(1128 ④) 남은 전사 힘을 못 바꾼다', out.doc('plaud/hb').set({ res: { 집: 'light' } }, { merge: true }), false);
 // 다른 앱 칸은 그대로 잠김(이 덩어리는 plaud 만)
 await t('이 규칙은 users/{uid} 를 열지 않는다', hb.doc('users/hb').get(), false);
 console.log(`결과: 통과 ${n - bad} / 실패 ${bad}`);

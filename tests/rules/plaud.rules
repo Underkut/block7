@@ -9,13 +9,15 @@ service cloud.firestore {
       // 맡은 시각(at)은 파이어베이스 시계로만 찍는다(두 Mac 시계가 달라도 맡김 판단이 같게) — 안 바꾸면 그대로 둬도 된다
       function atOk() { return !('at' in d()) || d().at == request.time || (resource != null && 'at' in resource.data && resource.data.at == d().at); }
       allow read, delete: if own();
-      allow create, update: if own() && d().keys().hasOnly(['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai'])
+      allow create, update: if own() && d().keys().hasOnly(['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd'])
         && (!('kw' in d()) || (d().kw is list && d().kw.size() <= 20))
         && (!('kwt' in d()) || (d().kwt is list && d().kwt.size() <= 20))
         && (!('ai' in d()) || (d().ai is map && d().ai.keys().hasOnly(['on', 'model', 'auto', 'big', 'price', 'krw'])
           && (!('price' in d().ai) || (d().ai.price is map && d().ai.price.size() <= 30))
           && (!('krw' in d().ai) || d().ai.krw is number)))
         && (!('auto' in d()) || (d().auto is map && d().auto.size() <= 12))
+        && (!('res' in d()) || (d().res is map && d().res.size() <= 12))
+        && (!('gd' in d()) || (d().gd is list && d().gd.size() <= 12))
         && (!('kdf' in d()) || (d().kdf is map && d().kdf.keys().hasOnly(['s', 'it', 'iv', 'c'])));
       match /rec/{id} {
         allow read, delete: if own();
@@ -25,7 +27,7 @@ service cloud.firestore {
       }
       match /job/{id} {
         allow read, delete: if own();
-        allow create, update: if own() && idOk(id) && d().keys().hasOnly(['st', 'step', 'mac', 'at', 'pick', 'err', 'gone', 'src', 'odd', 'dr', 'dre'])
+        allow create, update: if own() && idOk(id) && d().keys().hasOnly(['st', 'step', 'mac', 'at', 'pick', 'err', 'gone', 'src', 'odd', 'dr', 'dre', 'gd'])
           && (!('st' in d()) || d().st in ['work', 'done', 'fail'])
           && (!('step' in d()) || d().step in ['get', 'stt', 'drive'])
           && (!('pick' in d()) || d().pick in ['in', 'out'])
@@ -35,6 +37,7 @@ service cloud.firestore {
           && (!('odd' in d()) || d().odd is bool)
           && (!('dr' in d()) || d().dr in ['wait', 'run', 'ok', 'fail', 'sent'])
           && (!('dre' in d()) || (d().dre is string && d().dre.size() <= 120))
+          && (!('gd' in d()) || (d().gd is string && (d().gd == 'guide' || d().gd.matches('^g_[a-z0-9]{4,20}$'))))
           && atOk();
       }
       match /mac/{name} {
@@ -73,10 +76,10 @@ service cloud.firestore {
         allow read, delete: if own();
         allow create, update: if own() && m.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$') && d().size() <= 40;
       }
-      // 초안 지침(P4, HB [지침]) — 문서 하나(guide), 잠근 글만
+      // 초안 지침(P4, HB [지침]) — 기본(guide) + 더한 지침(g_…, 1128 ①) 한 장씩, 잠근 글만
       match /cfg/{id} {
         allow read, delete: if own();
-        allow create, update: if own() && id == 'guide' && d().keys().hasOnly(['c', 'iv', 'v'])
+        allow create, update: if own() && (id == 'guide' || id.matches('^g_[a-z0-9]{4,20}$')) && d().keys().hasOnly(['c', 'iv', 'v'])
           && d().c is string && d().c.size() <= 100000 && d().iv is string && d().iv.size() <= 40;
       }
     }
