@@ -61,7 +61,7 @@ console.log('② 교역자 — 빈 기기에서 구글 로그인');
 const ga = await device('교역자');
 await google(ga, 'ga-sub-1', 'ga@example.com');
 await until(() => ga.evaluate(() => FB.role === 'staff' && FB.synced));
-ok('② 교역자(staff) · 사람 탭 없음(예배위원 탭은 있음 — 1122-V S2) · HB 자료가 보인다', await state(ga), { role: 'staff', synced: true, tabs: ['week', 'month', 'busan', 'serve'], people: 2, err: '' });
+ok('② 교역자(staff) · 사람 탭 없음(예배위원 탭은 있음 — 1122-V S2 · 차례 주간 · 월간 · 예배위원 · 부산 — 1128 A) · HB 자료가 보인다', await state(ga), { role: 'staff', synced: true, tabs: ['week', 'month', 'serve', 'busan'], people: 2, err: '' });
 ok('② 처음 화면은 달력표 · 내 일정 · 나는 가나다', await ga.evaluate(() => [PREF.tab, PREF.mview, myPid()]), ['month', 'mine', 'pa']);
 const GA = await ga.evaluate(() => FB.user.uid);
 ok('② 교역자 기기는 자기 책 문서를 만들지 않았다', await getDoc('rota/' + GA), null);
@@ -853,7 +853,7 @@ console.log('㉘ 분당 예배위원 열람 (1122-V S2) — 지어낸 이름');
   await hb.fill('#sv-lead', '가나다 목사'); await hb.selectOption('#sv-t-1-h', '9'); await hb.selectOption('#sv-t-1-m', '30'); await hb.click('[data-act="svcfgsave"]');
   await until(async () => { const d = await getDoc('rota/' + HB + '/sv/cfg'); return d && d.lead; });
   const cfg = await getDoc('rota/' + HB + '/sv/cfg');
-  ok('㉘ HB 설정 → sv/cfg (담당 교역자 · 시각만)', [cfg.lead, cfg.times, Object.keys(cfg).sort()], ['가나다 목사', { '1': '09:30' }, ['at', 'lead', 'times']]);
+  ok('㉘ HB 설정 → sv/cfg (담당 교역자 · 시각 · 기도 · 안내 시작만 — 1128 B)', [cfg.lead, cfg.times, Object.keys(cfg).sort()], ['가나다 목사', { '1': '09:30' }, ['at', 'guide', 'lead', 'pray', 'times']]);
   await hb.evaluate(() => { PREF.svv = 'me'; S.svme = 'n:바람결'; render(); });
   ok("㉘ HB 성도 화면 틀: 카드 · 지난 섬김은 접힘(펴기 단추) · '담당 교역자 (이름)'", await hb.evaluate(() => [!!document.querySelector('.svcard'), document.querySelectorAll('.mrow[data-svday]').length, !!document.querySelector('[data-act="svpast"]'), document.querySelector('#panel').textContent.includes('담당 교역자 (가나다 목사)께')]), [true, 0, true, true]);   // 지난 섬김은 접혀 있음(S2b C)
   await ga.evaluate(() => { closePane(); refreshTabs(); PREF.tab = 'serve'; PREF.svv = 'board'; S.svym = ''; S.svc = '1'; renderShell(); });
@@ -947,6 +947,32 @@ const S3P = [];
   await until(async () => !(await getDoc('rota/' + HB)).team.includes('xx@example.com'));
   ok('㉙ 교역자 풀기 → 사람 탭 계정 이메일 뗌 → team 에서 빠짐', (await getDoc('rota/' + HB)).team, ['ga@example.com']);
   await hb.evaluate(() => closePane()); await sleep(400);
+}
+console.log('㉚ 토요 모임 · 늦은 도착 급함 (1128 D) — 지어낸 이름');
+{
+  await hb.evaluate(() => closePane()); await ga.evaluate(() => closePane()); await sleep(300);
+  const SUN = await hb.evaluate(() => { const sun = addDays(sunOf(todayYmd()), 14);
+    put(S.book, 'visits', { id: 'v|' + sun, who: ['pa'], days: '토일', travel: [{ dir: 'down', mode: 'KTX', time: '토 15:05', who: '' }] }, byNow(), Date.now()); saveBook(); render(); return sun; });
+  const VID = 'v|' + SUN;
+  await until(async () => (await getDoc('rota/' + HB)).b18.visits.some(v => v.id === VID));
+  const satAl = (p) => p.evaluate(() => alertData().items.filter(x => x.kind === 'satm').map(x => x.main.split(' ')[3] + (/HB 께 알려 주세요/.test(x.sub) ? ' HB' : '')));
+  ok('㉚ 토 15:05 출발(19:05 도착) → HB 급함에 모임 셋', await satAl(hb), ['오벧에돔', '중고등부', '예배팀']);
+  await hb.evaluate((id) => openPane({ kind: 'visit', id }), VID); await sleep(400);
+  await hb.click('#pane [data-vsec="sat"]'); await sleep(300);
+  const ins = hb.locator('#pane input[data-df*="names"]'); await ins.nth(0).fill('라마'); await ins.nth(1).fill('바사');
+  await hb.click('#pane [data-dsc][data-v="skip"]'); await sleep(200); await hb.click('#pane [data-act="vsave"]');
+  const d1 = await until(async () => { const d = await getDoc('rota/' + HB); return d.b18.sats && d.b18.sats.length === 2 ? d : null; });
+  ok('㉚ 저장 → 계정 b18 의 sats 두 줄(방문 줄은 안 바뀜) · 남은 급함은 예배팀만', [d1 && d1.b18.sats.map(x => [x.c, x.names]).sort(), d1 && !('sat' in d1.b18.visits.find(v => v.id === VID)), await satAl(hb)],
+    [[['names', ['라마', '바사']], ['skip', []]], true, ['예배팀']]);
+  await until(() => ga.evaluate(() => (S.book.sats || []).length === 2));
+  ok('㉚ 교역자 앱: 같은 급함 한 줄(HB 께 알려 주세요) · 판에 적은 대처가 보임', [await satAl(ga), await ga.evaluate((id) => { openPane({ kind: 'visit', id }); return /라마 · 바사/.test($('#pane').innerText); }, VID)], [['예배팀 HB'], true]);
+  await ga.click('#pane [data-vsec="sat"]'); await sleep(300);
+  ok('㉚ 교역자는 토요 모임 판을 못 엶(보기만) · 자기 칸에 sats 없음', [await ga.evaluate(() => !!(S.pane && S.pane.edit)), JSON.stringify(await getDoc('rota/' + HB + '/staff/' + await ga.evaluate(() => FB.user.uid))).includes('sats')], [false, false]);
+  // 낡은 앱이 sats · satm 을 모른 채 책을 계정에 씀(set merge) → 문서의 sats 는 그대로 · HB 앱도 그대로
+  const nb = JSON.parse(JSON.stringify((await getDoc('rota/' + HB)).b18)); delete nb.sats; delete nb.satm; nb.at = Date.now();
+  await admin(db => db.doc('rota/' + HB).set({ b18: nb, v: 'old' }, { merge: true })); await sleep(1200);
+  ok('㉚ 낡은 앱이 써도 계정의 대처 기록 그대로 · HB 앱도 그대로', [(await getDoc('rota/' + HB)).b18.sats.length, await hb.evaluate(() => S.book.sats.filter(x => !x.del).length), await satAl(hb)], [2, 2, ['예배팀']]);
+  await hb.evaluate(() => closePane()); await ga.evaluate(() => closePane()); await sleep(300);
 }
 console.log('⑥ HB 가 이메일을 지우면');
 await hb.evaluate(() => personApply('pa', p => { delete p.email; }));

@@ -196,7 +196,7 @@ BLOCK7·Sweeter 작업과 **같은 때에 돌려도 된다** (2026-10-10 HB 물�
 판단(자료 모양 · 맞추기 · 한 주 보기)은 `<script id="rotation-core">` 에 모았고 `tests/test_rotation.js` 가 시험한다 — 고치면 시험부터 고친다.
 
 - 저장은 HB 파이어베이스 `rota/{uid}` 한 장(로그인 칸 이름 `rota`). 규칙 붙이기는 `docs/rotation/firestore-rules.md`.
-  쓰는 칸은 `WRITE_FIELD`(지금 `b16`) 하나, 옛 칸(`OLD_FIELDS`: `book` ~ `b15`)은 **읽어 합친 뒤 지운다**(`pickDoc` · `cloudSave`). ⚠️ 옛 칸이 있다는 것만으로 다시 쓰지 말 것 — 합친 책이 지금 칸과 같으면 그대로 둔다(낡은 앱이 다른 기기 · 숨은 탭에 열려 있으면 '지우며 씀 ↔ 또 씀' 이 끝없이 돌아 1초에 수십 번 다시 그렸다, 11/18 · `test_rotation` ㊹ · e2e ⑲). 모양을 또 바꿔 낡은 앱이 떨굴 칸이 생기면 새 칸을 열고 지금 칸을 `OLD_FIELDS` 에 넣는다 — 낡은 칸에 쓰지 말 것.
+  쓰는 칸은 `WRITE_FIELD`(지금 `b18`) 하나, 옛 칸(`OLD_FIELDS`: `book` ~ `b17`)은 **읽어 합친 뒤 지운다**(`pickDoc` · `cloudSave`). ⚠️ 옛 칸이 있다는 것만으로 다시 쓰지 말 것 — 합친 책이 지금 칸과 같으면 그대로 둔다(낡은 앱이 다른 기기 · 숨은 탭에 열려 있으면 '지우며 씀 ↔ 또 씀' 이 끝없이 돌아 1초에 수십 번 다시 그렸다, 11/18 · `test_rotation` ㊹ · e2e ⑲). 모양을 또 바꿔 낡은 앱이 떨굴 칸이 생기면 새 칸을 열고 지금 칸을 `OLD_FIELDS` 에 넣는다 — 낡은 칸에 쓰지 말 것.
   숙소 예약 화면 사진은 `rota/{uid}/img/{id}`(줄인 JPEG 한 장씩) — 책에는 id 만. 사람 `kind: 'lay'` = 교역자가 아닌 성도 인도자 · `kind: 'other'` = 담임 · 초청(담임목사님 · 사모님 · 강사) · `away` = 부재 · `pin` = 그 표시가 있는 주에는 분당 · `alias` = 시트에 다르게 적힌 이름 · `email` = 로그인 계정(내 일정 · R6).
   부산 예배 인도(R12 A)는 방문의 `lead` 한 칸 — 금요 · 주일 · LL 마다 `{ m: 'staff' | 'lay' (+ p = 성도 id) | 'relay'(중계) }`, 없으면 비움. 옛 칸(`fri` · `sunLead` · `sunLay` · `ll`)은 `normLead` 가 읽을 때만 옮기고 다시 쓰지 않는다. 교역자 인도만 머무는 날을 본다(`visitLeads`).
   **화면 용어(HB 11/17)**: 자료의 '방문'(`visits`)은 화면에서 언제나 **'부산 일정'** — '일정' 혼자 쓰지 말 것(내 일정 · 가능 일정 · 교회 일정 · 예배팀 일정과 섞인다). 특이사항 갈래 '방문자' 는 다른 뜻이라 그대로. 자료 이름(`visits` · `v|날짜`)은 바꾸지 않는다.
@@ -244,6 +244,8 @@ BLOCK7·Sweeter 작업과 **같은 때에 돌려도 된다** (2026-10-10 HB 물�
   알림 글 · 보낼 때 · 설정 다듬기(`rp…`)는 `rotation-core` 한 곳 — 서버는 `tools/make-rotapush-core.sh` 가 뗀 `rotation-core.gen.js` 를 쓴다(**손으로 고치지 말 것** · core 를 고치면 다시 만들어 함께 커밋, `check.sh` 가 막음). 서버에 같은 판단을 두 벌 쓰지 말 것.
   설정 · 등록 번호는 서버만 쓰는 `rotapush/{uid}`(보안 규칙에 없음) — 책 · `ui` · `staff` 칸에 넣지 말 것. BLOCK7 알림(`users/{uid}/pushTokens` · b7push)과 섞지 말 것 · 워커는 `/rotation/sw.js` 따로.
   서버는 `at <= 지금` 인 사람만 묻고 **보낼 때만** 표 둘(`gs/bteam` · `gs/bserve`)을, 책은 '내 부산 주만' · 교역자 · 카톡 글일 때만 읽는다 — 1분마다 책을 읽게 하지 말 것. 순서는 `docs/rotation/push-setup.md` · 시험 `test_rotapush` · `tests/rules/rotapush.e2e.mjs`.
+- **토요 모임(1128 D)**: 모임 목록 = 책의 `satm`(목록 관리 '토요 모임 목록', 처음 셋 오벧에돔 · 중고등부 교사 · 예배팀), 대처 기록 = 책의 `sats`(부산 일정 × 모임 한 줄) — 판단은 `rotation-core` 의 `satCheck`(도착 = 내려감 출발 + `ARRIVE_H` 시간 · 토요일에 머물 때만 · 교통편 시각이 없으면 짐작 안 함). HB 만 쓴다(교역자 칸 · `absorb` 에 넣지 말 것).
+  ⚠️ 방문 줄(`visits[].sat`)이나 `opts` 종류로 옮기지 말 것 — 낡은 앱이 모르는 칸 · 종류를 떨군 채 그 목록을 통째로 다시 써서 지운다. 새 목록 열쇠는 낡은 앱이 안 쓰니 계정(set merge)에 남는다(`test_rotation` (85) · e2e ㉚). 그래서 `WRITE_FIELD` 도 안 올렸다(올리면 그 칸을 모르는 알림 서버가 책을 못 읽는다).
 - **부산 교역자는 `visits` 한 곳에만** 적는다. 예배 구성의 '부산 교역자' 줄은 거기서 읽어 보여 준다(두 시트가 어긋나던 까닭).
 - **예배팀 일정(R13)**: 서버 `gcal-functions/src/worship.js`(+ `worship-core.js` · `test_worship`)가 2시간마다 예배팀 API 를 **읽기만** 해 `rota/{HB}/ext/worship` 에 기간 통째로 바꿔 끼운다(쓰기 규칙 없음 = 서버만). 열쇠는 Secret Manager `SCHEDULE_API_KEY` — 값을 코드 · 저장소 · 로그 · 화면에 두지 말 것, 앱이 예배팀 API 를 직접 부르지 말 것.
   저장하는 사람은 **인도자 전원 + 우리 명단 분만**(나머지 팀원은 버림 — 예배팀 개발자께 한 약속). 이름 맞추기 명단은 HB 앱이 문서 맨 위 `wkeys`(+ `wpull`)에 적는다 — 책(`b10`)에 넣지 말 것. 겹침은 `worshipClash` (미정 = 노랑). 순서는 `docs/rotation/worship-setup.md`.
