@@ -209,8 +209,8 @@ sc.eq('⑫ 시작까지: 18분 뒤 · 1시간 넘으면 시간 · 진행 중 · 
   [A.svUntil(c1, { date: '2026-11-01', min: 9 * 60 + 12 }, T2), A.svUntil(c1, { date: '2026-11-01', min: 8 * 60 }, T2), A.svUntil(c1, { date: '2026-11-01', min: 10 * 60 }, T2), A.svUntil(c1, { date: '2026-11-01', min: 12 * 60 }, T2), A.svUntil(c1, { date: '2026-10-31', min: 0 }, T2), A.svUntil(c1, { date: '2026-11-01', min: 0 }, {})],
   ['18분 뒤 시작', '1시간 30분 뒤 시작', '진행 중', '끝남', '', '']);
 sc.eq('⑫ 설정 다듬기: 이름 20자 · 때는 HH:MM 로 · 틀린 때 · 모르는 예배는 버림',
-  J(A.svNormCfg({ lead: '  가나다   목사  ', times: { '1': '9:30', '2': '25:00', LL: '17:00 ', X: '10:00', F: 'x' }, at: 5, more: 1 })), { lead: '가나다 목사', times: { '1': '09:30', LL: '17:00' }, at: 5 });
-sc.eq('⑫ 설정이 없으면 빈 설정', J(A.svNormCfg(null)), { lead: '', times: {}, at: 0 });
+  J(A.svNormCfg({ lead: '  가나다   목사  ', times: { '1': '9:30', '2': '25:00', LL: '17:00 ', X: '10:00', F: 'x' }, at: 5, more: 1 })), { lead: '가나다 목사', times: { '1': '09:30', LL: '17:00' }, pray: {}, guide: {}, at: 5 });
+sc.eq('⑫ 설정이 없으면 빈 설정', J(A.svNormCfg(null)), { lead: '', times: {}, pray: {}, guide: {}, at: 0 });
 
 // ⑭ 가져오기 바로잡기(S2c, HB 11/26) — 지어낸 이름. 10월 탭에도 11/1 이 있고, 그 날 3부에 11월 탭에는 없는 '내부안내 · 내부주보' 칸이 있다
 const pc = (date, svc, role, pl, names) => ({ date, svc, role, pl, names });
@@ -261,7 +261,7 @@ sc.eq('⑪ 메뉴 단추는 svCan 일 때만', /svCan\(\) \? '<button class="btn
 const v2 = HTML.slice(HTML.indexOf('/* ---------- 분당 예배위원 열람 (1122-V S2)'), HTML.indexOf('/* ---------- 구글 자료 (1121-G G1'));
 sc.eq('⑬ 열람 구역을 찾음', v2.length > 1000, true);
 sc.eq('⑬ 계정에 쓰는 곳은 설정 저장 하나(sv/cfg · 정한 칸만) · update · delete 없음 · 월 판 · 책 · 교역자 칸 안 씀',
-  [(v2.match(/\.(set|update|delete|add)\(/g) || []).length, /svRef\('cfg'\)\.set\(c, \{ mergeFields: \['lead', 'times', 'at'\] \}\)/.test(v2), /svmRefT\([^)]*\)\.set|saveBook|cloudSave|collection\('staff'\)|WRITE_FIELD/.test(v2)], [1, true, false]);
+  [(v2.match(/\.(set|update|delete|add)\(/g) || []).length, /svRef\('cfg'\)\.set\(c, \{ mergeFields: \['lead', 'times', 'pray', 'guide', 'at'\] \}\)/.test(v2), /svmRefT\([^)]*\)\.set|saveBook|cloudSave|collection\('staff'\)|WRITE_FIELD/.test(v2)], [1, true, false]);
 sc.eq('⑬ 설정 저장은 HB(미리보기)만', /async function svCfgSave\(\) \{\n  if \(!svCan\(\)\) return;/.test(v2), true);
 sc.eq("⑬ 명단(sv/people) · 고른 파일(sv/src)은 읽지 않음 · 실시간 듣기(onSnapshot) 없음", [/svRef\('people'\)|svRef\('src'\)/.test(v2), /onSnapshot/.test(v2)], [false, false]);
 sc.eq('⑬ 월 판은 팀 문서에서(교역자 · 성도 = FB.team · HB = 자기 uid)', [/FB\.role === 'staff' \|\| FB\.role === 'serve' \? \(FB\.team \|\| ''\) : FB\.role === 'owner' \? FB\.user\.uid/.test(v2), /collection\('rota'\)\.doc\(SVV\.team\)\.collection\('svm'\)/.test(v2)], [true, true]);
@@ -331,6 +331,18 @@ sc.eq('⑬ 열람 구역 화면 글에 HB 없음(성도 화면 = 담당 교역�
   sc.eq("⑰ 이름은 어디서나 '섬김 로테이션'(탭 제목 · 머리 · 홈 화면)", [/<title>섬김 로테이션<\/title>/.test(HTML), /alt="">섬김 로테이션<span id="ver-top">/.test(HTML), /content="섬김 로테이션">/.test(HTML), /교역자 로테이션<\/title>|alt="">교역자 로테이션/.test(HTML)], [true, true, true, false]);
   const man = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'rotation', 'manifest.json'), 'utf8'));
   sc.eq("⑰ 홈 화면 앱 이름(manifest)도 '섬김 로테이션'", [man.name, man.short_name], ['섬김 로테이션', '섬김 로테이션']);
+}
+
+// ⑱ 1128-8 — 예배마다 기도 · 안내 시작 시각(적으면 그 시각, 비면 규칙대로) · 설정 읽기
+sc.eq('⑱ 기도 · 안내를 적으면 그 시각', J(A.svPrep('1', '09:00', { pray: '08:35', guide: '8:45' })), { start: '9:00', pray: '8:35', guide: '8:45' });
+sc.eq('⑱ 비우면 규칙대로(주일 20 · 15분 전)', J(A.svPrep('1', '09:00', { pray: '', guide: '' })), J(A.svPrep('1', '09:00')));
+sc.eq('⑱ 한쪽만 적어도 됨', J(A.svPrep('F', '20:00', { guide: '19:30' })), { start: '20:00', pray: '19:30', guide: '19:30' });
+sc.eq('⑱ 설정 읽기: pray · guide 도 예배 열쇠 · 시각 꼴만', J(A.svNormCfg({ times: { '1': '09:00' }, pray: { '1': '8:35', X: '1:00', '2': '99:00' }, guide: { LL: '15:20' } })), { lead: '', times: { '1': '09:00' }, pray: { '1': '08:35' }, guide: { LL: '15:20' }, at: 0 });
+{
+  const HTML = fs.readFileSync(path.join(__dirname, '..', 'rotation', 'index.html'), 'utf8');
+  sc.eq('⑱ 탭 순서 = 주간 · 월간 · 예배위원 · 부산 · 교역자들', /const ALL_TABS = \[\{ id: 'week'[^\]]*\{ id: 'month'[^\]]*\{ id: 'serve'[^\]]*\{ id: 'busan'[^\]]*\{ id: 'people'/.test(HTML), true);
+  sc.eq('⑱ 로그인 문에 "예배위원 · 교역자" 줄 · 이름 안내 글 없음', [/gwho">예배위원/.test(HTML), /명단에 적힌 이름 그대로/.test(HTML)], [false, false]);
+  sc.eq('⑱ 설정 시각은 시 · 분 고르기(돌아가는 time 칸 아님) · 저장은 pray · guide 포함', [/id="sv-t-\$\{s\.k\}"[^>]*type="time"/.test(HTML), /mergeFields: \['lead', 'times', 'pray', 'guide', 'at'\]/.test(HTML), /svTmSel\('sv-' \+ f/.test(HTML)], [false, true, true]);
 }
 
 sc.done();
