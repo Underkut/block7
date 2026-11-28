@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1128-1 -->
+<!-- PLAUDHUB v. 26-1128-2 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -119,6 +119,10 @@ select.field{appearance:auto}
 .seg button{flex:1;font-size:12px;padding:6px 0;border-radius:9px;color:var(--sub);white-space:nowrap}
 .seg button.on{background:var(--chip);color:var(--chip-ink);font-weight:600}
 .seg button i{font-style:normal;font-size:10px;opacity:.75;margin-left:3px}
+.seg.rseg{margin:0;flex:none;width:216px;background:var(--line)}
+.seg.rseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.rnote{font-size:12px;margin:4px 0 0}
+.gdrow .grow{flex:1;min-width:0}.gdrow .act{flex:none}
 .bar{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 10px 8px 14px;margin:0 0 8px;font-size:13.5px}
 .bar .grow{flex:1;min-width:0}
 .card.mac.off{padding:10px 16px}
@@ -198,9 +202,9 @@ select.field{appearance:auto}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1128-1";
+const APP_VERSION = "v. 26-1128-2";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1125-1';
+const HELPER_LATEST = 'h. 26-1128-1';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -270,13 +274,14 @@ const PIPE = {
   get: ['curl', '-fL', '--retry', '2', '-sS', '-K', '-', '-o', '{ogg}'],
   wav: ['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-i', '{ogg}', '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', '{wav}'],
   cut: ['ffmpeg', '-nostdin', '-hide_banner', '-loglevel', 'error', '-y', '-i', '{ogg}', '-t', '{sec}', '-ar', '16000', '-ac', '1', '-c:a', 'pcm_s16le', '{wav}'],
-  stt: ['{bin}', '-m', '{model}', '-l', 'ko', '-mc', '0', '-f', '{wav}', '-otxt', '-of', '{out}', '-pp'],   // -mc 0 = 앞 글에 끌려 같은 말을 되풀이하지 않게(P3e)
+  stt: ['{bin}', '-m', '{model}', '-l', 'ko', '-mc', '0', '-t', '{t}', '-f', '{wav}', '-otxt', '-of', '{out}', '-pp'],   // -mc 0 = 앞 글에 끌려 같은 말을 되풀이하지 않게(P3e) · -t = 계산 일꾼 수(1128 ④ resPlan)
   tr: ['plaud', 'transcript', '{id}', '-o', '{out}'],   // PLAUD 전사문(있으면 파일을 만들고, 없으면 안 만듦 — CLI 0.3.15 원본 확인)
   model: ['curl', '-fL', '--retry', '2', '-sS', '-o', '{part}', '{url}'],   // INSTALLS.model (전사 모델 설치 — 공개 주소)
 };
 function pipeArgv(key, v) {
   const t = PIPE[key]; if (!t) throw new Error('표에 없는 명령');
   if (key === 'stt' && !WHISPER_BINS.includes(v && v.bin)) throw new Error('모르는 전사 도구');
+  if (key === 'stt' && !(Number.isInteger(+v.t) && +v.t >= 1 && +v.t <= 64)) throw new Error('일꾼 수가 이상합니다');
   return t.map(a => a.replace(/\{(\w+)\}/g, (_, k) => { if (!v || v[k] == null || v[k] === '') throw new Error('빈 칸 ' + k); return String(v[k]); }));
 }
 // plaud audio 글: 'Audio Download URL:' 다음 줄(또는 같은 줄)에 주소 하나. 모르는 꼴이면 멈춘다. 까닭에 주소를 싣지 않는다
@@ -314,7 +319,7 @@ function workLabel(J, nowMs) {
   if (!J) return '쉼';
   const min = Math.max(0, Math.floor((nowMs - (J.t0 || nowMs)) / 60e3)), pct = Number.isFinite(J.pct) ? ' (' + J.pct + '%)' : '';
   if (J.kind === 'test') return '모델 시험 — ' + (J.step === 'stt' ? (J.model || '') + ' 전사 중' + pct + (J.of ? ' · ' + J.k + '/' + J.of : '') : '소리 받는 중');
-  return J.step === 'get' ? '녹음 받는 중' : J.step === 'stt' ? '전사 중 ' + (min + 1) + '분째' + pct : '드라이브에 쓰는 중';
+  return J.step === 'get' ? '녹음 받는 중' : J.step === 'stt' ? '전사 중 ' + (min + 1) + '분째' + pct + (J.lv && J.lv !== RES_DEFAULT ? ' · ' + resLabel(J.lv) : '') : '드라이브에 쓰는 중';
 }
 // Mac '하는 일' 글('전사 중 6분째 (42%)')에서 줄에 보일 진행 · 남은 시간 — 지난 시간과 진행률로 셈('n분째' 는 n번째 분이라 지난 시간은 n - 0.5분)
 function sttInfo(doing) {
@@ -616,6 +621,24 @@ function idFromTxt(file, head) {
 function txtBody(content) { const s = String(content || ''), i = s.indexOf('\n---\n'); return i < 0 ? s : s.slice(i + 5).replace(/^\n/, ''); }
 // 자동 전사는 Mac 마다(HB 11/23) — 설정 문서 auto = { Mac 이름: false }. 적힌 것이 없으면 켜짐
 function autoOn(settings, mac) { const a = settings && settings.auto; return !(a && typeof a === 'object' && a[mac] === false); }
+/* ---------- (1128 ④) 전사 힘 — Mac 마다 Power · Middle · Light (HB 11/28) ----------
+   설정 문서 res = { Mac 이름: 'mid' | 'light' }. 적힌 것이 없으면 Power(지금까지와 같음). 자동 전사(auto)와 같은 꼴 — 두 Mac 의 쓰임 · 코어 수가 달라서 Mac 마다.
+   whisper 를 돌릴 때 계산 일꾼 수(-t)와 작업 우선순위(nice 0 보통 ~ 19 가장 낮음)를 정한다. 기억(메모리)은 모델 크기로 정해져 단계와 상관없이 거의 같다. */
+const RES = [
+  { k: 'power', label: 'Power', note: '전부 써서 가장 빨리 (지금까지와 같음)' },
+  { k: 'mid', label: 'Middle', note: '다른 작업에 지장 없게 — 일꾼 절반 · 우선순위 낮춤' },
+  { k: 'light', label: 'Light', note: '다른 작업을 많이 할 때 — 일꾼 하나 · 우선순위 가장 낮게 · 전사가 몇 배 오래' },
+];
+const RES_DEFAULT = 'power';
+function resOf(settings, mac) { const r = settings && settings.res, v = r && typeof r === 'object' && !Array.isArray(r) ? r[mac] : ''; return RES.some(x => x.k === v) ? v : RES_DEFAULT; }
+function resLabel(k) { return (RES.find(x => x.k === k) || RES[0]).label; }
+// t = whisper 일꾼 수 · nice = 우선순위(ffmpeg · whisper 에) · slow = 시간 제한을 늘리는 배수. Power 는 whisper.cpp 기본값 min(4, 코어 수) 그대로 — 지금과 같다
+function resPlan(level, cpus) {
+  const full = Math.min(4, Math.max(1, Math.floor(+cpus) || 1));
+  if (level === 'light') return { t: 1, nice: 19, slow: 4 };
+  if (level === 'mid') return { t: Math.max(1, Math.floor(full / 2)), nice: 10, slow: 2 };
+  return { t: full, nice: 0, slow: 1 };
+}
 function canRemoveModel(id, settings) { return MODELS.some(m => m.id === id) && id !== settingsOf(settings).model; }
 
 /* ---------- 잠근 사본 (HB 11/23 '가') ----------
@@ -870,6 +893,47 @@ function inboxHas(values, recId) {
 // 계기판 줄 · 판에 보일 초안 상태
 function drLabel(dr) { return { wait: '초안 기다림', run: '초안 만드는 중', ok: '초안', fail: '초안 실패', sent: '대기함에 넣음' }[dr] || ''; }
 
+/* ---------- (1128 ①) 지침 여럿 — 키워드에 따라 다른 지침 (HB 11/28) ----------
+   설정 문서 gd = [{ id: 'g_…', n: 이름, kw: [연결 키워드] }] — 차례가 고르는 차례(맨 위가 먼저). 이름 · 키워드만, 본문은 잠가서 cfg/{id} 에만.
+   기본 지침 = id 'guide' · 이름 '심방' — 예전 지침 하나(cfg/guide)가 그대로 이어진다(옮기지 않음). 목록(gd)에는 넣지 않고 늘 받침.
+   어느 지침으로 만드나(guideFor): HB 가 고른 것(일감 gd) → 제목에 걸린 키워드가 연결된 지침(맨 위) → 기본. 답 꼴(AI_PACKET)은 어느 지침이든 늘 덧붙는다. */
+const GD_BASE = 'guide', GD_BASE_NAME = '심방', GD_MAX = 12, GD_NAME = 20, GD_ID_RE = /^g_[a-z0-9]{4,20}$/;
+function gdName(n) { return String(n == null ? '' : n).replace(/\s+/g, ' ').trim().slice(0, GD_NAME); }
+function gdList(settings) {
+  const a = settings && Array.isArray(settings.gd) ? settings.gd : [], out = [], seen = new Set();
+  for (const g of a) { if (!g || typeof g !== 'object' || !GD_ID_RE.test(String(g.id || '')) || seen.has(g.id)) continue; seen.add(g.id);
+    out.push({ id: g.id, n: gdName(g.n) || '지침', kw: kwtOf(g.kw) }); if (out.length >= GD_MAX) break; }
+  return out;
+}
+// 메뉴 · 고르기 판에 보일 차례: 기본(심방)이 맨 위, 그 밑에 더한 지침
+function gdAll(settings) { return [{ id: GD_BASE, n: GD_BASE_NAME, kw: [], base: true }].concat(gdList(settings)); }
+function gdOf(settings, id) { return gdAll(settings).find(g => g.id === id) || null; }
+// 제목에 걸린 키워드가 연결된 지침 — 여럿이면 목록 맨 위. 없으면 null
+function gdHit(name, settings) { return gdList(settings).find(g => g.kw.length && kwHit(name, g.kw)) || null; }
+function guideFor(rec, job, settings) {
+  const pick = job && job.gd; if (pick === GD_BASE || (pick && gdList(settings).some(g => g.id === pick))) return pick;   // 지운 지침을 골라 뒀으면 아래로
+  const h = gdHit(rec && rec.n, settings); return h ? h.id : GD_BASE;
+}
+// [초안까지] · [초안 만들기] 에서 지침을 물을까 — 더한 지침이 있고, 키워드에 안 걸린 녹음일 때
+function gdAsk(rec, settings) { const s = settingsOf(settings); return gdList(settings).length > 0 && !kwWhich(rec && rec.n, s.kw, s.kwt); }
+function gdNewId(ms, rnd) { return 'g_' + Math.max(0, Math.floor(+ms || 0)).toString(36).padStart(8, '0') + Math.floor((Number.isFinite(rnd) ? rnd : 0) * 1296).toString(36).padStart(2, '0'); }
+// 더하기 · 고치기 — { list, err }. 이름이 비거나 같은 이름이 있으면 알림. 차례는 그대로(새것은 맨 뒤)
+function gdPut(settings, g) {
+  const cur = gdList(settings), n = gdName(g && g.n), id = g && g.id;
+  if (!GD_ID_RE.test(String(id || ''))) return { list: cur, err: '지침 이름표가 이상합니다' };
+  if (!n) return { list: cur, err: '지침 이름을 적어 주세요' };
+  if (n === GD_BASE_NAME || cur.some(x => x.id !== id && x.n === n)) return { list: cur, err: '\'' + n + '\' 이름의 지침이 이미 있습니다' };
+  const v = { id, n, kw: kwtOf(g.kw) }, i = cur.findIndex(x => x.id === id);
+  if (i < 0 && cur.length >= GD_MAX) return { list: cur, err: '지침은 ' + (GD_MAX + 1) + '개(기본 포함)까지입니다' };
+  return { list: i < 0 ? cur.concat([v]) : cur.map(x => (x.id === id ? v : x)), err: '' };
+}
+function gdDel(settings, id) { return gdList(settings).filter(g => g.id !== id); }
+// 한 칸 위로(dir -1) · 아래로(+1) — 맨 위가 키워드 겹칠 때 먼저
+function gdMove(settings, id, dir) {
+  const l = gdList(settings), i = l.findIndex(g => g.id === id), j = i + (dir < 0 ? -1 : 1);
+  if (i < 0 || j < 0 || j >= l.length) return l; const t = l[i]; l[i] = l[j]; l[j] = t; return l;
+}
+
 var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS, RENEW_MS, ALIVE_MS, DEFAULT_KW, KW_MAX, KW_LEN, DAY_CHOICES, DEFAULT_DAYS,
   MODELS, DEFAULT_MODEL, modelOf, modelUrl, READY, INSTALLS, CMD_WHAT, stripAnsi, durSec, parseRecent, parseFileDetail, apiMs, kst, kstLabel, durLabel, agoLabel,
   cleanKw, normKw, addKw, removeKw, kwHit, kwtOf, kwAdd, kwWhich, pickState, isPicked, tapPick, tapPick2, sttInfo, sttLabel, settingsOf, estMin, listView, macView, normMac, DEL_CAP, recPlan,
@@ -881,7 +945,8 @@ var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS
   TABS, tabOf, inTab, titleRest, hhmm, dayKey, dayLabel, LONG_SEC, GONE_CAP, gonePlan, locateTxt,
   stripMd, isPName, PLAUD_WAIT_MS, plaudWaitUntil, waitPlaud, looksStuck,
   AI_URL, DR_ST, DR_LEASE_MS, DRAFT_MAX, GUIDE_MAX, FB_MAX, AI_KEY_RE, INBOX_TAB_NAME, PK_VERSION, INBOX_COLS, aiOf, aiModels, AI_NEED, PRICE_MAX, priceOf, aiModelFor, monthKey, MONTH_RE, useOf, fieldKey, useWrite, useView, usdLabel, krwLabel, tokLabel, useLine, RULES_OLD, MAC_NEW, AI_GUIDE, AI_PACKET, aiSystem,
-  aiMessages, aiRetry, aiParse, aiErr, drAuto, drTake, inboxRow, inboxHas, drLabel };
+  aiMessages, aiRetry, aiParse, aiErr, drAuto, drTake, inboxRow, inboxHas, drLabel,
+  RES, RES_DEFAULT, resOf, resLabel, resPlan, GD_BASE, GD_BASE_NAME, GD_MAX, GD_NAME, GD_ID_RE, gdName, gdList, gdAll, gdOf, gdHit, guideFor, gdAsk, gdNewId, gdPut, gdDel, gdMove };
 </script>
 
 <header class="top">
@@ -950,7 +1015,7 @@ function demoData() {
     disk: { free: 41.2e9, models: 1.06e9, work: { [id('a')]: 23.4e6 } },
     ready: { brew: true, node: true, ffmpeg: true, whisper: true, model: true, plaud: true, login: true, drive: true }, aik: true, aim: ['gpt-9', 'gpt-9-mini', 'gpt-9-nano'] },
     '사무실': { id: '사무실', at: n - 5 * H, doing: '쉼', v: 'h. 26-1120-1', ready: { brew: false, node: false } } };
-  S.settings = { kw: ['심방'], kwt: ['회의'], days: 14, model: DEFAULT_MODEL, auto: { '사무실': false }, kdf: { s: 'ZGVtbw==', it: 600000, iv: '', c: '' },
+  S.settings = { kw: ['심방', '셀모임'], kwt: ['회의'], days: 14, model: DEFAULT_MODEL, auto: { '사무실': false }, res: { '집': 'mid' }, gd: [{ id: 'g_demo01', n: '셀모임', kw: ['셀모임'] }, { id: 'g_demo02', n: '상담', kw: [] }], kdf: { s: 'ZGVtbw==', it: 600000, iv: '', c: '' },
     ai: { on: true, auto: 'gpt-9-mini', big: 'gpt-9', price: { 'gpt-9-mini': [0.1, 0.5], 'gpt-9': [1, 5] }, krw: 1400 } };   // 미리보기는 지어낸 모델 이름
   S.use = { 'gpt-9-mini': { i: 41200, o: 9800, n: 9 }, 'gpt-9': { i: 5200, o: 1900, n: 1 } };
   FB.user = { email: '미리보기 (저장 안 됨)', uid: 'demo' }; FB.ready = true;
@@ -1007,11 +1072,14 @@ function settings() { return settingsOf(S.settings); }
 async function saveSettings(patch) {
   const raw = Object.assign({}, S.settings || {}), next = Object.assign({}, raw, patch);
   if (patch.auto) next.auto = Object.assign({}, raw.auto || {}, patch.auto);
+  if (patch.res) next.res = Object.assign({}, raw.res || {}, patch.res);   // (1128 ④) Mac 마다 — 다른 Mac 값은 그대로(계정에도 merge)
   S.settings = next; render(); renderPane();
   if (DEMO) return true;
   try { await base().set(patch, { merge: true }); return true; }
   catch (e) { toast(/permission/i.test(e.code || e.message || '') ? '저장하지 못했습니다\n' + RULES_OLD + ' (docs/plaudhub/firestore-rules.md)' : '저장하지 못했습니다\n' + (e.message || '')); return false; }
 }
+function setRes(mac, k) { const r = RES.find(x => x.k === k); if (!r || resOf(S.settings, mac) === k) return;
+  saveSettings({ res: { [mac]: k } }); toast(mac + ' Mac 전사 힘 ' + r.label + '\n' + r.note.split(' — ')[0] + (aliveMacs().some(x => x.name === mac && /전사 중/.test(x.doing)) ? '\n(지금 하는 전사는 우선순위만 바뀌고 다음 녹음부터 온전히)' : '')); }
 function setAuto(mac, on) { saveSettings({ auto: { [mac]: !!on } }); toast(mac + ' Mac 자동 전사 ' + (on ? '켬\n고른 녹음을 저절로 이어 합니다' : '끔\n지금 하던 전사만 끝내고 멈춥니다')); }
 
 /* ---------- 잠근 사본: 이 기기의 키 · 복사 · 받기 (P3b) ----------
@@ -1075,6 +1143,7 @@ function selPrune(rows) { for (const id of [...S.sel]) { const r = rows.find(x =
 function pickWrite(id, w) {   // 화면 쪽 일감을 바꾸고 계정에 쓸 칸을 돌려준다
   const prev = S.jobs[id] || null, job = Object.assign({}, prev || { id }, { pick: w.pick }), data = { pick: w.pick };
   if (w.dr === 'wait') { job.dr = 'wait'; data.dr = 'wait'; } else if (w.dr === 'del') { delete job.dr; if (!DEMO) data.dr = firebase.firestore.FieldValue.delete(); }
+  if (w.gd) { job.gd = w.gd; data.gd = w.gd; }   // (1128 ①) HB 가 고른 지침
   S.jobs[id] = job; return data;
 }
 async function setPick(id, st) {
@@ -1084,9 +1153,12 @@ async function setPick(id, st) {
   try { await base().collection('job').doc(id).set(data, { merge: true }); }
   catch (e) { toast('고르지 못했습니다\n' + (e.message || '')); }
 }
-async function commitSel(draft) {
-  const ids = [...S.sel]; S.sel.clear(); if (!ids.length) return render();
-  const ws = ids.map(id => [id, pickWrite(id, tapPick2('none', !!draft, S.jobs[id] || null))]); render();
+// (1128 ①) [초안까지] — 키워드에 안 걸린 녹음이고 더한 지침이 있으면 먼저 지침을 묻는다(기본 = 심방). gd = 고른 지침
+async function commitSel(draft, gd, only) {
+  const ids = only || [...S.sel]; if (!ids.length) return render();
+  if (draft && !gd && ids.some(id => gdAsk(S.recs[id], S.settings))) return openPane({ kind: 'gdpick', ids, then: 'commit', sel: GD_BASE });
+  for (const id of ids) S.sel.delete(id);
+  const ws = ids.map(id => [id, pickWrite(id, Object.assign(tapPick2('none', !!draft, S.jobs[id] || null), draft && gd ? { gd } : {}))]); render();
   if (DEMO) return;
   try { await Promise.all(ws.map(([id, data]) => base().collection('job').doc(id).set(data, { merge: true }))); }
   catch (e) { toast('고르지 못했습니다\n' + (e.message || '')); }
@@ -1159,7 +1231,8 @@ async function draftOf(id) {
 }
 function openDraft(id) { openPane({ kind: 'draft', id, fb: '', err: '', loading: false, seen: null }); }
 // 초안 만들기 · 다시 만들기 — 일감에 'wait' 만 적으면 열쇠가 있는 Mac 이 1분 안에 집는다. 고칠 점은 잠가서 초안 문서에
-async function drMake(id, again) {
+async function drMake(id, again, gd) {
+  if (!again && !gd && gdAsk(S.recs[id], S.settings)) return openPane({ kind: 'gdpick', ids: [id], then: 'make', sel: GD_BASE });   // (1128 ①) 지침 고르기
   if (DEMO) return toast('미리보기에서는 보내지 않습니다');
   const fb = again ? String(($('#dr-fb') || {}).value || '').trim() : '', k = devKey();
   if (fb && !k) return openPane({ kind: 'lock' });
@@ -1167,7 +1240,7 @@ async function drMake(id, again) {
     const dref = base().collection('draft').doc(id), del = firebase.firestore.FieldValue.delete();
     if (fb) { const e = await encText(k, fb.slice(0, FB_MAX)); await dref.set({ fc: e.c, fiv: e.iv }, { merge: true }); }
     else await dref.update({ fc: del, fiv: del }).catch(() => { });   // 고칠 점 없이 다시 = 처음부터
-    await base().collection('job').doc(id).set({ dr: 'wait', dre: del }, { merge: true });
+    await base().collection('job').doc(id).set(Object.assign({ dr: 'wait', dre: del }, gd ? { gd } : {}), { merge: true });
     delete DRAFT[id]; if (S.pane && S.pane.kind === 'draft') S.pane.fb = '';
     toast((fb ? '고칠 점을 넣어 다시 만듭니다' : again ? '초안을 처음부터 다시 만듭니다' : 'AI 초안을 만들라고 보냈습니다') + '\n' + (aiMacs().some(m => macView(m, now()).alive) ? '1 ~ 3분쯤 걸립니다' : 'OpenAI 열쇠가 있는 Mac 이 켜지면 만듭니다'));
   } catch (e) { toast('보내지 못했습니다\n' + (e.message || '')); }
@@ -1209,24 +1282,47 @@ async function drApprove(id) {
   } catch (e) { toast('대기함에 넣지 못했습니다\n' + (e.message || '')); }
   S.apBusy = false; renderPane();
 }
-// 지침 — 계정에는 잠가서(cfg/guide). 없으면 기본(ChatGPT 운영 지침 v2.2)
-async function guideOpen() {
-  openPane({ kind: 'guide', text: null, custom: false, err: '' });
-  if (!devKey()) return;
-  if (DEMO) { S.pane.text = AI_GUIDE; return renderPane(); }
-  try { const d = await base().collection('cfg').doc('guide').get(); const P = S.pane; if (!P || P.kind !== 'guide') return;
+// 지침 — 계정에는 잠가서. 기본 '심방' = cfg/guide(없으면 ChatGPT 운영 지침 v2.2) · 더한 지침 = cfg/g_…(1128 ①, 이름 · 연결 키워드는 설정 gd)
+function guideList() { openPane({ kind: 'guides' }); }
+async function guideOpen(id) {
+  const g = id === 'new' ? null : gdOf(S.settings, id || GD_BASE); if (id !== 'new' && !g) return guideList();
+  const P = { kind: 'guide', id: g ? g.id : gdNewId(Date.now(), Math.random()), isNew: !g, base: !!(g && g.base), n: g ? g.n : '', kw: new Set(g ? g.kw : []), text: g ? null : AI_GUIDE, custom: false, err: '' };
+  openPane(P);
+  if (!g || !devKey()) return renderPane();
+  if (DEMO) { P.text = AI_GUIDE; return renderPane(); }
+  try { const d = await base().collection('cfg').doc(P.id).get(); if (S.pane !== P) return;
     if (d.exists && d.data().c) { P.text = await decText(devKey(), d.data()); P.custom = true; } else P.text = AI_GUIDE;
-  } catch (e) { if (S.pane) S.pane.err = e.message || '열지 못했습니다'; }
+  } catch (e) { P.err = e.message || '열지 못했습니다'; }
   renderPane();
 }
+// 판을 다시 그리기 전에 적던 글을 판에 담아 둔다(글자 칸이 지워지지 않게)
+function guideKeep() { const P = S.pane; if (!P || P.kind !== 'guide') return P; const t = $('#gd-tx'), n = $('#gd-n'); if (t) P.text = t.value; if (n) P.n = n.value; return P; }
 async function guideSave(reset) {
+  const P = guideKeep(); if (!P || P.kind !== 'guide') return;
   if (DEMO) return toast('미리보기에서는 저장하지 않습니다');
-  const k = devKey(), t = String(($('#gd-tx') || {}).value || '').trim();
+  const k = devKey(), t = String(P.text || '').trim();
   try {
-    if (reset || !t || t === AI_GUIDE.trim()) { await base().collection('cfg').doc('guide').delete(); toast('처음 지침(v2.2)으로 돌렸습니다\n다음 초안부터 따릅니다'); }
-    else { if (t.length > GUIDE_MAX) throw new Error(GUIDE_MAX + '자까지 적을 수 있습니다'); const e = await encText(k, t); await base().collection('cfg').doc('guide').set({ c: e.c, iv: e.iv, v: 1 }); toast('지침을 저장했습니다 (잠가서)\n다음 초안부터 따릅니다'); }
-    closePane();
+    if (P.base) {
+      if (reset || !t || t === AI_GUIDE.trim()) { await base().collection('cfg').doc(GD_BASE).delete(); toast('심방 지침을 처음 지침(v2.2)으로 돌렸습니다\n다음 초안부터 따릅니다'); }
+      else { if (t.length > GUIDE_MAX) throw new Error(GUIDE_MAX + '자까지 적을 수 있습니다'); const e = await encText(k, t); await base().collection('cfg').doc('guide').set({ c: e.c, iv: e.iv, v: 1 }); toast('심방 지침을 저장했습니다 (잠가서)\n다음 초안부터 따릅니다'); }
+      return guideList();
+    }
+    const r = gdPut(S.settings, { id: P.id, n: P.n, kw: [...P.kw] }); if (r.err) throw new Error(r.err);
+    if (!t) throw new Error('지침 본문을 적어 주세요');
+    if (t.length > GUIDE_MAX) throw new Error(GUIDE_MAX + '자까지 적을 수 있습니다');
+    const e = await encText(k, t); await base().collection('cfg').doc(P.id).set({ c: e.c, iv: e.iv, v: 1 });   // 본문 먼저(잠가서) → 이름 · 키워드 목록
+    if (!(await saveSettings({ gd: r.list }))) return;
+    toast('\'' + gdName(P.n) + '\' 지침을 저장했습니다 (잠가서)\n' + (P.kw.size ? '키워드 ' + [...P.kw].join(' · ') + ' 녹음은 이 지침으로' : '연결 키워드 없음 — 고를 때만 씁니다'));
+    guideList();
   } catch (e) { toast('저장하지 못했습니다\n' + (e.message || '')); }
+}
+async function guideDel() {
+  const P = S.pane; if (!P || P.kind !== 'guide' || P.base || P.isNew) return;
+  if (DEMO) return toast('미리보기에서는 지우지 않습니다');
+  if (!confirm('\'' + (gdOf(S.settings, P.id) || {}).n + '\' 지침을 지울까요?\n이 지침에 걸리던 녹음은 심방 지침으로 만듭니다 (이미 만든 초안은 그대로)')) return;
+  if (!(await saveSettings({ gd: gdDel(S.settings, P.id) }))) return;   // 목록 먼저 → 본문
+  await base().collection('cfg').doc(P.id).delete().catch(() => { });
+  toast('지침을 지웠습니다'); guideList();
 }
 async function aiKeyGive(clear) {
   const k = clear ? '' : String(($('#ai-key') || {}).value || '').trim();
@@ -1331,13 +1427,20 @@ function macHtml(v) {
     + '<div class="doing">' + esc('하는 일: ' + v.doing) + (v.old ? ' · <button class="act" style="color:var(--ac)" data-act="cmd" data-mac="' + esc(v.name) + '" data-w="update">도우미 새로 받기</button>' : '') + '</div>'
     + (v.err ? '<div class="err">' + esc(v.err) + '</div>' : '')
     + (last && now() - (last.at || 0) < 86400e3 ? '<div class="err">' + esc((INSTALLS[last.what] || {}).title || last.what) + ' 실패: ' + esc(String(last.log || '').split('\n').filter(Boolean).slice(-2).join('\n')) + '</div>' : '')
-    + autoHtml(v) + fold + (open ? '<ul class="ready">' + v.ready.map(li).join('') + '</ul>' + diskHtml(v) + testHtml(v) : '') + '</div>';
+    + autoHtml(v) + resHtml(v) + fold + (open ? '<ul class="ready">' + v.ready.map(li).join('') + '</ul>' + diskHtml(v) + testHtml(v) : '') + '</div>';
 }
 // Mac 마다 자동 전사 켜기 · 끄기(HB 11/23)
 function autoHtml(v) {
   const on = autoOn(S.settings, v.name);
   return '<div class="autorow"><span>자동 전사</span><button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(v.name) + ' Mac 자동 전사" data-act="auto" data-mac="' + esc(v.name) + '" data-on="' + (on ? 1 : 0) + '"><i></i></button>'
     + '<span class="msg">' + (on ? '켜짐 — 고른 녹음을 저절로' : '꺼짐 — 새 녹음을 맡지 않음') + '</span></div>';
+}
+// (1128 ④) 전사 힘 — Mac 마다 세 단계(세그먼트). 기본 Power = 지금까지와 같음
+function resHtml(v) {
+  const k = resOf(S.settings, v.name), r = RES.find(x => x.k === k);
+  return '<div class="autorow"><span>전사 힘</span><div class="seg rseg" role="radiogroup" aria-label="' + esc(v.name) + ' Mac 전사 힘">'
+    + RES.map(x => '<button role="radio" aria-checked="' + (x.k === k) + '" class="' + (x.k === k ? 'on' : '') + '" data-act="res" data-mac="' + esc(v.name) + '" data-k="' + x.k + '">' + x.label + '</button>').join('') + '</div></div>'
+    + '<div class="msg rnote">' + esc(r.note) + '</div>';
 }
 // 저장 공간 — 남은 공간 · 모델 · 임시 파일 · [정리]
 function diskHtml(v) {
@@ -1483,7 +1586,7 @@ function renderPane() {
       if (!D && !P.loading && !P.err) { P.loading = true; draftOf(P.id).then(() => { P.loading = false; if (S.pane === P) renderPane(); }, e => { P.loading = false; P.err = e.message || '열지 못했습니다'; if (S.pane === P) renderPane(); }); }
       if (dr === 'fail') body += '<div class="msg bad">초안을 만들지 못했습니다: ' + esc(j.dre || '') + '</div>';
       if (dr === 'sent') body += '<div class="msg ok">✓ 심방 노트 \'' + esc(INBOX_TAB_NAME) + '\' 에 넣었습니다 — 심방 노트에서 열어 확인하고 저장합니다.</div>';
-      if (D) body += '<div class="vmeta">' + esc(D.model || '') + ' · ' + esc(kstLabel(D.at, now())) + (D.fb ? ' · 고칠 점 반영' : '') + '</div><div class="vtext">' + esc(D.md) + '</div>'
+      if (D) body += '<div class="vmeta">' + esc(D.model || '') + ' · ' + esc(kstLabel(D.at, now())) + (D.gd ? ' · 지침 ' + esc(D.gd) : '') + (D.fb ? ' · 고칠 점 반영' : '') + '</div><div class="vtext">' + esc(D.md) + '</div>'
         + '<details class="pk"><summary>시트로 갈 묶음 (hb-care.v1)</summary><div class="code">' + esc(JSON.stringify(D.packet, null, 2)) + '</div></details>';
       else if (P.err && dr !== 'fail') body += '<div class="msg bad">' + esc(P.err) + '</div>';
       else if (P.loading) body += '<div class="msg">여는 중…</div>';
@@ -1491,17 +1594,41 @@ function renderPane() {
       foot = '<button class="btn ghost" data-act="drre" data-id="' + esc(P.id) + '">다시 만들기</button>'
         + (D && dr === 'ok' ? '<button class="btn" data-act="drok" data-id="' + esc(P.id) + '"' + (S.apBusy ? ' disabled' : '') + '>' + (S.apBusy ? '넣는 중…' : '승인 — 대기함에 넣기') + '</button>' : '');
     }
-  } else if (P.kind === 'guide') {   // (P4) 초안 지침
+  } else if (P.kind === 'guides') {   // (1128 ①) 지침 목록 — 기본(심방) + 더한 지침, 키워드에 따라 고름
+    const L = gdAll(S.settings), ex = L.length - 1;
     title = 'AI 초안 지침';
-    body = '<div class="msg">AI 가 초안을 만들 때 따르는 글입니다. 처음에는 ChatGPT 운영 지침 v2.2 가 들어 있습니다. 템플릿 · 말투 · 예시를 바꿔 적으면 다음 초안부터 따릅니다.\n계정에는 전사 글 암호로 잠가 둡니다 — 예시에 성도 이름이 있어도 됩니다.</div>';
+    body = '<div class="msg">AI 가 초안을 만들 때 따르는 글입니다. 녹음 제목에 연결 키워드가 있으면 그 지침으로 만들고(여럿 걸리면 위쪽 지침), 없으면 심방 지침으로 만듭니다.\n키워드에 안 걸린 녹음을 [초안까지] 하면 어느 지침으로 할지 묻습니다. 본문은 전사 글 암호로 잠가 둡니다.</div>'
+      + L.map((g, i) => '<div class="opt gdrow"><span class="grow">' + esc(g.n) + (g.base ? ' <b class="mdd">기본</b>' : '') + '<small>'
+        + esc(g.base ? '연결 키워드가 없는 녹음 · 지침을 따로 고르지 않은 녹음' : g.kw.length ? '연결 키워드: ' + g.kw.join(' · ') : '연결 키워드 없음 — 고를 때만 씀') + '</small></span>'
+        + (!g.base && i > 1 ? '<button class="act" data-act="gdup" data-id="' + esc(g.id) + '" title="위로 — 키워드가 겹치면 위쪽 지침이 먼저" aria-label="위로">↑</button>' : '')
+        + '<button class="act" style="color:var(--ac)" data-act="gdedit" data-id="' + esc(g.id) + '">고치기</button></div>').join('')
+      + (!devKey() ? '<div class="msg" style="margin-top:10px">지침을 열고 고치려면 이 기기에 전사 글 암호를 한 번 넣어야 합니다.</div><div class="pairbox"><button class="btn ghost" data-act="lockpane">암호 넣기</button></div>' : '')
+      + '<details class="pk"><summary>늘 덧붙는 답 꼴 (어느 지침이든 · 고칠 수 없음 — 심방 노트 앱이 읽는 규격)</summary><div class="code">' + esc(AI_PACKET) + '</div></details>';
+    foot = ex < GD_MAX && devKey() ? '<button class="btn" data-act="gdedit" data-id="new">지침 더하기</button>' : '';
+  } else if (P.kind === 'guide') {   // (P4 · 1128 ①) 지침 하나 — 이름 · 연결 키워드(더한 지침만) · 본문
+    title = P.base ? '심방 지침 (기본)' : P.isNew ? '새 지침' : '지침 — ' + esc((gdOf(S.settings, P.id) || {}).n || '');
+    body = P.base ? '<div class="msg">처음에는 ChatGPT 운영 지침 v2.2 가 들어 있습니다. 템플릿 · 말투 · 예시를 바꿔 적으면 다음 초안부터 따릅니다.\n계정에는 전사 글 암호로 잠가 둡니다 — 예시에 성도 이름이 있어도 됩니다.</div>'
+      : '<div class="msg">제목에 연결 키워드가 있는 녹음은 이 지침으로 초안을 만듭니다. 본문은 전사 글 암호로 잠가 둡니다 — 이름 · 키워드는 잠그지 않으니 성도 이름을 쓰지 말아 주세요.</div>';
     if (!devKey()) body += '<div class="pairbox"><button class="btn ghost" data-act="lockpane">암호 넣기</button></div>';
     else if (P.err) body += '<div class="msg bad">' + esc(P.err) + '</div>';
     else if (P.text == null) body += '<div class="msg">여는 중…</div>';
     else {
-      body += '<div class="msg" style="margin-top:8px">' + (P.custom ? '지금: 고친 지침' : '지금: 처음 지침(v2.2)') + '</div><textarea class="field ta big" id="gd-tx" maxlength="' + GUIDE_MAX + '">' + esc(P.text) + '</textarea>'
+      if (!P.base) { const s0 = settings(), all = [...new Set(s0.kw.concat(s0.kwt, [...P.kw]))];
+        body += '<h3>이름</h3><input class="field" id="gd-n" maxlength="' + GD_NAME + '" placeholder="예: 셀모임" value="' + esc(P.n || '') + '">'
+          + '<h3>연결 키워드</h3><div class="msg">눌러 켜고 끕니다. 키워드는 설정 › 키워드에서 더합니다.</div><div class="chips">'
+          + (all.length ? all.map(w => '<button class="chip' + (P.kw.has(w) ? ' sel' : '') + '" data-act="gdkw" data-w="' + esc(w) + '" aria-pressed="' + P.kw.has(w) + '">' + esc(w) + '</button>').join('') : '<span class="msg">키워드가 없습니다</span>') + '</div>'
+          + '<h3>본문</h3>'; }
+      body += (P.base ? '<div class="msg" style="margin-top:8px">' + (P.custom ? '지금: 고친 지침' : '지금: 처음 지침(v2.2)') + '</div>' : P.isNew ? '<div class="msg">심방 처음 지침(v2.2)을 바탕으로 넣어 두었습니다 — 고쳐 적어 주세요.</div>' : '')
+        + '<textarea class="field ta big" id="gd-tx" maxlength="' + GUIDE_MAX + '">' + esc(P.text) + '</textarea>'
         + '<details class="pk"><summary>늘 덧붙는 답 꼴 (고칠 수 없음 — 심방 노트 앱이 읽는 규격)</summary><div class="code">' + esc(AI_PACKET) + '</div></details>';
-      foot = (P.custom ? '<button class="btn ghost" data-act="gdreset">처음 지침으로</button>' : '') + '<button class="btn" data-act="gdsave">저장</button>';
+      foot = (P.base && P.custom ? '<button class="btn ghost" data-act="gdreset">처음 지침으로</button>' : '') + (!P.base && !P.isNew ? '<button class="btn ghost" style="color:var(--bad)" data-act="gddel">지우기</button>' : '') + '<button class="btn" data-act="gdsave">저장</button>';
     }
+  } else if (P.kind === 'gdpick') {   // (1128 ①) 키워드에 안 걸린 녹음 — 어느 지침으로 초안을 만들까
+    const names = P.ids.map(id => titleRest((S.recs[id] || {}).n) || '제목 없음');
+    title = '어느 지침으로 만들까요?';
+    body = '<div class="msg">' + esc(names.slice(0, 3).join(' · ') + (names.length > 3 ? ' 외 ' + (names.length - 3) + '개' : '')) + '\n키워드에 안 걸린 녹음입니다 — 초안에 쓸 지침을 골라 주세요.</div>'
+      + gdAll(S.settings).map(g => '<div class="opt' + (g.id === P.sel ? ' sel' : '') + '" data-act="gdsel" data-id="' + esc(g.id) + '" role="radio" aria-checked="' + (g.id === P.sel) + '"><span class="r"></span><span>' + esc(g.n) + (g.base ? ' <b class="mdd">기본</b>' : '') + '<small>' + esc(g.base ? '심방 · 통화 · 상담' : g.kw.length ? '연결 키워드: ' + g.kw.join(' · ') : '연결 키워드 없음') + '</small></span></div>').join('');
+    foot = '<button class="btn bd" data-act="gdgo">' + (P.then === 'commit' ? '이 지침으로 초안까지' : '이 지침으로 초안 만들기') + '</button>';
   } else if (P.kind === 'aikey') {   // (P4) 이 Mac 에 OpenAI 열쇠
     title = 'OpenAI 열쇠 — 이 Mac';
     body = '<div class="msg">열쇠는 <b>이 Mac 안</b>(~/Library/Application Support/plaudhub/ai.json, 내 계정만 읽는 파일)에만 둡니다. 계정 · 폰 · 저장소에는 올리지 않습니다.</div>';
@@ -1705,7 +1832,15 @@ document.addEventListener('click', e => {
     case 'drnew': closePane(); return drMake(d.id, false);
     case 'drre': return drMake(d.id, true);
     case 'drok': return drApprove(d.id);
-    case 'guidepane': return guideOpen();
+    case 'guidepane': return guideList();
+    case 'gdedit': return guideOpen(d.id);
+    case 'gdkw': { const P = guideKeep(); if (!P || P.kind !== 'guide') return; if (P.kw.has(d.w)) P.kw.delete(d.w); else P.kw.add(d.w); return renderPane(); }
+    case 'gdup': return saveSettings({ gd: gdMove(S.settings, d.id, -1) });
+    case 'gddel': return guideDel();
+    case 'gdsel': if (S.pane && S.pane.kind === 'gdpick') { S.pane.sel = d.id; renderPane(); } return;
+    case 'gdgo': { const P = S.pane; if (!P || P.kind !== 'gdpick') return; closePane(); const g = P.sel || GD_BASE;
+      if (P.then === 'commit') return commitSel(true, g, P.ids); return drMake(P.ids[0], false, g); }
+    case 'res': return setRes(d.mac, d.k);
     case 'gdsave': return guideSave(false);
     case 'gdreset': return guideSave(true);
     case 'aikeypane': openPane({ kind: 'aikey' }); return probeHere(true);

@@ -18,6 +18,8 @@
 // ⑱ (P3e) PLAUD 전사문 — 있으면 whisper 대신 가져와 'p' 이름 · P 알약 · 없으면 녹음 뒤 6시간 기다림 → [지금] 이면 whisper · whisper 로 만든 것에 PLAUD 전사가 생기면 바꿈 · 되풀이 전사는 W 빨강
 // ⑲ (P4) AI 초안 — 가짜 OpenAI: 틀린 열쇠 거절 · 열쇠는 그 Mac 에만(600) · 키워드 녹음은 저절로 · 규격에 걸리면 한 번 더 · 잠근 초안만 계정에 · 기록에 글 · 열쇠 없음
 //        · 계기판 초안 판 · 고칠 점 → 다시 만들기 · [승인] → 가짜 시트 'AI 입력대기' 한 줄(같은 녹음 두 번 안 넣음) · 지침 고치기 · 한도 실패 · 이 Mac 에 열쇠 넣기(화면)
+// ㉒ (1128 ①④) 지침 목록 · 지침 더하기(이름 · 연결 키워드 · 잠근 본문) · 키워드 녹음은 연결된 지침 · 키워드 없는 녹음은 [초안까지] 에서 고름(기본 심방) · 지우기 /
+//    전사 힘: Mac 카드 세그먼트 → 계정 res(Mac 마다) → Light 면 whisper 를 일꾼 하나 · 우선순위 19 로
 // ㉑ (P4e) 모델 두 칸 · 요금 · 키워드 두 갈래 — 모델을 안 고르면 초안 안 만듦(까닭 · OpenAI 안 부름) → 메뉴에서 고르면 다시 집음 · 첫 초안 = auto · 다시 만들기 = big
 //        · 가짜 usage 가 이번 달 use 문서에 더해짐(동시에 열두 번 더해도 맞음) · 맨 위 금액 줄(단가 없으면 메뉴로 → 단가 · 환율 → 원 · 달러) · 사용량 판
 //        · 전사까지만 키워드 녹음은 전사만(dr 없음) · 같은 말을 양쪽에 넣으면 알림 · 규칙 옛 판 흉내(소식은 새 칸 빼고 다시 적고 Mac 카드에 알림 · 초안은 그대로)
@@ -85,6 +87,7 @@ const aiSrv = http.createServer((q, s) => {
 // 가짜 PLAUD CLI — 공식 CLI 0.3.15 가 터미널이 아닐 때 내놓는 글과 같은 꼴
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'plaud-e2e-')), bin = path.join(tmp, 'bin'), tools = path.join(tmp, 'tools'); fs.mkdirSync(bin); fs.mkdirSync(tools);
 const ID = c => 'f_' + String(c).repeat(32).slice(0, 32);
+const dAgo = (d, hh) => new Date(Date.now() - d * 86400e3).toISOString().slice(0, 11) + (hh || '03') + ':00:00';   // 오늘로부터 d 일 전(세계 표준시 hh 시) — CLI 글 꼴
 const A_TITLE = '2026-11-22 15:05:00 김하늘 집사 심방';   // PLAUD 기본 제목(날짜 · 시각) 뒤에 HB 가 덧붙인 글
 const REC = [[ID('a'), A_TITLE, '2026-11-22T06:05:00', '48m00s'], [ID('b'), '박소망 성도 전화심방', '2026-11-21T01:00:00', '12m03s'], [ID('c'), '', '2026-11-20T23:30:00', '6s'],
   [ID('e'), '', '2026-11-19T02:00:00', '30m00s'], [ID('f'), '', '2026-11-18T02:00:00', '20m00s'], [ID('g'), '', '2026-11-17T02:00:00', '15m00s']];
@@ -131,7 +134,7 @@ process.on('SIGTERM', () => { fs.appendFileSync(LOG, tag + ' killed ' + Date.now
 let p = 0; const iv = setInterval(() => { p = Math.min(100, p + 25); process.stderr.write('whisper_print_progress_callback: progress = ' + String(p).padStart(3) + '%\\n'); }, ms / 4);
 setTimeout(() => { clearInterval(iv); let wt = ''; try { wt = fs.readFileSync(${JSON.stringify(path.join(tmp, 'wtext'))}, 'utf8'); } catch (_) { }
   fs.writeFileSync(out + '.txt', wt || (' 안녕하세요 목사님.\\n 지어낸 전사 글입니다 ' + path.basename(wav) + '\\n'));
-  fs.appendFileSync(LOG, tag + ' end ' + Date.now() + '\\n'); process.exit(0); }, ms);
+  fs.appendFileSync(LOG, tag + ' end ' + Date.now() + ' t=' + arg('-t') + ' nice=' + require('os').getPriority() + '\\n'); process.exit(0); }, ms);
 `, { mode: 0o755 });
 
 // 두 Mac 이 함께 보는 드라이브(구글 드라이브 앱이 맞춰 주는 것을 같은 폴더로 흉내) — 처음엔 'HB-심방-전사' 폴더가 없다
@@ -638,11 +641,16 @@ try {
     await pg.keyboard.press('Escape'); await sleep(400);
     // 지침 고치기 → 다음 초안이 따름
     await pg.click('[data-act="menu"]'); await pg.click('[data-act="guidepane"]');
+    const gl = await until(async () => { const t = await pg.textContent('#pane').catch(() => ''); return /심방/.test(t) && /기본/.test(t) && t; }, 10000);
+    ok('㉒ (1128 ①) 메뉴 › 지침 = 지침 목록(기본 \'심방\' 하나 · 지침 더하기 단추)', !!gl && !!(await pg.$('#pane [data-act="gdedit"][data-id="new"]')), gl);
+    await pg.click('#pane [data-act="gdedit"][data-id="guide"]');
     const gd = await until(async () => { const e = await pg.$('#gd-tx'); return e && (await e.inputValue()); }, 10000);
     ok('⑲ 지침 판: 처음엔 v2.2(①~⑧) · 늘 붙는 답 꼴은 따로', /① 핵심 한줄/.test(gd || '') && !/hb-care\.v1/.test(gd || '') && /hb-care\.v1/.test(await pg.textContent('#pane details.pk')));
     await pg.fill('#gd-tx', '지어낸 지침: 아주 짧게 정리'); await pg.click('#pane [data-act="gdsave"]');
     const gdoc = await until(async () => { const d = await admin('plaud/' + UID + '/cfg/guide'); return d && d.c && d; }, 10000);
     ok('⑲ 지침은 잠가서 계정에', !!gdoc && !/지어낸 지침/.test(JSON.stringify(gdoc)) && (await PH.decText(KEY, gdoc)) === '지어낸 지침: 아주 짧게 정리');
+    ok('㉒ (1128 ①) 저장하면 지침 목록으로 돌아옴(심방 · 기본)', !!(await until(async () => { const t = await pg.textContent('#pane').catch(() => ''); return /지침 더하기/.test(t) && /심방/.test(t); }, 8000)));
+    await pg.keyboard.press('Escape'); await sleep(400);
     const hBtn = await until(() => pg.$('[data-id="' + ID('h') + '"] [data-act="draft"]'), 30000);
     await hBtn.click(); await until(() => pg.$('#pane [data-act="drre"]'), 10000); await pg.click('#pane [data-act="drre"]');
     const gCall = await until(async () => { const c = AIQ.calls.filter(x => /녹음 ID: f_h/.test(x.messages[1].content)).pop(); return c && c.messages[0].content.startsWith('지어낸 지침: 아주 짧게 정리') && c; }, 30000);
@@ -657,6 +665,7 @@ try {
     AIQ.quota = false;
     // 이 Mac(서재)에 열쇠 넣기 — 화면
     await pg.click('[data-act="menu"]'); await pg.click('[data-act="aikeypane"]'); await until(() => pg.$('#ai-key'), 10000);
+    await sleep(1500);   // 판을 연 뒤 이 Mac 을 다시 묻는 동안(probeHere) 판이 한 번 더 그려진다 — 적은 열쇠가 지워지지 않게 그 뒤에 적는다
     await pg.fill('#ai-key', AI_KEY); await pg.click('#pane [data-act="aikeygive"]');
     const stAi = await until(async () => { const d = await admin('plaud/' + UID + '/mac/서재'); return d && d.aik === true && d; }, 20000);
     ok('⑲ 계기판 \'이 Mac 에 OpenAI 열쇠 넣기\' → 서재 Mac 에만(600) · 계정엔 있음 표시만', !!stAi && fs.existsSync(path.join(third.dir, 'ai.json')) && (fs.statSync(path.join(third.dir, 'ai.json')).mode & 0o777) === 0o600, [await pg.textContent('body').then(t => t.slice(-300)), third.log().slice(-600)]);
@@ -666,18 +675,19 @@ try {
     // ⑳ (P4d) 고르기 — 동그라미는 체크만(저장 안 함) · 위에 뜨는 [전사까지](누런색) · [초안까지](녹색) 로 확정(dr wait 를 전사 전에 미리 적음, 규칙 그대로) · 할 것 줄의 글 색 · 전사 중 진행 · 남은 시간
     const PT2 = '[00:01 - 00:05] Speaker 1: 지어낸 모임 전사 글입니다\n[00:06 - 00:09] Speaker 2: 네 목사님';
     const R5 = JSON.parse(fs.readFileSync(RECF, 'utf8'));
-    for (const [k, h] of [['j', 3], ['k', 4], ['l', 5], ['m', 6]]) R5.push([ID(k), '11-1' + h + ' 지어낸 모임 ' + k, '2026-11-1' + h + 'T03:00:00', '4m00s', PT2]);
-    R5.push([ID('n'), '', '2026-11-12T03:00:00', '10m00s']);   // PLAUD 전사 없음 → whisper(전사 중 진행 보기)
+    // 날짜는 오늘로부터 며칠 전 — 박아 두면 목록 기간(14일) 밖으로 밀려 시험이 날짜 따라 깨진다(11/28 에 11/13 ~ 16 이 그랬다)
+    for (const [k, h] of [['j', 3], ['k', 4], ['l', 5], ['m', 6]]) R5.push([ID(k), '11-1' + h + ' 지어낸 모임 ' + k, dAgo(10 - h), '4m00s', PT2]);
+    R5.push([ID('n'), '', dAgo(7), '10m00s']);   // PLAUD 전사 없음 → whisper(전사 중 진행 보기)
     fs.writeFileSync(RECF, JSON.stringify(R5));
     await userAdd(hb.idToken, 'plaud/' + UID + '/cmd', { mac: '집', what: 'refresh', st: 'new', at: Date.now() });
     await pg.click('[data-act="tab"][data-k="new"]');
     const sel = k => '#main .rec[data-id="' + ID(k) + '"]', job = k => admin('plaud/' + UID + '/job/' + ID(k));
-    ok('⑳ 새 녹음 탭에 새 줄(아직 안 고름 · 체크 없음) · 위 버튼 줄 없음', !!(await until(() => pg.$(sel('j')), 40000)) && !!(await until(() => pg.$(sel('m')), 20000)) && !(await pg.$eval(sel('j'), e => e.classList.contains('pick') || e.classList.contains('sel'))) && !(await pg.$('.selbar')));
+    ok('⑳ 새 녹음 탭에 새 줄(아직 안 고름 · 체크 없음) · 위 버튼 줄 없음', !!(await until(() => pg.$(sel('j')), 40000)) && !!(await until(() => pg.$(sel('m')), 20000)) && !(await pg.$eval(sel('j'), e => e.classList.contains('pick') || e.classList.contains('sel'))) && !(await pg.$('.selbar')), [home2.log().slice(-1200), await pg.textContent('#main').then(t => t.slice(0, 600)).catch(() => '')]);
     await pg.click(sel('j')); await pg.click(sel('k')); await sleep(800);
     const selTxt = await pg.textContent('.selbar').catch(() => '');
     ok('⑳ 동그라미를 누르면 체크만 — 줄은 그대로 · 계정엔 안 씀 · 위에 \'2개 체크\' + [전사까지] · [초안까지]', /2개 체크/.test(selTxt) && /전사까지/.test(selTxt) && /초안까지/.test(selTxt) && !(await job('j')) && !(await job('k')) && !!(await pg.$(sel('j') + '.sel')));
     const bcol = await pg.evaluate(() => [...document.querySelectorAll('.selbar .btn')].map(b => getComputedStyle(b).backgroundColor));
-    ok('⑳ 두 버튼은 색이 다름(누런색 · 녹색)', bcol.length === 2 && bcol[0] !== bcol[1], bcol);
+    ok('⑳ 앞 두 버튼은 색이 다름(누런색 · 녹색) — 셋째는 [작업안함](1128 ②)', bcol.length === 3 && bcol[0] !== bcol[1], bcol);
     await pg.click(sel('k')); await sleep(300);
     ok('⑳ 체크를 다시 누르면 풀림(1개 체크) · 모두 풀면 버튼 줄이 사라짐', /1개 체크/.test(await pg.textContent('.selbar')) && (await pg.click(sel('j')), await sleep(300), !(await pg.$('.selbar'))));
     await pg.click(sel('j')); await pg.click(sel('k')); await pg.click('.selbar [data-act="commit"][data-d="1"]');
@@ -688,7 +698,10 @@ try {
     ok('⑳ [전사까지] → 일감 { pick: in } 만 — dr 없음', !!ml && !('dr' in ml), ml);
     // 할 것 탭 — 글 색 · 모양(Mac 이 다 전사하기 전에 봄)
     await pg.click('[data-act="tab"][data-k="todo"]');
-    const shape = k => until(async () => { const e = await pg.$(sel(k)); return e && (await e.evaluate(x => { const b = x.querySelector('.meta b'); return [x.classList.contains('pick'), x.classList.contains('full'), b ? b.textContent : '', b ? getComputedStyle(b).color : '', getComputedStyle(x.querySelector('.meta')).color]; })); }, 10000);
+    // PLAUD 전사가 있는 녹음은 몇 초 만에 끝나 '전사 중' 탭에 머물지 않는다 — 같은 recHtml 로 '고른 채 아직 안 맡음' 줄을 그려 본다(㉑ 와 같은 길)
+    const shape = k => pg.evaluate(([id, jb]) => { const r = listView(S.recs, { [id]: Object.assign({ id }, jb) }, settings(), now()).find(x => x.id === id); if (!r) return null;
+      const d = document.createElement('div'); d.innerHTML = recHtml(r); document.querySelector('#main').appendChild(d); const x = d.firstElementChild, b = x.querySelector('.meta b');
+      const out = [x.classList.contains('pick'), x.classList.contains('full'), b ? b.textContent : '', b ? getComputedStyle(b).color : '', getComputedStyle(x.querySelector('.meta')).color]; d.remove(); return out; }, [ID(k), k === 'j' ? { pick: 'in', dr: 'wait' } : { pick: 'in' }]);
     const shJ = await shape('j'), shM = await shape('m');
     ok('⑳ 할 것 줄 글: 초안까지 = 녹색(가득 찬 체크) · 전사까지 = 누런색(테두리 체크) — 회색 글자 아님', shJ && shM && shJ[0] && shJ[1] && shJ[2] === '초안까지' && shM[0] && !shM[1] && shM[2] === '전사까지' && shJ[3] !== shM[3] && shJ[3] !== shJ[4] && shM[3] !== shM[4], [shJ, shM]);
     await pg.click('[data-act="tab"][data-k="new"]');
@@ -719,7 +732,7 @@ try {
     await pg.fill('#kw-in-kwt', '회의'); await pg.click('#pane [data-act="kwadd"][data-k="kwt"]');
     ok('㉑ 전사까지만 키워드가 계정 설정 kwt 에', !!(await until(async () => { const d = await admin('plaud/' + UID); return d && Array.isArray(d.kwt) && d.kwt.join() === '회의'; }, 8000)));
     await pg.keyboard.press('Escape'); await sleep(300);
-    const R6 = JSON.parse(fs.readFileSync(RECF, 'utf8')); R6.push([ID('o'), '11-20 지어낸 교역자 회의', '2026-11-20T05:00:00', '4m00s', PT2]); fs.writeFileSync(RECF, JSON.stringify(R6));
+    const R6 = JSON.parse(fs.readFileSync(RECF, 'utf8')); R6.push([ID('o'), '11-20 지어낸 교역자 회의', dAgo(5, '05'), '4m00s', PT2]); fs.writeFileSync(RECF, JSON.stringify(R6));
     await userAdd(hb.idToken, 'plaud/' + UID + '/cmd', { mac: '집', what: 'refresh', st: 'new', at: Date.now() });
     // 줄 아래 글 — 전사가 곧 끝나 '할 것' 에 머무는 때가 짧아, 그 녹음 줄을 '아직 안 맡음' 으로 그려 본다(같은 recHtml)
     const oSub = await until(() => pg.evaluate(id => { const r = listView(S.recs, {}, settings(), now()).find(x => x.id === id); if (!r) return ''; const d = document.createElement('div'); d.innerHTML = recHtml(r); return /키워드 '회의' · 전사까지/.test(d.textContent) && d.textContent; }, ID('o')), 40000);
@@ -741,6 +754,75 @@ try {
     const card = await until(async () => { const t = await pg.textContent('#main .macs').catch(() => ''); return /보안 규칙이 옛 판입니다 — 다시 붙여 주세요/.test(t) && /켜짐/.test(t) && t; }, 15000);
     ok('㉑ 계기판 Mac 카드: 켜짐 + \'보안 규칙이 옛 판입니다 — 다시 붙여 주세요\'', !!card, (await pg.textContent('#main .macs').catch(() => '')).slice(0, 300));
     await putRules(RULES_NOW);
+    // ㉒ (1128 ④) 전사 힘 — Mac 카드 세그먼트 → 계정 res(Mac 마다) → 도우미가 whisper 를 일꾼 하나 · 우선순위 19 로
+    const rseg = await until(() => pg.$('#main .rseg [data-act="res"][data-mac="집"][data-k="light"]'), 10000);
+    ok('㉒ Mac 카드에 \'전사 힘\' 세 단계(Power · Middle · Light) — 처음엔 Power', !!rseg && (await pg.$$eval('#main .rseg', es => es.map(e => [...e.querySelectorAll('button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|')))).every(x => x === 'Power*|Middle|Light'));
+    const onMacs = await pg.$$eval('#main .rseg [data-k="light"]', es => es.map(e => e.dataset.mac));   // 켜진 Mac 카드에만 있다
+    for (const m of onMacs) { await pg.click('#main .rseg [data-act="res"][data-mac="' + m + '"][data-k="light"]'); await sleep(3500); }
+    const rs1 = await until(async () => { const d = await admin('plaud/' + UID); return d && d.res && onMacs.every(m => d.res[m] === 'light') && d.res; }, 8000);
+    ok('㉒ 계정 설정 res 에 Mac 마다(다른 Mac 값 그대로 · merge)', onMacs.includes('집') && !!rs1 && Object.keys(rs1).length === onMacs.length, [onMacs, rs1]);
+    ok('㉒ 고른 단계가 켜지고 설명 한 줄', /Light\*/.test((await pg.$$eval('#main .rseg', es => es.map(e => [...e.querySelectorAll('button')].map(b => b.textContent + (b.classList.contains('on') ? '*' : '')).join('|')))).join()) && /일꾼 하나/.test(await pg.textContent('#main .macs')));
+    const R7 = JSON.parse(fs.readFileSync(RECF, 'utf8')); R7.push([ID('s'), '', dAgo(4, '02'), '3m00s']); fs.writeFileSync(RECF, JSON.stringify(R7));   // PLAUD 전사 없음 → whisper
+    await userAdd(hb.idToken, 'plaud/' + UID + '/cmd', { mac: '집', what: 'refresh', st: 'new', at: Date.now() });
+    await pg.click('[data-act="tab"][data-k="new"]'); await until(() => pg.$(sel('s')), 40000);
+    await pg.click(sel('s')); await pg.click('.selbar [data-act="commit"][data-d="0"]');
+    const sEnd = await until(async () => lines('wcalls').find(l => l.includes(' ' + ID('s') + '.wav ') && / end /.test(l)), 90000);
+    ok('㉒ Light: whisper 를 일꾼 하나(-t 1) · 우선순위 19(가장 낮음)로 돌림', !!sEnd && / t=1 nice=19$/.test(sEnd), sEnd);
+    ok('㉒ Light 로 한 전사도 끝까지(txt · 일감 done)', !!(await until(async () => { const d = await job('s'); return d && d.st === 'done' && d; }, 30000)));
+    for (const m of onMacs) { await pg.click('#main .rseg [data-act="res"][data-mac="' + m + '"][data-k="power"]'); await sleep(3500); }
+    ok('㉒ Power 로 되돌림', !!(await until(async () => { const d = await admin('plaud/' + UID); return d && d.res && onMacs.every(m => d.res[m] === 'power'); }, 8000)));
+    // ㉒ (1128 ①) 지침 더하기 — 이름 · 연결 키워드 · 잠근 본문 → 키워드 녹음은 그 지침으로 · 키워드 없는 녹음은 [초안까지] 에서 고름
+    pg.on('dialog', dl => dl.accept());
+    await pg.click('[data-act="menu"]'); await until(() => pg.$('#kw-in-kw'), 10000);
+    await pg.fill('#kw-in-kw', '셀모임'); await pg.click('#pane [data-act="kwadd"][data-k="kw"]');
+    await until(async () => { const d = await admin('plaud/' + UID); return d && Array.isArray(d.kw) && d.kw.includes('셀모임'); }, 8000);
+    await pg.click('#pane [data-act="guidepane"]'); await until(() => pg.$('#pane [data-act="gdedit"][data-id="new"]'), 10000);
+    await pg.click('#pane [data-act="gdedit"][data-id="new"]'); await until(() => pg.$('#gd-n'), 10000);
+    ok('㉒ 새 지침 판: 이름 · 연결 키워드(지금 키워드들) · 본문(v2.2 를 바탕으로) · 우상단 × 하나 · 하단 닫기 없음', /① 핵심 한줄/.test(await pg.inputValue('#gd-tx')) && !!(await pg.$('#pane [data-act="gdkw"][data-w="셀모임"]')) && !!(await pg.$('#pane [data-act="gdkw"][data-w="회의"]')) && !!(await pg.$('#pane .phead .modal-x')) && !/닫기/.test(await pg.textContent('#pane .pfoot')));
+    await pg.fill('#gd-n', '모임 지침'); await pg.fill('#gd-tx', '지어낸 모임 지침: 공통과 성도별로 나눔');
+    await pg.click('#pane [data-act="gdkw"][data-w="셀모임"]');
+    ok('㉒ 키워드를 눌러 켜도 적던 이름 · 본문이 그대로', (await pg.inputValue('#gd-n')) === '모임 지침' && (await pg.inputValue('#gd-tx')) === '지어낸 모임 지침: 공통과 성도별로 나눔' && (await pg.getAttribute('#pane [data-act="gdkw"][data-w="셀모임"]', 'aria-pressed')) === 'true');
+    await pg.click('#pane [data-act="gdsave"]');
+    const gset = await until(async () => { const d = await admin('plaud/' + UID); return d && Array.isArray(d.gd) && d.gd.length === 1 && d; }, 10000);
+    const gid = gset && gset.gd[0].id, gcfg = gid && await until(async () => { const d = await admin('plaud/' + UID + '/cfg/' + gid); return d && d.c && d; }, 8000);
+    ok('㉒ 설정 gd = 이름 · 키워드만(본문 없음) · 본문은 잠가서 cfg/' + 'g_…', !!gcfg && PH.GD_ID_RE.test(gid) && gset.gd[0].n === '모임 지침' && gset.gd[0].kw.join() === '셀모임' && !/지어낸 모임 지침/.test(JSON.stringify(gset) + JSON.stringify(gcfg)) && (await PH.decText(KEY, gcfg)) === '지어낸 모임 지침: 공통과 성도별로 나눔', [gset && gset.gd, gcfg]);
+    ok('㉒ 예전 지침(cfg/guide)은 그대로 — 기본 \'심방\' 으로 이어짐', (await PH.decText(KEY, await admin('plaud/' + UID + '/cfg/guide'))) === '지어낸 지침: 아주 짧게 정리');
+    ok('㉒ 지침 목록으로 돌아옴: 심방(기본) · 모임 지침(연결 키워드: 셀모임)', /심방[\s\S]*기본[\s\S]*모임 지침[\s\S]*연결 키워드: 셀모임/.test(await until(async () => { const t = await pg.textContent('#pane').catch(() => ''); return /모임 지침/.test(t) && t; }, 8000) || ''));
+    await pg.keyboard.press('Escape'); await sleep(300);
+    const R8 = JSON.parse(fs.readFileSync(RECF, 'utf8'));
+    R8.push([ID('p'), '11-21 지어낸 셀모임 나눔', dAgo(3), '4m00s', PT2], [ID('q'), '11-22 지어낸 점심 대화', dAgo(2), '4m00s', PT2], [ID('r'), '11-22 지어낸 저녁 통화', dAgo(2, '09'), '4m00s', PT2]);
+    fs.writeFileSync(RECF, JSON.stringify(R8));
+    await userAdd(hb.idToken, 'plaud/' + UID + '/cmd', { mac: '집', what: 'refresh', st: 'new', at: Date.now() });
+    const sysOf = async k => { const c = await until(async () => AIQ.calls.filter(x => (x.messages[1] || {}).content && x.messages[1].content.includes('녹음 ID: ' + ID(k))).pop(), 90000); return c ? c.messages[0].content : ''; };
+    const pSys = await sysOf('p');
+    ok('㉒ 키워드(셀모임) 녹음: 저절로 초안 — 연결된 \'모임 지침\' 으로 · 답 꼴은 그대로 덧붙음', pSys.startsWith('지어낸 모임 지침') && pSys.endsWith(PH.AI_PACKET), pSys.slice(0, 80));
+    ok('㉒ 키워드 녹음 일감에는 gd 없음(키워드로 고름)', !('gd' in (await job('p') || {})));
+    await pg.click('[data-act="tab"][data-k="new"]'); await until(() => pg.$(sel('q')), 40000); await until(() => pg.$(sel('r')), 20000);
+    await pg.click(sel('q')); await pg.click('.selbar [data-act="commit"][data-d="1"]');
+    const gp = await until(async () => { const t = await pg.textContent('#pane').catch(() => ''); return /어느 지침으로 만들까요/.test(t) && t; }, 8000);
+    ok('㉒ 키워드 없는 녹음 [초안까지] → 지침 고르기 판(심방 기본이 골라져 있음 · 모임 지침) · 우상단 × · 하단 닫기 없음 · 아직 계정에 안 씀', !!gp && /모임 지침/.test(gp) && (await pg.getAttribute('#pane [data-act="gdsel"][data-id="guide"]', 'aria-checked')) === 'true' && !!(await pg.$('#pane .phead .modal-x')) && !/닫기/.test(await pg.textContent('#pane .pfoot')) && !(await job('q')), gp);
+    await pg.click('#pane [data-act="gdsel"][data-id="' + gid + '"]'); await pg.click('#pane [data-act="gdgo"]');
+    const qj = await until(async () => { const d = await job('q'); return d && d.pick === 'in' && d; }, 8000);
+    ok('㉒ 고른 지침이 일감에(gd) · 초안까지(dr wait) · 판 닫힘', !!qj && qj.dr === 'wait' && qj.gd === gid && !(await pg.$('#pane')), qj);
+    const qSys = await sysOf('q');
+    ok('㉒ 고른 \'모임 지침\' 으로 초안', qSys.startsWith('지어낸 모임 지침') && /hb-care\.v1/.test(qSys), qSys.slice(0, 80));
+    await pg.click(sel('r')); await pg.click('.selbar [data-act="commit"][data-d="1"]');
+    await until(() => pg.$('#pane [data-act="gdgo"]'), 8000); await pg.click('#pane [data-act="gdgo"]');
+    const rj = await until(async () => { const d = await job('r'); return d && d.pick === 'in' && d; }, 8000);
+    const rSys = await sysOf('r');
+    ok('㉒ 그대로 누르면 기본 \'심방\'(gd guide) — 예전에 고친 심방 지침으로', !!rj && rj.gd === 'guide' && rSys.startsWith('지어낸 지침: 아주 짧게 정리'), [rj, rSys.slice(0, 40)]);
+    await until(async () => { const d = await job('q'); return d && d.dr === 'ok'; }, 30000);
+    await pg.click('[data-act="tab"][data-k="draft"]');
+    const qBtn = await until(() => pg.$('[data-id="' + ID('q') + '"] [data-act="draft"]'), 20000); await qBtn.click();
+    ok('㉒ 초안 판 위 줄에 쓴 지침 이름(\'지침 모임 지침\')', !!(await until(async () => { const t = await pg.textContent('#pane .vmeta:nth-of-type(2)').catch(() => '') || await pg.textContent('#pane').catch(() => ''); return /지침 모임 지침/.test(t); }, 10000)));
+    await pg.keyboard.press('Escape'); await sleep(300);
+    // 지우기 — 목록 먼저 · 본문도 지움 · 그 지침에 걸리던 녹음은 심방으로
+    await pg.click('[data-act="menu"]'); await pg.click('#pane [data-act="guidepane"]'); await until(() => pg.$('#pane [data-act="gdedit"][data-id="' + gid + '"]'), 10000);
+    await pg.click('#pane [data-act="gdedit"][data-id="' + gid + '"]'); await until(() => pg.$('#pane [data-act="gddel"]'), 10000);
+    ok('㉒ 고치기 판: 적어 둔 이름 · 본문이 풀려 나옴', (await pg.inputValue('#gd-n')) === '모임 지침' && (await until(async () => (await pg.inputValue('#gd-tx').catch(() => '')) === '지어낸 모임 지침: 공통과 성도별로 나눔', 8000)));
+    await pg.click('#pane [data-act="gddel"]');
+    ok('㉒ 지우기 → 설정 gd 비고 · cfg/' + 'g_… 도 지워짐 · 심방 지침은 그대로', !!(await until(async () => { const d = await admin('plaud/' + UID); return d && Array.isArray(d.gd) && !d.gd.length && !(await admin('plaud/' + UID + '/cfg/' + gid)) && !!(await admin('plaud/' + UID + '/cfg/guide')); }, 10000)));
+    await pg.keyboard.press('Escape'); await sleep(300);
     ok('⑨ 계기판 화면 오류 없음', errs.length === 0, errs);
   } finally { await browser.close(); }
 } catch (e) { bad++; console.log('  ✗ 도중에 멈춤', e && e.stack); }

@@ -1,8 +1,15 @@
 # 심방 녹음(plaudhub) — 보안 규칙 (HB)
 
 PLAUD 도우미 자료는 HB 파이어베이스(block7-8f24e)의 `plaud/{HB uid}` 아래에 있다 — 설정(키워드 · 기간 · 모델) 한 장과
-`rec`(녹음 제목 · 시각 · 길이) · `job`(고름 · 맡은 Mac · 단계) · `mac`(두 Mac 소식 · 준비 상태 · 깔린 모델 · 모델 시험 시간) · `cmd`(설치 요청) · `txt`(HB 암호 문구로 잠근 전사 글 — 파이어베이스 · 구글 쪽에서는 풀 수 없음) · `draft`(잠근 AI 초안 · 고칠 점) · `cfg/guide`(잠근 초안 지침) 여덟 칸.
+`rec`(녹음 제목 · 시각 · 길이) · `job`(고름 · 맡은 Mac · 단계) · `mac`(두 Mac 소식 · 준비 상태 · 깔린 모델 · 모델 시험 시간) · `cmd`(설치 요청) · `txt`(HB 암호 문구로 잠근 전사 글 — 파이어베이스 · 구글 쪽에서는 풀 수 없음) · `draft`(잠근 AI 초안 · 고칠 점) · `cfg/guide` · `cfg/g_…`(잠근 초안 지침 — 기본 '심방' 과 더한 지침) 여덟 칸.
 BLOCK7 · Sweeter · 기도노트 · 셀 inside · 교역자 로테이션의 규칙은 건드리지 않고 **이 덩어리 하나만 더한다.**
+
+## 다시 붙이기 (1128 ①④ — 2026-11-28, 도우미 h. 26-1128-1)
+
+1128 ①④(키워드별 지침 · 전사 힘 세 단계)에서 바뀐 곳: 설정에 **더한 지침 목록(`gd` — 이름 · 연결 키워드만, 본문 없음) · Mac 마다 전사 힘(`res` — mid · light)**,
+일감에 **고른 지침(`gd` — 'guide' 또는 g_… 이름표)**, 지침 칸 `cfg` 에 **더한 지침 한 장씩(`cfg/g_…` — 잠근 글만)**.
+다시 붙이지 않으면 메뉴의 지침 더하기 · Mac 카드의 전사 힘이 '저장하지 못했습니다' 가 되고, 지침을 골라 [초안까지] 한 것이 '고르지 못했습니다' 가 된다(예전 지침 하나 · 저절로 초안은 그대로 된다).
+아래 '붙이는 순서' 5번 괄호(지우고 그 자리에)대로.
 
 ## 다시 붙이기 (P4e — 2026-11-25, 1122-P P4e — 도우미 h. 26-1125-1)
 
@@ -61,13 +68,15 @@ P3 에서 두 곳이 바뀌었다: Mac 소식(`mac`)에 **깔린 모델 목록(`
       // 맡은 시각(at)은 파이어베이스 시계로만 찍는다(두 Mac 시계가 달라도 맡김 판단이 같게) — 안 바꾸면 그대로 둬도 된다
       function atOk() { return !('at' in d()) || d().at == request.time || (resource != null && 'at' in resource.data && resource.data.at == d().at); }
       allow read, delete: if own();
-      allow create, update: if own() && d().keys().hasOnly(['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai'])
+      allow create, update: if own() && d().keys().hasOnly(['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd'])
         && (!('kw' in d()) || (d().kw is list && d().kw.size() <= 20))
         && (!('kwt' in d()) || (d().kwt is list && d().kwt.size() <= 20))
         && (!('ai' in d()) || (d().ai is map && d().ai.keys().hasOnly(['on', 'model', 'auto', 'big', 'price', 'krw'])
           && (!('price' in d().ai) || (d().ai.price is map && d().ai.price.size() <= 30))
           && (!('krw' in d().ai) || d().ai.krw is number)))
         && (!('auto' in d()) || (d().auto is map && d().auto.size() <= 12))
+        && (!('res' in d()) || (d().res is map && d().res.size() <= 12))
+        && (!('gd' in d()) || (d().gd is list && d().gd.size() <= 12))
         && (!('kdf' in d()) || (d().kdf is map && d().kdf.keys().hasOnly(['s', 'it', 'iv', 'c'])));
       match /rec/{id} {
         allow read, delete: if own();
@@ -77,7 +86,7 @@ P3 에서 두 곳이 바뀌었다: Mac 소식(`mac`)에 **깔린 모델 목록(`
       }
       match /job/{id} {
         allow read, delete: if own();
-        allow create, update: if own() && idOk(id) && d().keys().hasOnly(['st', 'step', 'mac', 'at', 'pick', 'err', 'gone', 'src', 'odd', 'dr', 'dre'])
+        allow create, update: if own() && idOk(id) && d().keys().hasOnly(['st', 'step', 'mac', 'at', 'pick', 'err', 'gone', 'src', 'odd', 'dr', 'dre', 'gd'])
           && (!('st' in d()) || d().st in ['work', 'done', 'fail'])
           && (!('step' in d()) || d().step in ['get', 'stt', 'drive'])
           && (!('pick' in d()) || d().pick in ['in', 'out'])
@@ -87,6 +96,7 @@ P3 에서 두 곳이 바뀌었다: Mac 소식(`mac`)에 **깔린 모델 목록(`
           && (!('odd' in d()) || d().odd is bool)
           && (!('dr' in d()) || d().dr in ['wait', 'run', 'ok', 'fail', 'sent'])
           && (!('dre' in d()) || (d().dre is string && d().dre.size() <= 120))
+          && (!('gd' in d()) || (d().gd is string && (d().gd == 'guide' || d().gd.matches('^g_[a-z0-9]{4,20}$'))))
           && atOk();
       }
       match /mac/{name} {
@@ -125,10 +135,10 @@ P3 에서 두 곳이 바뀌었다: Mac 소식(`mac`)에 **깔린 모델 목록(`
         allow read, delete: if own();
         allow create, update: if own() && m.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$') && d().size() <= 40;
       }
-      // 초안 지침(P4, HB [지침]) — 문서 하나(guide), 잠근 글만
+      // 초안 지침(P4, HB [지침]) — 기본(guide) + 더한 지침(g_…, 1128 ①) 한 장씩, 잠근 글만
       match /cfg/{id} {
         allow read, delete: if own();
-        allow create, update: if own() && id == 'guide' && d().keys().hasOnly(['c', 'iv', 'v'])
+        allow create, update: if own() && (id == 'guide' || id.matches('^g_[a-z0-9]{4,20}$')) && d().keys().hasOnly(['c', 'iv', 'v'])
           && d().c is string && d().c.size() <= 100000 && d().iv is string && d().iv.size() <= 40;
       }
     }

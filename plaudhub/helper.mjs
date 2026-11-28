@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const HELPER_VERSION = 'h. 26-1125-1';
+export const HELPER_VERSION = 'h. 26-1128-1';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -95,12 +95,14 @@ async function loadCore() {
 
 /* ---------- 명령 돌리기 ---------- */
 // o.input = 표준 입력으로 넘길 글(음성 주소 — 명령 줄에 안 보이게) · o.job = 멈출 때 죽일 일감 · o.onErr = 오류 글 조각마다(전사 진행)
+// o.nice = 작업 우선순위(1128 ④ — 0 보통 ~ 19 가장 낮음, core resPlan). 명령 줄은 그대로 두고 띄운 뒤 낮춘다
 function run(cmd, args, ms, o) {
   o = o || {};
   return new Promise(res => {
     let out = '', err = '', done = false;
     let ch; try { ch = spawn(cmd, args, { env: process.env, cwd: HOME }); } catch (e) { return res({ code: -1, out: '', err: String(e.message || e) }); }
     if (o.job) o.job.child = ch;
+    if (o.nice > 0 && ch.pid) { try { os.setPriority(ch.pid, o.nice); if (o.job) o.job.nice = o.nice; } catch (_) { } }
     const tm = setTimeout(() => { if (!done) { try { ch.kill('SIGTERM'); } catch (_) { } } }, ms || 120e3);
     ch.stdout.on('data', d => { out += d; if (out.length > 4e6) out = out.slice(-4e6); });
     ch.stderr.on('data', d => { err += d; if (err.length > 2e5) err = err.slice(-2e5); if (o.onErr) try { o.onErr(String(d)); } catch (_) { } });
@@ -378,7 +380,7 @@ async function fetchAudio(J, ogg, durSec) {
   if (sz < 1000) throw new Fail('받은 소리 파일이 비었음');
 }
 async function toWav(J, key, v) {
-  const r = await runP(key, v, 60 * 60e3, { job: J }); alive(J);
+  const r = await runP(key, v, 60 * 60e3, { job: J, nice: (J.plan || {}).nice }); alive(J);
   if (r.code !== 0) throw new Fail('소리 바꾸기 실패 (ffmpeg ' + r.code + ')');
   let sz = 0; try { sz = fs.statSync(v.wav).size; } catch (_) { }
   if (sz < 1000) throw new Fail('바꾼 소리 파일이 비었음');
@@ -387,8 +389,9 @@ async function toWav(J, key, v) {
 async function stt(J, m, wav, outBase, secs) {
   const bin = whisperBin(); if (!bin) throw new Fail('whisper.cpp 가 없음');
   J.pct = null;
-  const r = await runP('stt', { bin, model: modelPath(m), wav, out: outBase }, Math.max(60 * 60e3, secs * 2000 + 30 * 60e3),
-    { job: J, onErr: s => { const p = PH.parseProgress(s); if (p != null) J.pct = p; } }); alive(J);
+  const P = J.plan || PH.resPlan(PH.RES_DEFAULT, os.cpus().length);   // 전사 힘(1128 ④) — 일꾼 수 · 우선순위 · 시간 제한 배수
+  const r = await runP('stt', { bin, model: modelPath(m), wav, out: outBase, t: P.t }, Math.max(60 * 60e3, secs * 2000 + 30 * 60e3) * P.slow,
+    { job: J, nice: P.nice, onErr: s => { const p = PH.parseProgress(s); if (p != null) J.pct = p; } }); alive(J);
   if (r.code !== 0) throw new Fail('전사 실패 (whisper ' + r.code + ')');
   let text = ''; try { text = fs.readFileSync(outBase + '.txt', 'utf8'); } catch (_) { }
   text = PH.cleanText(text); if (!text) throw new Fail('전사 글이 비었음');
@@ -526,7 +529,7 @@ async function pickWork(settings) {
     if (st.warn) st.warn = '';
     const c = await PH.tryClaim(jobIO, id, st.mac);
     if (!c.ok) { if (c.why === 'done') st.done.add(id); continue; }
-    const J = st.job = { kind: 'job', id, step: 'get', t0: Date.now(), okAt: Date.now(), pct: null, child: null, stop: '' };
+    const lv = PH.resOf(settings, st.mac), J = st.job = { kind: 'job', id, step: 'get', t0: Date.now(), okAt: Date.now(), pct: null, child: null, stop: '', lv, plan: PH.resPlan(lv, os.cpus().length) };
     log('맡음', id, c.how === 'expired' ? '(꺼진 ' + (c.from || '다른') + ' Mac 에게서 이어받음)' : '');
     await beat(true).catch(() => { });
     workOne(J, rec, m, drive, settings).catch(e => log('일감 오류', id, String(e.message || e))).finally(() => { st.job = null; st.lastJob = 0; beat(true).catch(() => { }); });
@@ -585,7 +588,7 @@ async function workOne(J, rec, m, drive, settings) {
 
 // 모델 시험: 앞 10분을 깔린 모델마다. 글은 이 Mac 의 test 폴더에만, 계정에는 걸린 시간 · 빠르기만(mac.test)
 function startTest(c, settings) {
-  const J = st.job = { kind: 'test', id: c.arg, step: 'get', t0: Date.now(), pct: null, child: null, stop: '', k: 0, of: 0, model: '' };
+  const lv = PH.resOf(settings, st.mac), J = st.job = { kind: 'test', id: c.arg, step: 'get', t0: Date.now(), pct: null, child: null, stop: '', k: 0, of: 0, model: '', lv, plan: PH.resPlan(lv, os.cpus().length) };
   beat(true).catch(() => { });
   (async () => {
     let res;
@@ -661,7 +664,11 @@ async function draftText(id) {
   const loc = locate(driveIndex(drive), id); if (!loc) return '';
   try { return PH.txtBody(fs.readFileSync(path.join(drive, loc.file), 'utf8')); } catch (_) { return ''; }
 }
-async function readGuide() { const g = await getDoc('cfg', 'guide').catch(() => null); if (!g || !g.c) return ''; try { return (await PH.decText(st.key, g)).slice(0, PH.GUIDE_MAX); } catch (_) { return ''; } }
+// 지침 본문(잠근 글) — id = 'guide'(기본 심방) 또는 더한 지침 g_…(1128 ①). 더한 지침이 없거나 못 풀면 기본으로, 기본도 없으면 ''(= core 의 AI_GUIDE v2.2)
+async function readGuide(id) {
+  const one = async k => { const g = await getDoc('cfg', k).catch(() => null); if (!g || !g.c) return ''; try { return (await PH.decText(st.key, g)).slice(0, PH.GUIDE_MAX); } catch (_) { return ''; } };
+  const t = id && id !== PH.GD_BASE ? await one(id) : ''; return t || one(PH.GD_BASE);
+}
 // 초안 기다리는 녹음 하나를 맡아(조건부 쓰기 — 두 Mac 이 겹치지 않게) 뒤에서 만든다
 async function draftTick(settings) {
   st.lastDraft = Date.now();
@@ -676,9 +683,9 @@ async function draftTick(settings) {
   if (!took.ok) return;   // 그 사이 다른 Mac 이 집었거나 HB 가 바꿈
   const ver = ((took.j.writeResults || [])[0] || {}).updateTime;
   st.drafting = id; beat(true).catch(() => { });
-  draftOne(id, ver, settings).catch(e => log('AI 초안 오류', id, String(e.message || e))).finally(() => { st.drafting = ''; st.lastDraft = 0; beat(true).catch(() => { }); });
+  draftOne(id, ver, settings, js[id]).catch(e => log('AI 초안 오류', id, String(e.message || e))).finally(() => { st.drafting = ''; st.lastDraft = 0; beat(true).catch(() => { }); });
 }
-async function draftOne(id, ver, settings) {
+async function draftOne(id, ver, settings, job) {
   const t0 = Date.now(); let model = '';
   try {
     const rec = (st.recs && st.recs[id]) || await getDoc('rec', id).catch(() => null) || {};
@@ -688,7 +695,7 @@ async function draftOne(id, ver, settings) {
     // (P4e) 모델은 HB 가 메뉴에서 고른 두 칸 — 고칠 점이 있으면 big(다시 만들기), 그 밖은 auto. 비어 있으면 만들지 않는다(저절로 고르지 않음)
     model = PH.aiModelFor(settings, !!fb); if (!model) throw new Fail(PH.AI_NEED);
     const text = await draftText(id); if (!text.trim()) throw new Fail('전사 글을 찾지 못함 (잠근 사본 · 드라이브 txt 가 없음)');
-    const guide = await readGuide();
+    const gid = PH.guideFor(rec, job, settings), guide = await readGuide(gid);   // (1128 ①) 고른 지침 → 키워드에 연결된 지침 → 기본(심방)
     const care = st.CARE || await loadCare(false).catch(() => null); if (!care) throw new Fail('심방 노트 규격을 불러오지 못함');
     const meta = { id, n: rec.n, t: rec.t, d: rec.d };
     let msgs = PH.aiMessages(meta, text, guide, prev, fb), got = null, errs = [];
@@ -702,12 +709,12 @@ async function draftOne(id, ver, settings) {
     }
     // 까닭에는 칸 자리만(값 · 이름이 섞이지 않게)
     if (!got) throw new Fail('심방 노트 규격에 맞지 않음 — ' + String(errs[0] || '').split(' — ')[0] + (errs.length > 1 ? ' 외 ' + (errs.length - 1) + '곳' : ''));
-    const e = await PH.encText(st.key, JSON.stringify({ md: got.md, packet: got.packet, model, at: serverNow(), fb }));
+    const e = await PH.encText(st.key, JSON.stringify({ md: got.md, packet: got.packet, model, at: serverNow(), fb, gd: (PH.gdOf(settings, gid) || {}).n || PH.GD_BASE_NAME }));
     if (e.c.length > PH.DRAFT_MAX) throw new Fail('초안이 너무 큼');
     const w = await commit([{ update: { name: docName('draft', id), fields: { c: PH.fsEnc(e.c), iv: PH.fsEnc(e.iv), v: PH.fsEnc(1) } } },
       upd(['job', id], { dr: 'ok' }, Object.assign({ del: ['dre'] }, ver ? { pre: { updateTime: ver } } : {}))]);
     if (!w.ok) { log('AI 초안 — 그 사이 바뀜, 적지 않음', id); return; }   // HB 가 그 사이 [다시 만들기] · 다시 전사 → 다음 차례에 새로
-    log('AI 초안', id, model, Math.round((Date.now() - t0) / 1000) + '초');
+    log('AI 초안', id, model, gid, Math.round((Date.now() - t0) / 1000) + '초');
   } catch (e) {
     const why = e instanceof Fail ? e.message : '도우미 오류';
     if (!(e instanceof Fail)) log('AI 초안 도우미 오류', id, String(e && e.message || e));
@@ -716,11 +723,21 @@ async function draftOne(id, ver, settings) {
   }
 }
 
+// (1128 ④) 하던 전사 중에 HB 가 전사 힘을 바꾸면: 우선순위만 그 자리에서 따라감(일꾼 수는 다음 녹음부터).
+//   우선순위를 다시 올리는 것(Light → Power)은 Mac 이 관리자에게만 허락해 그대로 둔다 — 다음 녹음부터 온전히
+function renice(settings) {
+  const J = st.job; if (!J || !J.child || !J.child.pid) return;
+  const lv = PH.resOf(settings, st.mac); if (lv === J.lv) return;
+  const P = PH.resPlan(lv, os.cpus().length); J.lv = lv; J.plan = Object.assign({}, J.plan || {}, { nice: P.nice, slow: Math.max((J.plan || {}).slow || 1, P.slow) });
+  if (P.nice > (J.nice || 0)) { try { os.setPriority(J.child.pid, P.nice); J.nice = P.nice; } catch (_) { } }
+  log('전사 힘 바뀜', J.id, PH.resLabel(lv));
+}
 async function tick() {
   if (st.busy) return; st.busy = true;
   try {
     if (!st.tok) { st.doing = '연결 기다림'; return; }
     const settings = await getDoc().catch(() => null) || {};
+    renice(settings);
     if (!st.lastReady || Date.now() - st.lastReady > READY_MS) await checkReady(settings);
     await beat(false);
     await doCmds(settings);
