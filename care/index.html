@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1122-6 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1128-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -648,6 +648,7 @@ textarea.inp{min-height:118px;resize:vertical;line-height:1.65}
 .opt.kk[aria-pressed="true"]{border-color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--tx)}
 .opt.etc{border-style:dashed;color:var(--tx3)}
 .hint{font-size:12px;color:var(--tx3);margin-top:6px;line-height:1.55}
+.gone-note{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--s1);font-size:13px;color:var(--tx2)}.gone-note small{display:block;font-size:11.5px;color:var(--tx3);margin-top:2px}
 .sugg{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
 .sugg button{font-size:13px;padding:6px 10px;border-radius:9px;background:var(--s2)}
 .sugg small{color:var(--tx3)}
@@ -1091,7 +1092,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1122-6';
+const APP_VERSION = 'v. 26-1128-1';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -2138,6 +2139,46 @@ function peopleEditPlan(values, e, nowMs, rnd) {
   }
   if (!ro && !rn && (rekey || roles)) out.add.push(h.map(x => ({ '성도ID': newId('P', nowMs || 0, rnd == null ? Math.random() : rnd), '이름': nn, '구분': roles ? proleCell(roles) : '', [PALIAS_COL]: rekey ? old : '' })[x] || ''));
   return out;
+}
+// ── 1128-P1 성도 삭제 (HB 2026-11-28) — 오타로 만든 성도를 지운다 ──
+// 기록(심방 · 출석)이 하나도 없으면 '성도' 탭 그분 줄만 지운다. 기록이 있으면 줄을 지워도 다음 읽기에서 기록 이름으로 되살아나므로
+// 그 줄 '상태' 칸에 '삭제됨' 을 적어 사람 목록 · 이름 후보 · 한눈에에서 숨긴다. 옛 기록의 이름 칸은 고치지도 지우지도 않는다(1122-C 와 같은 원칙).
+// 계정 문서에는 아무것도 더하지 않는다 — 시트 '성도' 탭에만.
+const PGONE = '삭제됨', PDEL_MAX = 3;   // 한 번에 손대는 그 이름 줄 상한 (바깥 자료를 지우는 동작이라 규모를 묶는다)
+function peopleGone(values) {
+  const h = ((values && values[0]) || []).map(norm), ci = h.indexOf('이름'), cs = h.indexOf('상태'), st = {}, out = {};
+  if (ci < 0 || cs < 0) return out;
+  (values || []).slice(1).forEach(r => { const k = nameKey(norm((r || [])[ci])); if (!k) return; const g = norm((r || [])[cs]) === PGONE; st[k] = st[k] == null ? g : st[k] && g; });
+  Object.keys(st).forEach(k => { if (st[k]) out[k] = true; });
+  return out;
+}
+// → { mode: 'del' | 'hide' | 'none', rows: 지울 줄 번호(아래부터), keep: 그 줄 원래 칸, head, set: [{row, col, value}], add: [줄] }
+function personDelPlan(values, name, nRecs, nowMs, rnd) {
+  const k = nameKey(norm(name)), out = { mode: 'none', head: null, set: [], add: [], rows: [], keep: [] };
+  if (!k) throw new Error('이름이 비었습니다 — 쓰지 않았습니다');
+  let h = ((values && values[0]) || []).map(norm); const fresh = !h.some(Boolean);
+  if (fresh) h = TABS['성도'].slice();
+  const ci = h.indexOf('이름'); if (ci < 0) throw new Error("'성도' 탭 첫 줄에 '이름' 머리글이 없습니다 — 쓰지 않았습니다");
+  const rows = []; (values || []).slice(1).forEach((r, i) => { if (nameKey(norm((r || [])[ci])) === k) rows.push(i + 2); });
+  if (rows.length > PDEL_MAX) throw new Error("'성도' 탭에 같은 이름 줄이 " + rows.length + '줄입니다 — 쓰지 않았습니다.\n시트에서 한 줄로 정리해 주세요.');
+  if (!(nRecs > 0)) {
+    if (!rows.length) return out;
+    out.mode = 'del'; out.rows = rows.slice().reverse(); out.keep = out.rows.map(r => ((values[r - 1]) || []).slice());
+    return out;
+  }
+  out.mode = 'hide';
+  if (fresh) { out.head = { col: 0, cells: h.slice() }; } else if (h.indexOf('상태') < 0) { out.head = { col: h.length, cells: ['상태'] }; h = h.concat('상태'); }
+  const cs = h.indexOf('상태');
+  rows.forEach(r => out.set.push({ row: r, col: cs, value: PGONE }));
+  if (!rows.length) out.add.push(h.map(x => ({ '성도ID': newId('P', nowMs || 0, rnd == null ? Math.random() : rnd), '이름': norm(name), '상태': PGONE })[x] || ''));
+  return out;
+}
+// 다시 보이기 · 숨김 되돌리기 — 그 이름 줄 중 '삭제됨' 인 줄의 상태 칸만 비운다
+function personShowPlan(values, name) {
+  const h = ((values && values[0]) || []).map(norm), ci = h.indexOf('이름'), cs = h.indexOf('상태'), k = nameKey(norm(name)), out = [];
+  if (ci < 0 || cs < 0 || !k) return out;
+  (values || []).slice(1).forEach((r, i) => { if (nameKey(norm((r || [])[ci])) === k && norm((r || [])[cs]) === PGONE) out.push({ row: i + 2, col: cs, value: '' }); });
+  return out.slice(0, PDEL_MAX);
 }
 // ── 1122-K 여럿을 한꺼번에 적을 때 구분을 사람마다 (HB 2026-11-22, 시안 1 '사람 탭') ──
 // 창이 사람마다 구분을 따로 든다: per = { 이름열쇠: [구분…] }. '모두' 에서 누르면 모두에게, 이름 탭에서 누르면 그분만.
@@ -3313,6 +3354,7 @@ function glanceModel(o) {
   Object.keys(P).forEach(n => { const p = by[nameKey(n)]; if (p) { p.name = n; p.roles = (P[n].roles || []).slice(); } });
   (o.attend || []).forEach(a => { if (!a.date) return; const p = get(a.name); if (p) p.at.push(a); });
   (o.roster || []).forEach(n => get(n));
+  if (o.gone) Object.keys(by).forEach(k => { if (o.gone[k]) delete by[k]; });   // 1128-P1 목록에서 숨긴 분(성도 탭 '상태' = 삭제됨) — 기록은 그대로, 사람 셈에서만 뺀다
   if (o.proles) Object.keys(by).forEach(k => { const x = o.proles[k]; if (x) by[k].roles = x.roles.slice(); });   // 1115-5 ④ 출석만 · 성도 탭에만 있는 분도 그분 구분
   let people = Object.keys(by).map(k => by[k]);
   if (role) people = people.filter(p => p.roles.includes(role));
@@ -3738,7 +3780,7 @@ async function loadData(quiet) {
     DATA.attend = attAlias(parseAttend(V(ATT_TAB)), DATA.alias);
     DATA.attOpts = attOptsParse(V(ATT_OPT_TAB));
     DATA.visOpts = optsParse(V(VIS_OPT_TAB), VIS_OPT_FIELDS);
-    DATA.attrRows = parseAttrRows(V('속성')); DATA.meets = parseMeetTab(V('모임')); DATA.roster = parseRosterTab(V('성도')); DATA.ptab = parsePeopleTab(V('성도'));
+    DATA.attrRows = parseAttrRows(V('속성')); DATA.meets = parseMeetTab(V('모임')); DATA.roster = parseRosterTab(V('성도')); DATA.ptab = parsePeopleTab(V('성도')); DATA.gone = peopleGone(V('성도'));   // 1128-P1 목록에서 숨긴 분
     { const items = parseInbox(V(INBOX_TAB)), chk = inboxCheck(items, Date.now());   // 1112-N 5 AI 입력대기함 — 열 때마다 본다
       DATA.inbox = chk.waiting; DATA.inboxBad = chk.bad; DATA.recAt = inboxRecAt(items);
       if (chk.patches.length && DATA.nx) setTimeout(() => inboxPatch(chk.patches, items), 0); }   // 1112-N 붙여넣기: 속성 대조 · 모임 중복 · 새 성도 명단
@@ -3799,6 +3841,7 @@ const HUE_BTN = () => '<button class="hue-b' + (hueOn() ? ' on' : '') + '" data-
 function rebuild() { if (DATA.vals) { DATA.model = attachExtras(buildModel(DATA.vals, Object.assign({ cutoff: prefs().cutoff, alias: DATA.alias }, DATA.opts || {})), DATA.actStatus || {}, DATA.addenda || {}); finishRoles(); } }
 // 1115-5 ④ 구분은 사람에게 — '성도' 탭 + 지난 기록 → 사람마다 구분(DATA.proles) → 모형에 입힌다. 기록 칸 값은 v.recRoles 에 그대로
 function finishRoles() { if (!DATA.model) return; DATA.proles = personRoleMap(DATA.model.visits, AT(), DATA.ptab || {}); applyPersonRoles(DATA.model, DATA.proles); }
+function isGone(n) { return !!(DATA.gone || {})[nameKey(n)]; }   // 1128-P1 성도 탭 '상태' = 삭제됨
 function rolesOf(n) { const x = (DATA.proles || {})[nameKey(n)]; return x ? x.roles.slice() : []; }
 
 // ───────────────────────────── 쓰기 (C2) ─────────────────────────────
@@ -4725,7 +4768,7 @@ function lhead(title, L, left) {
 // ───────────────────────────── 성도 ─────────────────────────────
 function vPeople() {
   const t = today(), pf = prefs();
-  let P = peopleList(M(), V(), t, pf.stale);
+  let P = peopleList(M(), V(), t, pf.stale).filter(p => !isGone(p.name));   // 1128-P1 숨긴 분은 목록에서 뺀다(기록은 그대로)
   let h = head('성도', ['layer', '설정', 'gear', 'settings'], ['search', '찾기', 'search']) + '<div class="ph-body">';
   if (S.searching) h += '<div class="srch"><span>' + IC.search + '</span><input id="q" placeholder="이름 찾기" value="' + esc(S.q) + '" autocomplete="off"></div>';
   // 1122-L D · H — 정렬 탭 = ㄱㄴㄷ순 · 오래 못 만난 순 · 최근 순(기본 '오래 못 만난 순' · 이 기기에 저장하지 않으니 정해 둔 기기는 그대로) · 구분 알약은 세 탭 공통
@@ -4752,7 +4795,7 @@ function vPeople() {
   if (!fcount() && !S.quick) {
     const live = [...new Set([].concat(...M().visits.filter(v => !v.archived).map(vWho)))], arch = {};
     Object.keys(M().people).forEach(n => { arch[nameKey(n)] = n; });
-    const q = nameKey(S.q), only = attendOnlyPeople(AT(), live).filter(x => !q || nameKey(x.name).includes(q)).sort((a, b) => (b.last || '').localeCompare(a.last || ''));
+    const q = nameKey(S.q), only = attendOnlyPeople(AT(), live).filter(x => !isGone(x.name) && (!q || nameKey(x.name).includes(q))).sort((a, b) => (b.last || '').localeCompare(a.last || ''));
     if (only.length) h += '<div class="h-sec">출석만 적은 분<small>' + only.length + '</small></div>' + only.map(x => { const a = attendOf(AT(), x.name)[0], old = arch[nameKey(x.name)], n = old || x.name; return '<button class="prow" data-act="person" data-v="' + esc(n) + '"><div><span class="nm">' + nm(n) + '</span>' + '<span class="roles">' + (old ? '지난 심방은 보관됨' : '심방 기록 없음') + '</span></div><div class="ago">' + relDay(x.last, t) + '</div><div class="r2"><span class="muted">' + esc((a.svc || '출석') + (attSub(a) ? ' · ' + attSub(a) : '')) + '</span></div></button>'; }).join('');
   }
   return h + '</div></div>' + nav();
@@ -4761,6 +4804,7 @@ function lPerson(L) {
   const n = L.name, t = today(), all = M().visits.filter(v => hasPerson(v, n)), vs = all.filter(v => S.showArch || !v.archived), p = { roles: rolesOf(n) };   // 1115-5 ④ 출석만 있는 분도 그분 구분
   let h = lhead('', L) + '<div class="ph-body">';
   h += '<button class="pe-hd" data-act="pedit" data-v="' + esc(n) + '" aria-label="' + esc(n) + ' 이름 · 소속 · 역할 고치기"><div class="dt-name">' + nm(n) + '<span class="pe-ic">' + IC.pen + '</span></div><div class="dt-when">' + esc(p.roles.join(' · ')) + '</div></button>';   // 1122-C 눌러 이름 · 소속 · 역할 고치기
+  if (isGone(n)) h += '<div class="gone-note"><span>성도 목록에서 숨긴 분입니다<small>기록은 그대로 있습니다</small></span><button class="send" data-act="pshow" data-v="' + esc(n) + '">다시 보이기</button></div>';   // 1128-P1
   const live = all.filter(v => !v.archived), deep = live.filter(v => v.depthN === 3).length, lv = live[0];
   h += '<p class="sentence" style="margin-top:12px">' + (!all.length ? '아직 심방 기록이 없습니다.' : live.length ? '심방 <b>' + live.length + '번</b>, 그중 깊은 대화 <b>' + deep + '번</b>. 마지막은 <b>' + relDay(lv.ymd, t) + '</b>' + (lv.methodLabel ? '(' + esc(lv.methodLabel) + ')' : '') + '입니다.' : '보관된 기록만 있습니다.') + '</p>';
   // 1112-N 6 순서: 최근 핵심 → 남은 할 일 → 장기 관찰 → 다음 질문 → (주제 · 출석) → 과거 기록 → 원본
@@ -4816,6 +4860,7 @@ function lPEdit(L) {
   h += '<div class="fsec">소속 · 역할</div><div class="fld"><div class="opts pills" data-k="proles">' + list.map(x => chip(esc(x), f.roles.includes(x), 'pftog', 'proles', x)).join('') + '</div>' +
     '<input class="inp etc" data-f="prolesEtc" value="' + esc(f.rolesEtc) + '" placeholder="직접 적기 (쉼표로 여럿)" aria-label="소속 · 역할 직접 적기"></div>';
   h += "<p class=\"hint\">시트 '성도' 탭의 이분 줄만 고칩니다.<br>지난 심방 · 출석 기록은 그대로 두고, 바꾸기 전 이름은 같은 줄 '예전 이름' 칸에 남겨 옛 기록도 새 이름으로 이어 봅니다.</p>";
+  h += '<div class="row" style="display:flex;gap:8px;margin-top:22px">' + (isGone(L.orig) ? '<button class="btn" data-act="pshow" data-v="' + esc(L.orig) + '">성도 목록에 다시 보이기</button>' : '<button class="btn danger" data-act="pdel" data-v="' + esc(L.orig) + '">이 분 지우기</button>') + '</div>';   // 1128-P1
   return h + '</div><div class="ph-foot"><button class="btn pri" data-act="peditsave">저장</button></div>';
 }
 async function personEditWrite(e) {
@@ -4843,6 +4888,46 @@ async function savePEdit(L) {
   await loadData(true);
 }
 
+// ── 1128-P1 성도 지우기 · 다시 보이기 — 시트 '성도' 탭 그분 줄만(personDelPlan · personShowPlan) ──
+function personRecCount(n) { return { v: M().visits.filter(v => hasPerson(v, n)).length, a: attendOf(AT(), n).length }; }
+async function personDelete(n) {
+  if (!(await waitData())) return;
+  const c = personRecCount(n), recs = c.v + c.a;
+  const ask = recs ? n + ' 님에게 기록이 있습니다\n심방 ' + c.v + '건 · 출석 ' + c.a + '건\n\n기록은 그대로 두고\n성도 목록에서만 숨길까요?\n\n(시트 \'성도\' 탭 이분 줄 \'상태\' 칸에 \'삭제됨\')'
+    : n + ' 님을 지울까요?\n\n심방 · 출석 기록이 없어\n시트 \'성도\' 탭의 이분 줄만 지웁니다.';
+  if (!confirm(ask)) return;
+  const s = saved().sheet, m = await sheetMeta(s.id), tab = (m.sheets || []).map(x => x.properties).find(p => p.title === '성도');
+  if (!tab && !recs) { closePersonLayers(n); toast('지울 줄이 없습니다\n시트 \'성도\' 탭에 이분 줄이 없습니다'); return; }
+  if (!tab) await gapi(SH + s.id + ':batchUpdate', { method: 'POST', body: { requests: [{ addSheet: { properties: { title: '성도' } } }] } });
+  const vals = tab ? await readTab(s.id, '성도') : [], pl = personDelPlan(vals, n, recs, Date.now());
+  if (pl.mode === 'none') { closePersonLayers(n); toast('지울 줄이 없습니다\n시트 \'성도\' 탭에 이분 줄이 없습니다'); return; }
+  if (pl.mode === 'del') {   // 아래 줄부터 — 앞 줄을 먼저 지우면 뒤 줄 번호가 밀린다
+    await gapi(SH + s.id + ':batchUpdate', { method: 'POST', body: { requests: pl.rows.map(r => ({ deleteDimension: { range: { sheetId: tab.sheetId, dimension: 'ROWS', startIndex: r - 1, endIndex: r } } })) } });
+  } else {
+    const data = pl.set.map(x => ({ range: a1('성도', x.col, x.row), values: [[x.value]] }));
+    if (pl.head) data.unshift({ range: a1('성도', pl.head.col, 1), values: [pl.head.cells] });
+    await batchValues(s.id, data);
+    if (pl.add.length) await gapi(SH + s.id + '/values/' + rng('성도', 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: pl.add } });
+  }
+  closePersonLayers(n, pl.mode === 'del');   // 줄을 지운 분(기록 없음)은 개인 페이지도 닫는다
+  const undo = () => busy(async () => {
+    try {
+      if (pl.mode === 'del') await gapi(SH + s.id + '/values/' + rng('성도', 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: pl.keep.slice().reverse() } });
+      else await personShowWrite(n);
+      toast('되돌렸습니다\n' + n + ' 님이 성도 목록에 다시 보입니다'); await loadData(true);
+    } catch (e) { toast('되돌리지 못했습니다\n' + e.message); }
+  });
+  toast(pl.mode === 'del' ? '지웠습니다\n' + n + ' 님 · 성도 탭 줄' : '성도 목록에서 숨겼습니다\n' + n + ' 님\n기록 ' + recs + '건은 그대로 둡니다', 0, { label: '되돌리기', fn: undo });
+  await loadData(true);
+}
+async function personShowWrite(n) {
+  const s = saved().sheet, d = personShowPlan(await readTab(s.id, '성도'), n);
+  await batchValues(s.id, d.map(x => ({ range: a1('성도', x.col, x.row), values: [[x.value]] })));
+  return d.length;
+}
+// 지운 분의 고치기 창 · 개인 페이지를 닫는다(숨긴 분이면 개인 페이지는 남겨 둔다 — 기록이 있으니)
+function closePersonLayers(n, page) { const k = nameKey(n); S.layers = S.layers.filter(L => !((L.type === 'pedit' && nameKey(L.orig) === k) || (page && L.type === 'person' && nameKey(L.name) === k))); render(); }
+
 // ───────────────────────────── 출석 (1108-A) ─────────────────────────────
 function AT() { return DATA.attend || []; }
 function attSub(a, noRole) { return [noRole ? '' : a.role, [a.from, a.seen ? a.seen + ' 보임' : '', a.to].filter(Boolean).join(' → '), a.seat, attWithText(a.with), a.serve ? a.serve + ' 섬김' : ''].filter(Boolean).join(' · '); }
@@ -4854,7 +4939,7 @@ function attRowHtml(a, withName, noRole) {
 function attSvcOptions() { const s = ATTO().svc.slice(); AT().forEach(a => { if (a.svc && !s.includes(a.svc)) s.push(a.svc); }); return s; }
 function attNames() {   // 이름 후보 = 심방 기록 성도 + 출석에 적은 이름 (띄어쓰기 무시로 하나씩)
   const seen = new Set(), out = [];
-  Object.keys((M() && M().people) || {}).concat(AT().map(a => a.name), (DATA.pray && DATA.pray.people) || []).forEach(n => { const k = nameKey(n); if (k && !seen.has(k)) { seen.add(k); out.push(n); } });
+  Object.keys((M() && M().people) || {}).concat(AT().map(a => a.name), (DATA.pray && DATA.pray.people) || []).forEach(n => { const k = nameKey(n); if (k && !seen.has(k) && !isGone(n)) { seen.add(k); out.push(n); } });
   return out;
 }
 function attSuggHtml(L) {
@@ -4871,7 +4956,7 @@ function vAttend() {
   { const T = S.attTab, fav = ATTO().fav || [];   // 1113-E 1 바로 적을 분 — 누르면 그 이름이 든 출석 입력. 길게 눌러 끌면 순서 · 그대로 떼면 이름 바꾸기 · 지우기
     h += '<div class="favs"><div class="opts pills" data-k="fav">' + fav.map(n => '<button class="opt" data-act="favgo" data-k="fav" data-v="' + esc(n) + '">' + nm(n) + '</button>').join('') + plusHtml(T, 'fav', '바로 적을 분', false, true) + '</div>' +
       (fav.length ? '' : '<p class="muted" style="margin:4px 0 0;font-size:12px">+ 로 자주 적는 분을 더해 두면 눌러서 바로 출석을 적습니다.</p>') + '</div>' + omenuHtml(T); }
-  const quiet = attQuiet(all, today());
+  const quiet = attQuiet(all, today()).filter(o => !isGone(o.name));
   if (quiet.length) h += '<div class="h-sec" style="margin-top:6px">요즘 안 보이는 분<small>' + ATT_QUIET_DAYS / 7 + '주 넘게 · 늘 오던 분</small></div>' + quiet.map(o => '<div class="todo" style="grid-template-columns:1fr auto"><button class="lab" data-act="person" data-v="' + esc(o.name) + '">' + nm(o.name) + '<small>마지막 ' + md(o.last) + (o.svc ? ' ' + esc(o.svc) : '') + ' · ' + Math.floor(o.days / 7) + '주째 · 출석 ' + o.n + '번</small></button><button class="send" data-act="b7person" data-v="' + esc(o.name) + '">BLOCK7</button></div>').join('');
   if (!all.length) h += '<p class="empty">아직 출석 기록이 없습니다. 아래 "+" 로 한 분씩 적거나, 오른쪽 위 붙여 넣기로 메모를 그대로 넣어 보세요.<br>예배 · 부서 모임 · 개인 기도에 온 분을 적습니다. 시트의 \'출석\' 탭에만 저장됩니다.</p>';
   // 1115-4 ② 날짜는 머리줄에만 — 그 아래는 예배 · 모임마다 한 줄, 이름은 적은 차례대로 가로로(빈칸으로 가름). 이름을 누르면 정보 팝업
@@ -5702,7 +5787,7 @@ const GL_CARDS = [['both', '심방+출석'], ['map', '돌봄 지도'], ['flow', 
 function glRoles() { return filterOptions(M().visits, DATA.opts).role; }
 function GM() {
   if (!GLC) { const roles = glRoles(); if (S.gRole && !roles.includes(S.gRole)) S.gRole = '';
-    GLC = glanceModel({ model: M(), visits: M().visits, attend: AT(), plans: DATA.plans, qn: DATA.qn, roster: DATA.roster, proles: DATA.proles, today: today(), stale: prefs().stale, role: S.gRole, roles, showArch: S.showArch }); }
+    GLC = glanceModel({ model: M(), visits: M().visits, attend: AT(), plans: DATA.plans, qn: DATA.qn, roster: DATA.roster, proles: DATA.proles, gone: DATA.gone, today: today(), stale: prefs().stale, role: S.gRole, roles, showArch: S.showArch }); }
   return GLC;
 }
 function glChips() { return '<div class="gl-chips" data-noswipe>' + [''].concat(glRoles()).map(r => '<button data-act="grole" data-v="' + esc(r) + '" aria-pressed="' + (S.gRole === r) + '">' + esc(r || '전체') + '</button>').join('') + '</div>'; }
@@ -6340,7 +6425,7 @@ function knownAttrs() {
   return out;
 }
 let CANDS = null;   // 한 번 그릴 때 한 번만 만든다(render 가 비운다 — 명단이 바뀌는 길은 모두 render 로 끝난다)
-function allCands() { if (!CANDS) CANDS = nameCands(M().people, DATA.pray && DATA.pray.people, CELLS.groups, DATA.roster); return CANDS; }
+function allCands() { if (!CANDS) CANDS = nameCands(M().people, DATA.pray && DATA.pray.people, CELLS.groups, DATA.roster).filter(c => !isGone(c.name)); return CANDS; }
 function candInfo(name) {
   const c = allCands().find(x => nameKey(x.name) === nameKey(name)); if (!c) return '';
   if (c.src.includes('심방')) return [(c.roles || []).join(' · '), c.last ? '최근 심방 ' + md(c.last) : ''].filter(Boolean).join(' · ');
@@ -7295,6 +7380,8 @@ document.addEventListener('click', e => {
   if (a === 'open') { openLayer('detail', { key: v }); return; }
   if (a === 'person') { openLayer('person', { name: v }); return; }
   if (a === 'pedit') { openPEdit(v); return; }   // 1122-C
+  if (a === 'pdel') { busy(async () => { try { await personDelete(v); } catch (e) { toast('지우지 못했습니다\n' + e.message); } }); return; }   // 1128-P1
+  if (a === 'pshow') { busy(async () => { try { const k = await personShowWrite(v); closePersonLayers(v); toast(k ? '다시 보입니다\n' + v + ' 님이 성도 목록에' : '숨긴 줄이 없습니다'); await loadData(true); } catch (e) { toast('고치지 못했습니다\n' + e.message); } }); return; }
   if (a === 'pftog') { const L = topLayer(); if (!L || L.type !== 'pedit') return; const arr = L.form.roles, i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); b.setAttribute('aria-pressed', String(i < 0)); L.dirty = true; return; }
   if (a === 'peditsave') { const L = topLayer(); if (L && L.type === 'pedit') busy(async () => { try { await savePEdit(L); } catch (e) { toast('저장하지 못했습니다\n' + e.message); } }); return; }
   if (a === 'layer') { openLayer(v); return; }
