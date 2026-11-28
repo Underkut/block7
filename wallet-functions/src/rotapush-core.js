@@ -4,7 +4,8 @@
  * (tools/make-rotapush-core.sh). 여기에는 서버만의 것 — 팀인가 · 무엇을 언제 읽나 · 한 사람 처리 · 상태 글 — 만 둔다.
  *
  * rotapush/{uid} = { team(HB uid), email, ok(확인된 이메일), on, tokens:{등록 번호:{at, ua}}, alerts:[…], at(다음 보낼 때 · 없으면 null),
- *                    last(마지막으로 훑은 때), fired:[열쇠 60], sent(마지막으로 보낸 때), claim?, err? }
+ *                    last(마지막으로 훑은 때), fired:[열쇠 60], sent(마지막으로 보낸 때), claim?, err?,
+ *                    chg?(false = '내 자리가 바뀌면 알림' 끔 — 없으면 켜짐, 1128 F1), chgSent?(마지막으로 보낸 자리 변경 알림 때) }
  *   보안 규칙에 없다 = 서버만 읽고 쓴다(앱은 함수 rotapush 로만). 책 · ui · staff 칸 · users/{uid} 는 쓰지 않는다.
  */
 const R = require("./rotation-core.gen.js");
@@ -66,7 +67,7 @@ function statusOf(d, tok) {
   d = d || {};
   const toks = tokensOf(d);
   return { on: d.on !== false && toks.length > 0, devices: toks.length, mine: !!tok && toks.includes(tok), alerts: R.rpNorm(d.alerts),
-    next: d.on !== false && toks.length ? d.at || null : null, sent: +d.sent || 0, err: String(d.err || "") };
+    next: d.on !== false && toks.length ? d.at || null : null, sent: +d.sent || 0, err: String(d.err || ""), chg: d.chg !== false };
 }
 // /set — 다듬어 넣고 다음 때를 다시 셈(기기가 없으면 null — 틱에 안 걸림)
 function setPatch(d, alerts, now) {
@@ -74,4 +75,25 @@ function setPatch(d, alerts, now) {
   return { alerts: a, at: on ? R.rpNext(a, now) : null, last: now };
 }
 
-module.exports = { R, CLAIM_MS, teamIdOk, memberOk, tokensOf, runDue, testMsg, fcmOf, statusOf, setPatch };
+/* 내 자리 변경 알림 (1128 F1) — 책 문서 맨 위 chg · chgAt 을 HB 앱이 적고, 마지막 변경 뒤 R.CHG_QUIET 가 지나면 여기서 한 번에.
+ * top = rota/{team} 문서(트랜잭션으로 읽고 chg 를 비운 것) · subs = rotapush where team == team 의 [{ uid, d }]
+ *   → { sends: [{ uid, toks, msg }], skip: { 까닭: 수 } }   보낼 사람 = 주인 아님 · 켜짐 · 기기 있음 · 스위치 켜짐 · 팀(memberOk) · 그분 몫 줄이 있음 */
+function chgDue(top, now) { return !!top && typeof top.chgAt === "number" && top.chgAt <= now - R.CHG_QUIET; }
+function chgRun(top, subs, team, now) {
+  const sends = [], skip = {}, no = (k) => { skip[k] = (skip[k] || 0) + 1; };
+  if (!top || !top.chg) return { sends, skip };
+  const book = R.pickDoc(null, top).book, today = R.rpYmd(now);
+  for (const s of subs || []) {
+    const d = (s && s.d) || {}, toks = tokensOf(d);
+    if (!s || s.uid === team) { no("owner"); continue; }   // HB 가 바꾼 것은 HB 에게 안 보낸다
+    if (d.on === false || !toks.length) { no("off"); continue; }
+    if (d.chg === false) { no("switch"); continue; }
+    if (!memberOk(top, { uid: s.uid, email: d.email, ok: d.ok === true }, team)) { no("team"); continue; }
+    const p = R.personByEmail(book, d.email); if (!p) { no("person"); continue; }
+    const msg = R.chgMsg(R.chgLines(book, top.chg, p.id, today)); if (!msg) { no("none"); continue; }
+    sends.push({ uid: s.uid, toks, msg });
+  }
+  return { sends, skip };
+}
+
+module.exports = { R, CLAIM_MS, teamIdOk, memberOk, tokensOf, runDue, testMsg, fcmOf, statusOf, setPatch, chgDue, chgRun };

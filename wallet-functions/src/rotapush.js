@@ -9,6 +9,10 @@
  *   POST /off    {token?}              그 기기만 뺌 (설정은 남김 — 다시 켜면 그대로)
  *   POST /set    {team, alerts}        내 알림 설정 저장 → 다음 때를 다시 셈
  *   POST /test   {team, alert}         그 알림이 다음에 말할 예배의 글을 지금 이 사람 기기 모두에
+ *   POST /chg    {team, chg}           '내 자리가 바뀌면 알림' 켜고 끔 (1128 F1)
+ *
+ * rotaChg()  rotaDue 끝에 함께 — 내 자리 변경 알림(1128 F1). rota 에서 chgAt <= 지금 − 1시간 인 책만 chgAt 칸만 물어(없으면 끝),
+ *   걸린 책은 트랜잭션으로 한 번 읽고 chg · chgAt 을 지운 뒤(두 번 안 보냄) 그 팀의 rotapush 를 묻고 한 분께 한 통. 책은 읽기만 · chg 두 칸만 지운다.
  *
  * ⚠️ BLOCK7 알림(b7push · users/{uid}/pushTokens)과 섞지 않는다 — 등록 번호는 rotapush/{uid} 에 따로, 워커도 /rotation/sw.js 따로.
  * ⚠️ rotapush/{uid} 는 보안 규칙에 없다(서버만). 책 · 시트 표 · 프리셋은 **읽기만** 한다.
@@ -82,7 +86,32 @@ exports.rotaDue = async function rotaDue() {
   for (const d of qs.docs) {
     try { await runOne(d.id, now); } catch (e) { console.warn("rotapush run", d.id.slice(0, 6), e.message); }
   }
+  await rotaChg(now).catch((e) => console.warn("rotaChg", e.message));
 };
+// 내 자리 변경 알림 (1128 F1)
+async function chgOne(team, now) {
+  const tref = db().doc(`rota/${team}`);
+  const top = await db().runTransaction(async (tx) => {
+    const s = await tx.get(tref);
+    if (!s.exists || !C.chgDue(s.data(), now)) return null;
+    tx.update(tref, { chg: FieldValue.delete(), chgAt: FieldValue.delete() });   // 먼저 비운다 — 틱이 겹쳐도 한 번만
+    return s.data();
+  });
+  if (!top) return;
+  const subs = (await db().collection("rotapush").where("team", "==", team).get()).docs.map((x) => ({ uid: x.id, d: x.data() }));
+  const r = C.chgRun(top, subs, team, now);
+  for (const s of r.sends) {
+    try { const out = await sendTo(s.uid, s.toks, s.msg); if (out.success) await ref(s.uid).set({ chgSent: now }, { merge: true }); }
+    catch (e) { console.warn("rotaChg send", s.uid.slice(0, 6), e.message); }
+  }
+}
+async function rotaChg(now) {
+  const qs = await db().collection("rota").where("chgAt", "<=", now - R.CHG_QUIET).select("chgAt").limit(20).get();
+  for (const d of qs.docs) {
+    try { await chgOne(d.id, now); } catch (e) { console.warn("rotaChg run", d.id.slice(0, 6), e.message); }
+  }
+}
+exports.rotaChg = () => rotaChg(clock());
 
 async function whoOf(req) {
   const h = req.headers.authorization || "";
@@ -124,6 +153,12 @@ exports.rotapush = onRequest({ region: REGION, cors: true }, async (req, res) =>
     }
     if (p.endsWith("/set")) {
       await ref(who.uid).set(Object.assign({}, base, C.setPatch(d, b.alerts, now)), { merge: true });
+      const n = await ref(who.uid).get();
+      res.json(C.statusOf(n.data(), tok));
+      return;
+    }
+    if (p.endsWith("/chg")) {   // '내 자리가 바뀌면 알림' (1128 F1) — 다른 설정은 그대로
+      await ref(who.uid).set(Object.assign({}, base, { chg: b.chg !== false }), { merge: true });
       const n = await ref(who.uid).get();
       res.json(C.statusOf(n.data(), tok));
       return;
