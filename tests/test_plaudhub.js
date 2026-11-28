@@ -517,11 +517,13 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉓ 날짜 묶음 이름 — 오늘 · 어제 · 그 전', [A.dayLabel(now - H, now), A.dayLabel(now - 24 * H, now), A.dayLabel(now - 72 * H, now), A.dayLabel(Date.UTC(2025, 11, 30, 3), now)],
     ['오늘 · 11. 24. (화)', '어제 · 11. 23. (월)', '11. 21. (토)', '2025. 12. 30. (화)']);
   const rec = (k, n, h) => ({ id: ID(k), n, t: now - h * H, c: now - h * H + 60e3, d: 600 });
-  const recs = Object.fromEntries([rec('a', '2026-11-24 10:00:00 솔빛마을', 2), rec('b', '김하늘 심방', 3), rec('c', '', 4), rec('d', '박소망 심방', 5), rec('e', '회의', 6), rec('f', '', 7), rec('g', '이은혜 심방', 8)].map(r => [r.id, r]));
-  const jobs = { [ID('c')]: { pick: 'in' }, [ID('d')]: { st: 'done', step: 'drive', mac: '집' }, [ID('e')]: { pick: 'out' }, [ID('f')]: { pick: 'in', st: 'fail', err: 'x', at: 1 }, [ID('g')]: { st: 'done', gone: true } };
+  const recs = Object.fromEntries([rec('a', '2026-11-24 10:00:00 솔빛마을', 2), rec('b', '김하늘 심방', 3), rec('c', '', 4), rec('d', '박소망 심방', 5), rec('e', '회의', 6), rec('f', '', 7), rec('g', '이은혜 심방', 8), rec('h', '', 9), rec('i', '', 10), rec('j', '', 11)].map(r => [r.id, r]));
+  const jobs = { [ID('c')]: { pick: 'in' }, [ID('d')]: { st: 'done', step: 'drive', mac: '집' }, [ID('e')]: { pick: 'out' }, [ID('f')]: { pick: 'in', st: 'fail', err: 'x', at: 1 }, [ID('g')]: { st: 'done', gone: true }, [ID('h')]: { st: 'done', dr: 'ok' }, [ID('i')]: { st: 'done', dr: 'run' }, [ID('j')]: { st: 'done', dr: 'sent' } };
   const v = A.listView(recs, jobs, { kw: ['심방'], days: 14 }, now), tabOf = k => v.find(x => x.id === ID(k)).tab;
-  sc.eq('㉓ 탭 — 새 녹음(손대지 않음) · 할 것(고름 · 키워드 · 실패 · 드라이브에 없음) · 끝남 · 뺌', ['a', 'b', 'c', 'd', 'e', 'f', 'g'].map(tabOf), ['new', 'todo', 'todo', 'done', 'out', 'todo', 'todo']);
-  sc.eq('㉓ 탭 세기 — 전체는 모두(뺀 것 포함)', A.TABS.map(([k]) => v.filter(x => A.inTab(x, k)).length), [1, 4, 1, 7]);
+  sc.eq('㉓ 탭 — 새 녹음(손대지 않음) · 전사 중(고름 · 키워드 · 실패 · 드라이브에 없음) · 전사 완료(초안 없음 · 만드는 중) · 초안 완료(ok · sent) · 작업안함', ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map(tabOf), ['new', 'todo', 'todo', 'done', 'out', 'todo', 'todo', 'draft', 'done', 'draft']);
+  sc.eq('㉓ 탭 이름(HB 11/28)', A.TABS.map(x => x[1]), ['새 녹음', '전사 중', '전사 완료', '초안 완료', '전체']);
+  sc.eq('㉓ 작업안함 — 선택 줄 단추 · 전체 탭 표시(옛 \'뺌\' 글 없음)', [HTML.includes('data-act="skipsel"') && HTML.includes('>작업안함</button>'), HTML.includes('<span class="s out">작업안함</span>'), HTML.includes('<span class="s out">뺌</span>')], [true, true, false]);
+  sc.eq('㉓ 탭 세기 — 전체는 모두(뺀 것 포함)', A.TABS.map(([k]) => v.filter(x => A.inTab(x, k)).length), [1, 4, 2, 2, 10]);
   const a = v.find(x => x.id === ID('a'));
   sc.eq('㉓ 줄 — 제목은 덧붙인 글만 · 시각 · 날짜 열쇠', [a.rest, a.tm, a.day], ['솔빛마을', '10:00', '2026-11-24']);
   sc.eq('㉓ 끝난 것 중 드라이브에서 지운 것은 gone', [v.find(x => x.id === ID('g')).gone, v.find(x => x.id === ID('d')).gone], [true, false]);
