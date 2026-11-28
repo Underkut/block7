@@ -6,7 +6,7 @@ module.exports = (function () {
 // ⚠️ 여기 이름 · 숙소는 넣지 말 것(공개 저장소). 실제 자료는 HB 파이어베이스 rota/{uid} 에만 산다.
 //
 // 자료 모양(book) — 1114-R '정해 둔 것':
-//   people : 교역자 · 성도 인도자 { id, name, kind?:'lay', roles:['preach','offer','lead','busan'], no:['sun1|preach', …], at, by, del? }
+//   people : 교역자 · 성도 인도자 { id, name, kind?:'lay', roles:['preach','offer','lead','busan'], no:['sun1|preach', 'fri1|preach' (AWAKE · fri2 REVIVED · fri3 ENCOUNTER · friw WORSHIP NIGHT, 1128-3), …], at, by, del? }
 //            kind 'lay' = 교역자가 아니라 성도로서 예배인도를 하는 분(HB 11/14). 없으면 교역자.
 //            away:[{from,to,note}] = 안 되는 날(부재, R5) · pin:['성찬주'] = 그 표시가 있는 주에는 분당에 있어야 함(고정 조건, R5)
 //            no = 그 일을 맡아도 안 들어가는 예배(HB 11/14). 없으면 모든 예배 — 예전 자료도 그대로 '모두'.
@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1128-2';
+const APP_VERSION = 'v. 26-1129-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -157,13 +157,27 @@ function normPerson(o) {
   if (pin.length) b.pin = pin;
   if (o.bul === true) b.bul = true;   // 주보 담당 순번에 듦 (1117-Z 2c)
   b.roles = Array.isArray(o.roles) ? Object.keys(PROLES).filter(r => o.roles.includes(r)) : [];
-  const no = Array.isArray(o.no) ? o.no.filter(k => typeof k === 'string' && GRID.some(g => g[0] + '|' + g[1] === k)) : [];
-  if (no.length) b.no = GRID.map(g => g[0] + '|' + g[1]).filter(k => no.includes(k));
+  const noKeys = GRID.map(g => g[0] + '|' + g[1]).concat(FRI4.flatMap(f => ['preach', 'offer'].map(r => f[0] + '|' + r)));   // 금요 네 갈래 칸(1128-3)도 허락
+  const no = Array.isArray(o.no) ? o.no.filter(k => typeof k === 'string' && noKeys.includes(k)) : [];
+  if (no.length) b.no = noKeys.filter(k => no.includes(k));
   return b;
 }
 // 그 사람이 그 예배의 그 일을 맡나 — 일(roles)을 맡고, 그 예배를 빼 두지(no) 않았으면
-function canDo(p, svc, role) { if (role === 'notice') role = 'offer';   // WN 광고는 헌금 맡는 분들이
-  return !!p && !p.del && p.roles.includes(role) && !(role !== 'busan' && (p.no || []).includes(svc + '|' + role)); }
+// 금요예배 네 갈래(1128-3, HB 11/28) — 설교 · 헌금을 AWAKE · REVIVED · ENCOUNTER · WORSHIP NIGHT 마다 따로 정한다.
+// 첫 · 둘 · 셋째 금요일 = 부산 주간 금요(busanFri), 매월 마지막 금요일 = WN(첫 셋이 먼저). 그 밖의 금요일(다섯 번 있는 달의 넷째)은 이름이 없어 옛 칸 'fri|일' 하나로 본다.
+// 옛 칸 'fri|일' 은 '금요 전부 뺌' — 읽을 때만 네 칸 모두 뺀 것으로 보고, 사람이 눌러 고칠 때 네 칸으로 풀어 적는다(friNoOpen).
+const FRI4 = [['fri1', 'AWAKE'], ['fri2', 'REVIVED'], ['fri3', 'ENCOUNTER'], ['friw', 'WORSHIP NIGHT']];
+const FRI4K = FRI4.map(f => f[0]);
+function friKey(date) { if (dowOf(date) !== 5) return ''; const n = busanFri(addDays(date, 2)); return n ? 'fri' + n : isLastFri(date) ? 'friw' : ''; }
+// 판에 보이는 예배 칸 — 일(설교 · 헌금)의 '금요' 는 네 갈래로 펼친다
+function roleSvcsUI(r) { return (ROLE_SVCS[r] || []).flatMap(x => x === 'fri' && (r === 'preach' || r === 'offer') ? FRI4K : [x]); }
+function svcShortUI(k) { const f = FRI4.find(x => x[0] === k); return f ? f[1] : SVC[k].short; }
+function friNoOpen(no, r) { return no.includes('fri|' + r) ? no.filter(k => k !== 'fri|' + r).concat(FRI4K.map(k => k + '|' + r)) : no; }
+// date 를 주면 금요는 그 날의 갈래로 본다(없으면 옛 칸 'fri' 만)
+function canDo(p, svc, role, date) { if (role === 'notice') role = 'offer';   // WN 광고는 헌금 맡는 분들이
+  if (!p || p.del || !p.roles.includes(role)) return false; if (role === 'busan') return true;
+  const no = p.no || [], fk = svc === 'fri' && date ? friKey(date) : '';
+  return !no.includes(svc + '|' + role) && !(fk && no.includes(fk + '|' + role)) && !(FRI4K.includes(svc) && no.includes('fri|' + role)); }
 // 주일 설교 접기 — 비어 있지 않은 설교가 모두 같으면(빈 칸은 셈하지 않음) 접어도 된다 (HB 11/14: 빈 칸 때문에 안 접히던 것)
 function preachFold(book, plan, pm) { const g = groupRole(book, plan, 'preach', SUN4, pm); return g.length <= 1; }
 // 글 → 사람: 그 사람 이름(띄어쓰기 무시)이나 다른 이름으로 시작하는 글 자리를 사람으로 바꾼다. 남는 괄호 글은 그대로 둔다('(녹화)').
@@ -353,6 +367,7 @@ function colTarget(v, col, i) {
   if (col === 'stay') return { sec: 'stay', i: v.stay && v.stay[+i] ? +i : -1, focus: 'stay' };
   if (col === 'cost') { let k = first(o => o.x.kind === 'hotel' && o.x.cost); if (k < 0) k = first(o => o.x.kind === 'hotel'); if (k < 0) k = first(() => true); return { sec: 'stay', i: k, focus: 'cost' }; }
   if (col === 'travel') return { sec: 'travel', i: -1, focus: '' };   // 알림 판 '교통 미정' (1117-Z 2)
+  if (col === 'sat') return { sec: 'sat', i: -1, focus: i ? 'sat-' + String(i).slice(3) : '' };   // 알림 판 '토요 모임에 늦음' — 그 모임 자리 (1128 D)
   if (col === 'cancel' && i !== undefined && i !== null && i !== '' && st.some(o => o.k === +i)) return { sec: 'stay', i: +i, focus: 'cancel' };   // 알림 판 — 그 숙소의 기한 (1117-Z 2)
   if (col === 'cancel') { const cb = st.filter(o => stayHotel(o.x) && o.x.cancelBy).sort((a, b) => (a.x.cancelBy < b.x.cancelBy ? -1 : a.x.cancelBy > b.x.cancelBy ? 1 : 0))[0];
     let k = cb ? cb.k : first(o => stayHotel(o.x) && o.x.nofree); if (k < 0) k = first(o => stayHotel(o.x)); if (k < 0) k = first(() => true); return { sec: 'stay', i: k, focus: 'cancel' }; }
@@ -380,16 +395,19 @@ function optDefaults(book, type) {
   return Object.values(n).sort((a, b) => b.c - a.c || a.name.localeCompare(b.name, 'ko')).slice(0, 40).map((x, i) => ({ id: optId('stay', x.name, x.kind), type: 'stay', name: x.name, kind: x.kind, cost: 0, ord: i }));
 }
 function optList(book, type) {
+  if (type === 'satm') return satList(book);   // 토요 모임(1128 D) — 목록 관리 판 · 끌어 차례를 함께 쓴다(자료는 책의 satm 목록)
   const own = (book.opts || []).filter(o => o.type === type);
   const list = own.length ? own.filter(o => !o.del) : optDefaults(book, type);
   return list.slice().sort((a, b) => a.ord - b.ord || a.name.localeCompare(b.name, 'ko'));
 }
 // 처음 고칠 때: 기본값을 정해진 id 로 적어 둔다 (두 기기가 따로 해도 같은 줄이 된다)
 function ensureOpts(book, type, by, now) {
+  if (type === 'satm') return satEnsure(book, by, now);
   if ((book.opts || []).some(o => o.type === type)) return;
   for (const o of optDefaults(book, type)) put(book, 'opts', o, by, now);
 }
 function optAdd(book, type, name, extra, by, now) {
+  if (type === 'satm') return satAdd(book, name, by, now);
   name = str(name, 60); if (!name) return null; ensureOpts(book, type, by, now);
   const kind = type === 'stay' ? ((extra && extra.kind) === 'home' ? 'home' : 'hotel') : '';
   const same = optList(book, type).find(o => o.name === name && (o.kind || '') === kind); if (same) return same.id;
@@ -417,7 +435,7 @@ function optReorder(book, type, ids, by, now) {
   const below = new Set(cut >= 0 ? raw.slice(cut + 1) : []), moreOf = (o) => (cut < 0 || !set.has(o.id) ? !!o.more : below.has(o.id));
   if (!next.some((o, k) => o !== list[k] || moreOf(o) !== !!o.more)) return false;   // 차례 · 더 보기가 그대로면 아무것도 안 쓴다
   next.forEach((o, k) => { const mo = moreOf(o); if (o.ord === k && mo === !!o.more) return;
-    const n = Object.assign({}, o, { ord: k }); if (mo) n.more = 1; else delete n.more; put(book, 'opts', n, by, now); });
+    const n = Object.assign({}, o, { ord: k }); if (mo) n.more = 1; else delete n.more; put(book, type === 'satm' ? 'satm' : 'opts', n, by, now); });
   return true;
 }
 // 이름(· 평소 금액 · 종류) 고치기 — 숙소는 지난 방문 기록의 이름도 같이, 특이사항 갈래는 적힌 특이사항의 갈래도 같이
@@ -447,6 +465,136 @@ function strayStays(book) {
   const have = new Set(optList(book, 'stay').map(o => o.kind + '/' + o.name)), n = {};
   for (const v of live(book.visits)) for (const st of v.stay) if (st.name && !have.has(st.kind + '/' + st.name)) { const k = st.kind + '/' + st.name; n[k] = n[k] || { kind: st.kind, name: st.name, c: 0 }; n[k].c++; }
   return Object.values(n).sort((a, b) => b.c - a.c);
+}
+/* ---- 토요 모임 · 늦은 도착 (1128 D, HB 11/28) ----
+   부산 도착 = 그 부산 일정의 '내려감' 교통편 출발 시각 + ARRIVE_H 시간(KTX 기준). 토요일에 머무는 부산 일정에서 도착이 (모임 시작 − 여유)보다 늦으면
+   모임마다 알림 판 '급함' 에 한 줄. 대처를 적으면(그 모임의 대처 규칙대로 다 차면) 그 모임 줄만 빠진다. 교통편 시각이 없으면 짐작하지 않는다(교통 미정 줄이 따로 있다).
+   자료는 책의 새 목록 둘 — satm(모임 목록, 목록 관리에서 HB 가 고침) · sats(대처 기록, 부산 일정 × 모임 한 줄씩).
+   ⚠️ 방문 줄(visits)이나 opts 안에 두지 않은 까닭: 낡은 앱은 모르는 칸 · 종류를 떨군 채 그 목록을 통째로 다시 쓴다. 새 목록은 낡은 앱이 아예 안 쓰는 열쇠라
+   계정 문서(set merge)에 그대로 남는다 — 그래서 쓰는 칸(WRITE_FIELD)을 새로 열지 않았다(새로 열면 그 칸을 모르는 알림 서버가 책을 못 읽는다).
+   고치는 사람은 HB 만(교역자 칸 STAFF_VISIT 에 없음 · 교역자는 책을 쓰지 않는다). */
+const ARRIVE_H = 4;   // 부산 도착 = 내려가는 교통편 출발 + 4시간 (KTX 기준 — 바뀌면 여기 하나만)
+const SAT_PAD = 30;   // 모임 시작 몇 분 전까지는 와 있어야 하나 — 처음 값(모임마다 고침)
+// 대처 방식 — l = 이름 · n = 적어야 할 이름 수 · memo = 메모가 있어야 해결 · ask = 알림 판의 부탁 글(이것 하나만 고른 모임일 때)
+const SAT_FIX = {
+  names: { l: '대체 기도인도자 두 분', n: 2, pray: 1, ask: '부산 성도분들 중에 기도 인도를 맡길 2명을 대화하시고 적어 주세요' },
+  move: { l: '날짜 · 시간 조정', memo: 1 },
+  skip: { l: '이번 주 스킵' },
+  time: { l: '모임 시간 전체 조정' },
+  sub: { l: '대체 기도인도자', n: 1, pray: 1 },
+  late: { l: '기도 순서만 뒤로', pray: 1 },
+  talk: { l: '부산 예배팀과 상의', memo: 1 },
+  other: { l: '다른 대안', memo: 1 },
+};
+const SAT_FIX_KEYS = Object.keys(SAT_FIX);
+const SAT_DEFAULTS = [
+  { name: '오벧에돔', t: '15:30', fix: ['names'] },
+  { name: '중고등부 교사 모임', t: '17:00', fix: ['move', 'skip', 'other'] },
+  { name: '예배팀 모임', t: '19:30', fix: ['time', 'sub', 'late', 'talk'], note: '7:30 기도 · 8:30 리허설 · 연습' },
+];
+function satmId(name) { return 'sm|' + hashStr('/' + name); }
+const hmOk = (t) => /^([01]\d|2[0-3]):[0-5]\d$/.test(t || '');
+const hmMin = (t) => +t.slice(0, 2) * 60 + +t.slice(3, 5);
+const dayNum = (d) => Math.round(Date.parse(d + 'T00:00:00Z') / 86400000);
+function normSatm(o) {
+  if (!o || typeof o !== 'object' || !/^sm\|[a-z0-9]{1,40}$/.test(String(o.id || ''))) return null;
+  const b = base(o); if (b.del) return b;
+  b.name = str(o.name, 30); if (!b.name) return null;
+  const t = str(o.t, 5); b.t = hmOk(t) ? t : '15:00';
+  b.pad = typeof o.pad === 'number' && isFinite(o.pad) ? Math.max(0, Math.min(180, Math.round(o.pad))) : SAT_PAD;
+  const fx = (Array.isArray(o.fix) ? o.fix : []).filter((k, i, a) => SAT_FIX[k] && a.indexOf(k) === i);
+  b.fix = fx.length ? SAT_FIX_KEYS.filter(k => fx.includes(k)) : ['other'];   // 차례는 정해진 차례 — 기기마다 같은 글자가 되게
+  const nt = str(o.note, 60); if (nt) b.note = nt;
+  b.ord = typeof o.ord === 'number' && isFinite(o.ord) ? Math.max(0, Math.min(9999, Math.round(o.ord))) : 999;
+  return b;
+}
+// 대처 기록 한 줄 — id 'sa|부산 일정 날짜|모임 열쇠' · c = 고른 대처 · names = 이름들 · memo · n = 적을 때의 모임 이름(모임을 목록에서 지워도 글이 남게)
+function satsId(date, mid) { return 'sa|' + date + '|' + String(mid || '').slice(3); }
+function normSat(o) {
+  if (!o || typeof o !== 'object') return null;
+  const m = /^sa\|(\d{4}-\d\d-\d\d)\|([a-z0-9]{1,40})$/.exec(String(o.id || '')); if (!m || !isYmd(m[1])) return null;
+  const b = base(o); b.date = m[1]; if (b.del) return b;
+  b.m = 'sm|' + m[2];
+  b.n = str(o.n, 30);
+  b.c = SAT_FIX[o.c] ? o.c : '';
+  b.names = (Array.isArray(o.names) ? o.names : []).map(x => str(x, 20)).slice(0, 4);
+  while (b.names.length && !b.names[b.names.length - 1]) b.names.pop();
+  b.memo = str(o.memo, 300);
+  return b.c || b.names.length || b.memo ? b : null;
+}
+// 모임 목록 — 저장된 것이 하나도 없으면(지운 표지도 없으면) 처음 셋
+function satList(book) {
+  const own = book.satm || [];
+  const list = own.length ? own.filter(o => !o.del) : SAT_DEFAULTS.map((x, i) => normSatm(Object.assign({ id: satmId(x.name), ord: i }, x)));
+  return list.slice().sort((a, b) => a.ord - b.ord || a.name.localeCompare(b.name, 'ko'));
+}
+function satEnsure(book, by, now) { if ((book.satm || []).length) return; for (const o of satList(book)) put(book, 'satm', o, by, now); }
+function satAdd(book, name, by, now) {
+  name = str(name, 30); if (!name) return null; satEnsure(book, by, now);
+  const same = satList(book).find(o => o.name === name); if (same) return same.id;
+  const id = satmId(name), ord = satList(book).reduce((m, o) => Math.max(m, o.ord), -1) + 1;
+  put(book, 'satm', { id, name, t: '15:00', pad: SAT_PAD, fix: ['other'], ord }, by, now);
+  return id;
+}
+// 이름 · 시작 · 여유 · 대처 · 메모 고치기 (지난 대처 기록은 그대로 — 기록의 n 은 적을 때 이름)
+function satEdit(book, id, patch, by, now) {
+  satEnsure(book, by, now); const cur = (book.satm || []).find(o => o.id === id && !o.del); if (!cur) return false;
+  const next = Object.assign({}, cur, patch); next.name = str(next.name, 30) || cur.name;
+  if (!next.note) delete next.note;
+  if (JSON.stringify(normSatm(next)) === JSON.stringify(cur)) return false;
+  return put(book, 'satm', next, by, now);
+}
+// 내려가는 교통편으로 센 도착 — { abs(분, 날 수 × 1440 + 분), date, t('HH:MM'), dep('토 14:38') } · 시각이 적힌 내려감이 없으면 null.
+//   교통편 시각 글: '토 14:38' (요일 + 시각) · 요일이 없으면 머무는 첫날 · '주일' 도 읽는다. 내려감이 여럿이면 가장 이른 도착(먼저 닿는 분이 맡는다)
+function arriveOf(v) {
+  const ds = stayDates(v); let best = null;
+  for (const t of (v && v.travel) || []) {
+    if (t.dir !== 'down') continue;
+    const m = /^(주일|[일월화수목금토])?\s*(\d{1,2}):(\d\d)/.exec(String(t.time || '').trim()); if (!m || +m[2] > 23 || +m[3] > 59) continue;
+    const ch = m[1] === '주일' ? '일' : m[1], date = ch ? addDays(v.date, dayOff(v.date, ch)) : ds[0];
+    const abs = dayNum(date) * 1440 + +m[2] * 60 + +m[3] + ARRIVE_H * 60;
+    if (!best || abs < best.abs) best = { abs, dep: (ch ? ch + ' ' : '') + String(+m[2]).padStart(2, '0') + ':' + m[3] };
+  }
+  if (!best) return null;
+  const dn = Math.floor(best.abs / 1440), mm = best.abs - dn * 1440;
+  return Object.assign(best, { date: ymdUTC(new Date(dn * 86400000)), t: String(Math.floor(mm / 60)).padStart(2, '0') + ':' + String(mm % 60).padStart(2, '0') });
+}
+// 그 부산 일정의 토요일(머무는 날에 토요일이 없으면 '')
+function satDayOf(v) { return v && v.days && v.days.includes('토') ? stayDates(v).find(d => dowOf(d) === 6) || '' : ''; }
+function satRec(book, date, mid) { return (book.sats || []).find(x => x.id === satsId(date, mid) && !x.del) || null; }
+// 해결됐나 — 고른 대처의 규칙대로 다 찼나 (이름 수 · 메모). 모임이 대처를 하나만 두면 고르지 않아도 그것으로 본다
+function satDone(m, rec) {
+  if (!rec) return false; const c = rec.c || (m && m.fix.length === 1 ? m.fix[0] : ''), f = SAT_FIX[c]; if (!f) return false;
+  if (f.n && rec.names.filter(Boolean).length < f.n) return false;
+  if (f.memo && !rec.memo) return false;
+  return true;
+}
+function satText(rec, m) {
+  if (!rec) return ''; const c = rec.c || (m && m.fix.length === 1 ? m.fix[0] : ''), f = SAT_FIX[c];
+  return [(f ? f.l : '') + (rec.names.filter(Boolean).length ? ' ' + rec.names.filter(Boolean).join(' · ') : ''), rec.memo].filter(Boolean).join(' — ');
+}
+// 알림 판 글 — 큰 줄('…어려워 보입니다') · 부탁 줄(대처 방식에 맞게). 교역자 판에는 'HB 께 알려 주세요'(교역자는 대처를 못 적는다)
+function satMain(m) { return '부산에 늦게 도착하여 ' + m.name + ' ' + (m.fix.some(k => SAT_FIX[k].pray) ? '기도인도가' : '참석이') + ' 어려워 보입니다'; }
+function satAsk(m, staff) {
+  const one = m.fix.length === 1 && SAT_FIX[m.fix[0]].ask;
+  const ask = one || m.fix.map(k => SAT_FIX[k].l).join(' · ') + ' 가운데 하나를 정해 적어 주세요';
+  return staff ? ask.replace(/적어 주세요$/, 'HB 께 알려 주세요') : ask;
+}
+// 그 부산 일정의 토요 모임 판단 — 모임마다 { m, sat, need(늦지 않으려면 이 시각까지), late, rec, done } · 도착을 모르면 late 는 null(짐작하지 않음)
+function satCheck(book, v) {
+  const sat = satDayOf(v); if (!sat) return { sat: '', arrive: null, rows: [] };
+  const ar = arriveOf(v);
+  const rows = satList(book).map(m => { const need = dayNum(sat) * 1440 + hmMin(m.t) - m.pad, rec = satRec(book, v.date, m.id);
+    return { m, sat, need, late: ar ? ar.abs > need : null, rec, done: satDone(m, rec) }; });
+  return { sat, arrive: ar, rows };
+}
+// 부산 일정 판 · 목록에 보일 대처 기록 — 지금 목록의 모임 + 목록에서 지운 모임의 지난 기록(적을 때 이름으로).
+//   today 를 주면 지난 토요일의 '늦음 · 대처 미정' 은 빼고 적은 기록만(지난 일정 목록이 빨강으로 차지 않게)
+function satNotes(book, v, today) {
+  const have = new Set(satList(book).map(m => m.id)), out = [];
+  for (const r of satCheck(book, v).rows) if (r.rec || (r.late && !(today && r.sat < today))) out.push({ name: r.m.name, id: r.m.id, late: !!r.late, done: r.done, text: satText(r.rec, r.m) });
+  for (const x of live(book.sats)) if (x.date === v.date && !have.has(x.m)) out.push({ name: x.n || '토요 모임', id: x.m, late: false, done: true, gone: true, text: satText(x, null) });
+  return out;
 }
 // 박수는 머무는 요일에서 (토일 = 1박, 금토일 = 2박, 하루면 1박)
 function autoNights(v) { return Math.max(1, stayDates(v).length - 1); }
@@ -512,7 +660,7 @@ function bulOf(book, ym) {
   if (at < 0) { const a = live(book.people).find(p => p.id === set.p); if (!a) return ''; at = ord.filter(p => p.name.localeCompare(a.name, 'ko') < 0).length - 1; }   // 순번에서 빠진 분이면 그 이름 다음 분부터
   return ord[(((at + monthDiff(set.ym, ym)) % ord.length) + ord.length) % ord.length].id;
 }
-const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx };
+const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat };   // satm · sats = 토요 모임 · 대처 기록(1128 D)
 function normBook(o) {
   const b = { v: 1, at: num(o && o.at) };
   for (const [k, fn] of Object.entries(LISTS)) {
@@ -712,6 +860,7 @@ function drop(book, list, id, by, now) {
   if (list === 'specs') { t.date = id.split('|')[1]; t.k = +id.split('|')[2]; }
   if (list === 'buls') t.ym = id.slice(2);
   if (list === 'opts') t.type = id.split('|')[1];
+  if (list === 'sats') t.date = id.split('|')[1];
   book[list] = book[list].map(x => (x.id === id ? t : x)); book.at = Math.max(book.at || 0, now);
   return true;
 }
@@ -881,7 +1030,7 @@ function conflicts(book, from, to, today) {
   for (const s of ss) if (inW(s.date)) for (const pid of s.who) {
     const p = pm[pid];
     if (!p || p.del) out.push({ level: 'warn', kind: 'gone', date: s.date, pid, slot: s.id });
-    else if (!canDo(p, s.svc, s.role)) out.push({ level: 'warn', kind: 'role', date: s.date, pid, slot: s.id });
+    else if (!canDo(p, s.svc, s.role, s.date)) out.push({ level: 'warn', kind: 'role', date: s.date, pid, slot: s.id });
   }
   for (const v of vs) if (inW(v.date)) {
     for (const pid of v.who) {
@@ -955,7 +1104,7 @@ function pickNote(book, pid, date, role, svcs) {
   const v = busyOn(book, pid, date); if (v) return { level: 'bad', text: mdOf(v.date) + ' 부산' };
   const p = book.people.find(x => x.id === pid), r0 = role === 'notice' ? 'offer' : role;   // WN 광고는 헌금 맡는 분
   if (p && !p.roles.includes(r0)) return { level: 'warn', text: "'" + PROLES[r0] + "' 안 맡음" };
-  const off = (svcs || []).filter(s => p && !canDo(p, s, role));
+  const off = (svcs || []).filter(s => p && !canDo(p, s, role, date));
   if (off.length) return { level: 'warn', text: off.map(s => svcI(s).short).join(' · ') + ' 안 들어감' };
   const c = canOn(book, pid, date); if (c) return { level: 'ok', text: '가능 일정' + (c.note ? ' · ' + c.note : '') };
   return null;
@@ -1006,7 +1155,7 @@ function propose(book, ym, force) {
   const used = (role) => { const m = {}; for (const s of live(work.slots)) if (s.role === role && s.date.slice(0, 7) === ym) for (const pid of s.who) { m[pid] = m[pid] || { n: new Set(), last: '' }; m[pid].n.add(s.date); if (s.date > m[pid].last) m[pid].last = s.date; } return m; };
   const pick = (svcs, role, date, not) => {
     const u = used(role);
-    const c = everyone.filter(p => svcs.every(sv => canDo(p, sv, role)) && !(not || []).includes(p.id) && !busyOn(work, p.id, date) && !awayOn(work, p.id, date));
+    const c = everyone.filter(p => svcs.every(sv => canDo(p, sv, role, date)) && !(not || []).includes(p.id) && !busyOn(work, p.id, date) && !awayOn(work, p.id, date));
     c.sort((a, b) => (!!canOn(work, b.id, date) - !!canOn(work, a.id, date)) || ((u[a.id] ? u[a.id].n.size : 0) - (u[b.id] ? u[b.id].n.size : 0)) || ((u[a.id] ? u[a.id].last : '') < (u[b.id] ? u[b.id].last : '') ? -1 : (u[a.id] ? u[a.id].last : '') > (u[b.id] ? u[b.id].last : '') ? 1 : 0) || a.name.localeCompare(b.name, 'ko'));
     return c;
   };
@@ -1125,6 +1274,9 @@ function alertsOf(book, today, o) {
     const lm = LEAD_SVC.filter(k => leadOpen(v, k) && !leadOf(v, k)).map(k => (k === 'fri' ? friName(visitSun(v.date)) || '금요' : k === 'sun' ? '주일예배' : 'LL'))
       .concat((v.evs || []).filter(e => !e.m).map(e => e.n));
     if (!st && lm.length) add('busan', 'lead', v.date, '예배 인도 미정', [lm.join(' · '), sub].filter(Boolean).join(' — '), '예배 판', to('lead'));
+    // 토요 모임에 늦음(1128 D) — 모임마다 급함 한 줄, 대처가 다 찬 모임은 빠짐. 도착을 모르면(교통편 시각 없음) 짐작하지 않는다 · 교역자 판에는 자기 부산 일정만
+    const sc = satCheck(book, v);
+    for (const r of sc.rows) if (r.late && !r.done && inR(r.sat)) add('urgent', 'satm', r.sat, satMain(r.m), satAsk(r.m, !!st) + ' — 도착 약 ' + sc.arrive.t + ' · 모임 ' + r.m.t + (sub ? ' · ' + sub : ''), '토요 모임 판', to('sat', r.m.id), r.m.t);
   }
   if (!st) for (let s = visitSun(today); s <= endB; s = addDays(s, 7)) if (!vs.some(v => v.date === s || vSun(v) === s)) add('busan', 'novisit', s, '부산 일정이 아직 없습니다', '', '부산 일정 더하기', { newvisit: s });
   if (inR(o.bs) && o.bs <= endB) { const v = vs.find(x => vSun(x) === o.bs); add('busan', 'show', o.bs, '부산 상영 미정', v ? who(v) : '', '광고', { ads: o.bs, vid: v ? v.id : '' }); }
@@ -1472,6 +1624,7 @@ function tripChecks(book, v, pid) {
   const m = book.marks.find(x => x.id === markId(sunOf(v.date)) && !x.del);
   if ((v.mates || []).length) items.push({ key: 'staff', state: 'done', text: mateText(book, v) });
   else if (m && m.tags.includes('극동방송')) items.push({ key: 'staff', state: 'todo', text: '' });
+  for (const r of satCheck(book, v).rows) if (r.late) items.push({ key: 'sat', state: r.done ? 'done' : 'todo', name: r.m.name, text: r.m.name + ' ' + r.m.t + ' · ' + (r.done ? satText(r.rec, r.m) : '늦게 도착 — 대처 미정') });   // 토요 모임에 늦음 (1128 D)
   const hit = live(book.slots).filter(s => ds.includes(s.date) && s.who.includes(pid)).sort((a, b) => (a.id < b.id ? -1 : 1));
   const aw = ds.find(d => awayOn(book, pid, d));
   items.push({ key: 'clash', state: hit.length || aw ? 'bad' : 'done', slots: hit.map(s => s.id), away: aw || '' });
