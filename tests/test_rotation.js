@@ -76,7 +76,7 @@ vm.createContext(ctx);
 vm.runInContext(m[1] + `
 this.A = { APP_VERSION, SVC, GRID, sunOf, busanFri, monthSundays, addMonths, svcDate, slotId, visitId, markId,
   normBook, mergeBook, sameBook, pickBook, isEmptyBook, put, drop, live, weekPlan, groupRole, whoText, stayState, slotLabel,
-  stayPeriod, dayS, stayWhole, visitLeads, normLead, leadOf, leadIs, leadOpen, leadDate, LEAD_SVC, myAhead, myWeeks, tripChecks, normUi, homeTo, nameSpans, HOMES, dayGap, stayDates, busyOn, conflicts, conflictText, levelMap, wkeysOf, sameWkeys, worshipOn, worshipClash, pickNote, countRole, setSlot, weekVisits, defaultDays, canDo, pickDoc, importBook, personIdFor, svcShown, sortDays, dayChoices, weekLabel, propose, applyProposal, weekTags, myItems, dayItems, visitSun, weekFriName, weekStays, nearCls, busanOn, optList, optAdd, optMove, optEdit, optMerge, optId, ensureOpts, strayStays, autoNights, teamOf, normStaff, absorb, staffPatch, staffMerge, personByEmail, staffEdits, canOn, awayOn, pinOn, chores, copyVisit, sheetTSV, personStats, friName, isLastFri, preachFold, textToPerson, countTextFor, dayLines, weekdayRows, bookingPrompt, normBooking, parseBookings, bookingNights, bookingVisit, bookingSeen, bookingToDraft, bookingLine, normStay, MAIL_Q, htmlText, mailClean, mailPrompt, mailBookings, mailRows, mailSlot, normAds, adsText, adsRep, adsRich, adsLinkLabel, adsByDay, ADS_NOGROUP, showId, normShow, showOf, bsWarnSun, leadCell, leadsAt, leadLine, tsvOf, csvOf, sheetRows, exportRows, itemLabel, mineRange,
+  stayPeriod, dayS, stayWhole, visitLeads, normLead, leadOf, leadIs, leadOpen, leadDate, LEAD_SVC, myAhead, myWeeks, tripChecks, normUi, homeTo, nameSpans, HOMES, dayGap, stayDates, busyOn, conflicts, conflictText, levelMap, wkeysOf, sameWkeys, worshipOn, worshipClash, pickNote, countRole, setSlot, weekVisits, defaultDays, canDo, friKey, roleSvcsUI, friNoOpen, svcShortUI, FRI4K, normPerson, pickDoc, importBook, personIdFor, svcShown, sortDays, dayChoices, weekLabel, propose, applyProposal, weekTags, myItems, dayItems, visitSun, weekFriName, weekStays, nearCls, busanOn, optList, optAdd, optMove, optEdit, optMerge, optId, ensureOpts, strayStays, autoNights, teamOf, normStaff, absorb, staffPatch, staffMerge, personByEmail, staffEdits, canOn, awayOn, pinOn, chores, copyVisit, sheetTSV, personStats, friName, isLastFri, preachFold, textToPerson, countTextFor, dayLines, weekdayRows, bookingPrompt, normBooking, parseBookings, bookingNights, bookingVisit, bookingSeen, bookingToDraft, bookingLine, normStay, MAIL_Q, htmlText, mailClean, mailPrompt, mailBookings, mailRows, mailSlot, normAds, adsText, adsRep, adsRich, adsLinkLabel, adsByDay, ADS_NOGROUP, showId, normShow, showOf, bsWarnSun, leadCell, leadsAt, leadLine, tsvOf, csvOf, sheetRows, exportRows, itemLabel, mineRange,
   normVisit, normMeet, MEET_K, MEET_G, meetText, mateText, mateLink, linkMates, colTarget, STAFF_COLS, OLD_FIELDS, WRITE_FIELD,
   STAY_ST, stayStOf, stayStName, STAY_FOR, stayForAsk, stayHotel, optReorder, OPT_MORE, normOpt, optList, optId,
   normEvs, evFixDays, evDates, vSun, titleGuess, evNameChips, evLine, TITLE_CHIPS,
@@ -2517,5 +2517,19 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [true, true, true, true]);
 }
 
-sc.done();
+// (79) 1128-3 — 금요예배 네 갈래(AWAKE · REVIVED · ENCOUNTER · WORSHIP NIGHT)를 교역자마다 따로 맡김
+{
+  // 2026-12: 금요 4 · 11 · 18 · 25 → 첫 AWAKE · 둘 REVIVED · 셋 ENCOUNTER · 마지막(25) WN. 2026-10: 금요 2 · 9 · 16 · 23 · 30 → 넷째(23)는 이름 없음 · 30 WN
+  sc.eq('(79) 금요 갈래: 12/4 fri1 · 12/11 fri2 · 12/18 fri3 · 12/25 friw · 10/23(다섯 중 넷째) 없음 · 10/30 friw · 주일은 없음',
+    ['2026-12-04', '2026-12-11', '2026-12-18', '2026-12-25', '2026-10-23', '2026-10-30', '2026-12-06'].map(A.friKey), ['fri1', 'fri2', 'fri3', 'friw', '', 'friw', '']);
+  const mk = no => A.normPerson({ id: 'p1', name: '가나다', roles: ['preach', 'offer'], no });
+  const p0 = mk([]), pA = mk(['fri1|preach']), pW = mk(['friw|preach', 'friw|offer']), pOld = mk(['fri|preach']);
+  sc.eq('(79) AWAKE 만 뺀 분: AWAKE 주 금요 설교 ✗ · 다른 금요 ✓ · 헌금 ✓', [A.canDo(pA, 'fri1', 'preach'), A.canDo(pA, 'fri2', 'preach'), A.canDo(pA, 'fri', 'preach', '2026-12-04'), A.canDo(pA, 'fri', 'preach', '2026-12-11'), A.canDo(pA, 'fri1', 'offer')], [false, true, false, true, true]);
+  sc.eq('(79) WN 만 뺀 분: 마지막 금요(12/25) ✗ · 설교 · 헌금(WN 광고 포함) 둘 다', [A.canDo(pW, 'fri', 'preach', '2026-12-25'), A.canDo(pW, 'fri', 'offer', '2026-12-25'), A.canDo(pW, 'fri', 'notice', '2026-12-25'), A.canDo(pW, 'fri', 'preach', '2026-12-18')], [false, false, false, true]);
+  sc.eq('(79) 옛 칸 fri|preach = 금요 전부 뺌(날짜 없이도 · 네 칸 모두)', [A.canDo(pOld, 'fri', 'preach'), A.canDo(pOld, 'fri', 'preach', '2026-12-04'), A.canDo(pOld, 'fri1', 'preach'), A.canDo(pOld, 'friw', 'preach'), A.canDo(pOld, 'fri', 'offer', '2026-12-04')], [false, false, false, false, true]);
+  sc.eq('(79) 옛 칸은 눌러 고칠 때 네 칸으로 풀어 적음(그 일만)', [JSON.stringify(A.friNoOpen(['fri|preach', 'sun1|offer'], 'preach')), JSON.stringify(A.friNoOpen(['fri|preach'], 'offer'))], [JSON.stringify(['sun1|offer', 'fri1|preach', 'fri2|preach', 'fri3|preach', 'friw|preach']), JSON.stringify(['fri|preach'])]);
+  sc.eq('(79) 저장 읽기: 네 칸 열쇠는 살고 모르는 칸은 버림 · 순서는 정해진 차례', [mk(['friw|offer', 'fri2|preach', 'xx|preach', 'sun1|preach']).no, p0.no], [['sun1|preach', 'fri2|preach', 'friw|offer'], undefined]);
+  sc.eq('(79) 화면 칸: 설교 · 헌금의 금요는 네 갈래로 · 인도는 그대로', [A.roleSvcsUI('preach').join(), A.roleSvcsUI('lead').join(), A.svcShortUI('friw'), A.svcShortUI('wed')], ['sun1,sun2,sun3,ll,fri1,fri2,fri3,friw,wed', 'sun2,ll', 'WORSHIP NIGHT', '수요']);
+}
 
+sc.done();

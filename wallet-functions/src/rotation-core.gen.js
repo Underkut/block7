@@ -6,7 +6,7 @@ module.exports = (function () {
 // ⚠️ 여기 이름 · 숙소는 넣지 말 것(공개 저장소). 실제 자료는 HB 파이어베이스 rota/{uid} 에만 산다.
 //
 // 자료 모양(book) — 1114-R '정해 둔 것':
-//   people : 교역자 · 성도 인도자 { id, name, kind?:'lay', roles:['preach','offer','lead','busan'], no:['sun1|preach', …], at, by, del? }
+//   people : 교역자 · 성도 인도자 { id, name, kind?:'lay', roles:['preach','offer','lead','busan'], no:['sun1|preach', 'fri1|preach' (AWAKE · fri2 REVIVED · fri3 ENCOUNTER · friw WORSHIP NIGHT, 1128-3), …], at, by, del? }
 //            kind 'lay' = 교역자가 아니라 성도로서 예배인도를 하는 분(HB 11/14). 없으면 교역자.
 //            away:[{from,to,note}] = 안 되는 날(부재, R5) · pin:['성찬주'] = 그 표시가 있는 주에는 분당에 있어야 함(고정 조건, R5)
 //            no = 그 일을 맡아도 안 들어가는 예배(HB 11/14). 없으면 모든 예배 — 예전 자료도 그대로 '모두'.
@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1128-2';
+const APP_VERSION = 'v. 26-1128-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -157,13 +157,27 @@ function normPerson(o) {
   if (pin.length) b.pin = pin;
   if (o.bul === true) b.bul = true;   // 주보 담당 순번에 듦 (1117-Z 2c)
   b.roles = Array.isArray(o.roles) ? Object.keys(PROLES).filter(r => o.roles.includes(r)) : [];
-  const no = Array.isArray(o.no) ? o.no.filter(k => typeof k === 'string' && GRID.some(g => g[0] + '|' + g[1] === k)) : [];
-  if (no.length) b.no = GRID.map(g => g[0] + '|' + g[1]).filter(k => no.includes(k));
+  const noKeys = GRID.map(g => g[0] + '|' + g[1]).concat(FRI4.flatMap(f => ['preach', 'offer'].map(r => f[0] + '|' + r)));   // 금요 네 갈래 칸(1128-3)도 허락
+  const no = Array.isArray(o.no) ? o.no.filter(k => typeof k === 'string' && noKeys.includes(k)) : [];
+  if (no.length) b.no = noKeys.filter(k => no.includes(k));
   return b;
 }
 // 그 사람이 그 예배의 그 일을 맡나 — 일(roles)을 맡고, 그 예배를 빼 두지(no) 않았으면
-function canDo(p, svc, role) { if (role === 'notice') role = 'offer';   // WN 광고는 헌금 맡는 분들이
-  return !!p && !p.del && p.roles.includes(role) && !(role !== 'busan' && (p.no || []).includes(svc + '|' + role)); }
+// 금요예배 네 갈래(1128-3, HB 11/28) — 설교 · 헌금을 AWAKE · REVIVED · ENCOUNTER · WORSHIP NIGHT 마다 따로 정한다.
+// 첫 · 둘 · 셋째 금요일 = 부산 주간 금요(busanFri), 매월 마지막 금요일 = WN(첫 셋이 먼저). 그 밖의 금요일(다섯 번 있는 달의 넷째)은 이름이 없어 옛 칸 'fri|일' 하나로 본다.
+// 옛 칸 'fri|일' 은 '금요 전부 뺌' — 읽을 때만 네 칸 모두 뺀 것으로 보고, 사람이 눌러 고칠 때 네 칸으로 풀어 적는다(friNoOpen).
+const FRI4 = [['fri1', 'AWAKE'], ['fri2', 'REVIVED'], ['fri3', 'ENCOUNTER'], ['friw', 'WORSHIP NIGHT']];
+const FRI4K = FRI4.map(f => f[0]);
+function friKey(date) { if (dowOf(date) !== 5) return ''; const n = busanFri(addDays(date, 2)); return n ? 'fri' + n : isLastFri(date) ? 'friw' : ''; }
+// 판에 보이는 예배 칸 — 일(설교 · 헌금)의 '금요' 는 네 갈래로 펼친다
+function roleSvcsUI(r) { return (ROLE_SVCS[r] || []).flatMap(x => x === 'fri' && (r === 'preach' || r === 'offer') ? FRI4K : [x]); }
+function svcShortUI(k) { const f = FRI4.find(x => x[0] === k); return f ? f[1] : SVC[k].short; }
+function friNoOpen(no, r) { return no.includes('fri|' + r) ? no.filter(k => k !== 'fri|' + r).concat(FRI4K.map(k => k + '|' + r)) : no; }
+// date 를 주면 금요는 그 날의 갈래로 본다(없으면 옛 칸 'fri' 만)
+function canDo(p, svc, role, date) { if (role === 'notice') role = 'offer';   // WN 광고는 헌금 맡는 분들이
+  if (!p || p.del || !p.roles.includes(role)) return false; if (role === 'busan') return true;
+  const no = p.no || [], fk = svc === 'fri' && date ? friKey(date) : '';
+  return !no.includes(svc + '|' + role) && !(fk && no.includes(fk + '|' + role)) && !(FRI4K.includes(svc) && no.includes('fri|' + role)); }
 // 주일 설교 접기 — 비어 있지 않은 설교가 모두 같으면(빈 칸은 셈하지 않음) 접어도 된다 (HB 11/14: 빈 칸 때문에 안 접히던 것)
 function preachFold(book, plan, pm) { const g = groupRole(book, plan, 'preach', SUN4, pm); return g.length <= 1; }
 // 글 → 사람: 그 사람 이름(띄어쓰기 무시)이나 다른 이름으로 시작하는 글 자리를 사람으로 바꾼다. 남는 괄호 글은 그대로 둔다('(녹화)').
@@ -881,7 +895,7 @@ function conflicts(book, from, to, today) {
   for (const s of ss) if (inW(s.date)) for (const pid of s.who) {
     const p = pm[pid];
     if (!p || p.del) out.push({ level: 'warn', kind: 'gone', date: s.date, pid, slot: s.id });
-    else if (!canDo(p, s.svc, s.role)) out.push({ level: 'warn', kind: 'role', date: s.date, pid, slot: s.id });
+    else if (!canDo(p, s.svc, s.role, s.date)) out.push({ level: 'warn', kind: 'role', date: s.date, pid, slot: s.id });
   }
   for (const v of vs) if (inW(v.date)) {
     for (const pid of v.who) {
@@ -955,7 +969,7 @@ function pickNote(book, pid, date, role, svcs) {
   const v = busyOn(book, pid, date); if (v) return { level: 'bad', text: mdOf(v.date) + ' 부산' };
   const p = book.people.find(x => x.id === pid), r0 = role === 'notice' ? 'offer' : role;   // WN 광고는 헌금 맡는 분
   if (p && !p.roles.includes(r0)) return { level: 'warn', text: "'" + PROLES[r0] + "' 안 맡음" };
-  const off = (svcs || []).filter(s => p && !canDo(p, s, role));
+  const off = (svcs || []).filter(s => p && !canDo(p, s, role, date));
   if (off.length) return { level: 'warn', text: off.map(s => svcI(s).short).join(' · ') + ' 안 들어감' };
   const c = canOn(book, pid, date); if (c) return { level: 'ok', text: '가능 일정' + (c.note ? ' · ' + c.note : '') };
   return null;
@@ -1006,7 +1020,7 @@ function propose(book, ym, force) {
   const used = (role) => { const m = {}; for (const s of live(work.slots)) if (s.role === role && s.date.slice(0, 7) === ym) for (const pid of s.who) { m[pid] = m[pid] || { n: new Set(), last: '' }; m[pid].n.add(s.date); if (s.date > m[pid].last) m[pid].last = s.date; } return m; };
   const pick = (svcs, role, date, not) => {
     const u = used(role);
-    const c = everyone.filter(p => svcs.every(sv => canDo(p, sv, role)) && !(not || []).includes(p.id) && !busyOn(work, p.id, date) && !awayOn(work, p.id, date));
+    const c = everyone.filter(p => svcs.every(sv => canDo(p, sv, role, date)) && !(not || []).includes(p.id) && !busyOn(work, p.id, date) && !awayOn(work, p.id, date));
     c.sort((a, b) => (!!canOn(work, b.id, date) - !!canOn(work, a.id, date)) || ((u[a.id] ? u[a.id].n.size : 0) - (u[b.id] ? u[b.id].n.size : 0)) || ((u[a.id] ? u[a.id].last : '') < (u[b.id] ? u[b.id].last : '') ? -1 : (u[a.id] ? u[a.id].last : '') > (u[b.id] ? u[b.id].last : '') ? 1 : 0) || a.name.localeCompare(b.name, 'ko'));
     return c;
   };
