@@ -34,6 +34,7 @@
 //  ㉜ (1115-5 ④) 구분은 사람에게 — '성도' 탭 '구분' 칸이 그분 값('없음' = 일부러 비움) · 칸이 비면 지난 기록을 모아(혼자 받은 기록 먼저) · 옛 기록 칸은 안 바뀜 · 더하고 뺀 것만 사람마다 · 탭엔 그 칸만
 //  (55) (1122-C) 개인 페이지에서 이름 · 소속 · 역할 고치기 — 성도 탭 그분 줄만(이름 · 구분 · '예전 이름') · 옛 기록은 안 고침 · 옛 이름 기록을 새 이름에 잇기 · 합치기 · 되돌리기
 //  (56) (1122-F) 이름 칸 빈칸으로도 여럿 — 모두 아는 이름 · 나누는 길이 하나일 때만 · 셀 표시 · 아는 한 이름 · 모르는 낱말은 그대로 · 쉼표는 예전 그대로
+//  (57) (1128-P1) 성도 삭제 — 기록 0건이면 '성도' 탭 그분 줄만 지움(아래 줄부터 · 원래 칸 보관 = 되돌리기) · 기록이 있으면 '상태' 칸에 삭제됨(숨김) · 상한 · 숨김 풀기 · 목록에서 빠짐
 //  ⑧ 열쇠 서버: 심방 노트는 '고른 파일만'(drive.file) 권한만 더 묻고, sweeter.my/care/ 로만 돌아간다
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -63,7 +64,8 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PK_VER, PK_AI_HEAD, pkValidate, pkJsonText, pkParse, mdToPacket, pkDate, pkCleanName, pkNormText, pkHash, pkDraft, pkAttrIssues, pkApplyAttrs, pkLinkCands, pkBodyNames, pkLinkRows, pkLinkOpen, pkResolve, pkNewPeople, pkDups, pkMeetDup, parseMeetTab, parseRosterTab, pkEtcText, pkActRows, pkUnadopted, pkRecordOut, pkMeetRow, pkActTabRow, importRowValues,
   INBOX_TAB, INBOX_ST, parseInbox, inboxCheck, inboxFind, inboxDoneCells, chatgptGuide, pkContext, prayNote, mdSafe, personSummary, planForRecord, actLineText, actLinesOf, actLinesPlan, actLineRow, ACT_HINT, kstOf, inboxRecAt, clockOf, cellGroups, rosterClean, rosterCount, rosterSig, rosterCheck, rosterUse, ROSTER_MAX_G, ROSTER_MAX_N,
   PROLE_NONE, PROLE_MAX, proleSplit, proleCell, parsePeopleTab, roleUnion, personRoleMap, applyPersonRoles, roleDiff, roleApply, roleCarry, personRoleChanges, peopleRolePlan, roleMerge, roleState, roleTogAll, roleTogOne, rolePerChanges, attrOrderPlan, attrOrderCells, attWithAuto, attPerRows,
-  PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck };`, ctx);
+  PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
+  PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1510,6 +1512,38 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(56) 못 나눈 빈칸 조각 — 알림용(셀 표시 · 아는 한 이름은 빼고)', J(A.spaceStuck('가온 새사람, 나무 셀, 케이트 최, 다온', K)), ['가온 새사람']);
   // 다른 앱이 읽는 꼴은 그대로 — 나눈 뒤 칸에 적는 글은 쉼표
   sc.eq('(56) 나눈 이름을 칸에 적으면 쉼표 글(셀 inside · 기도노트가 읽는 꼴)', A.whoMerge('', A.splitNamesBy('나무 셀, 가온 나래', K)), '나무 셀, 가온, 나래');
+}
+
+// ── (57) 1128-P1 성도 삭제 ──
+{
+  const H = ['성도ID', '이름', '부르는 이름', '구분', '메모', '기도노트', 'BLOCK7 연락처', '상태', '예전 이름'];
+  const tab = [H, ['P1', '가온', '', '장년부', '', '', '', '', ''], ['P2', '나래', '', '', '메모', '', '', '', ''], ['P3', '가 온', '', '', '', '', '', '', '']];
+  const d = A.personDelPlan(tab, '가온', 0);
+  sc.eq('(57) 기록 0건 — 그 이름 줄(띄어쓰기 무시)만 지움 · 아래 줄부터', J([d.mode, d.rows]), ['del', [4, 2]]);
+  sc.eq('(57) 지운 줄의 원래 칸을 들고 있다(되돌리기 = 다시 붙이기)', J(d.keep), [['P3', '가 온', '', '', '', '', '', '', ''], ['P1', '가온', '', '장년부', '', '', '', '', '']]);
+  sc.eq('(57) 기록 0건 · 탭에 줄도 없음 — 할 일 없음', A.personDelPlan(tab, '다온', 0).mode, 'none');
+  const h = A.personDelPlan(tab, '나래', 3, 1, 0.5);
+  sc.eq("(57) 기록이 있으면 숨김 — 그 줄 '상태' 칸만 · 지우는 줄 없음", J([h.mode, h.head, h.set, h.add, h.rows]), ['hide', null, [{ row: 3, col: 7, value: '삭제됨' }], [], []]);
+  const h2 = A.personDelPlan(tab, '다온', 2, 1, 0.5);
+  sc.eq("(57) 기록은 있는데 탭에 줄이 없는 분 — 새 줄(이름 · 상태)", J([h2.mode, h2.set, h2.add.map(r => r.slice(1))]), ['hide', [], [['다온', '', '', '', '', '', '삭제됨', '']]]);
+  const old = [['성도ID', '이름', '구분'], ['P1', '가온', '셀원']];
+  sc.eq("(57) '상태' 머리글이 없으면 오른쪽 끝에 더한다", J(A.personDelPlan(old, '가온', 1)), { mode: 'hide', head: { col: 3, cells: ['상태'] }, set: [{ row: 2, col: 3, value: '삭제됨' }], add: [], rows: [], keep: [] });
+  sc.eq('(57) 빈 탭 + 기록 있음 — 머리글째 새 줄', J(A.personDelPlan([], '가온', 1, 1, 0.5).head), { col: 0, cells: A.TABS['성도'] });
+  const many = [H].concat([1, 2, 3, 4].map(i => ['P' + i, '가온', '', '', '', '', '', '', '']));
+  let err = ''; try { A.personDelPlan(many, '가온', 0); } catch (e) { err = e.message; }
+  sc.eq('(57) 상한 — 같은 이름 줄이 ' + A.PDEL_MAX + '줄 넘으면 쓰지 않는다', /쓰지 않았습니다/.test(err), true);
+  let err2 = ''; try { A.personDelPlan([['성도ID', '구분'], ['P1', '셀원']], '가온', 0); } catch (e) { err2 = e.message; }
+  sc.eq("(57) '이름' 머리글이 없으면 쓰지 않는다", /이름/.test(err2), true);
+  // 숨김 읽기 · 풀기
+  const T2 = [H, ['P1', '가온', '', '', '', '', '', '삭제됨', ''], ['P2', '나래', '', '', '', '', '', '', ''], ['P3', '다온', '', '', '', '', '', '삭제됨', ''], ['P4', '다 온', '', '', '', '', '', '', '']];
+  sc.eq('(57) 숨긴 분 — 그 이름 줄이 모두 삭제됨일 때만(한 줄이라도 살아 있으면 보임)', J(A.peopleGone(T2)), { '가온': true });
+  sc.eq("(57) '상태' 칸이 없는 탭 · 빈 탭 — 아무도 안 숨김", J([A.peopleGone(old), A.peopleGone([])]), [{}, {}]);
+  sc.eq('(57) 다시 보이기 — 삭제됨인 줄의 상태 칸만 비운다', J(A.personShowPlan(T2, '가온')), [{ row: 2, col: 7, value: '' }]);
+  sc.eq('(57) 다시 보이기 — 숨긴 줄이 없으면 할 일 없음', J(A.personShowPlan(T2, '나래')), []);
+  // 숨긴 분은 한눈에 사람 셈에서 빠진다(기록은 그대로)
+  const V = [{ ymd: '2026-11-01', name: '가온', who: ['가온'], allRoles: [], actions: [], depthN: 1 }, { ymd: '2026-11-02', name: '나래', who: ['나래'], allRoles: [], actions: [], depthN: 1 }];
+  const g0 = A.glanceModel({ model: { people: {} }, visits: V, attend: [], today: '2026-11-28' }), g1 = A.glanceModel({ model: { people: {} }, visits: V, attend: [], today: '2026-11-28', gone: { '가온': true } });
+  sc.eq('(57) 한눈에 — 숨긴 분은 사람 셈에서 빠짐', [g0.people.length, g1.people.length, g1.people[0].name], [2, 1, '나래']);
 }
 
 sc.done();
