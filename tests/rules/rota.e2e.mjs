@@ -850,14 +850,14 @@ console.log('㉘ 분당 예배위원 열람 (1122-V S2) — 지어낸 이름');
   await until(async () => { const v = await hbSt(); return v[5] === '안내 1층,헌금' && v[6]; });
   ok('㉘ HB: 교역자들 탭 알약 → 배치표(팀 문서 svm 읽음 · 이름 · 자리 줄)', await hbSt(), ['people', 'serve', true, 3, '', '안내 1층,헌금', true]);
   await hb.evaluate(() => openPane({ kind: 'svcfg' }));
-  await hb.fill('#sv-lead', '가나다 목사'); await hb.fill('#sv-t-1', '09:30'); await hb.click('[data-act="svcfgsave"]');
+  await hb.fill('#sv-lead', '가나다 목사'); await hb.selectOption('#sv-t-1-h', '9'); await hb.selectOption('#sv-t-1-m', '30'); await hb.click('[data-act="svcfgsave"]');
   await until(async () => { const d = await getDoc('rota/' + HB + '/sv/cfg'); return d && d.lead; });
   const cfg = await getDoc('rota/' + HB + '/sv/cfg');
   ok('㉘ HB 설정 → sv/cfg (담당 교역자 · 시각만)', [cfg.lead, cfg.times, Object.keys(cfg).sort()], ['가나다 목사', { '1': '09:30' }, ['at', 'lead', 'times']]);
   await hb.evaluate(() => { PREF.svv = 'me'; S.svme = 'n:바람결'; render(); });
   ok("㉘ HB 성도 화면 틀: 카드 · 지난 섬김은 접힘(펴기 단추) · '담당 교역자 (이름)'", await hb.evaluate(() => [!!document.querySelector('.svcard'), document.querySelectorAll('.mrow[data-svday]').length, !!document.querySelector('[data-act="svpast"]'), document.querySelector('#panel').textContent.includes('담당 교역자 (가나다 목사)께')]), [true, 0, true, true]);   // 지난 섬김은 접혀 있음(S2b C)
   await ga.evaluate(() => { closePane(); refreshTabs(); PREF.tab = 'serve'; PREF.svv = 'board'; S.svym = ''; S.svc = '1'; renderShell(); });
-  ok("㉘ 교역자: 넷째 탭 '예배위원' · 같은 배치표(HB 문서를 읽기만)", await until(() => ga.evaluate(() => TABS.map(t => t.id).join() === 'week,month,busan,serve' && !!document.querySelector('.svtbl') && document.querySelector('.svtbl').textContent.includes('하늘빛'))), true);
+  ok("㉘ 교역자: 셋째 탭 '예배위원' · 같은 배치표(HB 문서를 읽기만)", await until(() => ga.evaluate(() => TABS.map(t => t.id).join() === 'week,month,serve,busan' && !!document.querySelector('.svtbl') && document.querySelector('.svtbl').textContent.includes('하늘빛'))), true);
   await until(() => ga.evaluate(() => !!(SVV.cfg && SVV.cfg.lead)));
   ok('㉘ 교역자 화면: 설정 단추 · 교역자 알약 없음 · (S3) 설정(sv/cfg)을 읽어 \'담당 교역자 (이름)\'', await ga.evaluate(() => { PREF.svv = 'me'; S.svme = 'pz1'; render(); return [!!document.querySelector('[data-act="svcfg"]'), !!document.querySelector('[data-pv]'), SVV.cfg.lead, document.querySelector('#panel').textContent.includes('담당 교역자 (가나다 목사)께')]; }), [false, false, '가나다 목사', true]);
   const w1 = await ga.evaluate(async () => { try { await FB.db.collection('rota').doc(FB.team).collection('sv').doc('cfg').get(); return 'read'; } catch (e) { return e.code; } });
