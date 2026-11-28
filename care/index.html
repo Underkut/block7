@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1128-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1128-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -648,6 +648,7 @@ textarea.inp{min-height:118px;resize:vertical;line-height:1.65}
 .opt.kk[aria-pressed="true"]{border-color:var(--k);background:color-mix(in srgb,var(--k) 14%,transparent);color:var(--tx)}
 .opt.etc{border-style:dashed;color:var(--tx3)}
 .hint{font-size:12px;color:var(--tx3);margin-top:6px;line-height:1.55}
+.ev-list{margin-top:4px}.ev-cap{font-size:11.5px;color:var(--tx3);margin:10px 0 2px}.ev-row{display:grid;grid-template-columns:118px 1fr;gap:2px 10px;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.ev-row .d{color:var(--tx2);font-size:13px;white-space:nowrap}.ev-row .k{font-weight:500}.ev-row .m{grid-column:2;color:var(--tx3);font-size:12.5px}.ev-about{display:flex;gap:8px;margin-top:8px}.ev-about select{flex:1}
 .gone-note{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--s1);font-size:13px;color:var(--tx2)}.gone-note small{display:block;font-size:11.5px;color:var(--tx3);margin-top:2px}
 .sugg{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
 .sugg button{font-size:13px;padding:6px 10px;border-radius:9px;background:var(--s2)}
@@ -1092,7 +1093,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1128-1';
+const APP_VERSION = 'v. 26-1128-2';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -2180,6 +2181,71 @@ function personShowPlan(values, name) {
   (values || []).slice(1).forEach((r, i) => { if (nameKey(norm((r || [])[ci])) === k && norm((r || [])[cs]) === PGONE) out.push({ row: i + 2, col: cs, value: '' }); });
   return out.slice(0, PDEL_MAX);
 }
+// ── 1128-P2 주요 시기 (HB 2026-11-28) — 이사 · 이직 · 시험 · 갈등 … 지난 것과 다가올 것 ──
+// 시트 '주요 시기' 탭(한 줄 = 한 사건, HB 결정 11/28). 날짜는 정확한 날(날짜 칸) 또는 대략(대략 칸 '2026년 11월 초').
+// 대략은 기간으로 읽는다(초 1~10 · 중순 11~20 · 말 21~끝 · 달만 = 그 달 · 해만 = 그 해) — 해가 없는 글은 짐작하지 않는다.
+// 종류 목록은 '심방 선택지' 탭 칸 '주요 시기'(HB 결정 — 방식 · 장소처럼 알약). 계정 문서에는 아무것도 두지 않는다.
+const SIGI_TAB = '주요 시기', SIGI_HEAD = ['시기ID', '성도', '종류', '날짜', '대략', '메모', '적은 시각'], SIGI_SOON_DAYS = 14;
+const SIGI_KINDS = ['이사', '이직', '시험', '갈등', '다툼', '안수기도', '담임목사님 심방', '사모님 심방', '스데반 지원', '셀리더 시작'];
+function sigiLastDay(y, m) { return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+function sigiText(y, m, part) { return y ? y + '년' + (m ? ' ' + m + '월' + (part ? ' ' + part : '') : '') : ''; }
+function sigiApprox(text) {
+  const t = norm(text); let x;
+  if (!t) return null;
+  if ((x = t.match(/^(\d{4})\s*[-.]\s*(\d{1,2})$/))) x = [0, x[1], x[2], ''];
+  else if (!(x = t.match(/^(\d{4})\s*년(?:\s*(\d{1,2})\s*월(?:\s*(초|중순|중|말))?)?$/))) return null;
+  const y = +x[1], m = x[2] ? +x[2] : 0, part = x[3] === '중' ? '중순' : (x[3] || '');
+  if (m && (m < 1 || m > 12)) return null;
+  if (!m) return { s: ymd3(y, 1, 1), e: ymd3(y, 12, 31), text: sigiText(y, 0, '') };
+  const last = sigiLastDay(y, m), r = part === '초' ? [1, 10] : part === '중순' ? [11, 20] : part === '말' ? [21, last] : [1, last];
+  return { s: ymd3(y, m, r[0]), e: ymd3(y, m, r[1]), text: sigiText(y, m, part) };
+}
+function sigiRange(ev) { const y = (ev && ev.ymd) || ''; if (/^\d{4}-\d{2}-\d{2}$/.test(y)) return { s: y, e: y }; const a = sigiApprox(ev && ev.approx); return a ? { s: a.s, e: a.e } : null; }
+function sigiLabel(ev) { const y = (ev && ev.ymd) || ''; if (/^\d{4}-\d{2}-\d{2}$/.test(y)) return (+y.slice(0, 4)) + '년 ' + (+y.slice(5, 7)) + '월 ' + (+y.slice(8, 10)) + '일'; const a = sigiApprox(ev && ev.approx); return a ? a.text : norm(ev && ev.approx) || '날짜 미정'; }
+function sigiCellYmd(v) { if (typeof v === 'number' && isFinite(v)) return serialYmd(v); const t = norm(v); return /^\d{4}-\d{2}-\d{2}$/.test(t) ? t : tsYmd(t); }
+// 탭 → [{ row, id, name, kind, ymd, approx, memo, at, s, e }] — 옛 이름(1122-C)은 새 이름으로(시트 글은 name0)
+function parseSigiTab(values, alias) {
+  const h = ((values && values[0]) || []).map(norm), c = k => h.indexOf(k), ci = c('성도'), ck = c('종류'), out = [];
+  if (ci < 0 || ck < 0) return out;
+  for (let i = 1; i < (values || []).length; i++) {
+    const r = values[i] || [], g = k => (c(k) < 0 ? '' : r[c(k)]), n0 = norm(g('성도')); if (!n0) continue;
+    const n = aliasOf(alias, n0), ev = { row: i + 1, id: norm(g('시기ID')), name: n, kind: norm(g('종류')), ymd: sigiCellYmd(g('날짜')), approx: norm(g('대략')), memo: longText(g('메모')), at: norm(g('적은 시각')) };
+    if (n !== n0) ev.name0 = n0;
+    const rg = sigiRange(ev); ev.s = rg ? rg.s : ''; ev.e = rg ? rg.e : '';
+    out.push(ev);
+  }
+  return out;
+}
+// 그분의 시기 — 다가올(기간 끝이 오늘 이후 · 가까운 순) · 지난(최근 순) · 날짜 없음
+function sigiOfPerson(list, name, today) {
+  const k = nameKey(name), mine = (list || []).filter(e => nameKey(e.name) === k);
+  return { soon: mine.filter(e => e.s && e.e >= today).sort((a, b) => a.s.localeCompare(b.s)), past: mine.filter(e => e.s && e.e < today).sort((a, b) => b.s.localeCompare(a.s)), undated: mine.filter(e => !e.s) };
+}
+// 한눈에 '챙길 것' — 오늘부터 days 일 안에 걸치는 것(keep = 사람 거르기)
+function sigiSoon(list, today, days, keep) { const end = ymdAdd(today, days); return (list || []).filter(e => e.s && e.e >= today && e.s <= end && (!keep || keep(e.name))).sort((a, b) => a.s.localeCompare(b.s)); }
+function sigiCells(ev) { const y = /^\d{4}-\d{2}-\d{2}$/.test(ev.ymd || '') ? ev.ymd : ''; return { '성도': norm(ev.name), '종류': norm(ev.kind), '날짜': y, '대략': y ? '' : norm(ev.approx), '메모': String(ev.memo || '').replace(/\r/g, '').trim() }; }
+function sigiRow(values, ev, nowMs, rnd) {
+  let h = ((values && values[0]) || []).map(norm); const fresh = !h.some(Boolean); if (fresh) h = SIGI_HEAD.slice();
+  const v = Object.assign({ '시기ID': newId('E', nowMs || 0, rnd == null ? Math.random() : rnd), '적은 시각': stampLocal(nowMs || 0) }, sigiCells(ev));
+  return { head: fresh ? { col: 0, cells: h.slice() } : null, row: h.map(x => v[x] == null ? '' : v[x]) };
+}
+function sigiFindRow(values, id) { let hit = -1; const ci = ((values && values[0]) || []).map(norm).indexOf('시기ID'); if (ci < 0 || !norm(id)) return -1; for (let i = 1; i < values.length; i++) if (norm((values[i] || [])[ci]) === norm(id)) { if (hit > 0) return -2; hit = i + 1; } return hit; }
+// 고치기 — 바뀐 칸만 { row, cells: [{col, value, prev}] }
+function sigiPatch(values, id, ev) {
+  const r = sigiFindRow(values, id);
+  if (r === -2) throw new Error("'주요 시기' 탭에 같은 시기ID 가 둘 있습니다 — 쓰지 않았습니다");
+  if (r < 0) throw new Error("'주요 시기' 탭에서 이 줄을 찾지 못했습니다 — 쓰지 않았습니다");
+  const h = values[0].map(norm), cur = values[r - 1] || [], v = sigiCells(ev), out = [];
+  Object.keys(v).forEach(k => { const col = h.indexOf(k); if (col < 0) return; const was = cur[col] == null ? '' : cur[col], same = k === '날짜' ? sigiCellYmd(was) === v[k] : k === '메모' ? longText(was) === v[k] : norm(was) === v[k]; if (!same) out.push({ col, value: v[k], prev: was }); });
+  return { row: r, cells: out };
+}
+function sigiValidate(ev) {
+  const e = [];
+  if (!norm(ev && ev.name)) e.push('성도 이름이 없습니다');
+  if (!norm(ev && ev.kind)) e.push('종류를 골라 주세요');
+  if (!sigiRange(ev || {})) e.push('날짜를 골라 주세요 (정확한 날 또는 대략)');
+  return e;
+}
 // ── 1122-K 여럿을 한꺼번에 적을 때 구분을 사람마다 (HB 2026-11-22, 시안 1 '사람 탭') ──
 // 창이 사람마다 구분을 따로 든다: per = { 이름열쇠: [구분…] }. '모두' 에서 누르면 모두에게, 이름 탭에서 누르면 그분만.
 // all = '모두' 에서 더하고 뺀 것의 누적(나중에 들어온 이름도 받는다 — 예전 roleCarry 와 같은 뜻).
@@ -2950,14 +3016,14 @@ function attOptsRows(o) {   // 시간을 정한 알약이 하나라도 있으면
 // 탭에 그 칸이 비어 있으면: 폼 질문의 선택지(있으면) → 장소는 지난 기록에 자주 쓴 것 · 사주심은 '사주심 · 사드림'.
 // 폼 선택지와 저절로 맞추지는 않는다(폼은 그대로). 이름 바꾸기 · 지우기는 알약 목록만 — 지난 기록 글자는 그대로.
 const VIS_OPT_TAB = '심방 선택지';
-const VIS_OPT_FIELDS = [['method', '어떻게'], ['place', '장소'], ['pay', '사주심 / 사드림']];
+const VIS_OPT_FIELDS = [['method', '어떻게'], ['place', '장소'], ['pay', '사주심 / 사드림'], ['event', '주요 시기']];   // 1128-P2 주요 시기 종류도 여기(HB)
 function visOptDefaults(visits, formOpts) {
   const c = {}, fo = formOpts || {};
   (visits || []).forEach(v => { const x = norm(v.place); if (x) c[x] = (c[x] || 0) + 1; });
   const top = Object.keys(c).sort((a, b) => c[b] - c[a] || a.localeCompare(b)).slice(0, 8);
   const mc = {}; (visits || []).forEach(v => { const x = norm(v.methodLabel || v.method); if (x) mc[x] = (mc[x] || 0) + 1; });
   const mtop = Object.keys(mc).sort((a, b) => mc[b] - mc[a] || a.localeCompare(b)).slice(0, 8);
-  return { method: fo.methods && fo.methods.length ? fo.methods.slice() : mtop, place: fo.places && fo.places.length ? fo.places.slice() : top, pay: fo.pays && fo.pays.length ? fo.pays.slice() : PAY_DEFAULT.slice() };
+  return { method: fo.methods && fo.methods.length ? fo.methods.slice() : mtop, place: fo.places && fo.places.length ? fo.places.slice() : top, pay: fo.pays && fo.pays.length ? fo.pays.slice() : PAY_DEFAULT.slice(), event: SIGI_KINDS.slice() };
 }
 function visOptsUse(parsed, visits, formOpts) {
   const d = visOptDefaults(visits, formOpts); if (!parsed) return d;
@@ -3419,7 +3485,8 @@ function glanceModel(o) {
   const end = ymdAdd(weekStartOf(t), 6);
   const plans = (o.plans || []).filter(p => p.status === PLAN_ST.todo && (p.date || '') >= t && (p.date || '') <= end && (!role || whoKeys(p.name).some(n => names.has(nameKey(n)))))
     .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
-  const todo = { urgent, acts, qs, plans, oldest: acts.length ? acts[0].days : 0 };
+  const evs = sigiSoon(o.events, t, SIGI_SOON_DAYS, n => names.has(nameKey(n)));   // 1128-P2 앞으로 2주 안의 주요 시기(HB — 챙길 것에도)
+  const todo = { urgent, acts, qs, plans, evs, oldest: acts.length ? acts[0].days : 0 };
   return { role, people, map: { cnt, total: people.length, met: cnt.ok + cnt.mid, groups }, flow, roles, grid, soon, far: grid.filter(p => p.band === 'old').length, att, both: q4, todo, visits: vs };
 }
 </script>
@@ -3778,6 +3845,7 @@ async function loadData(quiet) {
     DATA.plans = parsePlans(V(PLAN_TAB));
     DATA.alias = peopleAliases(V('성도'));   // 1122-C 옛 이름 → 새 이름 (성도 탭 '예전 이름' 칸)
     DATA.attend = attAlias(parseAttend(V(ATT_TAB)), DATA.alias);
+    DATA.events = parseSigiTab(V(SIGI_TAB), DATA.alias);   // 1128-P2 주요 시기
     DATA.attOpts = attOptsParse(V(ATT_OPT_TAB));
     DATA.visOpts = optsParse(V(VIS_OPT_TAB), VIS_OPT_FIELDS);
     DATA.attrRows = parseAttrRows(V('속성')); DATA.meets = parseMeetTab(V('모임')); DATA.roster = parseRosterTab(V('성도')); DATA.ptab = parsePeopleTab(V('성도')); DATA.gone = peopleGone(V('성도'));   // 1128-P1 목록에서 숨긴 분
@@ -4815,6 +4883,7 @@ function lPerson(L) {
   if (sm.obs.length) h += '<div class="h-sec">장기 관찰</div>' + sm.obs.map(o => '<div class="nx-obs"><span>' + esc(o.text) + '</span><small>' + md(o.ymd) + '</small></div>').join('');
   if (sm.qs.length) h += '<div class="h-sec">다음 질문<small>' + sm.qs.length + '</small></div><ul class="nx-qs">' + sm.qs.map(q => '<li>' + IC.qb + '<span>' + esc(q.t) + ' <small>' + (q.from === '계획' ? md(q.ymd) + ' 계획' : md(q.ymd) + ' 기록') + '</small></span></li>').join('') + '</ul>';
   h += personTopicsHtml(L, live);
+  h += personSigiHtml(n, t);   // 1128-P2 주요 시기
   const att = attendOf(AT(), n);
   h += '<div class="h-sec"><span class="hs-t">출석<button class="hs-add" data-act="attadd" data-v="' + esc(n) + '" aria-label="출석 추가">+</button></span><small>' + (att.length ? att.length + '번 · 마지막 ' + relDay(att[0].date, t) : '기록 없음') + '</small></div>';
   if (att.length) h += '<div class="tl">' + att.slice(0, L.attAll ? 999 : 5).map(a => attRowHtml(a, false, true)).join('') + '</div>' + (att.length > 5 && !L.attAll ? '<button class="send" data-act="attall" style="margin-top:8px">출석 ' + att.length + '번 모두 보기</button>' : '');
@@ -4928,6 +4997,82 @@ async function personShowWrite(n) {
 // 지운 분의 고치기 창 · 개인 페이지를 닫는다(숨긴 분이면 개인 페이지는 남겨 둔다 — 기록이 있으니)
 function closePersonLayers(n, page) { const k = nameKey(n); S.layers = S.layers.filter(L => !((L.type === 'pedit' && nameKey(L.orig) === k) || (page && L.type === 'person' && nameKey(L.name) === k))); render(); }
 
+// ── 1128-P2 주요 시기 — 개인 페이지 구역 · 입력 창(evedit) · 시트 '주요 시기' 탭 쓰기 ──
+function sigiWhen(e) { if (e.ymd) return mdw(e.ymd); const a = sigiApprox(e.approx); return a ? a.text.replace(/^\d{4}년 /, (+a.s.slice(0, 4)) === +today().slice(0, 4) ? '' : '$&') : '날짜 미정'; }
+function sigiRowHtml(e) { return '<button class="ev-row" data-act="evopen" data-v="' + esc(e.id) + '"><span class="d">' + esc(sigiLabel(e)) + '</span><span class="k">' + esc(e.kind) + '</span>' + (e.memo ? '<span class="m">' + esc(firstLine(e.memo)) + '</span>' : '') + '</button>'; }
+function personSigiHtml(n, t) {
+  const o = sigiOfPerson(DATA.events || [], n, t), all = o.soon.length + o.past.length + o.undated.length;
+  let h = '<div class="h-sec"><span class="hs-t">주요 시기<button class="hs-add" data-act="evadd" data-v="' + esc(n) + '" aria-label="주요 시기 추가">+</button></span><small>' + (all ? (o.soon.length ? '다가올 ' + o.soon.length : '') + (o.soon.length && o.past.length ? ' · ' : '') + (o.past.length ? '지난 ' + o.past.length : '') : '이사 · 이직 · 시험 …') + '</small></div>';
+  if (!all) return h;
+  h += '<div class="ev-list">';
+  if (o.soon.length) h += '<div class="ev-cap">다가올 시기</div>' + o.soon.map(sigiRowHtml).join('');
+  if (o.undated.length) h += '<div class="ev-cap">날짜 미정</div>' + o.undated.map(sigiRowHtml).join('');
+  if (o.past.length) h += '<div class="ev-cap">지난 시기</div>' + o.past.map(sigiRowHtml).join('');
+  return h + '</div>';
+}
+function openSigiEdit(name, id) {
+  if (DATA.state !== 'ok') { toast('시트를 다 읽은 뒤에\n적을 수 있습니다'); return; }
+  const e = id ? (DATA.events || []).find(x => x.id === id) : null; if (id && !e) { toast('이 시기를 찾지 못했습니다\n다시 읽은 뒤 해 주세요'); return; }
+  const a = e && !e.ymd ? sigiApprox(e.approx) : null, y0 = +today().slice(0, 4);
+  const f = e ? { name: e.name, event: e.kind, mode: e.ymd ? 'day' : 'about', ymd: e.ymd || '', y: a ? +a.s.slice(0, 4) : y0, m: a && /월/.test(a.text) ? +a.s.slice(5, 7) : 0, part: a ? ((a.text.match(/(초|중순|말)$/) || [])[1] || '') : '', memo: e.memo || '' }
+    : { name, event: '', mode: 'day', ymd: today(), y: y0, m: +today().slice(5, 7), part: '', memo: '' };
+  openLayer('evedit', { id: id || '', form: f });
+}
+function sigiFormEv(f) { return { name: f.name, kind: norm(f.event), ymd: f.mode === 'day' ? f.ymd : '', approx: f.mode === 'about' ? sigiText(+f.y, +f.m, +f.m ? f.part : '') : '', memo: f.memo }; }
+function lSigiEdit(L) {
+  const f = L.form, y0 = +today().slice(0, 4), seg = (k, list) => '<div class="seg" role="group" style="margin:0">' + list.map(x => '<button data-act="evseg" data-k="' + k + '" data-v="' + esc(x[0]) + '" aria-pressed="' + (String(f[k]) === String(x[0])) + '">' + esc(x[1]) + '</button>').join('') + '</div>';
+  let h = lhead(L.id ? '주요 시기 고치기' : '주요 시기', L) + '<div class="ph-body" style="padding-bottom:110px">';
+  h += '<p class="sentence" style="margin:0 0 6px"><b>' + nm(f.name) + '</b></p>';
+  h += attFieldHtml(L, 'event');
+  h += '<div class="fld"><span class="lb">날짜</span>' + seg('mode', [['day', '정확한 날'], ['about', '대략']]);
+  if (f.mode === 'day') h += '<input class="inp" type="date" data-f="evymd" value="' + esc(f.ymd) + '" style="margin-top:8px" aria-label="날짜">';
+  else {
+    const ys = []; for (let y = y0 - 5; y <= y0 + 3; y++) ys.push(y);
+    h += '<div class="ev-about"><select class="inp" data-f="evy" aria-label="해">' + ys.map(y => '<option value="' + y + '"' + (y === +f.y ? ' selected' : '') + '>' + y + '년</option>').join('') + '</select>' +
+      '<select class="inp" data-f="evm" aria-label="달"><option value="0"' + (+f.m ? '' : ' selected') + '>달 모름</option>' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(m => '<option value="' + m + '"' + (m === +f.m ? ' selected' : '') + '>' + m + '월</option>').join('') + '</select></div>';
+    if (+f.m) h += '<div style="margin-top:8px">' + seg('part', [['', '그 달'], ['초', '초'], ['중순', '중순'], ['말', '말']]) + '</div>';
+  }
+  h += '<p class="hint" id="evWhenHint">' + esc(sigiLabel(sigiFormEv(f))) + '</p></div>';
+  h += '<div class="fld"><span class="lb">메모</span><textarea class="inp" data-f="evmemo" rows="3" placeholder="예: 교회 근처로 · 임용 1차" aria-label="메모">' + esc(f.memo) + '</textarea></div>';
+  h += "<p class=\"hint\">시트 '주요 시기' 탭에 한 줄로 적습니다. 종류 알약은 길게 눌러 이름 바꾸기 · 지우기, 끌어 순서를 바꿉니다.</p>";
+  if (L.id) h += '<div class="row" style="display:flex;gap:8px;margin-top:18px"><button class="btn danger" data-act="evdel">이 시기 지우기</button></div>';
+  return h + '</div><div class="ph-foot"><button class="btn pri" data-act="evsave">저장</button></div>';
+}
+async function sigiTabVals(make) {
+  const s = saved().sheet, m = await sheetMeta(s.id), tab = (m.sheets || []).map(x => x.properties).find(p => p.title === SIGI_TAB);
+  if (!tab && make) await gapi(SH + s.id + ':batchUpdate', { method: 'POST', body: { requests: [{ addSheet: { properties: { title: SIGI_TAB } } }] } });
+  return { s, tab, vals: tab ? await readTab(s.id, SIGI_TAB) : [] };
+}
+async function saveSigi(L) {
+  if (!(await waitData())) return;
+  const f = L.form; if (f.mode === 'day') { const i = document.querySelector('.layer:last-child [data-f="evymd"]'); if (i) f.ymd = i.value; }
+  const ev = sigiFormEv(f), bad = sigiValidate(ev); if (bad.length) { toast(bad.join('\n')); return; }
+  const { s, vals } = await sigiTabVals(true);
+  if (L.id) {
+    const pt = sigiPatch(vals, L.id, ev);
+    if (pt.cells.length) await batchValues(s.id, pt.cells.map(c => ({ range: a1(SIGI_TAB, c.col, pt.row), values: [[c.value]] })));
+    L.dirty = false; closeLayer(true); toast(pt.cells.length ? '고쳤습니다\n' + ev.name + ' · ' + ev.kind + '\n' + sigiLabel(ev) : '바뀐 것이 없습니다');
+  } else {
+    const r = sigiRow(vals, ev, Date.now());
+    if (r.head) await batchValues(s.id, [{ range: a1(SIGI_TAB, 0, 1), values: [r.head.cells] }]);
+    await gapi(SH + s.id + '/values/' + rng(SIGI_TAB, 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: [r.row] } });
+    L.dirty = false; closeLayer(true); toast('적었습니다\n' + ev.name + ' · ' + ev.kind + '\n' + sigiLabel(ev));
+  }
+  await loadData(true);
+}
+async function delSigi(L) {
+  if (!confirm('이 주요 시기를 지울까요?\n\n시트 \'주요 시기\' 탭에서 이 줄만 지웁니다.')) return;
+  const { s, tab, vals } = await sigiTabVals(false), r = tab ? sigiFindRow(vals, L.id) : -1;
+  if (r === -2) throw new Error("'주요 시기' 탭에 같은 시기ID 가 둘 있습니다 — 지우지 않았습니다");
+  if (r < 0) throw new Error("'주요 시기' 탭에서 이 줄을 찾지 못했습니다");
+  const keep = (vals[r - 1] || []).slice();
+  await deleteOneRow(s.id, tab.sheetId, r);   // 한 줄만 (시기ID 로 찾은 그 줄)
+  L.dirty = false; closeLayer(true);
+  toast('지웠습니다\n' + L.form.name + ' · ' + L.form.event, 0, { label: '되돌리기', fn: () => busy(async () => {
+    try { await gapi(SH + s.id + '/values/' + rng(SIGI_TAB, 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: [keep] } }); toast('되돌렸습니다'); await loadData(true); } catch (e) { toast('되돌리지 못했습니다\n' + e.message); } }) });
+  await loadData(true);
+}
+
 // ───────────────────────────── 출석 (1108-A) ─────────────────────────────
 function AT() { return DATA.attend || []; }
 function attSub(a, noRole) { return [noRole ? '' : a.role, [a.from, a.seen ? a.seen + ' 보임' : '', a.to].filter(Boolean).join(' → '), a.seat, attWithText(a.with), a.serve ? a.serve + ' 섬김' : ''].filter(Boolean).join(' · '); }
@@ -4999,7 +5144,7 @@ function attPopHtml() {
 // ── 1108-B3 출석 입력 — 칸마다 알약 + 직접 적기(접어 둠) · 알약은 여기서 더하고, 끌어 옮기고, 길게 눌러 고치고 지운다 ──
 function ATTO() { return attOptsUse(DATA.attOpts, AT()); }
 function VISO() { return visOptsUse(DATA.visOpts, M() ? M().visits : [], DATA.opts); }
-function visOptLabel(k) { return k === 'pay' ? (DATA.payTitle || '사주심 / 사드림') : k === 'place' ? '장소' : k === 'method' ? '어떻게' : ATTR_KEY[k] ? (k === 'acts' ? '할 일' : ATTR_KEY[k]) : k; }
+function visOptLabel(k) { return k === 'event' ? '종류' : k === 'pay' ? (DATA.payTitle || '사주심 / 사드림') : k === 'place' ? '장소' : k === 'method' ? '어떻게' : ATTR_KEY[k] ? (k === 'acts' ? '할 일' : ATTR_KEY[k]) : k; }
 // 1109-E1 구분 · 태그 · 할 일 — 선택지 원본은 예전처럼 시트 '속성' 탭 ↔ 구글폼(attrAdd · attrHide). 끌어 옮기기는 하지 않는다
 const ATTR_KEY = { roles: '구분', tags: '태그', acts: '액션' };
 function multiHtml(L, k, label, base, etcKey, ph, pre, kind) {
@@ -5032,6 +5177,7 @@ function optCtx(L) {
   if (L.type === 'atttab') return { opts: ATTO, label: attOptLabel, change: attOptChange, note: '지난 출석 기록은 그대로입니다.' };
   if (L.type === 'attedit') return { opts: ATTO, label: attOptLabel, change: attOptChange, note: '지난 출석 기록은 그대로입니다.' };
   if (L.type === 'edit') return { opts: VISO, label: visOptLabel, change: visOptChange, note: '지난 심방 기록은 그대로입니다.' };
+  if (L.type === 'evedit') return { opts: VISO, label: visOptLabel, change: visOptChange, note: '이미 적은 주요 시기는 그대로입니다.' };   // 1128-P2
   return null;
 }
 // 알약 끝 단추 — 출석은 예전처럼 + · 직접 적기 둘. 심방 입력(1109-G2)은 '+ 더하기' 하나 → 누르면 '알약으로 더하기 · 이번 기록에만' 중에 고른다
@@ -5787,7 +5933,7 @@ const GL_CARDS = [['both', '심방+출석'], ['map', '돌봄 지도'], ['flow', 
 function glRoles() { return filterOptions(M().visits, DATA.opts).role; }
 function GM() {
   if (!GLC) { const roles = glRoles(); if (S.gRole && !roles.includes(S.gRole)) S.gRole = '';
-    GLC = glanceModel({ model: M(), visits: M().visits, attend: AT(), plans: DATA.plans, qn: DATA.qn, roster: DATA.roster, proles: DATA.proles, gone: DATA.gone, today: today(), stale: prefs().stale, role: S.gRole, roles, showArch: S.showArch }); }
+    GLC = glanceModel({ model: M(), visits: M().visits, attend: AT(), plans: DATA.plans, qn: DATA.qn, roster: DATA.roster, proles: DATA.proles, gone: DATA.gone, events: DATA.events, today: today(), stale: prefs().stale, role: S.gRole, roles, showArch: S.showArch }); }
   return GLC;
 }
 function glChips() { return '<div class="gl-chips" data-noswipe>' + [''].concat(glRoles()).map(r => '<button data-act="grole" data-v="' + esc(r) + '" aria-pressed="' + (S.gRole === r) + '">' + esc(r || '전체') + '</button>').join('') + '</div>'; }
@@ -5837,7 +5983,8 @@ function gxTodo(G, n) { const t = G.todo, rows = [];
   t.urgent.forEach(u => rows.push(['b-red', u.p.name, u.v.core || visitPreview(u.v) || '', '급히', '']));
   t.acts.forEach(x => rows.push(['b-old', whoShort(x.v.name), x.a.t === '기타' && x.a.x ? x.a.x : x.a.t + (x.a.x ? ' · ' + x.a.x : ''), x.days + '일', x.days >= 7 ? 'w' : '']));
   const pl = t.plans.map(p => ['b-ok', whoShort(p.name), '심방' + (norm(p.why) ? ' · 물어볼 것 ' + qnParse(p.why).length : ''), mdw(p.date) + (p.time ? ' ' + p.time : ''), '']);
-  const out = rows.slice(0, Math.max(0, n - Math.min(1, pl.length))).concat(pl.slice(0, 1));
+  const ev = (t.evs || []).map(e => ['b-mid', e.name, e.kind, sigiWhen(e), '']);   // 1128-P2
+  const tail = pl.slice(0, 1).concat(ev.slice(0, 1)), out = rows.slice(0, Math.max(0, n - tail.length)).concat(tail);
   return out.length ? '<div class="gx-tl">' + out.map(r => '<i class="' + r[0] + '"></i><span><b>' + esc(r[1]) + '</b> ' + esc(String(r[2]).slice(0, 40)) + '</span><span class="n ' + r[4] + '">' + esc(r[3]) + '</span>').join('') + '</div>' : ''; }
 function gxHeroNames(G, n) { const q = G.both; return q.a.length ? '<div class="gx-nr">' + q.a.slice(0, n).map(p => '<span>' + esc(p.name) + '</span>' + glStrip(p.att) + '<span class="n">출석 ' + glWk(p.attDays) + '째 · ' + (p.last ? '심방 ' + glWk(p.days) + ' 전' : '심방 없음') + '</span>').join('') + '</div>' : ''; }
 // 카드 — 단추 하나. cls: wide(한 줄 넓게) · hot
@@ -5978,6 +6125,7 @@ const GL_BODY = {
     const done = []; G.visits.forEach(v => v.actions.forEach((a, i) => { if (a.done) done.push([v, a, i]); }));
     if (done.length) { h += '<button class="donefold" data-act="showdone">' + (S.showDone ? '마친 일 접기 ⌃' : '마친 일 ' + done.length + '개 보기 ⌄') + '</button>'; if (S.showDone) h += done.map(x => todoRow(x[0], x[1], x[2], true)).join(''); }
     if (t.qs.length) h += glSec('물어볼 것', '다음 심방 질문 · 아직 안 물은 것 ' + t.qs.length) + t.qs.slice(0, 40).map(q => '<button class="gl-row" data-act="open" data-v="' + esc(q.v.key) + '"><span><b>' + esc(whoShort(q.v.name)) + '</b><span class="why">' + esc(q.t) + '</span></span><span class="r">' + md(q.v.ymd) + ' 심방</span></button>').join('');
+    if ((t.evs || []).length) h += glSec('다가오는 주요 시기', '앞으로 ' + SIGI_SOON_DAYS + '일 · ' + t.evs.length) + t.evs.map(e => '<button class="gl-row" data-act="person" data-v="' + esc(e.name) + '"><span><b>' + nm(e.name) + '</b> ' + esc(e.kind) + (e.memo ? '<span class="why">' + esc(firstLine(e.memo)) + '</span>' : '') + '</span><span class="r">' + esc(sigiWhen(e)) + '</span></button>').join('');   // 1128-P2
     h += glSec('이번 주 잡힌 심방', t.plans.length, 'g') + (t.plans.length ? t.plans.map(p => '<button class="gl-row" data-act="person" data-v="' + esc(whoKeys(p.name)[0] || p.name) + '"><span><b>' + esc(whoShort(p.name)) + '</b>' + (norm(p.why) ? '<span class="why">물어볼 것 ' + qnParse(p.why).length + '</span>' : '') + '</span><span class="r">' + mdw(p.date) + (p.time ? ' ' + esc(p.time) : '') + '</span></button>').join('') : '<p class="empty">없습니다.</p>');
     return h;
   },
@@ -7144,7 +7292,7 @@ addEventListener('resize', () => { if (document.querySelector('.sk-c')) skFrame(
 
 // ───────────────────────────── 그리기 · 전환 ─────────────────────────────
 const VIEWS = { list: vList, attend: vAttend, people: vPeople, plan: vPlan, week: vWeek, month: vMonth, collect: vCollect };
-const LAYERS = { detail: lDetail, person: lPerson, pedit: lPEdit, settings: lSettings, c0: lC0, edit: lEdit, trash: lTrash, attrs: lAttrs, planedit: lPlanEdit, b7send: lB7Send, attedit: lAttEdit, attpaste: lAttPaste, cellpick: lCellPick, imp: lImp, glance: lGlance, inbox: lInbox, meet: lMeet, seatmap: lSeatMap, seatsee: lSeatSee };
+const LAYERS = { detail: lDetail, person: lPerson, pedit: lPEdit, evedit: lSigiEdit, settings: lSettings, c0: lC0, edit: lEdit, trash: lTrash, attrs: lAttrs, planedit: lPlanEdit, b7send: lB7Send, attedit: lAttEdit, attpaste: lAttPaste, cellpick: lCellPick, imp: lImp, glance: lGlance, inbox: lInbox, meet: lMeet, seatmap: lSeatMap, seatsee: lSeatSee };
 function ready() { return USER && G.connected && saved().sheet && DATA.state === 'ok' && DATA.model; }
 let animating = false;
 function render() {
@@ -7229,7 +7377,7 @@ function closeLayer(force) {
   const lay = $('layers'), el = lay.lastElementChild; if (!S.layers.length) return;
   const top = topLayer();
   if (top.type === 'imp' && top.running) { toast('저장하는 중입니다 — 끝날 때까지 기다려 주세요'); return; }
-  if (!force && ['edit', 'planedit', 'attedit', 'attpaste', 'imp', 'seatmap', 'pedit'].includes(top.type) && top.dirty && !confirm(top.type === 'seatmap' ? SEAT_DROP_ASK : top.type === 'imp' ? (top.failed ? '일부만 저장된 채로 닫을까요?\n✓ 표시된 것은 시트에 들어가 있습니다.' : '붙여 넣은 것을 저장하지 않고 닫을까요?') : '적던 내용을 버릴까요?')) return;
+  if (!force && ['edit', 'planedit', 'attedit', 'attpaste', 'imp', 'seatmap', 'pedit', 'evedit'].includes(top.type) && top.dirty && !confirm(top.type === 'seatmap' ? SEAT_DROP_ASK : top.type === 'imp' ? (top.failed ? '일부만 저장된 채로 닫을까요?\n✓ 표시된 것은 시트에 들어가 있습니다.' : '붙여 넣은 것을 저장하지 않고 닫을까요?') : '적던 내용을 버릴까요?')) return;
   const done = () => { S.layers.pop(); S.menu = null; S.attPop = null; render(); };
   if (!el || RM.matches) return done();
   el.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = done;
@@ -7310,6 +7458,13 @@ function searchInput(e) {
   if (nr && or) or.replaceWith(nr); else render();
 }
 document.addEventListener('input', searchInput);
+document.addEventListener('input', e => {   // 1128-P2 주요 시기 칸
+  const f = e.target.dataset && e.target.dataset.f, L = topLayer(); if (!L || L.type !== 'evedit' || !f) return;
+  L.dirty = true;
+  if (f === 'event') L.form.event = e.target.value; else if (f === 'evmemo') L.form.memo = e.target.value; else if (f === 'evymd') L.form.ymd = e.target.value;
+  else if (f === 'evy' || f === 'evm') { L.form[f === 'evy' ? 'y' : 'm'] = +e.target.value; if (f === 'evm') { if (!+e.target.value) L.form.part = ''; render(); return; } }
+  const hh = $('evWhenHint'); if (hh) hh.textContent = sigiLabel(sigiFormEv(L.form));
+});
 document.addEventListener('input', e => {   // 1122-C 성도 고치기 칸
   const f = e.target.dataset && e.target.dataset.f, L = topLayer(); if (!L || L.type !== 'pedit' || (f !== 'pname' && f !== 'prolesEtc')) return;
   L.dirty = true;
@@ -7380,6 +7535,11 @@ document.addEventListener('click', e => {
   if (a === 'open') { openLayer('detail', { key: v }); return; }
   if (a === 'person') { openLayer('person', { name: v }); return; }
   if (a === 'pedit') { openPEdit(v); return; }   // 1122-C
+  if (a === 'evadd') { openSigiEdit(v); return; }   // 1128-P2
+  if (a === 'evopen') { openSigiEdit('', v); return; }
+  if (a === 'evseg') { const L = topLayer(); if (!L || L.type !== 'evedit') return; if (k === 'mode' && L.form.mode === 'day') { const i = document.querySelector('.layer:last-child [data-f="evymd"]'); if (i) L.form.ymd = i.value; } L.form[k] = v; L.dirty = true; render(); return; }
+  if (a === 'evsave') { const L = topLayer(); if (L && L.type === 'evedit') busy(async () => { try { await saveSigi(L); } catch (e) { toast('저장하지 못했습니다\n' + e.message); } }); return; }
+  if (a === 'evdel') { const L = topLayer(); if (L && L.type === 'evedit') busy(async () => { try { await delSigi(L); } catch (e) { toast('지우지 못했습니다\n' + e.message); } }); return; }
   if (a === 'pdel') { busy(async () => { try { await personDelete(v); } catch (e) { toast('지우지 못했습니다\n' + e.message); } }); return; }   // 1128-P1
   if (a === 'pshow') { busy(async () => { try { const k = await personShowWrite(v); closePersonLayers(v); toast(k ? '다시 보입니다\n' + v + ' 님이 성도 목록에' : '숨긴 줄이 없습니다'); await loadData(true); } catch (e) { toast('고치지 못했습니다\n' + e.message); } }); return; }
   if (a === 'pftog') { const L = topLayer(); if (!L || L.type !== 'pedit') return; const arr = L.form.roles, i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); b.setAttribute('aria-pressed', String(i < 0)); L.dirty = true; return; }
