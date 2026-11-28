@@ -90,7 +90,8 @@ this.A = { APP_VERSION, SVC, GRID, sunOf, busanFri, monthSundays, addMonths, svc
   gsWeek, gsMain, gsSum, gsKeys, gsMine, gsModes, gsMonthTeam, gsMonthServe, gsPeople, GS_NOCOUNT, HOMES,
   gsWhoMap, gsPid, gsDiff, gsFix, gsSkipNorm, GS_SKIP_MAX, gsWeekPeople, gsPartsText, gsBrief, gsWeekBrief, gsInWeek, gsBand, gsMyWeeks, GS_BRIEF, gsBriefParts, gsWeekTable, phSpans, phParseVcf, phKey, phNames, phMatch, phFromCell, phDoc, phMerge, phOf, phFmt, PH_MAX, phCands, phSearch, phPrepAll, phPlan,
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
-  BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote };`, ctx);
+  BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
+  ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -121,7 +122,7 @@ sc.eq('③ 자리: 모르는 역할 · 수요일이 아닌 수요 자리 · 시�
 sc.eq('③ 방문: 없는 날짜 · 모르는 머리글은 버림 · 숙소 모르는 값은 기본값 · 수요일 방문도 된다', J(raw.visits.map(v => [v.id, v.stay])), [['v|2026-11-15', [{ kind: 'hotel', name: '호텔 A', status: '', cost: 0, nights: 0, for: '' }]], ['v|2026-12-31', []]]);
 sc.eq('③ 머무는 날은 요일 글자만', raw.visits[1].days, '수목');
 sc.eq('③ 교회 일정 표시: 같은 표시 한 번 · 빈 것 버림', raw.marks[0].tags, ['성찬주']);
-sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [] });
+sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [] });
 
 // ④ 맞추기
 const base = A.normBook(null);
@@ -2530,6 +2531,114 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(79) 옛 칸은 눌러 고칠 때 네 칸으로 풀어 적음(그 일만)', [JSON.stringify(A.friNoOpen(['fri|preach', 'sun1|offer'], 'preach')), JSON.stringify(A.friNoOpen(['fri|preach'], 'offer'))], [JSON.stringify(['sun1|offer', 'fri1|preach', 'fri2|preach', 'fri3|preach', 'friw|preach']), JSON.stringify(['fri|preach'])]);
   sc.eq('(79) 저장 읽기: 네 칸 열쇠는 살고 모르는 칸은 버림 · 순서는 정해진 차례', [mk(['friw|offer', 'fri2|preach', 'xx|preach', 'sun1|preach']).no, p0.no], [['sun1|preach', 'fri2|preach', 'friw|offer'], undefined]);
   sc.eq('(79) 화면 칸: 설교 · 헌금의 금요는 네 갈래로 · 인도는 그대로', [A.roleSvcsUI('preach').join(), A.roleSvcsUI('lead').join(), A.svcShortUI('friw'), A.svcShortUI('wed')], ['sun1,sun2,sun3,ll,fri1,fri2,fri3,friw,wed', 'sun2,ll', 'WORSHIP NIGHT', '수요']);
+}
+
+// (80)~(86) 1128 D — 토요 모임 표 + 늦은 도착 '급함' (HB 11/28). 이름은 지어낸 것
+{
+  const SUN = '2026-12-06', SAT = '2026-12-05', TODAY = '2026-11-29', VID = 'v|' + SUN;
+  const mkBook = (travel, days) => { const b = A.normBook(null);
+    A.put(b, 'people', { id: 'p1', name: '가나다', roles: ['busan'], email: 'ga@example.com' }, 'u', 10);
+    A.put(b, 'visits', { id: VID, who: ['p1'], days: days || '토일', travel: travel || [] }, 'u', 10); return b; };
+  const V = (b) => b.visits.find(v => v.id === VID);
+  const down = (time, mode) => ({ dir: 'down', mode: mode || 'KTX', time, who: '' });
+  const ids = A.SAT_DEFAULTS.map(x => A.satmId(x.name)), [OB, TE, WT] = ids;
+
+  // (80) 도착 시각 셈
+  sc.eq('(80) 도착 = 내려감 출발 + 4시간(상수 하나) · 토 14:38 → 토 18:38', [A.ARRIVE_H, (r => [r.date, r.t, r.dep])(A.arriveOf(V(mkBook([down('토 14:38')]))))], [4, [SAT, '18:38', '토 14:38']]);
+  sc.eq('(80) 요일이 없으면 머무는 첫날 · \'주일\' 도 읽음 · 밤 10시 반 출발은 다음 날 2:30', [
+    (r => r.date + ' ' + r.t)(A.arriveOf(V(mkBook([down('9:10')])))),
+    (r => r.date + ' ' + r.t)(A.arriveOf(V(mkBook([down('주일 07:00')])))),
+    (r => r.date + ' ' + r.t)(A.arriveOf(V(mkBook([down('금 22:30')], '금토일'))))], [SAT + ' 13:10', SUN + ' 11:00', SAT + ' 02:30']);
+  sc.eq('(80) 내려감이 여럿이면 먼저 닿는 쪽 · 올라옴은 안 봄 · 시각이 없으면 짐작하지 않음(null)', [
+    A.arriveOf(V(mkBook([down('토 15:05'), down('토 10:00'), { dir: 'up', mode: 'KTX', time: '토 06:00', who: '' }]))).t,
+    A.arriveOf(V(mkBook([down('토')]))), A.arriveOf(V(mkBook([{ dir: 'up', mode: 'KTX', time: '일 18:00', who: '' }]))), A.arriveOf(V(mkBook([])))], ['14:00', null, null, null]);
+
+  // (81) 여유 시간 — 오벧에돔 15:30 · 여유 30 → 15:00 까지 도착이면 괜찮음
+  const lateOf = (b) => A.satCheck(b, V(b)).rows.filter(r => r.late).map(r => r.m.name);
+  sc.eq('(81) 처음 셋: 오벧에돔 15:30 · 중고등부 교사 17:00 · 예배팀 19:30 · 여유 30분 · 대처 방식', A.satList(A.normBook(null)).map(m => [m.name, m.t, m.pad, m.fix.join()]),
+    [['오벧에돔', '15:30', 30, 'names'], ['중고등부 교사 모임', '17:00', 30, 'move,skip,other'], ['예배팀 모임', '19:30', 30, 'time,sub,late,talk']]);
+  sc.eq('(81) 11:00 출발(15:00 도착) = 안 늦음 · 11:05 = 오벧에돔만 · 15:05(19:05) = 셋 다 · 19:00 도착은 예배팀(19:30 − 30분)에 맞음', [lateOf(mkBook([down('토 11:00')])), lateOf(mkBook([down('토 11:05')])), lateOf(mkBook([down('토 15:05')])), lateOf(mkBook([down('토 15:00')]))],
+    [[], ['오벧에돔'], ['오벧에돔', '중고등부 교사 모임', '예배팀 모임'], ['오벧에돔', '중고등부 교사 모임']]);
+  { const b = mkBook([down('토 11:05')]); A.satEdit(b, OB, { pad: 0 }, 'u', 20);
+    sc.eq('(81) 여유를 0분으로 고치면 15:05 도착도 괜찮음 · 금요일 도착이면 모두 괜찮음', [lateOf(b), lateOf(mkBook([down('금 20:00')], '금토일'))], [[], []]); }
+  sc.eq('(81) 토요일이 없는 부산 일정(주일만)은 묻지 않음 · 도착을 모르면 late = null', [A.satCheck(mkBook([down('일 05:00')], '일'), V(mkBook([down('일 05:00')], '일'))).rows.length, A.satCheck(mkBook([]), V(mkBook([]))).rows.map(r => r.late)], [0, [null, null, null]]);
+
+  // (82) 알림 판 '급함'
+  const sat = (b, o) => A.alertsOf(b, TODAY, o).items.filter(x => x.kind === 'satm');
+  { const b = mkBook([down('토 15:05')]), al = sat(b);
+    sc.eq('(82) 늦은 모임마다 급함 한 줄(토요일 날짜 · 모임 시각 차례)', al.map(x => [x.cat, x.date, x.t]), [['urgent', SAT, '15:30'], ['urgent', SAT, '17:00'], ['urgent', SAT, '19:30']]);
+    sc.eq('(82) 문구: 대처 방식에 맞게', al.map(x => x.main), ['부산에 늦게 도착하여 오벧에돔 기도인도가 어려워 보입니다', '부산에 늦게 도착하여 중고등부 교사 모임 참석이 어려워 보입니다', '부산에 늦게 도착하여 예배팀 모임 기도인도가 어려워 보입니다']);
+    sc.eq('(82) 부탁 줄: 오벧에돔은 2명 · 나머지는 고를 것 · 도착 · 모임 시각', [al[0].sub.split(' — ')[0], al[1].sub.startsWith('날짜 · 시간 조정 · 이번 주 스킵 · 다른 대안 가운데 하나를 정해 적어 주세요 — '), / — 도착 약 19:05 · 모임 15:30 · 가나다$/.test(al[0].sub)],
+      ['부산 성도분들 중에 기도 인도를 맡길 2명을 대화하시고 적어 주세요', true, true]);
+    sc.eq('(82) 누르면 그 부산 일정 토요 모임 판의 그 모임 자리', [JSON.stringify(al[0].to), al[0].go, JSON.stringify(A.colTarget(V(b), 'sat', OB))], [JSON.stringify({ visit: VID, col: 'sat', i: OB }), '토요 모임 판', JSON.stringify({ sec: 'sat', i: -1, focus: 'sat-' + OB.slice(3) })]);
+    sc.eq('(82) 교역자 판: 자기 부산 일정이면 같은 줄 · \'HB 께 알려 주세요\' · 남의 일정은 없음', [sat(b, { staff: 'p1' }).length, /HB 께 알려 주세요/.test(sat(b, { staff: 'p1' })[0].sub), sat(b, { staff: 'p9' }).length], [3, true, 0]);
+    sc.eq('(82) 교통편 시각이 없으면 급함을 짐작해 내지 않음(교통 미정 줄은 그대로)', [sat(mkBook([])).length, A.alertsOf(mkBook([]), TODAY).items.filter(x => x.kind === 'travel').length], [0, 1]);
+    sc.eq('(82) 지난 토요일(오늘이 주일)은 안 냄', A.alertsOf(b, SUN).items.filter(x => x.kind === 'satm').length, 0);
+  }
+
+  // (83) 해결 처리 — 대처가 다 차면 그 모임만 빠짐
+  { const b = mkBook([down('토 15:05')]), left = () => sat(b).map(x => x.main.split(' ')[3]);
+    A.put(b, 'sats', { id: A.satsId(VID.slice(2), OB), n: '오벧에돔', c: 'names', names: ['라마'] }, 'u', 30);
+    sc.eq('(83) 오벧에돔 이름 하나만 = 아직 급함', left(), ['오벧에돔', '중고등부', '예배팀']);
+    A.put(b, 'sats', { id: A.satsId(SUN, OB), n: '오벧에돔', c: 'names', names: ['라마', '바사'] }, 'u', 31);
+    A.put(b, 'sats', { id: A.satsId(SUN, TE), n: '중고등부 교사 모임', c: 'move' }, 'u', 31);
+    sc.eq('(83) 둘 다 적으면 오벧에돔만 빠짐 · 날짜 조정은 메모가 있어야', left(), ['중고등부', '예배팀']);
+    A.put(b, 'sats', { id: A.satsId(SUN, TE), n: '중고등부 교사 모임', c: 'move', memo: '주일 아침 9시로' }, 'u', 32);
+    A.put(b, 'sats', { id: A.satsId(SUN, WT), n: '예배팀 모임', c: 'late' }, 'u', 32);
+    sc.eq('(83) 메모 · 기도 순서만 뒤로(고르기만) → 급함 없음', left(), []);
+    sc.eq('(83) 적은 글: 판 · 목록에 보일 줄', A.satNotes(b, V(b)).map(x => [x.name, x.done, x.text]),
+      [['오벧에돔', true, '대체 기도인도자 두 분 라마 · 바사'], ['중고등부 교사 모임', true, '날짜 · 시간 조정 — 주일 아침 9시로'], ['예배팀 모임', true, '기도 순서만 뒤로']]);
+    sc.eq('(83) 내 일정 부산 준비에도 토요 모임 줄(해결 = done)', A.tripChecks(b, V(b), 'p1').items.filter(x => x.key === 'sat').map(x => x.state), ['done', 'done', 'done']);
+    A.drop(b, 'sats', A.satsId(SUN, WT), 'u', 33);
+    sc.eq('(83) 기록을 지우면(표지) 다시 급함 · 부산 준비 todo', [left(), A.tripChecks(b, V(b), 'p1').items.filter(x => x.key === 'sat').map(x => x.state)], [['예배팀'], ['done', 'done', 'todo']]);
+    sc.eq('(83) 빈 기록(고름 · 이름 · 메모 모두 없음)은 줄이 되지 않음 · 모르는 대처는 비움 · 빈 이름 칸은 끝에서 걷음', [A.normSat({ id: A.satsId(SUN, OB), c: '', names: ['', ''], memo: ' ' }), A.normSat({ id: A.satsId(SUN, OB), c: 'xx', memo: '메모' }).c, A.normSat({ id: A.satsId(SUN, OB), c: 'names', names: ['라마', '', ''] }).names], [null, '', ['라마']]);
+  }
+
+  // (84) 목록 편집 — 이름 · 시작 · 여유 · 대처 · 차례 · 지우기
+  { const b = mkBook([down('토 15:05')]);
+    const d1 = J(b), d2 = J(b); A.satEnsure(d1, 'u', 40); A.satEnsure(d2, 'v', 41);
+    sc.eq('(84) 처음 고칠 때 처음 셋을 정해진 id 로 적음(두 기기가 따로 해도 같은 줄)', [d1.satm.map(x => x.id), A.mergeBook(d1, d2).satm.length], [ids.slice().sort(), 3]);
+    A.satEdit(b, WT, { name: '예배팀 기도 모임', t: '19:00', pad: 15, fix: ['talk', 'sub', 'xx'] }, 'u', 42);
+    sc.eq('(84) 고치기: 이름 · 시각 · 여유 · 대처(정해진 차례 · 모르는 것 버림)', (m => [m.name, m.t, m.pad, m.fix])(A.satList(b).find(m => m.id === WT)), ['예배팀 기도 모임', '19:00', 15, ['sub', 'talk']]);
+    sc.eq('(84) 같은 값이면 안 씀', A.satEdit(b, WT, { pad: 15 }, 'u', 43), false);
+    const nid = A.optAdd(b, 'satm', '셀 리더 모임', null, 'u', 44); A.satEdit(b, nid, { t: '13:00' }, 'u', 45);
+    sc.eq('(84) 더하기(목록 관리 길 optAdd) · 맨 뒤 · 처음 대처 \'다른 대안\'', A.satList(b).map(m => m.name + ' ' + m.t + ' ' + m.fix.join()).slice(-1), ['셀 리더 모임 13:00 other']);
+    sc.eq('(84) 끌어 차례(optReorder 같은 길)', [A.optReorder(b, 'satm', [nid, OB, TE, WT], 'u', 46), A.satList(b).map(m => m.id)], [true, [nid, OB, TE, WT]]);
+    A.put(b, 'sats', { id: A.satsId(SUN, TE), n: '중고등부 교사 모임', c: 'other', memo: '다음 주로' }, 'u', 47);
+    A.drop(b, 'satm', TE, 'u', 48);
+    sc.eq('(84) 모임을 지우면 그 모임 경고만 사라짐', sat(b).map(x => x.main.split(' ')[3]), ['셀', '오벧에돔', '예배팀']);
+    sc.eq('(84) 지난 토요일이면 \'늦음 · 대처 미정\' 은 빼고 적은 기록만(today 를 줄 때) · 안 주면 그대로', [A.satNotes(b, V(b), '2026-12-07').map(x => x.name), A.satNotes(b, V(b)).filter(x => !x.done).map(x => x.name)], [['중고등부 교사 모임'], ['셀 리더 모임', '오벧에돔', '예배팀 기도 모임']]);
+    sc.eq('(84) 지난 대처 기록의 글은 남음(적을 때 이름으로)', A.satNotes(b, V(b)).filter(x => x.gone).map(x => [x.name, x.text]), [['중고등부 교사 모임', '다른 대안 — 다음 주로']]);
+    const all = J(b); all.satm.forEach(x => { if (!x.del) A.drop(all, 'satm', x.id, 'u', 50); });
+    sc.eq('(84) 모두 지우면 빈 목록(처음 셋으로 되살아나지 않음)', A.satList(A.normBook(all)).length, 0);
+  }
+
+  // (85) 옛 책 · 낡은 기기 · 교역자
+  { const old = J(mkBook([down('토 15:05')])); delete old.satm; delete old.sats;
+    sc.eq('(85) 옛 책(satm · sats 없음) = 처음 셋 · 기록 없음 · 방문 줄 모양 그대로', [A.satList(A.normBook(old)).length, A.normBook(old).sats.length, JSON.stringify(A.normBook(old).visits)], [3, 0, JSON.stringify(mkBook([down('토 15:05')]).visits)]);
+    const nb = mkBook([down('토 15:05')]); A.put(nb, 'sats', { id: A.satsId(SUN, OB), n: '오벧에돔', c: 'names', names: ['라마', '바사'] }, 'u', 60); A.satEdit(nb, TE, { pad: 60 }, 'u', 61);
+    // 낡은 앱: 모르는 목록을 떨군 책을 계정 칸(b18)에 set merge 로 씀 → 문서의 b18 안 다른 열쇠(satm · sats)는 그대로 남는다(깊은 합치기). 그 사이 방문 메모를 고침
+    const oldApp = J(nb); delete oldApp.satm; delete oldApp.sats; oldApp.visits[0].note = '낡은 앱 메모'; oldApp.visits[0].at = 70;
+    const doc = { b18: Object.assign(J(nb), oldApp) };
+    const pk = A.pickDoc(null, doc);
+    sc.eq('(85) 낡은 앱이 덮어써도 대처 기록 · 모임 목록 그대로 + 낡은 앱이 고친 메모도 받음', [pk.book.sats.length, A.satList(pk.book).find(m => m.id === TE).pad, pk.book.visits[0].note, sat(pk.book).length], [1, 60, '낡은 앱 메모', 2]);
+    sc.eq('(85) 쓰는 칸은 그대로 b18(알림 서버가 읽는 칸 — 새로 열지 않음)', [A.WRITE_FIELD, A.pickDoc(null, { b18: J(nb) }).push], ['b18', false]);
+    const x = J(nb), y = J(nb); A.put(x, 'sats', { id: A.satsId(SUN, OB), n: '오벧에돔', c: 'names', names: ['라마', '사아'] }, 'u', 80); A.drop(y, 'sats', A.satsId(SUN, OB), 'u', 90);
+    sc.eq('(85) 맞추기: 줄마다 나중 것 · 지우기 표지가 나중이면 이김(순서 상관없이 같음)', [A.mergeBook(x, y).sats.find(s => s.id === A.satsId(SUN, OB)).del, JSON.stringify(A.mergeBook(x, y)) === JSON.stringify(A.mergeBook(y, x))], [true, true]);
+    const r = A.absorb(nb, [{ email: 'ga@example.com', at: 99, visits: { [VID]: { sat: { c: 'skip' }, sats: [1], satAt: 99 } }, sats: [{ id: A.satsId(SUN, TE), c: 'skip' }] }]);
+    sc.eq('(85) 교역자 칸에 대처를 적어 보내도 받지 않음(HB 만)', [r.changed.length, JSON.stringify(r.book.sats) === JSON.stringify(nb.sats), JSON.stringify(A.normStaff({ email: 'ga@example.com', visits: { [VID]: { sat: 1, satAt: 9 } }, sats: [] }).visits)], [0, true, '{}']);
+  }
+
+  // (86) 화면 — 부산 일정 판 · 고치는 판 · 목록 관리 · 목록 줄 · 교역자 막기
+  { const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+    const pv = ui.slice(ui.indexOf('function paneVisit()'), ui.indexOf('function openVEdit('));
+    const ss = ui.slice(ui.indexOf('function saveSat('), ui.indexOf('function paneVisit()'));
+    const so = ui.slice(ui.indexOf('function staffOk('), ui.indexOf('function staffNoMsg('));
+    sc.eq('(86) 부산 일정 판에 \'토요 모임\' 칸(교통 다음) · 고치는 판에 모임 관리(HB 만) · 목록 관리 이름', [/sec\('travel'[^\n]*\n\s*\$\{satSec\(v, sec\)\}/.test(pv), /isStaff\(\) \? '' : '<button class="txtbtn" data-vmanage="satm">모임 관리<\/button>'/.test(ui), /satm: '토요 모임 목록'/.test(ui), /sat: '토요 모임'/.test(ui)], [true, true, true, true]);
+    sc.eq('(86) 저장은 sats 목록에(방문 줄 visitApply 아님) · 교역자는 막힘 · staffOk 가 sat 칸을 안 열어 줌', [/put\(S\.book, 'sats'/.test(ss) && !/visitApply/.test(ss), /if \(isStaff\(\)\) return toast\(staffNoMsg\(\)\)/.test(ss), /d\.vsec === 'sat'/.test(so), /ed\.sec === 'sat'/.test(so)], [true, true, false, false]);
+    sc.eq('(86) 부산 목록 줄: 대처 미정 빨강 · 적은 대처 흐린 줄 · 내 일정 준비 카드 \'토요 모임\'', [/x\.name \+ ' 늦게 도착 — 대처 미정'/.test(ui), /x\.name \+ ': ' \+ x\.text/.test(ui), /sat: '토요 모임' \}/.test(ui)], [true, true, true]);
+    sc.eq('(86) 목록 관리 판(satm): 시작 시 · 분 고르기 · 여유 5분씩 · 대처 여럿 · 지울 때 \'지난 대처 기록의 글은 남습니다\'', [/svTmSel\('mg-t', m\.t\)/.test(ui), /data-mpad="-5"/.test(ui) && /data-mpad="5"/.test(ui), /data-mfix="\$\{k\}"/.test(ui), /지난 대처 기록의 글은 남습니다/.test(ui)], [true, true, true, true]);
+  }
 }
 
 sc.done();
