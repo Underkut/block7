@@ -27,6 +27,8 @@
 //  ㉕ (P3e) PLAUD 전사문 — file 의 transcript 줄 · 'MM-DD' 떼기 · 'p' 이름 · 6시간 기다림 · whisper 되풀이(-mc 0 · 의심) · 끝냄에 src · odd · P/W 알약
 //  ㉖ (P4) AI 초안 — 모델 목록 · 기본 모델 · 지침(기본 v2.2 · 고친 것) + 늘 붙는 답 꼴 · 받은 글 읽기 · 심방 노트 규격(care-core) 통과 · 저절로(키워드만) ·
 //      두 Mac 겹침 없이 집기 · 이미 보낸 것은 다시 안 만듦 · 대기함 한 줄(머리줄 차례) · 같은 녹음 확인 · 열쇠는 그 Mac 에만 · 까닭에 값 · 이름 없음
+//  ㉚ (1128 ①) 지침 여럿 — 예전 지침 하나 = '심방' 기본 그대로 · 걸린 키워드의 지침(맨 위 먼저) · HB 가 고른 지침 · 지운 지침 · 목록 다듬기 · 답 꼴은 늘 · 계기판 고르기 판
+//  ㉛ (1128 ④) 전사 힘 — Mac 마다 Power · Middle · Light · 일꾼 수(-t) · 우선순위(띄운 뒤 낮춤) · 시간 제한 배수 · 하는 일 글
 //  ㉒ (P3b) 잠근 사본 — 암호 문구 → 키 · 맞는 암호만 열림 · 잠근 글에 평문이 없음 · 표지에 암호가 없음 · 계기판 복사(누른 자리에서 시작) · 받기 이름
 const fs = require('fs'), path = require('path'), vm = require('vm'), http = require('http'), os = require('os');
 const { makeScorer } = require('./_load');
@@ -256,13 +258,13 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const what = (/d\(\)\.what in \[([^\]]*)\]/.exec(rules) || [])[1] || '';
   sc.eq('⑪ 규칙이 받는 요청 이름 = 도우미가 아는 이름(INSTALLS)', what.split(',').map(s => s.trim().replace(/'/g, '')), J(A.CMD_WHAT));
   const jobKeys = (/match \/job\/\{id\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
-  sc.eq('⑪ 일감 칸에는 제목 · 전사문 자리가 없다', jobKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['st', 'step', 'mac', 'at', 'pick', 'err', 'gone', 'src', 'odd', 'dr', 'dre']);
+  sc.eq('⑪ 일감 칸에는 제목 · 전사문 자리가 없다', jobKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['st', 'step', 'mac', 'at', 'pick', 'err', 'gone', 'src', 'odd', 'dr', 'dre', 'gd']);
   sc.eq('⑪ 녹음 번호 꼴 = 판단 덩어리와 같음', rules.includes("'^[A-Za-z0-9_]{8,64}$'") && String(A.ID_RE) === '/^[A-Za-z0-9_]{8,64}$/', true);
   sc.eq('⑪ 규칙은 plaud 칸만 (users 를 열지 않음)', /match \/users/.test(rules), false);
   const macKeys = (/match \/mac\/\{name\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
   sc.eq('⑪ Mac 소식 칸: 깔린 모델 · 모델 시험 결과가 더해짐(글 자리는 없음)', macKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['at', 'doing', 'ready', 'v', 'err', 'cli', 'models', 'test', 'disk', 'listed', 'aik', 'aim']);
   const setKeys = (/allow create, update: if own\(\) && d\(\)\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
-  sc.eq('⑪ (P3b) 설정 칸: Mac 마다 자동 · 잠금 표지(암호 자체는 없음)', setKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai']);
+  sc.eq('⑪ (P3b) 설정 칸: Mac 마다 자동 · 잠금 표지(암호 자체는 없음)', setKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd']);
   const txtKeys = (/match \/txt\/\{id\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
   sc.eq('⑪ (P3b) 잠근 사본 칸: 잠근 글 · iv · 판뿐(평문 · 제목 칸 없음)', txtKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['c', 'iv', 'v']);
   const drKeys = (/match \/draft\/\{id\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '', cfgKeys = (/match \/cfg\/\{id\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
@@ -270,7 +272,10 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const aiKeys = (/d\(\)\.ai\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
   sc.eq('⑪ (P4 · P4e) 설정 ai 칸: 켜기 · 옛 모델 · 모델 두 칸 · 단가 · 환율뿐(OpenAI 열쇠 자리 없음)', aiKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['on', 'model', 'auto', 'big', 'price', 'krw']);
   sc.eq('⑪ (P4e) 전사까지만 키워드 목록 ≤ 20 · 사용량 칸은 달 이름(YYYY-MM)만 = MONTH_RE', [/d\(\)\.kwt is list && d\(\)\.kwt\.size\(\) <= 20/.test(rules), /match \/use\/\{m\}[\s\S]*?m\.matches\('\^20\[0-9\]\{2\}-\(0\[1-9\]\|1\[0-2\]\)\$'\)/.test(rules), ['2026-11', '2026-13', '26-11', '2026-1'].map(x => A.MONTH_RE.test(x))], [true, true, [true, false, false, false]]);
-  sc.eq('⑪ (P4e) 문서 맨 위 장 = 다시 붙이기 (P4e)', /^# [^\n]*\n[\s\S]*?\n## ([^\n]*)/.exec(doc)[1].startsWith('다시 붙이기 (P4e'), true);
+  sc.eq('⑪ (1128 ①④) 문서 맨 위 장 = 다시 붙이기 (1128 ①④)', /^# [^\n]*\n[\s\S]*?\n## ([^\n]*)/.exec(doc)[1].startsWith('다시 붙이기 (1128 ①④'), true);
+  sc.eq('⑪ (1128 ①) 지침 칸 cfg = guide 또는 g_… 이름표(= GD_ID_RE) · 일감 gd 도 같은 꼴 · 설정 gd · res 는 12개까지',
+    [/\(id == 'guide' \|\| id\.matches\('\^g_\[a-z0-9\]\{4,20\}\$'\)\)/.test(rules), /d\(\)\.gd == 'guide' \|\| d\(\)\.gd\.matches\('\^g_\[a-z0-9\]\{4,20\}\$'\)/.test(rules), String(A.GD_ID_RE) === '/^g_[a-z0-9]{4,20}$/',
+      /d\(\)\.gd is list && d\(\)\.gd\.size\(\) <= 12/.test(rules), /d\(\)\.res is map && d\(\)\.res\.size\(\) <= 12/.test(rules), A.GD_MAX], [true, true, true, true, true, 12]);
   sc.eq('⑪ (P4) 규칙의 초안 상태 = 판단 덩어리의 DR_ST', ((/d\(\)\.dr in \[([^\]]*)\]/.exec(rules) || [])[1] || '').split(',').map(s => s.trim().replace(/'/g, '')), J(A.DR_ST));
 }
 // ⑫ 도우미
@@ -428,8 +433,8 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('⑰ 기록 · 화면에 남기기 전에 주소를 지움', A.clean('curl 실패 ' + URL1 + ' (22)'), 'curl 실패 [주소] (22)');
   sc.eq('⑰ 명령 표에 없는 이름 · 빈 칸은 거절', (() => { try { A.pipeArgv('rm', {}); return 'ran'; } catch (_) { } try { A.pipeArgv('wav', { ogg: '/a' }); return 'ran'; } catch (_) { return 'no'; } })(), 'no');
   sc.eq('⑰ 전사 도구 이름은 whisper-cli · whisper-cpp 만', (() => { try { A.pipeArgv('stt', { bin: 'sh', model: 'm', wav: 'w', out: 'o' }); return 'ran'; } catch (_) { return 'no'; } })(), 'no');
-  sc.eq('⑰ 전사 명령: 계정 설정 모델 · 한국어 · 글 파일 · 진행 표시', A.pipeArgv('stt', { bin: 'whisper-cli', model: '/m/ggml-large-v3-turbo-q5_0.bin', wav: '/w/a.wav', out: '/w/a.whisper' }),
-    ['whisper-cli', '-m', '/m/ggml-large-v3-turbo-q5_0.bin', '-l', 'ko', '-mc', '0', '-f', '/w/a.wav', '-otxt', '-of', '/w/a.whisper', '-pp']);
+  sc.eq('⑰ 전사 명령: 계정 설정 모델 · 한국어 · 글 파일 · 진행 표시', A.pipeArgv('stt', { bin: 'whisper-cli', model: '/m/ggml-large-v3-turbo-q5_0.bin', wav: '/w/a.wav', out: '/w/a.whisper', t: 4 }),
+    ['whisper-cli', '-m', '/m/ggml-large-v3-turbo-q5_0.bin', '-l', 'ko', '-mc', '0', '-t', '4', '-f', '/w/a.wav', '-otxt', '-of', '/w/a.whisper', '-pp']);
   sc.eq('⑰ 소리 바꾸기: 16kHz · 모노 · WAV', A.pipeArgv('wav', { ogg: 'a.ogg', wav: 'a.wav' }).join(' ').includes('-ar 16000 -ac 1 -c:a pcm_s16le a.wav'), true);
   const HELPER = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8');
   sc.eq('⑰ 도우미는 받은 주소를 표준 입력으로만(curlConf → input)', /input: PH\.curlConf\(u\.url\)/.test(HELPER), true);
@@ -705,6 +710,69 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉙ 도우미: 기록에 사용량 숫자 · 글을 남기지 않음', /log\([^)]*useOf|log\([^)]*usage/.test(HELPER), false);
   sc.eq('㉙ 계기판: 맨 위 금액 줄(단가 없으면 메뉴로) · 사용량 판(OpenAI Usage 안내) · 옛 \'백 원 남짓\' 어림 없음', [/data-act="' \+ \(uv\.miss\.length \? 'menu' : 'usepane'\)/.test(HTML), /정확한 금액은 OpenAI Usage 화면/.test(HTML), /백 원 남짓/.test(HTML)], [true, true, false]);
   sc.eq('㉙ 계기판 메뉴: 모델 두 칸 · 권장 표시만(고르는 것은 HB) · 키워드 두 칸', [/id="ai-' \+ k \+ '"/.test(HTML) && /pick\('auto', a\.auto, '모델 — 저절로 · 첫 초안'/.test(HTML) && /pick\('big', a\.big, '모델 — 다시 만들기/.test(HTML), /' — 권장'/.test(HTML), /kwBox\('kw', s\.kw/.test(HTML) && /kwBox\('kwt', s\.kwt/.test(HTML)], [true, true, true]);
+}
+// ㉚ (1128 ①) 지침 여럿 — 키워드에 따라 다른 지침 · 예전 지침 하나는 '심방' 기본으로 그대로 이어짐
+{
+  const R = n => ({ id: ID('a'), n });
+  // 데이터 계층 — 예전 계정(gd 칸 없음): 더한 지침 0개 · 모든 녹음이 기본(cfg/guide = 예전에 고친 지침 그대로)
+  const OLD = { kw: ['심방'], ai: { on: true, auto: 'm' } };
+  sc.eq('㉚ 예전 계정(gd 없음) = 기본 \'심방\' 하나 · 어느 녹음이든 cfg/guide(예전 지침)로 — 옮기지 않음', [J(A.gdAll(OLD)), A.guideFor(R('김하늘 심방'), null, OLD), A.guideFor(R('점심'), { dr: 'wait' }, OLD), A.GD_BASE],
+    [[{ id: 'guide', n: '심방', kw: [], base: true }], 'guide', 'guide', 'guide']);
+  sc.eq('㉚ 예전 계정은 지침을 묻지 않음(더한 지침이 없을 때)', [A.gdAsk(R('점심'), OLD), A.gdAsk(R('김하늘 심방'), OLD)], [false, false]);
+  const S1 = { kw: ['심방', '셀모임'], kwt: ['회의'], gd: [{ id: 'g_cell01', n: '셀모임', kw: ['셀모임'] }, { id: 'g_talk01', n: '상담', kw: ['심방', '상담'] }, { id: 'g_meet01', n: '회의록', kw: ['회의'] }] };
+  sc.eq('㉚ 걸린 키워드에 연결된 지침 · 둘 걸리면 목록 맨 위 · 연결된 것이 없으면 기본', [A.guideFor(R('목장 셀모임'), null, S1), A.guideFor(R('셀모임 뒤 상담'), null, S1), A.guideFor(R('김하늘 심방'), null, S1), A.guideFor(R('교역자 회의'), null, S1), A.guideFor(R('점심 기도'), null, S1)],
+    ['g_cell01', 'g_cell01', 'g_talk01', 'g_meet01', 'guide']);
+  sc.eq('㉚ HB 가 고른 지침(일감 gd)이 키워드보다 먼저 · \'심방\' 을 골랐으면 심방 · 지운 지침을 골라 뒀으면 키워드 → 기본', [A.guideFor(R('목장 셀모임'), { gd: 'g_talk01' }, S1), A.guideFor(R('목장 셀모임'), { gd: 'guide' }, S1), A.guideFor(R('목장 셀모임'), { gd: 'g_gone01' }, S1), A.guideFor(R('점심'), { gd: 'g_gone01' }, S1)],
+    ['g_talk01', 'guide', 'g_cell01', 'guide']);
+  sc.eq('㉚ 묻기: 더한 지침이 있고 키워드(초안까지 · 전사까지만)에 안 걸린 녹음만', [A.gdAsk(R('점심 기도'), S1), A.gdAsk(R('목장 셀모임'), S1), A.gdAsk(R('교역자 회의'), S1), A.gdAsk(R(''), S1)], [true, false, false, true]);
+  // 목록 다듬기 — 꼴이 틀린 것 · 겹친 이름표 · 'guide'(기본 자리) · 12개 넘음은 버림, 이름 20자 · 키워드 다듬기
+  const messy = { gd: [{ id: 'guide', n: '가짜 기본' }, { id: 'g_ok0001', n: '  셀  모임 ', kw: [' 셀모임 ', '셀모임', ''] }, { id: 'g_ok0001', n: '겹침' }, { id: 'x1', n: '꼴 틀림' }, null, 'g_str', { id: 'g_ok0002', n: '', kw: 'abc' },
+    ...Array.from({ length: 14 }, (_, i) => ({ id: 'g_many' + String(i).padStart(2, '0'), n: '지침' + i }))] };
+  const ML = A.gdList(messy);
+  sc.eq('㉚ 목록 다듬기: 기본 자리 · 꼴 틀림 · 겹침 버림 · 이름 비면 \'지침\' · 키워드 다듬기 · 12개까지', [ML.length, J(ML[0]), J(ML[1]), A.gdList({ gd: 'x' }).length, A.gdName('가'.repeat(30)).length],
+    [12, { id: 'g_ok0001', n: '셀 모임', kw: ['셀모임'] }, { id: 'g_ok0002', n: '지침', kw: [] }, 0, 20]);
+  // 더하기 · 고치기 · 지우기 · 차례
+  let r = A.gdPut(S1, { id: 'g_new0001', n: '장례', kw: ['장례'] });
+  sc.eq('㉚ 더하기 = 맨 뒤 · 고치기 = 제자리', [r.err, r.list.map(g => g.id).join(','), A.gdPut(S1, { id: 'g_talk01', n: '상담 2', kw: [] }).list.map(g => g.n).join(',')], ['', 'g_cell01,g_talk01,g_meet01,g_new0001', '셀모임,상담 2,회의록']);
+  sc.eq('㉚ 이름 없음 · 같은 이름 · \'심방\'(기본 이름) · 이름표 꼴 틀림 · 13개째는 알림', [A.gdPut(S1, { id: 'g_new0001', n: ' ' }).err, A.gdPut(S1, { id: 'g_new0001', n: '셀모임' }).err, A.gdPut(S1, { id: 'g_new0001', n: '심방' }).err, A.gdPut(S1, { id: 'guide', n: 'x' }).err,
+    A.gdPut({ gd: Array.from({ length: 12 }, (_, i) => ({ id: 'g_many' + String(i).padStart(2, '0'), n: 'n' + i })) }, { id: 'g_new0001', n: '새것' }).err],
+    ['지침 이름을 적어 주세요', '\'셀모임\' 이름의 지침이 이미 있습니다', '\'심방\' 이름의 지침이 이미 있습니다', '지침 이름표가 이상합니다', '지침은 13개(기본 포함)까지입니다']);
+  sc.eq('㉚ 같은 지침을 고칠 때는 제 이름 그대로 저장됨', A.gdPut(S1, { id: 'g_cell01', n: '셀모임', kw: [] }).err, '');
+  sc.eq('㉚ 지우기 · 위로(키워드 겹칠 때 먼저) · 맨 위는 그대로', [A.gdDel(S1, 'g_talk01').map(g => g.id).join(','), A.gdMove(S1, 'g_talk01', -1).map(g => g.id).join(','), A.gdMove(S1, 'g_cell01', -1).map(g => g.id).join(','),
+    A.guideFor(R('셀모임 뒤 상담'), null, { gd: A.gdMove(S1, 'g_talk01', -1) })], ['g_cell01,g_meet01', 'g_talk01,g_cell01,g_meet01', 'g_cell01,g_talk01,g_meet01', 'g_talk01']);
+  sc.eq('㉚ 새 이름표는 GD_ID_RE 꼴', [A.GD_ID_RE.test(A.gdNewId(Date.UTC(2026, 10, 28), 0.5)), A.GD_ID_RE.test(A.gdNewId(0, 0)), A.GD_ID_RE.test(A.gdNewId(Date.now(), 0.999))], [true, true, true]);
+  sc.eq('㉚ 어느 지침이든 답 꼴(hb-care.v1)은 늘 덧붙음 · 지침 본문이 먼저', (() => { const c = A.aiMessages({ id: ID('a'), n: 'x', t: 0, d: 60 }, 't', '셀모임 지침: 공통 · 성도별로', null, '')[0].content; return [c.startsWith('셀모임 지침'), c.endsWith(A.AI_PACKET)]; })(), [true, true]);
+  sc.eq('㉚ 설정에 남는 것은 이름 · 키워드뿐(본문 칸 없음)', Object.keys(A.gdList({ gd: [{ id: 'g_ok0001', n: 'a', kw: [], t: '본문', c: 'x' }] })[0]).sort(), ['id', 'kw', 'n']);
+  // 도우미 · 계기판
+  const HELPER = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8');
+  sc.eq('㉚ 도우미: 지침은 core guideFor 로 고르고(두 벌 아님) · 일감을 넘겨 받음 · 더한 지침이 없으면 기본 · 기록엔 이름표만', [/const gid = PH\.guideFor\(rec, job, settings\), guide = await readGuide\(gid\)/.test(HELPER), /draftOne\(id, ver, settings, js\[id\]\)/.test(HELPER),
+    /const t = id && id !== PH\.GD_BASE \? await one\(id\) : ''; return t \|\| one\(PH\.GD_BASE\);/.test(HELPER), /function guideFor|function gdList/.test(HELPER), /log\('AI 초안', id, model, gid,/.test(HELPER)], [true, true, true, false, true]);
+  sc.eq('㉚ 계기판: 더한 지침 본문도 잠가서 cfg/{이름표} · 설정에는 목록(gd)만 · 지우면 목록 먼저', [/const e = await encText\(k, t\); await base\(\)\.collection\('cfg'\)\.doc\(P\.id\)\.set\(\{ c: e\.c, iv: e\.iv, v: 1 \}\);[\s\S]{0,80}saveSettings\(\{ gd: r\.list \}\)/.test(HTML),
+    /saveSettings\(\{ gd: gdDel\(S\.settings, P\.id\) \}\)\)\) return;[\s\S]{0,80}collection\('cfg'\)\.doc\(P\.id\)\.delete\(\)/.test(HTML), /collection\('cfg'\)\.doc\(P\.id\)\.set\(\{ c: e\.c, iv: e\.iv, v: 1, /.test(HTML)], [true, true, false]);
+  sc.eq('㉚ 계기판: [초안까지] · [초안 만들기] 에서 물을 때만 지침 고르기 판 → 일감 gd', [/if \(draft && !gd && ids\.some\(id => gdAsk\(S\.recs\[id\], S\.settings\)\)\) return openPane\(\{ kind: 'gdpick'/.test(HTML),
+    /if \(!again && !gd && gdAsk\(S\.recs\[id\], S\.settings\)\) return openPane\(\{ kind: 'gdpick'/.test(HTML), /if \(w\.gd\) \{ job\.gd = w\.gd; data\.gd = w\.gd; \}/.test(HTML), /Object\.assign\(\{ dr: 'wait', dre: del \}, gd \? \{ gd \} : \{\}\)/.test(HTML)], [true, true, true, true]);
+  sc.eq('㉚ 고르기 판 · 지침 판은 우상단 × 하나(하단 닫기 없음)', [/el\.innerHTML = '<div class="phead">' \+ esc\(title\) \+ '<button class="modal-x" data-act="closepane"/.test(HTML), /data-act="closepane">닫기</.test(HTML)], [true, false]);
+}
+// ㉛ (1128 ④) 전사 힘 — Mac 마다 Power · Middle · Light
+{
+  const S2 = { res: { '사무실': 'light', '서재': 'mid', '집': 'power', '이상': 'turbo' } };
+  sc.eq('㉛ Mac 마다 · 적힌 것이 없거나 모르는 값이면 Power(지금까지와 같음)', [A.resOf(S2, '사무실'), A.resOf(S2, '서재'), A.resOf(S2, '집'), A.resOf(S2, '이상'), A.resOf(S2, '없음'), A.resOf({}, '집'), A.resOf({ res: ['light'] }, '0'), A.RES_DEFAULT],
+    ['light', 'mid', 'power', 'power', 'power', 'power', 'power', 'power']);
+  sc.eq('㉛ Power = whisper 기본값 min(4, 코어) 그대로 · 우선순위 보통 · 시간 제한 그대로', [J(A.resPlan('power', 8)), J(A.resPlan('power', 2)), J(A.resPlan('power', 0)), J(A.resPlan('x', 10))],
+    [{ t: 4, nice: 0, slow: 1 }, { t: 2, nice: 0, slow: 1 }, { t: 1, nice: 0, slow: 1 }, { t: 4, nice: 0, slow: 1 }]);
+  sc.eq('㉛ Middle = 일꾼 절반 · 우선순위 10 · 시간 제한 2배 / Light = 일꾼 하나 · 우선순위 19(가장 낮음) · 4배', [J(A.resPlan('mid', 8)), J(A.resPlan('mid', 1)), J(A.resPlan('light', 10))],
+    [{ t: 2, nice: 10, slow: 2 }, { t: 1, nice: 10, slow: 2 }, { t: 1, nice: 19, slow: 4 }]);
+  sc.eq('㉛ 전사 명령에 일꾼 수(-t) · 이상한 수는 멈춤', [A.pipeArgv('stt', { bin: 'whisper-cli', model: 'm', wav: 'w', out: 'o', t: 1 }).join(' ').includes('-mc 0 -t 1 -f w'),
+    ...[0, 65, 1.5, 'x', undefined].map(t => { try { A.pipeArgv('stt', { bin: 'whisper-cli', model: 'm', wav: 'w', out: 'o', t }); return 'ran'; } catch (_) { return 'no'; } })], [true, 'no', 'no', 'no', 'no', 'no']);
+  sc.eq('㉛ 하는 일 글: Power 는 예전 그대로 · 나머지는 단계 이름을 붙임(진행 · 남은 시간 읽기는 그대로)', [A.workLabel({ kind: 'job', step: 'stt', t0: 1, pct: 40 }, 5 * 60e3), A.workLabel({ kind: 'job', step: 'stt', t0: 1, pct: 40, lv: 'light' }, 5 * 60e3), J(A.sttInfo(A.workLabel({ kind: 'job', step: 'stt', t0: 1, pct: 40, lv: 'mid' }, 5 * 60e3)))],
+    ['전사 중 5분째 (40%)', '전사 중 5분째 (40%) · Light', { min: 5, pct: 40, left: 7 }]);
+  const HELPER = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8');
+  sc.eq('㉛ 도우미: 단계는 core resOf · resPlan 으로(두 벌 아님) · 일꾼 수는 PIPE 의 -t 로 · 우선순위는 띄운 뒤 os.setPriority(명령 글 그대로) · nice · taskpolicy 명령 없음',
+    [/lv = PH\.resOf\(settings, st\.mac\), J = st\.job = \{ kind: 'job'[^\n]*plan: PH\.resPlan\(lv, os\.cpus\(\)\.length\)/.test(HELPER), /lv = PH\.resOf\(settings, st\.mac\), J = st\.job = \{ kind: 'test'/.test(HELPER),
+      /runP\('stt', \{ bin, model: modelPath\(m\), wav, out: outBase, t: P\.t \}, [^\n]*\* P\.slow/.test(HELPER), /nice: P\.nice, onErr/.test(HELPER), /if \(o\.nice > 0 && ch\.pid\) \{ try \{ os\.setPriority\(ch\.pid, o\.nice\)/.test(HELPER),
+      /['"](nice|renice|taskpolicy)['"]/.test(HELPER), /function resPlan|function resOf/.test(HELPER)], [true, true, true, true, true, false, false]);
+  sc.eq('㉛ 도우미: 하던 전사 중 바꾸면 우선순위만 낮춤(올리기는 하지 않음 — Mac 이 관리자에게만 허락)', [/renice\(settings\);/.test(HELPER), /if \(P\.nice > \(J\.nice \|\| 0\)\) \{ try \{ os\.setPriority\(J\.child\.pid, P\.nice\)/.test(HELPER)], [true, true]);
+  sc.eq('㉛ 계기판: Mac 카드에 세 단계 세그먼트 · 저장은 Mac 마다 merge(다른 Mac 값 그대로)', [/data-act="res" data-mac="/.test(HTML), /if \(patch\.res\) next\.res = Object\.assign\(\{\}, raw\.res \|\| \{\}, patch\.res\)/.test(HTML), /saveSettings\(\{ res: \{ \[mac\]: k \} \}\)/.test(HTML)], [true, true, true]);
 }
 // ㉒ (P3b) 잠근 사본
 {
