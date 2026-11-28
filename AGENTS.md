@@ -278,6 +278,8 @@ BLOCK7·Sweeter 작업과 **같은 때에 돌려도 된다** (2026-10-10 HB 물�
   알림 글 · 보낼 때 · 설정 다듬기(`rp…`)는 `rotation-core` 한 곳 — 서버는 `tools/make-rotapush-core.sh` 가 뗀 `rotation-core.gen.js` 를 쓴다(**손으로 고치지 말 것** · core 를 고치면 다시 만들어 함께 커밋, `check.sh` 가 막음). 서버에 같은 판단을 두 벌 쓰지 말 것.
   설정 · 등록 번호는 서버만 쓰는 `rotapush/{uid}`(보안 규칙에 없음) — 책 · `ui` · `staff` 칸에 넣지 말 것. BLOCK7 알림(`users/{uid}/pushTokens` · b7push)과 섞지 말 것 · 워커는 `/rotation/sw.js` 따로.
   서버는 `at <= 지금` 인 사람만 묻고 **보낼 때만** 표 둘(`gs/bteam` · `gs/bserve`)을, 책은 '내 부산 주만' · 교역자 · 카톡 글일 때만 읽는다 — 1분마다 책을 읽게 하지 말 것. 순서는 `docs/rotation/push-setup.md` · 시험 `test_rotapush` · `tests/rules/rotapush.e2e.mjs`.
+  **내 자리 변경 알림(1128 F1)**: HB 가 바꾼 교역자 본인의 분당 자리 · 부산 일정만, 마지막 변경 1시간 뒤 한 통(되돌린 것 · 남의 것 · 지난 날 · HB 자신 ✗). 기록은 HB 앱 `cloudSave` 가 **책과 같은 쓰기로** 책 문서 맨 위 `chg` · `chgAt`(사람 id · 줄 id · 처음 모양 · 때만 — 이름 · 글을 넣지 말 것), 기준은 계정 책(`FB.cloud` — 다른 기기 · absorb 는 변경 아님 · 빈 기기는 기록 안 함). 판단 `chgOf` · `chgPut` · `chgLines` · `chgMsg` 는 core 한 벌.
+  서버 `rotaChg` 는 `chgAt` 칸만 물어 걸린 책만 읽고 **그 두 칸만 지운다**(책에 다른 것을 쓰지 말 것) · 스위치는 `rotapush/{uid}` 의 `chg`(없으면 켜짐) · `test_rotation` (87)~(90) · `test_rotapush` ⑨ · e2e `rotapush` ⑤ · `rota` ㉛.
 - **토요 모임(1128 D)**: 모임 목록 = 책의 `satm`(목록 관리 '토요 모임 목록', 처음 셋 오벧에돔 · 중고등부 교사 · 예배팀), 대처 기록 = 책의 `sats`(부산 일정 × 모임 한 줄) — 판단은 `rotation-core` 의 `satCheck`(도착 = 내려감 출발 + `ARRIVE_H` 시간 · 토요일에 머물 때만 · 교통편 시각이 없으면 짐작 안 함). HB 만 쓴다(교역자 칸 · `absorb` 에 넣지 말 것).
   ⚠️ 방문 줄(`visits[].sat`)이나 `opts` 종류로 옮기지 말 것 — 낡은 앱이 모르는 칸 · 종류를 떨군 채 그 목록을 통째로 다시 써서 지운다. 새 목록 열쇠는 낡은 앱이 안 쓰니 계정(set merge)에 남는다(`test_rotation` (85) · e2e ㉚). 그래서 `WRITE_FIELD` 도 안 올렸다(올리면 그 칸을 모르는 알림 서버가 책을 못 읽는다).
 - **부산 교역자는 `visits` 한 곳에만** 적는다. 예배 구성의 '부산 교역자' 줄은 거기서 읽어 보여 준다(두 시트가 어긋나던 까닭).

@@ -1,6 +1,6 @@
 // 교역자 로테이션 알림 서버(wallet-functions/src/rotapush.js, 1123-B B4)를 Firestore 에뮬레이터에 붙여 실제로 돌린다.
 // 로그인 토큰 확인 · 푸시 보내기(FCM)만 가짜로 바꾼다 — 데이터베이스 읽기 · 쓰기 · 트랜잭션 · 질문은 진짜.
-// 이름 · 이메일은 지어낸 것. 시계는 서버의 시험 고리(_clock)로 2026-12-05(토) 저녁에.
+// 이름 · 이메일은 지어낸 것. 시계는 서버의 시험 고리(_clock)로 2026-12-05(토) 저녁에. ⑤ 는 내 자리 변경 알림(1128 F1).
 //   cd tests/rules && npx firebase emulators:exec --only firestore --project demo-rota "node rotapush.e2e.mjs"
 //   (먼저 wallet-functions/src 에서 npm install)
 import { createRequire } from 'module';
@@ -107,6 +107,45 @@ eq('④ 팀이 아니면 설정 저장도 403', r.code, 403);
 r = await call(tok(HB, 'hb@ex.com'), '/off', { token: 'hb:tok:1' });
 d = await doc(`rotapush/${HB}`);
 eq('④ 마지막 기기를 끄면 꺼짐 · 다음 때 없음 · 만든 알림은 남음', [r.code, d.on, d.at, Object.keys(d.tokens).length, d.alerts.length], [200, false, null, 0, 1]);
+
+console.log('\n⑤ 내 자리 변경 알림 (1128 F1) — 책 문서 맨 위 chg · chgAt (HB 앱이 책과 같은 쓰기로 적은 꼴)');
+await db.doc(`rota/${HB}`).set({ team: ['staff@ex.com'] }, { merge: true });
+NOW = Date.parse('2026-12-01T09:00:00+09:00');
+await call(STK, '/on', { team: HB, token: 'tokA', ua: 'iPhone' });
+await call(tok(HB, 'hb@ex.com'), '/on', { team: HB, token: 'hb:tok:1' });
+const T0 = Date.parse('2026-12-01T09:10:00+09:00');
+const book2 = { people: [{ id: 'p1', name: '가목사', email: 'staff@ex.com', at: 1 }, { id: 'p0', name: '주인', email: 'hb@ex.com', at: 1 }],
+  slots: [{ id: '2026-12-06|sun2|preach', who: ['p1'], at: 5 }, { id: '2026-12-13|sun1|offer', who: ['p0'], at: 5 }], visits: [{ id: 'v|2026-12-06', date: '2026-12-06', who: ['p1'], at: 1 }] };
+// set merge 로 b18 을 통째로 · chg 는 합쳐 쓰기 — 앱 cloudSave 와 같은 모양
+await db.doc(`rota/${HB}`).set({ b18: book2, chg: { 'p1|2026-12-06|sun2|preach': { o: '', t: T0 }, 'p0|2026-12-13|sun1|offer': { o: '', t: T0 } }, chgAt: T0 }, { merge: true });
+await db.doc(`rota/${HB}`).set({ chg: { 'p1|2026-12-06|sun2|preach': { t: T0 + 60e3 } }, chgAt: T0 + 60e3 }, { merge: true });   // 다시 고침: 때만 → 처음 모양은 남음
+let top = await doc(`rota/${HB}`);
+eq('⑤ 합쳐 쓰기: 같은 줄을 다시 적어도 처음 모양(o)은 남고 때만 새로', top.chg['p1|2026-12-06|sun2|preach'], { o: '', t: T0 + 60e3 });
+const bookBefore = JSON.stringify(top.b18);
+let n2 = sent.length;
+NOW = T0 + 60e3 + R.CHG_QUIET - 60e3; await P.rotaDue();
+eq('⑤ 마지막 변경 뒤 1시간이 안 됐으면 안 보냄 · 기록 그대로', [sent.length - n2, !!(await doc(`rota/${HB}`)).chg], [0, true]);
+NOW = T0 + 60e3 + R.CHG_QUIET + 20e3; await Promise.all([P.rotaDue(), P.rotaChg()]);   // 틱이 겹쳐도
+const got = sent.slice(n2);
+eq('⑤ 1시간 뒤: 교역자에게 한 통(틱이 겹쳐도) · HB 자신에게는 안 감', got.map(m => [m.tokens, m.notification.title, m.notification.body, m.webpush.fcmOptions.link, m.webpush.notification.tag]),
+  [[['tokA'], '내 섬김 자리가 바뀌었습니다', '12/6(주일) 2부 설교에 들어가셨습니다', 'https://sweeter.my/rotation/?rp=mine&d=2026-12-06', 'rota-chg']]);
+top = await doc(`rota/${HB}`);
+eq('⑤ 보낸 뒤: 책 문서의 chg · chgAt 만 지움 · 책(b18) · 팀 그대로 · 보낸 때 적음', [top.chg, top.chgAt, JSON.stringify(top.b18) === bookBefore, top.team, (await doc(`rotapush/${ST}`)).chgSent === NOW], [undefined, undefined, true, ['staff@ex.com'], true]);
+n2 = sent.length; NOW += 60e3; await P.rotaDue();
+eq('⑤ 다음 틱 → 두 번 안 보냄', sent.length - n2, 0);
+r = await call(STK, '/chg', { team: HB, token: 'tokA', chg: false });
+d = await doc(`rotapush/${ST}`);
+eq('⑤ 스위치 끄기(/chg): 상태 · 다른 설정(알림 · 기기) 그대로', [r.code, r.body.chg, r.body.on, d.alerts.length > 0, Object.keys(d.tokens)], [200, false, true, true, ['tokA']]);
+await db.doc(`rota/${HB}`).set({ chg: { 'p1|2026-12-06|sun2|preach': { o: '', t: NOW } }, chgAt: NOW }, { merge: true });
+n2 = sent.length; NOW += R.CHG_QUIET + 60e3; await P.rotaDue();
+eq('⑤ 끈 분께는 안 보냄 · 기록은 비움', [sent.length - n2, (await doc(`rota/${HB}`)).chgAt], [0, undefined]);
+r = await call(STK, '/chg', { team: HB, token: 'tokA', chg: true });
+await db.doc(`rota/${HB}`).set({ chg: { 'p1|2026-12-06|sun2|preach': { o: '1', t: NOW } }, chgAt: NOW }, { merge: true });   // 넣었다 뺀 줄(지금 그대로 듦)
+n2 = sent.length; NOW += R.CHG_QUIET + 60e3; await P.rotaDue();
+eq('⑤ 다시 켬 · 되돌린 것뿐이면 안 보냄', [r.body.chg, sent.length - n2, (await doc(`rota/${HB}`)).chgAt], [true, 0, undefined]);
+r = await call(tok(OUT, 'out@ex.com'), '/chg', { team: HB, chg: false });
+eq('⑤ 팀 밖 사람의 /chg → 403', [r.code, await doc(`rotapush/${OUT}`)], [403, null]);
+eq('⑤ users · pushTokens · b7plan 그대로 없음', [(await db.collection('users').get()).size, (await db.collection('b7plan').get()).size], [0, 0]);
 
 P._clock(null);
 console.log(`\n결과: 통과 ${pass} / 실패 ${fail}`);
