@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1125-6 -->
+<!-- PLAUDHUB v. 26-1128-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -116,9 +116,9 @@ select.field{appearance:auto}
 .day{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--sub);padding:10px 14px 4px;background:var(--bg)}
 .day small{font-weight:400;color:var(--dim)}
 .seg{display:flex;gap:4px;background:var(--card);border-radius:11px;padding:3px;margin:0 0 8px}
-.seg button{flex:1;font-size:13px;padding:6px 0;border-radius:9px;color:var(--sub)}
+.seg button{flex:1;font-size:12px;padding:6px 0;border-radius:9px;color:var(--sub);white-space:nowrap}
 .seg button.on{background:var(--chip);color:var(--chip-ink);font-weight:600}
-.seg button i{font-style:normal;font-size:11px;opacity:.75;margin-left:4px}
+.seg button i{font-style:normal;font-size:10px;opacity:.75;margin-left:3px}
 .bar{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:12px;padding:8px 10px 8px 14px;margin:0 0 8px;font-size:13.5px}
 .bar .grow{flex:1;min-width:0}
 .card.mac.off{padding:10px 16px}
@@ -144,7 +144,7 @@ select.field{appearance:auto}
 .msg.tip{margin-top:8px;font-size:12px;color:var(--sub)}
 .chip.kd{box-shadow:inset 0 0 0 1px var(--ok)} .chip.kt{box-shadow:inset 0 0 0 1px var(--warn)}
 .kv.use{grid-template-columns:minmax(0,max-content) 1fr} .kv.use .bad{color:var(--bad)}
-.btn.bt{background:var(--warn)} .btn.bd{background:var(--ok)}
+.btn.bt{background:var(--warn)} .btn.bd{background:var(--ok)} .btn.bn{background:var(--dim)}
 .bar.selbar{background:color-mix(in srgb,var(--ac) 10%,var(--card))}
 .rec[data-act="pick"]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .rec .body{flex:1;min-width:0}
@@ -198,7 +198,7 @@ select.field{appearance:auto}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1125-6";
+const APP_VERSION = "v. 26-1128-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
 const HELPER_LATEST = 'h. 26-1125-1';
 const PROJECT = 'block7-8f24e';
@@ -652,10 +652,11 @@ function workSizes(macs) {
 }
 
 /* ---------- P3c 녹음 목록(시안 B2 · D1, HB 11/24) ---------- */
-// 탭: new = 고르지도 빼지도 않은(키워드도 안 걸린) 것 · todo = 고름 · 기다림 · 전사 중 · 실패 · 드라이브에 없음 · done = 드라이브에 있음 · out = 뺌(전체에만)
-const TABS = [['new', '새 녹음'], ['todo', '할 것'], ['done', '끝남'], ['all', '전체']];
+// 탭(HB 11/28): new = 고르지도 빼지도 않은(키워드도 안 걸린) 것 · todo('전사 중') = 고름 · 기다림 · 전사 중 · 실패 · 드라이브에 없음 ·
+// done('전사 완료') = 드라이브에 있고 초안은 아직 · draft('초안 완료') = 드라이브에 있고 AI 초안이 만들어짐(ok · sent) · out = 작업안함(전체에만)
+const TABS = [['new', '새 녹음'], ['todo', '전사 중'], ['done', '전사 완료'], ['draft', '초안 완료'], ['all', '전체']];
 function tabOf(x) {
-  if (x.job === 'done') return x.gone ? 'todo' : 'done';
+  if (x.job === 'done') return x.gone ? 'todo' : x.dr === 'ok' || x.dr === 'sent' ? 'draft' : 'done';
   if (x.picked) return 'todo';
   if (x.st === 'out') return 'out';
   return x.job ? 'todo' : 'new';
@@ -1068,7 +1069,7 @@ async function lockSubmit() {
   } catch (e) { toast(e.message || '하지 못했습니다'); }
   S.lockBusy = false; renderPane();
 }
-// 고르기(HB 11/25) — 새 녹음의 동그라미는 체크만(이 화면 안에서만, 저장하지 않음). 위에 뜨는 [전사까지] · [초안까지] 를 눌러야 확정 → 일감 { pick: in (+ dr: wait) }(tapPick2)
+// 고르기(HB 11/25) — 새 녹음의 동그라미는 체크만(이 화면 안에서만, 저장하지 않음). 위에 뜨는 [전사까지] · [초안까지] · [작업안함] 을 눌러야 확정 → 일감 { pick: in (+ dr: wait) }(tapPick2)
 // 이미 고른 줄(할 것)을 누르면 뺀다 — pick out · 미리 적은 dr wait 도 함께 지움
 function selPrune(rows) { for (const id of [...S.sel]) { const r = rows.find(x => x.id === id); if (!r || r.picked || r.job) S.sel.delete(id); } }
 function pickWrite(id, w) {   // 화면 쪽 일감을 바꾸고 계정에 쓸 칸을 돌려준다
@@ -1089,6 +1090,14 @@ async function commitSel(draft) {
   if (DEMO) return;
   try { await Promise.all(ws.map(([id, data]) => base().collection('job').doc(id).set(data, { merge: true }))); }
   catch (e) { toast('고르지 못했습니다\n' + (e.message || '')); }
+}
+// 작업안함(HB 11/28) — 체크한 새 녹음을 한꺼번에 '하지 않음' 으로: 일감 pick out(새 녹음에서 빠지고 전체에만 남음)
+async function skipSel() {
+  const ids = [...S.sel]; S.sel.clear(); if (!ids.length) return render();
+  const ws = ids.map(id => [id, pickWrite(id, { pick: 'out', dr: '' })]); render();
+  if (DEMO) return;
+  try { await Promise.all(ws.map(([id, data]) => base().collection('job').doc(id).set(data, { merge: true }))); }
+  catch (e) { toast('처리하지 못했습니다\n' + (e.message || '')); }
 }
 async function sendCmd(mac, what, arg, quietOk) {
   if (DEMO) { toast('미리보기에서는 보내지 않습니다'); return false; }
@@ -1273,7 +1282,7 @@ function render() {
   const lst = Object.values(S.macs).filter(d => Number.isFinite(d.listed) && d.listed > 0).sort((a, b) => b.listed - a.listed)[0];
   h += '<h2>녹음 <small>' + settings().days + '일' + (lst ? ' · 목록 읽은 때 ' + esc(agoLabel(lst.listed, t)) + ' · ' + esc(lst.id) : '') + '</small></h2>';
   selPrune(rows);
-  if (S.sel.size) h += '<div class="bar selbar"><span class="grow">' + S.sel.size + '개 체크</span><button class="btn sm bt" data-act="commit" data-d="0" title="전사만 합니다">전사까지</button><button class="btn sm bd" data-act="commit" data-d="1" title="전사 뒤 AI 초안까지 만듭니다">초안까지</button></div>';
+  if (S.sel.size) h += '<div class="bar selbar"><span class="grow">' + S.sel.size + '개 체크</span><button class="btn sm bt" data-act="commit" data-d="0" title="전사만 합니다">전사까지</button><button class="btn sm bd" data-act="commit" data-d="1" title="전사 뒤 AI 초안까지 만듭니다">초안까지</button><button class="btn sm bn" data-act="skipsel" title="이 녹음들은 하지 않습니다 — 새 녹음에서 빠지고 전체에만 남습니다">작업안함</button></div>';
   const wait = rows.filter(r => r.picked && !r.job || r.picked && r.job === 'fail');
   if (wait.length) h += '<div class="bar"><span class="grow">고른 ' + wait.length + '개 기다림 · 어림 ' + durLabel(wait.reduce((a, r) => a + r.est, 0) * 60) + '</span><button class="btn sm" data-act="kickall">모두 지금 시작</button></div>';
   if (ws.total) h += '<div class="tmpline"><span>임시 소리 파일 합계 <b>' + bytesLabel(ws.total) + '</b> · ' + esc(ws.macs.join(' · ')) + ' Mac</span><button class="act" data-act="cleanask">비우기</button></div>';
@@ -1282,7 +1291,7 @@ function render() {
   h += '<div class="seg" role="tablist">' + TABS.map(([k, n]) => '<button role="tab" aria-selected="' + (S.tab === k) + '" class="' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-k="' + k + '">' + n + '<i>' + cnt(k) + '</i></button>').join('') + '</div>';
   const vis = rows.filter(r => inTab(r, S.tab));
   if (!rows.length) h += '<div class="card empty">' + (macs.length ? '이 기간에 녹음이 없거나 아직 도우미가 목록을 읽지 않았습니다.' : 'Mac 도우미가 목록을 읽으면 여기에 나옵니다.') + '</div>';
-  else if (!vis.length) h += '<div class="card empty">' + ({ new: '새로 들어온 녹음이 없습니다.', todo: '할 것이 없습니다.', done: '아직 끝난 전사가 없습니다.' }[S.tab] || '없습니다.') + '</div>';
+  else if (!vis.length) h += '<div class="card empty">' + ({ new: '새로 들어온 녹음이 없습니다.', todo: '전사 중인 녹음이 없습니다.', done: '전사만 끝난 녹음이 없습니다.', draft: '초안까지 끝난 녹음이 없습니다.' }[S.tab] || '없습니다.') + '</div>';
   else {
     let day = '', out = '';
     for (const r of vis) { if (r.day !== day) { day = r.day; out += '<div class="day">' + esc(dayLabel(r.t, t)) + '<small>' + vis.filter(x => x.day === day).length + '개</small></div>'; } out += recHtml(r); }
@@ -1389,7 +1398,7 @@ function recHtml(r) {
     sub = (r.job === 'fail' ? '실패: ' + esc(r.err || '') + ' — 한 시간 뒤 다시 합니다 · ' : '')
       + (r.wait ? 'PLAUD 전사를 기다림 — ' + esc(kstLabel(r.wait, now()).replace(/^\d+\. \d+\. \(.\) /, '')) + ' 뒤 whisper · ' : r.p ? 'PLAUD 전사문을 가져옴 · ' : '전사 어림 ' + durLabel(r.est * 60) + ' · ')
       + (r.st === 'auto' ? '키워드 \'' + esc(r.hit) + '\' · ' : '') + (r.full ? '<b class="mdd">초안까지</b>' : '<b class="mdt">전사까지</b>') + (r.st === 'auto' ? '' : ' · 직접 고름'); }
-  else right = (r.st === 'out' ? '<span class="s out">뺌</span>' : '') + len;
+  else right = (r.st === 'out' ? '<span class="s out">작업안함</span>' : '') + len;
   // 끝난 것(드라이브에 없음 포함)은 왼쪽 동그라미가 빈 채 · 눌러도 고름이 안 바뀜(HB 11/24)
   return '<div class="rec' + (r.picked && !fin ? ' pick' : '') + (r.full ? ' full' : '') + (S.sel.has(r.id) ? ' sel' : '') + (fin ? ' done' : '') + (fin || r.job === 'work' ? ' wr' : '') + '"' + (fin ? '' : ' data-act="pick" data-st="' + r.st + '"') + ' data-id="' + esc(r.id) + '">'
     + '<span class="nw' + (isNew ? '' : ' off') + '"' + (isNew ? ' title="새로 들어온 녹음"' : '') + '></span><span class="chk"></span><span class="tm">' + esc(r.tm) + '</span>'
@@ -1705,6 +1714,7 @@ document.addEventListener('click', e => {
     case 'aion': return saveSettings({ ai: Object.assign(aiOf(S.settings), { on: d.on !== '1' }) }).then(() => toast('AI 초안 저절로 ' + (d.on !== '1' ? '켬\n키워드로 고른 녹음은 전사 뒤 저절로' : '끔\n줄의 ⋯ › 초안 만들기로만')));
     case 'pick': return setPick(d.id, d.st);
     case 'commit': return commitSel(d.d === '1');
+    case 'skipsel': return skipSel();
     case 'kwadd': { const k = d.k === 'kwt' ? 'kwt' : 'kw', inp = $('#kw-in-' + k), r = kwAdd(S.settings, k, inp && inp.value); if (r.err) return toast(r.err);
       saveSettings({ [k]: r.list }); toast('\'' + cleanKw(inp.value) + '\' 을 더했습니다\n제목에 있으면 저절로 ' + (k === 'kw' ? '골라 초안까지' : '골라 전사까지만') + ' 합니다'); return; }
     case 'kwdel': { const k = d.k === 'kwt' ? 'kwt' : 'kw'; saveSettings({ [k]: removeKw(settings()[k], d.w) }); return toast('\'' + d.w + '\' 을 뺐습니다'); }
