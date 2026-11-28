@@ -345,4 +345,11 @@ sc.eq('⑱ 설정 읽기: pray · guide 도 예배 열쇠 · 시각 꼴만', J(A
   sc.eq('⑱ 설정 시각은 시 · 분 고르기(돌아가는 time 칸 아님) · 저장은 pray · guide 포함', [/id="sv-t-\$\{s\.k\}"[^>]*type="time"/.test(HTML), /mergeFields: \['lead', 'times', 'pray', 'guide', 'at'\]/.test(HTML), /svTmSel\('sv-' \+ f/.test(HTML)], [false, true, true]);
 }
 
+// ⑲ 1128-6 — 카톡 링크 미리보기: 가로 그림(1200×630)을 따로 두고 크기를 밝힌다
+{
+  const HT = fs.readFileSync(path.join(__dirname, '..', 'rotation', 'index.html'), 'utf8'), png = fs.readFileSync(path.join(__dirname, '..', 'rotation', 'og.png'));
+  sc.eq('⑲ og:image 는 sweeter.my 의 og.png · 크기 1200×630 · summary_large_image', [/property="og:image" content="https:\/\/sweeter\.my\/rotation\/og\.png"/.test(HT), /og:image:width" content="1200"/.test(HT), /og:image:height" content="630"/.test(HT), /twitter:card" content="summary_large_image"/.test(HT)], [true, true, true, true]);
+  sc.eq('⑲ og.png 실제 크기 1200×630', [png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+}
+
 sc.done();
