@@ -914,7 +914,7 @@ sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘�
   sc.eq('㉛ 경고는 고를 수 있는 사람에게만 · 읽은 광고(ADS_KEY) 기준', /function bsWarn\(\) \{ const s = bsWarnSun\(S\.book, todayYmd\(\), lsGet\(ADS_KEY, \{\}\) \|\| \{\}\); return s && bsCan\(s\) \? s : ''; \}/.test(HTML), true);
   sc.eq('㉛ 경고 자리: 모든 탭 맨 위 줄 · 이번 주(카드 · 주일 카드 부산 줄 · 표 보기) · 부산 탭 · 방문 판 주일 광고 · 내 일정(목록 · 부산 준비) · 달력표 부산 요약 · 광고 판',
     [/function syncBanner\(\) \{ return syncLine\(\) \+ bsBar\(\); \}/.test(HTML), (HTML.match(/\$\{bsP\(v\)\}/g) || []).length, /busanRow\(v, cls, pm, lv\[v\.id\] === 'bad', bsPill\(v, bw\)\)/.test(HTML) && /\$\{bsp \|\| ''\}<\/span>/.test(HTML),
-      /주일 광고\$\{bsPill\(v, bsWarn\(\)\) \? ' ' \+ BS_PILL : ''\}<i>/.test(HTML), /<span>\$\{bsPill\(v, bw\)\}\$\{stPill\(v\)\}<\/span>/.test(HTML), /\$\{!vSun\(v\) \? '' : bsPill\(v, bw\) \? `<button class="mck todo" data-act="ads"/.test(HTML),
+      /주일 광고\$\{bsPill\(v, bsWarn\(\)\) \? ' ' \+ BS_PILL : ''\}<span class="muted">/.test(HTML), /<span>\$\{bsPill\(v, bw\)\}\$\{stPill\(v\)\}<\/span>/.test(HTML), /\$\{!vSun\(v\) \? '' : bsPill\(v, bw\) \? `<button class="mck todo" data-act="ads"/.test(HTML),
       /'<span class="muted">—<\/span>'\)\}\$\{bsPill\(v, bw\) \? ' ' \+ BS_PILL : ''\}<\/td>/.test(HTML), /const can = bsCan\(P\.sun\), warn = bi < 0 && bsWarn\(\) === P\.sun;/.test(HTML)],
     [true, 3, true, true, true, true, true, true]);
   sc.eq('㉛ 광고를 새로 읽어 경고가 바뀌면 뒤 화면도 다시 그린다', /if \(bsWarn\(\) !== w0 && !editing\(\)\) render\(\);/.test(HTML), true);
@@ -1231,7 +1231,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // 화면 (글자 · 자리)
   const pv = HTML.slice(HTML.indexOf('function paneVisit('), HTML.indexOf('function openVEdit('));
   sc.eq('㊲ 부산 일정 판: \'교역자 · 요일\' 과 \'예배\' 칸 따로 · 주일 광고는 주일에 머무는 일정만 · 버튼 글자 \'부산 일정\'',
-    [/sec\('who', '교역자 · 요일',/.test(pv), /sec\('ev', '예배'/.test(pv), /\$\{!vSun\(v\) \? '' : `<button class="vsec" data-act="ads"/.test(pv), /이 부산 일정 지우기/.test(pv), /지난 부산 일정에서 복사/.test(pv)], [true, true, true, true, true]);
+    [/sec\('who', '교역자 · 요일',/.test(pv), /sec\('ev', '예배'/.test(pv), /\$\{!vSun\(v\) \? '' : `<div class="vpf"><button class="vpad" data-act="ads"/.test(pv), /이 부산 일정 지우기/.test(pv), /지난 부산 일정에서 복사/.test(pv)], [true, true, true, true, true]);
   const pe = HTML.slice(HTML.indexOf("} else if (ed.sec === 'ev') {"), HTML.indexOf("} else if (ed.sec === 'stay') {"));
   sc.eq('㊲ 예배 판: 이름 알약 + 직접 쓰기 · 정해진 인도(leadField) · 예배마다 날짜 · 때 · 이름 · 인도 · + 예배 더하기',
     [/TITLE_CHIPS\.map/.test(pe), /직접 쓰기/.test(pe), /leadField\(d, v\)/.test(pe), ['data-devd', 'data-devt', 'data-devtm', 'data-df="evs.${k}.n"', 'data-devm', 'data-devp', 'data-devrm'].every(k => pe.includes(k)), /\+ 예배 더하기/.test(pe)], [true, true, true, true, true]);
@@ -2651,7 +2651,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     const pv = ui.slice(ui.indexOf('function paneVisit()'), ui.indexOf('function openVEdit('));
     const ss = ui.slice(ui.indexOf('function saveSat('), ui.indexOf('function paneVisit()'));
     const so = ui.slice(ui.indexOf('function staffOk('), ui.indexOf('function staffNoMsg('));
-    sc.eq('(86) 부산 일정 판에 \'토요 모임\' 칸(교통 다음) · 고치는 판에 모임 관리(HB 만) · 목록 관리 이름', [/sec\('travel'[^\n]*\n\s*\$\{satSec\(v, sec\)\}/.test(pv), /isStaff\(\) \? '' : '<button class="txtbtn" data-vmanage="satm">모임 관리<\/button>'/.test(ui), /satm: '토요 모임 목록'/.test(ui), /sat: '토요 모임'/.test(ui)], [true, true, true, true]);
+    sc.eq('(86) 부산 일정 판에 \'토요 모임\' 칸(교통 다음) · 고치는 판에 모임 관리(HB 만) · 목록 관리 이름', [/\$\{pair\}\n\s*\$\{sat\}/.test(pv) && /sat = satSec\(v, sec\)/.test(pv), /isStaff\(\) \? '' : '<button class="txtbtn" data-vmanage="satm">모임 관리<\/button>'/.test(ui), /satm: '토요 모임 목록'/.test(ui), /sat: '토요 모임'/.test(ui)], [true, true, true, true]);
     sc.eq('(86) 저장은 sats 목록에(+ 내려가는 교통 1129-6 ① 만 visitApply) · 교역자는 막힘 · staffOk 가 sat 칸을 안 열어 줌', [/put\(S\.book, 'sats'/.test(ss) && /x\.travel = nt/.test(ss), /if \(isStaff\(\)\) return toast\(staffNoMsg\(\)\)/.test(ss), /d\.vsec === 'sat'/.test(so), /ed\.sec === 'sat'/.test(so)], [true, true, false, false]);
     sc.eq('(86) 부산 목록 줄: 대처 미정 빨강 · 적은 대처 흐린 줄 · 내 일정 준비 카드 \'토요 모임\'', [/<small>늦게 도착 — 대처 미정/.test(ui), /x\.name \+ ': ' \+ x\.text/.test(ui), /sat: '토요 모임' \}/.test(ui)], [true, true, true]);
     sc.eq('(86) 목록 관리 판(satm): 시작 시 · 분 고르기 · 여유 5분씩 · 대처 여럿 · 지울 때 \'지난 대처 기록의 글은 남습니다\'', [/svTmSel\('mg-t', m\.t\)/.test(ui), /data-mpad="-5"/.test(ui) && /data-mpad="5"/.test(ui), /data-mfix="\$\{k\}"/.test(ui), /지난 대처 기록의 글은 남습니다/.test(ui)], [true, true, true, true]);
@@ -2757,6 +2757,42 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     /if \(role === 'lead' && !t\) \{ const w = wsLeadCell\(S\.book, wsExt\(\), date, svc\);/.test(vm2), /'wsl', w\.tentative \? 'wst' : ''/.test(vm2), /data-pick="\$\{id\}"/.test(vm2),
     /wsMiss\.length\) body \+= wsMissNote\(wsMiss\)/.test(vm2), /function worshipClash\(book, ext, from, to\) \{\n  const out = \[\]; if \(!ext \|\| !Array\.isArray\(ext\.services\)\) return out;/.test(HTML),
     /wsLead|wsExt/.test(ui.slice(ui.indexOf('function cloudSave()'), ui.indexOf('// 글자를 치는 중이면')))], [true, true, true, true, true, false]);
+}
+
+// (1129-2 ③-2) 부산 일정 상세 판 — 시안 2 '갈래 타일' (HB 11/29). 지어낸 이름만 · 자료 · 저장은 그대로(그리는 자리만 바뀜)
+{
+  const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+  const pv = ui.slice(ui.indexOf('function paneVisit()'), ui.indexOf('/* ---- 항목 판 열기: 초안 만들기 ---- */'));
+  const vps = ui.slice(ui.indexOf('const VPI = {'), ui.indexOf('function paneVisit()'));
+  const css = HTML.slice(HTML.indexOf('.pane.vpane{'), HTML.indexOf('.hl{animation:hlFade'));
+  // 칸을 누르는 길 — data-vsec · data-i 그대로 (openVEdit) · 예배 순서 · 광고는 data-act 그대로
+  sc.eq('(1129-2 ③-2) 누르는 길 그대로: 칸마다 data-vsec · 숙소 data-i · 숙소 하나 더 data-i=-1 · 빈 칸 알약도 data-vsec',
+    [/data-vsec="\$\{key\}"\$\{i != null \? ` data-i="\$\{i\}"` : ''\}/.test(pv), /data-vsec="stay" data-i="\$\{i\}"/.test(vps), /<button class="vpa" data-vsec="stay" data-i="-1">\+ 숙소 하나 더<\/button>/.test(vps),
+      /class="vpchip" \$\{x\[4\]\}/.test(pv), /data-vsec="stay" data-i="-1"/.test(pv), /data-act="gsweek" data-sun="\$\{sun\}" data-vid="\$\{esc\(v\.id\)\}"/.test(ui), /data-act="ads" data-sun="\$\{sun\}" data-vid="\$\{esc\(v\.id\)\}"/.test(pv)],
+    [true, true, true, true, true, true, true]);
+  // 공통 손질 일곱
+  sc.eq('(1129-2 ③-2) 공통 손질: 한 줄 요약(교역자 · 요일 · 박 — \'고칠 항목을 누르세요\' 없음) · 교역자 문구는 그대로',
+    [/const sum = \[who \|\| '교역자 미정'/.test(pv), !/고칠 항목을 누르세요/.test(pv), /'내 숙소 · 교통 · 모임을 누르면 고칩니다'/.test(pv), /'보기만 할 수 있습니다'/.test(pv)], [true, true, true, true]);
+  sc.eq('(1129-2 ③-2) 공통 손질: 예배 줄은 머무는 날이면 요일(주일) · 다른 날만 날짜 · 숙소 하나 더는 숙소 타일 안 · 특이사항은 갈래마다 한 번 + 글 줄마다 · 지우기 단추 빨간 글자',
+    [/dts\.includes\(x\.date\) \? DOWS\[dowOf\(x\.date\)\] : md\(x\.date\)/.test(ui), !/<button class="txtbtn" data-vsec="stay" data-i="-1"/.test(pv), /grp\.find\(y => y\.cat === x\.cat\)/.test(pv) && /split\(\/\\n\+\/\)/.test(pv), /class="btn danger" data-act="delvisit">이 부산 일정 지우기/.test(pv), /\.btn\.danger\{background:none;color:var\(--bad\)/.test(HTML)], [true, true, true, true, true]);
+  // 아이콘 — 내용을 따라
+  const mi = new Function(vps.slice(vps.indexOf('function vpModeIc'), vps.indexOf('function vpBtn')) + '; return vpModeIc;')();
+  sc.eq('(1129-2 ③-2) 교통 그림: KTX · SRT · 열차 = 기차(열차의 \'차\' 가 차로 안 읽힘) · 자차 · 렌트 · 버스 = 차 · 비행기 · 항공 = 비행기 · 비면 기차', ['KTX', 'SRT', '무궁화 열차', '자차', '렌트카', '버스', '비행기', '항공 편', '', undefined].map(mi), ['train', 'train', 'train', 'car', 'car', 'car', 'plane', 'plane', 'train', 'train']);
+  sc.eq('(1129-2 ③-2) 숙소 그림: 댁 = 집(home) · 호텔 = 침대(bed) · 그림은 테두리 · 박스 없는 선(fill:none)', [/s\.kind === 'home' \? 'home' : 'bed'/.test(vps), ['who', 'ev', 'order', 'home', 'bed', 'train', 'car', 'plane', 'clock', 'mate', 'meet', 'flag', 'note', 'ad'].every(k => new RegExp('\\n  ' + k + ': \'<').test(vps)), /\.vpi\{[^}]*fill:none;stroke:var\(--c,currentColor\)/.test(css)], [true, true, true]);
+  // 교통 줄 — 옛 글 · 주일 · 이름
+  const tr = new Function('esc', 'timeS', 'dayS', vps.slice(vps.indexOf('function vpTravelRow'), vps.indexOf('function paneVisit')) + '; return vpTravelRow;')(x => String(x), t => String(t || '').replace(/^일/, '주일'), x => (x === '일' ? '주일' : x));
+  sc.eq('(1129-2 ③-2) 교통 한 줄: ↓ 토 · 18:00 KTX / ↑ 주일 · 주일(일)로 적힌 것 / 시각 없음 · 옛 글 그대로 · 이름',
+    [tr({ dir: 'down', mode: 'KTX', time: '토 18:00' }), tr({ dir: 'up', mode: 'KTX', time: '일 23:00' }), tr({ dir: 'up', mode: 'KTX', time: '주일 19:10' }), tr({ dir: 'down', mode: '자차', time: '', who: '가교역' }), tr({ dir: 'down', mode: '', time: '' }), tr({ dir: 'up', mode: 'KTX', time: '저녁 늦게' })].map(x => x.replace(/<[^>]+>/g, '|').replace(/\|+/g, '|')),
+    ['|↓ 토|18:00 KTX|', '|↑ 주일|23:00 KTX|', '|↑ 주일|19:10 KTX|', '|↓|자차 (가교역)|', '|↓|미정|', '|↑|저녁 늦게 KTX|']);
+  // 빈 칸 · 교역자
+  sc.eq('(1129-2 ③-2) 빈 칸: 맨 아래 \'비어 있음\' 알약 한 줄 · 교역자는 못 고치는 알약을 감춤(내 일정의 숙소 · 교통 · 모임만 · staffOk 와 같은 기준)',
+    [/<span class="vpk">비어 있음<\/span>\$\{chips\}/.test(pv), /const canOpen = \(k\) => !isStaff\(\) \|\| \(myVisit\(v\) && \(k === 'stay' \|\| k === 'travel' \|\| k === 'meet'\)\)/.test(pv), /\.filter\(x => !x\[1\] && canOpen\(x\[0\]\)\)/.test(pv), /return d\.vsec === 'stay' \|\| d\.vsec === 'travel' \|\| d\.vsec === 'meet';/.test(ui)], [true, true, true, true]);
+  sc.eq('(1129-2 ③-2) 숙소 하나 더는 HB · 내 일정의 교역자만(예전 그대로)', /!isStaff\(\) \|\| myVisit\(v\) \? '<button class="vpa"/.test(vps), true);
+  // 폭 · 2열 · 어두운 화면 경계
+  sc.eq('(1129-2 ③-2) 판 폭 600 → 760(부산 일정 판만 · 고치는 판도 같은 폭) · 760 이상 두 열 · 폰은 숙소 · 교통 나란히 · 폰 한 열',
+    [/\.pane\.vpane\{max-width:760px\}/.test(css), /classList\.toggle\('vpane', S\.pane\.kind === 'visit'\)/.test(ui), /@media \(min-width:760px\)\{\s*\.vpg\{grid-template-columns:1fr 1fr/.test(css), /\.vpp\{display:grid;grid-template-columns:1fr 1fr/.test(css), /\.vpp\{grid-template-columns:1fr\}/.test(css)], [true, true, true, true, true]);
+  sc.eq('(1129-2 ③-2) 어두운 화면에서도 칸 경계: 타일에 1px 안쪽 선(box-shadow inset var(--line)) · 특이사항 타일은 빨강 바탕', [/\.vpt\{background:var\(--s1\);box-shadow:inset 0 0 0 1px var\(--line\)/.test(css), /\.vpt\.vbad\{background:var\(--bad-soft\)\}/.test(css)], [true, true]);
+  sc.eq('(1129-2 ③-2) 자료 · 저장은 그대로: 요약 판은 읽기만(put · saveBook · visitApply 없음) · 쓰는 칸 b18', [!/put\(S\.book|saveBook\(|visitApply\(/.test(pv + vps), A.WRITE_FIELD], [true, 'b18']);
 }
 
 sc.done();
