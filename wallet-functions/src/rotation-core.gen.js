@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1129-4';
+const APP_VERSION = 'v. 26-1129-5';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1091,6 +1091,36 @@ function worshipClash(book, ext, from, to) {
   for (const v of live(book.visits)) for (const pid of v.who) for (const d of stayDates(v)) if (d >= from && d <= to)
     for (const { s, parts } of worshipOn(ext, pid, d)) out.push({ level: s.status === 'tentative' ? 'warn' : 'bad', kind: 'worship', date: d, pid, visit: v.id, service: s.service || '예배', part: parts.join(' · '), tentative: s.status === 'tentative' });
   return out;
+}
+/* ---- 분당 주일 2부 · LL 인도를 예배팀 일정에서 (1129 C, HB 11/29) ----
+   예배 이름으로 갈래를 본다 — 'LL' · '라이프라인' = ll, 그 밖에 '2부' = sun2 (모르는 이름은 짐작하지 않음).
+   인도자(leaders)는 서버가 이름을 맞춘 분(pid, 지운 사람 ✗)만 넣고, 못 맞춘 이름은 miss 로 — 짐작해 넣지 않는다.
+   HB 가 그 자리에 적은 값이 있으면 그것이 이긴다(own). 가져온 것은 책에 저장하지 않는다(화면 표시만). */
+function wsLeadSvc(name) { const n = String(name || '').replace(/\s+/g, '');
+  if (/LL|라이프라인|lifeline/i.test(n)) return 'll';
+  if (/2부/.test(n)) return 'sun2';
+  return ''; }
+function wsLead(book, ext, date, svc) {
+  const out = { pids: [], miss: [], tentative: false, n: 0 };
+  if ((svc !== 'sun2' && svc !== 'll') || !ext || !Array.isArray(ext.services)) return out;
+  const pm = {}; for (const p of book.people || []) pm[p.id] = p;
+  for (const s of ext.services) if (s && s.date === date && wsLeadSvc(s.service) === svc) {
+    out.n++; if (s.status === 'tentative') out.tentative = true;
+    for (const x of Array.isArray(s.leaders) ? s.leaders : []) if (x) {
+      if (x.pid && pm[x.pid] && !pm[x.pid].del) { if (!out.pids.includes(x.pid)) out.pids.push(x.pid); }
+      else { const nm = String(x.name || '').trim().slice(0, 30); if (nm && !out.miss.includes(nm)) out.miss.push(nm); }
+    }
+  }
+  return out;
+}
+// 칸 하나에 무엇을 보일까 — own(HB 가 적은 것) · ws(예배팀에서, 읽기 전용) · miss(이름이 안 맞아 비움) · none
+function wsLeadCell(book, ext, date, svc) {
+  const id = slotId(date, svc, 'lead'), s = (book.slots || []).find(x => x.id === id && !x.del);
+  if (s && ((s.who || []).length || s.txt)) return { mode: 'own' };
+  const w = wsLead(book, ext, date, svc);
+  if (w.pids.length) return { mode: 'ws', pids: w.pids, miss: w.miss, tentative: w.tentative };
+  if (w.miss.length) return { mode: 'miss', pids: [], miss: w.miss, tentative: w.tentative };
+  return { mode: 'none' };
 }
 // 칸마다 가장 센 표시 — { 자리 id 또는 방문 id: 'bad' | 'warn' }
 function levelMap(list) {

@@ -93,7 +93,8 @@ this.A = { APP_VERSION, SVC, GRID, sunOf, busanFri, monthSundays, addMonths, svc
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
   ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
-  CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead };`, ctx);
+  CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead,
+  wsLeadSvc, wsLead, wsLeadCell };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -2719,6 +2720,36 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
       /const cb = !data \? null : r\.push \? pickDoc\(null, data\)\.book : r\.book;/.test(cs), /FB\.cloud = cb && \(cb\.slots\.length \|\| cb\.visits\.length\) \? chgBase\(cb\) : null;/.test(cs)], [true, true, true]);
     sc.eq('(90) 교역자 칸 · ui 에는 안 씀 · 스위치는 교역자(+미리보기)만 · 서버 길 /chg', [/chg/.test(ui.slice(ui.indexOf('function staffWrite('), ui.indexOf('async function fbGoogle('))), /if \(!DEMO && FB\.role !== 'staff'\) return '';/.test(ui), /rpFn\('\/chg', \{ chg: on \}\)/.test(ui), /d\.act === 'rpchg'/.test(ui)], [false, true, true, true]);
   }
+}
+
+
+// (91) 분당 주일 2부 · LL 인도를 예배팀 일정에서 (1129 C) — 지어낸 이름만
+{
+  const SUN = '2026-12-06';
+  const b = A.normBook({ people: [{ id: 'pa', name: '가교역' }, { id: 'pb', name: '나교역' }, { id: 'pz', name: '지운분', del: true }] });
+  const ext = { services: [
+    { date: SUN, service: '주일 2부', status: 'confirmed', leaders: [{ w: 'w1', name: '가교역', pid: 'pa' }], members: [] },
+    { date: SUN, service: '라이프라인', status: 'tentative', leaders: [{ w: 'w2', name: '모르는이', }], members: [] },
+    { date: SUN, service: '주일 3부', status: 'confirmed', leaders: [{ w: 'w3', name: '나교역', pid: 'pb' }], members: [] },
+    { date: '2026-12-13', service: 'LL 예배', status: 'tentative', leaders: [{ w: 'w3', name: '나교역', pid: 'pb' }, { w: 'w4', name: '다른이' }], members: [] },
+    { date: '2026-12-20', service: '주일2부', status: 'confirmed', leaders: [{ w: 'w5', name: '지운분', pid: 'pz' }], members: [] }] };
+  sc.eq('(91) 예배 이름 갈래: 2부 · LL · 라이프라인 · 모르는 이름은 빈 글', ['주일 2부', '주일2부', 'LL', '라이프 라인', 'Lifeline', '주일 3부', '수요예배', ''].map(A.wsLeadSvc), ['sun2', 'sun2', 'll', 'll', 'll', '', '', '']);
+  sc.eq('(91) 맞춘 분만 · 3부는 안 섞임 · 금요 같은 다른 자리는 안 봄', [J(A.wsLead(b, ext, SUN, 'sun2')), A.wsLead(b, ext, SUN, 'fri').n],
+    [{ pids: ['pa'], miss: [], tentative: false, n: 1 }, 0]);
+  sc.eq('(91) 이름이 안 맞으면 짐작 안 함 = miss · 미정 표시', J(A.wsLeadCell(b, ext, SUN, 'll')), { mode: 'miss', pids: [], miss: ['모르는이'], tentative: true });
+  sc.eq('(91) 일부만 맞으면 맞춘 분 + 못 맞춘 이름 · 지운 사람은 넣지 않음', [J(A.wsLeadCell(b, ext, '2026-12-13', 'll')), J(A.wsLeadCell(b, ext, '2026-12-20', 'sun2'))],
+    [{ mode: 'ws', pids: ['pb'], miss: ['다른이'], tentative: true }, { mode: 'miss', pids: [], miss: ['지운분'], tentative: false }]);
+  const b2 = J(b); A.setSlot(b2, A.slotId(SUN, 'sun2', 'lead'), ['pb'], '', 'u', 10);
+  const b3 = J(b); A.setSlot(b3, A.slotId(SUN, 'sun2', 'lead'), [], '', 'u', 10);
+  sc.eq('(91) HB 가 적은 값이 이김 · 비운 자리는 예배팀 것 · 받은 것 없음 = none', [A.wsLeadCell(b2, ext, SUN, 'sun2').mode, A.wsLeadCell(b3, ext, SUN, 'sun2').mode, A.wsLeadCell(b, null, SUN, 'sun2').mode, A.wsLeadCell(b, ext, '2026-12-27', 'll').mode],
+    ['own', 'ws', 'none', 'none']);
+  sc.eq('(91) 책은 그대로(가져온 것을 저장하지 않음) · 쓰는 칸 b18', [JSON.stringify(b) === JSON.stringify(A.normBook(J(b))), (() => { const x = J(b); A.wsLeadCell(x, ext, SUN, 'sun2'); return x.slots.length; })(), A.WRITE_FIELD], [true, 0, 'b18']);
+  const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+  const vm2 = ui.slice(ui.indexOf('function viewMonth()'), ui.indexOf('/* ---------- 화면: 부산 ---------- */'));
+  sc.eq('(91) 화면: 빈 인도 칸만 예배팀 · 흐린 글(wsl) · 미정 노랑(wst) · 누르면 고르기 · 안 맞은 칸 알림 · 겹침 판정은 그대로', [
+    /if \(role === 'lead' && !t\) \{ const w = wsLeadCell\(S\.book, wsExt\(\), date, svc\);/.test(vm2), /'wsl', w\.tentative \? 'wst' : ''/.test(vm2), /data-pick="\$\{id\}"/.test(vm2),
+    /wsMiss\.length\) body \+= wsMissNote\(wsMiss\)/.test(vm2), /function worshipClash\(book, ext, from, to\) \{\n  const out = \[\]; if \(!ext \|\| !Array\.isArray\(ext\.services\)\) return out;/.test(HTML),
+    /wsLead|wsExt/.test(ui.slice(ui.indexOf('function cloudSave()'), ui.indexOf('// 글자를 치는 중이면')))], [true, true, true, true, true, false]);
 }
 
 sc.done();
