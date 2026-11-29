@@ -2813,7 +2813,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(92) 글', A.conflictText(b, c[1]), '나교역 — 12/6 LL 예배인도(예배팀 일정)와 헌금인도를 함께 맡음');
   sc.eq('(92) 고르기 판 설명(빨강): 인도 고를 때 · 헌금 고를 때 · 다른 예배는 없음', [J(A.pickNote(b, 'pa', SUN, 'lead', ['sun2'])), J(A.pickNote(b, 'pb', SUN, 'offer', ['ll'], ext)), A.pickNote(b, 'pb', SUN, 'offer', ['sun1'], ext)],
     [{ level: 'bad', text: '2부 헌금인도' }, { level: 'bad', text: 'LL 예배인도(예배팀)' }, null]);
-  sc.eq('(92) 알림 판에 급함 한 줄', A.alertsOf(b, '2026-12-01', { ext }).items.filter(x => x.kind === 'leadoffer').map(x => x.cat), ['urgent', 'urgent']);
+  sc.eq('(92) 챙길 것엔 직접 적은 것만 급함 한 줄 — 예배팀 것은 빼고', A.alertsOf(b, '2026-12-01', { ext }).items.filter(x => x.kind === 'leadoffer').map(x => x.cat), ['urgent']);   // 예배팀에서 가져온 인도자(LL)는 챙길 것에 안 넣음 (HB 11/29)
   sc.eq('(92) worshipClash 는 그대로(인도 · 헌금을 보지 않음)', A.worshipClash(b, ext, '2026-12-01', '2026-12-31').length, 0);
 }
 
