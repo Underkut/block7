@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1129-9';
+const APP_VERSION = 'v. 26-1129-10';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1312,7 +1312,7 @@ function alertsOf(book, today, o) {
   // 급함 — 취소 기한 (숙소마다)
   if (!st) for (const v of vs) v.stay.forEach((s, i) => { if (cancelSoon(s, today)) add('urgent', 'cancel', s.cancelBy, (s.name || '숙소') + ' 취소 기한' + (s.cancelAt ? ' ' + s.cancelAt : ''), vsub(v), '숙소 판', { visit: v.id, col: 'cancel', i }, s.cancelAt); });
   // 겹침(빨강 → 급함) · 확인 거리(노랑 → 확인)
-  for (const c of conflicts(book, today, end, today).concat(leadOfferClash(book, o.ext, today, end).filter(c => !c.ws), worshipClash(book, o.ext, today, end))) {
+  for (const c of conflicts(book, today, end, today).concat(leadOfferClash(book, o.ext, today, end), worshipClash(book, o.ext, today, end))) {
     if (c.kind === 'stay' || !inR(c.date)) continue;   // 숙소 미정은 부산 갈래에서 (기준 하나: 두 달)
     const to = c.slot ? { pick: c.slot } : vs.some(v => v.id === c.visit) ? { visit: c.visit, col: AL_COL[c.kind] || '' } : { newvisit: c.date };
     add(c.level === 'bad' ? 'urgent' : 'chk', c.kind, c.date, conflictText(book, c, pm), c.kind === 'worship' ? (c.tentative ? '예배팀 미정' : '예배팀') : AL_SUB[c.kind] || '',
@@ -1344,7 +1344,7 @@ function alertsOf(book, today, o) {
     if (inR(s)) {
       for (const role of ['preach', 'offer']) { const e = SUN4.filter(sv => empty(slotId(s, sv, role)));
         if (e.length) add('bd', role, s, '주일 ' + ROLE[role], e.length === SUN4.length ? '1~3부 · LL' : e.map(sv => SVC[sv].short).join(' · '), '고르기 판', { pick: slotId(s, e[0], role), all: e.length === SUN4.length }); }
-      for (const sv of ['sun2', 'll']) if (empty(slotId(s, sv, 'lead'))) add('bd', 'lead', s, SVC[sv].short + ' 예배인도', '', '고르기 판', { pick: slotId(s, sv, 'lead') });
+      for (const sv of ['sun2', 'll']) if (empty(slotId(s, sv, 'lead')) && !wsLead(book, o.ext, s, sv).pids.length) add('bd', 'lead', s, SVC[sv].short + ' 예배인도', '', '고르기 판', { pick: slotId(s, sv, 'lead') });
     }
     for (const sv of ['wed', 'fri']) { const d = svcDate(s, sv); if (!inR(d) || d > endD || restOn(book, d)) continue;
       for (const role of ['preach', 'offer'].concat(sv === 'fri' && isLastFri(d) ? ['notice'] : [])) if (empty(slotId(d, sv, role))) add('bd', role, d, role === 'notice' ? 'WN 광고' : SVC[sv].label + ' ' + ROLE[role], '', '고르기 판', { pick: slotId(d, sv, role) }); }
