@@ -94,7 +94,7 @@ this.A = { APP_VERSION, SVC, GRID, sunOf, busanFri, monthSundays, addMonths, svc
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
   ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead,
-  wsLeadSvc, wsLead, wsLeadCell };`, ctx);
+  wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadOfferClash };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -2793,6 +2793,28 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [/\.pane\.vpane\{max-width:760px\}/.test(css), /classList\.toggle\('vpane', S\.pane\.kind === 'visit'\)/.test(ui), /@media \(min-width:760px\)\{\s*\.vpg\{grid-template-columns:1fr 1fr/.test(css), /\.vpp\{display:grid;grid-template-columns:1fr 1fr/.test(css), /\.vpp\{grid-template-columns:1fr\}/.test(css)], [true, true, true, true, true]);
   sc.eq('(1129-2 ③-2) 어두운 화면에서도 칸 경계: 타일에 1px 안쪽 선(box-shadow inset var(--line)) · 특이사항 타일은 빨강 바탕', [/\.vpt\{background:var\(--s1\);box-shadow:inset 0 0 0 1px var\(--line\)/.test(css), /\.vpt\.vbad\{background:var\(--bad-soft\)\}/.test(css)], [true, true]);
   sc.eq('(1129-2 ③-2) 자료 · 저장은 그대로: 요약 판은 읽기만(put · saveBook · visitApply 없음) · 쓰는 칸 b18', [!/put\(S\.book|saveBook\(|visitApply\(/.test(pv + vps), A.WRITE_FIELD], [true, 'b18']);
+}
+
+
+// (92) 같은 예배 예배인도 + 헌금인도 한 사람 ✗ (1129 D) — 지어낸 이름만
+{
+  const SUN = '2026-12-06', b = A.normBook({ people: [{ id: 'pa', name: '가교역', roles: ['lead', 'offer'] }, { id: 'pb', name: '나교역', roles: ['lead', 'offer'] }] });
+  A.setSlot(b, A.slotId(SUN, 'sun2', 'lead'), ['pa'], '', 'u', 1); A.setSlot(b, A.slotId(SUN, 'sun2', 'offer'), ['pa'], '', 'u', 1);
+  A.setSlot(b, A.slotId(SUN, 'll', 'offer'), ['pb'], '', 'u', 1); A.setSlot(b, A.slotId(SUN, 'sun1', 'offer'), ['pb'], '', 'u', 1);
+  const ext = { services: [{ date: SUN, service: '라이프라인', status: 'tentative', leaders: [{ w: 'w', name: '나교역', pid: 'pb' }] }] };
+  const c = A.leadOfferClash(b, ext, '2026-12-01', '2026-12-31');
+  sc.eq('(92) 2부 직접 값 · LL 예배팀 인도자(미정이어도 빨강) 둘 다 잡음', J(c.map(x => [x.level, x.kind, x.pid, x.slot, x.slot2, x.ws])),
+    [['bad', 'leadoffer', 'pa', SUN + '|sun2|offer', SUN + '|sun2|lead', false], ['bad', 'leadoffer', 'pb', SUN + '|ll|offer', SUN + '|ll|lead', true]]);
+  sc.eq('(92) 다른 예배끼리는 괜찮음(LL 인도 + 1부 헌금) · 받은 것 없으면 LL 은 없음', [A.leadOfferClash(b, null, '2026-12-01', '2026-12-31').length], [1]);
+  const b2 = J(b); A.setSlot(b2, A.slotId(SUN, 'll', 'lead'), ['pa'], '', 'u', 2);
+  sc.eq('(92) HB 가 적은 인도자가 예배팀 것을 이김', A.leadOfferClash(b2, ext, '2026-12-01', '2026-12-31').map(x => x.pid), ['pa']);
+  const lv = A.levelMap(c);
+  sc.eq('(92) 칸 둘 다 빨강(헌금 · 인도)', [lv[SUN + '|sun2|offer'], lv[SUN + '|sun2|lead'], lv[SUN + '|ll|lead']], ['bad', 'bad', 'bad']);
+  sc.eq('(92) 글', A.conflictText(b, c[1]), '나교역 — 12/6 LL 예배인도(예배팀 일정)와 헌금인도를 함께 맡음');
+  sc.eq('(92) 고르기 판 설명(빨강): 인도 고를 때 · 헌금 고를 때 · 다른 예배는 없음', [J(A.pickNote(b, 'pa', SUN, 'lead', ['sun2'])), J(A.pickNote(b, 'pb', SUN, 'offer', ['ll'], ext)), A.pickNote(b, 'pb', SUN, 'offer', ['sun1'], ext)],
+    [{ level: 'bad', text: '2부 헌금인도' }, { level: 'bad', text: 'LL 예배인도(예배팀)' }, null]);
+  sc.eq('(92) 알림 판에 급함 한 줄', A.alertsOf(b, '2026-12-01', { ext }).items.filter(x => x.kind === 'leadoffer').map(x => x.cat), ['urgent', 'urgent']);
+  sc.eq('(92) worshipClash 는 그대로(인도 · 헌금을 보지 않음)', A.worshipClash(b, ext, '2026-12-01', '2026-12-31').length, 0);
 }
 
 sc.done();
