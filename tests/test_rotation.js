@@ -1624,7 +1624,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㊾ 쓰는 칸 b18 · b17 옛 칸(낡은 앱은 hot 을 떨군다) · 옛 칸 사본과 합쳐도 hot 그대로', [A.WRITE_FIELD, A.OLD_FIELDS.slice(-1)[0], A.pickDoc(null, { b18: J(bk), b17: (o => { o.visits.forEach(v => delete v.hot); return o; })(J(bk)) }).book.visits.find(v => v.id === V).hot], ['b18', 'b17', '중요 메모']);
   // 화면
   const vb = HTML.slice(HTML.indexOf('function viewBusan('), HTML.indexOf('function pastMonths('));
-  sc.eq('㊾ (V\') 부산 목록 빨강 = 급함 칸(중요 메모 + 대처 미정)뿐 · 특이사항은 갈래별 기본 글자색 · 일반 메모는 흐린 칸(1129-3 B 두 칸 표)', [/k: '급함', red: 1, h: \(v\.hot \? esc\(v\.hot\)/.test(vb), /if \(v\.note\) aux\.push\(\{ k: '메모', mute: 1/.test(vb)], [true, true]);
+  sc.eq('㊾ (V\') 부산 목록 빨강 = 특이사항 · 중요 메모(메모 칸 안) · 급함 칸은 늦은 도착만 · 일반 메모는 흐림(1129-6 ②)', [/if \(late\.length\) aux\.push\(\{ k: '급함', red: 1/.test(vb), !/k: '급함'[^\n]*v\.hot/.test(vb), /cats\.forEach\(k => aux\.push\(\{ k, red: 1/.test(vb), /if \(v\.hot \|\| v\.note\) aux\.push\(\{ k: '메모', mute: !v\.hot/.test(vb) && /<span class="vred">\$\{esc\(v\.hot\)\}/.test(vb)], [true, true, true, true]);
   const pe = HTML.slice(HTML.indexOf("} else body = `<div class=\"field\"><label for=\"df-hot\">"), HTML.indexOf("} else body = `<div class=\"field\"><label for=\"df-hot\">") + 900);
   sc.eq('㊾ (V\') 메모 판 = \'중요\'(빨강) · \'일반\' 두 칸', [/data-df="hot"/.test(pe), /data-df="note"/.test(pe), /중요/.test(pe), /일반/.test(pe)], [true, true, true, true]);
   sc.eq('㊾ (V\') 이번 주 카드 · 목록도 중요만(일반 메모는 판 안에서)', [/v\.note \? row\('메모', v\.note\)/.test(HTML), /issuesT\(v\), v\.note\]/.test(HTML)], [false, false]);
@@ -1652,7 +1652,14 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 {
   const row = HTML.slice(HTML.indexOf('function busanRow('), HTML.indexOf('// 지난 부산 일정 — 달마다 묶음'));
   sc.eq('(1129-3) A 교통(trv)은 숙소 칸(vst) 안 vtrv · 아래 회색 줄에는 없음', [/vsd vtrv/.test(row), /v\.travel\.length \? v\.travel\.map/.test(row)], [true, false]);
-  sc.eq('(1129-3) B 급함 칸 = 대처 미정 · 중요 메모만 빨강 · 갈래마다 한 칸(같은 갈래는 묶음)', [/late\.length \|\| v\.hot/.test(row), /byCat\[k\]\.push/.test(row), /\.vrow \.vaux \.ak\.r\{color:var\(--bz-bad\)/.test(HTML), /\.vrow \.vaux \.av\{color:var\(--tx\)\}/.test(HTML)], [true, true, true, true]);
+  sc.eq('(1129-3) B 급함 칸 = 대처 미정만(1129-6 ②) · 갈래마다 한 칸(같은 갈래는 묶음)', [/if \(late\.length\) aux\.push/.test(row), /byCat\[k\]\.push/.test(row), /\.vrow \.vaux \.ak\.r\{color:var\(--bz-bad\)/.test(HTML), /\.vrow \.vaux \.av\{color:var\(--tx\)\}/.test(HTML)], [true, true, true, true]);
+}
+
+// (1129-6) ① 토요 모임 판 안에서 내려가는 교통을 바로 고침 · ② 중요 메모는 급함이 아니라 메모 칸에 빨강
+{
+  const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+  const sb = ui.slice(ui.indexOf('function satBody('), ui.indexOf('function saveSat('));
+  sc.eq('(1129-6) ① 토요 모임 판에 내려가는 교통 칸(교통 판과 같은 trvPartH · 줄 더하기 없음) · 초안에 rows · 저장은 바뀐 때만 visitApply', [/trvPartH\(v, d, 'down'/.test(sb), /, false\)/.test(sb), /return \{ recs, rows \}/.test(ui), /JSON\.stringify\(nt\) !== JSON\.stringify\(v\.travel\)/.test(ui), /trvPartH\(v, d, dir, label, true\)/.test(ui)], [true, true, true, true, true]);
 }
 
 // (52) 1117-Z 7b — HB 11/18 사진: A 요일 글자 · B 이름 줄바꿈 · C 같은 요일 같은 세로 자리
@@ -2645,7 +2652,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     const ss = ui.slice(ui.indexOf('function saveSat('), ui.indexOf('function paneVisit()'));
     const so = ui.slice(ui.indexOf('function staffOk('), ui.indexOf('function staffNoMsg('));
     sc.eq('(86) 부산 일정 판에 \'토요 모임\' 칸(교통 다음) · 고치는 판에 모임 관리(HB 만) · 목록 관리 이름', [/sec\('travel'[^\n]*\n\s*\$\{satSec\(v, sec\)\}/.test(pv), /isStaff\(\) \? '' : '<button class="txtbtn" data-vmanage="satm">모임 관리<\/button>'/.test(ui), /satm: '토요 모임 목록'/.test(ui), /sat: '토요 모임'/.test(ui)], [true, true, true, true]);
-    sc.eq('(86) 저장은 sats 목록에(방문 줄 visitApply 아님) · 교역자는 막힘 · staffOk 가 sat 칸을 안 열어 줌', [/put\(S\.book, 'sats'/.test(ss) && !/visitApply/.test(ss), /if \(isStaff\(\)\) return toast\(staffNoMsg\(\)\)/.test(ss), /d\.vsec === 'sat'/.test(so), /ed\.sec === 'sat'/.test(so)], [true, true, false, false]);
+    sc.eq('(86) 저장은 sats 목록에(+ 내려가는 교통 1129-6 ① 만 visitApply) · 교역자는 막힘 · staffOk 가 sat 칸을 안 열어 줌', [/put\(S\.book, 'sats'/.test(ss) && /x\.travel = nt/.test(ss), /if \(isStaff\(\)\) return toast\(staffNoMsg\(\)\)/.test(ss), /d\.vsec === 'sat'/.test(so), /ed\.sec === 'sat'/.test(so)], [true, true, false, false]);
     sc.eq('(86) 부산 목록 줄: 대처 미정 빨강 · 적은 대처 흐린 줄 · 내 일정 준비 카드 \'토요 모임\'', [/<small>늦게 도착 — 대처 미정/.test(ui), /x\.name \+ ': ' \+ x\.text/.test(ui), /sat: '토요 모임' \}/.test(ui)], [true, true, true]);
     sc.eq('(86) 목록 관리 판(satm): 시작 시 · 분 고르기 · 여유 5분씩 · 대처 여럿 · 지울 때 \'지난 대처 기록의 글은 남습니다\'', [/svTmSel\('mg-t', m\.t\)/.test(ui), /data-mpad="-5"/.test(ui) && /data-mpad="5"/.test(ui), /data-mfix="\$\{k\}"/.test(ui), /지난 대처 기록의 글은 남습니다/.test(ui)], [true, true, true, true]);
   }
