@@ -662,10 +662,10 @@ eq('⑲-2 (1115-X) 읽는 중에 누른 입력 단추는 창을 바로 연다 �
     // 자판: 쓰는 동안 아래 단추를 감추고, 쓰는 칸을 보이는 자리로
     await mp.evaluate(l => { document.querySelector(l).scrollTop = 0; }, lay);
     await mp.focus(lay + ' [data-f="tk:in"]'); await mp.waitForTimeout(800);
-    const kb = await mp.evaluate(l => { const f = document.querySelector(l + ' .ph-foot'), t = document.querySelector(l + ' [data-f="tk:in"]').getBoundingClientRect(); return { typing: document.body.classList.contains('typing'), foot: getComputedStyle(f).display, inView: t.top >= 0 && t.top < innerHeight - 40 }; }, lay);
-    eq("⑱ 글을 쓰는 동안 '시트에 적기' 단추를 감추고 · 쓰는 칸이 화면 안으로 올라온다", [kb.typing, kb.foot, kb.inView], [true, 'none', true]);
+    const kb = await mp.evaluate(l => { const f = document.querySelector(l + ' .ph-foot'), t = document.querySelector(l + ' [data-f="tk:in"]').getBoundingClientRect(); return { typing: document.body.classList.contains('typing'), foot: getComputedStyle(f).visibility, inView: t.top >= 0 && t.top < innerHeight - 40 }; }, lay);
+    eq("⑱ 글을 쓰는 동안 '시트에 적기' 단추를 감추고 · 쓰는 칸이 화면 안으로 올라온다", [kb.typing, kb.foot, kb.inView], [true, 'hidden', true]);
     await mp.evaluate(() => document.activeElement.blur()); await mp.waitForTimeout(400);
-    eq('⑱ 다 쓰면(자판 닫힘) 단추가 돌아온다', await mp.evaluate(l => getComputedStyle(document.querySelector(l + ' .ph-foot')).display, lay), 'block');
+    eq('⑱ 다 쓰면(자판 닫힘) 단추가 돌아온다', await mp.evaluate(l => getComputedStyle(document.querySelector(l + ' .ph-foot')).visibility, lay), 'visible');
     if (process.env.SHOT) await mp.screenshot({ path: process.env.SHOT + '/b1_phone.png' });
     // ㉑ (1108-B4) 겹 화면 닫기 손짓 — 왼쪽 가장자리 밀기 · 머리줄 내려끌기 · 못 미치면 제자리
     const swipe = (x0, y0, x1, y1, ms) => mp.evaluate(([x0, y0, x1, y1, ms]) => new Promise(res => {
@@ -723,12 +723,12 @@ eq('⑲-2 (1115-X) 읽는 중에 누른 입력 단추는 창을 바로 연다 �
     await mp.evaluate(k => document.querySelector('.layer:last-child [data-act="aoptadd"][data-k="' + k + '"]').click(), k0); await mp.waitForTimeout(400);
     eq('㉚ 알약 더하기 칸을 쓰는 동안은 단추를 감춘다', await mp.evaluate(() => [document.activeElement.dataset.optadd != null, document.body.classList.contains('typing')]), [true, true]);
     await mp.evaluate(() => { const i = document.activeElement; i.addEventListener('blur', e => e.stopImmediatePropagation(), true); document.addEventListener('focusout', e => { if (e.target === i) e.stopImmediatePropagation(); }, { capture: true, once: true }); topLayer().adding = null; render(); }); await mp.waitForTimeout(300);
-    eq("㉚ 그 칸이 사라지면 '완료' 단추가 돌아온다 (typing 이 남지 않음)", await mp.evaluate(l => [document.body.classList.contains('typing'), getComputedStyle(document.querySelector(l + ' .ph-foot')).display], AL), [false, 'block']);
+    eq("㉚ 그 칸이 사라지면 '완료' 단추가 돌아온다 (typing 이 남지 않음)", await mp.evaluate(l => [document.body.classList.contains('typing'), getComputedStyle(document.querySelector(l + ' .ph-foot')).visibility], AL), [false, 'visible']);
     // ㊻ (1115) 메모 칸에 커서를 둔 뒤 알약 · 빈 곳을 눌러도(아이폰은 커서를 안 풀어 준다) 저장 단추가 돌아온다
     await mp.evaluate(l => document.querySelector(l + ' [data-f="memo"]').focus(), AL); await mp.waitForTimeout(200);
-    eq('㊻ 메모 칸에 커서 — 저장 줄 숨음', await mp.evaluate(l => [document.body.classList.contains('typing'), getComputedStyle(document.querySelector(l + ' .ph-foot')).display], AL), [true, 'none']);
+    eq('㊻ 메모 칸에 커서 — 저장 줄 숨음', await mp.evaluate(l => [document.body.classList.contains('typing'), getComputedStyle(document.querySelector(l + ' .ph-foot')).visibility], AL), [true, 'hidden']);
     await mp.evaluate(l => document.querySelector(l + ' .fsec').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })), AL); await mp.waitForTimeout(250);
-    eq('㊻ 빈 곳을 누르면 커서가 풀리고 저장 단추가 돌아온다', await mp.evaluate(l => [document.body.classList.contains('typing'), getComputedStyle(document.querySelector(l + ' .ph-foot')).display], AL), [false, 'block']);
+    eq('㊻ 빈 곳을 누르면 커서가 풀리고 저장 단추가 돌아온다', await mp.evaluate(l => [document.body.classList.contains('typing'), getComputedStyle(document.querySelector(l + ' .ph-foot')).visibility], AL), [false, 'visible']);
     eq('㊻ 출석 입력에 섬김 알약 다섯이 함께 온 분 아래에 있다', await mp.evaluate(l => { const L = document.querySelector(l), k = [...L.querySelectorAll('.pills')].map(p => p.dataset.k), p = L.querySelector('.pills[data-k="serve"]'); return [k.indexOf('serve') === k.indexOf('with') + 1, p ? [...p.querySelectorAll('[data-act="aone"]')].map(b => b.dataset.v).join(',') : ''].join('|'); }, AL), 'true|예배팀,기술팀,예배위원,교회학교,스데반');
     // 알약 더하기 칸은 자판 바로 위로 (자판 = 가짜 visualViewport 높이 260)
     const pin = await mp.evaluate(async k => {
