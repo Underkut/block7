@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1128-3 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1129-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -987,7 +987,8 @@ input.inp[type=date],input.inp[type=time]{-webkit-appearance:none;appearance:non
 input.inp::-webkit-date-and-time-value{text-align:left}
 .layer{overflow-x:hidden}
 /* 글을 쓰는 동안: 아래 단추가 쓰는 칸을 덮지 않게 감추고, 마지막 칸도 자판 위로 올릴 수 있게 아래 여백을 넉넉히 */
-@media (pointer:coarse){body.typing .layer .ph-foot{display:none}
+/* 1129 B 감추기는 display 가 아니라 visibility 로 — display 를 껐다 켜면 아이폰 · 아이패드가 붙박이(sticky) 자리를 다시 재지 않아 자판을 내린 뒤 저장 단추가 화면 밖(본디 자리)에 남았다 */
+@media (pointer:coarse){body.typing .layer .ph-foot{visibility:hidden;pointer-events:none}
 body.typing .layer>.ph-body{padding-bottom:60vh!important}}
 .pop button{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:var(--ac)}
 .sugg small{color:var(--tx3);font-size:11.5px}
@@ -1097,7 +1098,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1128-3';
+const APP_VERSION = 'v. 26-1129-1';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5067,6 +5068,7 @@ function lSigiEdit(L) {
   h += '<div class="fld"><span class="lb">메모</span><textarea class="inp" data-f="evmemo" rows="3" placeholder="예: 교회 근처로 · 임용 1차" aria-label="메모">' + esc(f.memo) + '</textarea></div>';
   h += "<p class=\"hint\">시트 '주요 시기' 탭에 한 줄로 적습니다. 종류 알약은 길게 눌러 이름 바꾸기 · 지우기, 끌어 순서를 바꿉니다.</p>";
   if (L.id) h += '<div class="row" style="display:flex;gap:8px;margin-top:18px"><button class="btn danger" data-act="evdel">이 시기 지우기</button></div>';
+  h += omenuHtml(L);   // 1129 A 길게 누르면 뜨는 알약 메뉴(이름 바꾸기 · 지우기) — 빠져 있어 메뉴가 안 떴다
   return h + '</div><div class="ph-foot"><button class="btn pri" data-act="evsave">저장</button></div>';
 }
 async function sigiTabVals(make) {
@@ -5624,7 +5626,11 @@ function attOptCommit(inp) {
 // 끌어 옮기기 · 길게 누르기 (손가락: 0.45초 누르면 들리며 **그 자리에서 메뉴**(HB 11/22 — 뗄 때 말고) → 이어서 끌면 메뉴를 닫고 옮기기 / 마우스: 바로 끌기, 오른쪽 단추 = 메뉴)
 // 구분 · 태그 · 할 일(ftog)도 옮긴다(1122-K K2) — 그 차례는 폼 선택지 차례(attrReorder)
 const DR = { t: 0, el: null, k: '', lifted: false, moved: false, mouse: false, x: 0, y: 0, eat: false, menu: null };
-function drReset() { clearTimeout(DR.t); if (DR.el) DR.el.classList.remove('lift'); Object.assign(DR, { t: 0, el: null, k: '', lifted: false, moved: false, mouse: false, fixed: false, menu: null }); document.body.classList.remove('dragging'); }
+function drReset() { clearTimeout(DR.t); if (DR.el) DR.el.classList.remove('lift'); if (DR.tg) DR.tg(); Object.assign(DR, { t: 0, el: null, k: '', lifted: false, moved: false, mouse: false, fixed: false, menu: null, tg: null }); document.body.classList.remove('dragging'); }
+// 1129 A 들린 동안 화면이 굴러가지 않게 — 손가락 움직임(touchmove)은 처음 누른 그 요소로만 간다.
+//   메뉴 · 다시 그리기로 그 요소가 화면에서 빠지면 문서까지 안 올라와 아래 막기가 안 들었다(주요 시기 알약에서 화면이 같이 굴렀다).
+//   그래서 누른 요소에 직접 막기를 단다.
+function drTouchGuard(t) { if (!t || !t.addEventListener) return; const h = ev => { if (DR.lifted && ev.cancelable) ev.preventDefault(); }; t.addEventListener('touchmove', h, { passive: false }); DR.tg = () => t.removeEventListener('touchmove', h); }
 function drLift() {
   if (!DR.el) return; DR.lifted = true; DR.el.classList.add('lift'); document.body.classList.add('dragging'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { }
   if (!DR.mouse) { const el = DR.el; DR.menu = { k: el.dataset.k, v: el.dataset.v, act: el.dataset.act }; attOptMenu(DR.menu.k, DR.menu.v); }   // 손가락 — 누르고 있는 동안 메뉴
@@ -5643,7 +5649,7 @@ document.addEventListener('pointerdown', e => {
   if (e.button === 2) return;
   drReset(); Object.assign(DR, { el, k: el.dataset.k, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', fixed: el.dataset.act === 'ftog', pid: e.pointerId });
   if (DR.fixed && !attrPill(optL(), DR.k) && DR.mouse) { drReset(); return; }   // 옮길 수 없는 ftog(계획 등)는 마우스 끌기도 없음
-  if (!DR.mouse) DR.t = setTimeout(drLift, 450);
+  if (!DR.mouse) { DR.t = setTimeout(drLift, 450); drTouchGuard(e.target); }
 });
 document.addEventListener('pointermove', e => {
   if (!DR.el || e.pointerId !== DR.pid) return;   // 처음 누른 그 손가락(포인터)만 따른다
@@ -7439,7 +7445,7 @@ function morphChildren(a, b) {
 function morphNode(a, b) {
   if (a.nodeType !== b.nodeType || a.nodeName !== b.nodeName) { a.replaceWith(b); return; }
   if (a.nodeType !== 1) { if (a.nodeValue !== b.nodeValue) a.nodeValue = b.nodeValue; return; }
-  if (a.getAnimations && a.getAnimations().length) { a.replaceWith(b); return; }
+  if (a.getAnimations && a.getAnimations().length && a !== DR.el) { a.replaceWith(b); return; }   // 1129 A 들린 알약은 갈아 끼우지 않는다(손가락이 잡은 요소를 잃는다)
   const tag = a.nodeName, field = tag === 'INPUT' || tag === 'TEXTAREA';
   if (!field && a.isEqualNode(b)) return;
   // 쓰고 있는 칸은 그리는 쪽이 값을 바꾸려 할 때만(지난번 그린 값 ≠ 이번 값) 고친다 — 아니면 손대지 않아 글자 자리 · 조합이 그대로
@@ -7952,21 +7958,58 @@ document.addEventListener('focusin', e => {
 });
 // 1109-J 3-6 쓰던 칸이 다시 그리기로 사라지면 아이폰은 focusout 을 안 보낸다 → 'typing' 이 남아 아래 '완료' 단추가 계속 숨었다.
 //   다시 그린 뒤 · 자판 높이가 바뀔 때 · 화면을 누를 때마다 '지금 정말 쓰는 중인가' 를 다시 본다.
-function typingSync() { if (!isField(document.activeElement) || !document.activeElement.closest('.layer')) { clearTimeout(typingT); document.body.classList.remove('typing'); } }
+function typingSync() { if (!isField(document.activeElement) || !document.activeElement.closest('.layer')) typingOff(); }
+// 1129 B 쓰기를 마치면 — 'typing' 을 걷고, 붙박이(sticky) 저장 단추 자리를 한 번 다시 재게 한다(겹 화면을 1px 굴렸다 되돌림).
+//   아이폰 · 아이패드는 자판을 내린 뒤 아래 단추를 본디 자리(화면 바로 밑)에 둔 채 다시 그리지 않을 때가 있었다.
+function typingOff() {
+  clearTimeout(typingT); if (!document.body.classList.contains('typing')) return;
+  document.body.classList.remove('typing');
+  requestAnimationFrame(() => { const L = document.querySelector('#layers > .layer:last-child'); if (!L) return; const t = L.scrollTop; L.scrollTop = t > 0 ? t - 1 : t + 1; requestAnimationFrame(() => { L.scrollTop = t; }); });
+}
+// 자판이 올라와 있나 — 아이폰 · 아이패드는 자판이 올라와도 innerHeight 는 그대로이고 visualViewport 만 줄어든다(keepInView 와 같은 기준)
+function kbOpen() { const vv = window.visualViewport; return !vv || vv.height < innerHeight - 80; }
+let kbWas = false;
 // 1115 메모 칸에 커서를 둔 뒤 알약 · 빈 곳을 눌러도 아이폰은 커서를 풀지 않아 '완료/저장' 줄이 계속 숨었다 → 글 칸이 아닌 곳을 누르면 커서를 직접 푼다(자판도 내려간다)
 document.addEventListener('pointerdown', e => {
   const ae = document.activeElement;
-  if (ae && isField(ae) && ae.closest('.layer') && e.target && e.target.closest && !e.target.closest('input,textarea,select,label,[contenteditable]')) { try { ae.blur(); } catch (_) {} }
+  if (ae && isField(ae) && ae.closest('.layer') && e.target && e.target.closest && !e.target.closest('input,textarea,select,label,[contenteditable],' + TAP_PICK + ',[data-atpick]')) { try { ae.blur(); } catch (_) {} }
   setTimeout(typingSync, 0);
 }, true);
+// 1129 C 이름 후보(심방 pickname · 출석 attpick · 이야기 대상 abpick)는 손을 뗄 때 바로 넣는다.
+//   예전엔 누르는 순간 칸을 먼저 풀어(위 blur) 자판이 내려가며 화면이 움직였고, 아이폰이 그 '누름' 을 버려 두 번 눌러야 들어갔다.
+//   이제 후보를 누를 땐 칸을 풀지 않고(자판 그대로), 뗄 때(10px 안에서) 그 단추의 일을 하고 → 뒤따르는 진짜 '누름' 은 먹는다.
+//   넣은 뒤엔 자판을 내린다 — 이야기 대상(abpick)만 다음 이름을 이어 적게 칸에 남는다(원래대로).
+const TAP_PICK = '[data-act="pickname"],[data-act="attpick"],[data-act="abpick"]';
+const TP = { b: null, x: 0, y: 0, pid: 0, eat: 0 };
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest && e.target.closest(TAP_PICK), ae = document.activeElement;
+  TP.b = b && e.button !== 2 && b.closest('.layer') && isField(ae) && ae.closest('.layer') ? b : null;
+  if (TP.b) Object.assign(TP, { x: e.clientX, y: e.clientY, pid: e.pointerId });
+}, true);
+document.addEventListener('pointercancel', () => { TP.b = null; }, true);
+document.addEventListener('pointerup', e => {
+  const b = TP.b; TP.b = null;
+  if (!b || e.pointerId !== TP.pid || Math.hypot(e.clientX - TP.x, e.clientY - TP.y) > 10 || !document.contains(b)) return;
+  TP.eat = Date.now(); b.click();
+  if (b.dataset.act !== 'abpick') { const ae = document.activeElement; if (isField(ae) && ae.closest('.layer')) { try { ae.blur(); } catch (_) {} } }
+}, true);
+// 뒤따르는 진짜 '누름' 은 그 자리(30px 안) · 0.8초 안이면 어디에 떨어지든 먹는다 — 넣고 다시 그려 후보 줄이 걷히면 그 자리에 다른 단추(셀 · 알약)가 올라와 있다
+document.addEventListener('click', e => { if (TP.eat && e.isTrusted && Date.now() - TP.eat < 800 && Math.hypot(e.clientX - TP.x, e.clientY - TP.y) < 30) { TP.eat = 0; e.preventDefault(); e.stopPropagation(); } }, true);
 document.addEventListener('focusout', () => {
   clearTimeout(typingT);
-  typingT = setTimeout(() => { if (!isField(document.activeElement)) document.body.classList.remove('typing'); }, 150);   // 칸에서 칸으로 옮길 땐 깜빡이지 않게
+  typingT = setTimeout(() => { if (!isField(document.activeElement)) typingOff(); }, 150);   // 칸에서 칸으로 옮길 땐 깜빡이지 않게
 });
 // 1109-G2 폭이 700px 을 넘나들면(아이패드 돌리기 · PC 창 크기) 새 기록 화면을 A ⇄ C 로 다시 그린다
 addEventListener('resize', () => { if (S.view === 'collect' && S.glm && S.glm !== glMode() && document.querySelector('.ph-body.gl-' + S.glm)) render(); });   // 1115-V2 패드를 돌리면 배치가 바뀐다
 addEventListener('resize', () => { const L = topLayer(); if (L && L.type === 'edit' && L.wide !== undefined && L.wide !== editWide()) render(); });
-if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (isField(document.activeElement)) keepInView(document.activeElement); else typingSync(); });
+if (window.visualViewport) visualViewport.addEventListener('resize', () => {
+  const ae = document.activeElement, open = kbOpen(), was = kbWas; kbWas = open;
+  if (!isField(ae)) { typingSync(); return; }
+  // 1129 B 아이패드 '키보드 내리기' · 아이폰 자판 접기는 칸에서 커서를 안 뺄 때가 있다 → 자판이 내려갔으면 쓰는 중이 아닌 것으로(저장 단추가 다시 보이게)
+  if (was && !open && ae.closest('.layer')) { typingOff(); return; }
+  if (open && ae.closest('.layer')) { clearTimeout(typingT); document.body.classList.add('typing'); }
+  keepInView(ae);
+});
 // 1108-B4 겹 화면 닫기 손짓 — ① 왼쪽 가장자리(24px)에서 오른쪽으로 밀기 ② 맨 위에서 머리줄을 아래로 끌기.
 //   손가락을 따라 움직이고, 폭(높이)의 ¼ 넘게 또는 빠르게 튕기면 닫히고, 못 미치면 제자리로. 쓰던 글이 있으면 먼저 묻는다.
 const SW = { el: null, mode: '', x0: 0, y0: 0, t0: 0, d: 0 };
