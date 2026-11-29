@@ -2813,8 +2813,17 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(92) 글', A.conflictText(b, c[1]), '나교역 — 12/6 LL 예배인도(예배팀 일정)와 헌금인도를 함께 맡음');
   sc.eq('(92) 고르기 판 설명(빨강): 인도 고를 때 · 헌금 고를 때 · 다른 예배는 없음', [J(A.pickNote(b, 'pa', SUN, 'lead', ['sun2'])), J(A.pickNote(b, 'pb', SUN, 'offer', ['ll'], ext)), A.pickNote(b, 'pb', SUN, 'offer', ['sun1'], ext)],
     [{ level: 'bad', text: '2부 헌금인도' }, { level: 'bad', text: 'LL 예배인도(예배팀)' }, null]);
-  sc.eq('(92) 챙길 것엔 직접 적은 것만 급함 한 줄 — 예배팀 것은 빼고', A.alertsOf(b, '2026-12-01', { ext }).items.filter(x => x.kind === 'leadoffer').map(x => x.cat), ['urgent']);   // 예배팀에서 가져온 인도자(LL)는 챙길 것에 안 넣음 (HB 11/29)
+  sc.eq('(92) 급함: 직접 적은 것 · 예배팀 것 둘 다', A.alertsOf(b, '2026-12-01', { ext }).items.filter(x => x.kind === 'leadoffer').map(x => x.cat), ['urgent', 'urgent']);   // 예배팀 것도 최종 — 급함에 (HB 11/29)
   sc.eq('(92) worshipClash 는 그대로(인도 · 헌금을 보지 않음)', A.worshipClash(b, ext, '2026-12-01', '2026-12-31').length, 0);
+}
+
+
+// (93) 예배팀 일정에 인도자가 있으면 분당 '빈 자리' 에 안 넣음 (1129 D3, HB 11/29 — 예배팀 배치는 최종)
+{
+  const SUN = '2026-12-06', b = A.normBook({ people: [{ id: 'pa', name: '가교역' }] });
+  const ext = { services: [{ date: SUN, service: '주일 2부', status: 'confirmed', leaders: [{ w: 'w', name: '가교역', pid: 'pa' }] }, { date: SUN, service: 'LL', status: 'confirmed', leaders: [{ w: 'x', name: '모르는이' }] }] };
+  const bd = (e) => A.alertsOf(b, '2026-12-01', { ext: e }).items.filter(x => x.cat === 'bd' && x.kind === 'lead' && x.date === SUN).map(x => x.main);
+  sc.eq('(93) 2부는 예배팀 인도자 있음 → 빠짐 · LL 은 이름이 안 맞아 비어 있음 → 남음 · 받은 것 없으면 둘 다', [bd(ext), bd(null)], [['LL 예배인도'], ['2부 예배인도', 'LL 예배인도']]);
 }
 
 sc.done();
