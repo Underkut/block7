@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1129-7';
+const APP_VERSION = 'v. 26-1129-8';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1063,6 +1063,7 @@ function conflictText(book, c, pm) {
     case 'away': return `${nm} — ${mdOf(c.date)} 부재${c.note ? '(' + c.note + ')' : ''}인데 ${c.slot ? '분당 ' + lab : '부산 일정'}`;
     case 'pin': return `${nm} — ${c.tag} 주에는 분당에 있어야 하는데 부산 일정 (${mdOf(c.date)})`;
     case 'staff': return `${mdOf(c.date)} 극동방송 주인데 동행 스텝이 비어 있습니다`;
+    case 'leadoffer': return `${nm} — ${mdOf(c.date)} ${svcI(c.svc).short} 예배인도${c.ws ? '(예배팀 일정)' : ''}와 헌금인도를 함께 맡음`;
     case 'worship': return `${nm} — ${mdOf(c.date)}(${DOWS[dowOf(c.date)]}) 부산에 있는데 분당 ${c.service} 예배팀(${c.part})${c.tentative ? ' · 예배팀 로테이션 미정' : ''}`;
   }
   return '';
@@ -1122,16 +1123,40 @@ function wsLeadCell(book, ext, date, svc) {
   if (w.miss.length) return { mode: 'miss', pids: [], miss: w.miss, tentative: w.tentative };
   return { mode: 'none' };
 }
+/* ---- 같은 예배에서 예배인도 + 헌금인도 한 사람 ✗ (1129 D, HB 11/29) ----
+   2부 · LL 만(인도 자리가 있는 예배). 인도자 = HB 가 적은 값, 비었으면 예배팀 일정에서 맞춘 분(wsLead — 미정이어도 빨강, HB).
+   헌금은 책 자리만. 한 겹침에 두 자리(slot = 헌금 · slot2 = 인도) — 칸 둘 다 빨강, 알림은 한 줄. */
+function leadsFor(book, ext, date, svc) {
+  const s = (book.slots || []).find(x => x.id === slotId(date, svc, 'lead') && !x.del);
+  if (s && ((s.who || []).length || s.txt)) return { pids: s.who || [], ws: false };
+  return { pids: wsLead(book, ext, date, svc).pids, ws: true };
+}
+function leadOfferClash(book, ext, from, to) {
+  const out = [];
+  for (const sun of Array.from(new Set(live(book.slots).filter(x => x.date >= from && x.date <= to).map(x => sunOf(x.date))).values()).concat(
+    ext && Array.isArray(ext.services) ? ext.services.filter(x => x && x.date >= from && x.date <= to).map(x => x.date) : []))
+    for (const svc of ['sun2', 'll']) { const d = svcDate(sun, svc); if (d < from || d > to) continue;
+      const o = (book.slots || []).find(x => x.id === slotId(d, svc, 'offer') && !x.del); if (!o) continue;
+      const L = leadsFor(book, ext, d, svc);
+      for (const pid of L.pids) if ((o.who || []).includes(pid) && !out.some(c => c.slot === o.id && c.pid === pid))
+        out.push({ level: 'bad', kind: 'leadoffer', date: d, pid, slot: o.id, slot2: slotId(d, svc, 'lead'), svc, ws: L.ws });
+    }
+  return out;
+}
 // 칸마다 가장 센 표시 — { 자리 id 또는 방문 id: 'bad' | 'warn' }
 function levelMap(list) {
   const m = {};
-  for (const c of list) for (const k of [c.slot, c.visit]) if (k && m[k] !== 'bad') m[k] = c.level;
+  for (const c of list) for (const k of [c.slot, c.slot2, c.visit]) if (k && m[k] !== 'bad') m[k] = c.level;
   return m;
 }
 // 고르기 판: 그 사람을 이 자리(들)에 넣으면 무엇이 걸리나 (부산에 있음 / 맡지 않는 일 · 예배)
-function pickNote(book, pid, date, role, svcs) {
+function pickNote(book, pid, date, role, svcs, ext) {
   const a = awayOn(book, pid, date); if (a) return { level: 'bad', text: '부재' + (a.note ? ' · ' + a.note : '') };
   const v = busyOn(book, pid, date); if (v) return { level: 'bad', text: mdOf(v.date) + ' 부산' };
+  for (const sv of (svcs || []).filter(x => x === 'sun2' || x === 'll')) {   // 같은 예배 예배인도 ↔ 헌금인도 (1129 D)
+    if (role === 'lead') { const o = (book.slots || []).find(x => x.id === slotId(date, sv, 'offer') && !x.del); if (o && (o.who || []).includes(pid)) return { level: 'bad', text: svcI(sv).short + ' 헌금인도' }; }
+    if (role === 'offer') { const L = leadsFor(book, ext, date, sv); if (L.pids.includes(pid)) return { level: 'bad', text: svcI(sv).short + ' 예배인도' + (L.ws ? '(예배팀)' : '') }; }
+  }
   const p = book.people.find(x => x.id === pid), r0 = role === 'notice' ? 'offer' : role;   // WN 광고는 헌금 맡는 분
   if (p && !p.roles.includes(r0)) return { level: 'warn', text: "'" + PROLES[r0] + "' 안 맡음" };
   const off = (svcs || []).filter(s => p && !canDo(p, s, role, date));
@@ -1276,7 +1301,7 @@ function ddText(n) { return n === 0 ? '오늘' : n > 0 ? 'D-' + n : 'D+' + -n; }
 function weekWindow(mode, today, sun) { const from = mode === 'up' ? today : sun, to = addDays(from, 6), a = sunOf(from), b = sunOf(to); return { from, to, suns: a === b ? [a] : [a, b] }; }
 // 카드 오른쪽 위 알약 — 오늘 · 내일 · N일 뒤(두 주 안). 지난 날 · 먼 날은 비움
 function soonText(today, date) { const n = dDay(today, date); return n === 0 ? '오늘' : n === 1 ? '내일' : n > 1 && n < 14 ? n + '일 뒤' : ''; }
-const AL_SUB = { overlap: '겹침', away: '부재', role: '맡지 않는 일', gone: '지운 사람', twice: '두 주 연속', pin: '고정 조건', staff: '극동방송 동행' };
+const AL_SUB = { overlap: '겹침', away: '부재', role: '맡지 않는 일', gone: '지운 사람', twice: '두 주 연속', pin: '고정 조건', staff: '극동방송 동행', leadoffer: '인도 · 헌금' };
 const AL_COL = { away: 'who', role: 'who', gone: 'who', twice: 'who', pin: 'who', staff: 'mate', worship: 'who' };
 function alertsOf(book, today, o) {
   o = o || {}; const e0 = alertEnd(today), endB = isYmd(o.endB) ? o.endB : e0, endD = isYmd(o.endD) ? o.endD : e0;   // 갈래마다 끝날(2b) — 없으면 두 달
@@ -1287,7 +1312,7 @@ function alertsOf(book, today, o) {
   // 급함 — 취소 기한 (숙소마다)
   if (!st) for (const v of vs) v.stay.forEach((s, i) => { if (cancelSoon(s, today)) add('urgent', 'cancel', s.cancelBy, (s.name || '숙소') + ' 취소 기한' + (s.cancelAt ? ' ' + s.cancelAt : ''), vsub(v), '숙소 판', { visit: v.id, col: 'cancel', i }, s.cancelAt); });
   // 겹침(빨강 → 급함) · 확인 거리(노랑 → 확인)
-  for (const c of conflicts(book, today, end, today).concat(worshipClash(book, o.ext, today, end))) {
+  for (const c of conflicts(book, today, end, today).concat(leadOfferClash(book, o.ext, today, end), worshipClash(book, o.ext, today, end))) {
     if (c.kind === 'stay' || !inR(c.date)) continue;   // 숙소 미정은 부산 갈래에서 (기준 하나: 두 달)
     const to = c.slot ? { pick: c.slot } : vs.some(v => v.id === c.visit) ? { visit: c.visit, col: AL_COL[c.kind] || '' } : { newvisit: c.date };
     add(c.level === 'bad' ? 'urgent' : 'chk', c.kind, c.date, conflictText(book, c, pm), c.kind === 'worship' ? (c.tentative ? '예배팀 미정' : '예배팀') : AL_SUB[c.kind] || '',
