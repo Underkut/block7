@@ -94,7 +94,7 @@ this.A = { APP_VERSION, SVC, GRID, sunOf, busanFri, monthSundays, addMonths, svc
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
   ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead,
-  wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadOfferClash };`, ctx);
+  wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -125,7 +125,7 @@ sc.eq('③ 자리: 모르는 역할 · 수요일이 아닌 수요 자리 · 시�
 sc.eq('③ 방문: 없는 날짜 · 모르는 머리글은 버림 · 숙소 모르는 값은 기본값 · 수요일 방문도 된다', J(raw.visits.map(v => [v.id, v.stay])), [['v|2026-11-15', [{ kind: 'hotel', name: '호텔 A', status: '', cost: 0, nights: 0, for: '' }]], ['v|2026-12-31', []]]);
 sc.eq('③ 머무는 날은 요일 글자만', raw.visits[1].days, '수목');
 sc.eq('③ 교회 일정 표시: 같은 표시 한 번 · 빈 것 버림', raw.marks[0].tags, ['성찬주']);
-sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [] });
+sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [] });
 
 // ④ 맞추기
 const base = A.normBook(null);
@@ -2834,6 +2834,52 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1130) 특이사항도 빈 줄을 지키며 줄바꿈 — 상세 판은 줄 나눔에서 빈 줄을 안 버림 · 목록 · 요약 표는 escNl', [/String\(x\.text \|\| ''\)\.split\(\/\\r\?\\n\/\)\)/.test(HTML), /byCat\[k\]\.push\(escNl\(x\.text\)\)/.test(HTML), /red\.map\(escNl\)/.test(HTML)], [true, true, true]);
   const sh = HTML.slice(HTML.indexOf('function staySubH('), HTML.indexOf('// 교역자가 직접 적은 칸이면'));
   sc.eq('(1130) 취소 · 환불 글은 기한과 무관하게 빨강(badc)', [/class="badc"/.test(sh), /cancelSoon/.test(sh)], [true, false]);
+}
+
+// (1130-2) ② 사용자 2 · 7, HB 3
+{
+  // 사용자 2: 담임목사님(kind other)이 '부산' 을 켜면 부산 일정 교역자 목록에
+  const b = A.normBook({ people: [{ id: 'pa', name: '가교역', roles: ['busan'] }, { id: 'pb', name: '나교역', roles: ['preach'] },
+    { id: 'po', name: '담임목사님', kind: 'other', roles: ['preach', 'busan'] }, { id: 'pq', name: '초청강사', kind: 'other', roles: ['preach'] }, { id: 'pl', name: '다성도', kind: 'lay', roles: ['lead', 'busan'] }] });
+  const w = A.busanWhoList(b);
+  sc.eq('(1130-2) 부산 교역자 목록: 부산 켠 담임 · 초청이 맡는 분에 · 안 켠 초청 · 성도 인도자는 없음', [w.mine.map(p => p.id), w.other.map(p => p.id)], [['pa', 'po'], ['pb']]);
+  // 사용자 7: 시각만 바꾸고 요일은 그대로 · 시각 칸이 판을 다시 그리지 않음
+  sc.eq('(1130-2) 교통 시각 바꾸기 — 요일 그대로 · 빈 시각은 요일만', [A.trvTimeSet('토 09:00', '10:30'), A.trvTimeSet('', '07:05'), A.trvTimeSet('금 08:00', ''), A.trvTimeSet('금', 'xx')], ['토 10:30', '07:05', '금', '금']);
+  const ch = HTML.slice(HTML.indexOf("if (t.dataset.devtm !== undefined)"), HTML.indexOf("if (isStaff() && (t.dataset.df === 'cancelBy'"));
+  const sp = HTML.slice(HTML.indexOf("if (t.dataset.spf === 'tm')"), HTML.indexOf("if (t.dataset.spf === 'tm')") + 200);
+  const ca = HTML.slice(HTML.indexOf("if (t.dataset.df === 'cancelAt')"), HTML.indexOf("if (t.dataset.df === 'cancelAt')") + 160);
+  sc.eq('(1130-2) 시각 칸(교통 · 예배 · 특별예배 · 취소 시각)은 고를 때 다시 그리지 않음 — 아이폰 휠이 닫히던 것', [/renderPane/.test(ch), /renderPane/.test(sp), /renderPane/.test(ca), /trvTimeSet/.test(ch)], [false, false, false, true]);
+  sc.eq('(1130-2) 날짜 · 시각 칸은 기본 모양을 걷어 왼쪽 여백(그림 자리)이 먹게', [/\.inp\[type=date\],\.inp\[type=time\]\{-webkit-appearance:none;appearance:none;/.test(HTML), /\.inp\[type=time\]\{min-width:132px\}/.test(HTML)], [true, true]);
+
+  // HB 3: 성별 — 남자 = 호텔 · 여자 = 성도님 댁
+  const SUN = '2026-12-13', v0 = { id: A.visitId(SUN), who: ['pa'], days: '토일', stay: [{ kind: 'home', name: '댁', status: 'done' }] };
+  const bk = A.normBook({ people: [{ id: 'pa', name: '가교역', roles: ['busan'] }, { id: 'pf', name: '라교역', roles: ['busan'] }], visits: [v0] });
+  sc.eq('(1130-2) 성별 모름 → 아무 표시 없음', A.sexStayMiss(bk, A.live(bk.visits)[0]), []);
+  sc.eq('(1130-2) 남자 고르기 · 같은 것 또 누르면 비움 · 바뀐 것 없으면 false', [A.setSex(bk, 'pa', 'm', 'u', 5), A.sexOf(bk, 'pa'), A.setSex(bk, 'pa', 'm', 'u', 6), A.sexOf(bk, 'pa'), A.setSex(bk, 'pa', 'x', 'u', 7), A.setSex(bk, 'pa', 'm', 'u', 8)], [true, 'm', true, '', false, true]);
+  const v = A.live(bk.visits)[0];
+  sc.eq('(1130-2) 남자 교역자가 성도님 댁 → 숙소 0번이 어긋남', J(A.sexStayMiss(bk, v)), [{ pid: 'pa', s: 'm', bad: [0] }]);
+  const cs = A.conflicts(bk, '2026-12-01', '2026-12-31', '2026-12-01').filter(c => c.kind === 'sex');
+  sc.eq('(1130-2) 겹침 검사: 빨강 · 그 줄 빨강(levelMap)', [cs.map(c => c.level), A.levelMap(cs)[v.id]], [['bad'], 'bad']);
+  sc.eq('(1130-2) 글', A.conflictText(bk, cs[0]), '가교역 — 12/13 부산 숙소가 호텔이 아닙니다(남자 교역자)');
+  const al = A.alertsOf(bk, '2026-12-01').items.filter(x => x.kind === 'sex');
+  sc.eq('(1130-2) 알림 판 급함 · 누르면 숙소 판 그 줄', J(al.map(x => [x.cat, x.to])), [['urgent', { visit: v.id, col: 'stay', i: 0 }]]);
+  sc.eq('(1130-2) 지난 주 기록에는 안 깖', A.conflicts(bk, '2026-12-01', '2026-12-31', '2026-12-20').filter(c => c.kind === 'sex').length, 0);
+  // 호텔이면 괜찮음 · 여자는 댁이어야
+  const b2 = J(bk); b2.visits[0].stay = [{ kind: 'hotel', name: '호텔', status: 'done' }];
+  sc.eq('(1130-2) 남자 + 호텔 = 괜찮음', A.sexStayMiss(b2, b2.visits[0]), []);
+  A.setSex(b2, 'pa', 'f', 'u', 9);
+  sc.eq('(1130-2) 여자 + 호텔 = 어긋남 · 글', [J(A.sexStayMiss(b2, b2.visits[0])), A.conflictText(b2, A.conflicts(b2, '2026-12-01', '2026-12-31', '2026-12-01').find(c => c.kind === 'sex'))],
+    [[{ pid: 'pa', s: 'f', bad: [0] }], '가교역 — 12/13 부산 숙소가 성도님 댁이 아닙니다(여자 교역자)']);
+  // 동행 몫(for) · 취소한 숙소는 안 봄 · 숙소 없으면 짐작 안 함
+  b2.visits[0].stay = [{ kind: 'hotel', name: '호텔', status: 'cancel' }, { kind: 'hotel', name: '호텔', for: '동행', status: 'done' }, { kind: 'home', name: '댁', status: 'done' }];
+  sc.eq('(1130-2) 동행 몫 · 취소 숙소는 빼고 봄', A.sexStayMiss(b2, b2.visits[0]), []);
+  b2.visits[0].stay = [];
+  sc.eq('(1130-2) 숙소 없음 → 짐작 안 함', A.sexStayMiss(b2, b2.visits[0]), []);
+  // 저장: 새 목록 gend — 사람 줄 · 쓰는 칸 그대로, 맞추기에서 남음
+  sc.eq('(1130-2) 사람 줄에 성별 칸 없음 · 쓰는 칸 b18 그대로', [Object.keys(bk.people.find(p => p.id === 'pa')).includes('s'), A.WRITE_FIELD], [false, 'b18']);
+  const old = J(bk); delete old.gend; old.at = 999;   // 낡은 앱이 쓴 책(gend 모름)
+  sc.eq('(1130-2) 낡은 앱 책과 합쳐도 성별이 남음 · 다듬기는 모르는 값 버림', [A.sexOf(A.mergeBook(bk, old), 'pa'), A.normGend({ id: 'g|pa', s: 'x' }), A.normGend({ id: 'x|pa', s: 'm' })], ['m', null, null]);
+  sc.eq('(1130-2) 사람 편집 화면 남 · 여 단추(성도 인도자 빼고) · 교역자 앱은 못 고침', [/data-sex="\$\{k\}"/.test(HTML), /if \(d\.sex && d\.pid\) \{ if \(isStaff\(\)\) return;/.test(HTML)], [true, true]);
 }
 
 sc.done();

@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1130-2';
+const APP_VERSION = 'v. 26-1130-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -522,6 +522,44 @@ function normSat(o) {
   b.memo = str(o.memo, 300);
   return b.c || b.names.length || b.memo ? b : null;
 }
+/* ---- 교역자 성별 · 숙소 (1130 ② HB 3, HB 11/30) ----
+   남자 교역자는 호텔, 여자 교역자는 성도님 댁 — 아니면 그 부산 일정 줄이 빨강 · 알림 판 '급함'(겹침 검사 conflicts 의 kind 'sex').
+   자료는 책의 새 목록 gend(한 줄 = 한 사람, id 'g|사람 id', s = 'm' | 'f'). 사람 줄(people)에 칸을 더하지 않은 까닭은 토요 모임과 같다 —
+   낡은 앱은 모르는 칸을 떨군 채 사람 목록을 통째로 다시 쓴다. 새 목록 열쇠는 낡은 앱이 안 쓰니 계정(set merge)에 남는다 → WRITE_FIELD 그대로(b18).
+   고치는 사람은 HB 만(교역자 칸 · absorb 에 없음). 숙소 판단: 동행 몫(for 가 적힌 줄) · 취소한 숙소는 빼고 본다 · 숙소가 없으면 짐작하지 않는다(숙소 미정 줄이 따로). */
+const SEX_STAY = { m: 'hotel', f: 'home' }, SEX_NAME = { m: '남', f: '여' };
+function gendId(pid) { return 'g|' + String(pid || ''); }
+function normGend(o) {
+  if (!o || typeof o !== 'object' || !/^g\|.{1,78}$/.test(String(o.id || ''))) return null;
+  const b = base(o); if (b.del) return b;
+  if (o.s !== 'm' && o.s !== 'f') return null; b.s = o.s;
+  return b;
+}
+function sexOf(book, pid) { const g = live(book && book.gend).find(x => x.id === gendId(pid)); return g ? g.s : ''; }
+// 고르기 — 같은 것을 한 번 더 누르면 비움(지우기 표지). 바뀐 것이 없으면 false
+function setSex(book, pid, s, by, now) {
+  if (!book.gend) book.gend = [];
+  const cur = sexOf(book, pid), next = s === 'm' || s === 'f' ? (s === cur ? '' : s) : '';
+  if (next === cur) return false;
+  return next ? put(book, 'gend', { id: gendId(pid), s: next }, by, now) : drop(book, 'gend', gendId(pid), by, now);
+}
+// 교통 줄의 때 글('토 10:00') — 요일은 그대로 두고 시각만 바꾼다(빈 시각이면 요일만) (1130 ② — 시각 칸이 다시 그리지 않고 부름)
+function trvTimeSet(time, hm) { const m = /^([일월화수목금토])/.exec(time || ''); return ((m ? m[1] + ' ' : '') + (/^\d\d:\d\d$/.test(hm || '') ? hm : '')).trim(); }
+// 부산 일정 '교역자' 고르기 목록 (1130 ② 사용자 2) — mine = '부산' 을 맡는 교역자 + 담임 · 초청 중 '부산' 을 켠 분, other = '부산' 을 안 맡는 교역자.
+//   예전엔 교역자(!kind)만 걸러 담임목사님(kind 'other')은 '부산' 을 켜도 목록에 없었다. 성도 인도자(lay)는 '예배' 칸에서 고른다.
+function busanWhoList(book) {
+  const ps = live(book.people).filter(p => !p.kind || (p.kind === 'other' && p.roles.includes('busan'))).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  return { mine: ps.filter(p => p.roles.includes('busan')), other: ps.filter(p => !p.roles.includes('busan')) };
+}
+// 그 부산 일정에서 성별과 숙소가 안 맞는 교역자 [{ pid, s, bad: [숙소 줄 번호] }] — 성별을 모르는 분 · 숙소 없는 일정은 빈 목록
+function sexStayMiss(book, v) {
+  const st = ((v && v.stay) || []).map((s, i) => ({ s, i })).filter(x => !x.s.for && x.s.status !== 'cancel'); if (!st.length) return [];
+  const out = [];
+  for (const pid of (v.who || [])) { const sx = sexOf(book, pid); if (!sx) continue;
+    const bad = st.filter(x => (x.s.kind === 'home' ? 'home' : 'hotel') !== SEX_STAY[sx]).map(x => x.i);
+    if (bad.length) out.push({ pid, s: sx, bad }); }
+  return out;
+}
 // 모임 목록 — 저장된 것이 하나도 없으면(지운 표지도 없으면) 처음 셋
 function satList(book) {
   const own = book.satm || [];
@@ -660,7 +698,7 @@ function bulOf(book, ym) {
   if (at < 0) { const a = live(book.people).find(p => p.id === set.p); if (!a) return ''; at = ord.filter(p => p.name.localeCompare(a.name, 'ko') < 0).length - 1; }   // 순번에서 빠진 분이면 그 이름 다음 분부터
   return ord[(((at + monthDiff(set.ym, ym)) % ord.length) + ord.length) % ord.length].id;
 }
-const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat };   // satm · sats = 토요 모임 · 대처 기록(1128 D)
+const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②)
 function normBook(o) {
   const b = { v: 1, at: num(o && o.at) };
   for (const [k, fn] of Object.entries(LISTS)) {
@@ -1043,6 +1081,7 @@ function conflicts(book, from, to, today) {
       if (prev) out.push({ level: 'warn', kind: 'twice', date: v.date, pid, visit: v.id, prev: prev.date });
     }
     if (today && v.date >= today && v.date <= addDays(today, 14) && stayState(v) !== 'done') out.push({ level: 'warn', kind: 'stay', date: v.date, visit: v.id });
+    for (const x of sexStayMiss(book, v)) out.push({ level: 'bad', kind: 'sex', date: v.date, pid: x.pid, visit: v.id, sx: x.s, i: x.bad[0] });   // 남자 = 호텔 · 여자 = 성도님 댁 (1130 ② HB 3)
   }
   for (const m of live(book.marks)) if (inW(m.sun) && m.tags.includes('극동방송')) {
     const wv = vs.filter(v => sunOf(v.date) === m.sun);
@@ -1063,6 +1102,7 @@ function conflictText(book, c, pm) {
     case 'away': return `${nm} — ${mdOf(c.date)} 부재${c.note ? '(' + c.note + ')' : ''}인데 ${c.slot ? '분당 ' + lab : '부산 일정'}`;
     case 'pin': return `${nm} — ${c.tag} 주에는 분당에 있어야 하는데 부산 일정 (${mdOf(c.date)})`;
     case 'staff': return `${mdOf(c.date)} 극동방송 주인데 동행 스텝이 비어 있습니다`;
+    case 'sex': return `${nm} — ${mdOf(c.date)} 부산 숙소가 ${c.sx === 'f' ? '성도님 댁이 아닙니다(여자 교역자)' : '호텔이 아닙니다(남자 교역자)'}`;
     case 'leadoffer': return `${nm} — ${mdOf(c.date)} ${svcI(c.svc).short} 예배인도${c.ws ? '(예배팀 일정)' : ''}와 헌금인도를 함께 맡음`;
     case 'worship': return `${nm} — ${mdOf(c.date)}(${DOWS[dowOf(c.date)]}) 부산에 있는데 분당 ${c.service} 예배팀(${c.part})${c.tentative ? ' · 예배팀 로테이션 미정' : ''}`;
   }
@@ -1301,8 +1341,8 @@ function ddText(n) { return n === 0 ? '오늘' : n > 0 ? 'D-' + n : 'D+' + -n; }
 function weekWindow(mode, today, sun) { const from = mode === 'up' ? today : sun, to = addDays(from, 6), a = sunOf(from), b = sunOf(to); return { from, to, suns: a === b ? [a] : [a, b] }; }
 // 카드 오른쪽 위 알약 — 오늘 · 내일 · N일 뒤(두 주 안). 지난 날 · 먼 날은 비움
 function soonText(today, date) { const n = dDay(today, date); return n === 0 ? '오늘' : n === 1 ? '내일' : n > 1 && n < 14 ? n + '일 뒤' : ''; }
-const AL_SUB = { overlap: '겹침', away: '부재', role: '맡지 않는 일', gone: '지운 사람', twice: '두 주 연속', pin: '고정 조건', staff: '극동방송 동행', leadoffer: '인도 · 헌금' };
-const AL_COL = { away: 'who', role: 'who', gone: 'who', twice: 'who', pin: 'who', staff: 'mate', worship: 'who' };
+const AL_SUB = { overlap: '겹침', away: '부재', role: '맡지 않는 일', gone: '지운 사람', twice: '두 주 연속', pin: '고정 조건', staff: '극동방송 동행', leadoffer: '인도 · 헌금', sex: '숙소 · 성별' };
+const AL_COL = { away: 'who', role: 'who', gone: 'who', twice: 'who', pin: 'who', staff: 'mate', worship: 'who', sex: 'stay' };
 function alertsOf(book, today, o) {
   o = o || {}; const e0 = alertEnd(today), endB = isYmd(o.endB) ? o.endB : e0, endD = isYmd(o.endD) ? o.endD : e0;   // 갈래마다 끝날(2b) — 없으면 두 달
   const end = endB > endD ? endB : endD, pm = peopleMap(book), out = [], inR = (d) => isYmd(d) && d >= today && d <= end;   // 겹침 · 확인은 긴 쪽
@@ -1314,7 +1354,7 @@ function alertsOf(book, today, o) {
   // 겹침(빨강 → 급함) · 확인 거리(노랑 → 확인)
   for (const c of conflicts(book, today, end, today).concat(leadOfferClash(book, o.ext, today, end), worshipClash(book, o.ext, today, end))) {
     if (c.kind === 'stay' || !inR(c.date)) continue;   // 숙소 미정은 부산 갈래에서 (기준 하나: 두 달)
-    const to = c.slot ? { pick: c.slot } : vs.some(v => v.id === c.visit) ? { visit: c.visit, col: AL_COL[c.kind] || '' } : { newvisit: c.date };
+    const to = c.slot ? { pick: c.slot } : vs.some(v => v.id === c.visit) ? Object.assign({ visit: c.visit, col: AL_COL[c.kind] || '' }, c.kind === 'sex' ? { i: c.i } : {}) : { newvisit: c.date };
     add(c.level === 'bad' ? 'urgent' : 'chk', c.kind, c.date, conflictText(book, c, pm), c.kind === 'worship' ? (c.tentative ? '예배팀 미정' : '예배팀') : AL_SUB[c.kind] || '',
       to.pick ? '고르기 판' : to.newvisit ? '부산 일정 더하기' : '부산 일정 판', to);
   }
