@@ -287,6 +287,8 @@ BLOCK7·Sweeter 작업과 **같은 때에 돌려도 된다** (2026-10-10 HB 물�
   서버 `rotaChg` 는 `chgAt` 칸만 물어 걸린 책만 읽고 **그 두 칸만 지운다**(책에 다른 것을 쓰지 말 것) · 스위치는 `rotapush/{uid}` 의 `chg`(없으면 켜짐) · `test_rotation` (87)~(90) · `test_rotapush` ⑨ · e2e `rotapush` ⑤ · `rota` ㉛.
 - **토요 모임(1128 D)**: 모임 목록 = 책의 `satm`(목록 관리 '토요 모임 목록', 처음 셋 오벧에돔 · 중고등부 교사 · 예배팀), 대처 기록 = 책의 `sats`(부산 일정 × 모임 한 줄) — 판단은 `rotation-core` 의 `satCheck`(도착 = 내려감 출발 + `ARRIVE_H` 시간 · 토요일에 머물 때만 · 교통편 시각이 없으면 짐작 안 함). HB 만 쓴다(교역자 칸 · `absorb` 에 넣지 말 것).
   ⚠️ 방문 줄(`visits[].sat`)이나 `opts` 종류로 옮기지 말 것 — 낡은 앱이 모르는 칸 · 종류를 떨군 채 그 목록을 통째로 다시 써서 지운다. 새 목록 열쇠는 낡은 앱이 안 쓰니 계정(set merge)에 남는다(`test_rotation` (85) · e2e ㉚). 그래서 `WRITE_FIELD` 도 안 올렸다(올리면 그 칸을 모르는 알림 서버가 책을 못 읽는다).
+- **교역자 성별(1130 ②, HB 11/30)**: 책의 새 목록 `gend`(`g|사람 id` · `s` = m · f, HB 만) — 사람 줄(`people`)에 칸을 더하지 말 것(토요 모임과 같은 까닭 · `WRITE_FIELD` 그대로).
+  남자 = 호텔 · 여자 = 성도님 댁이 아니면 겹침 검사 kind `sex`(빨강 → 부산 줄 · 알림 판 급함). 판단은 core `sexStayMiss` 한 곳(동행 몫 · 취소한 숙소 빼고 · 숙소 없으면 짐작 안 함) · `test_rotation` (1130-2).
 - **부산 교역자는 `visits` 한 곳에만** 적는다. 예배 구성의 '부산 교역자' 줄은 거기서 읽어 보여 준다(두 시트가 어긋나던 까닭).
 - **예배팀 일정(R13)**: 서버 `gcal-functions/src/worship.js`(+ `worship-core.js` · `test_worship`)가 2시간마다 예배팀 API 를 **읽기만** 해 `rota/{HB}/ext/worship` 에 기간 통째로 바꿔 끼운다(쓰기 규칙 없음 = 서버만). 열쇠는 Secret Manager `SCHEDULE_API_KEY` — 값을 코드 · 저장소 · 로그 · 화면에 두지 말 것, 앱이 예배팀 API 를 직접 부르지 말 것.
   저장하는 사람은 **인도자 전원 + 우리 명단 분만**(나머지 팀원은 버림 — 예배팀 개발자께 한 약속). 이름 맞추기 명단은 HB 앱이 문서 맨 위 `wkeys`(+ `wpull`)에 적는다 — 책(`b10`)에 넣지 말 것. 겹침은 `worshipClash` (미정 = 노랑). 순서는 `docs/rotation/worship-setup.md`.
