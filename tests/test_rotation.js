@@ -94,7 +94,7 @@ this.A = { APP_VERSION, SVC, GRID, sunOf, busanFri, monthSundays, addMonths, svc
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
   ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead,
-  wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY };`, ctx);
+  wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -2859,7 +2859,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const v = A.live(bk.visits)[0];
   sc.eq('(1130-2) 남자 교역자가 성도님 댁 → 숙소 0번이 어긋남', J(A.sexStayMiss(bk, v)), [{ pid: 'pa', s: 'm', bad: [0] }]);
   const cs = A.conflicts(bk, '2026-12-01', '2026-12-31', '2026-12-01').filter(c => c.kind === 'sex');
-  sc.eq('(1130-2) 겹침 검사: 빨강 · 그 줄 빨강(levelMap)', [cs.map(c => c.level), A.levelMap(cs)[v.id]], [['bad'], 'bad']);
+  sc.eq('(1130-2) 겹침 검사: 빨강(급함 몫) · 줄은 안 칠함 — 겹침 표시 없음(levelMap, ②-2 HB)', [cs.map(c => c.level), A.levelMap(cs)[v.id]], [['bad'], undefined]);
   sc.eq('(1130-2) 글', A.conflictText(bk, cs[0]), '가교역 — 12/13 부산 숙소가 호텔이 아닙니다(남자 교역자)');
   const al = A.alertsOf(bk, '2026-12-01').items.filter(x => x.kind === 'sex');
   sc.eq('(1130-2) 알림 판 급함 · 누르면 숙소 판 그 줄', J(al.map(x => [x.cat, x.to])), [['urgent', { visit: v.id, col: 'stay', i: 0 }]]);
@@ -2880,6 +2880,24 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const old = J(bk); delete old.gend; old.at = 999;   // 낡은 앱이 쓴 책(gend 모름)
   sc.eq('(1130-2) 낡은 앱 책과 합쳐도 성별이 남음 · 다듬기는 모르는 값 버림', [A.sexOf(A.mergeBook(bk, old), 'pa'), A.normGend({ id: 'g|pa', s: 'x' }), A.normGend({ id: 'x|pa', s: 'm' })], ['m', null, null]);
   sc.eq('(1130-2) 사람 편집 화면 남 · 여 단추(성도 인도자 빼고) · 교역자 앱은 못 고침', [/data-sex="\$\{k\}"/.test(HTML), /if \(d\.sex && d\.pid\) \{ if \(isStaff\(\)\) return;/.test(HTML)], [true, true]);
+}
+
+// (1130-2b) ②-2 HB: 시각 칸은 끝에서 멈추는 시 · 분 고르기 · 성별 숙소는 그 숙소 글만 빨강
+{
+  sc.eq('(1130-2b) 부산 일정 판에 기본 시각 칸(type=time — 아이폰 휠이 끝없이 돎) 없음 · 네 자리 모두 tmPick', [(HTML.match(/type="time"/g) || []).length, (HTML.match(/\$\{tmPick\(/g) || []).length], [0, 4]);
+  const ctx2 = { console }; vm.createContext(ctx2);
+  const src = HTML.slice(HTML.indexOf('function tmPick('), HTML.indexOf('function svTmGet('));
+  vm.runInContext(src + ';this.tmPick = tmPick;', ctx2);
+  const h = ctx2.tmPick('data-dttime="0"', '14:38', 1), h5 = ctx2.tmPick('data-x="1"', '07:03', 5), he = ctx2.tmPick('data-x="1"', '', 5, true);
+  sc.eq('(1130-2b) 시 00~23(+ 비움) · 교통 분 00~59 · 고른 값 · 5분 간격에도 옛 값(03) 남김 · 막음',
+    [(h.match(/data-tmh[^]*?<\/select>/)[0].match(/<option/g) || []).length, (h.match(/data-tmm[^]*?<\/select>/)[0].match(/<option/g) || []).length, /value="14" selected/.test(h), /value="38" selected/.test(h),
+     (h5.match(/data-tmm[^]*?<\/select>/)[0].match(/<option/g) || []).length, /value="3" selected/.test(h5), /value="" selected/.test(he), (he.match(/disabled/g) || []).length],
+    [25, 60, true, true, 13, true, true, 2]);
+  sc.eq('(1130-2b) 바뀜 처리 둘(부산 일정 판 · 특별예배)이 시 · 분 고르기를 시각 칸처럼 읽음(tmProxy)', (HTML.match(/const t = tmProxy\(e\.target\)/g) || []).length, 2);
+  const b = A.normBook({ people: [{ id: 'pa', name: '가교역', roles: ['busan'] }], visits: [{ id: A.visitId('2026-12-13'), who: ['pa'], days: '토일', stay: [{ kind: 'hotel', name: '호텔', status: 'done' }, { kind: 'home', name: '댁', status: 'done' }] }], gend: [{ id: 'g|pa', s: 'm', at: 1 }] });
+  sc.eq('(1130-2b) 남자 + 호텔 · 댁 두 줄 → 댁(1번)만 빨강', [...A.sexBadSet(b, b.visits[0])], [1]);
+  const lm = HTML.slice(HTML.indexOf('function levelMap('), HTML.indexOf('function levelMap(') + 300);
+  sc.eq('(1130-2b) 성별 숙소는 줄 칠하기 · 겹침 표시에서 뺌 · 카드 · 표의 그 숙소 글은 빨강', [/c\.kind !== 'sex'/.test(lm), /sxb\.has\(i\) \? `<span class="badc">/.test(HTML), /sexBadSet\(S\.book, v\)\.has\(v\.stay\.indexOf\(x\)\) \? ' bad'/.test(HTML)], [true, true, true]);
 }
 
 sc.done();

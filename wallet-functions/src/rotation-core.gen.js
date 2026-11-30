@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1130-3';
+const APP_VERSION = 'v. 26-1130-4';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -545,6 +545,8 @@ function setSex(book, pid, s, by, now) {
 }
 // 교통 줄의 때 글('토 10:00') — 요일은 그대로 두고 시각만 바꾼다(빈 시각이면 요일만) (1130 ② — 시각 칸이 다시 그리지 않고 부름)
 function trvTimeSet(time, hm) { const m = /^([일월화수목금토])/.exec(time || ''); return ((m ? m[1] + ' ' : '') + (/^\d\d:\d\d$/.test(hm || '') ? hm : '')).trim(); }
+// 성별과 안 맞는 숙소 줄 번호 모음 — 카드 · 표에서 그 숙소 글만 빨강(1130 ②-2)
+function sexBadSet(book, v) { return new Set(sexStayMiss(book, v).flatMap(x => x.bad)); }
 // 부산 일정 '교역자' 고르기 목록 (1130 ② 사용자 2) — mine = '부산' 을 맡는 교역자 + 담임 · 초청 중 '부산' 을 켠 분, other = '부산' 을 안 맡는 교역자.
 //   예전엔 교역자(!kind)만 걸러 담임목사님(kind 'other')은 '부산' 을 켜도 목록에 없었다. 성도 인도자(lay)는 '예배' 칸에서 고른다.
 function busanWhoList(book) {
@@ -1186,7 +1188,7 @@ function leadOfferClash(book, ext, from, to) {
 // 칸마다 가장 센 표시 — { 자리 id 또는 방문 id: 'bad' | 'warn' }
 function levelMap(list) {
   const m = {};
-  for (const c of list) for (const k of [c.slot, c.slot2, c.visit]) if (k && m[k] !== 'bad') m[k] = c.level;
+  for (const c of list) if (c.kind !== 'sex') for (const k of [c.slot, c.slot2, c.visit]) if (k && m[k] !== 'bad') m[k] = c.level;   // 성별 · 숙소(1130 ②)는 줄을 칠하거나 '겹침' 을 달지 않는다 — 그 숙소 글만 빨강 + 급함(HB 11/30)
   return m;
 }
 // 고르기 판: 그 사람을 이 자리(들)에 넣으면 무엇이 걸리나 (부산에 있음 / 맡지 않는 일 · 예배)
