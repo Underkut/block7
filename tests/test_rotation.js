@@ -1429,7 +1429,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [(HTML.match(/\$\{topBanner\((?:gsBandHtml\([^`]*?\))?\)\}/g) || []).length, /function alertList\(|function choreList\(|class="wafter"|\$\{alertList\(/.test(HTML)], [4, false]);
   sc.eq('㊶ 접기는 이 기기(PREF — localStorage)에만, 책 · 계정에 넣지 않음', [/PREF\.afold = !PREF\.afold; savePref\(\);/.test(HTML), /afold/.test(HTML.slice(HTML.indexOf('function cloudSave('), HTML.indexOf('function cloudSave(') + 1500))], [true, false]);
   sc.eq('㊶ 알림 줄은 줄어들지 않는다(flex:none) — 폰에서 목록 높이를 막으면 줄이 눌려 글자가 겹쳤다(v. 26-1118-2)', /\.arow\{flex:none;/.test(HTML), true);
-  sc.eq('㊶ 부산 요약 표 · 숙소 판의 취소 기한도 같은 기준(cancelSoon)', (HTML.match(/cancelSoon\(/g) || []).length >= 5, true);
+  sc.eq('㊶ 부산 요약 표 · 숙소 판의 취소 기한도 같은 기준(cancelSoon)', (HTML.match(/cancelSoon\(/g) || []).length >= 4, true);
 }
 
 // ㊷ 교역자 판 · 주보 담당 (1117-Z 2c, HB 11/18) — 지어낸 이름 · 이메일
@@ -1624,7 +1624,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㊾ 쓰는 칸 b18 · b17 옛 칸(낡은 앱은 hot 을 떨군다) · 옛 칸 사본과 합쳐도 hot 그대로', [A.WRITE_FIELD, A.OLD_FIELDS.slice(-1)[0], A.pickDoc(null, { b18: J(bk), b17: (o => { o.visits.forEach(v => delete v.hot); return o; })(J(bk)) }).book.visits.find(v => v.id === V).hot], ['b18', 'b17', '중요 메모']);
   // 화면
   const vb = HTML.slice(HTML.indexOf('function viewBusan('), HTML.indexOf('function pastMonths('));
-  sc.eq('㊾ (V\') 부산 목록 빨강 = 특이사항 · 중요 메모(메모 칸 안) · 급함 칸은 늦은 도착만 · 일반 메모는 흐림(1129-6 ②)', [/if \(late\.length\) aux\.push\(\{ k: '급함', red: 1/.test(vb), !/k: '급함'[^\n]*v\.hot/.test(vb), /cats\.forEach\(k => aux\.push\(\{ k, red: 1/.test(vb), /if \(v\.hot \|\| v\.note\) aux\.push\(\{ k: '메모', mute: !v\.hot/.test(vb) && /<span class="vred">\$\{esc\(v\.hot\)\}/.test(vb)], [true, true, true, true]);
+  sc.eq('㊾ (V\') 부산 목록 빨강 = 특이사항 · 중요 메모(메모 칸 안) · 급함 칸은 늦은 도착만 · 일반 메모는 흐림(1129-6 ②)', [/if \(late\.length\) aux\.push\(\{ k: '급함', red: 1/.test(vb), !/k: '급함'[^\n]*v\.hot/.test(vb), /cats\.forEach\(k => aux\.push\(\{ k, red: 1/.test(vb), /if \(v\.hot \|\| v\.note\) aux\.push\(\{ k: '메모', mute: !v\.hot/.test(vb) && /<span class="vred">\$\{escNl\(v\.hot\)\}/.test(vb)], [true, true, true, true]);
   const pe = HTML.slice(HTML.indexOf("} else body = `<div class=\"field\"><label for=\"df-hot\">"), HTML.indexOf("} else body = `<div class=\"field\"><label for=\"df-hot\">") + 900);
   sc.eq('㊾ (V\') 메모 판 = \'중요\'(빨강) · \'일반\' 두 칸', [/data-df="hot"/.test(pe), /data-df="note"/.test(pe), /중요/.test(pe), /일반/.test(pe)], [true, true, true, true]);
   sc.eq('㊾ (V\') 이번 주 카드 · 목록도 중요만(일반 메모는 판 안에서)', [/v\.note \? row\('메모', v\.note\)/.test(HTML), /issuesT\(v\), v\.note\]/.test(HTML)], [false, false]);
@@ -2824,6 +2824,15 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const ext = { services: [{ date: SUN, service: '주일 2부', status: 'confirmed', leaders: [{ w: 'w', name: '가교역', pid: 'pa' }] }, { date: SUN, service: 'LL', status: 'confirmed', leaders: [{ w: 'x', name: '모르는이' }] }] };
   const bd = (e) => A.alertsOf(b, '2026-12-01', { ext: e }).items.filter(x => x.cat === 'bd' && x.kind === 'lead' && x.date === SUN).map(x => x.main);
   sc.eq('(93) 2부는 예배팀 인도자 있음 → 빠짐 · LL 은 이름이 안 맞아 비어 있음 → 남음 · 받은 것 없으면 둘 다', [bd(ext), bd(null)], [['LL 예배인도'], ['2부 예배인도', 'LL 예배인도']]);
+}
+
+// (1130) ① 메모 줄바꿈이 부산 화면에도 · ⑤ 카톡 미리보기 문구 · HB1 취소 · 환불 글은 늘 빨강
+{
+  sc.eq('(1130) 메모는 escNl(줄바꿈 → <br>)로 — 부산 목록 메모 · 중요 메모 · 상세 판 메모',
+    [/const escNl = /.test(HTML), (HTML.match(/escNl\(v\.(note|hot)\)/g) || []).length], [true, 4]);
+  sc.eq('(1130) 카톡 미리보기 문구', [/og:description" content="예배 섬김 일정을 확인하고 준비 합니다\."/.test(HTML), /og:description" content="[^"]*이름을 알려/.test(HTML)], [true, false]);
+  const sh = HTML.slice(HTML.indexOf('function staySubH('), HTML.indexOf('// 교역자가 직접 적은 칸이면'));
+  sc.eq('(1130) 취소 · 환불 글은 기한과 무관하게 빨강(badc)', [/class="badc"/.test(sh), /cancelSoon/.test(sh)], [true, false]);
 }
 
 sc.done();
