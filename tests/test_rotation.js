@@ -2832,6 +2832,16 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [/const escNl = /.test(HTML), (HTML.match(/escNl\(v\.(note|hot)\)/g) || []).length], [true, 4]);
   sc.eq('(1130) 카톡 미리보기 문구', [/og:description" content="예배 섬김 일정을 확인하고 준비 합니다\."/.test(HTML), /og:description" content="[^"]*이름을 알려/.test(HTML)], [true, false]);
   sc.eq('(1130) 특이사항도 빈 줄을 지키며 줄바꿈 — 상세 판은 줄 나눔에서 빈 줄을 안 버림 · 목록 · 요약 표는 escNl', [/String\(x\.text \|\| ''\)\.split\(\/\\r\?\\n\/\)\)/.test(HTML), /byCat\[k\]\.push\(escNl\(x\.text\)\)/.test(HTML), /red\.map\(escNl\)/.test(HTML)], [true, true, true]);
+  const wk = HTML.slice(HTML.indexOf('const wchip ='), HTML.indexOf('body = `<div class="card"><div class="wh sun">'));
+  sc.eq('(1130) ④ 주간 부산 카드 = 한 장씩(시안 B): 알약(숙소 · 교통 · 예배 · 모임 · 동행) + 빨간 상자(특이사항 · 중요 메모 줄마다 깃발)', [/class="wv wc"/.test(wk), /wchip\('home'|wchip\(x\.kind === 'home' \? 'home' : 'bed'/.test(wk), /vpModeIc\(t\.mode\)/.test(wk), /class="wbox"/.test(wk), /vpi\('flag', '--bad'\)/.test(wk), /split\(\/\\r\?\\n\/\)/.test(wk)], [true, true, true, true, true, true]);
+  const al = new Function(HTML.slice(HTML.indexOf('function alIcon('), HTML.indexOf('function alertPanel(')).replace(/vpi\(/, 'vpi_(') + '; return alIcon;')();
+  global.vpi_ = (n, c) => n + '|' + c;
+  const ic = (x) => al(x);
+  sc.eq('(1130) ⑥ 챙길 것 아이콘: 갈래마다 하나 · 급함은 빨강 · 분당 설교 · 헌금 · 인도는 새 그림',
+    [ic({ kind: 'stay', cat: 'busan', main: '숙소 미정' }), ic({ kind: 'travel', cat: 'busan', main: '교통 미정' }), ic({ kind: 'cancel', cat: 'urgent', main: '취소' }), ic({ kind: 'overlap', cat: 'urgent', main: '겹침' }),
+     ic({ kind: 'lead', cat: 'bd', main: '2부 설교' }), ic({ kind: 'lead', cat: 'bd', main: '3부 헌금' }), ic({ kind: 'lead', cat: 'bd', main: '2부 예배인도' }), ic({ kind: 'lead', cat: 'busan', main: '예배 인도 미정' })],
+    ['bed|--bs', 'train|--wed', 'clock|--bad', 'who|--bad', 'pulpit|--sun', 'offer|--sun', 'lead|--sun', 'ev|--fri']);
+  sc.eq('(1130) ⑥ 새 그림 셋(pulpit · offer · lead)이 VPI 에 · 행에 그림 칸(aic)', [/ {2}pulpit: '/.test(HTML), / {2}offer: '/.test(HTML), / {2}lead: '/.test(HTML), /class="aic"/.test(HTML)], [true, true, true, true]);
   const sh = HTML.slice(HTML.indexOf('function staySubH('), HTML.indexOf('// 교역자가 직접 적은 칸이면'));
   sc.eq('(1130) 취소 · 환불 글은 기한과 무관하게 빨강(badc)', [/class="badc"/.test(sh), /cancelSoon/.test(sh)], [true, false]);
 }
