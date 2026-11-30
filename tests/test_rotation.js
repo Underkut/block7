@@ -2774,7 +2774,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1129-2 ③-2) 공통 손질: 한 줄 요약(교역자 · 요일 · 박 — \'고칠 항목을 누르세요\' 없음) · 교역자 문구는 그대로',
     [/const sum = \[who \|\| '교역자 미정'/.test(pv), !/고칠 항목을 누르세요/.test(pv), /'내 숙소 · 교통 · 모임을 누르면 고칩니다'/.test(pv), /'보기만 할 수 있습니다'/.test(pv)], [true, true, true, true]);
   sc.eq('(1129-2 ③-2) 공통 손질: 예배 줄은 머무는 날이면 요일(주일) · 다른 날만 날짜 · 숙소 하나 더는 숙소 타일 안 · 특이사항은 갈래마다 한 번 + 글 줄마다 · 지우기 단추 빨간 글자',
-    [/dts\.includes\(x\.date\) \? DOWS\[dowOf\(x\.date\)\] : md\(x\.date\)/.test(ui), !/<button class="txtbtn" data-vsec="stay" data-i="-1"/.test(pv), /grp\.find\(y => y\.cat === x\.cat\)/.test(pv) && /split\(\/\\n\+\/\)/.test(pv), /class="btn danger" data-act="delvisit">이 부산 일정 지우기/.test(pv), /\.btn\.danger\{background:none;color:var\(--bad\)/.test(HTML)], [true, true, true, true, true]);
+    [/dts\.includes\(x\.date\) \? DOWS\[dowOf\(x\.date\)\] : md\(x\.date\)/.test(ui), !/<button class="txtbtn" data-vsec="stay" data-i="-1"/.test(pv), /grp\.find\(y => y\.cat === x\.cat\)/.test(pv) && /split\(\/\\r\?\\n\/\)/.test(pv), /class="btn danger" data-act="delvisit">이 부산 일정 지우기/.test(pv), /\.btn\.danger\{background:none;color:var\(--bad\)/.test(HTML)], [true, true, true, true, true]);
   // 아이콘 — 내용을 따라
   const mi = new Function(vps.slice(vps.indexOf('function vpModeIc'), vps.indexOf('function vpBtn')) + '; return vpModeIc;')();
   sc.eq('(1129-2 ③-2) 교통 그림: KTX · SRT · 열차 = 기차(열차의 \'차\' 가 차로 안 읽힘) · 자차 · 렌트 · 버스 = 차 · 비행기 · 항공 = 비행기 · 비면 기차', ['KTX', 'SRT', '무궁화 열차', '자차', '렌트카', '버스', '비행기', '항공 편', '', undefined].map(mi), ['train', 'train', 'train', 'car', 'car', 'car', 'plane', 'plane', 'train', 'train']);
@@ -2831,6 +2831,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1130) 메모는 escNl(줄바꿈 → <br>)로 — 부산 목록 메모 · 중요 메모 · 상세 판 메모',
     [/const escNl = /.test(HTML), (HTML.match(/escNl\(v\.(note|hot)\)/g) || []).length], [true, 4]);
   sc.eq('(1130) 카톡 미리보기 문구', [/og:description" content="예배 섬김 일정을 확인하고 준비 합니다\."/.test(HTML), /og:description" content="[^"]*이름을 알려/.test(HTML)], [true, false]);
+  sc.eq('(1130) 특이사항도 빈 줄을 지키며 줄바꿈 — 상세 판은 줄 나눔에서 빈 줄을 안 버림 · 목록 · 요약 표는 escNl', [/String\(x\.text \|\| ''\)\.split\(\/\\r\?\\n\/\)\)/.test(HTML), /byCat\[k\]\.push\(escNl\(x\.text\)\)/.test(HTML), /red\.map\(escNl\)/.test(HTML)], [true, true, true]);
   const sh = HTML.slice(HTML.indexOf('function staySubH('), HTML.indexOf('// 교역자가 직접 적은 칸이면'));
   sc.eq('(1130) 취소 · 환불 글은 기한과 무관하게 빨강(badc)', [/class="badc"/.test(sh), /cancelSoon/.test(sh)], [true, false]);
 }
