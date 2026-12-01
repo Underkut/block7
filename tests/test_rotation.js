@@ -2941,7 +2941,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 // (1130-9) 사역 자료 타일 판(1130 ⑨-1, HB 12/1 확정): 문서 → 시각 목록 · 시트 → 카드 · 타일 얼굴 · 알약 값 · 묶음 · 칸 폭 · 알림 띠 · 계정 사본
 {
   const c9 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c9);
-  vm.runInContext(m[1] + ';this.M = { MT_SRC, MT_GROUPS, MT_APPS, MT_FOLD0, mtTile, mtSpans, mtOpenSet, mtFoldFlip, mtShort, mtClean, mtTime, mtLead, mtParas, mtGoOf, mtDocModel, mtNow, mtJumps, mtDate, mtStamp, mtSheetModel, mtFilters, mtPickCards, mtPack, mtUnpack, mtSaveCheck, mtFace, mtNotiBand, mtDemo, gsSrcNorm, gsDemo, gsReadTeam, gsReadServe, gsJoin };', c9);
+  vm.runInContext(m[1] + ';this.M = { MT_SRC, MT_GROUPS, MT_APPS, mtAppGo, mtEnvOf, MT_FOLD0, mtTile, mtSpans, mtOpenSet, mtFoldFlip, mtShort, mtClean, mtTime, mtLead, mtParas, mtGoOf, mtDocModel, mtNow, mtJumps, mtDate, mtStamp, mtSheetModel, mtFilters, mtPickCards, mtPack, mtUnpack, mtSaveCheck, mtFace, mtNotiBand, mtDemo, gsSrcNorm, gsDemo, gsReadTeam, gsReadServe, gsJoin };', c9);
   const M = c9.M, J = x => JSON.parse(JSON.stringify(x));
   sc.eq('(1130-9) 다섯 묶음 차례 고정 · 번호 · 색(1 초록 · 2 자주 · 3 파랑 · 4 벽돌 · 5 회청) · 3 · 4 는 한 띠',
     M.MT_GROUPS.map(g => [g.n, g.name, g.c, !!g.pair]), [['1', '사역 매뉴얼', '--bs', false], ['2', '각종 로테이션', '--lead', false], ['3', '교역자 보고', '--wed', true], ['4', '성도 보고', '--sp', true], ['5', '앱 바로가기', '--tue', false]]);
@@ -3003,12 +3003,20 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const yo = M.mtSheetModel(M.mtDemo('myouth'), 'youth', '중고등부');
   sc.eq('(1130-9) 중고등부 시트 → 카드(최근부터): 날짜 · 진도 · 출석(알약) · 암송 · 읽는 차례 칸(빈 칸 뺌) · 쓴 분',
     J(yo.cards[0]), { d: '2026-11-22', ts: '2026-11-27 11:55', who: '새봄 선생님', title: '3과 왕께 드리는 경배', kids: ['다은', '시우'], quote: '마태복음 2:11',
-      f: [['교사', '새봄'], ['전한 말씀', '동방박사들이 왕께 드린 경배처럼 우리도 삶을 드린다.\n예수님을 왕으로 모신다.'], ['잘 받음', '예배와 식전 기도를 이어 가기로'], ['어려움', '삶에서 기도하는 것이 어렵다고 나눔'], ['간식', '샌드위치']] });
+      f: [{ k: '교사', v: '새봄' }, { k: '전한 말씀', v: '동방박사들이 왕께 드린 경배처럼 우리도 삶을 드린다.\n예수님을 왕으로 모신다.' }, { k: '잘 받음', v: '예배와 식전 기도를 이어 가기로' }, { k: '어려움', v: '삶에서 기도하는 것이 어렵다고 나눔' }, { k: '간식', v: '샌드위치' }] });
   const nf = M.mtSheetModel(M.mtDemo('mnewf'), 'newf', '새가족');
-  sc.eq('(1130-9) 새가족 시트 → 카드: 이름 = 제목 · 교역자 · 진도 · 나눈 이야기 · 소식 · 기도제목', J([nf.cards.length, nf.cards[0].title, nf.cards[0].f.map(x => x[0]), nf.unit]), [2, '나래', ['교역자', '진도', '나눈 이야기', '소식 · 기도제목'], '교육']);
+  sc.eq('(1130-9) 새가족 시트 → 카드: 이름 = 제목 · 교역자 · 진도 · 나눈 이야기 · 소식 · 기도제목', J([nf.cards.length, nf.cards[0].title, nf.cards[0].f.map(x => x.k), nf.unit]), [2, '나래', ['교역자', '진도', '나눈 이야기', '소식 · 기도제목'], '교육']);
   sc.eq('(1130-9) 머리 글자로 칸 찾기 — 칸이 늘거나 자리가 바뀌어도 · 모르는 칸은 머리 글 그대로 맨 뒤 · 빈 줄 버림 · 날짜순',
     J(M.mtSheetModel([['새 질문', '공과 날짜', '타임스탬프', '오늘 나간 진도'], ['답', '11. 1', '2026. 11. 2 오전 9:00:00', '1과'], ['', '', '', ''], ['', '11. 15', '2026. 11. 16 오전 9:00:00', '2과']], 'youth').cards.map(c => [c.d, c.title, c.f])),
-    [['2026-11-15', '2과', []], ['2026-11-01', '1과', [['새 질문', '답']]]]);
+    [['2026-11-15', '2과', []], ['2026-11-01', '1과', [{ k: '새 질문', v: '답' }]]]);
+  const noNest = o => { let bad = false; const w = (x, inArr) => { if (Array.isArray(x)) { if (inArr) bad = true; x.forEach(y => w(y, true)); } else if (x && typeof x === 'object') Object.values(x).forEach(y => w(y, false)); }; w(o, false); return !bad; };
+  sc.eq('(1130-9) 사본에 배열 속 배열이 없다(파이어베이스가 거절함) — 시트 카드 · 문서 모두', [noNest(yo), noNest(nf), noNest(M.mtPack('myouth', yo, 5))], [true, true, true]);
+  const ap = k => M.MT_APPS.find(a => a.k === k), UA = { an: 'Mozilla/5.0 (Linux; Android 14; SM-S911N) Chrome/120', ip: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari/604', kk: 'Mozilla/5.0 (Linux; Android 14) KAKAOTALK 10.4.0', pc: 'Mozilla/5.0 (Windows NT 10.0) Chrome/120' };
+  const go = (k, u, pl, t) => M.mtAppGo(ap(k), M.mtEnvOf(UA[u], pl || 'Linux', t || 0));
+  sc.eq('(1130-9b) 앱 바로가기 어디로: 안드로이드 intent(패키지 + 플레이 스토어) · 아이폰 스킴 + 앱스토어 · PC 스토어 · 앱 안 브라우저 안내 · 아고다는 웹',
+    [go('korail', 'an').act, /package=com\.korail\.talk;S\.browser_fallback_url=https%3A%2F%2Fplay\.google\.com/.test(go('korail', 'an').url), go('kakaot', 'ip', 'iPhone').url, go('kakaot', 'ip', 'iPhone').fb, go('korail', 'ip', 'iPhone').fb, go('korail', 'pc', 'Win32').act, go('korail', 'pc', 'Win32').url.includes('play.google.com'), go('korail', 'kk').act, go('agoda', 'an').act, go('agoda', 'an').url],
+    ['intent', true, 'kakaotaxi://', 'https://apps.apple.com/kr/app/id981110422', 'https://apps.apple.com/kr/app/id1000558562', 'store', true, 'warn', 'web', 'https://www.agoda.com/ko-kr/']);
+  sc.eq('(1130-9b) 아이패드(맥처럼 보임 + 터치) = 아이폰 길', go('korail', 'pc', 'MacIntel', 5).act, 'scheme');
   const fl = M.mtFilters([{ d: '2026-11-22', who: '가' }, { d: '2025-10-01', who: '나' }, { d: '2026-01-01', who: '나' }]);
   sc.eq('(1130-9) 거르기 알약: 해(최근부터) · 쓴 분(많이 쓴 분부터) · 고르기', [J(fl), M.mtPickCards([{ d: '2026-11-22', who: '가' }, { d: '2025-10-01', who: '나' }], { y: '2025' }).length], [{ years: ['2026', '2025'], who: ['나', '가'] }, 1]);
   // 계정 사본
