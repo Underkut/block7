@@ -17,6 +17,8 @@
 //  ⑬ 열람 화면(S2) — 코드에서 지킬 것: 계정에 쓰는 곳은 설정(sv/cfg) 하나 · 명단(sv/people) 안 읽음 · 교역자는 팀 문서 읽기만 · 실시간 듣기 없음
 //  ⑭ 가져오기 바로잡기(S2c, HB 11/26): 그 달 탭이 있으면 그 달 날짜는 그 탭만(앞 달 탭의 11/1 '내부안내 · 내부주보' 안 씀) · 그 달 탭이 없으면 앞 · 뒤 달 탭에서 ·
 //     이미 들어간 칸 정리 = 그 달 탭에 없는 가져오기 칸만 '빼야 할 칸' · 앱에서 고친 칸 · 지운 칸은 그대로 · 누를 때만 지우기 표지 · 상한을 넘으면 멈춤 · 뺀 칸은 다시 안 들어옴
+//  ⑳ 분당 · 부산(1130 ③-B, HB 12/1): 분당 모양은 그대로(역할 차례 · 예배 알약 · 광고는 분당 시트에서 안 나옴) · 부산 시트 사본 → 월 판(안내 · 헌금 · 봉독 · 광고 / 예배팀 역할은 시트 글 · 차례,
+//     교역자 · 토요모임 줄 뺌 · 같은 이름 둘째 줄 합침 · 사람 열쇠는 띄어쓰기 무시 · 금요 · 특별예배 이름 · 중계) · 분당 보기 함수가 그대로 돎
 //  ⑰ 로그인 신청 · 승인(S3, HB 11/26): 누가 무엇으로 서나(교역자 · 주인 · 손님) · 손님 화면 단계 · 초대 링크 · 이름 다듬기 · 신청 문서 다듬기 · 사람 후보(같은 이름 하나면 미리 고름) ·
 //     명단에 이메일 잇기(다른 분에게서는 뺌) · 떼기 · 새 분 더하기 · 승인 · 거절 칸 / 코드: 성도는 책 · 명단을 안 읽고 쓰지 않음 · 손님 · 성도는 책을 저장하지 않음 · 이름 '섬김 로테이션'
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -33,6 +35,7 @@ this.A = { SV_SVC, SV_ROLE, svId, svLabel, svLeadLabel, svTabYm, svPickTabs, svR
   svNormBoard, svMergeBoard, svSame, svSet, svLive, svNormPeople, svMergePeople, svNameMap, svImport, svMine, svNow, svService,
   svKeyOf, svHas, svFold, svNm, svGroup, svRowOrd, svRowLabel, svDays, svGrid, svSvcsIn, svWho, svFocus, svPrep, svUntil, svNormCfg,
   svOwnTab, svImportTabs, svStale, svPrune, SV_IMP, SV_DEL_MAX, svPhNames,
+  svRole, svRoleRank, svRoleTitle, svFromGs, svBsKey, SV_BS_SVC,
   svJoinName, svJoinNorm, svGateRole, svJoinStage, svHomeOf, svInvite, svJoinCands, svPoolText, svLinkEmail, svUnlinkEmail, svAddPerson, svJoinDecide };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
@@ -267,7 +270,7 @@ sc.eq("⑬ 명단(sv/people) · 고른 파일(sv/src)은 읽지 않음 · 실시
 sc.eq('⑬ 월 판은 팀 문서에서(교역자 · 성도 = FB.team · HB = 자기 uid)', [/FB\.role === 'staff' \|\| FB\.role === 'serve' \? \(FB\.team \|\| ''\) : FB\.role === 'owner' \? FB\.user\.uid/.test(v2), /collection\('rota'\)\.doc\(SVV\.team\)\.collection\('svm'\)/.test(v2)], [true, true]);
 sc.eq('⑬ 설정(sv/cfg)은 HB · 교역자 · 성도 모두 팀 문서에서 읽음(S3 — 규칙이 엶) · 못 읽으면 조용히 빈 설정', [/cfg = force \|\| !fresh\(SVV\.cfgAt\)/.test(v2), /collection\('rota'\)\.doc\(SVV\.team\)\.collection\('sv'\)\.doc\('cfg'\)\.get\(\)/.test(v2)], [true, true]);
 sc.eq("⑬ 탭: 교역자 = '예배위원' 탭(교역자 탭 없음) · HB = '교역자' · '예배위원' 탭이 따로(1130 ③) · 성도 = 예배위원 한 탭(S3)", [/ALL_TABS\.filter\(t => t\.id !== \(isStaff\(\) \? 'people' : ''\)\)/.test(HTML), /TABS = isServe\(\) \? ALL_TABS\.filter\(t => t\.id === 'serve'\)/.test(HTML)], [true, true]);
-sc.eq('⑬ 교역자 누름 허락(staffOk)에 보기 단추만 · 설정 단추는 없음', [/d\.svv \|\| d\.svm \|\| d\.svp \|\| d\.svk \|\| d\.svday \|\| d\.svboard\) return true;/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'svcfg/.test(HTML)], [true, false]);
+sc.eq('⑬ 교역자 누름 허락(staffOk)에 보기 단추만(+ 분당 · 부산 · 예배위원 · 예배팀, 1130 ③-B) · 설정 단추는 없음', [/d\.svv \|\| d\.svm \|\| d\.svp \|\| d\.svk \|\| d\.svday \|\| d\.svboard \|\| d\.svcamp \|\| d\.svpart\) return true;/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'svcfg/.test(HTML)], [true, false]);
 sc.eq('⑬ 열람 구역 화면 글에 HB 없음(성도 화면 = 담당 교역자)', /['"`][^'"`\n]*\bHB\b[^'"`\n]*['"`]/.test(v2.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')), false);
 
 // ⑯ 1122-V S2e — 연락처 맞추기에 더할 이름(계정 명단 sv/people). 이름은 지어낸 것
@@ -350,6 +353,47 @@ sc.eq('⑱ 설정 읽기: pray · guide 도 예배 열쇠 · 시각 꼴만', J(A
   const HT = fs.readFileSync(path.join(__dirname, '..', 'rotation', 'index.html'), 'utf8'), png = fs.readFileSync(path.join(__dirname, '..', 'rotation', 'og.png'));
   sc.eq('⑲ og:image 는 sweeter.my 의 og.png · 크기 1200×630 · summary_large_image', [/property="og:image" content="https:\/\/sweeter\.my\/rotation\/og\.png"/.test(HT), /og:image:width" content="1200"/.test(HT), /og:image:height" content="630"/.test(HT), /twitter:card" content="summary_large_image"/.test(HT)], [true, true, true, true]);
   sc.eq('⑲ og.png 실제 크기 1200×630', [png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+}
+
+// ⑳ 1130 ③-B — 분당 · 부산. 이름은 지어낸 것
+function svB0() { return Object.values(bd('2026-11', [cell('2026-11-22', '1', 'cm', '1조 빵', ['가'], 1), cell('2026-11-22', '1', 'rd', '', ['나'], 1), cell('2026-11-22', '1', 'gd', '2층 입구', ['다'], 1), cell('2026-11-22', '1', 'of', '', ['라'], 1), cell('2026-11-22', '1', 'gd', '1층', ['마'], 1)]).cells).sort(A.svRowOrd); }
+{
+  // 분당 모양 고정 — 부산을 얹어도 분당 배치표 · 알약 · 역할 차례는 그대로
+  sc.eq('⑳ 분당 역할 차례: 안내(자리 차례) · 헌금 · 봉독 · 성찬', svB0().map(c => c.role + (c.pl ? ':' + c.pl : '')), ['gd:1층', 'gd:2층 입구', 'of', 'rd', 'cm:1조 빵']);
+  sc.eq('⑳ 분당 예배 알약(base 없음) = 1부 · 2부 · 3부 · 라이프라인 · 수요 · 금요(옛 화요는 배치가 있을 때만)', A.svSvcsIn([], '2026-11').map(x => x.k), ['1', '2', '3', 'LL', 'W', 'F']);
+  sc.eq('⑳ 분당 시트 구분 글은 광고를 만들지 않음 · 모르는 역할은 그대로 null', [A.svRoleOf('광고위원'), A.svRole('xx'), A.svRole('g:'), A.svRole('g:a|b')], [null, null, null, null]);
+  sc.eq('⑳ 광고는 맨 뒤 역할(분당 차례 그대로) · 섬김 이름', [A.svRoleRank('gd'), A.svRoleRank('cm'), A.svRoleRank('ad'), A.svRoleTitle('gd'), A.svRoleTitle('ad')], [0, 3, 4, '안내위원', '광고위원']);
+  // 부산 예배위원 사본(gsUnpack 꼴의 joined)
+  const SERVE = { joined: { roles: { sun: [{ k: '안내', label: '안내' }, { k: '헌금', label: '헌금' }, { k: '봉독', label: '봉독' }, { k: '광고', label: '광고' }], fri: [{ k: '헌금', label: '헌금' }, { k: '안내', label: '안내' }] },
+    sun: [{ date: '2026-12-06', svc: '2', relay: false, cells: { 광고: ['여한결'], 봉독: ['노하은'], 헌금: ['유단비', '장새힘'], 안내: ['문소라', '배하람'] } },
+      { date: '2026-12-06', svc: 'LL', relay: false, cells: { 안내: ['문 소라'] } }, { date: '2026-12-13', svc: '2', relay: false, cells: { 안내: ['신다인'] } }],
+    fri: [{ date: '2026-12-24', name: '8PM 워십나잇', relay: false, cells: { 안내: ['문소라'], 헌금: ['노하은'] } }] } };
+  const X = A.svFromGs(SERVE, 'bserve'), XB = Object.values(X.boards);
+  sc.eq('⑳ 부산 예배위원 → 달 판 · 칸(모두 공개 판 · 쓰지 않는 표시 by gs)', [Object.keys(X.boards), XB[0].st, Object.keys(XB[0].cells).length, Object.values(XB[0].cells).every(c => c.by === 'gs')], [['2026-12'], 'open', 8, true]);
+  const g2 = A.svGrid(XB, '2026-12', '2');
+  sc.eq('⑳ 2부 배치표: 줄 = 안내 · 헌금 · 봉독 · 광고(분당과 같은 차례) · 열 = 12월 주일 · 칸 이름', [g2.rows.map(r => A.svRowLabel(r)), g2.cols, g2.rows[0].at['2026-12-06'].w.map(x => x.n)],
+    [['안내', '헌금', '봉독', '광고'], ['2026-12-06', '2026-12-13', '2026-12-20', '2026-12-27'], ['문소라', '배하람']]);
+  const so = A.svWho(XB, '2026-12').find(p => p.n === '문소라' || p.n === '문 소라');
+  sc.eq('⑳ 사람 열쇠는 띄어쓰기 무시(문소라 = 문 소라) · 세 번', [so.k, so.cnt, A.svBsKey('문 소라')], ['b:문소라', 3, 'b:문소라']);
+  const gr = A.svGroup(A.svMine(XB, 'b:문소라', '2026-12-01', '2026-12-31'));
+  sc.eq('⑳ 내 섬김: 같은 날 다른 예배는 따로 묶음 · 금요 판(수요일 특별예배)도 그 날짜', gr.map(g => g.date + ' ' + g.svc), ['2026-12-06 2', '2026-12-06 LL', '2026-12-24 F']);
+  sc.eq('⑳ 금요 · 특별예배 이름 · 예배 알약(부산 base) · 한 판(svService)', [X.names['2026-12-24|F'], A.svSvcsIn(XB, '2026-12', A.SV_BS_SVC).map(x => x.k + (x.has ? '' : '-')), A.svService(XB, '2026-12-06', '2').map(c => c.role)],
+    ['8PM 워십나잇', ['1-', '2', 'LL', 'F'], ['gd', 'of', 'rd', 'ad']]);
+  sc.eq('⑳ 지금 · 다가올 섬김(분당 svNow 그대로) — 시각은 설정 공용', J(A.svNow(XB, 'b:문소라', { date: '2026-12-06', min: 600 }, { '2': '11:00', LL: '16:00' })).items.map(c => c.svc), ['2', 'LL']);
+  // 부산 예배팀 사본 — 역할은 시트 글 그대로 · 교역자 · 토요모임 뺌 · 같은 이름 둘째 줄 합침 · 중계
+  const TEAM = { joined: { roles: { sun: [{ k: '예배인도', label: '예배 인도' }, { k: '싱어1', label: '싱어1' }, { k: '싱어1#2', label: '싱어1' }, { k: '메인건반', label: '메인 건반' }, { k: '교역자', label: '교역자' }, { k: '토요모임', label: '토요모임' }], fri: [{ k: '예배인도', label: '예배 인도' }] },
+    sun: [{ date: '2026-12-06', svc: '2', relay: false, cells: { 메인건반: ['다솜'], 싱어1: ['나래'], '싱어1#2': ['라온'], 예배인도: ['가온'], 교역자: ['한빛'], 토요모임: ['기도회'] } },
+      { date: '2026-12-13', svc: '2', relay: true, cells: {} }], fri: [{ date: '2026-12-11', name: 'AWAKE', relay: false, cells: { 예배인도: ['가온'] } }] } };
+  const T = A.svFromGs(TEAM, 'bteam'), TB = Object.values(T.boards), tg = A.svGrid(TB, '2026-12', '2');
+  sc.eq('⑳ 예배팀 줄 = 시트 차례(예배 인도 · 싱어1 · 메인 건반) · 교역자 · 토요모임 없음 · 싱어1 둘째 줄 합침', [tg.rows.map(r => A.svRowLabel(r)), tg.rows[1].at['2026-12-06'].w.map(x => x.n)],
+    [['예배 인도', '싱어1', '메인 건반'], ['나래', '라온']]);
+  sc.eq('⑳ 예배팀 섬김 이름엔 위원 없음 · 중계 표시 · 사람별에 교역자 없음', [A.svRoleTitle('g:예배인도'), T.relay['2026-12-13|2'], A.svWho(TB, '2026-12').map(p => p.n).sort()], ['예배 인도', 1, ['가온', '나래', '다솜', '라온']]);
+  sc.eq('⑳ 가온: 12/6 2부 예배 인도 · 12/11 금요(AWAKE)', A.svMine(TB, 'b:가온').map(c => A.svLabel(c, true)), ['12/6 2부 예배 인도', '12/11 금요 예배 인도']);
+  sc.eq('⑳ 빈 · 이상한 사본은 빈 판 · 모르는 예배(3부 없는 날) 무시', [J(A.svFromGs(null, 'bserve')), Object.keys(A.svFromGs({ joined: { sun: [{ date: '2026-12-06', svc: '9', cells: { 안내: ['가'] } }, { date: 'x', svc: '2', cells: {} }] } }, 'bserve').boards)], [{ boards: {}, names: {}, relay: {} }, []]);
+  // 화면 — 부산은 읽기만(시트 사본) · 새 저장 칸 없음 · 설정 단추는 분당에서만
+  const v3 = HTML.slice(HTML.indexOf('/* 분당 · 부산 (1130 ③-B, HB 12/1) — 무엇을 보나'), HTML.indexOf('/* ---------- 구글 자료 (1121-G G1'));
+  sc.eq('⑳ 화면: 부산 자료는 gsData(시트 사본)에서 · 계정 쓰기 새로 없음 · 부산이면 설정 단추 없음 · 설정 읽기만 함께(svvLoad([]))',
+    [/gsData\(kind\)/.test(v3), (v3.match(/\.(set|update|delete|add)\(/g) || []).length, /svCan\(\) && !bsn \? '<button class="txtbtn" data-act="svcfg">/.test(v3), /svvLoad\(bsn \? \[\] : svvYms\(\)\)/.test(v3)], [true, 1, true, true]);
 }
 
 sc.done();
