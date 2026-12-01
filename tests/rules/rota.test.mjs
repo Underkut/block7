@@ -182,6 +182,11 @@ await t('M 팀 교역자는 사역 자료 사본을 읽는다', allOk(ra.doc('ro
 await t('M 팀 교역자는 사역 자료 사본에 못 쓰고 못 지운다', allFail(ra.doc('rota/hb/gs/myouth').set({ v: 2 }), ra.doc('rota/hb/gs/mtl').delete()), true);
 await t('M 부산 성도(예배위원 · 예배팀 승인)는 사역 자료 사본(중고등부 · 새가족 · 문서)을 못 읽는다', allFail(sd.doc('rota/hb/gs/myouth').get(), sd.doc('rota/hb/gs/mnewf').get(), sd.doc('rota/hb/gs/mtl').get()), true);
 await t('M 팀 밖 · 로그인 안 함은 사역 자료 사본을 못 읽는다', allFail(out.doc('rota/hb/gs/myouth').get(), anon.doc('rota/hb/gs/mtl').get()), true);
+// ── 1201-A 부산 출석 현황 사본(gs/att) — 규칙은 그대로(gs). HB 쓰기 · 팀 교역자 읽기(교역자 모두) · 부산 성도 · 팀 밖 ✗. 지어낸 이름 ──
+await t('A HB 는 출석 현황 사본을 쓴다', allOk(hb.doc('rota/hb/gs/att').set({ v: 1, k: 'att', type: 'att', at: 1, h: 'z', m: { last: '2026-11-29', held: 'd', ppl: [{ n: '가람', a: 'd', f: '2026-11-29', l: '2026-11-29' }], fam: [{ m: ['가람', '나래'] }] } })), true);
+await t('A 팀 교역자는 출석 현황 사본을 읽기만', allOk(ra.doc('rota/hb/gs/att').get()), true);
+await t('A 팀 교역자는 출석 현황 사본에 못 쓰고 못 지운다', allFail(ra.doc('rota/hb/gs/att').set({ v: 2 }), ra.doc('rota/hb/gs/att').delete()), true);
+await t('A 부산 성도(예배위원 · 예배팀 승인) · 팀 밖 · 로그인 안 함은 출석 현황 사본을 못 읽는다', allFail(sd.doc('rota/hb/gs/att').get(), out.doc('rota/hb/gs/att').get(), anon.doc('rota/hb/gs/att').get()), true);
 await t('B2 HB 가 풀면(no) 부산 표도 바로 막힌다', hb.doc('rota/hb/rjoin/usd').set({ st: 'no', dat: 5, by: 'hb' }, { merge: true }).then(() => sd.doc('rota/hb/gs/bserve').get()), false);
 await t('팀에서 빠지면(HB 가 이메일 지움) 더는 못 읽는다', hb.doc('rota/hb').set({ team: ['ra@example.com'] }, { merge: true }).then(() => ga.doc('rota/hb').get()), false);
 await t('… 구글 자료 표도 못 읽는다', ga.doc('rota/hb/gs/bteam').get(), false);

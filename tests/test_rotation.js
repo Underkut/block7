@@ -1705,7 +1705,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const pn = HTML.slice(HTML.indexOf('function openPane('), HTML.indexOf('const xBtn = '));
   const pg = pn.slice(pn.indexOf('function paneGest('));
   sc.eq('(56) A 제목줄 끌어내리기 · 왼쪽 가장자리 24px 밀기 · 4분의 1 또는 빠른 튕김 40px · 반대쪽 고무줄 · 그늘 옅어짐', [/const PG_EDGE = 24;/.test(pn), /tg\.closest\('\.phead'\)/.test(pg), /g\.d > big \/ 4 \|\| fast/.test(pg), /g\.d > 40/.test(pg), /Math\.max\(v \* 0\.2, -16\)/.test(pg), /bg\.style\.opacity = String\(1 - /.test(pg)], [true, true, true, true, true, true]);
-  sc.eq('(56) A 닫기는 × 와 같은 길 — 편집 중이면 요약으로(paneStays), 표에서 바로 연 항목은 놓은 자리에서 이어 나감(closeVEdit → closePane(o))', [/if \(!paneStays\(\)\) return closePane\(\{ from, to:/.test(pg), /return closeVEdit\(false, o\)/.test(pn), /if \(S\.pane\.direct\) return closePane\(o\);/.test(HTML), /function paneStays\(\) \{ const P = S\.pane; return !!\(P && P\.kind === 'visit' && P\.edit && \(P\.edit\.manage \|\| !P\.direct\)\); \}/.test(pn)], [true, true, true, true]);
+  sc.eq('(56) A 닫기는 × 와 같은 길 — 편집 중이면 요약으로(paneStays), 표에서 바로 연 항목은 놓은 자리에서 이어 나감(closeVEdit → closePane(o))', [/if \(!paneStays\(\)\) return closePane\(\{ from, to:/.test(pg), /return closeVEdit\(false, o\)/.test(pn), /if \(S\.pane\.direct\) return closePane\(o\);/.test(HTML), /function paneStays\(\) \{ const P = S\.pane; return !!\(P && \(\(P\.kind === 'visit' && P\.edit && \(P\.edit\.manage \|\| !P\.direct\)\) \|\| \(P\.kind === 'mat' && P\.who\)\)\); \}/.test(pn)], [true, true, true, true]);
   sc.eq('(56) A 목록 끌기(MG) · 알약 끌기(SP) · 사진 보기 · 글자 칸과 안 엉킴 · 손짓 끝 누름은 버림 · 제목줄 touch-action:none', [/MG\.el \|\| MG\.pend \|\| \(SP\.el && \(SP\.lift \|\| SP\.drag\)\) \|\| \$\('#lightbox'\)/.test(pg), /tg\.closest\('input,textarea,select'\)/.test(pg), /PG\.eat = Date\.now\(\)/.test(pg), /\.phead\{touch-action:none/.test(HTML)], [true, true, true, true]);
   sc.eq('(56) C 판을 붙이기 전에 뒤 화면 잠금 · 닫힌 뒤(다른 판 없으면) 풀고 보던 자리로 · body fixed · 붙은 것(제목줄 · 기둥)은 제자리', [pn.indexOf('pageLock(true)') < pn.indexOf("el.id = 'pane'"), /if \(!\$\('#pane'\)\) pageLock\(false\)/.test(pn), /window\.scrollTo\(0, PL\.y\)/.test(pn), /html\.plock body\{position:fixed/.test(HTML), /header\.top, #side/.test(pn)], [true, true, true, true, true]);
   sc.eq('(56) 닫히는 중에 다시 열면 닫기 움직임을 멈추고 그 판을 다시 올림', /if \(el && el\.dataset\.closing\) \{ delete el\.dataset\.closing;/.test(pn), true);
@@ -2949,7 +2949,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     M.MT_GROUPS.map(g => [g.n, g.name, g.c, !!g.pair]), [['1', '사역 매뉴얼', '--bs', false], ['2', '각종 로테이션', '--lead', false], ['3', '교역자 보고', '--wed', true], ['4', '성도 보고', '--sp', true], ['5', '앱 바로가기', '--tue', false]]);
   sc.eq('(1130-9) 타일 차례 · 묶음 안 번호(이어받을 내용 = 번호 없음) · 그림(예배팀 하프 · 예배위원 신사 · 이어받을 내용 바통)',
     J(M.MT_GROUPS.map(g => g.tiles.map(t => t.no + t.name + ':' + t.ic + ':' + t.st))),
-    [['1사역 타임라인:clock:doc', '2사역 필요 정보:note:doc'], ['1예배팀:harp:rot', '2예배위원:gent:rot'], ['0이어받을 내용:baton:soon', '1주간 보고:rep:soon', '2성도 동정:who:soon', '3출석 현황:chart:slot'], ['1셀 보고:cell:soon', '2중고등부 보고:youth:sheet', '3새가족 교육 보고:newp:sheet'], []]);
+    [['1사역 타임라인:clock:doc', '2사역 필요 정보:note:doc'], ['1예배팀:harp:rot', '2예배위원:gent:rot'], ['0이어받을 내용:baton:soon', '1주간 보고:rep:soon', '2성도 동정:who:soon', '3출석 현황:chart:sheet'], ['1셀 보고:cell:soon', '2중고등부 보고:youth:sheet', '3새가족 교육 보고:newp:sheet'], []]);
   sc.eq('(1130-9) 앱 바로가기 — 코레일+ · 카카오T 모두 · 아고다 · 트립닷컴 HB 만', J(M.MT_APPS.map(a => a.name + (a.hb ? '(HB)' : ''))), ['코레일+', '카카오T', '아고다(HB)', '트립닷컴(HB)']);
   const sp = (n, pad) => J(M.mtSpans(M.MT_GROUPS.find(g => g.n === n).tiles, pad));
   sc.eq('(1130-9) 칸 폭 폰(2열): 1 · 2 = 두 타일 한 줄 · 3 = 이어받을 내용 넓게 + 주간 보고 넓게 + 둘 · 4 = 셀 보고 넓게 + 둘',
@@ -3033,8 +3033,8 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const tile = id => M.mtTile(id), ymd = '2026-12-05';
   const team = M.gsJoin([Object.assign(M.gsReadTeam(M.gsDemo('bteam', '2026-12').values, M.gsDemo('bteam', '2026-12').merges, '2026-12'), {})]);
   const F = (id, o) => M.mtFace(tile(id), Object.assign({ today: ymd, hm: '15:40', owner: true, files: [] }, o));
-  sc.eq('(1130-9) 타일 얼굴 — 준비 중 · 자리만 · HB 가 안 고름 = 고르기 · 교역자에겐 기다림',
-    J([F('wrep').state, F('att').state, F('mtl').state, F('mtl').pill, F('mtl', { owner: false }).state, F('mtl', { files: ['mtl'] }).title]), ['soon', 'slot', 'pick', '고르기', 'none', '읽는 중입니다']);
+  sc.eq('(1130-9) 타일 얼굴 — 준비 중 · HB 가 안 고름 = 고르기(출석 현황도 1201-A 부터) · 교역자에겐 기다림',
+    J([F('wrep').state, F('att').state, F('att').title, F('mtl').state, F('mtl').pill, F('mtl', { owner: false }).state, F('mtl', { files: ['mtl'] }).title]), ['soon', 'pick', '구글 시트를 골라 주세요', 'pick', '고르기', 'none', '읽는 중입니다']);
   const fd = F('mtl', { data: { mtl: M.mtUnpack(J(M.mtPack('mtl', tl, 1))) } });
   sc.eq('(1130-9) 타임라인 타일 = 지금 줄 · 알약 값 \'15:30 오벧에돔…\'', J([fd.chip, fd.head, fd.title, fd.pill, fd.now]), ['토요일', '지금 · 15:30', '오벧에돔 기도회 @대예배실', '15:30 오벧에돔…', true]);
   const fy = F('myouth', { data: { myouth: M.mtUnpack(J(pk)) } });
@@ -3210,6 +3210,120 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
      /:root\[data-color="off"\] \.dot\.fri,[^{]*\{border-radius:1px;transform:rotate\(45deg\)/.test(HTML), /:root\[data-color="off"\] \.dot\.wed\{background:transparent;box-shadow:inset/.test(HTML),
      /:root\[data-color="off"\] \.dot\.bs,[^{]*\{border-radius:2px\}/.test(HTML), /:root\[data-color="off"\] \.whint \.mestar/.test(HTML), /:root\[data-color="off"\] \.wc \.wbox\{background:var\(--bad-soft\)\}/.test(HTML)],
     [true, true, true, true, true, true]);
+}
+
+// (1201-A) 부산 출석 현황(A1 · A2 · A3, HB 12/1): 출석부 시트 읽기(첫 탭 · 명단 · 가정) · 계정 사본 · 기준(꾸준 · 저녁 · 갑자기 · 오래 · 새가족 · 옮김) ·
+//   기록 없는 예배는 결석이 아님 · 타일 얼굴(챙길 분 · 새가족 이름) · 이어받을 내용 자동 한 줄 · 화면 자리 · 읽기만. 이름은 모두 지어낸 것
+{
+  const c1 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c1);
+  vm.runInContext(m[1] + ';this.T = { ATT_SVC, ATT_C, ATT_W, ATT_STAGE, attMark, attSvcOf, attReadResp, attReadRoster, attReadFam, attModel, attView, attFace, attHand, attFreq, attNames, attDemo, attDemoModel, mtPack, mtUnpack, mtSaveCheck, mtFace, mtTile, MT_SRC, gsSrcNorm, addDays };', c1);
+  const T = c1.T, J = x => JSON.parse(JSON.stringify(x)), END = '2026-11-29';
+  const SVN = ['금요 예배', '주일 1부 대예배', '주일 2부 대예배', '라이프라인 예배'];
+  const wkOf = i => T.addDays(END, -7 * i);   // i = 몇 주 전(0 = 마지막 주일)
+  const md = d => +d.slice(5, 7) + '. ' + +d.slice(8, 10), ts = (d, h) => d.slice(0, 4) + '. ' + +d.slice(5, 7) + '. ' + +d.slice(8, 10) + ' ' + (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':00:00';
+  // 시트 만들기 — ppl: { 이름: 주(몇 주 전) → 비트(금 1 · 1부 2 · 2부 4 · LL 8) }, held: 주 → 그 주 적은 예배 비트(기본 금 · 2부 · LL)
+  const sheet = (ppl, o) => { o = o || {}; const names = Object.keys(ppl), cut = o.cut == null ? names.length : o.cut, W = o.W || 30;
+    const rows = [['타임스탬프', '예배 날짜', '작성자', '예배 이름', '출석\n인원'].concat(names.slice(0, cut), ['특이 사항 (결석, 온라인 참석 등)'], names.slice(cut))];
+    for (let i = 0; i < W; i++) { const sun = wkOf(i), hb = o.held ? o.held(i) : 13;
+      for (let s = 0; s < 4; s++) { if (!(hb & (1 << s))) continue; const d = s === 0 ? T.addDays(sun, -2) : sun, mk = names.map(n => ((ppl[n](i) || 0) & (1 << s) ? 'O' : ''));
+        rows.push([ts(d, 12 + s), md(d), '가온 목사', SVN[s], ''].concat(mk.slice(0, cut), [o.note || ''], mk.slice(cut))); } }
+    return rows; };
+  const V = (ppl, o, ros, fam) => { const r = T.attReadResp(sheet(ppl, o)); return T.attView(T.attModel(r, ros && T.attReadRoster(ros), fam && T.attReadFam(fam), '출석부')); };
+  const pick = (v, n) => v.P.find(x => x.n === n);
+  // ── A1 읽기 ──
+  sc.eq('(1201-A) 예배 이름 → 넷(금 · 1부 · 2부 · LL) · 수요 · 3부는 모름 · 칸 표시 O(동그라미 · 영) = 옴 · 빈칸 = 안 옴 · 그 밖 = 모르는 표시',
+    [['금요 예배', '주일 1부 대예배', '주일 2부 대예배', '라이프라인 예배', '수요 예배', '주일 3부'].map(x => (T.attSvcOf(x) || {}).k || ''), ['O', 'o', '○', '0', ' ', '', 'X', '늦게'].map(T.attMark)],
+    [['F', '1', '2', 'L', '', ''], [1, 1, 1, 1, 0, 0, -1, -1]]);
+  const raw = [['타임스탬프', '예배 날짜', '작성자', '예배 이름', '출석\n인원', '가나다', '라마바 ', '특이 사항 (결석, 온라인 참석 등)', '사아자'],
+    ['2026. 11. 29 오후 12:30:00', '11. 29', '가온 목사', '주일 2부 대예배', '2', 'O', '', '가나다 늦게 옴', 'O'],
+    ['2026. 11. 29 오전 10:50:00', '11. 29', '가온 목사', '주일 2부 대예배', '1', 'O', 'O', '', ''],
+    ['2026. 11. 27 오후 9:00:00', '11. 27', '나래 전도사', '금요 예배', '1', '', 'O', '', 'X'],
+    ['2026. 11. 25 오후 9:00:00', '11. 25', '나래 전도사', '수요 예배', '1', 'O', '', '', ''],
+    ['2027. 1. 4 오전 1:00:00', '1. 3', '가온 목사', '라이프라인 예배', '1', 'O', '', '', ''],
+    ['2027. 1. 3 오전 9:00:00', '12. 28', '가온 목사', '주일 1부 대예배', '1', '', '', '', 'O']];
+  const rr = T.attReadResp(raw);
+  sc.eq('(1201-A) 첫 탭 읽기: 이름 칸 = 나머지 머리 글(특이 사항 뒤에 더한 칸까지 · 끝 빈칸 걷음) · 같은 예배 두 줄 = 늦게 적은 줄 · 금요 = 다음 주일 주 · 모르는 예배 줄 · 모르는 표시 셈',
+    J([rr.ok, rr.ppl.map(p => p.n), rr.other, rr.odd, rr.last, rr.lastD, rr.lastSvc]), [true, ['가나다', '라마바', '사아자'], 1, 1, '2027-01-03', '2027-01-03', 'L']);
+  const at = (p, d) => parseInt(p.a[(Date.parse(d) - Date.parse(rr.wk0)) / 6048e5], 16);
+  sc.eq('(1201-A) 지문 — 한 주 한 글자(금 1 · 1부 2 · 2부 4 · LL 8) · 해 없는 날짜는 타임스탬프 해(12. 28 → 지난해) · 처음 · 마지막 온 주 · 52주',
+    J([rr.held.length, at(rr.ppl[0], '2026-11-29'), at(rr.ppl[1], '2026-11-29'), at(rr.ppl[2], '2026-11-29'), at(rr.ppl[0], '2027-01-03'), at(rr.ppl[2], '2027-01-03'), rr.ppl[0].f, rr.ppl[0].l, parseInt(rr.held.slice(-6, -5), 16)]),
+    [52, 4, 1, 4, 8, 2, '2026-11-29', '2027-01-03', 5]);
+  sc.eq('(1201-A) 칸을 못 찾거나 기록이 없으면 읽지 않고 까닭', J([T.attReadResp([['이름', '가나다']]).ok, T.attReadResp([raw[0]]).warn]), [false, ['읽을 예배 기록이 없습니다']]);
+  const ros = [['', '', '', '', '', '', '', '', ''], ['', '이름', '가정 구분', '통화 필요\n성도', '아이 엄마\n성도', '아이 아빠\n성도', '안오는\n성도', '특이\n사항', ''],
+    ['', '가나다', '1', 'A', 'O', '', '', '병원 일', '주일 11시'], ['', '라마바', '1', 'b', '', '', '', '', ''], ['', '차카타', '1', '', '', '', 'O', '', ''], ['', '파 하', '1', 'C', '', '', '', '', '']];
+  sc.eq("(1201-A) '명단' 탭: '이름' 머리줄을 찾아서 · 통화 필요 A/B 만 · 안오는 성도 · 특이 사항 · 아이 엄마/아빠는 안 읽음 · 띄어 쓴 이름도 한 열쇠",
+    J(T.attReadRoster(ros)), { '가나다': { n: '가나다', c: 'A', g: 0 }, '라마바': { n: '라마바', c: 'B', g: 0 }, '차카타': { n: '차카타', c: '', g: 1 }, '파하': { n: '파 하', c: '', g: 0 } });
+  const fam = [['', '가정 수', '2'], ['등록여부', '레벨', '가족 1', '가족 2', '가족 3', '가족 4', '가족 5', '카드 & 씨디'], ['등록자', 'A', '가나다', '라마바', '아이하나', '', '', 'O'], ['등록자', 'A', '사아자', '시트에없음', '', '', '', ''], ['등록자', 'B', '', '', '', '', '', '']];
+  const mm = T.attModel(rr, T.attReadRoster(ros), T.attReadFam(fam), '부산 출석부');
+  sc.eq("(1201-A) '가정' 탭: '가족 n' 머리줄 · 사본에 있는 분이 둘 넘는 가정만(아이 · 시트에 없는 이름 버림) · 명단에만 있는 분도 사람으로(기록 없음) · 통화 · 안 오는 표시만 붙임",
+    J([T.attReadFam(fam), mm.fam, mm.ppl.map(p => p.n + (p.c ? ':' + p.c : '') + (p.g ? ':g' : '') + (p.f ? '' : ':-'))]),
+    [[['가나다', '라마바', '아이하나'], ['사아자', '시트에없음']], [{ m: ['가나다', '라마바'] }], ['가나다:A', '라마바:B', '사아자', '차카타:g:-', '파 하:-']]);
+  let nest = false; try { JSON.stringify(mm, (k, v) => { if (Array.isArray(v) && v.some(Array.isArray)) throw 0; return v; }); } catch (_) { nest = true; }
+  sc.eq('(1201-A) 계정 사본에 특이 사항 글 · 작성자 · 아이 이름 없음 · 배열 속 배열 없음(파이어베이스) · 크기 작음',
+    [/늦게 옴|병원|가온 목사|나래 전도사|아이하나|주일 11시/.test(JSON.stringify(mm)), nest, JSON.stringify(T.attDemoModel(END)).length < 20000], [false, false, true]);
+  // ── 계정 사본 ──
+  const pk = J(T.mtPack('att', mm, 5)), up = T.mtUnpack(pk);
+  sc.eq('(1201-A) 사본 gs/att = 사역 자료 결(mtPack · 지문 h) · 고른 파일 gs/src 에 att 칸 · 같은 지문이면 안 씀 · 절반 넘게 줄면 멈춤',
+    [!!up && up.type === 'att' && up.m.ppl.length === 5, J(T.gsSrcNorm({ at: 1, att: { id: 'abcdefghijklmnopqrstu', name: '출석부' } })).att.name, T.mtSaveCheck(up, J(T.mtPack('att', mm, 9))).same,
+      T.mtSaveCheck(T.mtUnpack(J(T.mtPack('att', T.attDemoModel(END), 1))), J(T.mtPack('att', mm, 9))).ok, T.MT_SRC.find(x => x.k === 'att').type, T.mtUnpack({ k: 'att', m: { ppl: [] } })],
+    [true, '출석부', true, false, 'att', null]);
+  // ── 기준 (HB 12/1 — 시안 값 그대로) ──
+  const sun = n => i => (i < n ? 4 : 0), every = b => () => b;
+  const v1 = V({ '가람': i => (i < 8 && i % 4 === 3 ? 0 : 4), '나린': i => (i < 8 && i % 3 === 1 ? 0 : 4), '다솔': every(4 | 9), '라온': every(4 | 1) });
+  sc.eq('(1201-A) 꾸준 = 최근 8주 주일 6번+ (가람 6 ✓ · 나린 5 ✗) · 저녁까지 = 같은 8주 금요 또는 LL 4번+ · 주일만 / 저녁까지 나눔',
+    [pick(v1, '가람').s8, pick(v1, '가람').steady, pick(v1, '나린').s8, pick(v1, '나린').steady, v1.sunC.map(x => x.n), v1.eveC.map(x => x.n)], [6, true, 5, false, ['가람'], ['다솔', '라온']]);
+  const v2 = V({ '가람': i => (i === 3 ? 0 : 4) }, { held: i => (i === 1 || i === 2 ? 9 : 13) });
+  sc.eq('(1201-A) 기록 없는 예배는 결석으로 안 셈 — 8주 중 2부를 두 주 안 적었으면 6번 중 5번이면 꾸준(같은 비율)', [pick(v2, '가람').h8, pick(v2, '가람').s8, pick(v2, '가람').steady], [6, 5, true]);
+  const v3 = V({ '가람': i => (i >= 3 ? 4 | 8 : 0), '나린': i => (i >= 2 ? 4 : 0), '다솔': i => (i >= 1 ? 4 : 0), '라온': i => (i >= 8 ? 4 : 0), '마루': i => (i >= 3 && i % 3 === 0 ? 4 : 0), '바다': i => (i >= 7 ? 4 : 0) });
+  sc.eq('(1201-A) 갑자기 = 앞 12주 꾸준하던 분이 2 ~ 6주(1주 = 아직 · 7주 = 오래로) · 오래 길게 먼저 · 앞 12주가 드물면 갑자기 아님',
+    [v3.drop.map(x => x.n + x.gap), v3.long.map(x => x.n + x.gap), pick(v3, '다솔').gap, pick(v3, '마루').preOk], [['가람3', '나린2'], ['라온8', '바다7'], 1, false]);
+  sc.eq('(1201-A) 몇 번 연속 = 마지막 출석 뒤 그분이 다니던 예배(2부 · LL)가 열린 횟수(금요는 안 다녔으니 안 셈) · 처음 안 오신 주',
+    [pick(v3, '가람').missed, pick(v3, '가람').next, pick(v3, '나린').missed], [6, wkOf(2), 2]);
+  const v4 = V({ '가람': i => (i >= 3 ? 4 | 8 : 0) }, { held: i => (i === 1 ? 0 : 13) });
+  sc.eq('(1201-A) 폼을 안 적은 주는 \'n주째\' 에도 안 셈(3주 전부터 안 오셨어도 한 주가 기록 없음 → 2주째)', [pick(v4, '가람').gap, v4.drop.length], [2, 1]);
+  const vt = V({ '저녁': i => (i >= 3 ? 4 : 0) | (i >= 6 ? 9 : 0), '서서': i => (i >= 7 ? 2 | 4 : i >= 3 && i % 2 ? 4 : 0), '격주': i => (i >= 3 ? (i < 9 ? (i % 2 ? 4 : 0) : 4) : 0), '뚝': i => (i >= 3 ? 4 : 0) }, { held: () => 15 });
+  sc.eq('(1201-A) 양상 — 저녁 먼저 끊김 · 서서히 줄다 끊김 · 격주로 오다 끊김 · 갑자기 끊김', ['저녁', '서서', '격주', '뚝'].map(n => J(pick(vt, n).tags)),
+    [['저녁 먼저 끊김', '서서히 줄다 끊김'], ['서서히 줄다 끊김'], ['격주로 오다 끊김'], ['갑자기 끊김']]);
+  const famV = V({ '가나': i => (i >= 3 ? 4 : 0), '다라': i => (i >= 3 ? 4 : 0), '마바': i => (i >= 2 ? 4 : 0) }, null, null,
+    [['등록여부', '레벨', '가족 1', '가족 2'], ['등록자', 'A', '가나', '다라'], ['등록자', 'A', '마바', '없는분']]);
+  sc.eq('(1201-A) 가족 함께 — 같은 가정이 같은 주에 함께 끊김(가정 탭) · 가정 이름 = 가족 1 + 가정', [pick(famV, '가나').tags.includes('가족 함께'), pick(famV, '마바').tags.includes('가족 함께'), pick(famV, '다라').fam, pick(famV, '마바').fam],
+    [true, false, '가나 가정', '']);
+  const vn = V({ '새봄': i => (i <= 3 ? 4 : 0) | (i <= 1 ? 8 : 0), '새길': i => (i === 5 ? 4 : 0), '옛분': i => (i >= 20 ? 4 : 0), '늘봄': every(4) }, { cut: 3 });
+  sc.eq('(1201-A) 새가족 = 시트에서 처음 O 찍힌 주가 최근 12주 · 단계 · 처음 오신 뒤 2주 넘게 안 보이면 -1(챙길 분) · 꾸준 · 갑자기 묶음에는 안 들어감',
+    [vn.newf.map(x => x.n + ':' + x.stage), vn.care.map(x => x.n), vn.steady.map(x => x.n), T.ATT_STAGE[0]], [['새길:-1', '새봄:4'], ['새길'], ['늘봄'], '처음 오심']);
+  const vo = V({ '드문': i => ([4, 11, 19].includes(i) ? 4 : 0), '옛분': i => (i === 29 ? 4 : 0), '늘봄': every(4) }, { W: 60 }, [['', '이름', '안오는\n성도'], ['', '명단만', 'O']]);
+  sc.eq('(1201-A) 오래 = 6주 넘게 · 드물게(26주 5번 이하)는 3주 넘게 · 빈도 글 · 1년 가까이 기록 없는 분(명단에만 · 52주 밖)은 접힌 목록',
+    [vo.long.map(x => x.n + x.gap + ':' + T.attFreq(x.n26)), vo.old.map(x => x.n + (x.g ? ':g' : ''))], [['옛분29:26주 동안 없음', '드문4:2달에 한 번쯤'], ['명단만:g']]);
+  sc.eq('(1201-A) 빈도 글', [0, 26, 13, 6, 2].map(T.attFreq), ['26주 동안 없음', '거의 매주', '격주쯤', '한 달에 한 번쯤', '3달에 한 번쯤']);
+  const vm2 = V({ '오름': i => 4 | (i < 8 ? 9 : 0), '내림': i => 4 | (i >= 8 && i < 16 ? 9 : 0), '그대로': every(4 | 9) });
+  sc.eq('(1201-A) 최근 옮긴 분 — 앞 8주와 견줘 저녁까지로(→) · 주일만으로(←)', [vm2.up.map(x => x.n), vm2.down.map(x => x.n)], [['오름'], ['내림']]);
+  sc.eq('(1201-A) 0 전체 — 이번 주 한 번이라도 오신 분 · 앞 11주 평균 · 예배마다(기록 없는 예배는 비움)',
+    J([vm2.now, vm2.avg, vm2.lanes.map(L => [L.l, L.now, L.avg])]), [3, 3, [['금', 2, 2], ['1부', null, null], ['2부', 3, 3], ['LL', 2, 2]]]);
+  // ── 미리보기 출석부(지어낸 자료) ──
+  const dv = T.attView(T.attDemoModel(END));
+  sc.eq('(1201-A) 미리보기 출석부 — 다섯 묶음이 모두 차고 같은 예배 두 줄 · 모르는 예배 줄도 담김',
+    [dv.drop.length >= 3, dv.newf.length, dv.long.length >= 2, dv.sunC.length > 5 && dv.eveC.length > 5, dv.up.length + dv.down.length >= 1, T.attDemoModel(END).other, dv.last], [true, 4, true, true, true, 1, END]);
+  // ── 타일 얼굴(A2) · 이어받을 내용 한 줄(A3) ──
+  const fa = T.attFace(dv);
+  sc.eq('(1201-A) 3-3 타일 얼굴 — 챙길 분 수(경고 알약) · 새가족은 숫자가 아니라 이름(HB ③) · 이번 주 몇 명 · 기록 날짜 · 접힌 알약 값',
+    [fa.chip, fa.warn, /^새가족 윤가람 · 탁이안 · 예린솔 외 1$/.test(fa.sub), /^이번 주 \d+명/.test(fa.head), fa.foot, fa.pill], ['챙길 분 ' + dv.care.length, true, true, true, '11/29 기록까지', '챙길 분 ' + dv.care.length]);
+  sc.eq('(1201-A) 챙길 분이 없으면 경고 없이 \'챙길 분 없음\' · 새가족만 있으면 알약에 이름', J([T.attFace(V({ '늘봄': every(4) })).title, T.attFace(V({ '늘봄': every(4) })).warn, T.attFace(vn).pill]), ['챙길 분 없음', false, '챙길 분 1']);
+  const tl = id => T.mtTile(id), up2 = T.mtUnpack(J(T.mtPack('att', T.attDemoModel(END), 1)));
+  const tf = T.mtFace(tl('att'), { data: { att: up2 }, owner: true, files: ['att'] }), hf = T.mtFace(tl('hand'), { attv: dv }), h0 = T.mtFace(tl('hand'), { attv: V({ '늘봄': every(4) }) });
+  sc.eq("(1201-A) A3 '이어받을 내용' — 출석 현황의 '이번 주 챙길 분' 자동 한 줄(배지 = 수 · 누르면 출석 현황) · 챙길 분이 없으면 그대로 준비 중",
+    [tf.chip, hf.state, hf.go, hf.head, hf.badge, /출석 현황에서 저절로/.test(hf.sub), h0.state, J(T.attHand(V({ '늘봄': every(4) })))], ['챙길 분 ' + dv.care.length, 'ok', 'att', '이번 주 챙길 분 ' + dv.care.length, dv.care.length, true, 'soon', null]);
+  // ── 화면 자리 ──
+  const pa = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre('));
+  const order = ['at-s0', 'at-s1', 'at-s2', 'at-s3', 'at-s4'].map(k => pa.indexOf("attSecHead('" + k + "'"));
+  sc.eq('(1201-A) 전체 페이지 차례 0 전체 → 1 갑자기 → 2 새가족 → 3 오래 → 4 꾸준(HB ①) · 바로가기 알약 · 사람 누르면 지문 판 · × · 손짓은 목록으로',
+    [order.every((x, i) => x > 0 && (!i || x > order[i - 1])), /data-act="attjump"/.test(pa), /if \(P\.who\)/.test(pa), /if \(S\.pane && S\.pane\.kind === 'mat' && S\.pane\.who\) \{ S\.pane\.who = null;/.test(HTML), /\(P\.kind === 'mat' && P\.who\)/.test(HTML)],
+    [true, true, true, true, true]);
+  sc.eq("(1201-A) 그림 색 — 출석 = --bs 채움 · 마지막 출석 뒤 빠짐만 --bad 테두리 · 칼라 꺼짐 · 켜짐 둘 다 같은 칸 이름(박힌 색 없음)",
+    [/fill="var\(--bs\)"/.test(pa + HTML.slice(HTML.indexOf('function attFp('), HTML.indexOf('function attSpark('))), /stroke="var\(--bad\)"/.test(HTML.slice(HTML.indexOf('function attFp('), HTML.indexOf('function attSpark('))),
+      /#[0-9a-f]{6}/i.test(HTML.slice(HTML.indexOf('function attViewOf('), HTML.indexOf('function attPerson(')))], [true, true, false]);
+  const rd = HTML.slice(HTML.indexOf('async function mtReadOne('), HTML.indexOf('async function mtStore('));
+  sc.eq("(1201-A) 읽기만 — 첫 탭(응답) · '명단' · '가정' 세 탭 values:batchGet(쓰기 요청 없음) · 메뉴 개발 구글 자료 판에도 출석부 고르기 · 이름 누르기(전화)는 목록 줄에서 비킴",
+    [/if \(src\.type === 'att'\)/.test(rd), /values:batchGet/.test(rd), /method:\s*'(POST|PUT|PATCH)'|:batchUpdate|:append/.test(rd), /MT_SRC\.map\(mtSrcRow\)/.test(HTML), /PH_SKIP = '[^']*\[data-attp\]/.test(HTML)], [true, true, false, true, true]);
 }
 
 sc.done();
