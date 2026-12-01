@@ -3,7 +3,7 @@
 로테이션 자료는 HB 파이어베이스(block7-8f24e)의 `rota/{HB uid}` 문서 한 장에 있다.
 BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않고 **로테이션 덩어리 하나만** 바꾼다.
 
-## 지금 붙일 덩어리 (2026-11-26, 1122-V S3 — 로그인 신청 칸 `rjoin` · 자기 표지 `rotahome` · 승인된 예배위원(성도) 읽기 · 설정 `sv/cfg` 를 교역자 · 성도에게 엶 · 1123-B B3 — 카톡 글 프리셋 칸 `kt` 더함 · 1122-V S1b — 분당 예배위원 칸 `sv` · `svm` 더함 · 1121-G G2 구글 자료 칸 `gs` · R13 예배팀 일정 · R6 교역자 함께 쓰기)
+## 지금 붙일 덩어리 (2026-12-01, 1130 ③-B2 — 로그인 신청에 캠퍼스 · 갈래(`camp` · `part`) · 승인된 부산 성도는 고른 부산 표(`gs/bserve` · `gs/bteam`)만 읽기 · 2026-11-26, 1122-V S3 — 로그인 신청 칸 `rjoin` · 자기 표지 `rotahome` · 승인된 예배위원(성도) 읽기 · 설정 `sv/cfg` 를 교역자 · 성도에게 엶 · 1123-B B3 — 카톡 글 프리셋 칸 `kt` 더함 · 1122-V S1b — 분당 예배위원 칸 `sv` · `svm` 더함 · 1121-G G2 구글 자료 칸 `gs` · R13 예배팀 일정 · R6 교역자 함께 쓰기)
 
 1. https://console.firebase.google.com → **block7-8f24e** → 왼쪽 **빌드** → **Firestore Database** → 위쪽 **규칙** 탭
 2. `// ── 교역자 로테이션(rota) — 여기서부터 ──` 줄부터 `// ── 교역자 로테이션 — 여기까지 ──` 줄까지를 **통째로 지운다**
@@ -23,7 +23,10 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
       function joinDoc() { return /databases/$(database)/documents/rota/$(uid)/rjoin/$(request.auth.uid); }
       function isServer() { return verified() && exists(joinDoc()) && get(joinDoc()).data.st == 'ok'; }
       function joinOk(d) { return d.uid == request.auth.uid && d.email == request.auth.token.email && d.st == 'wait'
-        && d.name is string && d.name.size() > 0 && d.name.size() <= 20 && d.at is number; }
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 20 && d.at is number && campOk(d); }
+      function campOk(d) { return (!('camp' in d) || d.camp in ['bd', 'bs'])
+        && (!('part' in d) || (d.part is list && d.part.size() <= 2 && d.part.hasOnly(['sv', 'tm']))); }
+      function bsPart(p) { return isServer() && get(joinDoc()).data.get('camp', '') == 'bs' && p in get(joinDoc()).data.get('part', []); }
       allow read: if isOwner() || inTeam(resource.data);
       allow write: if isOwner();
       match /img/{id} {
@@ -42,7 +45,7 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
         allow read: if isOwner() || isMember();
       }
       match /gs/{k} {
-        allow read: if isOwner() || (k != 'src' && isMember());
+        allow read: if isOwner() || (k != 'src' && isMember()) || (k == 'bserve' && bsPart('sv')) || (k == 'bteam' && bsPart('tm'));
         allow write: if isOwner();
       }
       match /sv/{k} {
@@ -56,9 +59,9 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
       match /rjoin/{jid} {
         allow read: if isOwner() || (signedIn() && request.auth.uid == jid);
         allow create: if verified() && request.auth.uid == jid && joinOk(request.resource.data)
-          && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'at', 'v', 'st']);
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'at', 'v', 'st', 'camp', 'part']);
         allow update: if isOwner() || (verified() && request.auth.uid == jid && resource.data.st in ['wait', 'no']
-          && joinOk(request.resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'at', 'v', 'st']));
+          && joinOk(request.resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'at', 'v', 'st', 'camp', 'part']));
         allow delete: if isOwner() || (signedIn() && request.auth.uid == jid && resource.data.st != 'ok');
       }
       match /kt/{k} {
@@ -91,6 +94,8 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
   설정(`sv/cfg` — 담당 교역자 이름 · 예배 시각)은 HB 가 쓰고, 팀 교역자와 승인된 예배위원은 **읽기만**(S3).
 - **로그인 신청**(`rjoin/{신청한 분 uid}`, 1122-V S3): 구글로 들어온 분이 이름을 내는 문서. 그분은 **자기 문서만** 읽고, 쓸 수 있는 칸은 uid · 로그인 이메일 · 이름(20자까지) · 때 · 상태 '기다림' 뿐이다.
   승인 · 거절 · 명단 사람과 잇기는 **HB 만** 한다. 승인된 문서는 그분이 고치지도 지우지도 못한다. 거절된 분은 이름을 고쳐 다시 낼 수 있다. 팀 교역자도 신청을 못 본다.
+- **캠퍼스(1130 ③-B2)**: 신청할 때 분당 · 부산을 고르고, 부산이면 예배위원 · 예배팀(둘 다 가능)을 고른다(`camp` · `part` — 기다릴 때만 그분이 고침). 부산 시트 이름과 잇기(`bn`) · 승인은 HB 만.
+  **승인된 부산 성도**는 HB 가 승인 때 적은 갈래의 부산 표만 읽는다 — 예배위원 = `gs/bserve`, 예배팀 = `gs/bteam`. 고른 파일 · 연락처 · 교역자 책은 여전히 못 읽고, 아무 데도 못 쓴다. HB 가 분당으로 승인하면(캠퍼스 칸을 분당으로 덮음) 부산 표는 닫힌다. 캠퍼스 칸이 없는 옛 승인은 분당.
 - **승인된 예배위원(성도)**: 그 팀의 **공개된 달 배치표**(`svm` 중 공개 상태인 달)와 설정만 읽는다. 초안 달 · 교역자 책 · 명단 · 교역자 칸 · 구글 자료 · 카톡 글은 못 읽고, 아무 데도 못 쓴다. HB 가 승인을 풀면 바로 못 읽는다.
 - **자기 표지**(`rotahome/{자기 uid}`): 초대 링크로 신청한 팀을 그분 계정에 적어 둔 것 — 다른 기기 · 홈 화면 앱에서 링크 없이 열어도 같은 팀을 찾게. **그분만** 읽고 쓴다(남이 못 바꾼다).
 - **카톡 글 프리셋**(`kt/…`, 1123-B B3): 예배 순서 판 '카톡 글' 의 문장 틀. HB 것은 `kt/hb`(전부 — **HB 만**)와 `kt/share`(HB 가 '교역자와 함께 쓰기' 를 켠 것만 — HB 가 쓰고 팀 교역자는 **읽기만**) 두 장,
@@ -130,6 +135,9 @@ HB 계정은 BLOCK7 과 같은 이메일 · 비밀번호 계정이다. 같은 �
 - `users/{uid}`(BLOCK7 · Sweeter)는 건드리지 않는다. `cellbook/{uid}`(셀 inside)는 **AI 열쇠를 읽기만**(R9 — 예약 사진 · 메일 읽기). 셀 inside 규칙이 이미 본인 읽기를 허락하므로 규칙을 고칠 것은 없다.
 
 ## 예전 덩어리 (기록)
+
+- 1130 ③-B2 (rotation v. 26-1201-3): 함수 둘(`campOk` · `bsPart`) · `joinOk` 끝에 `&& campOk(d)` · `gs` 읽기에 부산 성도 두 갈래 · `rjoin` 의 정한 칸에 `camp` · `part` 더함.
+  붙이기 전에는 앱이 캠퍼스 칸 없이 신청을 다시 보낸다(신청은 들어가고, 승인 판에는 '분당' 으로 보임 — HB 가 '부산' 을 눌러 고르면 됨). 다만 **승인된 부산 성도가 부산 표를 읽으려면 이 덩어리를 붙여야 한다.** 교역자 · HB 화면은 그대로.
 
 - 1122-V S3 (rotation v. 26-1126-6): 함수 셋(`joinDoc` · `isServer` · `joinOk`) · `sv` 에 설정 읽기 · `svm` 에 성도 읽기 · `match /rjoin/{jid}` · 맨 끝 `match /rotahome/{u}` 더함.
   붙이기 전에는 성도가 이름을 내면 '신청을 보내지 못했습니다' 가 뜨고, 교역자 화면은 담당 교역자 이름 없이 그대로 돈다(HB 앱은 그대로).
