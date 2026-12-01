@@ -845,10 +845,10 @@ console.log('㉘ 분당 예배위원 열람 (1122-V S2) — 지어낸 이름');
   const board = { ym, st: 'open', at: 5, cells: { [sun + '|1|of|']: { id: sun + '|1|of|', date: sun, svc: '1', role: 'of', pl: '', w: [{ p: 'pz1', n: '하늘빛' }, { p: '', n: '바람결' }], at: 5, by: 'hb' },
     [sun + '|1|gd|1층']: { id: sun + '|1|gd|1층', date: sun, svc: '1', role: 'gd', pl: '1층', w: [{ p: 'pz2', n: '새벽별' }], at: 5, by: 'hb' } } };
   await admin(db => db.doc('rota/' + HB + '/svm/' + ym).set(board));
-  await hb.evaluate(() => { closePane(); PREF.tab = 'people'; PREF.pv = 'serve'; PREF.svv = 'board'; S.svym = ''; S.svc = '1'; renderShell(); });
-  const hbSt = () => hb.evaluate(() => [PREF.tab, PREF.pv, SVV.team === FB.user.uid, Object.keys(SVV.boards).length, SVV.err, [...document.querySelectorAll('.svtbl tbody th.rl')].map(x => x.textContent).join(','), !!document.querySelector('.svtbl') && document.querySelector('.svtbl').textContent.includes('바람결')]);
+  await hb.evaluate(() => { closePane(); PREF.tab = 'serve'; PREF.svv = 'board'; S.svym = ''; S.svc = '1'; renderShell(); });
+  const hbSt = () => hb.evaluate(() => [PREF.tab, '', SVV.team === FB.user.uid, Object.keys(SVV.boards).length, SVV.err, [...document.querySelectorAll('.svtbl tbody th.rl')].map(x => x.textContent).join(','), !!document.querySelector('.svtbl') && document.querySelector('.svtbl').textContent.includes('바람결')]);
   await until(async () => { const v = await hbSt(); return v[5] === '안내 1층,헌금' && v[6]; });
-  ok('㉘ HB: 교역자들 탭 알약 → 배치표(팀 문서 svm 읽음 · 이름 · 자리 줄)', await hbSt(), ['people', 'serve', true, 3, '', '안내 1층,헌금', true]);
+  ok('㉘ HB: 예배위원 탭 → 배치표(팀 문서 svm 읽음 · 이름 · 자리 줄)', await hbSt(), ['serve', '', true, 3, '', '안내 1층,헌금', true]);
   await hb.evaluate(() => openPane({ kind: 'svcfg' }));
   await hb.fill('#sv-lead', '가나다 목사'); await hb.selectOption('#sv-t-1-h', '9'); await hb.selectOption('#sv-t-1-m', '30'); await hb.click('[data-act="svcfgsave"]');
   await until(async () => { const d = await getDoc('rota/' + HB + '/sv/cfg'); return d && d.lead; });
@@ -889,7 +889,7 @@ const S3P = [];
   const rd = (pg, paths) => pg.evaluate(async (ps) => { const out = []; for (const p of ps) { try { await FB.db.doc(p).get(); out.push('read'); } catch (e) { out.push(e.code); } } return out; }, paths);
   ok('㉙ 기다리는 분은 책 · 월 판 · 설정을 못 읽는다', await rd(sv, ['rota/' + HB, 'rota/' + HB + '/svm/' + ym, 'rota/' + HB + '/sv/cfg']), ['permission-denied', 'permission-denied', 'permission-denied']);
   // HB — 교역자들 탭 맨 위 띠 → 승인 판
-  await hb.evaluate(() => { closePane(); PREF.tab = 'people'; PREF.pv = ''; renderShell(); });
+  await hb.evaluate(() => { closePane(); PREF.tab = 'people'; renderShell(); });
   await until(() => hb.evaluate(() => (S.joins || []).length === 1 && !!document.querySelector('#panel .joinband')));
   ok('㉙ HB 교역자들 탭 맨 위 띠 \'로그인 신청 1\'', await hb.evaluate(() => $('#panel').firstElementChild.textContent.trim().startsWith('로그인 신청 1')), true);
   await hb.click('#panel .joinband'); await until(() => hb.evaluate(() => !!JN.people && !!document.querySelector('#pane .jrow')));
