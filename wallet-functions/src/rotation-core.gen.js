@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1201-3';
+const APP_VERSION = 'v. 26-1201-4';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -2116,10 +2116,10 @@ function gsSaveCheck(prev, next, force) {
   for (const ym of Object.keys(a)) if (b[ym] !== undefined && b[ym] * 2 < a[ym]) return { ok: false, why: `${+ym.slice(5)}월 칸이 ${a[ym]} → ${b[ym]} 으로 절반 넘게 줄어\n계정의 지난 표를 그대로 두었습니다` };
   return { ok: true };
 }
-// 고른 파일 — { bteam:{id,name}, bserve:{id,name}, at }. id 는 구글 파일 id 꼴만
+// 고른 파일 — { bteam:{id,name}, bserve:{id,name}, at } + 사역 자료 문서 · 시트(MT_SRC — mtl · minfo · myouth · mnewf, 1130 ⑨-1). id 는 구글 파일 id 꼴만
 function gsSrcNorm(d) {
   const o = { at: (d && +d.at) || 0 };
-  for (const x of GS_SRC) { const f = d && d[x.k]; if (f && typeof f.id === 'string' && /^[\w-]{1,120}$/.test(f.id)) o[x.k] = { id: f.id, name: gsStr(f.name || x.name, 80) }; }
+  for (const x of GS_SRC.concat(MT_SRC)) { const f = d && d[x.k]; if (f && typeof f.id === 'string' && /^[\w-]{1,120}$/.test(f.id)) o[x.k] = { id: f.id, name: gsStr(f.name || x.name, 80) }; }
   return o;
 }
 // 이 기기 · 계정 중 나중 것 (같으면 이 기기)
@@ -2958,6 +2958,280 @@ function chgMsg(lines) {
   if (!lines || !lines.length) return null;
   const body = lines.length <= CHG_SHOW ? lines.map(x => x.text) : lines.slice(0, 2).map(x => x.text).concat('외 ' + (lines.length - 2) + '건');
   return { title: '내 섬김 자리가 바뀌었습니다', body: body.join('\n'), link: RP_APP + '?rp=mine&d=' + lines[0].date, tag: 'rota-chg' };
+}
+/* ---------- 사역 자료 (1130 ⑨-1, HB 12/1 확정 'A 자리 + D 타일') ----------
+   부산 탭 [부산 일정 | 사역 자료] 의 둘째 판 — 다섯 묶음(차례 고정) · 묶음 안 타일. 화면 없이 도는 판단만 여기(test_rotation (1130-9)).
+   문서 · 시트는 HB 가 고른 파일만(drive.file — 1121-G 와 같은 길) 읽어 계정 사본 rota/{HB}/gs/{mtl · minfo · myouth · mnewf} 에(HB 쓰기 · 팀 교역자 읽기,
+   gs/bteam 결 — 보안 규칙 gs 그대로). 고른 파일 id 는 gs/src(HB 만). ⛔ 문서 · 시트에 쓰지 않는다 · 교회 보고서 함수는 부르지 않는다(⑨-3).
+   ⚠️ 시험 · 미리보기는 지어낸 이름만 — 실제 문서 · 시트에는 성도 · 아이 이름이 있다. */
+const MT_SRC = [{ k: 'mtl', name: '사역 타임라인', type: 'doc', q: '타임라인' }, { k: 'minfo', name: '사역 필요 정보', type: 'doc', q: '필요 정보' },
+  { k: 'myouth', name: '중고등부 보고', type: 'sheet', kind: 'youth', q: '중고등부' }, { k: 'mnewf', name: '새가족 교육 보고', type: 'sheet', kind: 'newf', q: '새가족' }];
+// 다섯 묶음 — 차례 · 번호는 HB 기획 그대로(셋째 판 피드백 ①). 타일 번호는 묶음 안 숫자만, 글자색 = 묶음 색. 3 · 4 는 한 띠(pair)
+//   st: doc · sheet = 고른 파일 사본 · rot = 예배위원 탭 부산 판 · soon = 교회 연결 뒤(⑨-3) · slot = 자리만. wide = 넓은 타일(이어받을 내용 — 번호 없음)
+const MT_GROUPS = [
+  { n: '1', name: '사역 매뉴얼', c: '--bs', tiles: [{ id: 'mtl', no: 1, name: '사역 타임라인', ic: 'clock', c: '--bs', st: 'doc' }, { id: 'minfo', no: 2, name: '사역 필요 정보', ic: 'note', c: '--tx2', st: 'doc' }] },
+  { n: '2', name: '각종 로테이션', c: '--lead', tiles: [{ id: 'bteam', no: 1, name: '예배팀', ic: 'harp', c: '--lead', st: 'rot' }, { id: 'bserve', no: 2, name: '예배위원', ic: 'gent', c: '--sun', st: 'rot' }] },
+  { n: '3', name: '교역자 보고', c: '--wed', pair: true, tiles: [{ id: 'hand', no: 0, name: '이어받을 내용', ic: 'baton', c: '--warn', st: 'soon', wide: true, what: "주간 보고 속 '다음 교역자 숙지' 줄이 여기 모입니다" },
+    { id: 'wrep', no: 1, name: '주간 보고', ic: 'rep', c: '--wed', st: 'soon', what: '교회 보고서의 부산 보고 — 제출 · 확인 끝난 것만' },
+    { id: 'news', no: 2, name: '성도 동정', ic: 'who', c: '--tue', st: 'soon', what: '셀 케어의 부산 성도 소식' },
+    { id: 'att', no: 3, name: '출석 현황', ic: 'chart', c: '--tue', st: 'slot', what: '다른 창에서 준비 중 — 정해지면 이 타일에' }] },
+  { n: '4', name: '성도 보고', c: '--sp', pair: true, tiles: [{ id: 'cellr', no: 1, name: '셀 보고', ic: 'cell', c: '--sp', st: 'soon', what: '셀 케어의 부산 셀 보고' },
+    { id: 'myouth', no: 2, name: '중고등부 보고', ic: 'youth', c: '--sun', st: 'sheet' }, { id: 'mnewf', no: 3, name: '새가족 교육 보고', ic: 'newp', c: '--bs', st: 'sheet' }] },
+  { n: '5', name: '앱 바로가기', c: '--tue', apps: true, tiles: [] }
+];
+// 앱 바로가기(HB ⑤) — 웹 주소(아이폰은 앱이 깔려 있으면 앱으로 넘김). 아고다 · 트립닷컴은 HB 만
+const MT_APPS = [{ k: 'korail', name: '코레일+', ic: 'train', c: '--wed', u: 'https://www.korail.com/' }, { k: 'kakaot', name: '카카오T', ic: 'car', c: '--warn', u: 'https://t.kakao.com/' },
+  { k: 'agoda', name: '아고다', ic: 'bed', c: '--bs', u: 'https://www.agoda.com/ko-kr/', hb: true }, { k: 'trip', name: '트립닷컴', ic: 'plane', c: '--fri', u: 'https://kr.trip.com/', hb: true }];
+const MT_FOLD0 = ['3'];   // 폰 처음 펼친 묶음(최종 확정 ④) — 나머지는 접힘. 5 는 접지 않음
+const MT_MAX = { secs: 8, items: 60, notes: 40, len: 600, cards: 300, flen: 2000, links: 6 };
+function mtTile(id) { for (const g of MT_GROUPS) for (const t of g.tiles) if (t.id === id) return Object.assign({ g: g.n, gc: g.c }, t); return null; }
+// 칸 폭 — 폰 2열 · 아이패드 3열에서 묶음마다 빈칸이 안 남게(셋째 · 넷째 판). '' · 'w'(두 칸) · 'f'(한 줄 전부)
+//   넓은 타일(이어받을 내용)은 폰 w · 아이패드 f. 나머지 수가 열에 안 맞으면 앞 타일을 넓힘(폰 홀수 → 첫째 w, 아이패드 3으로 나눠 1 남음 → f · 2 남음 → w)
+function mtSpans(tiles, pad) {
+  const out = tiles.map(t => (t.wide ? (pad ? 'f' : 'w') : '')), rest = tiles.map((t, i) => (t.wide ? -1 : i)).filter(i => i >= 0), cols = pad ? 3 : 2, r = rest.length % cols;
+  if (rest.length && r) out[rest[0]] = pad ? (r === 1 ? 'f' : 'w') : 'w';
+  return out;
+}
+// 폰 묶음 접기 — 이 기기에 기억(PREF.mfold = 펼친 묶음 번호들). 처음엔 MT_FOLD0. 5 는 늘 펼침
+function mtOpenSet(saved) { return new Set(Array.isArray(saved) ? saved.filter(n => MT_GROUPS.some(g => g.n === n && !g.apps)) : MT_FOLD0); }
+function mtFoldFlip(saved, n) { const s = mtOpenSet(saved); if (s.has(n)) s.delete(n); else s.add(n); return MT_GROUPS.map(g => g.n).filter(x => s.has(x)); }
+function mtShort(s, n) { s = String(s || '').replace(/\s+/g, ' ').trim(); n = n || 10; if (s.length <= n) return s; const cut = s.slice(0, n), sp = cut.lastIndexOf(' '); return (sp >= n * 0.5 ? cut.slice(0, sp) : cut) + '…'; }
+
+/* ---- 문서 → 시각 목록 ----
+   실제 문서(12/1 열어 봄): 제목 1('토요일' · '주일') 아래 번호 목록 — 첫 겹 = 시각마다 할 일, 아래 겹 = 설명. 필요 정보는 제목 없이 첫 겹 = 묶음(경비 · 기차표 · 파일 모음).
+   글 안에 마크다운 기호가 그대로 적혀 있다('## **PM 3:30 …**' · '[**로테이션표 링크**](주소)' · '<주소>') → 기호를 걷고 링크로 바꾼다(mtClean).
+   진짜 링크(구글 문서 링크)는 textRun 의 link.url. 아는 파일(예배팀 · 예배위원 · 중고등부 · 새가족 · 두 문서)로 가는 링크는 앱 안 판(go)으로. */
+const MT_GO = [[/예배팀/, 'bteam'], [/예배\s*위원/, 'bserve'], [/중고등부|공과/, 'myouth'], [/새가족\s*(교육\s*)?보고/, 'mnewf'], [/타임라인/, 'mtl'], [/필요\s*정보/, 'minfo']];
+function mtFileId(u) { const m = String(u || '').match(/docs\.google\.com\/(?:spreadsheets|document)\/(?:u\/\d+\/)?d\/([\w-]{20,})/); return m ? m[1] : ''; }
+// 글 다듬기 → { x, ln:[{ l, u }] }
+function mtClean(s) {
+  let t = String(s == null ? '' : s).replace(/\u000b/g, '\n').replace(/\r/g, '').replace(/\\([\\#*_[\]<>~`])/g, '$1');
+  const ln = [];
+  t = t.replace(/\[([^\]\n]*)\]\((https?:\/\/[^)\s]+)\)/g, (_, l, u) => { const lab = l.replace(/\*+/g, '').trim(); ln.push({ l: lab, u }); return lab; });
+  t = t.replace(/<(https?:\/\/[^>\s]+)>/g, (_, u) => { ln.push({ l: '', u }); return ''; });
+  t = t.replace(/https?:\/\/[^\s<>()]+/g, (u) => { ln.push({ l: '', u }); return ''; });
+  t = t.split('\n').map(x => x.replace(/^\s*#{1,6}\s+/, '').replace(/\*{2,}/g, '').replace(/[ \t]+/g, ' ').trim()).filter(Boolean).join('\n');
+  t = t.replace(/(링크|link)\s*>{1,3}\s*$/gim, '$1').replace(/\s*>{2,}\s*$/gm, '');
+  return { x: t.slice(0, MT_MAX.len), ln: ln.slice(0, MT_MAX.links) };
+}
+// 시각 뗌 — 'PM 3:30 오벧에돔' → 15:30 · '7:30까지 교회 도착' → 07:30(글은 그대로) · 시각 없으면 t ''
+function mtTime(s) {
+  const x = String(s || '').trim(); let m = x.match(/^(AM|PM|오전|오후)\s*(\d{1,2})(?::(\d{2}))?\s*/i), h, mi, tok;
+  if (m) { h = +m[2]; mi = +(m[3] || 0); const pm = /^(PM|오후)$/i.test(m[1]); if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; tok = m[0]; }
+  else if ((m = x.match(/^(\d{1,2}):(\d{2})(?:\s*[~\-–]\s*\d{1,2}:\d{2})?\s*/))) { h = +m[1]; mi = +m[2]; tok = m[0]; }
+  if (!tok || h > 23 || mi > 59) return { t: '', rest: x };
+  const t = String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'), rest = x.slice(tok.length).trim();
+  return { t, rest: !rest || /^(까지|부터|쯤|경|[~\-–])/.test(rest) || /[~\-–]/.test(tok) ? x : rest.replace(/^[,·\s]+/, '') };
+}
+// 앞말 굵게 — '기도인도: 교역자 혼자' → k '기도인도' · x '교역자 혼자'
+function mtLead(x) { const m = String(x).match(/^([^:：\n]{1,14})[:：]\s*(\S[\s\S]*)$/); return m && !/https?$/.test(m[1]) && !(/\d$/.test(m[1]) && /^\d/.test(m[2])) ? { k: m[1].trim(), x: m[2] } : { k: '', x }; }   // 'PM 4:30까지' 는 앞말 아님
+// 문단 차례로 펴기 — 표 칸 안 문단도(구글 문서 tabs · body 둘 다)
+function mtParas(doc) {
+  const out = [], walk = (content, tab) => { for (const el of content || []) {
+    if (el.paragraph) { const p = el.paragraph, runs = (p.elements || []).map(e => e.textRun).filter(Boolean);
+      out.push({ tab, style: (p.paragraphStyle && p.paragraphStyle.namedStyleType) || 'NORMAL_TEXT', lv: p.bullet ? (+p.bullet.nestingLevel || 0) : -1,
+        text: runs.map(r => r.content || '').join('').replace(/\n$/, ''), links: runs.filter(r => r.textStyle && r.textStyle.link && r.textStyle.link.url).map(r => ({ l: String(r.content || '').replace(/\*+/g, '').trim(), u: r.textStyle.link.url })) }); }
+    else if (el.table) for (const row of el.table.tableRows || []) for (const cell of row.tableCells || []) walk(cell.content, tab); } };
+  const tabs = [], all = list => { for (const t of list || []) { tabs.push(t); all(t.childTabs); } };
+  all(doc && doc.tabs);
+  if (tabs.length) tabs.forEach((t, i) => walk(t.documentTab && t.documentTab.body && t.documentTab.body.content, tabs.length > 1 ? String((t.tabProperties && t.tabProperties.title) || ('탭 ' + (i + 1))) : ''));
+  else walk(doc && doc.body && doc.body.content, '');
+  return out;
+}
+// 링크가 갈 곳 — 아는 파일 id(ids: { 열쇠: 파일 id }) → 글자(링크 글 → 그 줄) 차례. 문서 · 시트 링크만(폼 · 다른 곳은 바깥으로)
+function mtGoOf(lk, line, ids) {
+  const id = mtFileId(lk.u); if (!id) return '';
+  for (const k of Object.keys(ids || {})) if (ids[k] && ids[k] === id) return k;
+  for (const s of [lk.l, line]) for (const [re, k] of MT_GO) if (re.test(s || '')) return k;
+  return '';
+}
+// 구글 문서(API JSON) → { name, secs:[{ name, intro:[노트], items:[{ t, title, notes:[{ k, x, lv, ln }], ln }] }] }
+function mtDocModel(doc, ids) {
+  const name = String((doc && doc.title) || '').slice(0, 80), secs = [], titleN = name.replace(/\s+/g, '');
+  let sec = null, item = null;
+  const newSec = n => { sec = { name: n, intro: [], items: [] }; secs.push(sec); item = null; };
+  const note = (c, lv, raw) => { const all = c.ln.concat(raw); return Object.assign(mtLead(c.x), { lv, ln: all.slice(0, MT_MAX.links) }); };
+  let tabNow = null;
+  for (const p of mtParas(doc)) {
+    if (p.tab !== tabNow) { tabNow = p.tab; if (p.tab) newSec(p.tab.slice(0, 30)); }
+    const c = mtClean(p.text); if (!c.x && !c.ln.length && !p.links.length) continue;
+    const raw = p.links.filter(l => !c.ln.some(z => z.u === l.u));
+    if (/^(HEADING_1|TITLE)$/.test(p.style) && p.lv < 0) { if (c.x.replace(/\s+/g, '') === titleN) continue; if (secs.length < MT_MAX.secs) newSec(c.x.split('\n')[0].slice(0, 30)); continue; }
+    if (!sec) newSec('');
+    if (p.lv === 0 || (p.lv < 0 && /^HEADING_[2-6]$/.test(p.style))) {
+      if (sec.items.length >= MT_MAX.items) { item = null; continue; }
+      const lines = c.x.split('\n'), tm = mtTime(lines[0]);
+      item = { t: tm.t, title: tm.rest.slice(0, 120), notes: [], ln: [] };
+      lines.slice(1).forEach(l => item.notes.push(Object.assign(mtLead(l), { lv: 1, ln: [] })));
+      if (item.title || item.notes.length) { const n0 = note({ x: '', ln: c.ln }, 1, raw); item.ln = n0.ln; sec.items.push(item); } else item = null;
+      continue;
+    }
+    if (p.lv < 0 && c.x.replace(/\s+/g, '') === titleN) continue;
+    const lv = p.lv < 0 ? 1 : p.lv;
+    if (!item) { if (sec.intro.length < MT_MAX.notes) sec.intro.push(note(c, 1, raw)); continue; }
+    if (item.notes.length < MT_MAX.notes) item.notes.push(note(c, lv, raw));
+  }
+  // 빈 이름의 첫 묶음이 비면 뺌 · 링크 갈 곳: 1) 아는 id · 글자 2) 같은 문서 안에서 글자로 알아본 id 는 같은 곳으로
+  const out = secs.filter(s => s.items.length || s.intro.length), seen = Object.assign({}, ids || {});
+  const each = f => { for (const s of out) for (const n of s.intro) f(n, n.x); for (const s of out) for (const it of s.items) { f(it, it.title); for (const n of it.notes) f(n, n.x); } };
+  each((o, line) => { for (const lk of o.ln) { lk.go = mtGoOf(lk, line, ids); const id = mtFileId(lk.u); if (lk.go && id && !seen['@' + id]) seen['@' + id] = lk.go; } });
+  each(o => { for (const lk of o.ln) if (!lk.go) { const id = mtFileId(lk.u); if (id && seen['@' + id]) lk.go = seen['@' + id]; } });
+  return { name, secs: out };
+}
+// 그 날의 묶음 — 토요일(6) · 주일(0). 이름에 '토' · '주일' · '일요' 가 든 묶음
+function mtSecOf(m, dow) { const re = dow === 6 ? /토/ : dow === 0 ? /주일|일요/ : null; const i = re ? (m.secs || []).findIndex(s => re.test(s.name)) : -1; return i; }
+function mtHm(s) { return String(s || '').slice(0, 5); }
+// 지금 줄 — 토 · 주일이면 그 묶음에서 지금 시각의 일(시작한 것 중 마지막, 아직 전이면 첫 일), 아니면 다음 토요일 첫 일. 시각 없는 문서는 날마다 다른 한 묶음(필요 정보)
+//   → { si, ii, now:bool, head, title, sub, chip } 또는 null
+function mtNow(m, ymd, hm) {
+  if (!m || !(m.secs || []).length) return null;
+  const dow = dowOf(ymd), timed = m.secs.some(s => s.items.some(it => it.t));
+  const face = (si, ii, head, now) => { const s = m.secs[si], it = s.items[ii], n = it.notes.filter(x => x.lv <= 1);
+    return { si, ii, now, chip: s.name || '', head, title: it.title || (n[0] ? n[0].x : ''), sub: n.map(x => (x.k ? x.k + ' ' : '') + x.x).filter(x => x !== it.title).slice(it.title ? 0 : 1).join(' · ') }; };
+  if (!timed) { const all = []; m.secs.forEach((s, si) => s.items.forEach((it, ii) => all.push([si, ii]))); if (!all.length) return null;
+    const k = Math.floor(Date.parse(ymd + 'T00:00:00Z') / 864e5) % all.length, [si, ii] = all[k]; const it = m.secs[si].items[ii], n = it.notes;
+    return { si, ii, now: false, chip: all.length + '묶음', head: it.title, title: n[0] ? (n[0].k ? n[0].k + ' ' : '') + n[0].x : '', sub: n.slice(1, 3).map(x => (x.k ? x.k + ' ' : '') + x.x).join(' · ') }; }
+  let si = mtSecOf(m, dow);
+  if (si >= 0) { const its = m.secs[si].items, tm = its.map((it, i) => [i, it.t]).filter(x => x[1]);
+    if (tm.length) { const past = tm.filter(x => x[1] <= mtHm(hm)), last = past[past.length - 1];
+      if (dow === 0 || last) { const cur = last || tm[0]; return face(si, cur[0], (last ? '지금 · ' : '다음 · ') + cur[1], !!last); }
+      return face(si, tm[0][0], '다음 · ' + tm[0][1], false); } }
+  si = mtSecOf(m, 6); if (si < 0) si = 0;
+  const its = m.secs[si].items, f = its.findIndex(it => it.t), ii = f < 0 ? 0 : f; if (!its.length) return null;
+  return face(si, ii, (dow === 6 ? '' : '다음 토요일 · ') + (its[ii].t || ''), false);
+}
+// 바로가기 줄 — 묶음 안 일마다 시각(없으면 짧은 이름)
+function mtJumps(sec) { return ((sec && sec.items) || []).map((it, i) => ({ i, l: it.t || mtShort(it.title, 6) || String(i + 1) })); }
+
+/* ---- 시트(폼 응답) → 카드 ----
+   응답 한 줄 = 카드 한 장, 최근부터. 칸은 사람이 읽는 차례로(시안 ④): 날짜 · 진도 → 출석(알약) → 암송(인용) → 전한 말씀 → 잘 받음 · 어려움 → 간식 · 제안.
+   머리 글자로 칸을 찾는다(자리 ✗ — 폼에 칸이 더해져도). 모르는 칸은 머리 글 그대로 맨 뒤에(버리지 않음). */
+const MT_SHEET = {
+  youth: { ts: [/타임스탬프|timestamp/i], date: [/공과\s*날짜/, /날짜/], who: [/작성자/], title: [/진도/], kids: [/출석\s*학생/, /출석/], quote: [/암송/], unit: '공과',
+    f: [['교사', [/참석\s*교사/, /교사/]], ['전한 말씀', /중점\s*메시지|전달하고자/], ['잘 받음', /잘\s*받고|따라와/], ['어려움', /어려워|잘\s*받지/], ['간식', /간식/], ['제안', /제안/]] },
+  newf: { ts: [/타임스탬프|timestamp/i], date: [/교육\s*날짜/, /날짜/], who: [/작성자/], title: [/새가족\s*이름/, /이름/], unit: '교육',
+    f: [['교역자', /교역자/], ['진도', /진도/], ['나눈 이야기', /나눈\s*내용/], ['소식 · 기도제목', /소식|기도\s*제목/]] }
+};
+// 날짜 글 → YYYY-MM-DD. '2026. 11. 22' · '2026-11-22' · '2026/11/22 …' · 해 없는 '11. 22' · '11/22'(ref 날 기준 — ref 보다 뒤면 지난해)
+function mtDate(s, ref) {
+  const x = String(s || '').trim(); let m = x.match(/(\d{4})\s*[.\-/년]\s*(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/), y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = x.match(/^(\d{1,2})\s*[.\-/월]\s*(\d{1,2})/))) { mo = +m[1]; d = +m[2]; const r = ref && /^\d{4}-\d{2}-\d{2}/.test(ref) ? ref : ''; if (!r) return ''; y = +r.slice(0, 4); if (mo * 100 + d > +r.slice(5, 7) * 100 + +r.slice(8, 10) + 7) y--; }
+  else return '';
+  if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return '';
+  return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+// 폼 타임스탬프 → 'YYYY-MM-DD HH:MM' (차례 · 해 짐작용)
+function mtStamp(s) {
+  const d = mtDate(s, ''); if (!d) return '';
+  const m = String(s).match(/(오전|오후|AM|PM)?\s*(\d{1,2}):(\d{2})/i); if (!m) return d + ' 00:00';
+  let h = +m[2]; if (m[1] && /오후|PM/i.test(m[1]) && h < 12) h += 12; if (m[1] && /오전|AM/i.test(m[1]) && h === 12) h = 0;
+  return d + ' ' + String(h).padStart(2, '0') + ':' + m[3];
+}
+function mtSheetModel(values, kind, name) {
+  const spec = MT_SHEET[kind] || { f: [] }, rows = Array.isArray(values) ? values : [], head = (rows[0] || []).map(h => String(h || '').trim());
+  const col = {}, used = new Set(), find = res => { for (const re of [].concat(res || [])) { const i = head.findIndex((h, j) => !used.has(j) && re.test(h)); if (i >= 0) { used.add(i); return i; } } return -1; };   // 앞의 글자부터(새가족 이름 → 이름)
+  for (const k of ['ts', 'date', 'who', 'title', 'kids', 'quote']) col[k] = find(spec[k]);
+  const fs = spec.f.map(([l, re]) => [l, find(re)]).filter(x => x[1] >= 0);
+  head.forEach((h, j) => { if (!used.has(j) && h) fs.push([mtShort(h, 14), j]); });
+  const cell = (r, j) => (j >= 0 ? String(r[j] == null ? '' : r[j]).replace(/\r/g, '').trim() : '');
+  const cards = [];
+  for (const r of rows.slice(1)) { if (!Array.isArray(r) || !r.some(v => String(v == null ? '' : v).trim())) continue;
+    const ts = mtStamp(cell(r, col.ts)), d = mtDate(cell(r, col.date), ts) || ts.slice(0, 10);
+    const kids = cell(r, col.kids).split(/[,，、\/\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 20);
+    const c = { d, ts, who: cell(r, col.who).slice(0, 30), title: cell(r, col.title).slice(0, 120), kids, quote: cell(r, col.quote).slice(0, 400),
+      f: fs.map(([l, j]) => [l, cell(r, j).slice(0, MT_MAX.flen)]).filter(x => x[1]) };
+    if (!c.title && !c.f.length && !c.kids.length) continue; cards.push(c); }
+  cards.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0));
+  return { name: String(name || '').slice(0, 80), kind: MT_SHEET[kind] ? kind : '', unit: spec.unit || '', cards: cards.slice(0, MT_MAX.cards) };
+}
+// 거르기 알약 — 해(최근부터) · 쓴 분(많이 쓴 분부터)
+function mtFilters(cards) {
+  const ys = [...new Set((cards || []).map(c => c.d.slice(0, 4)).filter(Boolean))].sort().reverse(), cnt = {};
+  for (const c of cards || []) if (c.who) cnt[c.who] = (cnt[c.who] || 0) + 1;
+  return { years: ys, who: Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a] || a.localeCompare(b, 'ko')) };
+}
+function mtPickCards(cards, f) { f = f || {}; return (cards || []).filter(c => (!f.y || c.d.slice(0, 4) === f.y) && (!f.who || c.who === f.who)); }
+
+/* ---- 계정 사본 (gs/{mtl · minfo · myouth · mnewf}) ----
+   { v, k, type, at, h, m } — h = 내용 지문(gsHash · 칸 차례 무관). 같은 지문이면 안 씀 · 비거나 절반 넘게 줄면 멈추고 HB 에게 묻기(gsSaveCheck 결) */
+const MT_DOC_V = 1;
+function mtPack(k, m, at) { const src = MT_SRC.find(x => x.k === k); if (!src || !m) return null; return { v: MT_DOC_V, k, type: src.type, at: +at || 0, h: gsHash(gsCanon(m)), m }; }
+function mtUnpack(d) {
+  if (!d || typeof d !== 'object' || !d.m || typeof d.m !== 'object') return null;
+  const src = MT_SRC.find(x => x.k === d.k); if (!src) return null;
+  const m = d.m, ok = src.type === 'doc' ? Array.isArray(m.secs) : Array.isArray(m.cards); if (!ok) return null;
+  return { v: +d.v || 0, k: d.k, type: src.type, at: +d.at || 0, h: String(d.h || ''), m };
+}
+function mtSize(p) { if (!p || !p.m) return 0; return p.type === 'doc' ? p.m.secs.reduce((a, s) => a + s.items.length, 0) : p.m.cards.length; }
+function mtSaveCheck(prev, next, force) {
+  if (!next) return { ok: false, why: '' };
+  if (prev && prev.h === next.h) return { ok: false, same: true, why: '' };
+  if (force) return { ok: true };
+  const a = mtSize(prev), b = mtSize(next);
+  if (!b && a) return { ok: false, why: '이번에 읽은 것이 비어 있어\n계정의 지난 사본을 그대로 두었습니다' };
+  if (a >= 4 && b * 2 < a) return { ok: false, why: `${a} → ${b} 으로 절반 넘게 줄어\n계정의 지난 사본을 그대로 두었습니다` };
+  return { ok: true };
+}
+
+/* ---- 타일 얼굴 · 알약 값 ----
+   face = { chip(오른쪽 위 알약), head(작은 머리), title(큰 줄), sub(작은 줄), foot(아래 왼쪽), dots, pill(접힌 알약 값) }
+   o = { data: { 열쇠: mtUnpack }, team, serve(gs 사본), today, hm, owner, files(고른 파일 열쇠들) } */
+function mtFace(t, o) {
+  o = o || {}; const p = (o.data || {})[t.id];
+  if (t.st === 'soon') return { state: 'soon', chip: '준비 중', head: '', title: t.what || '', sub: '', foot: '교회 연결 뒤', pill: '준비 중' };
+  if (t.st === 'slot') return { state: 'slot', chip: '자리만', head: '', title: t.what || '', sub: '', foot: '', pill: '자리만' };
+  if (t.st === 'rot') {
+    const sun = visitSun(o.today), wk = gsWeek(t.id === 'bteam' ? o.team : null, t.id === 'bserve' ? o.serve : null, sun), mx = gsMain(wk, sun), b = gsBriefParts(mx);
+    const has = !!gsJ(t.id === 'bteam' ? o.team : o.serve);
+    if (!has) return { state: 'none', chip: '', head: '', title: '아직 읽은 시트가 없습니다', sub: '', foot: '', pill: '' };
+    const parts = b.parts.map(x => x.role + ' ' + x.names.join(' ')), md = mdOf(sun);
+    return { state: 'ok', chip: md, head: (o.today === sun ? '오늘' : '이번 주일') + (mx && mx.label ? ' · ' + mx.label : ''), title: b.relay && !parts.length ? '분당 중계' : parts[0] || '아직 비어 있음', sub: parts.slice(1, 3).join(' · '),
+      foot: wk.length ? '그 주 예배 ' + wk.length : '', dots: Math.min(wk.length, 6), pill: md + (b.parts[0] ? ' ' + b.parts[0].names[0] : '') };
+  }
+  if (!p) return o.owner && !(o.files || []).includes(t.id) ? { state: 'pick', chip: '고르기', head: '', title: '구글 ' + (t.st === 'doc' ? '문서' : '시트') + '를 골라 주세요', sub: '고른 파일만 읽습니다(쓰지 않음)', foot: '', pill: '고르기' }
+    : { state: 'none', chip: '', head: '', title: o.owner ? '읽는 중입니다' : '아직 HB 가 고르지 않았습니다', sub: '', foot: '', pill: '' };
+  if (p.type === 'doc') {
+    const n = mtNow(p.m, o.today, o.hm), cnt = p.m.secs.reduce((a, s) => a + s.items.length, 0);
+    if (!n) return { state: 'ok', chip: '', head: '', title: '비어 있는 문서', sub: '', foot: '', pill: '' };
+    const timed = !!p.m.secs[n.si].items[n.ii].t;
+    return { state: 'ok', chip: timed ? n.chip : n.chip, head: n.head, title: n.title, sub: n.sub, foot: (timed ? '할 일 ' : '') + cnt + (timed ? '' : '줄'), dots: Math.min(p.m.secs[n.si].items.length, 6), now: n.now, si: n.si, ii: n.ii,
+      pill: mtShort((timed ? p.m.secs[n.si].items[n.ii].t + ' ' : '') + n.title, timed ? 13 : 8) };
+  }
+  const c = p.m.cards[0]; if (!c) return { state: 'ok', chip: '', head: '', title: '아직 보고가 없습니다', sub: '', foot: '0편', pill: '' };
+  return { state: 'ok', chip: '최근', head: (c.d ? mdOf(c.d) + ' ' : '') + (p.m.unit || ''), title: c.title || (c.f[0] ? c.f[0][1] : ''), sub: [c.kids.length ? c.kids.length + '명' : '', c.who].filter(Boolean).join(' · '),
+    foot: p.m.cards.length + '편', dots: Math.min(p.m.cards.length, 5), pill: c.d ? mdOf(c.d) : '' };
+}
+
+// 알림 켜기 띠(최종 확정 ⑥) — '' 없음 · 'off' 알림 꺼짐([알림 켜기]) · 'inst' 아이폰 · 아이패드인데 홈 화면 앱이 아님('홈 화면에 추가' 안내)
+//   o = { can(로그인 · 팀), on(이 기기 켜짐), ios, standalone, support(알림을 받을 수 있는 브라우저) }
+function mtNotiBand(o) {
+  o = o || {}; if (!o.can || o.on) return '';
+  if (o.ios && !o.standalone) return 'inst';
+  return o.support ? 'off' : '';
+}
+// 미리보기(?demo=1) · 시험용 — 실제 문서 · 시트와 같은 꼴(마크다운 기호 섞인 글 · 번호 겹 · 진짜 링크). 이름은 모두 지어낸 것
+function mtDemo(k) {
+  const P = (text, lv, o) => ({ paragraph: Object.assign({ elements: [{ textRun: { content: text + '\n', textStyle: (o && o.link) ? { link: { url: o.link } } : {} } }], paragraphStyle: { namedStyleType: (o && o.style) || 'NORMAL_TEXT' } }, lv >= 0 ? { bullet: { listId: 'a', nestingLevel: lv } } : {}) });
+  if (k === 'mtl') return { title: '부산 주말 타임라인(미리보기)', body: { content: [
+    P('토요일', -1, { style: 'HEADING_1' }), P('## **AM 10:00 SRT 탑승, 12:30 부산역 도착**', 0), P('## **PM 3:30 오벧에돔 기도회 @대예배실**', 0), P('**기도인도**: 교역자 혼자. 늦으면 성도 두 분께 미리 부탁', 1), P('**기도제목**: 주일예배를 위한 중보기도', 1), P('PM 4:30까지', 1),
+    P('## **PM 5:00 중고등부 교사 모임 @ 교역자실**', 0), P('### [**중고등부 공과 및 활동 보고 링크**](https://docs.google.com/spreadsheets/d/demo-youth-0000000000000/edit)', 1), P('내려가기 전 최근 공과 · 이슈를 미리 확인', 1),
+    P('## **PM 7:30 예배팀 모임**', 0), P('### 예배팀 로테이션 구글 링크>> <https://docs.google.com/spreadsheets/d/demo-team-00000000000000/edit>', 1), P('### **주일 예배 중보기도 / 30~50분**', 1),
+    P('## **기타**', 0), P('교역자실 우편물 보관함 확인', 1),
+    P('주일', -1, { style: 'HEADING_1' }), P('## **7:30까지 교회 도착하여 확인하고 상황대처**', 0), P('당일 음향/중계 담당 확인 [로테이션표 링크](https://docs.google.com/spreadsheets/u/0/d/demo-team-00000000000000/edit)', 1),
+    P('## **8:40 구두로 부산 광고 및 헌금인도**', 0), P('## **10:40 주일 2부 예배 시작**', 0), P('### **예배위원** [**로테이션표 링크**](https://docs.google.com/spreadsheets/d/demo-serve-0000000000000/edit)', 1),
+    P('출석부 구글폼 제출', 1, { link: 'https://docs.google.com/forms/d/e/demo-form/viewform' }), P('## **18:00 라이프라인 중계 시작**', 0), P('## **판교 복귀 출발 (택시 to 부산역)**', 0), P('22:20~22:30 사이 택시로 부산역행', 1)] } };
+  if (k === 'minfo') return { title: '부산 사역 필요 정보(미리보기)', body: { content: [P('부산 사역 필요 정보(미리보기)', -1),
+    P('## **교역자 경비 재정**', 0), P('### **식대**', 1), P('주일은 점심 저녁', 2), P('한 끼는 13000원', 2),
+    P('## **기차표**', 0), P('### **예매 시기**', 1), P('KTX 기차표는 2달 전에 열립니다', 2), P('주말 · 명절은 금방 매진', 2),
+    P('## **각종 구글 파일**', 0), P('[부산 예배팀 로테이션](https://docs.google.com/spreadsheets/d/demo-team-00000000000000/edit)', 2), P('[새가족 보고 결과지](https://docs.google.com/spreadsheets/d/demo-newf-00000000000000/edit)', 2)] } };
+  if (k === 'myouth') return [['타임스탬프', '작성자 이름', '공과 날짜', '출석 학생', '참석 교사', '오늘 나간 진도 (챕터명, 페이지 등)', '오늘 나간 암송 구절 (다음주에 확인 할)', '아이들에게 전달하고자 했던 중점 메시지', '아이들이 잘 받고 따라와준 부분 있으면 나눠주세요', '아이들이 어려워하거나 잘 받지 못한 부분 있으면 적어주세요', '오늘 간식', '공과 시간 혹은 중고등부에 대한 제안'],
+    ['2026. 11. 27 오전 11:55:16', '새봄 선생님', '11. 22', '다은, 시우', '새봄', '3과 왕께 드리는 경배', '마태복음 2:11', '동방박사들이 왕께 드린 경배처럼 우리도 삶을 드린다.\n예수님을 왕으로 모신다.', '예배와 식전 기도를 이어 가기로', '삶에서 기도하는 것이 어렵다고 나눔', '샌드위치', ''],
+    ['2026. 10. 21 오후 11:29:39', '새봄 선생님', '10. 18', '다은', '새봄', '12과 성화', '에베소서 4:14', '성화는 거룩하게 되어 가는 과정', '한 주 동안 실천해 보기로', '하나님과의 관계를 어려워함', '김밥', '']];
+  if (k === 'mnewf') return [['타임스탬프', '교육날짜', '작성자 이름', '교역자 이름', '새가족 이름', '새가족 성도가 교육 때 나눈 내용', '새가족 성도의 이번주 소식(대화내용) 및 기도제목', '새가족 교육 교육 진도'],
+    ['2026. 11. 25 오후 2:57:55', '2026. 11. 22', '하람 집사', '가온 목사', '나래', '예배가 길어 힘들었는데 요즘은 몰입된다고 나눔', '가정을 위한 기도', '수료'],
+    ['2026. 11. 18 오후 9:10:00', '2026. 11. 15', '하람 집사', '가온 목사', '나래', '교회의 중요성을 새로 알게 됨', '직장 일정', '4과']];
+  return null;
 }
 
 return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail };
