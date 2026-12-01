@@ -12,7 +12,8 @@ const m = H.match(/<script id="rotation-core">([\s\S]*?)<\/script>/);
 if (!m) { console.error('rotation-core 덩어리를 못 찾았습니다'); process.exit(2); }
 const names = ['APP_VERSION', 'RP_MAX', 'RP_LATE', 'RP_APP', 'rpNorm', 'rpOne', 'rpDefault', 'rpDue', 'rpNext', 'rpNeeds', 'rpMine', 'rpMsg', 'rpLink', 'rpPreview', 'rpYmd',
   'gsUnpack', 'pickDoc', 'normBook', 'ktList', 'ktStaff', 'visitSun', 'teamOf',
-  'CHG_QUIET', 'chgNorm', 'chgOf', 'chgPut', 'chgLines', 'chgMsg', 'personByEmail'];   // chg… = 내 자리 변경 알림 (1128 F1)
+  'CHG_QUIET', 'chgNorm', 'chgOf', 'chgPut', 'chgLines', 'chgMsg', 'personByEmail',   // chg… = 내 자리 변경 알림 (1128 F1)
+  'nobRemind', 'nobNeed', 'nobMsg', 'nobDue'];   // nob… = 부산 불가한 날 알림 (1130 ⑨-2)
 const out = '/* ⚠️ 만들어진 파일 — 손으로 고치지 말 것. tools/make-rotapush-core.sh 가 rotation/index.html 의 <script id="rotation-core"> 에서 떼어 만든다.\n' +
   ' * 교역자 로테이션 알림 서버(rotapush.js)가 앱과 같은 판단(알림 글 · 보낼 때 · 시트 표 읽기)을 쓰려고. */\n' +
   'module.exports = (function () {\n' + m[1].replace(/\s+$/, '') + '\n\nreturn { ' + names.join(', ') + ' };\n})();\n';

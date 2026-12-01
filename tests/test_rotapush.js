@@ -10,6 +10,7 @@
 //   ⑥ 팀인가: 주인 · 확인된 이메일(대소문자 무관) · 확인 안 됨 · 명단 밖
 //   ⑦ 서버가 쓰는 곳은 rotapush/{uid} + 책 문서의 chg · chgAt 비우기뿐 · BLOCK7 알림(users · pushTokens · b7plan)과 안 섞임 · 1분 틱에 얹음 · 책 · 시트 표는 읽기만
 //   ⑨ 내 자리 변경 알림(1128 F1): 1시간 묶기 · 한 분께 한 통 · 주인 · 팀 밖 · 스위치 끔 · 기기 없음은 안 보냄 · 보내기 전 되돌림 다시 봄 · 먼저 비우고 보냄 · core 한 벌
+//   ⑩ 부산 불가한 날 알림(1130 ⑨-2): 셋째 월요일 · 마감 전날 10시 창 · 아직인 분께만 · 같은 달 같은 때 한 번 · 창 밖은 아무것도 안 읽음 · HB 현황 /team(주인만 · 이메일 · 켜짐만)
 //   ⑧ 앱: 메뉴 → 계정 → 내 알림 · 워커 /rotation/sw.js(누르기 처리가 먼저) · 누르면 그 판(?rp=) · 교역자도 씀 · 설정은 서버에만(책 · ui · staff 안 씀)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -131,7 +132,7 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
   const code = x => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   sc.eq('⑦ BLOCK7 알림과 안 섞임(users · pushTokens · b7plan 없음 — 주석 빼고 코드에서) · rota 는 읽기만', [/users\/|pushTokens|b7plan/.test(code(SRV + CORE)), /doc\(`rota\/[^`]*`\)\.(set|update|delete)/.test(SRV)], [false, false]);
   sc.eq('⑦ 1분 틱(studyTick)에 얹음 · 함수 rotapush 내보냄 · 1분마다 at <= 지금 만 물음', [/require\("\.\/rotapush"\)\.rotaDue\(\)/.test(TICK), /exports\.rotapush = require\("\.\/rotapush"\)\.rotapush/.test(IDX), /where\("at", "<=", now\)/.test(SRV)], [true, true, true]);
-  sc.eq('⑦ 책은 보낼 때 필요한 사람만(io.book) · 팀 확인은 team 칸만(fieldMask)', [/fieldMask: \["team"\]/.test(SRV), (SRV.match(/doc\(`rota\/\$\{team\}`\)\.get\(\)/g) || []).length], [true, 3]);
+  sc.eq('⑦ 책은 보낼 때 필요한 사람만(io.book) · 팀 확인은 team 칸만(fieldMask)', [/fieldMask: \["team"\]/.test(SRV), (SRV.match(/doc\(`rota\/\$\{team\}`\)\.get\(\)/g) || []).length], [true, 4]);   // 넷째 = 부산 불가한 날 알림(1130 ⑨-2) — 한 달 두 번 10분 창 안에서만(⑩)
   sc.eq('⑦ 잡기(claim) 트랜잭션 · 실패하면 15분 뒤 다시', [/runTransaction/.test(SRV), /claim: now/.test(SRV), /now \+ 15 \* 60e3/.test(SRV)], [true, true, true]);
 
   console.log('\n⑨ 내 자리 변경 알림 (1128 F1)');
@@ -160,6 +161,36 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
       /await rotaChg\(now\)/.test(SRV), /where\("chgAt", "<=", now - R\.CHG_QUIET\)\.select\("chgAt"\)/.test(SRV),
       SRV.indexOf(CHG_CLEAR) > 0 && SRV.indexOf(CHG_CLEAR) < SRV.indexOf('C.chgRun(top, subs, team, now)'), /collection\("rotapush"\)\.where\("team", "==", team\)/.test(SRV)], [true, true, true, true]);
     sc.eq('⑨ 판단은 core 한 벌(chgLines · chgMsg 는 서버에 따로 없음)', [/function chg(Lines|Msg|Of|Put)\b/.test(SRV + CORE), /R\.chgLines\(/.test(CORE), /R\.chgMsg\(/.test(CORE)], [false, true, true]);
+  }
+
+  console.log('\n⑩ 부산 불가한 날 알림 (1130 ⑨-2)');
+  {
+    const TEAM = 'hbTeam001', P = [{ id: 'pa', name: '가교역', roles: ['busan'], email: 'ga@ex.com' }, { id: 'pb', name: '나교역', roles: ['busan'], email: 'na@ex.com' }, { id: 'pc', name: '다교역', roles: ['preach'], email: 'da@ex.com' }];
+    const top = { team: ['ga@ex.com', 'na@ex.com', 'da@ex.com'], b18: { people: P, bnos: [{ id: 'n|2027-01|pb', d: ['2027-01-09'], ok: 3, at: 3 }] } };
+    const sub = (email, o) => Object.assign({ team: TEAM, email, ok: true, on: true, tokens: { t1: { at: 1 } } }, o || {});
+    const NOW = ms('2026-12-21T10:01:00'), rem = R.nobRemind(NOW);
+    sc.eq('⑩ 때: 셋째 월요일 10시 창 · 열쇠 = 달|때 · 창 밖 null(읽지 않음)', [J(rem), R.nobRemind(ms('2026-12-21T11:00:00')), R.nobRemind(ms('2026-12-23T10:00:00'))], [{ ym: '2027-01', k: 'open', key: '2027-01|open' }, null, null]);
+    const D = (email, o, staff) => C.nobDecide(sub(email, o), 'u-' + email[0], top, staff || null, rem, NOW);
+    sc.eq('⑩ 보냄: 아직인 대상만 — 체크 완료(책) · 대상 밖(부산 안 맡음) · 팀 밖 · 확인 안 된 이메일 · 꺼짐 · 기기 없음 · 이미 보냄은 안 보냄',
+      [D('ga@ex.com').why, D('na@ex.com').why, D('da@ex.com').why, D('zz@ex.com').why, D('ga@ex.com', { ok: false }).why, D('ga@ex.com', { on: false }).why, D('ga@ex.com', { tokens: {} }).why, D('ga@ex.com', { nob: ['2027-01|open'] }).why],
+      ['send', 'none', 'none', 'team', 'team', 'off', 'off', 'done']);
+    sc.eq('⑩ 교역자 칸에서 체크 완료(책에 아직 안 옮겨도) → 안 보냄 · 마감 전날 글', [D('ga@ex.com', {}, { email: 'ga@ex.com', nob: { '2027-01': { d: [], ok: 9, at: 9 } } }).why,
+      C.nobDecide(sub('ga@ex.com'), 'u-g', top, null, R.nobRemind(ms('2026-12-24T10:00:00')), ms('2026-12-24T10:00:00')).msg.body.split('\n')[0]], ['none', '내일(12/25(금))이 마감입니다.']);
+    const msg = D('ga@ex.com').msg;
+    sc.eq('⑩ 글 · 누르면 그 판 · HB 주인도 대상이면 받음(책에 바로 적은 것으로 봄)', [msg.title, msg.link, C.nobDecide(Object.assign(sub('na@ex.com'), { team: 'hbOwner01' }), 'hbOwner01', top, null, rem, NOW).why, C.nobDecide(Object.assign(sub('ga@ex.com'), { team: 'hbOwner01' }), 'hbOwner01', top, null, rem, NOW).why],
+      ['1월 부산 불가한 날 체크', 'https://sweeter.my/rotation/?nob=2027-01', 'none', 'send']);
+    sc.eq('⑩ 본 열쇠는 12개까지 · 같은 열쇠 한 번', [C.nobKeys({ nob: ['2026-12|open', 'x'] }, '2027-01|open'), C.nobKeys({ nob: Array.from({ length: 15 }, (_, i) => 'k' + i) }, '2027-01|open').length, C.nobKeys({ nob: ['2027-01|open'] }, '2027-01|open')],
+      [['2026-12|open', 'x', '2027-01|open'], 12, ['2027-01|open']]);
+    sc.eq('⑩ HB 현황 /team: 이메일 · 켜짐만(주인 빼고 · 등록 번호 · 설정 안 내보냄)', J(C.teamList([{ uid: TEAM, d: sub('hb@ex.com') }, { uid: 'u1', d: sub('Na@ex.com') }, { uid: 'u2', d: sub('ga@ex.com', { on: false }) }, { uid: 'u3', d: sub('da@ex.com', { tokens: {} }) }], TEAM)),
+      [{ email: 'da@ex.com', on: false }, { email: 'ga@ex.com', on: false }, { email: 'na@ex.com', on: true }]);
+    const nb = SRV.slice(SRV.indexOf('async function nobOne'), SRV.indexOf('exports.rotaNob'));
+    sc.eq('⑩ 서버: rotaDue 끝에 · 창이 아니면 아무것도 안 읽음(nobRemind 먼저) · 켠 분만 물음 · 책은 팀마다 한 번 · 그분 staff 칸 읽기만 · 열쇠를 트랜잭션으로 먼저 남기고 보냄 · rotapush 말고는 안 씀',
+      [/await rotaNob\(now\)/.test(SRV), nb.indexOf('R.nobRemind(now); if (!rem) return;') > 0 && nb.indexOf('R.nobRemind(now)') < nb.indexOf('collection("rotapush")'), /where\("on", "==", true\)/.test(nb),
+       /tops\[team\] = tops\[team\] \|\|/.test(nb), /doc\(`rota\/\$\{team\}\/staff\/\$\{uid\}`\)\.get\(\)/.test(nb), nb.indexOf('tx.update(ref(uid), { nob:') < nb.indexOf('sendTo(uid'),
+       (nb.match(/\.(set|update)\(/g) || []).length === 1 && /tx\.update\(ref\(uid\)/.test(nb)], [true, true, true, true, true, true, true]);
+    const tm = SRV.slice(SRV.indexOf('p.endsWith("/team")'), SRV.indexOf('p.endsWith("/test")'));
+    sc.eq('⑩ /team 은 팀 확인 뒤 · 주인만 · 판단은 core 한 벌(nob… 서버에 따로 없음) · gen 에 nob…', [SRV.indexOf('p.endsWith("/team")') > SRV.indexOf('teamCheck(who, team)'), /who\.uid !== team/.test(tm),
+      /function nob(Remind|Need|Msg)\b/.test(SRV + CORE), ['nobRemind', 'nobNeed', 'nobMsg', 'nobDue'].every(k => typeof R[k] === 'function')], [true, true, false, true]);
   }
 
   console.log('\n⑧ 앱');

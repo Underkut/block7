@@ -1,6 +1,6 @@
 // 교역자 로테이션 알림 서버(wallet-functions/src/rotapush.js, 1123-B B4)를 Firestore 에뮬레이터에 붙여 실제로 돌린다.
 // 로그인 토큰 확인 · 푸시 보내기(FCM)만 가짜로 바꾼다 — 데이터베이스 읽기 · 쓰기 · 트랜잭션 · 질문은 진짜.
-// 이름 · 이메일은 지어낸 것. 시계는 서버의 시험 고리(_clock)로 2026-12-05(토) 저녁에. ⑤ 는 내 자리 변경 알림(1128 F1).
+// 이름 · 이메일은 지어낸 것. 시계는 서버의 시험 고리(_clock)로 2026-12-05(토) 저녁에. ⑤ 는 내 자리 변경 알림(1128 F1) · ⑥ 은 부산 불가한 날 알림(1130 ⑨-2).
 //   cd tests/rules && npx firebase emulators:exec --only firestore --project demo-rota "node rotapush.e2e.mjs"
 //   (먼저 wallet-functions/src 에서 npm install)
 import { createRequire } from 'module';
@@ -146,6 +146,35 @@ eq('⑤ 다시 켬 · 되돌린 것뿐이면 안 보냄', [r.body.chg, sent.leng
 r = await call(tok(OUT, 'out@ex.com'), '/chg', { team: HB, chg: false });
 eq('⑤ 팀 밖 사람의 /chg → 403', [r.code, await doc(`rotapush/${OUT}`)], [403, null]);
 eq('⑤ users · pushTokens · b7plan 그대로 없음', [(await db.collection('users').get()).size, (await db.collection('b7plan').get()).size], [0, 0]);
+
+console.log('\n⑥ 부산 불가한 날 알림 (1130 ⑨-2) — 셋째 월요일 · 마감 전날 10시, 아직인 분께만, 같은 달 같은 때 한 번');
+const book3 = { people: [{ id: 'p1', name: '가목사', email: 'staff@ex.com', roles: ['busan'], at: 1 }, { id: 'p0', name: '주인', email: 'hb@ex.com', roles: ['busan'], at: 1 }],
+  bnos: [{ id: 'n|2027-01|p0', d: ['2027-01-09'], ok: 7, at: 7 }] };   // HB 본인은 책에 바로 체크 완료
+await db.doc(`rota/${HB}`).set({ b18: book3 }, { merge: true });
+const nobSent = () => sent.filter(m => /^rota-nob-/.test(m.webpush.notification.tag));
+const before6 = JSON.stringify(await doc(`rota/${HB}`));
+NOW = Date.parse('2026-12-21T09:59:00+09:00'); let n3 = nobSent().length; await P.rotaDue();
+eq('⑥ 10시 전 → 안 보냄', nobSent().length - n3, 0);
+NOW = Date.parse('2026-12-21T10:00:30+09:00'); await Promise.all([P.rotaDue(), P.rotaNob()]);   // 틱이 겹쳐도
+let g6 = nobSent().slice(n3);
+eq('⑥ 셋째 월요일 10시: 아직인 교역자에게만 한 통(틱이 겹쳐도) · 체크 완료한 HB 는 안 감 · 누르면 그 판',
+  g6.map(m => [m.tokens, m.notification.title, m.webpush.fcmOptions.link]), [[['tokA'], '1월 부산 불가한 날 체크', 'https://sweeter.my/rotation/?nob=2027-01']]);
+eq('⑥ 본 때를 rotapush 에 남김(안 보낸 HB 도 — 창 안에서 다시 안 읽게) · 책은 그대로', [(await doc(`rotapush/${ST}`)).nob, (await doc(`rotapush/${HB}`)).nob, JSON.stringify(await doc(`rota/${HB}`)) === before6],
+  [['2027-01|open'], ['2027-01|open'], true]);
+n3 = nobSent().length; NOW += 120e3; await P.rotaDue();
+eq('⑥ 다음 틱 → 두 번 안 보냄', nobSent().length - n3, 0);
+// 교역자가 자기 칸에 체크 완료(앱 staffWrite 와 같은 모양) — HB 앱이 아직 받아들이지 않았어도 서버는 그 칸을 본다
+await db.doc(`rota/${HB}/staff/${ST}`).set({ email: 'staff@ex.com', at: 9, nob: { '2027-01': { d: [], ok: Date.parse('2026-12-22T08:00:00+09:00'), at: Date.parse('2026-12-22T08:00:00+09:00') } } }, { merge: true });
+NOW = Date.parse('2026-12-24T10:00:20+09:00'); n3 = nobSent().length; await P.rotaDue();
+eq('⑥ 마감 전날 10시: 체크 완료한 교역자 → 안 보냄 · 본 때만 남김', [nobSent().length - n3, (await doc(`rotapush/${ST}`)).nob], [0, ['2027-01|open', '2027-01|eve']]);
+await db.doc(`rota/${HB}/staff/${ST}`).delete();
+await db.doc(`rotapush/${ST}`).update({ nob: ['2027-01|open'] });
+NOW = Date.parse('2026-12-24T10:03:00+09:00'); n3 = nobSent().length; await P.rotaDue();
+eq('⑥ 아직이면 마감 전날 글(내일이 마감)', nobSent().slice(n3).map(m => m.notification.body.split('\n')[0]), ['내일(12/25(금))이 마감입니다.']);
+r = await call(tok(HB, 'hb@ex.com'), '/team', { team: HB });
+eq('⑥ HB 현황 /team: 이메일 · 켜짐만(주인 빼고)', [r.code, r.body.list], [200, [{ email: 'staff@ex.com', on: true }]]);
+r = await call(STK, '/team', { team: HB });
+eq('⑥ 교역자의 /team → 403', r.code, 403);
 
 P._clock(null);
 console.log(`\n결과: 통과 ${pass} / 실패 ${fail}`);

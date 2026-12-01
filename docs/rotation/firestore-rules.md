@@ -3,7 +3,7 @@
 로테이션 자료는 HB 파이어베이스(block7-8f24e)의 `rota/{HB uid}` 문서 한 장에 있다.
 BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않고 **로테이션 덩어리 하나만** 바꾼다.
 
-## 지금 붙일 덩어리 (2026-12-01, 1130 ③-B2 — 로그인 신청에 캠퍼스 · 갈래(`camp` · `part`) · 승인된 부산 성도는 고른 부산 표(`gs/bserve` · `gs/bteam`)만 읽기 · 2026-11-26, 1122-V S3 — 로그인 신청 칸 `rjoin` · 자기 표지 `rotahome` · 승인된 예배위원(성도) 읽기 · 설정 `sv/cfg` 를 교역자 · 성도에게 엶 · 1123-B B3 — 카톡 글 프리셋 칸 `kt` 더함 · 1122-V S1b — 분당 예배위원 칸 `sv` · `svm` 더함 · 1121-G G2 구글 자료 칸 `gs` · R13 예배팀 일정 · R6 교역자 함께 쓰기)
+## 지금 붙일 덩어리 (2026-12-01, 1130 ⑨-2 — 교역자 칸에 부산 불가한 날 `nob` 더함 · 1130 ③-B2 — 로그인 신청에 캠퍼스 · 갈래(`camp` · `part`) · 승인된 부산 성도는 고른 부산 표(`gs/bserve` · `gs/bteam`)만 읽기 · 2026-11-26, 1122-V S3 — 로그인 신청 칸 `rjoin` · 자기 표지 `rotahome` · 승인된 예배위원(성도) 읽기 · 설정 `sv/cfg` 를 교역자 · 성도에게 엶 · 1123-B B3 — 카톡 글 프리셋 칸 `kt` 더함 · 1122-V S1b — 분당 예배위원 칸 `sv` · `svm` 더함 · 1121-G G2 구글 자료 칸 `gs` · R13 예배팀 일정 · R6 교역자 함께 쓰기)
 
 1. https://console.firebase.google.com → **block7-8f24e** → 왼쪽 **빌드** → **Firestore Database** → 위쪽 **규칙** 탭
 2. `// ── 교역자 로테이션(rota) — 여기서부터 ──` 줄부터 `// ── 교역자 로테이션 — 여기까지 ──` 줄까지를 **통째로 지운다**
@@ -38,7 +38,7 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
         allow read: if isOwner() || isMember();
         allow create, update: if isMember() && request.auth.uid == sid
           && request.resource.data.email == request.auth.token.email
-          && request.resource.data.keys().hasOnly(['email', 'at', 'v', 'visits', 'away', 'awayAt', 'can', 'canAt', 'ui']);
+          && request.resource.data.keys().hasOnly(['email', 'at', 'v', 'visits', 'away', 'awayAt', 'can', 'canAt', 'ui', 'nob']);
         allow delete: if isOwner() || (signedIn() && request.auth.uid == sid);
       }
       match /ext/{id} {
@@ -81,7 +81,7 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
 
 - **HB**: 예전과 똑같다. 자기 책을 읽고 쓰고, 사진을 올리고 지운다.
 - **팀 교역자**(사람 탭에 '계정 이메일' 을 넣은 분): HB 책을 **읽기만** 한다. 쓰는 곳은 **자기 칸**(`staff/{자기 uid}`) 하나 —
-  거기에 자기 숙소 · 교통 · 부재 · 가능 일정을 적으면, HB 앱이 그중 **그분 자신의 것만** 골라 책에 받아들인다.
+  거기에 자기 숙소 · 교통 · 부재 · 가능 일정 · **부산 불가한 날**(`nob`, 1130 ⑨-2)을 적으면, HB 앱이 그중 **그분 자신의 것만** 골라 책에 받아들인다.
   자기 이름(`by`)으로 숙소 사진을 올리고 자기 사진만 지운다.
 - **팀 밖 사람 · 로그인 안 한 사람**: 아무것도 못 본다. 사람 탭에서 이메일을 지우면 그분은 바로 못 들어온다.
 - 이메일 확인이 안 된 계정은 팀 이메일이라도 못 들어온다(구글 로그인은 늘 확인된 이메일).
@@ -128,7 +128,7 @@ HB 계정은 BLOCK7 과 같은 이메일 · 비밀번호 계정이다. 같은 �
   - 줄마다 `at`(고친 때) · `by`(누가). 지우면 내용을 비운 표지(`del: true`)만 남는다.
   - 숙소 줄의 `status`(1116-2 C): `''` 미정 · `pre` 예약 전(호텔) / 대화 전(성도님 댁) · `ask` 대화 중(성도님 댁만) · `done` 예약 완료 / 대화 완료 · `cancel` 취소. 옛 호텔의 `ask`(예전 글자 '대화 중')는 읽을 때 `pre` 로 옮긴다. 성도님 댁은 취소 기한이 없다.
   - 숙소 · 교통 · 모임(방문) · 부재 · 가능 일정(사람)은 칸마다 고친 때(`stayAt` …)와 교역자가 적었으면 그 사람(`stayBy` …)이 따로 있다 — 나중에 적은 쪽이 이긴다.
-- `rota/{HB uid}/staff/{교역자 uid}` — 교역자 한 분의 칸: `email` · `visits`(방문마다 `stay` · `travel` · `meet`(모임, 1116-2 B) · `bs`(부산 상영) · `tx`(전달용 텍스트, 1117-Z 4) + 고친 때 — 규칙은 `visits` 안을 가리지 않으니 칸이 늘어도 규칙을 고칠 것은 없다) · `away` · `can` + 고친 때. 교역자 앱만 쓴다.
+- `rota/{HB uid}/staff/{교역자 uid}` — 교역자 한 분의 칸: `email` · `visits`(방문마다 `stay` · `travel` · `meet`(모임, 1116-2 B) · `bs`(부산 상영) · `tx`(전달용 텍스트, 1117-Z 4) + 고친 때 — 규칙은 `visits` 안을 가리지 않으니 칸이 늘어도 규칙을 고칠 것은 없다) · `away` · `can` + 고친 때 · `nob`(부산 불가한 날 — 달마다 `{ d: 날들, ok: 체크 완료 때, at }`, 1130 ⑨-2). 교역자 앱만 쓴다.
 - `rota/{HB uid}/kt/{hb | share | 교역자 uid}` (1123-B B3) — 카톡 글 프리셋: `{ v, items: { id: { n(이름) · t(문장 틀) · ord(차례) · share · del · at } } }`. 프리셋 한 줄씩 합쳐 쓰고 지우기는 표지(`del`). 기본 다섯(봉독 · 안내 · 헌금 · 예배팀 인도 · 금요)은 앱 안에 있어 HB 가 고치거나 끌 때만 줄이 생긴다.
 - `rota/{HB uid}/img/{id}` — 숙소 예약 화면 사진 한 장(`d`: 줄인 JPEG, `visit`, `at`, 교역자가 올렸으면 `by`). 책에는 사진 id 만 들어 있다.
 - 모양과 맞추는 규칙은 `rotation/index.html` 의 `rotation-core`, 시험은 `tests/test_rotation.js`.
@@ -136,6 +136,9 @@ HB 계정은 BLOCK7 과 같은 이메일 · 비밀번호 계정이다. 같은 �
 - `users/{uid}`(BLOCK7 · Sweeter)는 건드리지 않는다. `cellbook/{uid}`(셀 inside)는 **AI 열쇠를 읽기만**(R9 — 예약 사진 · 메일 읽기). 셀 inside 규칙이 이미 본인 읽기를 허락하므로 규칙을 고칠 것은 없다.
 
 ## 예전 덩어리 (기록)
+
+- 1130 ⑨-2 (rotation v. 26-1201-9): 교역자 칸(`staff/{sid}`)에 넣을 수 있는 칸 이름에 **`'nob'` 한 낱말** 더함 — 부산 불가한 날.
+  붙이기 전에는 교역자가 날을 눌러도 '적을 권한이 없습니다' 가 뜨고 HB 에게 안 보인다(HB 본인 것은 책에 바로 들어가 그대로 됨).
 
 - 1130 ③-B2 (rotation v. 26-1201-3): 함수 둘(`campOk` · `bsPart`) · `joinOk` 끝에 `&& campOk(d)` · `gs` 읽기에 부산 성도 두 갈래 · `rjoin` 의 정한 칸에 `camp` · `part` 더함.
   붙이기 전에는 앱이 캠퍼스 칸 없이 신청을 다시 보낸다(신청은 들어가고, 승인 판에는 '분당' 으로 보임 — HB 가 '부산' 을 눌러 고르면 됨). 다만 **승인된 부산 성도가 부산 표를 읽으려면 이 덩어리를 붙여야 한다.** 교역자 · HB 화면은 그대로.
