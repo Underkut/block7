@@ -3071,8 +3071,8 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1201-2) 주간 표: 2부 열은 맨 위 중계 역할을 한 칸으로(fold — 온 주 빈 건반 줄은 숨음) · 1부는 0', [tb.groups[0].fold[i2], tb.groups[0].fold[1 - i2]], [2, 0]);
   const mt = A.gsMonthTeam(T, '2026-11', '2');
   sc.eq('(1201-2) 월간 예배팀 2부: 그 달 내내 중계인 역할은 숨음(접을 줄 없음) · 이름 줄에 표지 글 없음 · 열 머리는 중계', [mt.cols[0].fold, mt.rows.map(r => r.k), mt.rows.some(r => r.cells.some(c => c.some(n => A.gsRelayWord(n)))), mt.cols[0].relay], [0, ['음향&중계', '교역자'], false, true]);
-  sc.eq('(1201-2) 화면: 표 합친 칸 \'분당 중계\' 옅게 · 카드 줄 바꿔 옅게 · 예배위원 탭 부산 배치표도 합친 칸',
-    [/rowspan="\$\{f\}">분당 중계<\/td>/.test(HTML), /class="gsrelay" rowspan="\$\{c\.fold\}">분당 중계<\/td>/.test(HTML), /<span class="gsrl">분당 중계/.test(HTML), /\.gsbl \.gsrl\{display:block[^}]*opacity/.test(HTML),
+  sc.eq('(1201-2) 화면: 표 합친 칸 \'분당 중계\' 옅게 · 내 일정 명단은 앞에 중계 네모만(안 쓰는 역할 생략) · 예배위원 탭 부산 배치표도 합친 칸',
+    [/rowspan="\$\{f\}">분당 중계<\/td>/.test(HTML), /class="gsrelay" rowspan="\$\{c\.fold\}">분당 중계<\/td>/.test(HTML), /x\.relay \? '<span class="pill relay">중계<\/span> ' : ''\) \+ x\.parts\.map/.test(HTML), !/class="gsrl"/.test(HTML),
      /svrelay" rowspan="\$\{ru\}">분당 중계<\/td>/.test(HTML), /function svRelayRuns\(g, rl, svc\)/.test(HTML), /rl: x\.rl, at:/.test(HTML), /rl: gsrc\.rl, what/.test(HTML)], [true, true, true, true, true, true, true, true]);
 }
 
