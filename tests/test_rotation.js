@@ -1426,7 +1426,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // 화면 코드 — 판은 HB 만 · 네 탭 같은 판 · 옛 알림 자리 걷음 · 접기는 이 기기에만 · 표 · 숙소 판 기한도 같은 기준
   sc.eq('㊶ (1117-Z 2c 에서 바뀜) 교역자 판은 따로 거른 판 — ㊷', /function alertData\(over\) \{[^\n]*\n\s*return alertsOf\(/.test(HTML), true);
   sc.eq('㊶ 네 탭이 같은 판(topBanner) — 탭마다 그리던 alertList · choreList · 취소 기한 줄 · 그다음 줄은 없다',
-    [(HTML.match(/\$\{topBanner\((?:gsBandHtml\([^`]*?\))?\)\}/g) || []).length, /function alertList\(|function choreList\(|class="wafter"|\$\{alertList\(/.test(HTML)], [4, false]);
+    [(HTML.match(/\$\{topBanner\((?:gsBandHtml\([^`]*?\))?\)\}/g) || []).length, /function alertList\(|function choreList\(|class="wafter"|\$\{alertList\(/.test(HTML)], [5, false]);   // 다섯째 = 부산 탭 사역 자료 판(viewMat, 1130 ⑨-1)
   sc.eq('㊶ 접기는 이 기기(PREF — localStorage)에만, 책 · 계정에 넣지 않음', [/PREF\.afold = !PREF\.afold; savePref\(\);/.test(HTML), /afold/.test(HTML.slice(HTML.indexOf('function cloudSave('), HTML.indexOf('function cloudSave(') + 1500))], [true, false]);
   sc.eq('㊶ 알림 줄은 줄어들지 않는다(flex:none) — 폰에서 목록 높이를 막으면 줄이 눌려 글자가 겹쳤다(v. 26-1118-2)', /\.arow\{flex:none;/.test(HTML), true);
   sc.eq('㊶ 부산 요약 표 · 숙소 판의 취소 기한도 같은 기준(cancelSoon)', (HTML.match(/cancelSoon\(/g) || []).length >= 4, true);
@@ -1520,7 +1520,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㊺ 개발 = 예배팀 받기 · 시트 가져오기 · 버전', [/data-act="wpull"/.test(dev), /data-act="importpick"/.test(dev), /data-act="upd"/.test(dev), /data-theme|data-act="login"/.test(dev)], [true, true, true, false]);
   sc.eq('㊺ 로그인 전엔 계정 탭부터 · 고른 탭은 이 기기(PREF) — 계정 ui 에 넣지 않음', [/S\.mtab = !DEMO && !FB\.user \? 'acct'/.test(HTML), /PREF\.mtab = id; savePref\(\)/.test(HTML), /saveUi\(\{ mtab/.test(HTML)], [true, true, false]);
   sc.eq('㊺ 탭 넘김: 손가락을 따라가고 quiet() 이면 끔 · 닫기는 × 하나', [/function menuSwipe\(sh\)/.test(HTML), /if \(quiet\(\) \|\| !pg \|\| !pg\.animate\)/.test(HTML), /data-act="close" aria-label="닫기"/.test(HTML.slice(HTML.indexOf('function menuHead('), HTML.indexOf('function renderMenu(')))], [true, true, true]);
-  sc.eq('㊺ 교역자도 탭은 넘긴다(staffOk) · 지난 일정 단추도', [/if \(d\.tab \|\| d\.mtab \|\|/.test(HTML), /STAFF_ACTS = new Set\(\['menu', 'pastmore', 'pastless',/.test(HTML)], [true, true]);
+  sc.eq('㊺ 교역자도 탭은 넘긴다(staffOk) · 지난 일정 단추도', [/if \(d\.tab \|\| d\.mtab \|\|/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'menu', 'pastmore', 'pastless',/.test(HTML)], [true, true]);
   const vb = HTML.slice(HTML.indexOf('function viewBusan('), HTML.indexOf('function pastMonths('));
   sc.eq('㊺ 부산 탭: \'다가오는 … n번\' 글 없음 · 맨 위에 \'지난 부산 일정 보기\'(숫자 없음) · 맨 아래 펼침 없음', [/다가오는 부산 일정/.test(vb), />지난 부산 일정 보기</.test(vb), /past\.length\}번/.test(vb), /details class="more"/.test(vb)], [false, true, false, false]);
 }
@@ -1884,7 +1884,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // (60) G2: 계정에 쓰는 곳은 gs 칸 둘(고른 파일 · 읽은 표)뿐 — 책 · 교역자 칸 · update 없음
   const sets = gs.match(/\.(set|update|delete)\(/g) || [];
   sc.eq('(60) 계정에 쓰는 곳: gsRef(…).set 셋(src · 표 · 읽은 때)뿐 · collection(\'gs\') 밖으로 안 씀 · update/delete 없음', [sets.length, (gs.match(/gsRef\([^)]*\)\.set\(/g) || []).length, /\.update\(|\.delete\(/.test(gs.replace(/delete GS\.res\[[^\]]+\]/g, '')), /collection\('(staff|img|ext)'\)/.test(gs), /FB\.db\.collection\('rota'\)\.doc\([^)]*\)\.set\(/.test(gs)], [3, 3, false, false, false]);
-  sc.eq('(60) HB 만 계정에 씀(owner) · 교역자는 표 둘 + 연락처(1123-T)만 듣고 src 는 안 들음', [/function gsCloudSrc\(o\) \{ if \(DEMO \|\| !FB\.user \|\| FB\.role !== 'owner'\) return;/.test(gs), /if \(!FB\.user \|\| FB\.role !== 'owner'\) \{ r\.saved = \{ state: 'off' \}; return; \}/.test(gs), /GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], own \? \['src'\] : \[\]\)/.test(gs), /listenGs\(u\.uid, true\)/.test(HTML), /listenGs\(team, false\)/.test(HTML)], [true, true, true, true, true]);
+  sc.eq('(60) HB 만 계정에 씀(owner) · 교역자는 표 둘 + 연락처(1123-T)만 듣고 src 는 안 들음', [/function gsCloudSrc\(o\) \{ if \(DEMO \|\| !FB\.user \|\| FB\.role !== 'owner'\) return;/.test(gs), /if \(!FB\.user \|\| FB\.role !== 'owner'\) \{ r\.saved = \{ state: 'off' \}; return; \}/.test(gs), /GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], MT_SRC\.map\(x => x\.k\), own \? \['src'\] : \[\]\)/.test(gs), /listenGs\(u\.uid, true\)/.test(HTML), /listenGs\(team, false\)/.test(HTML)], [true, true, true, true, true]);
   sc.eq('(60) 미리보기 시트 채우기는 시트 칸(bteam · bserve)으로 판단 — 고른 파일에 at 칸이 생겨도', /if \(DEMO && !GS_SRC\.some\(x => gsFiles\(\)\[x\.k\]\)\) lsSet\(GS_KEY/.test(gs) && !/Object\.keys\(gsFiles\(\)\)/.test(gs), true);
   sc.eq('(60) 견주기는 지문(h)끼리 — 계정 문서를 JSON.stringify 로 견주지 않음(1117-F)', /JSON\.stringify\(S\.gs|JSON\.stringify\(d\.data\(\)/.test(gs), false);
   sc.eq('(60) 로그아웃 · 계정 바뀜이면 표 · 읽은 것 · 자동 시각을 비움(남의 표를 들고 있지 않게)', /function stopListen\(\) \{[^\n]*'unsubG'[^\n]*S\.gs = \{\}; GS\.res = \{\}; GS\.autoAt = 0; ktReset\(\); \}/.test(HTML), true);   // ktReset = 카톡 글 프리셋도(1123-B B3)
@@ -2936,6 +2936,107 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     vm.runInContext(HTML.slice(a0, a2).replace(/^const ALL_TABS/, 'ALL_TABS').replace(/^let TABS/m, 'TABS') + ';this.refresh = refreshTabs;', c); c.refresh(); return [c.PREF.tab, c.PREF.pv]; };
   sc.eq('(1130-3) 옛 저장(교역자들 탭 · 알약 예배위원) → 예배위원 탭 · 그냥 교역자들 탭은 그대로', [mig('people', 'serve'), mig('people', ''), mig('busan', 'serve')], [['serve', ''], ['people', ''], ['busan', '']]);
   sc.eq('(1130-3) 교역자 탭엔 알약(pvSeg) · 예배위원 화면 분기 없음 · 로그인 신청 띠(joinBand)는 두 탭 모두', [/pvSeg|data-pv=/.test(HTML), /PREF\.pv === 'serve'\) return viewServe/.test(HTML), /const head = joinBand\(\) \+ \(sv \? '' : topBanner\(\)\)/.test(HTML), /return `\$\{joinBand\(\)\}\$\{topBanner\(\)\}\$\{bulRow\(\)\}/.test(HTML)], [false, false, true, true]);
+}
+
+// (1130-9) 사역 자료 타일 판(1130 ⑨-1, HB 12/1 확정): 문서 → 시각 목록 · 시트 → 카드 · 타일 얼굴 · 알약 값 · 묶음 · 칸 폭 · 알림 띠 · 계정 사본
+{
+  const c9 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c9);
+  vm.runInContext(m[1] + ';this.M = { MT_SRC, MT_GROUPS, MT_APPS, MT_FOLD0, mtTile, mtSpans, mtOpenSet, mtFoldFlip, mtShort, mtClean, mtTime, mtLead, mtParas, mtGoOf, mtDocModel, mtNow, mtJumps, mtDate, mtStamp, mtSheetModel, mtFilters, mtPickCards, mtPack, mtUnpack, mtSaveCheck, mtFace, mtNotiBand, mtDemo, gsSrcNorm, gsDemo, gsReadTeam, gsReadServe, gsJoin };', c9);
+  const M = c9.M, J = x => JSON.parse(JSON.stringify(x));
+  sc.eq('(1130-9) 다섯 묶음 차례 고정 · 번호 · 색(1 초록 · 2 자주 · 3 파랑 · 4 벽돌 · 5 회청) · 3 · 4 는 한 띠',
+    M.MT_GROUPS.map(g => [g.n, g.name, g.c, !!g.pair]), [['1', '사역 매뉴얼', '--bs', false], ['2', '각종 로테이션', '--lead', false], ['3', '교역자 보고', '--wed', true], ['4', '성도 보고', '--sp', true], ['5', '앱 바로가기', '--tue', false]]);
+  sc.eq('(1130-9) 타일 차례 · 묶음 안 번호(이어받을 내용 = 번호 없음) · 그림(예배팀 하프 · 예배위원 신사 · 이어받을 내용 바통)',
+    J(M.MT_GROUPS.map(g => g.tiles.map(t => t.no + t.name + ':' + t.ic + ':' + t.st))),
+    [['1사역 타임라인:clock:doc', '2사역 필요 정보:note:doc'], ['1예배팀:harp:rot', '2예배위원:gent:rot'], ['0이어받을 내용:baton:soon', '1주간 보고:rep:soon', '2성도 동정:who:soon', '3출석 현황:chart:slot'], ['1셀 보고:cell:soon', '2중고등부 보고:youth:sheet', '3새가족 교육 보고:newp:sheet'], []]);
+  sc.eq('(1130-9) 앱 바로가기 — 코레일+ · 카카오T 모두 · 아고다 · 트립닷컴 HB 만', J(M.MT_APPS.map(a => a.name + (a.hb ? '(HB)' : ''))), ['코레일+', '카카오T', '아고다(HB)', '트립닷컴(HB)']);
+  const sp = (n, pad) => J(M.mtSpans(M.MT_GROUPS.find(g => g.n === n).tiles, pad));
+  sc.eq('(1130-9) 칸 폭 폰(2열): 1 · 2 = 두 타일 한 줄 · 3 = 이어받을 내용 넓게 + 주간 보고 넓게 + 둘 · 4 = 셀 보고 넓게 + 둘',
+    [sp('1', false), sp('2', false), sp('3', false), sp('4', false)], [['', ''], ['', ''], ['w', 'w', '', ''], ['w', '', '']]);
+  sc.eq('(1130-9) 칸 폭 아이패드(3열): 이어받을 내용만 한 줄 전부 · 나머지 셋 한 줄 · 1 · 2 묶음은 나란히(각 두 칸 — 넓히지 않음)',
+    [sp('3', true), sp('4', true)], [['f', '', '', ''], ['', '', '']]);
+  sc.eq('(1130-9) 칸 폭 — 빈칸이 안 남게(폰 홀수 · 아이패드 1 · 2 남음)', [J(M.mtSpans([{}, {}, {}], false)), J(M.mtSpans([{}, {}, {}, {}], true)), J(M.mtSpans([{}, {}], true))], [['w', '', ''], ['f', '', '', ''], ['w', '']]);
+  sc.eq('(1130-9) 폰 접기: 처음엔 3 만 펼침 · 누르면 뒤집기 · 5 는 접는 목록에 없음 · 모르는 번호 버림',
+    [[...M.mtOpenSet(undefined)], J(M.mtFoldFlip(undefined, '1')), J(M.mtFoldFlip(['1', '3'], '3')), [...M.mtOpenSet(['5', 'x', '2'])]], [['3'], ['1', '3'], ['1'], ['2']]);
+  // 글 다듬기 — 실제 문서처럼 마크다운 기호가 글자로 적힌 것
+  sc.eq('(1130-9) mtClean: ## · ** 걷기 · [글](주소) → 글 + 링크 · <주소> → 링크만 · 줄바꿈(\\u000b) · \\ 이스케이프',
+    J([M.mtClean('## **PM 3:30 오벧에돔 기도회 @대예배실**'), M.mtClean('### [**공과 보고 링크**](https://docs.google.com/spreadsheets/d/AAAAAAAAAAAAAAAAAAAAAAAA/edit) **(미리 확인)**'),
+      M.mtClean('예배팀 로테이션 구글 링크>> <https://x.test/a>'), M.mtClean('첫 줄\u000b둘째 줄'), M.mtClean('30\\~50분 \\#1')]),
+    [{ x: 'PM 3:30 오벧에돔 기도회 @대예배실', ln: [] }, { x: '공과 보고 링크 (미리 확인)', ln: [{ l: '공과 보고 링크', u: 'https://docs.google.com/spreadsheets/d/AAAAAAAAAAAAAAAAAAAAAAAA/edit' }] },
+      { x: '예배팀 로테이션 구글 링크', ln: [{ l: '', u: 'https://x.test/a' }] }, { x: '첫 줄\n둘째 줄', ln: [] }, { x: '30~50분 #1', ln: [] }]);
+  sc.eq('(1130-9) mtTime: AM · PM → 24시 · 시:분 · \'까지\' · 범위면 글 그대로 · 시각 없음 · 앞말 굵게',
+    J([M.mtTime('AM 10:00 SRT 탑승, 12:30 부산역 도착'), M.mtTime('PM 3:30 오벧에돔 기도회'), M.mtTime('PM 12:00 점심'), M.mtTime('7:30까지 교회 도착'), M.mtTime('16:30~17:00 리허설 시작'), M.mtTime('기타'), M.mtTime('25:00 이상'), M.mtLead('기도인도: 교역자 혼자'), M.mtLead('https://x')]),
+    [{ t: '10:00', rest: 'SRT 탑승, 12:30 부산역 도착' }, { t: '15:30', rest: '오벧에돔 기도회' }, { t: '12:00', rest: '점심' }, { t: '07:30', rest: '7:30까지 교회 도착' }, { t: '16:30', rest: '16:30~17:00 리허설 시작' },
+      { t: '', rest: '기타' }, { t: '', rest: '25:00 이상' }, { k: '기도인도', x: '교역자 혼자' }, { k: '', x: 'https://x' }]);
+  // 문서 모양 — 미리보기 문서(지어낸 것, 실제 문서와 같은 꼴)
+  const ids = { bteam: '', bserve: 'demo-serve-0000000000000', myouth: 'demo-youth-0000000000000' };
+  const tl = M.mtDocModel(M.mtDemo('mtl'), ids);
+  sc.eq('(1130-9) 타임라인 문서 → 묶음 둘(토요일 · 주일) · 첫 겹 = 할 일(시각 · 제목) · 시각 없는 할 일도',
+    J(tl.secs.map(s => [s.name, s.items.map(it => (it.t || '-') + ' ' + it.title)])),
+    [['토요일', ['10:00 SRT 탑승, 12:30 부산역 도착', '15:30 오벧에돔 기도회 @대예배실', '17:00 중고등부 교사 모임 @ 교역자실', '19:30 예배팀 모임', '- 기타']],
+      ['주일', ['07:30 7:30까지 교회 도착하여 확인하고 상황대처', '08:40 구두로 부산 광고 및 헌금인도', '10:40 주일 2부 예배 시작', '18:00 라이프라인 중계 시작', '- 판교 복귀 출발 (택시 to 부산역)']]]);
+  const it2 = tl.secs[0].items[1];
+  sc.eq('(1130-9) 아래 겹 = 설명 점 목록 · 앞말(기도인도:) 굵게 따로', J(it2.notes.map(n => [n.k, n.x, n.lv])), [['기도인도', '교역자 혼자. 늦으면 성도 두 분께 미리 부탁', 1], ['기도제목', '주일예배를 위한 중보기도', 1], ['', 'PM 4:30까지', 1]]);
+  const goes = []; for (const s of tl.secs) for (const it of s.items) for (const n of it.notes) for (const l of n.ln) goes.push((l.go || 'out') + ':' + (l.l || n.x).slice(0, 8));
+  sc.eq('(1130-9) 문서 속 링크 → 앱 안 판: 아는 id(예배위원 · 중고등부) · 글자(예배팀) · 같은 문서에서 알아본 id(로테이션표 링크) · 폼은 바깥',
+    goes, ['myouth:중고등부 공과 ', 'bteam:예배팀 로테이션', 'bteam:로테이션표 링크', 'bserve:로테이션표 링크', 'out:출석부 구글폼 ']);
+  const inf = M.mtDocModel(M.mtDemo('minfo'), {});
+  sc.eq('(1130-9) 필요 정보 문서(제목 없음) → 한 묶음 · 문서 제목 줄은 버림 · 세 갈래 · 깊은 겹 그대로',
+    J([inf.secs.length, inf.secs[0].name, inf.secs[0].items.map(i => i.title), inf.secs[0].items[1].notes.map(n => n.lv + n.x)]), [1, '', ['교역자 경비 재정', '기차표', '각종 구글 파일'], ['1예매 시기', '2KTX 기차표는 2달 전에 열립니다', '2주말 · 명절은 금방 매진']]);
+  sc.eq('(1130-9) 진짜 링크(textRun link) + 구글 문서 탭 여럿 = 탭마다 묶음 · 표 칸 안 문단도',
+    J(M.mtDocModel({ title: 'x', tabs: [{ tabProperties: { title: '토요일' }, documentTab: { body: { content: [{ paragraph: { elements: [{ textRun: { content: 'PM 2:00 전도팀\n' } }], bullet: { nestingLevel: 0 } } },
+      { table: { tableRows: [{ tableCells: [{ content: [{ paragraph: { elements: [{ textRun: { content: '출석부', textStyle: { link: { url: 'https://docs.google.com/forms/d/e/x/viewform' } } } }], bullet: { nestingLevel: 1 } } }] }] }] } }] } } },
+      { tabProperties: { title: '주일' }, documentTab: { body: { content: [] } }, childTabs: [{ tabProperties: { title: '메모' }, documentTab: { body: { content: [{ paragraph: { elements: [{ textRun: { content: '그냥 글\n' } }] } }] } } }] }] }, {}).secs),
+    [{ name: '토요일', intro: [], items: [{ t: '14:00', title: '전도팀', notes: [{ k: '', x: '출석부', lv: 1, ln: [{ l: '출석부', u: 'https://docs.google.com/forms/d/e/x/viewform', go: '' }] }], ln: [] }] },
+      { name: '메모', intro: [{ k: '', x: '그냥 글', lv: 1, ln: [] }], items: [] }]);
+  // 지금 줄
+  const nw = (ymd, hm) => { const n = M.mtNow(tl, ymd, hm); return n && [n.head, n.title, n.now]; };
+  sc.eq('(1130-9) 타임라인 지금 줄: 토 15:40 = 15:30 일 · 토 9시 = 다음 첫 일 · 주일 7시 = 다음 첫 일 · 주일 11시 = 10:40 · 평일 = 다음 토요일 첫 일',
+    [nw('2026-12-05', '15:40'), nw('2026-12-05', '09:00'), nw('2026-12-06', '07:00'), nw('2026-12-06', '11:05'), nw('2026-12-02', '12:00')],
+    [['지금 · 15:30', '오벧에돔 기도회 @대예배실', true], ['다음 · 10:00', 'SRT 탑승, 12:30 부산역 도착', false], ['다음 · 07:30', '7:30까지 교회 도착하여 확인하고 상황대처', false], ['지금 · 10:40', '주일 2부 예배 시작', true], ['다음 토요일 · 10:00', 'SRT 탑승, 12:30 부산역 도착', false]]);
+  const ni = M.mtNow(inf, '2026-12-02', '12:00'), ni2 = M.mtNow(inf, '2026-12-03', '12:00');
+  sc.eq('(1130-9) 시각 없는 문서(필요 정보) = 날마다 다른 한 갈래 · 이름 · 첫 설명', [ni.chip, !!ni.head, ni.head !== ni2.head], ['3묶음', true, true]);
+  sc.eq('(1130-9) 바로가기 줄 = 시각(없으면 짧은 이름)', J(M.mtJumps(tl.secs[0]).map(j => j.l)), ['10:00', '15:30', '17:00', '19:30', '기타']);
+  // 시트 → 카드
+  sc.eq('(1130-9) 날짜 글: 해 있는 · 해 없는(타임스탬프 기준, 연말 넘김) · 타임스탬프(오전 · 오후) · 틀린 글',
+    [M.mtDate('2026. 11. 22'), M.mtDate('11. 22', '2026-11-27'), M.mtDate('12. 28', '2027-01-03'), M.mtStamp('2026. 11. 27 오후 1:05:16'), M.mtStamp('2026. 11. 27 오전 12:10:00'), M.mtDate('어제'), M.mtDate('13. 40', '2026-11-27')],
+    ['2026-11-22', '2026-11-22', '2026-12-28', '2026-11-27 13:05', '2026-11-27 00:10', '', '']);
+  const yo = M.mtSheetModel(M.mtDemo('myouth'), 'youth', '중고등부');
+  sc.eq('(1130-9) 중고등부 시트 → 카드(최근부터): 날짜 · 진도 · 출석(알약) · 암송 · 읽는 차례 칸(빈 칸 뺌) · 쓴 분',
+    J(yo.cards[0]), { d: '2026-11-22', ts: '2026-11-27 11:55', who: '새봄 선생님', title: '3과 왕께 드리는 경배', kids: ['다은', '시우'], quote: '마태복음 2:11',
+      f: [['교사', '새봄'], ['전한 말씀', '동방박사들이 왕께 드린 경배처럼 우리도 삶을 드린다.\n예수님을 왕으로 모신다.'], ['잘 받음', '예배와 식전 기도를 이어 가기로'], ['어려움', '삶에서 기도하는 것이 어렵다고 나눔'], ['간식', '샌드위치']] });
+  const nf = M.mtSheetModel(M.mtDemo('mnewf'), 'newf', '새가족');
+  sc.eq('(1130-9) 새가족 시트 → 카드: 이름 = 제목 · 교역자 · 진도 · 나눈 이야기 · 소식 · 기도제목', J([nf.cards.length, nf.cards[0].title, nf.cards[0].f.map(x => x[0]), nf.unit]), [2, '나래', ['교역자', '진도', '나눈 이야기', '소식 · 기도제목'], '교육']);
+  sc.eq('(1130-9) 머리 글자로 칸 찾기 — 칸이 늘거나 자리가 바뀌어도 · 모르는 칸은 머리 글 그대로 맨 뒤 · 빈 줄 버림 · 날짜순',
+    J(M.mtSheetModel([['새 질문', '공과 날짜', '타임스탬프', '오늘 나간 진도'], ['답', '11. 1', '2026. 11. 2 오전 9:00:00', '1과'], ['', '', '', ''], ['', '11. 15', '2026. 11. 16 오전 9:00:00', '2과']], 'youth').cards.map(c => [c.d, c.title, c.f])),
+    [['2026-11-15', '2과', []], ['2026-11-01', '1과', [['새 질문', '답']]]]);
+  const fl = M.mtFilters([{ d: '2026-11-22', who: '가' }, { d: '2025-10-01', who: '나' }, { d: '2026-01-01', who: '나' }]);
+  sc.eq('(1130-9) 거르기 알약: 해(최근부터) · 쓴 분(많이 쓴 분부터) · 고르기', [J(fl), M.mtPickCards([{ d: '2026-11-22', who: '가' }, { d: '2025-10-01', who: '나' }], { y: '2025' }).length], [{ years: ['2026', '2025'], who: ['나', '가'] }, 1]);
+  // 계정 사본
+  const pk = M.mtPack('myouth', yo, 5), pk2 = M.mtPack('myouth', JSON.parse(JSON.stringify(yo)), 9);
+  sc.eq('(1130-9) 사본: 지문(같은 내용 = 같은 지문, 읽은 때 무관) · 다시 읽기 · 모르는 열쇠 버림', [pk.h === pk2.h, M.mtUnpack(J(pk)).m.cards.length, M.mtUnpack({ k: 'bteam', m: { cards: [] } }), M.mtPack('xx', yo, 1)], [true, 2, null, null]);
+  const big = M.mtPack('myouth', { cards: Array.from({ length: 10 }, (_, i) => ({ d: '2026-01-0' + (i % 9 + 1), f: [] })) }, 1), small = M.mtPack('myouth', { cards: [{ d: '2026-01-01', f: [] }] }, 2), none = M.mtPack('myouth', { cards: [] }, 3);
+  sc.eq('(1130-9) 올릴까: 같음 안 씀 · 비면 멈춤 · 절반 넘게 줄면 멈춤 · 그래도(force) · 처음은 씀',
+    [M.mtSaveCheck(pk, pk2).same, M.mtSaveCheck(big, none).ok, M.mtSaveCheck(big, small).ok, M.mtSaveCheck(big, small, true).ok, M.mtSaveCheck(null, small).ok], [true, false, false, true, true]);
+  sc.eq('(1130-9) 고른 파일(gs/src)에 사역 자료 열쇠도 · 모르는 열쇠 · 이상한 id 버림',
+    J(M.gsSrcNorm({ at: 3, mtl: { id: 'abcdefghijklmnopqrstu', name: '문서' }, myouth: { id: 'x y' }, zz: { id: 'abc' } })), { at: 3, mtl: { id: 'abcdefghijklmnopqrstu', name: '문서' } });
+  // 타일 얼굴
+  const tile = id => M.mtTile(id), ymd = '2026-12-05';
+  const team = M.gsJoin([Object.assign(M.gsReadTeam(M.gsDemo('bteam', '2026-12').values, M.gsDemo('bteam', '2026-12').merges, '2026-12'), {})]);
+  const F = (id, o) => M.mtFace(tile(id), Object.assign({ today: ymd, hm: '15:40', owner: true, files: [] }, o));
+  sc.eq('(1130-9) 타일 얼굴 — 준비 중 · 자리만 · HB 가 안 고름 = 고르기 · 교역자에겐 기다림',
+    J([F('wrep').state, F('att').state, F('mtl').state, F('mtl').pill, F('mtl', { owner: false }).state, F('mtl', { files: ['mtl'] }).title]), ['soon', 'slot', 'pick', '고르기', 'none', '읽는 중입니다']);
+  const fd = F('mtl', { data: { mtl: M.mtUnpack(J(M.mtPack('mtl', tl, 1))) } });
+  sc.eq('(1130-9) 타임라인 타일 = 지금 줄 · 알약 값 \'15:30 오벧에돔…\'', J([fd.chip, fd.head, fd.title, fd.pill, fd.now]), ['토요일', '지금 · 15:30', '오벧에돔 기도회 @대예배실', '15:30 오벧에돔…', true]);
+  const fy = F('myouth', { data: { myouth: M.mtUnpack(J(pk)) } });
+  sc.eq('(1130-9) 시트 타일 = 최근 보고 한 장 · 알약 값 날짜', J([fy.chip, fy.head, fy.title, fy.sub, fy.foot, fy.pill]), ['최근', '11/22 공과', '3과 왕께 드리는 경배', '2명 · 새봄 선생님', '2편', '11/22']);
+  const ft = F('bteam', { team }), fs0 = F('bserve', {});
+  sc.eq('(1130-9) 예배팀 타일 = 이번 주일(토요일이면 다음 날) 본 예배 · 알약 값 \'12/6 이름\' · 시트 없음', J([ft.state, ft.chip, /이번 주일/.test(ft.head), !!ft.title, /^12\/6 /.test(ft.pill), fs0.state]), ['ok', '12/6', true, true, true, 'none']);
+  // 알림 띠
+  const nb = o => M.mtNotiBand(Object.assign({ can: true, on: false, ios: false, standalone: false, support: true }, o));
+  sc.eq('(1130-9) 알림 띠: 꺼짐 = 켜기 · 아이폰 · 홈 화면 앱 아님 = 안내 · 홈 화면 앱 = 켜기 · 켜짐 · 로그인 전 · 알림 못 받는 브라우저 = 없음',
+    [nb({}), nb({ ios: true }), nb({ ios: true, standalone: true }), nb({ on: true }), nb({ can: false }), nb({ support: false })], ['off', 'inst', 'off', '', '', '']);
+  sc.eq('(1130-9) 문서 · 시트에 쓰지 않음(읽기 요청만) · 교회 보고서 함수 안 부름 · 책 쓰는 칸 그대로',
+    [/docs\.googleapis\.com\/v1\/documents\/[^'"`]*['"`]\s*\+[^;]*method:\s*'(POST|PUT|PATCH)/.test(HTML), /batchUpdate|busan_reports|busan_handover/.test(HTML.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '')), /WRITE_FIELD = 'b18';/.test(HTML)], [false, false, true]);
 }
 
 sc.done();
