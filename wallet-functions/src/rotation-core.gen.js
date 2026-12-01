@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1201-10';
+const APP_VERSION = 'v. 26-1201-11';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3073,7 +3073,8 @@ function chgMsg(lines) {
    gs/bteam 결 — 보안 규칙 gs 그대로). 고른 파일 id 는 gs/src(HB 만). ⛔ 문서 · 시트에 쓰지 않는다 · 교회 보고서 함수는 부르지 않는다(⑨-3).
    ⚠️ 시험 · 미리보기는 지어낸 이름만 — 실제 문서 · 시트에는 성도 · 아이 이름이 있다. */
 const MT_SRC = [{ k: 'mtl', name: '사역 타임라인', type: 'doc', q: '타임라인' }, { k: 'minfo', name: '사역 필요 정보', type: 'doc', q: '필요 정보' },
-  { k: 'myouth', name: '중고등부 보고', type: 'sheet', kind: 'youth', q: '중고등부' }, { k: 'mnewf', name: '새가족 교육 보고', type: 'sheet', kind: 'newf', q: '새가족' }];
+  { k: 'myouth', name: '중고등부 보고', type: 'sheet', kind: 'youth', q: '중고등부' }, { k: 'mnewf', name: '새가족 교육 보고', type: 'sheet', kind: 'newf', q: '새가족' },
+  { k: 'att', name: '부산 예배 출석부', type: 'att', q: '출석부' }];   // 출석 현황(1201-A) — 첫 탭(응답) · '명단' · '가정' 을 읽어 지문으로(attModel)
 // 다섯 묶음 — 차례 · 번호는 HB 기획 그대로(셋째 판 피드백 ①). 타일 번호는 묶음 안 숫자만, 글자색 = 묶음 색. 3 · 4 는 한 띠(pair)
 //   st: doc · sheet = 고른 파일 사본 · rot = 예배위원 탭 부산 판 · soon = 교회 연결 뒤(⑨-3) · slot = 자리만. wide = 넓은 타일(이어받을 내용 — 번호 없음)
 const MT_GROUPS = [
@@ -3082,7 +3083,7 @@ const MT_GROUPS = [
   { n: '3', name: '교역자 보고', c: '--wed', pair: true, tiles: [{ id: 'hand', no: 0, name: '이어받을 내용', ic: 'baton', c: '--warn', st: 'soon', wide: true, what: "주간 보고 속 '다음 교역자 숙지' 줄이 여기 모입니다" },
     { id: 'wrep', no: 1, name: '주간 보고', ic: 'rep', c: '--wed', st: 'soon', what: '교회 보고서의 부산 보고 — 제출 · 확인 끝난 것만' },
     { id: 'news', no: 2, name: '성도 동정', ic: 'who', c: '--tue', st: 'soon', what: '셀 케어의 부산 성도 소식' },
-    { id: 'att', no: 3, name: '출석 현황', ic: 'chart', c: '--tue', st: 'slot', what: '다른 창에서 준비 중 — 정해지면 이 타일에' }] },
+    { id: 'att', no: 3, name: '출석 현황', ic: 'chart', c: '--tue', st: 'sheet' }] },   // 1201-A — 고른 출석부 시트 사본(gs/att)
   { n: '4', name: '성도 보고', c: '--sp', pair: true, tiles: [{ id: 'cellr', no: 1, name: '셀 보고', ic: 'cell', c: '--sp', st: 'soon', what: '셀 케어의 부산 셀 보고' },
     { id: 'myouth', no: 2, name: '중고등부 보고', ic: 'youth', c: '--sun', st: 'sheet' }, { id: 'mnewf', no: 3, name: '새가족 교육 보고', ic: 'newp', c: '--bs', st: 'sheet' }] },
   { n: '5', name: '앱 바로가기', c: '--tue', apps: true, tiles: [] }
@@ -3281,10 +3282,11 @@ function mtPack(k, m, at) { const src = MT_SRC.find(x => x.k === k); if (!src ||
 function mtUnpack(d) {
   if (!d || typeof d !== 'object' || !d.m || typeof d.m !== 'object') return null;
   const src = MT_SRC.find(x => x.k === d.k); if (!src) return null;
-  const m = d.m, ok = src.type === 'doc' ? Array.isArray(m.secs) : Array.isArray(m.cards); if (!ok) return null;
+  const m = d.m, ok = src.type === 'doc' ? Array.isArray(m.secs) : src.type === 'att' ? Array.isArray(m.ppl) && typeof m.held === 'string' : Array.isArray(m.cards); if (!ok) return null;
   return { v: +d.v || 0, k: d.k, type: src.type, at: +d.at || 0, h: String(d.h || ''), m };
 }
-function mtSize(p) { if (!p || !p.m) return 0; return p.type === 'doc' ? p.m.secs.reduce((a, s) => a + s.items.length, 0) : p.m.cards.length; }
+function mtSize(p) { if (!p || !p.m) return 0; if (p.type === 'att') return p.m.ppl.reduce((a, x) => a + [...String(x.a || '')].filter(c => c !== '0').length, 0);   // 출석부 = 온 (사람 × 주) 수 — 창이 한 주씩 밀려도 절반으로 줄지 않음
+  return p.type === 'doc' ? p.m.secs.reduce((a, s) => a + s.items.length, 0) : p.m.cards.length; }
 function mtSaveCheck(prev, next, force) {
   if (!next) return { ok: false, why: '' };
   if (prev && prev.h === next.h) return { ok: false, same: true, why: '' };
@@ -3300,6 +3302,8 @@ function mtSaveCheck(prev, next, force) {
    o = { data: { 열쇠: mtUnpack }, team, serve(gs 사본), today, hm, owner, files(고른 파일 열쇠들) } */
 function mtFace(t, o) {
   o = o || {}; const p = (o.data || {})[t.id];
+  if (t.id === 'hand' && o.attv) { const h = attHand(o.attv);   // A3 — 교회 연결 전에도 출석 현황의 '이번 주 챙길 분' 한 줄은 저절로(HB 제안 8번)
+    if (h) return { state: 'ok', go: 'att', chip: '자동', head: '이번 주 챙길 분 ' + h.n, title: h.names, sub: h.sub, foot: '교회 보고 연결은 준비 중', badge: h.n, pill: '' }; }
   if (t.st === 'soon') return { state: 'soon', chip: '준비 중', head: '', title: t.what || '', sub: '', foot: '교회 연결 뒤', pill: '준비 중' };
   if (t.st === 'slot') return { state: 'slot', chip: '자리만', head: '', title: t.what || '', sub: '', foot: '', pill: '자리만' };
   if (t.st === 'rot') {
@@ -3319,6 +3323,7 @@ function mtFace(t, o) {
     return { state: 'ok', chip: timed ? n.chip : n.chip, head: n.head, title: n.title, sub: n.sub, foot: (timed ? '할 일 ' : '') + cnt + (timed ? '' : '줄'), dots: Math.min(p.m.secs[n.si].items.length, 6), now: n.now, si: n.si, ii: n.ii,
       pill: mtShort((timed ? p.m.secs[n.si].items[n.ii].t + ' ' : '') + n.title, timed ? 13 : 8) };
   }
+  if (p.type === 'att') return attFace(attView(p.m));
   const c = p.m.cards[0]; if (!c) return { state: 'ok', chip: '', head: '', title: '아직 보고가 없습니다', sub: '', foot: '0편', pill: '' };
   return { state: 'ok', chip: '최근', head: (c.d ? mdOf(c.d) + ' ' : '') + (p.m.unit || ''), title: c.title || (c.f[0] ? c.f[0].v : ''), sub: [c.kids.length ? c.kids.length + '명' : '', c.who].filter(Boolean).join(' · '),
     foot: p.m.cards.length + '편', dots: Math.min(p.m.cards.length, 5), pill: c.d ? mdOf(c.d) : '' };
@@ -3354,6 +3359,216 @@ function mtDemo(k) {
     ['2026. 11. 18 오후 9:10:00', '2026. 11. 15', '하람 집사', '가온 목사', '나래', '교회의 중요성을 새로 알게 됨', '직장 일정', '4과']];
   return null;
 }
+/* ---------- 부산 출석 현황 (1201-A A1 · A2 · A3, HB 12/1) ----------
+   'TLCB 예배 출석부' 구글폼 응답 시트(HB 가 고른 파일)를 읽어 사람 × 주 × 예배 지문으로 계정 사본 gs/att 에 둔다(HB 쓰기 · 팀 교역자 읽기 — 규칙 gs 그대로, 새 규칙 없음).
+   시트 모양(11/21 · 12/1 열어 봄 — 짐작 아님): 첫 탭 한 줄 = 예배 하나 — 타임스탬프 · 예배 날짜('11. 15', 해 없음) · 작성자 · 예배 이름 · 출석 인원 · 이름마다 한 칸(O) ·
+   가운데 '특이 사항' · 그 뒤 나중에 더한 이름 칸. 같은 예배가 두 줄이면 타임스탬프가 늦은 줄. '명단' 탭(이름 · 통화 필요 A/B · 안오는 성도) · '가정' 탭(가족 1 ~ 5)도 읽는다.
+   특이 사항 · 작성자 · 아이 엄마/아빠 칸은 사본에 두지 않는다. 예배 스텝 탭(섬김)은 출석이 아니라 안 읽는다.
+   주 = 그 주일(금요 예배는 다음 주일 주 — visitSun). 예배 넷 = 비트(금 1 · 1부 2 · 2부 4 · LL 8) → 한 주 한 글자(16진).
+   ⚠️ 기록 없는 예배(폼을 안 적은 날)는 결석으로 세지 않는다 — held 에 없는 예배는 셈 밖. 기준(HB 12/1 — 시안 값 그대로)은 ATT_C · 판단은 attView 한 곳.
+   ⛔ 시트 · 폼에 쓰지 않는다 · 부산 성도에게 열지 않는다(규칙 gs 의 bsPart 는 bteam · bserve 만) · 책(b18)에 넣지 않는다 · 시험 · 미리보기는 지어낸 이름만. */
+const ATT_SVC = [{ k: 'F', l: '금', b: 1, re: /금요/ }, { k: '1', l: '1부', b: 2, re: /1\s*부/ }, { k: '2', l: '2부', b: 4, re: /2\s*부/ }, { k: 'L', l: 'LL', b: 8, re: /라이프\s*라인|\bLL\b/i }];
+const ATT_SUN = 6, ATT_EVE = 9, ATT_W = 52;   // 주일(1부 · 2부) · 저녁(금요 · LL) · 사본에 두는 주 수
+// 기준 — 꾸준 = 최근 8주 중 주일 6번+ · 저녁까지 = 같은 8주 금요 또는 LL 4번+ · 갑자기 = 앞 12주 주일 6번+ 이던 분이 2 ~ 6주 안 보임(넘으면 '오래') ·
+//   새가족 = 시트에서 처음 O 찍힌 주가 최근 12주 · 드물게 = 26주 중 5번 이하. 기록 없는 주가 끼면 그 주를 빼고 같은 비율로(need)
+const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
+const ATT_MAX = { people: 300, fams: 80, name: 30 };
+const ATT_STAGE = ['처음 오심', '두 번째', '세 번', '네 번 넘게', '저녁까지'];
+const attKey = s => String(s == null ? '' : s).replace(/\s+/g, '');
+const attBits = n => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1) + (n >> 3 & 1);
+const attCell = v => String(v == null ? '' : v).trim();
+function attSvcOf(s) { const x = String(s || ''); for (const v of ATT_SVC) if (v.re.test(x)) return v; return null; }
+// 칸 표시 — O(동그라미 · 영) = 1 · 빈칸 = 0 · 그 밖 = -1(모르는 표시 — 세지 않고 알림)
+function attMark(v) { const x = attCell(v); if (!x) return 0; return /^[OoＯｏ○◯ㅇ0●]$/.test(x) ? 1 : -1; }
+
+// 첫 탭(응답) → { ok, last, lastD, lastSvc, wk0, held, ppl:[{ n, a, f, l }], other, odd, warn }
+//   머리 글자로 칸을 찾는다(자리 ✗). 이름 칸 = 나머지 머리 글 전부(특이 사항 뒤에 더한 칸까지). f · l = 시트 전체에서 처음 · 마지막 온 주(창 밖도)
+function attReadResp(values) {
+  const rows = Array.isArray(values) ? values : [], head = (rows[0] || []).map(h => attCell(h).replace(/\s+/g, ' '));
+  const fix = { ts: -1, date: -1, who: -1, svc: -1, cnt: -1, note: -1 };
+  head.forEach((h, j) => { const k = /타임스탬프|timestamp/i.test(h) ? 'ts' : /날짜/.test(h) ? 'date' : /작성자/.test(h) ? 'who' : /예배\s*이름/.test(h) ? 'svc' : /인원/.test(h) ? 'cnt' : /특이\s*사항|비고/.test(h) ? 'note' : '';
+    if (k && fix[k] < 0) fix[k] = j; });
+  if ((fix.date < 0 && fix.ts < 0) || fix.svc < 0) return { ok: false, warn: ["첫 탭에서 '예배 날짜' · '예배 이름' 칸을 찾지 못했습니다"] };
+  const skip = new Set(Object.values(fix).filter(j => j >= 0)), cols = [];
+  head.forEach((h, j) => { if (!skip.has(j) && h) cols.push({ j, n: h.slice(0, ATT_MAX.name), k: attKey(h) }); });
+  const pick = new Map(); let other = 0, odd = 0;
+  rows.slice(1).forEach((r, i) => {
+    if (!Array.isArray(r) || !r.some(v => attCell(v))) return;
+    const ts = mtStamp(r[fix.ts]), d = mtDate(r[fix.date], ts) || ts.slice(0, 10), sv = attSvcOf(r[fix.svc]);
+    if (!d || !sv) { other++; return; }
+    const w = visitSun(d), key = w + '|' + sv.k, o = pick.get(key);
+    if (!o || ts > o.ts || (ts === o.ts && i > o.i)) pick.set(key, { w, d, sv, ts, i, r });   // 같은 예배 두 줄 = 늦게 적은 줄
+  });
+  if (!pick.size) return { ok: false, warn: ['읽을 예배 기록이 없습니다'] };
+  const recs = [...pick.values()], held = new Map(), by = new Map();
+  let lastR = null;
+  for (const x of recs) {
+    held.set(x.w, (held.get(x.w) || 0) | x.sv.b);
+    if (!lastR || x.d > lastR.d || (x.d === lastR.d && x.sv.b > lastR.sv.b)) lastR = x;
+    for (const c of cols) {
+      const mk = attMark(x.r[c.j]); if (mk < 0) { odd++; continue; }
+      let p = by.get(c.k); if (!p) { p = { n: c.n, wk: new Map(), f: '', l: '' }; by.set(c.k, p); }
+      if (!mk) continue;
+      p.wk.set(x.w, (p.wk.get(x.w) || 0) | x.sv.b);
+      if (!p.f || x.w < p.f) p.f = x.w; if (!p.l || x.w > p.l) p.l = x.w;
+    }
+  }
+  const last = recs.reduce((a, x) => (x.w > a ? x.w : a), ''), wk0 = addDays(last, -7 * (ATT_W - 1));
+  const str = f => { let s = ''; for (let i = 0; i < ATT_W; i++) s += (f(addDays(wk0, 7 * i)) & 15).toString(16); return s; };
+  const ppl = [...by.values()].map(p => ({ n: p.n, a: str(w => p.wk.get(w) || 0), f: p.f, l: p.l }));
+  return { ok: true, last, lastD: lastR.d, lastSvc: lastR.sv.k, wk0, held: str(w => held.get(w) || 0), ppl, other, odd, warn: [] };
+}
+// '명단' 탭 → { 열쇠: { n, c: 'A'|'B'|'', g: 안오는 성도 1|0 } } — '이름' 머리줄을 찾아서. 특이 사항 · 아이 엄마/아빠 칸은 안 읽음
+function attReadRoster(values) {
+  const rows = Array.isArray(values) ? values : [], o = {};
+  const hi = rows.findIndex(r => Array.isArray(r) && r.some(v => attCell(v) === '이름')); if (hi < 0) return o;
+  const h = rows[hi].map(v => attKey(v)), ni = h.indexOf('이름'), ci = h.findIndex(x => /통화/.test(x)), gi = h.findIndex(x => /안오는/.test(x));
+  for (const r of rows.slice(hi + 1)) {
+    const n = attCell((r || [])[ni]), k = attKey(n); if (!k) continue;
+    const c = ci >= 0 ? attCell(r[ci]).toUpperCase().charAt(0) : '';
+    o[k] = { n: n.slice(0, ATT_MAX.name), c: /^[AB]$/.test(c) ? c : '', g: gi >= 0 && attCell(r[gi]) ? 1 : 0 };
+  }
+  return o;
+}
+// '가정' 탭 → [[열쇠 …]] — '가족 1' · '가족 2' … 머리줄을 찾아서 한 줄 = 한 가정
+function attReadFam(values) {
+  const rows = Array.isArray(values) ? values : [], isF = v => /^가족\s*\d+$/.test(attCell(v));
+  const hi = rows.findIndex(r => Array.isArray(r) && r.filter(isF).length >= 2); if (hi < 0) return [];
+  const js = rows[hi].map((v, j) => (isF(v) ? j : -1)).filter(j => j >= 0), out = [];
+  for (const r of rows.slice(hi + 1)) { const ks = js.map(j => attKey((r || [])[j])).filter(Boolean); if (ks.length) out.push(ks); }
+  return out;
+}
+// 셋을 합쳐 계정 사본 모양 — { name, last, lastD, lastSvc, wk0, held, ppl:[{ n, a, f, l, c?, g? }], fam:[{ m:[이름] }], other, odd }
+//   명단에만 있는 분도 넣는다(기록 없음). 가정은 사본에 있는 분이 둘 넘는 것만(아이 등 시트에 없는 이름은 버림)
+function attModel(resp, roster, fams, name) {
+  if (!resp || !resp.ok) return null;
+  roster = roster || {}; const by = new Map(resp.ppl.map(p => [attKey(p.n), p])), zero = '0'.repeat(resp.held.length);
+  for (const k of Object.keys(roster)) if (!by.has(k)) by.set(k, { n: roster[k].n, a: zero, f: '', l: '' });
+  const ppl = [...by.entries()].map(([k, p]) => { const r = roster[k], o = { n: p.n, a: p.a, f: p.f, l: p.l }; if (r && r.c) o.c = r.c; if (r && r.g) o.g = 1; return o; })
+    .sort((a, b) => a.n.localeCompare(b.n, 'ko')).slice(0, ATT_MAX.people);
+  const known = new Map(ppl.map(p => [attKey(p.n), p.n]));
+  const fam = (fams || []).map(f => [...new Set(f)].filter(k => known.has(k)).map(k => known.get(k))).filter(f => f.length >= 2).slice(0, ATT_MAX.fams).map(m => ({ m }));   // { m } — 파이어베이스는 배열 속 배열을 받지 않는다(⑨-1b)
+  return { name: String(name || '').slice(0, 80), last: resp.last, lastD: resp.lastD, lastSvc: resp.lastSvc, wk0: resp.wk0, held: resp.held, ppl, fam, other: resp.other || 0, odd: resp.odd || 0 };
+}
+function attFreq(n26) { if (!n26) return '26주 동안 없음'; const f = Math.round(ATT_C.view / n26); return f <= 1 ? '거의 매주' : f <= 2 ? '격주쯤' : f <= 5 ? '한 달에 한 번쯤' : Math.round(f / 4.3) + '달에 한 번쯤'; }
+function attNames(list, n) { const a = (list || []).map(x => (typeof x === 'string' ? x : x.n)); n = n || 3; return a.slice(0, n).join(' · ') + (a.length > n ? ' 외 ' + (a.length - n) : ''); }
+
+// 사본 → 화면이 쓸 묶음(0 전체 · 1 갑자기 · 2 새가족 · 3 오래 · 4 꾸준). 계정에 두지 않고 그때그때 셈
+function attView(m) {
+  if (!m || !Array.isArray(m.ppl) || typeof m.held !== 'string' || !m.held.length) return null;
+  const C = ATT_C, W = m.held.length, E = W - 1, H = [...m.held].map(c => parseInt(c, 16) || 0), wk = i => addDays(m.wk0, 7 * i);
+  const need = (n, of, all) => Math.ceil(n * of / all), sum = a => a.reduce((x, y) => x + y, 0);
+  const fams = (m.fam || []).map(f => (f && Array.isArray(f.m) ? f.m : [])), famIx = new Map(); fams.forEach((f, i) => f.forEach(n => famIx.set(n, i)));
+  const P = m.ppl.map(p => {
+    const A = [...String(p.a || '').padEnd(W, '0').slice(0, W)].map((c, i) => (parseInt(c, 16) || 0) & H[i]);
+    const rng = (a, b, f) => { let n = 0; for (let i = Math.max(0, a); i <= Math.min(E, b); i++) if (f(i)) n++; return n; };
+    let last = -1; for (let i = E; i >= 0; i--) if (A[i]) { last = i; break; }
+    const gap = last >= 0 ? rng(last + 1, E, i => H[i]) : null;   // 그 뒤 기록 있는 주 수(기록 없는 주는 안 셈)
+    const s8 = rng(E - 7, E, i => A[i] & ATT_SUN), h8 = rng(E - 7, E, i => H[i] & ATT_SUN);
+    const e8 = rng(E - 7, E, i => A[i] & ATT_EVE), he8 = rng(E - 7, E, i => H[i] & ATT_EVE);
+    const ep = rng(E - 15, E - 8, i => A[i] & ATT_EVE), hep = rng(E - 15, E - 8, i => H[i] & ATT_EVE);
+    const n26 = rng(E - C.view + 1, E, i => A[i]), cnt = rng(0, E, i => A[i]);
+    const steady = h8 >= 4 && s8 >= need(h8, C.sNeed, C.s8), eve = he8 >= 2 && e8 >= need(he8, C.eNeed, C.s8);
+    const sp = last >= 0 ? rng(last - C.pre + 1, last, i => A[i] & ATT_SUN) : 0, hsp = last >= 0 ? rng(last - C.pre + 1, last, i => H[i] & ATT_SUN) : 0;
+    let used = 0, missed = 0, next = '';
+    if (last >= 0) { for (let i = Math.max(0, last - C.pre + 1); i <= last; i++) used |= A[i]; for (let i = last + 1; i <= E; i++) { missed += attBits(H[i] & used); if (!next && H[i]) next = wk(i); } }
+    const isNew = !!p.f && p.f > addDays(m.last, -7 * C.newW);
+    const tags = [];
+    if (last >= 0) {
+      let eL = -1; for (let i = last; i >= 0; i--) if (A[i] & ATT_EVE) { eL = i; break; }
+      if (eL >= 0 && rng(eL + 1, last, i => H[i] & ATT_EVE) >= 2 && rng(0, eL, i => A[i] & ATT_EVE) >= 4) tags.push('저녁 먼저 끊김');
+      const b8 = []; for (let i = last - 7; i <= last; i++) b8.push(i >= 0 ? attBits(A[i]) : 0);
+      const alt = []; for (let i = last - 5; i <= last; i++) alt.push(i >= 0 && H[i] & ATT_SUN ? (A[i] & ATT_SUN ? 1 : 0) : -1);
+      tags.push(alt.every((v, j) => v === j % 2) ? '격주로 오다 끊김' : sum(b8.slice(4)) < sum(b8.slice(0, 4)) * 0.65 ? '서서히 줄다 끊김' : '갑자기 끊김');
+    }
+    const fi = famIx.has(p.n) ? famIx.get(p.n) : -1;
+    return { n: p.n, c: p.c || '', g: !!p.g, A, used, last, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
+      preOk: hsp >= 4 && sp >= need(hsp, C.preNeed, C.pre), tags, fam: fi >= 0 ? fams[fi][0] + ' 가정' : '', fi,
+      away: last < 0 && p.l ? Math.round((Date.parse(m.last) - Date.parse(p.l)) / 6048e5) : null };
+  });
+  const drop = P.filter(x => !x.isNew && x.last >= 0 && x.gap >= C.dMin && x.gap <= C.dMax && x.preOk);
+  for (const x of drop) if (x.fi >= 0 && P.some(y => y !== x && y.fi === x.fi && y.last === x.last && y.gap >= C.dMin)) x.tags.push('가족 함께');
+  drop.sort((a, b) => b.gap - a.gap || b.missed - a.missed || a.n.localeCompare(b.n, 'ko'));
+  const newf = P.filter(x => x.isNew).map(x => { x.stage = x.gap >= 2 && x.cnt <= 2 ? -1 : x.e8 >= 2 && x.cnt >= 4 ? 4 : x.cnt >= 4 ? 3 : x.cnt >= 3 ? 2 : x.cnt >= 2 ? 1 : 0; return x; })
+    .sort((a, b) => (a.f < b.f ? -1 : a.f > b.f ? 1 : a.n.localeCompare(b.n, 'ko')));
+  const long = P.filter(x => !x.isNew && !drop.includes(x) && x.last >= 0 && (x.gap > C.dMax || (x.n26 >= 1 && x.n26 <= C.rare && x.gap > 3))).sort((a, b) => b.gap - a.gap || a.n.localeCompare(b.n, 'ko'));
+  const old = P.filter(x => !x.isNew && x.last < 0).sort((a, b) => (a.l < b.l ? 1 : a.l > b.l ? -1 : a.n.localeCompare(b.n, 'ko')));
+  const steady = P.filter(x => !x.isNew && x.steady), eveC = steady.filter(x => x.eve), sunC = steady.filter(x => !x.eve);
+  const up = steady.filter(x => x.eve && x.hep >= 4 && x.ep < 3), down = steady.filter(x => !x.eve && x.e8 < 2 && x.hep >= 4 && x.ep >= 5);
+  const care = drop.concat(newf.filter(x => x.stage === -1));
+  // 0 전체 — 이번 주(마지막 기록 주) 한 번이라도 오신 분 · 앞 11주 평균(기록 없는 주 빼고) · 예배마다
+  const face = i => (H[i] ? P.filter(x => x.A[i]).length : null), avgOf = a => { const v = a.filter(x => x != null); return v.length ? Math.round(sum(v) / v.length) : null; };
+  const last12 = []; for (let i = E - 11; i <= E; i++) last12.push(i >= 0 ? face(i) : null);
+  const lanes = ATT_SVC.map(s => { const v = []; for (let i = E - 11; i <= E; i++) v.push(i >= 0 && H[i] & s.b ? P.filter(x => x.A[i] & s.b).length : null); return { k: s.k, l: s.l, v, now: v[11], avg: avgOf(v.slice(0, 11)) }; });
+  const cl = {}; for (const x of drop) if (x.next) cl[x.next] = (cl[x.next] || 0) + 1;
+  const big = Object.entries(cl).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1))[0];
+  return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, P, drop, newf, long, old, steady, eveC, sunC, up, down, care,
+    now: last12[11], avg: avgOf(last12.slice(0, 11)), last12, lanes, cluster: big && big[1] > 1 ? { w: big[0], n: big[1] } : null };
+}
+// 3-3 타일 얼굴(A2) — 챙길 분 수(경고 알약) · 새가족 이름(HB ③ — 숫자만 ✗)
+function attFace(v) {
+  if (!v) return { state: 'ok', chip: '', head: '', title: '읽은 기록이 없습니다', sub: '', foot: '', pill: '' };
+  const n = v.care.length, d = v.now != null && v.avg != null ? v.now - v.avg : null;
+  return { state: 'ok', chip: n ? '챙길 분 ' + n : '', warn: !!n,
+    head: v.now != null ? '이번 주 ' + v.now + '명' + (d == null ? '' : Math.abs(d) <= 2 ? ' · 평소와 비슷' : ' · 평소보다 ' + Math.abs(d) + '명 ' + (d > 0 ? '많음' : '적음')) : '',
+    title: n ? attNames(v.care, 3) : '챙길 분 없음', sub: v.newf.length ? '새가족 ' + attNames(v.newf, 3) : '',
+    foot: mdOf(v.lastD || v.last) + ' 기록까지', pill: n ? '챙길 분 ' + n : v.newf.length ? '새가족 ' + attNames(v.newf, 1) : '' };
+}
+// '이어받을 내용' 의 자동 한 줄(A3, HB 제안 8번만) — 이번 주 챙길 분(갑자기 빠진 분 · 처음 오신 뒤 안 보이는 새가족). 없으면 null
+function attHand(v) {
+  if (!v || !v.care.length) return null;
+  const nd = v.drop.length, ns = v.care.length - nd;
+  return { n: v.care.length, line: '이번 주 챙길 분 ' + v.care.length + ' · ' + attNames(v.care, 3), names: attNames(v.care, 3),
+    sub: [nd ? '갑자기 빠진 분 ' + nd : '', ns ? '새가족 ' + ns : ''].filter(Boolean).join(' · ') + ' — 출석 현황에서 저절로' };
+}
+// 미리보기(?demo=1) · 시험용 출석부 — 실제 시트와 같은 꼴(첫 탭 · '명단' · '가정'). 이름은 모두 지어낸 것. end = 마지막 주일
+function attDemo(end) {
+  const W = 26, wkS = i => addDays(end, -7 * (W - 1 - i)), held = (w, s) => (s === 1 ? w >= 19 : !(s === 0 && (w === 9 || w === 17)));
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, p = x => rnd() < x;
+  const P = [], add = (n, fn) => { const a = []; for (let w = 0; w < W; w++) a.push([0, 1, 2, 3].map(s => (held(w, s) && fn(w, s) ? 1 : 0))); P.push({ n, a }); };
+  const sunOnly = (r, s1) => (w, s) => (s === (s1 && w >= 19 ? 1 : 2) ? p(r) : false), allIn = (r, e) => (w, s) => (s === 2 ? p(r) : s === 1 ? false : p(e));
+  ['고은솔', '나태린', '민서준', '방하진', '성유나', '안도겸', '여채원', '위준서', '장하린', '전시우', '조은재', '천가온'].forEach(n => add(n, sunOnly(0.9)));
+  ['홍예담', '구민호'].forEach(n => add(n, sunOnly(0.88, true)));
+  ['권다솜', '길도하', '노유찬', '맹서아', '변지율', '설하은', '양시현', '엄태윤', '용다인', '추은호', '하지안'].forEach(n => add(n, allIn(0.93, 0.86)));
+  add('표다온', (w, s) => w <= 21 && (s === 2 ? p(0.95) : s !== 1 && p(0.9)));
+  add('남궁민', (w, s) => { if (w >= 22) return false; if (s === 2) return w < 19 ? p(0.95) : p(0.7); if (s === 1) return false; return w < 15 ? p(0.85) : w < 18 ? p(0.35) : false; });
+  add('한예준', (w, s) => w <= 22 && (s === 2 ? p(0.95) : s === 3 && p(0.7)));
+  add('한소율', (w, s) => w <= 22 && (s === 2 ? p(0.95) : s === 3 && p(0.7)));
+  add('오지후', (w, s) => s === 2 && (w < 18 ? p(0.92) : w % 2 === 0 && w <= 22));
+  add('강예솔', (w, s) => w <= 22 && (s === 2 ? p(0.95) : s === 0 && p(0.8)));
+  add('차은결', (w, s) => s === 2 && [1, 4, 8].includes(w));
+  add('류하람', (w, s) => s === 2 && [2, 6, 10, 14].includes(w));
+  add('도윤슬', (w, s) => s === 2 && w <= 3 && w % 2 === 1);
+  add('모해든', (w, s) => s === 2 && [0, 5, 11, 17].includes(w));
+  add('진서우', (w, s) => (s === 2 ? p(0.95) : s === 1 ? false : w >= 18 ? p(0.9) : p(0.06)));
+  add('연하율', (w, s) => (s === 2 ? p(0.95) : s === 3 ? (w >= 19 ? p(0.95) : false) : false));
+  add('백서진', (w, s) => (s === 2 ? p(0.95) : s === 1 ? false : w < 18 ? p(0.9) : false));
+  add('문채온', (w, s) => (s === 2 ? p(0.93) : s === 1 ? false : w < 19 ? p(0.85) : p(0.1)));
+  add('편소이', (w, s) => (w < 18 ? s === 2 && p(0.9) : s === 1 && p(0.95)));
+  const cut = P.length;   // 여기서부터 '특이 사항' 뒤에 나중에 더한 칸(새가족)
+  add('윤가람', (w, s) => w >= 18 && (s === 2 ? p(0.95) : s === 3 ? w >= 22 && p(0.95) : false));
+  add('탁이안', (w, s) => s === 2 && [21, 22, 24, 25].includes(w));
+  add('예린솔', (w, s) => s === 2 && w === 23);
+  add('범지호', (w, s) => (s === 2 || s === 3) && w >= 24);
+  const SV = ['금요 예배', '주일 1부 대예배', '주일 2부 대예배', '라이프라인 예배'], AU = ['가온 목사', '나래 전도사', '다온 목사'];
+  const md2 = d => +d.slice(5, 7) + '. ' + +d.slice(8, 10), stamp = (d, h, mi) => d.slice(0, 4) + '. ' + +d.slice(5, 7) + '. ' + +d.slice(8, 10) + ' ' + (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':' + String(mi).padStart(2, '0') + ':00';
+  const head = ['타임스탬프', '예배 날짜', '작성자', '예배 이름', '출석\n인원'].concat(P.slice(0, cut).map(x => x.n), ['특이 사항 (결석, 온라인 참석 등)'], P.slice(cut).map(x => x.n)), rows = [head];
+  const row = (w, s, ts, drop) => { const d = s === 0 ? addDays(wkS(w), -2) : wkS(w), on = P.map(x => (x.a[w][s] && !(drop && drop.includes(x.n)) ? 'O' : ''));
+    return [ts, md2(d), AU[w % 3], SV[s], String(on.filter(Boolean).length)].concat(on.slice(0, cut), [w === 24 && s === 2 ? '한 분 온라인 참석' : ''], on.slice(cut)); };
+  for (let w = W - 1; w >= 0; w--) for (let s = 3; s >= 0; s--) {
+    if (!held(w, s)) continue; const d = s === 0 ? addDays(wkS(w), -2) : wkS(w);
+    rows.push(row(w, s, stamp(s === 3 ? addDays(d, 1) : d, s === 0 ? 21 : s === 1 ? 9 : s === 2 ? 12 : 10, 5)));
+    if (w === 23 && s === 2) rows.push(row(w, s, stamp(d, 10, 50), ['고은솔', '나태린']));   // 같은 예배를 먼저 덜 적은 줄 — 늦은 줄이 이김
+  }
+  rows.push([stamp(addDays(end, -4), 21, 0), md2(addDays(end, -4)), AU[0], '수요 예배', '15']);   // 모르는 예배 — 셈에서 뺌
+  const roster = [['', '이름', '가정 구분', '통화 필요\n성도', '아이 엄마\n성도', '아이 아빠\n성도', '안오는\n성도', '특이\n사항', ''],
+    ['', '표다온', '1', 'A', '', '', '', '', '주일 11시'], ['', '류하람', '1', 'B', '', '', '', '', ''], ['', '한예준', '2', '', '', 'O', '', '', ''], ['', '한소율', '2', '', 'O', '', '', '', ''],
+    ['', '서다빈', '1', '', '', '', 'O', '', ''], ['', '마은호', '1', 'B', '', '', '', '', ''], ['', '육하늘', '1', '', '', '', '', '', '']];
+  const fam = [['', '가정 수', '4'], ['등록여부', '레벨', '가족 1', '가족 2', '가족 3', '가족 4', '가족 5', '카드 & 씨디'],
+    ['등록자', 'A', '한예준', '한소율', '한아린', '', '', 'O'], ['등록자', 'A', '강예솔', '강도윤', '', '', '', 'O'], ['등록자', 'B', '권다솜', '길도하', '', '', '', ''], ['등록자', 'A', '고은솔', '', '', '', '', 'O']];
+  return { title: '부산 예배 출석부(미리보기)', resp: rows, roster, fam };
+}
+function attDemoModel(end) { const d = attDemo(end); return attModel(attReadResp(d.resp), attReadRoster(d.roster), attReadFam(d.fam), d.title); }
 
 return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail, nobRemind, nobNeed, nobMsg, nobDue };
 })();
