@@ -2910,4 +2910,32 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1130-2b) 성별 숙소는 줄 칠하기 · 겹침 표시에서 뺌 · 카드 · 표의 그 숙소 글은 빨강', [/c\.kind !== 'sex'/.test(lm), /sxb\.has\(i\) \? `<span class="badc">/.test(HTML), /sexBadSet\(S\.book, v\)\.has\(v\.stay\.indexOf\(x\)\) \? ' bad'/.test(HTML)], [true, true, true]);
 }
 
+// (1130-3) ③-A 사용자 8: 우상단 Aa = 내 이름(내 이름 모양을 그대로 입음) · HB 2: HB 는 '교역자' · '예배위원' 탭이 따로
+{
+  const ctx3 = { console, live: a => (a || []).filter(x => !x.del), $: () => null, S: { book: { people: [{ id: 'p1', name: ' 가교역 ' }, { id: 'p2', name: '' }, { id: 'p3', name: '나교역', del: 1 }] } }, who: 'p1' };
+  vm.createContext(ctx3);
+  vm.runInContext('function selfPid() { return who; }' + HTML.slice(HTML.indexOf('function aaText('), HTML.indexOf('// 내 이름에 고른 모양을 입힌다')) + ';this.aaText = aaText;', ctx3);
+  const at = id => { ctx3.who = id; return ctx3.aaText(); };
+  sc.eq('(1130-3) Aa 글자 = 내 이름(앞뒤 공백 뺌) · 이름 빔 · 지운 사람 · 못 찾음 → 빈 글(= Aa 그대로)', [at('p1'), at('p2'), at('p3'), at('')], ['가교역', '', '', '']);
+  const btn = { textContent: 'Aa', cl: new Set(), classList: { toggle(c, on) { on ? btn.cl.add(c) : btn.cl.delete(c); } } };
+  const c4 = { live: ctx3.live, S: ctx3.S, who: 'p1', selfPid: () => c4.who, $: () => btn }; vm.createContext(c4);
+  vm.runInContext(HTML.slice(HTML.indexOf('function aaText('), HTML.indexOf('// 내 이름에 고른 모양을 입힌다')) + ';this.paintAa = paintAa;', c4);
+  c4.paintAa(); const named = [btn.textContent, btn.cl.has('named'), btn.cl.has('mename')];
+  c4.who = ''; c4.paintAa();
+  sc.eq('(1130-3) paintAa: 이름이 있으면 이름 + mename(내 이름 모양) · 모르면 Aa 로 되돌림', [named, [btn.textContent, btn.cl.has('named'), btn.cl.has('mename')]], [['가교역', true, true], ['Aa', false, false]]);
+  sc.eq('(1130-3) 새 저장 칸 없음 — .mename 이 쓰는 --me-c · --me-h 를 그대로 읽고 render 가 paintAa 를 부름', [/\.aabtn\.named\.mename\{[^}]*var\(--me-h/.test(HTML), /renderVer\(\); paintAa\(\); paintMe\(p\)/.test(HTML)], [true, true]);
+  // 탭
+  const tabsOf = (role) => { const c = { ALL_TABS: null, PREF: { tab: 'week', pv: '' }, $: () => null, role, isServe: () => role === 'serve', isStaff: () => role === 'staff', TABS: null };
+    vm.createContext(c); const a0 = HTML.indexOf('const ALL_TABS'), a1 = HTML.indexOf('function refreshTabs'), a2 = HTML.indexOf('// 승인된 예배위원(성도, S3)', a1);
+    vm.runInContext(HTML.slice(a0, a2).replace(/^const ALL_TABS/, 'ALL_TABS').replace(/^let TABS/m, 'TABS') + ';this.refresh = refreshTabs;', c); c.refresh(); return [c.TABS.map(t => t.id + ':' + t.label).join(','), c.PREF]; };
+  sc.eq('(1130-3) HB 탭 = 주간 · 월간 · 예배위원 · 부산 · 교역자(따로)', tabsOf('owner')[0], 'week:주간,month:월간,serve:예배위원,busan:부산,people:교역자');
+  sc.eq('(1130-3) 교역자 화면 탭은 그대로(교역자 탭 없음) · 성도 = 예배위원 한 탭', [tabsOf('staff')[0], tabsOf('serve')[0]], ['week:주간,month:월간,serve:예배위원,busan:부산', 'serve:예배위원']);
+  // 옛 알약 자리(교역자들 탭 + pv=serve)에 있던 기기는 예배위원 탭으로
+  const mig = (tab, pv) => { const c = { ALL_TABS: null, PREF: { tab, pv }, $: () => null, isServe: () => false, isStaff: () => false }; vm.createContext(c);
+    const a0 = HTML.indexOf('const ALL_TABS'), a1 = HTML.indexOf('function refreshTabs'), a2 = HTML.indexOf('// 승인된 예배위원(성도, S3)', a1);
+    vm.runInContext(HTML.slice(a0, a2).replace(/^const ALL_TABS/, 'ALL_TABS').replace(/^let TABS/m, 'TABS') + ';this.refresh = refreshTabs;', c); c.refresh(); return [c.PREF.tab, c.PREF.pv]; };
+  sc.eq('(1130-3) 옛 저장(교역자들 탭 · 알약 예배위원) → 예배위원 탭 · 그냥 교역자들 탭은 그대로', [mig('people', 'serve'), mig('people', ''), mig('busan', 'serve')], [['serve', ''], ['people', ''], ['busan', '']]);
+  sc.eq('(1130-3) 교역자 탭엔 알약(pvSeg) · 예배위원 화면 분기 없음 · 로그인 신청 띠(joinBand)는 두 탭 모두', [/pvSeg|data-pv=/.test(HTML), /PREF\.pv === 'serve'\) return viewServe/.test(HTML), /const head = joinBand\(\) \+ \(sv \? '' : topBanner\(\)\)/.test(HTML), /return `\$\{joinBand\(\)\}\$\{topBanner\(\)\}\$\{bulRow\(\)\}/.test(HTML)], [false, false, true, true]);
+}
+
 sc.done();
