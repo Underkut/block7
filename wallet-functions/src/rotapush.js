@@ -14,6 +14,9 @@
  * rotaChg()  rotaDue 끝에 함께 — 내 자리 변경 알림(1128 F1). rota 에서 chgAt <= 지금 − 1시간 인 책만 chgAt 칸만 물어(없으면 끝),
  *   걸린 책은 트랜잭션으로 한 번 읽고 chg · chgAt 을 지운 뒤(두 번 안 보냄) 그 팀의 rotapush 를 묻고 한 분께 한 통. 책은 읽기만 · chg 두 칸만 지운다.
  *
+ * rotaNob()  rotaDue 끝에 함께 — 부산 불가한 날 알림(1130 ⑨-2). 셋째 월요일 · 마감 전날 10시 창(10분)에서만 rotapush where on == true 를 묻고,
+ *   팀 책 · 그분 staff 칸을 읽어 아직인 분께만 한 통(같은 달 같은 때 한 번 — rotapush 문서 nob). 창 밖 틱은 아무것도 읽지 않는다.
+ * /team     HB(주인)만 — 그 팀 rotapush 의 이메일 · 켜짐(현황판 '알림 안 켠 분').
  * ⚠️ BLOCK7 알림(b7push · users/{uid}/pushTokens)과 섞지 않는다 — 등록 번호는 rotapush/{uid} 에 따로, 워커도 /rotation/sw.js 따로.
  * ⚠️ rotapush/{uid} 는 보안 규칙에 없다(서버만). 책 · 시트 표 · 프리셋은 **읽기만** 한다.
  */
@@ -87,7 +90,33 @@ exports.rotaDue = async function rotaDue() {
     try { await runOne(d.id, now); } catch (e) { console.warn("rotapush run", d.id.slice(0, 6), e.message); }
   }
   await rotaChg(now).catch((e) => console.warn("rotaChg", e.message));
+  await rotaNob(now).catch((e) => console.warn("rotaNob", e.message));
 };
+// 부산 불가한 날 알림 (1130 ⑨-2) — 셋째 월요일 · 마감 전날 10시 창(10분) 안에서만 읽는다. 그 밖의 틱은 아무것도 안 읽음(R.nobRemind 는 셈만)
+async function nobOne(uid, d, rem, now, tops) {
+  if (C.nobSkip(d, rem) || !C.teamIdOk(d.team)) return;
+  const team = d.team;
+  tops[team] = tops[team] || db().doc(`rota/${team}`).get().then((s) => (s.exists ? s.data() : null));
+  const top = await tops[team];
+  const st = uid === team ? null : await db().doc(`rota/${team}/staff/${uid}`).get();
+  const r = C.nobDecide(d, uid, top, st && st.exists ? st.data() : null, rem, now);
+  // 먼저 열쇠를 남긴다(트랜잭션) — 틱이 겹쳐도 한 번만. 보낼 것이 없어도 남겨 창 안에서 다시 읽지 않는다
+  const go = await db().runTransaction(async (tx) => {
+    const s = await tx.get(ref(uid)); if (!s.exists || C.nobSkip(s.data(), rem)) return false;
+    tx.update(ref(uid), { nob: C.nobKeys(s.data(), rem.key) }); return true;
+  });
+  if (!go || !r.msg) return;
+  await sendTo(uid, C.tokensOf(d), r.msg);
+}
+async function rotaNob(now) {
+  const rem = R.nobRemind(now); if (!rem) return;
+  const qs = await db().collection("rotapush").where("on", "==", true).limit(200).get();
+  const tops = {};
+  for (const x of qs.docs) {
+    try { await nobOne(x.id, x.data(), rem, now, tops); } catch (e) { console.warn("rotaNob run", x.id.slice(0, 6), e.message); }
+  }
+}
+exports.rotaNob = () => rotaNob(clock());
 // 내 자리 변경 알림 (1128 F1)
 async function chgOne(team, now) {
   const tref = db().doc(`rota/${team}`);
@@ -161,6 +190,12 @@ exports.rotapush = onRequest({ region: REGION, cors: true }, async (req, res) =>
       await ref(who.uid).set(Object.assign({}, base, { chg: b.chg !== false }), { merge: true });
       const n = await ref(who.uid).get();
       res.json(C.statusOf(n.data(), tok));
+      return;
+    }
+    if (p.endsWith("/team")) {   // HB 현황판 '알림 안 켠 분' (1130 ⑨-2) — 주인만 · 이메일 · 켜짐만
+      if (who.uid !== team) { res.status(403).json({ error: "HB 만 볼 수 있습니다" }); return; }
+      const subs = (await db().collection("rotapush").where("team", "==", team).get()).docs.map((x) => ({ uid: x.id, d: x.data() }));
+      res.json({ list: C.teamList(subs, team) });
       return;
     }
     if (p.endsWith("/test")) {
