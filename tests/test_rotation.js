@@ -840,7 +840,7 @@ sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘�
   sc.eq('㉚ 다시 그릴 때 \'더 보기\' 높이를 맞춘 뒤 보던 자리를 되돌린다 (아이패드에서 판이 툭 튀던 것, HB 11/16 A → B)', /if \(S\.pane\.kind === 'ads'\) adsFit\(el\);\n  el\.scrollTop = top;/.test(HTML), true);
   sc.eq('㉚ 새로 읽은 것이 같으면 다시 그리지 않고 \'읽은 때\' 만 바꾼다', /JSON\.stringify\(Q\.data\) === JSON\.stringify\(o\)\) \{ Object\.assign\(Q, \{ at, stale: false \}\); const w = \$\('#ads-when'\)/.test(HTML), true);
   sc.eq('㉚ 펼친 글 맨 아래 꺾쇠로 접는다 · 펼침 기억도 함께 · 교역자도', /data-act="adsfold" aria-label="접기"/.test(HTML) && /dt\.open = false; S\.pane\.open = Object\.assign\(\{\}, S\.pane\.open, \{ \[dt\.dataset\.ni\]: false \}\)/.test(HTML) && /'admore', 'adsfold'\]\.includes\(d\.act\)/.test(HTML), true);
-  sc.eq('㉚ 카드 머리 색띠: 영상 = 파랑 · 구두 = 초록 · 전달용 텍스트 = 노랑 (라이트 · 다크 모두 값, HB 11/18)', /class="adcard vid"><h4>영상 광고/.test(HTML) && /class="adcard spk"><h4>구두 광고/.test(HTML) && (HTML.match(/--adv-band:/g) || []).length === 3 && (HTML.match(/--ads-band:/g) || []).length === 3 && (HTML.match(/--adt-band:/g) || []).length === 3 && /\.adcard\.txt h4\{background:var\(--adt-band\)/.test(HTML), true);
+  sc.eq('㉚ 카드 머리 색띠: 영상 = 파랑 · 구두 = 초록 · 전달용 텍스트 = 노랑 (라이트 · 다크 모두 값, HB 11/18 · 칼라 꺼짐 세 덩어리 더해 여섯, 1201-N)', /class="adcard vid"><h4>영상 광고/.test(HTML) && /class="adcard spk"><h4>구두 광고/.test(HTML) && (HTML.match(/--adv-band:/g) || []).length === 6 && (HTML.match(/--ads-band:/g) || []).length === 6 && (HTML.match(/--adt-band:/g) || []).length === 6 && /\.adcard\.txt h4\{background:var\(--adt-band\)/.test(HTML), true);
   sc.eq('㉚ 링크 규칙: 짧은 주소는 그대로(https 빼고) · 긴 주소(30자 넘음)는 사이트 이름만', ['https://youtu.be/AbCdEfGhIjk', 'https://www.youtube.com/watch?v=AbCdEfGhIjk&list=PL0', 'https://drive.google.com/drive/folders/1AbCdEfGh'].map(A.adsLinkLabel),
     ['youtu.be/AbCdEfGhIjk', 'youtube.com', 'drive.google.com']);
   sc.eq('㉚ 글 조각: 주소 · 끝 문장부호는 글로 · 멘션(앞이 빈칸 · 줄 처음) · 메일 주소는 멘션 아님',
@@ -1646,7 +1646,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(51) 맡은 일: 색 = 어느 예배(h-fri · h-sun · h-ll · h-ev) · 모양 = 누가(staff · lay · relay · none)', [/h-\$\{hue\(x\)\}/.test(row), /x\.ev \? 'ev' : x\.svc/.test(row), /x\.m \|\| 'none'/.test(row)], [true, true, true]);
   sc.eq('(51) 챙길 것은 두 칸 표(왼쪽 갈래 · 오른쪽 내용, 1129-3 B) · 급함(빨강)이 먼저 · 일반 메모는 흐림', [/class="ak\$\{r\.red/.test(row), /mute: 1/.test(row), /join\(' · '\)\}<\/span>`\)\.join/.test(row), /\.vrow \.vaux\{[^}]*grid-template-columns:64px/.test(HTML)], [true, true, false, true]);
   sc.eq('(51) 숙소: 상태 아래 세부, 폰도 오른쪽 위(옛 폰 규칙 display:contents 없음)', [/\.vrow \.vst\{grid-column:3;grid-row:1;[^}]*align-items:flex-end/.test(HTML), /\.vrow \.vst\{display:contents\}/.test(HTML), /\.vrow \.vwk\{grid-column:2\/4;grid-row:2/.test(HTML)], [true, false, true]);
-  sc.eq('(51) 색은 이 목록에서만(--bz-*) — 라이트 하나 · 다크 둘(시스템 · 고름) · 공용 --fri 는 그대로', [(HTML.match(/--bz-fri:/g) || []).length, /--fri:#7b4fc4/.test(HTML)], [3, true]);
+  sc.eq('(51) 색은 이 목록에서만(--bz-*) — 라이트 하나 · 다크 둘(시스템 · 고름) × 칼라 켜짐 · 꺼짐(1201-N) · 공용 --fri 는 그대로', [(HTML.match(/--bz-fri:/g) || []).length, /--fri:#7b4fc4/.test(HTML)], [6, true]);
   sc.eq('(51) 보통은 목 ~ 주일 네 칸(줄마다 같은 자리) · 많아도 8칸', [/addDays\(sun, -3\)/.test(HTML.slice(HTML.indexOf('function busanCols('), HTML.indexOf('function busanRow('))), /cols\.length < 8/.test(HTML)], [true, true]);
 }
 
@@ -3166,6 +3166,50 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
      /STAFF_ACTS = new Set\(\['nobopen',/.test(HTML), /S\.pane\.kind === 'myavail' \|\| S\.pane\.kind === 'nob' \|\|/.test(HTML), /^nobBack\(\);/m.test(HTML), /<details class="nobold"/.test(HTML),
      /return '불가 ' \+ nb\.map\(md\)/.test(HTML), /hasOnly\(\['email', 'at', 'v', 'visits', 'away', 'awayAt', 'can', 'canAt', 'ui', 'nob'\]\)/.test(rules)],
     [true, true, true, true, true, true, true, true, true]);
+}
+
+// (1201-N) 칼라 끄기 · 네이비 한 톤 (HB 12/1 시안 B '안개 네이비')
+{
+  const blk = (sel) => { const a = HTML.indexOf(sel); if (a < 0) return ''; const b = HTML.indexOf('{', a + sel.length - 1); return HTML.slice(b + 1, HTML.indexOf('}', b)); };
+  const vars = (body) => { const o = {}; for (const m of body.matchAll(/--([a-z0-9-]+)\s*:\s*([^;}]+)/g)) o[m[1]] = m[2].trim(); return o; };
+  const L0 = vars(blk(':root{')), D0 = vars(blk(':root[data-theme="dark"]{')), DM0 = vars(blk('{:root:not([data-theme="light"]){'));
+  const L1 = vars(blk(':root[data-color="off"]{')), DM1 = vars(blk('{:root[data-color="off"]:not([data-theme="light"]){')), D1 = vars(blk(':root[data-color="off"][data-theme="dark"]{'));
+  // 색 칸 = 원래 라이트 칸에서 글꼴(--sans) · 다른 칸을 가리키는 것(--pg = var(--sun))을 뺀 것
+  const colorKeys = Object.keys(L0).filter(k => k !== 'sans' && !/^var\(/.test(L0[k]));
+  const darkKeys = Object.keys(D0).filter(k => !/^var\(/.test(D0[k]));
+  sc.eq('(1201-N) 칼라 켜짐 = 예전 값 그대로(원래 세 덩어리에 손대지 않음 — 대표 값)', [L0.bs, L0.sun, L0.fri, L0.bad, D0.bs, D0.fri, DM0.sun, JSON.stringify(D0) === JSON.stringify(DM0)],
+    ['#2e8a57', '#d27420', '#7b4fc4', '#b83a3a', '#6cc596', '#b393ec', '#f0a35c', true]);
+  sc.eq('(1201-N) 칼라 꺼짐: 라이트 · 시스템 다크 · 다크 셋 다 색 칸을 하나도 빠짐없이 덮음(빠지면 보라 · 주황이 튄다)',
+    [colorKeys.filter(k => !(k in L1)), colorKeys.filter(k => !(k in DM1)), darkKeys.filter(k => !(k in D1)), colorKeys.length > 40], [[], [], [], true]);
+  sc.eq('(1201-N) 두 다크 덩어리는 같은 값 · 라이트와는 다름', [JSON.stringify(DM1) === JSON.stringify(D1), L1.bg !== D1.bg], [true, true]);
+  sc.eq('(1201-N) 시안 B 값(바탕 · 종이 · 글 · 네이비 · 경고 벽돌 · 내 이름)', [L1.bg, L1.paper, L1.tx, L1.tx2, L1.bs, L1.sun, L1['bad-soft'], L1['n-chip'], L1['n-meb'], L1['n-met'], D1.bg, D1.paper, D1.tx, D1.bs, D1.fri, D1.bad, D1['bad-soft'], D1['n-meb'], D1.on],
+    ['#F6F5F1', '#FFFFFF', '#252B36', '#5D6470', '#44536E', '#44536E', '#F5ECE8', '#A65F50', '#E0E6EF', '#2B3954', '#16181C', '#1D2026', '#E7E6E2', '#B6C2D4', '#8D9BB1', '#E3AFA2', '#2F2527', '#313B4E', '#16181C']);
+  // 꺼짐 값에 보라 · 주황 · 초록 · 노랑 같은 '색' 이 남지 않음: 경고(bad · bz-bad · bz-day · n-chip)만 붉은 기, 나머지는 채도 낮은 네이비 · 회색
+  const hex = (v) => { const m = /^#([0-9a-f]{6})$/i.exec(v); if (m) return [0, 2, 4].map(i => parseInt(m[1].substr(i, 2), 16)); const r = /^rgba?\((\d+),(\d+),(\d+)/.exec(v.replace(/\s/g, '')); return r ? [+r[1], +r[2], +r[3]] : null; };
+  const hue = ([r, g, b]) => { const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return { h: 0, s: 0 }; let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h *= 60; if (h < 0) h += 360; return { h, s: d / (255 - Math.abs(mx + mn - 255) || 1) }; };
+  const WARN = new Set(['bad', 'bad-soft', 'bz-bad', 'n-chip']);
+  const stray = (o) => Object.entries(o).filter(([k, v]) => { const c = hex(v); if (!c || WARN.has(k)) return false; const { h, s } = hue(c); return (Math.max(...c) - Math.min(...c)) / 255 > 0.08 && !(h >= 195 && h <= 235); }).map(([k]) => k);
+  sc.eq('(1201-N) 꺼짐: 경고 말고는 네이비 · 회색 결만(색이 튀는 칸 없음)', [stray(L1), stray(D1)], [[], []]);
+  const lum = (c) => { const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+  const cr = (a, b) => { const x = lum(hex(a)), y = lum(hex(b)); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const pairs = (o) => [['tx', 'bg'], ['tx2', 'bg'], ['tx3', 'bg'], ['tx3', 'paper'], ['tx3', 's1'], ['bs', 'paper'], ['fri', 'paper'], ['wed', 'paper'], ['warn', 'paper'], ['ll', 'paper'], ['bad', 'bad-soft'], ['bad', 'paper'], ['n-met', 'n-meb'], ['n-chip-tx', 'n-chip'], ['on', 'bs'], ['on', 'sun']]
+    .filter(([a, b]) => cr(o[a], o[b]) < 4.5).map(([a, b]) => a + '/' + b);
+  sc.eq('(1201-N) 글자 대비 4.5:1 넘게(라이트 · 다크)', [pairs(L1), pairs(D1)], [[], []]);
+  // 처음 값 꺼짐 · 켜면 data-color 걷힘 — applyTheme 을 떼어 돌린다
+  const fn = HTML.match(/function applyTheme\(\) \{[\s\S]*?\nfunction colorOn\(\) \{[^\n]*\}/)[0];
+  const run = (pref) => { const el = { dataset: {} }; const ctx = { PREF: pref, document: { documentElement: el } }; vm.runInNewContext(fn + '; applyTheme();', ctx); return Object.assign({}, el.dataset); };
+  sc.eq('(1201-N) 처음 값 꺼짐 · 켜짐이면 표지 없음 · 꺼짐 + 다크 둘 다', J([run({}), run({ color: 'on' }), run({ color: 'off', theme: 'dark' }), run({ color: 'on', theme: 'light' })]),
+    J([{ color: 'off' }, {}, { theme: 'dark', color: 'off' }, { theme: 'light' }]));
+  const mp = HTML.slice(HTML.indexOf('function menuPage('), HTML.indexOf("if (tab === 'dev')", HTML.indexOf('function menuPage(')));
+  sc.eq('(1201-N) 보기 탭: 밝기 바로 아래 칼라 [꺼짐 | 켜짐] · 누르면 이 기기 PREF 에만(책 · ui · 계정 ✗)',
+    [/<span class="flabel">밝기<\/span>[\s\S]*?<\/div><\/div>\n\s*<div class="field"><span class="flabel">칼라<\/span><div class="seg3">\$\{\[\['off', '꺼짐'\], \['on', '켜짐'\]\]/.test(mp),
+     /if \(d\.colr && t\.closest\('#menu'\)\) \{ PREF\.color = d\.colr === 'on' \? 'on' : 'off'; savePref\(\); applyTheme\(\); applyNameStyle\(\); return renderMenu\(\); \}/.test(HTML),
+     /saveUi\(\{ color|ui\.color|book\.color/.test(HTML)], [true, true, false]);
+  sc.eq('(1201-N) 꺼짐: 내 이름은 네이비 한 벌 · 예배 종류 점 모양(금 ◆ · 수 ○ · 부산 ■) · 칸 밖 박힌 색 덮음',
+    [/if \(!colorOn\(\)\) \{ if \(n\.c \|\| n\.h\) st\.setProperty\('--me-c', 'var\(--n-met\)'\);[^\n]*st\.setProperty\('--me-h', n\.h \? 'var\(--n-meb\)' : 'transparent'\); return; \}/.test(HTML),
+     /:root\[data-color="off"\] \.dot\.fri,[^{]*\{border-radius:1px;transform:rotate\(45deg\)/.test(HTML), /:root\[data-color="off"\] \.dot\.wed\{background:transparent;box-shadow:inset/.test(HTML),
+     /:root\[data-color="off"\] \.dot\.bs,[^{]*\{border-radius:2px\}/.test(HTML), /:root\[data-color="off"\] \.whint \.mestar/.test(HTML), /:root\[data-color="off"\] \.wc \.wbox\{background:var\(--bad-soft\)\}/.test(HTML)],
+    [true, true, true, true, true, true]);
 }
 
 sc.done();
