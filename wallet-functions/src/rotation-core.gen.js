@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1201-5';
+const APP_VERSION = 'v. 26-1201-6';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -2981,7 +2981,7 @@ const MT_GROUPS = [
 ];
 // 앱 바로가기(HB ⑤) — 코레일+ · 카카오T 는 누를 때만 앱으로(⑨-1b 3): 안드로이드 = intent(없으면 플레이 스토어), 아이폰 = 스킴 → 1.5초 안 넘어가면 앱스토어, PC = 스토어. 아고다 · 트립닷컴은 웹 주소(HB 만)
 const MT_APPS = [{ k: 'korail', name: '코레일+', ic: 'train', c: '--wed', u: 'https://www.korail.com/', pkg: 'com.korail.talk', sch: 'korailtalk://', ios: '1000558562' },
-  { k: 'kakaot', name: '카카오T', ic: 'car', c: '--warn', u: 'https://t.kakao.com/', pkg: 'com.kakao.taxi', sch: 'kakaotaxi://', ios: '981110422' },
+  { k: 'kakaot', name: '카카오T', ic: 'car', c: '--warn', u: 'https://t.kakao.com/', pkg: 'com.kakao.taxi', sch: 'kakaot://', ios: '981110422' },
   { k: 'agoda', name: '아고다', ic: 'bed', c: '--bs', u: 'https://www.agoda.com/ko-kr/', hb: true }, { k: 'trip', name: '트립닷컴', ic: 'plane', c: '--fri', u: 'https://kr.trip.com/', hb: true }];
 // 기기 알아보기 — os: 'android' | 'ios' | 'pc', inApp: 카카오톡 · 네이버 앱 안 브라우저
 function mtEnvOf(ua, plat, touch) { ua = String(ua || '');

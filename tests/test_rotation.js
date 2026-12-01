@@ -3015,7 +3015,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const go = (k, u, pl, t) => M.mtAppGo(ap(k), M.mtEnvOf(UA[u], pl || 'Linux', t || 0));
   sc.eq('(1130-9b) 앱 바로가기 어디로: 안드로이드 intent(패키지 + 플레이 스토어) · 아이폰 스킴 + 앱스토어 · PC 스토어 · 앱 안 브라우저 안내 · 아고다는 웹',
     [go('korail', 'an').act, /package=com\.korail\.talk;S\.browser_fallback_url=https%3A%2F%2Fplay\.google\.com/.test(go('korail', 'an').url), go('kakaot', 'ip', 'iPhone').url, go('kakaot', 'ip', 'iPhone').fb, go('korail', 'ip', 'iPhone').fb, go('korail', 'pc', 'Win32').act, go('korail', 'pc', 'Win32').url.includes('play.google.com'), go('korail', 'kk').act, go('agoda', 'an').act, go('agoda', 'an').url],
-    ['intent', true, 'kakaotaxi://', 'https://apps.apple.com/kr/app/id981110422', 'https://apps.apple.com/kr/app/id1000558562', 'store', true, 'warn', 'web', 'https://www.agoda.com/ko-kr/']);
+    ['intent', true, 'kakaot://', 'https://apps.apple.com/kr/app/id981110422', 'https://apps.apple.com/kr/app/id1000558562', 'store', true, 'warn', 'web', 'https://www.agoda.com/ko-kr/']);
   sc.eq('(1130-9b) 아이패드(맥처럼 보임 + 터치) = 아이폰 길', go('korail', 'pc', 'MacIntel', 5).act, 'scheme');
   const fl = M.mtFilters([{ d: '2026-11-22', who: '가' }, { d: '2025-10-01', who: '나' }, { d: '2026-01-01', who: '나' }]);
   sc.eq('(1130-9) 거르기 알약: 해(최근부터) · 쓴 분(많이 쓴 분부터) · 고르기', [J(fl), M.mtPickCards([{ d: '2026-11-22', who: '가' }, { d: '2025-10-01', who: '나' }], { y: '2025' }).length], [{ years: ['2026', '2025'], who: ['나', '가'] }, 1]);
