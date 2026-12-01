@@ -11,7 +11,10 @@ service cloud.firestore {
       function joinDoc() { return /databases/$(database)/documents/rota/$(uid)/rjoin/$(request.auth.uid); }
       function isServer() { return verified() && exists(joinDoc()) && get(joinDoc()).data.st == 'ok'; }
       function joinOk(d) { return d.uid == request.auth.uid && d.email == request.auth.token.email && d.st == 'wait'
-        && d.name is string && d.name.size() > 0 && d.name.size() <= 20 && d.at is number; }
+        && d.name is string && d.name.size() > 0 && d.name.size() <= 20 && d.at is number && campOk(d); }
+      function campOk(d) { return (!('camp' in d) || d.camp in ['bd', 'bs'])
+        && (!('part' in d) || (d.part is list && d.part.size() <= 2 && d.part.hasOnly(['sv', 'tm']))); }
+      function bsPart(p) { return isServer() && get(joinDoc()).data.get('camp', '') == 'bs' && p in get(joinDoc()).data.get('part', []); }
       allow read: if isOwner() || inTeam(resource.data);
       allow write: if isOwner();
       match /img/{id} {
@@ -30,7 +33,7 @@ service cloud.firestore {
         allow read: if isOwner() || isMember();
       }
       match /gs/{k} {
-        allow read: if isOwner() || (k != 'src' && isMember());
+        allow read: if isOwner() || (k != 'src' && isMember()) || (k == 'bserve' && bsPart('sv')) || (k == 'bteam' && bsPart('tm'));
         allow write: if isOwner();
       }
       match /sv/{k} {
@@ -44,9 +47,9 @@ service cloud.firestore {
       match /rjoin/{jid} {
         allow read: if isOwner() || (signedIn() && request.auth.uid == jid);
         allow create: if verified() && request.auth.uid == jid && joinOk(request.resource.data)
-          && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'at', 'v', 'st']);
+          && request.resource.data.keys().hasOnly(['uid', 'email', 'name', 'at', 'v', 'st', 'camp', 'part']);
         allow update: if isOwner() || (verified() && request.auth.uid == jid && resource.data.st in ['wait', 'no']
-          && joinOk(request.resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'at', 'v', 'st']));
+          && joinOk(request.resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'at', 'v', 'st', 'camp', 'part']));
         allow delete: if isOwner() || (signedIn() && request.auth.uid == jid && resource.data.st != 'ok');
       }
       match /kt/{k} {

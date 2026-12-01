@@ -19,6 +19,7 @@
 //     이미 들어간 칸 정리 = 그 달 탭에 없는 가져오기 칸만 '빼야 할 칸' · 앱에서 고친 칸 · 지운 칸은 그대로 · 누를 때만 지우기 표지 · 상한을 넘으면 멈춤 · 뺀 칸은 다시 안 들어옴
 //  ⑳ 분당 · 부산(1130 ③-B, HB 12/1): 분당 모양은 그대로(역할 차례 · 예배 알약 · 광고는 분당 시트에서 안 나옴) · 부산 시트 사본 → 월 판(안내 · 헌금 · 봉독 · 광고 / 예배팀 역할은 시트 글 · 차례,
 //     교역자 · 토요모임 줄 뺌 · 같은 이름 둘째 줄 합침 · 사람 열쇠는 띄어쓰기 무시 · 금요 · 특별예배 이름 · 중계) · 분당 보기 함수가 그대로 돎
+//  ㉑ 캠퍼스 신청(1130 ③-B2): 부산이면 갈래 하나 이상 · 옛 신청은 분당 · 부산 승인 = 시트 이름 + 갈래 · 분당 승인은 캠퍼스 칸을 분당으로 덮음 · 후보 이름 · 코드(성도는 고른 표만 들음)
 //  ⑰ 로그인 신청 · 승인(S3, HB 11/26): 누가 무엇으로 서나(교역자 · 주인 · 손님) · 손님 화면 단계 · 초대 링크 · 이름 다듬기 · 신청 문서 다듬기 · 사람 후보(같은 이름 하나면 미리 고름) ·
 //     명단에 이메일 잇기(다른 분에게서는 뺌) · 떼기 · 새 분 더하기 · 승인 · 거절 칸 / 코드: 성도는 책 · 명단을 안 읽고 쓰지 않음 · 손님 · 성도는 책을 저장하지 않음 · 이름 '섬김 로테이션'
 const fs = require('fs'), path = require('path'), vm = require('vm');
@@ -36,7 +37,7 @@ this.A = { SV_SVC, SV_ROLE, svId, svLabel, svLeadLabel, svTabYm, svPickTabs, svR
   svKeyOf, svHas, svFold, svNm, svGroup, svRowOrd, svRowLabel, svDays, svGrid, svSvcsIn, svWho, svFocus, svPrep, svUntil, svNormCfg,
   svOwnTab, svImportTabs, svStale, svPrune, SV_IMP, SV_DEL_MAX, svPhNames,
   svRole, svRoleRank, svRoleTitle, svFromGs, svBsKey, SV_BS_SVC,
-  svJoinName, svJoinNorm, svGateRole, svJoinStage, svHomeOf, svInvite, svJoinCands, svPoolText, svLinkEmail, svUnlinkEmail, svAddPerson, svJoinDecide };`, ctx);
+  svJoinName, svJoinNorm, svJoinParts, svJoinCamp, svCampText, svBsNames, svGateRole, svJoinStage, svHomeOf, svInvite, svJoinCands, svPoolText, svLinkEmail, svUnlinkEmail, svAddPerson, svJoinDecide };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 탭 이름
@@ -287,7 +288,7 @@ sc.eq('⑬ 열람 구역 화면 글에 HB 없음(성도 화면 = 담당 교역�
     [A.svGateRole({ team: 'hb', pass: false }), A.svGateRole({ team: 'hb', pass: true }), A.svGateRole({ team: '', pass: true }), A.svGateRole({ team: '', pass: false }), A.svGateRole(null)],
     ['staff', 'staff', 'owner', 'guest', 'guest']);
   const J1 = A.svJoinNorm({ uid: 'u1', email: 'Sol@Example.com', name: '  한빛  솔 ', at: 5, st: 'wait', kind: 'zz', pid: 'x y' });
-  sc.eq('⑰ 신청 문서 다듬기: 이메일 작은 글자 · 이름 빈칸 정리 · 모르는 갈래 · 틀린 pid 버림', J(J1), { uid: 'u1', email: 'sol@example.com', name: '한빛 솔', at: 5, st: 'wait', kind: '', pid: '', dat: 0 });
+  sc.eq('⑰ 신청 문서 다듬기: 이메일 작은 글자 · 이름 빈칸 정리 · 모르는 갈래 · 틀린 pid 버림', J(J1), { uid: 'u1', email: 'sol@example.com', name: '한빛 솔', at: 5, st: 'wait', kind: '', pid: '', dat: 0, camp: 'bd', part: [], bn: '' });
   sc.eq('⑰ 이름 없는 · 글자 없는 · 틀린 uid 신청은 버림 · 모르는 상태는 wait',
     [A.svJoinNorm({ uid: 'u1', name: '' }), A.svJoinNorm({ uid: 'u1', name: '123 !!' }), A.svJoinNorm({ uid: 'a/b', name: '가람' }), A.svJoinNorm({ uid: 'u2', name: '가람', st: 'root' }).st], [null, null, null, 'wait']);
   sc.eq('⑰ 이름 20자까지 · 영문도 됨', [A.svJoinName('가'.repeat(25)).length, A.svJoinName('Sol Kim'), A.svJoinName('—')], [20, 'Sol Kim', '']);
@@ -320,14 +321,14 @@ sc.eq('⑬ 열람 구역 화면 글에 HB 없음(성도 화면 = 담당 교역�
   sc.eq('⑰ 같은 이름이 이미 있으면 그분 · 이름이 아니면 null', [A.svAddPerson(P0, '한빛 솔', 'hb', 41).id, A.svAddPerson(P0, '!!', 'hb', 41)], ['p1', null]);
   sc.eq('⑰ 승인 칸: 갈래 · 사람이 있어야 · 거절은 no',
     [J(A.svJoinDecide('ok', 'sv', 'p1', 'hb', 7)), A.svJoinDecide('ok', 'sv', '', 'hb', 7), A.svJoinDecide('ok', 'boss', 'p1', 'hb', 7), J(A.svJoinDecide('no', '', '', 'hb', 8)), A.svJoinDecide('zz')],
-    [{ st: 'ok', kind: 'sv', pid: 'p1', dat: 7, by: 'hb' }, null, null, { st: 'no', dat: 8, by: 'hb' }, null]);
+    [{ st: 'ok', kind: 'sv', pid: 'p1', dat: 7, by: 'hb', camp: 'bd', part: [], bn: '' }, null, null, { st: 'no', dat: 8, by: 'hb' }, null]);
 }
 // ⑰ 코드에서 지킬 것 — 로그인 문 구역
 {
   const g = HTML.slice(HTML.indexOf('/* ---------- 로그인 문 · 신청 · 승인 (1122-V S3'), HTML.indexOf('/* ---------- 메뉴 — 보기 · 계정 · 개발'));
   sc.eq('⑰ 로그인 문 구역을 찾음', g.length > 2000, true);
   sc.eq('⑰ 성도 · 손님 쪽은 교역자 책(rota/{팀} 문서 자체) · 명단에 쓰지 않음 — 신청 · 자기 표지만',
-    (gp => [/ref = joinRef\(G\.home, u\.uid\)/.test(gp) && /await ref\.set\(/.test(gp), /homeRef\([^)]*\)\.set\(/.test(gp), /WRITE_FIELD|cloudSave|saveBook|svRef\(|collection\('staff'\)|\.update\(|\.delete\(/.test(gp)])(g.slice(0, g.indexOf('/* HB 승인'))), [true, true, false]);
+    (gp => [/ref = joinRef\(G\.home, u\.uid\)/.test(gp) && /ref\.set\(/.test(gp) && !/\b(?!ref\b)\w+\.set\(\{ uid: u\.uid/.test(gp), /homeRef\([^)]*\)\.set\(/.test(gp), /WRITE_FIELD|cloudSave|saveBook|svRef\(|collection\('staff'\)|\.update\(|\.delete\(/.test(gp)])(g.slice(0, g.indexOf('/* HB 승인'))), [true, true, false]);
   sc.eq('⑰ 명단(sv/people) · 책은 HB 승인 쪽에서만(svCan 확인 뒤)', /async function jnApprove\([^)]*\) \{\n  if \(!svCan\(\)\) return;/.test(g), true);
   sc.eq('⑰ 성도 · 손님은 책을 저장하지 않음(saveBook · cloudSave 는 주인만)', [/function saveBook\(\) \{\n  if \(FB\.role !== 'owner' && !DEMO && FB\.user\) return;/.test(HTML), /if \(DEMO \|\| !FB\.user \|\| !FB\.db \|\| FB\.role !== 'owner'\) return;/.test(HTML)], [true, true]);
   sc.eq("⑰ 성도의 팀 = FB.team · 월 판은 하나씩 읽어 막힌 달(초안)은 빈 달", [/FB\.role === 'staff' \|\| FB\.role === 'serve' \? \(FB\.team \|\| ''\)/.test(HTML), /need\.map\(svmGet\)/.test(HTML)], [true, true]);
@@ -394,6 +395,36 @@ function svB0() { return Object.values(bd('2026-11', [cell('2026-11-22', '1', 'c
   const v3 = HTML.slice(HTML.indexOf('/* 분당 · 부산 (1130 ③-B, HB 12/1) — 무엇을 보나'), HTML.indexOf('/* ---------- 구글 자료 (1121-G G1'));
   sc.eq('⑳ 화면: 부산 자료는 gsData(시트 사본)에서 · 계정 쓰기 새로 없음 · 부산이면 설정 단추 없음 · 설정 읽기만 함께(svvLoad([]))',
     [/gsData\(kind\)/.test(v3), (v3.match(/\.(set|update|delete|add)\(/g) || []).length, /svCan\(\) && !bsn \? '<button class="txtbtn" data-act="svcfg">/.test(v3), /svvLoad\(bsn \? \[\] : svvYms\(\)\)/.test(v3)], [true, 1, true, true]);
+}
+
+// ㉑ 1130 ③-B2 — 캠퍼스 신청. 이름은 지어낸 것
+{
+  sc.eq('㉑ 신청 칸: 분당 = 갈래 없이 · 부산 = 고른 갈래(차례 정리 · 모르는 것 버림) · 부산인데 갈래 없으면 null',
+    [J(A.svJoinCamp('bd', ['sv'])), J(A.svJoinCamp('bs', ['tm', 'sv', 'xx'])), A.svJoinCamp('bs', []), J(A.svJoinCamp('', null))],
+    [{ camp: 'bd', part: [] }, { camp: 'bs', part: ['sv', 'tm'] }, null, { camp: 'bd', part: [] }]);
+  const nj = d => J(A.svJoinNorm(Object.assign({ uid: 'u', name: '문소라', st: 'ok', kind: 'sv' }, d)));
+  sc.eq('㉑ 신청 문서: 캠퍼스 칸 없는 옛 신청 = 분당(갈래 · 부산 이름 무시) · 부산은 갈래 · 이름', [(x => [x.camp, x.part, x.bn])(nj({ part: ['sv'], bn: '가' })), (x => [x.camp, x.part, x.bn])(nj({ camp: 'bs', part: ['tm', 'zz'], bn: ' 문 소라 ' }))],
+    [['bd', [], ''], ['bs', ['tm'], '문 소라']]);
+  const st = d => A.svJoinStage(A.svJoinNorm(Object.assign({ uid: 'u', name: '가', st: 'ok', kind: 'sv' }, d)), 'hb');
+  sc.eq('㉑ 화면 단계: 부산은 시트 이름 + 갈래가 있어야 성도 · 분당은 명단 사람(pid)', [st({ camp: 'bs', part: ['sv'], bn: '문소라' }), st({ camp: 'bs', part: [], bn: '문소라' }), st({ camp: 'bs', part: ['sv'] }), st({ camp: 'bs', part: ['sv'], pid: 'p1' }), st({ pid: 'p1' })],
+    ['sv', 'wait', 'wait', 'wait', 'sv']);
+  sc.eq('㉑ 승인 칸: 부산 = 캠퍼스 · 갈래 · 시트 이름(pid 비움) · 이름 · 갈래 없으면 null',
+    [J(A.svJoinDecide('ok', 'sv', '', 'hb', 7, { bn: '문소라', part: ['tm', 'sv'] })), A.svJoinDecide('ok', 'sv', '', 'hb', 7, { bn: '', part: ['sv'] }), A.svJoinDecide('ok', 'sv', '', 'hb', 7, { bn: '가', part: [] })],
+    [{ st: 'ok', kind: 'sv', camp: 'bs', part: ['sv', 'tm'], bn: '문소라', pid: '', dat: 7, by: 'hb' }, null, null]);
+  sc.eq('㉑ 교역자 승인은 캠퍼스 칸을 안 적음', J(A.svJoinDecide('ok', 'staff', 'p9', 'hb', 7)), { st: 'ok', kind: 'staff', pid: 'p9', dat: 7, by: 'hb' });
+  sc.eq('㉑ 캠퍼스 한 줄', [A.svCampText({ camp: 'bs', part: ['sv', 'tm'] }), A.svCampText({ camp: 'bs', part: ['tm'] }), A.svCampText({ camp: 'bd' }), A.svCampText(null)], ['부산 · 예배위원 · 예배팀', '부산 · 예배팀', '분당', '분당']);
+  const SV2 = { joined: { roles: { sun: [{ k: '안내', label: '안내' }] }, sun: [{ date: '2026-12-06', svc: '2', cells: { 안내: ['문소라', '배하람'] } }, { date: '2026-12-13', svc: '2', cells: { 안내: ['문 소라'] } }], fri: [] } };
+  const TM2 = { joined: { roles: { sun: [{ k: '싱어1', label: '싱어1' }] }, sun: [{ date: '2026-12-06', svc: '2', cells: { 싱어1: ['문소라', '가온'] } }], fri: [] } };
+  sc.eq('㉑ 승인 판 부산 이름 후보: 고른 갈래의 표만 · 같은 분은 한 줄(몇 번) · 가나다', [A.svBsNames(SV2, TM2, ['sv']).map(p => p.name + ':' + p.sub), A.svBsNames(SV2, TM2, ['sv', 'tm']).map(p => p.name + ':' + p.sub)],
+    [['문 소라:예배위원 2번', '배하람:예배위원 1번'], ['가온:예배팀 1번', '문 소라:예배위원 2번 · 예배팀 1번', '배하람:예배위원 1번']]);
+  const g2 = HTML.slice(HTML.indexOf('/* ---------- 로그인 문 · 신청 · 승인 (1122-V S3'), HTML.indexOf('/* HB 승인 (S3)'));
+  sc.eq('㉑ 코드: 신청은 캠퍼스 · 갈래를 함께(정한 칸만) · 부산 성도는 승인된 갈래의 표만 듣고 쓰지 않음 · 분당 성도 · 나가면 듣기 끔',
+    [/ref\.set\(Object\.assign\(\{ name \}, cp, \{ at: now, v: APP_VERSION, st: 'wait' \}\), \{ merge: true \}\)/.test(g2) && /await put\(\{ camp: pc\.camp, part: pc\.part \}\)/.test(g2), /ref\.set\(Object\.assign\(\{ uid: u\.uid, email: u\.email, name \}, cp, \{ at: now, v: APP_VERSION, st: 'wait' \}\)\)/.test(g2),
+      /j\.part\.map\(k => \(k === 'tm' \? 'bteam' : 'bserve'\)\)/.test(g2), /listenGs\(team, false, keys\)/.test(g2), /gsRef\([^)]*\)\.set|collection\('gs'\)[^;]*\.(set|update|delete)\(/.test(g2), /function leaveServe\(\) \{[^\n]*serveGs\(''\)/.test(g2)],
+    [true, true, true, true, false, true]);
+  sc.eq('㉑ 코드: 듣는 표는 늘 정한 목록 안에서만(only 는 거르기만 — 넓히지 못함) · 부산 승인은 명단 · 책에 쓰지 않음',
+    [/const keys = GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], own \? \['src'\] : \[\]\)\.filter\(k => !only \|\| only\.includes\(k\)\)/.test(HTML), /if \(s\.kind === 'bs'\) \{ \/\* 부산[^}]*\*\/ \}\n    else if \(s\.kind === 'sv'\)/.test(HTML)], [true, true]);
+  sc.eq('㉑ 같은 이름이면 미리 고름(빈칸 무시) · 성도 열쇠는 어느 꼴이든 같음', [A.svJoinCands('문소라', A.svBsNames(SV2, TM2, ['sv'])).pick, A.svBsKey('문 소라') === A.svBsKey('문소라')], ['문 소라', true]);
 }
 
 sc.done();

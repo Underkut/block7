@@ -96,7 +96,7 @@ await hb.doc('rota/hb/kt/hb').set({ v: 1, items: { h1: { n: '', t: '', ord: 1, s
   if (ok) console.log('  ✓ 프리셋 한 줄 합쳐 쓰기 — 지운 줄은 글이 비고 다른 줄은 그대로'); else { bad++; console.log('  ✗ 프리셋 합쳐 쓰기', JSON.stringify(d)); } }
 // ── 1122-V S3 로그인 신청 · 승인 · 성도(승인된 예배위원) — 지어낸 이메일 ──
 const sa = ctx('usa', 'sa@example.com'), sb = ctx('usb', 'sb@example.com'), saUnver = ctx('usc', 'sc@example.com', false);
-const allFail = (...ps) => Promise.all(ps.map(p => assertFails(p)));
+const allFail = (...ps) => Promise.all(ps.map(p => assertFails(p))), allOk = (...ps) => Promise.all(ps.map(p => assertSucceeds(p)));
 const J = (uid, email, name, at = 1) => ({ uid, email, name, at, v: 'x', st: 'wait' });
 await env.withSecurityRulesDisabled(async c => { const db = c.firestore();
   await db.doc('rota/hb/svm/2026-12').set({ ym: '2026-12', st: 'draft', at: 1, cells: {} }); });
@@ -150,6 +150,31 @@ await t('S3 남의 표지는 못 읽는다', sb.doc('rotahome/usa').get(), false
 await t('S3 남의 표지에 못 쓴다', sb.doc('rotahome/usa').set({ team: 'evil', at: 2 }), false);
 await t('S3 표지에 다른 칸은 못 넣는다', sa.doc('rotahome/usa').set({ team: 'hb', at: 1, role: 'owner' }), false);
 await t('S3 로그인 안 하면 표지를 못 읽는다', anon.doc('rotahome/usa').get(), false);
+// ── 1130 ③-B2 캠퍼스 고르기 — 부산 성도는 고른 표(예배위원 = gs/bserve · 예배팀 = gs/bteam)만 읽는다. 지어낸 이메일 ──
+const sd = ctx('usd', 'sd@example.com'), se = ctx('use', 'se@example.com'), sf = ctx('usf', 'sf@example.com');
+await t('B2 신청: 캠퍼스 · 갈래를 함께 낸다(부산 · 예배위원 · 예배팀)', sd.doc('rota/hb/rjoin/usd').set(Object.assign(J('usd', 'sd@example.com', '문소라'), { camp: 'bs', part: ['sv', 'tm'] })), true);
+await t('B2 신청: 분당만(갈래 없이)도 된다', se.doc('rota/hb/rjoin/use').set(Object.assign(J('use', 'se@example.com', '배하람'), { camp: 'bd', part: [] })), true);
+await t('B2 신청: 모르는 캠퍼스 · 모르는 갈래 · 세 개 넘는 갈래 · 글자 갈래는 안 된다', allFail(
+  sf.doc('rota/hb/rjoin/usf').set(Object.assign(J('usf', 'sf@example.com', '가'), { camp: 'seoul' })),
+  sf.doc('rota/hb/rjoin/usf').set(Object.assign(J('usf', 'sf@example.com', '가'), { camp: 'bs', part: ['sv', 'staff'] })),
+  sf.doc('rota/hb/rjoin/usf').set(Object.assign(J('usf', 'sf@example.com', '가'), { camp: 'bs', part: ['sv', 'tm', 'sv'] })),
+  sf.doc('rota/hb/rjoin/usf').set(Object.assign(J('usf', 'sf@example.com', '가'), { camp: 'bs', part: 'sv' }))), true);
+await t('B2 신청: 부산 이름(bn)은 스스로 못 넣는다(HB 가 잇는 칸)', sf.doc('rota/hb/rjoin/usf').set(Object.assign(J('usf', 'sf@example.com', '가'), { camp: 'bs', part: ['sv'], bn: '문소라' })), false);
+await t('B2 기다리는 동안 갈래를 고친다', sd.doc('rota/hb/rjoin/usd').set({ part: ['sv'], at: 2, st: 'wait' }, { merge: true }), true);
+await t('B2 기다리는 부산 성도는 표를 아직 못 읽는다', allFail(sd.doc('rota/hb/gs/bserve').get(), sd.doc('rota/hb/gs/bteam').get()), true);
+await t('B2 HB 가 부산으로 승인한다(갈래 · 부산 이름)', hb.doc('rota/hb/rjoin/usd').set({ st: 'ok', kind: 'sv', camp: 'bs', part: ['sv'], bn: '문소라', pid: '', dat: 3, by: 'hb' }, { merge: true }), true);
+await t('B2 부산 예배위원은 부산 예배위원 표를 읽는다', sd.doc('rota/hb/gs/bserve').get(), true);
+await t('B2 … 고르지 않은(승인 안 된) 예배팀 표 · 고른 파일 · 연락처는 못 읽는다', allFail(sd.doc('rota/hb/gs/bteam').get(), sd.doc('rota/hb/gs/src').get(), sd.doc('rota/hb/gs/phones').get()), true);
+await t('B2 … 교역자 책 · 명단 · 교역자 칸은 여전히 못 읽는다', allFail(sd.doc('rota/hb').get(), sd.doc('rota/hb/sv/people').get(), sd.doc('rota/hb/staff/ugb').get()), true);
+await t('B2 … 부산 표에 못 쓴다', sd.doc('rota/hb/gs/bserve').set({ v: 1 }), false);
+await t('B2 … 승인 뒤에는 갈래를 스스로 못 넓힌다', sd.doc('rota/hb/rjoin/usd').set({ part: ['sv', 'tm'], at: 4, st: 'wait' }, { merge: true }), false);
+await t('B2 HB 가 예배팀도 열어 준다 → 예배팀 표를 읽는다', hb.doc('rota/hb/rjoin/usd').set({ part: ['sv', 'tm'] }, { merge: true }).then(() => sd.doc('rota/hb/gs/bteam').get()), true);
+await t('B2 분당으로 승인된 분은 부산 표를 못 읽는다(신청 때 부산을 골랐어도 HB 가 분당으로 이으면)', hb.doc('rota/hb/rjoin/use').set({ st: 'ok', kind: 'sv', camp: 'bd', part: [], pid: 'p1', dat: 3, by: 'hb' }, { merge: true })
+  .then(() => Promise.all([assertFails(se.doc('rota/hb/gs/bserve').get()), assertFails(se.doc('rota/hb/gs/bteam').get()), assertSucceeds(se.doc('rota/hb/svm/2026-11').get())])), true);
+await t('B2 캠퍼스 칸이 없는 옛 승인(분당)도 부산 표를 못 읽는다', hb.doc('rota/hb/rjoin/usf').set({ uid: 'usf', email: 'sf@example.com', name: '옛분', at: 1, v: 'x', st: 'ok', kind: 'sv', pid: 'p1', part: ['sv', 'tm'] })
+  .then(() => sf.doc('rota/hb/gs/bserve').get()), false);
+await t('B2 팀 교역자는 그대로 두 표를 읽는다', allOk(ra.doc('rota/hb/gs/bserve').get(), ra.doc('rota/hb/gs/bteam').get()), true);
+await t('B2 HB 가 풀면(no) 부산 표도 바로 막힌다', hb.doc('rota/hb/rjoin/usd').set({ st: 'no', dat: 5, by: 'hb' }, { merge: true }).then(() => sd.doc('rota/hb/gs/bserve').get()), false);
 await t('팀에서 빠지면(HB 가 이메일 지움) 더는 못 읽는다', hb.doc('rota/hb').set({ team: ['ra@example.com'] }, { merge: true }).then(() => ga.doc('rota/hb').get()), false);
 await t('… 구글 자료 표도 못 읽는다', ga.doc('rota/hb/gs/bteam').get(), false);
 await t('… 예배위원 월 판도 못 읽는다', ga.doc('rota/hb/svm/2026-11').get(), false);
