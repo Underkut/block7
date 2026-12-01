@@ -390,7 +390,7 @@ function svB0() { return Object.values(bd('2026-11', [cell('2026-11-22', '1', 'c
     [['예배 인도', '싱어1', '메인 건반'], ['나래', '라온']]);
   sc.eq('⑳ 예배팀 섬김 이름엔 위원 없음 · 중계 표시 · 사람별에 교역자 없음', [A.svRoleTitle('g:예배인도'), T.relay['2026-12-13|2'], A.svWho(TB, '2026-12').map(p => p.n).sort()], ['예배 인도', 1, ['가온', '나래', '다솜', '라온']]);
   sc.eq('⑳ 가온: 12/6 2부 예배 인도 · 12/11 금요(AWAKE)', A.svMine(TB, 'b:가온').map(c => A.svLabel(c, true)), ['12/6 2부 예배 인도', '12/11 금요 예배 인도']);
-  sc.eq('⑳ 빈 · 이상한 사본은 빈 판 · 모르는 예배(3부 없는 날) 무시', [J(A.svFromGs(null, 'bserve')), Object.keys(A.svFromGs({ joined: { sun: [{ date: '2026-12-06', svc: '9', cells: { 안내: ['가'] } }, { date: 'x', svc: '2', cells: {} }] } }, 'bserve').boards)], [{ boards: {}, names: {}, relay: {} }, []]);
+  sc.eq('⑳ 빈 · 이상한 사본은 빈 판 · 모르는 예배(3부 없는 날) 무시', [J(A.svFromGs(null, 'bserve')), Object.keys(A.svFromGs({ joined: { sun: [{ date: '2026-12-06', svc: '9', cells: { 안내: ['가'] } }, { date: 'x', svc: '2', cells: {} }] } }, 'bserve').boards)], [{ boards: {}, names: {}, relay: {}, rl: {} }, []]);
   // 화면 — 부산은 읽기만(시트 사본) · 새 저장 칸 없음 · 설정 단추는 분당에서만
   const v3 = HTML.slice(HTML.indexOf('/* 분당 · 부산 (1130 ③-B, HB 12/1) — 무엇을 보나'), HTML.indexOf('/* ---------- 구글 자료 (1121-G G1'));
   sc.eq('⑳ 화면: 부산 자료는 gsData(시트 사본)에서 · 계정 쓰기 새로 없음 · 부산이면 설정 단추 없음 · 설정 읽기만 함께(svvLoad([]))',
