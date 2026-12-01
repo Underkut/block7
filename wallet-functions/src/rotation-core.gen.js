@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1201-6';
+const APP_VERSION = 'v. 26-1201-7';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1846,6 +1846,13 @@ function adsByDay(notes) {
                        fri:[{ date, name:'어웨이크'…, relay, cells }], roles:{ sun:[{ k, label }], fri:[…] }, warn:[글] } */
 const GS_SRC = [{ k: 'bteam', name: '부산 예배팀' }, { k: 'bserve', name: '부산 예배위원' }];
 const GS_RELAY = '판교중계';
+// 중계 표지 글(⑨-1b 2-1, HB 12/1) — '분당 중계' 는 사람이 아니라 '그 예배는 분당 중계라 이 역할이 필요 없음'. 띄어쓰기 없이 견줌(합친 칸 '분당\n중계' 도).
+//   이 글들만 거른다 — 이름을 짐작해 바꾸지 않는다(김분당 · 중계팀 같은 글은 그대로)
+const GS_RELAY_WORDS = ['판교중계', '분당중계', '분당', '중계'];
+function gsRelayWord(t) { return GS_RELAY_WORDS.includes(gsN(t)); }
+// 한 칸 글이 중계 표지뿐인가 — 칸 전체 또는 나눈 조각이 모두 표지 글
+function gsRelayCell(t) { const s = String(t == null ? '' : t).trim(); if (!s) return false; if (gsRelayWord(s)) return true;
+  const xs = s.split(/[\s,，、·]+/).filter(Boolean); return !!xs.length && xs.every(gsRelayWord); }
 const GS_MAX = { rows: 150, cols: 80, names: 8, len: 20, roles: 40 };   // 이상한 시트가 와도 이만큼만 본다
 const GS_SVC_NAME = { '1': '1부', '2': '2부', '3': '3부', LL: '라이프라인' };
 function gsN(s) { return String(s == null ? '' : s).replace(/\s+/g, ''); }
@@ -1893,7 +1900,7 @@ function gsDate(text, ym) { return gsDateRest(text, ym).date; }
 // 예배 칸 머리 → '1' · '2' · '3' · 'LL' ('2부 예배 (안내: 4층만)' 도 '2')
 function gsSvc(text) { const s = gsN(text).replace(/\(.*$/, ''); return /^1부/.test(s) ? '1' : /^2부/.test(s) ? '2' : /^3부/.test(s) ? '3' : /^(라이프라인|LL)/i.test(s) ? 'LL' : ''; }
 // 한 칸의 이름들 — 쉼표 · 빈칸 · 줄바꿈으로 나눔. '김가람A' 같은 표시는 그대로 둔다(사람에 억지로 잇지 않음). '판교중계' 는 이름이 아니다
-function gsNames(text) { return String(text == null ? '' : text).split(/[\s,，、·]+/).map(x => x.trim()).filter(x => x && x !== GS_RELAY).slice(0, GS_MAX.names).map(x => x.slice(0, GS_MAX.len)); }
+function gsNames(text) { if (gsRelayWord(text)) return []; return String(text == null ? '' : text).split(/[\s,，、·]+/).map(x => x.trim()).filter(x => x && !gsRelayWord(x)).slice(0, GS_MAX.names).map(x => x.slice(0, GS_MAX.len)); }
 function gsRoleOf(label) { const t = String(label || '').replace(/\s+/g, ' ').trim(); return { k: gsN(t).replace(/위원$/, ''), label: t.replace(/\s*위원$/, '') }; }
 function gsFind(g, pred) { for (let r = 0; r < g.length; r++) for (let c = 0; c < (g[r] || []).length; c++) if (pred(gsN(g[r][c]))) return [r, c]; return null; }
 // 역할 줄: from 줄부터 왼쪽 이름 칸(c0)이 빌 때까지. 같은 이름 줄이 또 있으면 '#2' 를 붙여 가른다
@@ -1907,9 +1914,9 @@ function gsRoleRows(g, from, c0, stop) {
   return out;
 }
 function gsCells(g, rows, c) {
-  const cells = {}; let relay = false;
-  for (const ro of rows) { const t = gsAt(g, ro.r, c); if (gsN(t) === GS_RELAY) relay = true; const n = gsNames(t); if (n.length) cells[ro.k] = n; }
-  return { relay, cells };
+  const cells = {}, rl = []; let relay = false;
+  for (const ro of rows) { const t = gsAt(g, ro.r, c); if (gsRelayCell(t)) { relay = true; if (!rl.includes(ro.k)) rl.push(ro.k); } const n = gsNames(t); if (n.length) cells[ro.k] = n; }
+  return rl.length ? { relay, cells, rl } : { relay, cells };   // rl = 중계 표지가 적힌 역할(시트의 합친 칸) — 없으면 칸을 두지 않음(지문이 예전 그대로)
 }
 const gsMd = ymd => +ymd.slice(5, 7) + '/' + +ymd.slice(8, 10);
 // 부산 예배팀 — 주일 판(날짜 줄 + 1부 · 2부 · 라이프라인 줄 + 역할 줄) · 금요 판(예배 이름 줄 + 날짜 줄 + 역할 줄)
@@ -1973,7 +1980,8 @@ function gsReadServe(values, merges, ym) {
         if (!roleSeen[ro.k]) continue;
         for (const x of cols) { const id = date + '|' + x.svc;
           if (!by[id]) { by[id] = { date, svc: x.svc, relay: false, cells: {} }; order.push(id); }
-          const n = gsNames(gsAt(g, r, x.c)); if (n.length) by[id].cells[ro.k] = n; }
+          const t = gsAt(g, r, x.c); if (gsRelayCell(t)) { const o = by[id]; o.relay = true; o.rl = o.rl || []; if (!o.rl.includes(ro.k)) o.rl.push(ro.k); }
+          const n = gsNames(t); if (n.length) by[id].cells[ro.k] = n; }
       }
       out.sun = order.map(id => by[id]);   // 주일이 아닌 날(성탄 12/25)도 시트에 있으면 그대로
       if (!out.sun.length) warn.push('주일 판에서 날짜를 하나도 읽지 못했습니다');
@@ -1991,8 +1999,8 @@ function gsReadServe(values, merges, ym) {
     if (!cols.length) warn.push("금요 판에서 '헌금 · 안내' 머리를 찾지 못했습니다");
     else for (let r = rf + 1; r < g.length; r++) {
       const x = gsDateRest(gsAt(g, r, cf), ym); if (!x.date) break;   // 빈 줄이 나오면 끝(그 아래 안내 글은 안 읽음)
-      const cells = {}; for (const k of cols) { const n = gsNames(gsAt(g, r, k.c)); if (n.length) cells[k.k] = n; }
-      out.fri.push({ date: x.date, name: x.rest, relay: false, cells });   // '12/24(수) 8PM 워십나잇' → 이름 '8PM 워십나잇'
+      const cells = {}, rl = []; for (const k of cols) { const t = gsAt(g, r, k.c); if (gsRelayCell(t) && !rl.includes(k.k)) rl.push(k.k); const n = gsNames(t); if (n.length) cells[k.k] = n; }
+      out.fri.push(Object.assign({ date: x.date, name: x.rest, relay: !!rl.length, cells }, rl.length ? { rl } : {}));   // '12/24(수) 8PM 워십나잇' → 이름 '8PM 워십나잇'
     }
   }
   return out;
@@ -2075,13 +2083,17 @@ function gsYmdOk(d) { return typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test
 // 한 예배 칸 다듬기 — 계정에서 온 것도 · 올릴 것도 같은 꼴로(모르는 칸 · 긴 글 · 틀린 날짜는 버림)
 function gsEntry(e, side) {
   if (!e || typeof e !== 'object' || !gsYmdOk(e.date)) return null;
-  const cells = {}; let nk = 0;
+  const cells = {}, rl = []; let nk = 0;
+  for (const k of Array.isArray(e.rl) ? e.rl : []) if (typeof k === 'string' && k && rl.length < GS_MAX.roles && !rl.includes(gsStr(k, 40))) rl.push(gsStr(k, 40));
   for (const k of Object.keys(e.cells && typeof e.cells === 'object' ? e.cells : {})) {
     if (nk >= GS_MAX.roles) break; const v = e.cells[k]; if (!Array.isArray(v)) continue;
-    const n = v.filter(x => typeof x === 'string' && x.trim()).slice(0, GS_MAX.names).map(x => gsStr(x.trim())); if (!n.length) continue;
+    const all = v.filter(x => typeof x === 'string' && x.trim());
+    // 예전 판이 이름으로 읽어 둔 중계 표지('분당' · '중계')는 걸러 그 역할을 중계로(⑨-1b 2-1) — 계정의 옛 사본도 화면에서 바로 맞게
+    const n = all.filter(x => !gsRelayWord(x)).slice(0, GS_MAX.names).map(x => gsStr(x.trim()));
+    if (!n.length) { if (all.length && rl.length < GS_MAX.roles && !rl.includes(gsStr(k, 40))) rl.push(gsStr(k, 40)); continue; }
     cells[gsStr(k, 40)] = n; nk++;
   }
-  const o = { date: e.date, relay: e.relay === true, cells };
+  const o = { date: e.date, relay: e.relay === true || rl.length > 0, cells }; if (rl.length) o.rl = rl;
   if (side === 'sun') { if (!GS_SVC_NAME[e.svc]) return null; o.svc = e.svc; } else o.name = gsStr(e.name, 40);
   return o;
 }
@@ -2136,14 +2148,15 @@ const gsRk = k => String(k || '').replace(/#\d+$/, '');   // 같은 이름 두 �
 // 한 주 예배 차례 = 시간 차례(HB 11/23): 날짜 → 같은 날은 금요 칸 먼저 → 주일은 1부 · 2부 · 3부 · 라이프라인 (수 → 금 → 주일). 본 예배(2부) 고르기는 gsMain 이 따로
 const GS_TIME = ['1', '2', '3', 'LL'];
 function gsSvcOrd(a, b) { return (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || (a.side === b.side ? 0 : a.side === 'fri' ? -1 : 1) || GS_TIME.indexOf(a.svc) - GS_TIME.indexOf(b.svc); }
-// 한 부산 주의 예배들 — 예배팀 · 예배위원을 예배마다 나란히. [{ id, side, date, svc, name, label, relay, team:{cells}|null, serve:{cells}|null }]
+// 한 부산 주의 예배들 — 예배팀 · 예배위원을 예배마다 나란히. [{ id, side, date, svc, name, label, relay, team:{cells}|null, serve:{cells}|null, rl:{ team:[역할], serve:[역할] } }]
+//   rl = 중계 표지가 적힌 역할(⑨-1b 2-1 — 그 역할은 분당 중계라 필요 없음)
 function gsWeek(team, serve, sun) {
   const list = [], at = {};
   for (const [src, d] of [['team', team], ['serve', serve]]) { const j = gsJ(d); if (!j) continue;
     for (const side of ['sun', 'fri']) for (const e of j[side] || []) { if (!e || !e.date || visitSun(e.date) !== sun) continue;
       const id = side + '|' + e.date + '|' + (side === 'sun' ? e.svc : '');
-      let x = at[id]; if (!x) { x = at[id] = { id, side, date: e.date, svc: side === 'sun' ? e.svc : '', name: '', relay: false, team: null, serve: null }; list.push(x); }
-      x[src] = e.cells || {}; if (e.relay) x.relay = true; if (side === 'fri' && !x.name && e.name) x.name = e.name; } }
+      let x = at[id]; if (!x) { x = at[id] = { id, side, date: e.date, svc: side === 'sun' ? e.svc : '', name: '', relay: false, team: null, serve: null, rl: { team: [], serve: [] } }; list.push(x); }
+      x[src] = e.cells || {}; x.rl[src] = Array.isArray(e.rl) ? e.rl.slice() : []; if (e.relay) x.relay = true; if (side === 'fri' && !x.name && e.name) x.name = e.name; } }
   list.sort(gsSvcOrd);
   for (const x of list) x.label = x.side === 'sun' ? (x.date === sun ? '' : gsMd(x.date) + ' ') + GS_SVC_NAME[x.svc] : (x.name || '금요 ' + gsMd(x.date));
   return list;
@@ -2205,8 +2218,15 @@ function gsPartsText(parts) { return (parts || []).map(y => y.whats.join(' · ')
 //   같은 이름은 한 번(예배팀 봉독 = 예배위원 봉독). 이름 사이는 ', ' · 갈래 사이는 ' · '
 const GS_BRIEF = [['예배 인도', /인도/], ['싱어', /^싱어/], ['건반', /건반/], ['음향', /음향|중계/], ['봉독', /봉독/], ['안내', /안내/], ['헌금', /헌금/], ['광고', /광고/]];
 //   화면은 역할 · 이름을 다른 모양으로 그린다(1123-B B2b 시안 B1 — 역할 흐리게 · 이름 진하게, '역할 이름 · 역할 이름' 이 한 덩어리로 읽혀서). 글은 시험 · 복사용
+//   rr = 중계 표지가 적힌 역할(여덟 갈래 이름으로 · 아니면 시트 칸 이름, 한 번씩 — 교역자 · 토요모임 뺌) — 카드는 이름 적힌 역할 먼저, 줄 바꿔 '분당 중계 — 예배 인도 · 싱어 · 건반' (⑨-1b 2-1)
+function gsRelayRoles(x) {
+  const out = []; if (!x || !x.rl) return out;
+  for (const src of ['team', 'serve']) for (const k of x.rl[src] || []) { const rk = gsRk(k); if (rk === '교역자' || GS_NOCOUNT.includes(rk)) continue;
+    const b = GS_BRIEF.find(([, re]) => re.test(rk)), l = b ? b[0] : rk; if (!out.includes(l)) out.push(l); }
+  return GS_BRIEF.map(b => b[0]).filter(l => out.includes(l)).concat(out.filter(l => !GS_BRIEF.some(b => b[0] === l)));
+}
 function gsBriefParts(x) {
-  const o = { relay: !!(x && x.relay), parts: [] }; if (!x) return o; const used = new Set();
+  const o = { relay: !!(x && x.relay), parts: [], rr: gsRelayRoles(x) }; if (!x) return o; const used = new Set();
   for (const [lab, re] of GS_BRIEF) { const ns = [];
     for (const src of ['team', 'serve']) for (const k of Object.keys(x[src] || {})) { const rk = gsRk(k);
       if (used.has(src + k) || rk === '교역자' || GS_NOCOUNT.includes(rk) || !re.test(rk)) continue; used.add(src + k);
@@ -2214,7 +2234,7 @@ function gsBriefParts(x) {
     if (ns.length) o.parts.push({ role: lab, names: ns }); }
   return o;
 }
-function gsBrief(x) { const b = gsBriefParts(x); return (b.relay ? ['분당 중계'] : []).concat(b.parts.map(y => y.role + ' ' + y.names.join(', '))).join(' · '); }
+function gsBrief(x) { const b = gsBriefParts(x); return b.parts.map(y => y.role + ' ' + y.names.join(', ')).concat(b.relay ? ['분당 중계' + (b.rr.length ? ' — ' + b.rr.join(' · ') : '')] : []).join(' · '); }
 // 한 부산 주의 예배마다 한 줄 — [{ id, label, text, relay, parts }] (적힌 것이 없는 예배는 뺌). 차례는 gsWeek 그대로(시간 차례: 수 · 금 → 1부 → 2부 → 3부 → 라이프라인)
 function gsWeekBrief(team, serve, sun) { return gsWeek(team, serve, sun).map(x => Object.assign({ id: x.id, label: x.label, text: gsBrief(x) }, gsBriefParts(x))).filter(y => y.text); }
 // 예배 순서 판 '예배별' = 한 장 표 (1123-B B2b, HB 11/23 시안 A2) — 열 = 그 주 예배(금요 → 2부 → 1부 → 라이프라인), 줄 = 역할.
@@ -2231,7 +2251,8 @@ function gsWeekTable(team, serve, sun) {
     for (const x of wk) for (const k of Object.keys(x[src] || {})) if (!(k in lab)) { lab[k] = gsRk(k); order.push(k); }
     const rows = order.map(k => ({ k, label: lab[k], note: GS_NOCOUNT.includes(gsRk(k)), cells: wk.map(x => ((x[src] || {})[k] || []).slice()) })).filter(r => r.cells.some(c => c.length));
     if (!rows.length) continue;
-    const fold = wk.map((x, i) => { let f = 0; if (src === 'team' && x.relay) while (f < rows.length && !rows[f].note && !rows[f].cells[i].length) f++; return f; });
+    const fold = wk.map((x, i) => { let f = 0; const rl = (x.rl && x.rl[src]) || [];
+      if ((src === 'team' && x.relay) || rl.length) while (f < rows.length && !rows[f].note && !rows[f].cells[i].length && (src === 'team' || rl.includes(rows[f].k))) f++; return f; });
     groups.push({ name, rows, fold }); }
   return { cols, groups };
 }
@@ -2860,8 +2881,9 @@ function rpMsg(a, c) {
     const roles = a.shape === 'kt' && !a.roles.length ? RP_DEF.roles : a.roles;   // 카톡 글 프리셋이 지워졌으면 기본 셋으로
     if (roles.includes('교역자') && staff.length) rows.push('교역자 ' + staff.join(', '));
     for (const x of wk) { const lab = many ? rpSvcLabel(x, one) + ' ' : '';
-      if (x.relay) { rows.push(lab + '분당 중계'); continue; }
-      for (const r of roles) { if (r === '교역자') continue; const ns = ktNames(x, r); if (ns.length) rows.push(lab + (one ? RP_SHORT[r] || r : r) + ' ' + ns.join(', ')); } }
+      const n0 = rows.length;   // 이름 적힌 역할 먼저, 중계면 '분당 중계' 를 뒤에 (⑨-1b 2-1 — 일부 역할만 중계인 예배도 이름은 보임)
+      for (const r of roles) { if (r === '교역자') continue; const ns = ktNames(x, r); if (ns.length) rows.push(lab + (one ? RP_SHORT[r] || r : r) + ' ' + ns.join(', ')); }
+      if (x.relay) rows.push(lab + '분당 중계'); else if (rows.length === n0) continue; }
     body = rows.join(one ? ' · ' : '\n'); }
   body = String(body || '').trim(); if (!body) return null;
   return { title: title.slice(0, 40), body: body.length > RP_MAX.body ? body.slice(0, RP_MAX.body - 1) + '…' : body };

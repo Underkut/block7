@@ -87,7 +87,7 @@ this.A = { APP_VERSION, SVC, GRID, sunOf, busanFri, monthSundays, addMonths, svc
   alertsOf, alertEnd, cancelSoon, dDay, ddText, ALERT_CATS, CANCEL_DAYS, colTarget: colTarget,
   normBul, bulId, bulOf, bulOrder, monthDiff,
   AL_DEF, AL_PRESETS, normAlC, normAl, alCfg, alEnd, alLabel, monthEndOf, weekWindow, soonText,
-  GS_SRC, GS_RELAY, gsTabInfo, gsPickTabs, gsFill, gsDate, gsDateRest, gsSvc, gsNames, gsReadTeam, gsReadServe, gsRead, gsJoin, gsCount, gsLine, gsDemo, gsCanon, gsHash, gsPack, gsUnpack, gsSaveCheck, gsSrcNorm, gsSrcPick, gsStale, GS_STALE_MS,
+  GS_SRC, GS_RELAY, gsTabInfo, gsPickTabs, gsFill, gsDate, gsDateRest, gsSvc, gsNames, gsReadTeam, gsReadServe, gsRead, gsJoin, gsCount, gsLine, gsDemo, gsCanon, gsHash, gsPack, gsUnpack, gsSaveCheck, gsSrcNorm, gsSrcPick, gsStale, GS_STALE_MS, GS_RELAY_WORDS, gsRelayWord, gsRelayCell, gsRelayRoles,
   gsWeek, gsMain, gsSum, gsKeys, gsMine, gsModes, gsMonthTeam, gsMonthServe, gsPeople, GS_NOCOUNT, HOMES,
   gsWhoMap, gsPid, gsDiff, gsFix, gsSkipNorm, GS_SKIP_MAX, gsWeekPeople, gsPartsText, gsBrief, gsWeekBrief, gsInWeek, gsBand, gsMyWeeks, GS_BRIEF, gsBriefParts, gsWeekTable, phSpans, phParseVcf, phKey, phNames, phMatch, phFromCell, phDoc, phMerge, phOf, phFmt, PH_MAX, phCands, phSearch, phPrepAll, phPlan,
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
@@ -2110,7 +2110,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const before = JSON.stringify([team, serve]), B = A.gsWeekBrief(team, serve, '2026-11-29');
   sc.eq('(64) 예배마다 한 줄 · 시간 차례(금요 → 1부 → 2부)', B.map(x => x.label), ['인카운터', '1부', '2부']);
   sc.eq('(64) 여덟 갈래 차례 · 싱어1 · 싱어2 는 싱어 하나 · 음향 & 중계 = 음향 · 봉독 한 번 · 교역자 · 토요모임 · 드럼은 뺌', B[2].text, '예배 인도 한별 · 싱어 나래, 다 온 · 건반 차소율 · 음향 문이든 · 봉독 고은결 · 안내 전하람 · 헌금 박새봄, 김라온 · 광고 이목사');
-  sc.eq('(64) 중계 예배는 분당 중계를 앞에(예배위원은 그대로)', B[1].text, '분당 중계 · 헌금 김마루');
+  sc.eq('(64) 중계 예배는 이름 적힌 역할 먼저 · 분당 중계는 뒤에(⑨-1b 2-1)', B[1].text, '헌금 김마루 · 분당 중계');
   sc.eq('(64) 표가 없거나 다른 주면 빈 목록 · 읽기만', [A.gsWeekBrief(null, null, '2026-11-29').length, A.gsWeekBrief(team, serve, '2026-12-06').length, JSON.stringify([team, serve])], [0, 0, before]);
   const book = { visits: [{ id: 'v1', date: '2026-11-27', who: ['p1'] }, { id: 'v2', date: '2026-12-04', who: ['p2'], del: true }] };
   sc.eq('(64) 띠: 표 있을 때만 · 섬기는 분 수 = 사람별 수 · 내 부산 주면 mine(금요만 머물러도 그 주)',
@@ -2151,7 +2151,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(65) 표가 없으면 빈 표 · 읽기만', [JSON.stringify(A.gsWeekTable(null, null, '2026-11-29')), JSON.stringify([team, serve])], ['{"cols":[],"groups":[]}', before]);
   const bp = A.gsBriefParts(A.gsWeek(team, serve, '2026-11-29')[2]);
   sc.eq('(65) 내 일정 명단 조각: 역할 · 이름 따로(화면이 다른 모양으로) · 글은 예전 그대로', [bp, A.gsBrief(A.gsWeek(team, serve, '2026-11-29')[2])],
-    [{ relay: false, parts: [{ role: '예배 인도', names: ['한별'] }, { role: '싱어', names: ['나래'] }, { role: '헌금', names: ['박새봄', '김라온'] }] }, '예배 인도 한별 · 싱어 나래 · 헌금 박새봄, 김라온']);
+    [{ relay: false, parts: [{ role: '예배 인도', names: ['한별'] }, { role: '싱어', names: ['나래'] }, { role: '헌금', names: ['박새봄', '김라온'] }], rr: [] }, '예배 인도 한별 · 싱어 나래 · 헌금 박새봄, 김라온']);
   const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
   sc.eq('(65) 화면: 예배별 = 표(알약 전환 없음) · 처음은 예배별 · 마지막 알약 기억(띠 · 이번 주 카드도 강제 안 함) · 명단 역할/이름 다른 모양 · 예배 이름 칸 같은 폭',
     [/gsWeekTable\(T, V, P\.sun\)/.test(ui), /data-gsv="/.test(ui), /\(P\.view \|\| PREF\.gsvw\) === 'ppl'/.test(ui), /PREF\.gsvw = d\.gsview; savePref\(\)/.test(ui), /class="r">\$\{esc\(y\.role\)\}<\/span> <span class="n">/.test(ui), /\.gsbl\{display:grid;grid-template-columns:5\.2em 1fr/.test(HTML)],
@@ -3045,6 +3045,35 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [nb({}), nb({ ios: true }), nb({ ios: true, standalone: true }), nb({ on: true }), nb({ can: false }), nb({ support: false })], ['off', 'inst', 'off', '', '', '']);
   sc.eq('(1130-9) 문서 · 시트에 쓰지 않음(읽기 요청만) · 교회 보고서 함수 안 부름 · 책 쓰는 칸 그대로',
     [/docs\.googleapis\.com\/v1\/documents\/[^'"`]*['"`]\s*\+[^;]*method:\s*'(POST|PUT|PATCH)/.test(HTML), /batchUpdate|busan_reports|busan_handover/.test(HTML.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '')), /WRITE_FIELD = 'b18';/.test(HTML)], [false, false, true]);
+}
+
+// (1201-2) ⑨-1b 2-1 분당 중계(HB 12/1) — '분당 중계' 는 사람이 아니라 '그 역할은 분당 중계라 필요 없음'. 이름은 모두 지어낸 것
+{
+  sc.eq('(1201-2) 표지 글만: 분당 · 중계 · 분당 중계 · 판교중계 · 합친 칸 줄바꿈 — 김분당 · 중계팀 · 이름은 아님',
+    [['분당', '중계', '분당 중계', '분당\n중계', '판교중계', ' 분당  중계 '].map(A.gsRelayCell), ['김분당', '중계팀', '김가람', '분당 김가람', ''].map(A.gsRelayCell)], [[true, true, true, true, true, true], [false, false, false, false, false]]);
+  sc.eq('(1201-2) 이름 나누기에서 표지 글을 뺌 · 이름은 그대로', [A.gsNames('분당 중계'), A.gsNames('분당\n중계'), A.gsNames('김가람 중계'), A.gsNames('김분당')], [[], [], ['김가람'], ['김분당']]);
+  // 시트: 2부 = 예배 인도 · 싱어1 · 건반이 합친 칸 '분당 중계', 음향은 사람 / 1부 = 그대로
+  const vals = [['주 일 예 배', '11/29', '11/29'], ['', '2부', '1부'], ['예배 인도', '분당 중계', '한별'], ['싱어1', '', '나래'], ['메인 건반', '', ''], ['음향 & 중계', '문이든', '문이든'], ['교역자', '최목사', '']];
+  const merges = [{ startRowIndex: 2, endRowIndex: 5, startColumnIndex: 1, endColumnIndex: 2 }];
+  const rt = A.gsReadTeam(vals, merges, '2026-11'), e2 = rt.sun.find(e => e.svc === '2');
+  sc.eq('(1201-2) 읽기: 합친 칸 = 중계 역할 셋(rl) · 이름 칸에 안 들어감 · 음향 이름은 그대로', J([e2.relay, e2.rl, e2.cells]), [true, ['예배인도', '싱어1', '메인건반'], { '음향&중계': ['문이든'], 교역자: ['최목사'] }]);
+  const team = A.gsUnpack(A.gsPack({ joined: A.gsJoin([rt]) }, 1));
+  sc.eq('(1201-2) 계정 사본에 rl 이 남음 · 중계 없는 예배는 rl 칸 자체가 없음(지문이 예전 그대로)', [J(team.joined.sun.find(e => e.svc === '2').rl), 'rl' in team.joined.sun.find(e => e.svc === '1')], [['예배인도', '싱어1', '메인건반'], false]);
+  const old = A.gsUnpack(A.gsPack({ joined: { sun: [{ date: '2026-11-29', svc: '2', relay: false, cells: { 예배인도: ['분당', '중계'], 싱어1: ['분당', '중계'], 드럼: ['김가람'] } }], fri: [], roles: { sun: [], fri: [] } } }, 1));
+  sc.eq('(1201-2) 예전 판이 이름으로 읽어 둔 사본도 바로잡음: 중계 · 역할 둘 · 이름에서 빠짐', J(old.joined.sun[0]), { date: '2026-11-29', relay: true, cells: { 드럼: ['김가람'] }, rl: ['예배인도', '싱어1'], svc: '2' });
+  const roles = { sun: [{ k: '예배인도', label: '예배 인도' }, { k: '싱어1', label: '싱어1' }, { k: '메인건반', label: '메인 건반' }, { k: '음향&중계', label: '음향 & 중계' }, { k: '교역자', label: '교역자' }], fri: [] };
+  const T = { sun: team.joined.sun, fri: [], roles };
+  const w2 = A.gsWeek(T, null, '2026-11-29').find(x => x.svc === '2'), bp = A.gsBriefParts(w2);
+  sc.eq('(1201-2) 카드: 이름 적힌 역할 먼저 · 중계 역할은 여덟 갈래 이름으로(예배 인도 · 싱어 · 건반) · 글 한 줄', [J(bp.parts), bp.rr, A.gsBrief(w2)], [[{ role: '음향', names: ['문이든'] }], ['예배 인도', '싱어', '건반'], '음향 문이든 · 분당 중계 — 예배 인도 · 싱어 · 건반']);
+  const ppl = A.gsPeople(T, old.joined, '2026-11').map(p => p.name), wpp = A.gsWeekPeople(T, old.joined, '2026-11-29').map(p => p.name);
+  sc.eq("(1201-2) 사람별(달 · 주): '분당' · '중계' 를 사람으로 세지 않음", [ppl.some(n => /^(분당|중계)$/.test(n)), wpp.some(n => /^(분당|중계)$/.test(n)), ppl.includes('문이든')], [false, false, true]);
+  const tb = A.gsWeekTable(T, null, '2026-11-29'), i2 = tb.cols.findIndex(c => c.id === 'sun|2026-11-29|2');
+  sc.eq('(1201-2) 주간 표: 2부 열은 맨 위 중계 역할을 한 칸으로(fold — 온 주 빈 건반 줄은 숨음) · 1부는 0', [tb.groups[0].fold[i2], tb.groups[0].fold[1 - i2]], [2, 0]);
+  const mt = A.gsMonthTeam(T, '2026-11', '2');
+  sc.eq('(1201-2) 월간 예배팀 2부: 그 달 내내 중계인 역할은 숨음(접을 줄 없음) · 이름 줄에 표지 글 없음 · 열 머리는 중계', [mt.cols[0].fold, mt.rows.map(r => r.k), mt.rows.some(r => r.cells.some(c => c.some(n => A.gsRelayWord(n)))), mt.cols[0].relay], [0, ['음향&중계', '교역자'], false, true]);
+  sc.eq('(1201-2) 화면: 표 합친 칸 \'분당 중계\' 옅게 · 카드 줄 바꿔 옅게 · 예배위원 탭 부산 배치표도 합친 칸',
+    [/rowspan="\$\{f\}">분당 중계<\/td>/.test(HTML), /class="gsrelay" rowspan="\$\{c\.fold\}">분당 중계<\/td>/.test(HTML), /<span class="gsrl">분당 중계/.test(HTML), /\.gsbl \.gsrl\{display:block[^}]*opacity/.test(HTML),
+     /svrelay" rowspan="\$\{ru\}">분당 중계<\/td>/.test(HTML), /function svRelayRuns\(g, rl, svc\)/.test(HTML), /rl: x\.rl, at:/.test(HTML), /rl: gsrc\.rl, what/.test(HTML)], [true, true, true, true, true, true, true, true]);
 }
 
 sc.done();
