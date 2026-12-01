@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1201-4';
+const APP_VERSION = 'v. 26-1201-5';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -2979,9 +2979,22 @@ const MT_GROUPS = [
     { id: 'myouth', no: 2, name: '중고등부 보고', ic: 'youth', c: '--sun', st: 'sheet' }, { id: 'mnewf', no: 3, name: '새가족 교육 보고', ic: 'newp', c: '--bs', st: 'sheet' }] },
   { n: '5', name: '앱 바로가기', c: '--tue', apps: true, tiles: [] }
 ];
-// 앱 바로가기(HB ⑤) — 웹 주소(아이폰은 앱이 깔려 있으면 앱으로 넘김). 아고다 · 트립닷컴은 HB 만
-const MT_APPS = [{ k: 'korail', name: '코레일+', ic: 'train', c: '--wed', u: 'https://www.korail.com/' }, { k: 'kakaot', name: '카카오T', ic: 'car', c: '--warn', u: 'https://t.kakao.com/' },
+// 앱 바로가기(HB ⑤) — 코레일+ · 카카오T 는 누를 때만 앱으로(⑨-1b 3): 안드로이드 = intent(없으면 플레이 스토어), 아이폰 = 스킴 → 1.5초 안 넘어가면 앱스토어, PC = 스토어. 아고다 · 트립닷컴은 웹 주소(HB 만)
+const MT_APPS = [{ k: 'korail', name: '코레일+', ic: 'train', c: '--wed', u: 'https://www.korail.com/', pkg: 'com.korail.talk', sch: 'korailtalk://', ios: '1000558562' },
+  { k: 'kakaot', name: '카카오T', ic: 'car', c: '--warn', u: 'https://t.kakao.com/', pkg: 'com.kakao.taxi', sch: 'kakaotaxi://', ios: '981110422' },
   { k: 'agoda', name: '아고다', ic: 'bed', c: '--bs', u: 'https://www.agoda.com/ko-kr/', hb: true }, { k: 'trip', name: '트립닷컴', ic: 'plane', c: '--fri', u: 'https://kr.trip.com/', hb: true }];
+// 기기 알아보기 — os: 'android' | 'ios' | 'pc', inApp: 카카오톡 · 네이버 앱 안 브라우저
+function mtEnvOf(ua, plat, touch) { ua = String(ua || '');
+  return { os: /Android/i.test(ua) ? 'android' : (/iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(String(plat || '')) && touch > 1)) ? 'ios' : 'pc', inApp: /KAKAOTALK|NAVER\(inapp|NAVER\b.*inapp/i.test(ua) }; }
+// 어디로 갈지 — { act: 'web' | 'warn' | 'intent' | 'scheme' | 'store', url, fb(아이폰 스킴 실패 때 앱스토어) }
+function mtAppGo(a, env) { env = env || { os: 'pc' };
+  if (!a || !a.pkg) return { act: 'web', url: a ? a.u : '' };
+  const play = 'https://play.google.com/store/apps/details?id=' + a.pkg, istore = 'https://apps.apple.com/kr/app/id' + a.ios;
+  if (env.inApp) return { act: 'warn', url: '' };
+  if (env.os === 'android') return { act: 'intent', url: 'intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=' + a.pkg + ';S.browser_fallback_url=' + encodeURIComponent(play) + ';end' };
+  if (env.os === 'ios') return { act: 'scheme', url: a.sch, fb: istore };
+  return { act: 'store', url: play };
+}
 const MT_FOLD0 = ['3'];   // 폰 처음 펼친 묶음(최종 확정 ④) — 나머지는 접힘. 5 는 접지 않음
 const MT_MAX = { secs: 8, items: 60, notes: 40, len: 600, cards: 300, flen: 2000, links: 6 };
 function mtTile(id) { for (const g of MT_GROUPS) for (const t of g.tiles) if (t.id === id) return Object.assign({ g: g.n, gc: g.c }, t); return null; }
@@ -3140,7 +3153,7 @@ function mtSheetModel(values, kind, name) {
     const ts = mtStamp(cell(r, col.ts)), d = mtDate(cell(r, col.date), ts) || ts.slice(0, 10);
     const kids = cell(r, col.kids).split(/[,，、\/\n]+/).map(s => s.trim()).filter(Boolean).slice(0, 20);
     const c = { d, ts, who: cell(r, col.who).slice(0, 30), title: cell(r, col.title).slice(0, 120), kids, quote: cell(r, col.quote).slice(0, 400),
-      f: fs.map(([l, j]) => [l, cell(r, j).slice(0, MT_MAX.flen)]).filter(x => x[1]) };
+      f: fs.map(([l, j]) => ({ k: l, v: cell(r, j).slice(0, MT_MAX.flen) })).filter(x => x.v) };   // 파이어베이스는 배열 속 배열을 받지 않아 { k, v } (⑨-1b 1)
     if (!c.title && !c.f.length && !c.kids.length) continue; cards.push(c); }
   cards.sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : 0));
   return { name: String(name || '').slice(0, 80), kind: MT_SHEET[kind] ? kind : '', unit: spec.unit || '', cards: cards.slice(0, MT_MAX.cards) };
@@ -3199,7 +3212,7 @@ function mtFace(t, o) {
       pill: mtShort((timed ? p.m.secs[n.si].items[n.ii].t + ' ' : '') + n.title, timed ? 13 : 8) };
   }
   const c = p.m.cards[0]; if (!c) return { state: 'ok', chip: '', head: '', title: '아직 보고가 없습니다', sub: '', foot: '0편', pill: '' };
-  return { state: 'ok', chip: '최근', head: (c.d ? mdOf(c.d) + ' ' : '') + (p.m.unit || ''), title: c.title || (c.f[0] ? c.f[0][1] : ''), sub: [c.kids.length ? c.kids.length + '명' : '', c.who].filter(Boolean).join(' · '),
+  return { state: 'ok', chip: '최근', head: (c.d ? mdOf(c.d) + ' ' : '') + (p.m.unit || ''), title: c.title || (c.f[0] ? c.f[0].v : ''), sub: [c.kids.length ? c.kids.length + '명' : '', c.who].filter(Boolean).join(' · '),
     foot: p.m.cards.length + '편', dots: Math.min(p.m.cards.length, 5), pill: c.d ? mdOf(c.d) : '' };
 }
 
