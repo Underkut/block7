@@ -3330,7 +3330,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 //   응답 꼴 = 교회 담당자가 준 시험 자료(tests/fixtures/church-busan-sample.json — 사람 · 내용 모두 지어낸 것, 12/2) 그대로 읽어 본다
 {
   const c2 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN }; vm.createContext(c2);
-  vm.runInContext(m[1] + ';this.T = { chSub, CH_URL, CH_KEY, CH_STORE, CH_SCHEMA, CH_FNS, CH_WEEKS, CH_DEPT, CH_TEXTS, chErr, chEmailOk, chCode, chRange, chKst, chText, chCounts, chReport, chWeeks, chHand, chFace, chDemo, chGroup, mtFace, mtTile, attHand };', c2);
+  vm.runInContext(m[1] + ';this.T = { chmOf, chKeepFrom, chCopyId, chCopyPlan, chFromCopies, chSub, CH_URL, CH_KEY, CH_STORE, CH_SCHEMA, CH_FNS, CH_WEEKS, CH_DEPT, CH_TEXTS, chErr, chEmailOk, chCode, chRange, chKst, chText, chCounts, chReport, chWeeks, chHand, chFace, chDemo, chGroup, mtFace, mtTile, attHand };', c2);
   const T = c2.T, J = x => JSON.parse(JSON.stringify(x)), TODAY = '2026-12-02';
   const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'church-busan-sample.json'), 'utf8'));
   // ── 오류 안내 (교회 시험 자료의 '오류_예시' 꼴) ──
@@ -3383,10 +3383,10 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(⑨-3c 시안 A) 묶음: 사역 방향 0 · 장년 · 중고등 · 교회학교 1 · 새가족 현황 · 교육 · 웰컴팀 · 오벧에돔 2 · 시설 · 그 외 · 모르는 키 3 · 화면은 옅은 바탕 + 묶음 제목',
     [T.chGroup('direction'), T.chGroup('adults'), T.chGroup('youth'), T.chGroup('school'), T.chGroup('visitors'), T.chGroup('training'), T.chGroup('welcome'), T.chGroup('obed_edom'), T.chGroup('facilities'), T.chGroup('others'), T.chGroup('zzz'), /class="chdir"/.test(HTML) && /class="chgh"/.test(HTML)],
     [0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, true]);
-  sc.eq('(⑨-3c 3-1) 소제목 떼기: 칸 이름이 소제목 → 대제목 · 글 앞 \'소제목: \' 뗌 · 진행 내용 = 그 칸 이름 · 중고등부 · 초등부 소식 · 모르는 꼴은 그대로',
+  sc.eq('(⑨-3c 3-1) 소제목 떼기: 칸 이름이 소제목 → 대제목 · 글 앞 \'소제목: \' 뗌 · 진행 내용 = 그 칸 이름 · 중고등부 · 초등부 이하 · 모르는 꼴은 그대로',
     J([T.chSub('장년부 관련 소식이나 대화', '이사 예정', 'adults'), T.chSub('진행 내용', '의자 정리', 'obed_edom'), T.chSub('방문자 관련 보고', 'x', 'welcome'),
       T.chSub('교회학교', '중고등부 소식: 교사 쉼', 'school'), T.chSub('교회학교', '영·유아·유치·초등소식 : 발표 연습', 'school'), T.chSub('시설', '조명: 깜빡', 'facilities'), T.chHand([{ id: 1, section_key: 'school', section_label: '교회학교', excerpt: '중고등부 소식: 수련회' }]).open[0].l]),
-    J([{ l: '장년부', x: '이사 예정' }, { l: '오벧에돔', x: '의자 정리' }, { l: '웰컴팀', x: 'x' }, { l: '중고등부', x: '교사 쉼' }, { l: '초등부 소식', x: '발표 연습' }, { l: '시설', x: '조명: 깜빡' }, '중고등부']));
+    J([{ l: '장년부', x: '이사 예정' }, { l: '오벧에돔', x: '의자 정리' }, { l: '웰컴팀', x: 'x' }, { l: '중고등부', x: '교사 쉼' }, { l: '초등부 이하', x: '발표 연습' }, { l: '시설', x: '조명: 깜빡' }, '중고등부']));
   sc.eq('(1202-C) 주간 보고 타일 — 이번 주 보고 · 쓴 분 · 상태 · 첫 글 · 알약 값 날짜 + 이름 · 로그인 전 · 오류 첫 줄 · 보고 없음',
     J([fw.chip, fw.head, fw.title, /^사역 방향 — /.test(fw.sub), fw.foot, fw.pill, fl.state, fl.chip, fe.state, fe.title, F('wrep', { st: 'ok', weeks: [] }).title]),
     ['11/29', '이번 주 보고', '박예시 · 제출', true, '보고 3편 · 3주', '11/29 박예시', 'login', '로그인', 'err', '부산 담당 교역자만 볼 수 있습니다', '최근 8주 부산 보고가 없습니다']);
@@ -3412,8 +3412,31 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [T.CH_SCHEMA, J(T.CH_FNS), /busan_handover_mark/.test(strip(HTML)), (strip(HTML).match(/chRpc\('([a-z_]+)'/g) || []).map(x => x.slice(7, -1)).sort().join(','), /\.schema\(CH_SCHEMA\)\.rpc\(fn/.test(ui), /\bsb\.from\(|CH\.sb\.from\(|\.from\('/.test(strip(ui)),
       /p_item: h\.raw, p_done:/.test(ui) && /p_item: '<숙지 id>', p_done: true/.test(FX.busan_handover_set_done['_부르는_법']), /\{ p_open_only: false \}/.test(ui), /\{ p_since: .*, p_until: end \}/.test(HTML.slice(HTML.indexOf('function chRange('), HTML.indexOf('const CH_YMD')))],
     ['report', ['busan_reports', 'busan_handover_list', 'minister_roster', 'weekly_submission_status', 'busan_handover_set_done'], false, 'busan_handover_list,busan_handover_set_done,busan_reports', true, false, true, true, true]);
-  sc.eq('(1202-C) 사본 없음 — 교회 연결 코드는 계정(FB.db)에 쓰지 않고 이 기기엔 이메일만(보고 · 이어받을 내용은 화면 메모리 CH)',
-    [/FB\.db|\.set\(|\.update\(/.test(strip(ui)), (strip(ui).match(/lsSet\(([A-Z_]+)/g) || []).join(','), /localStorage\.setItem/.test(strip(ui))], [false, 'lsSet(CH_EMAIL', false]);
+  sc.eq('(⑨-3b) 사본은 계정 chr 칸에만(chCol 한 곳 · set 은 chCol().doc 로만 · update 없음) · 이 기기엔 이메일만(보고 글 ✗)',
+    [(strip(ui).match(/FB\.db\.collection\(/g) || []).length === 1 && /function chCol\(\) \{ return FB\.db\.collection\('rota'\)\.doc\(FB\.team\)\.collection\('chr'\); \}/.test(ui)
+      && (strip(ui).match(/\.set\(/g) || []).length === (strip(ui).match(/b\.set\(chCol\(\)\.doc\(/g) || []).length && !/\.update\(/.test(strip(ui)) ? false : true, (strip(ui).match(/lsSet\(([A-Z_]+)/g) || []).join(','), /localStorage\.setItem/.test(strip(ui))], [false, 'lsSet(CH_EMAIL', false]);
+  // ── ⑨-3b 사본 12주 (지어낸 이름 · 가짜 id) ──
+  {
+    const U = T, td = '2026-12-02', bk = { people: [{ id: 'p1', name: '가온', email: 'ga@example.com' }, { id: 'p2', name: '나래', email: 'NA@example.com' }, { id: 'p3', name: '다솜' }, { id: 'p4', name: '라온', email: 'ra@example.com', del: 1 }] };
+    sc.eq('(⑨-3b) 읽는 분 이메일 = 고른 사람 중 이메일 있고 안 지운 분(작은 글자 — 로그인 이메일과 같은 꼴) · 차례 · 모르는 id 무시', U.chmOf(bk, ['p2', 'p1', 'p3', 'p4', 'zz']), ['ga@example.com', 'na@example.com']);
+    sc.eq('(⑨-3b) 남기는 첫 주 = 이번 주 포함 12주(12/2 → 9/13 주일) · id 는 안전한 글자만', [U.chKeepFrom(td), U.chCopyId({ id: 'a/b.c' })], ['2026-09-13', 'r_a_b_c']);
+    const rep = (id, wk, u) => ({ id, status: 'submitted', week: wk, meeting_date: wk, updated_at: u, author_name: '가온', details: { texts: { adults: '글' } } });
+    const L = [rep('n1', '2026-11-29', 'u2'), rep('n2', '2026-11-22', 'u1'), rep('n3', '2026-11-15', 'u1'), Object.assign(rep('d1', '2026-11-29', 'u1'), { status: 'draft' })];
+    const C = [{ id: 'r_n1', week: '2026-11-29', u: 'u1' }, { id: 'r_n2', week: '2026-11-22', u: 'u1' }, { id: 'r_g1', week: '2026-11-08', u: 'u1' }, { id: 'r_o1', week: '2026-10-25', u: 'u1' }, { id: 'r_old', week: '2026-08-30', u: 'u1' }, { id: 'hand', week: '', u: '' }];
+    const pl = U.chCopyPlan(L, C, td, '2026-10-11');
+    sc.eq('(⑨-3b) 맞추기: 고쳐진 원본(n1) · 새 보고(n3)만 씀 · 같은 것(n2) · 제출 안 된 것 ✗ · 12주 지난 것 지움 · 기간 안에서 사라진 원본(g1 · o1) 지움 · hand 는 따로',
+      [pl.put.map(r => r.id), pl.del.sort(), pl.held], [['n1', 'n3'], ['r_g1', 'r_o1', 'r_old'], 0]);
+    const many = C.concat([1, 2, 3].map(i => ({ id: 'r_x' + i, week: '2026-11-01', u: 'u' })));
+    sc.eq('(⑨-3b) 바깥 자료로 지우기 상한: 사라진 것이 3개 넘거나 받은 목록이 비면 지우지 않음(12주 지난 것만) · 기간 밖(8주 전보다 옛) 사본은 남김',
+      [U.chCopyPlan(L, many, td, '2026-10-11').del, U.chCopyPlan(L, many, td, '2026-10-11').held, U.chCopyPlan([], C, td, '2026-10-11').del, U.chCopyPlan(L, [{ id: 'r_k', week: '2026-09-20', u: 'u' }], td, '2026-10-11').del], [['r_old'], 5, ['r_old'], []]);
+    const f = U.chFromCopies([{ id: 'r_a', j: JSON.stringify(rep('a', '2026-11-29', 'u')), week: '2026-11-29', at: 5 }, { id: 'r_b', j: '{깨짐', week: '2026-11-29', at: 9 }, { id: 'r_c', j: JSON.stringify(rep('c', '2026-08-30', 'u')), week: '2026-08-30', at: 3 }, { id: 'hand', j: '[{"id":1}]', at: 7 }], td);
+    sc.eq('(⑨-3b) 사본 읽기: 깨진 글 · 12주 지난 것 빼고 · hand 는 목록 · 갱신 때 = 읽은 것 중 가장 늦은 때', [f.reps.map(r => r.id), f.hand.length, f.at], [['a'], 1, 7]);
+    sc.eq('(⑨-3b) 자리: 고른 분(chp)은 문서 맨 위 · 이메일(chm)은 cloudSave 가 책에서 · 목록 받기 전엔 chm 안 건드림 · 교역자는 chm 에 든 분만 사본(chCopyCan) · 화면 사본 띠 · 사본에선 이어받았음 단추 없음 · 메뉴 개발(HB 만)',
+      [/FB\.chp = d\.exists && Array\.isArray\(d\.data\(\)\.chp\)/.test(HTML), /if \(Array\.isArray\(FB\.chp\)\) data\.chm = chmOf\(S\.book, FB\.chp\);/.test(HTML), /FB\.chIn = !!\(d\.exists && FB\.user && \(d\.data\(\)\.chm \|\| \[\]\)\.includes\(FB\.user\.email\)\)/.test(HTML),
+        /\(FB\.role === 'staff' && !!FB\.chIn\)/.test(HTML), /저장된 사본입니다/.test(HTML), /\$\{ok \? `<button class="btn" data-act="chdone"/.test(HTML), /\$\{own \? `<button class="btn ghost" data-act="chpopen">/.test(HTML)], [true, true, true, true, true, true, true]);
+    const RU = fs.readFileSync(path.join(__dirname, 'rules', 'rota.rules'), 'utf8');
+    sc.eq('(⑨-3b) 규칙: chr 은 HB · chm 에 든 분만 읽고 쓰고 지움 · 정한 칸(j · week · u · at)만 · 글 크기 상한', [/function inCh\(\)/.test(RU), /match \/chr\/\{id\} \{\n\s+allow read, delete: if isOwner\(\) \|\| inCh\(\);/.test(RU), /hasOnly\(\['j', 'week', 'u', 'at'\]\)/.test(RU), /j\.size\(\) <= 200000/.test(RU)], [true, true, true, true]);
+  }
   sc.eq('(1202-C) 자리 — 교회 타일을 누르면 전체 페이지(로그인 전이면 코드 로그인 판) · 메뉴 계정 \'교회 로그아웃\' · 교역자도 누름 · 앱 로그아웃 때 함께',
     [/if \(t\.st === 'ch'\) \{ openPane\(\{ kind: 'mat', id,/.test(HTML), /if \(t && t\.st === 'ch'\) return paneCh\(P, t\);/.test(HTML), /chLoginHtml\(\)/.test(ui), /\$\{chAcctBtn\(\)\}<button class="btn ghost" data-act="logout">/.test(HTML),
       /STAFF_ACTS = new Set\(\['nobopen', 'chout'/.test(HTML), /async function fbLogout\(\)[^\n]*chOut\(true\)/.test(HTML), /data-act="chdone"/.test(ui) && /data-act="chundo"/.test(ui)], [true, true, true, true, true, true, true]);

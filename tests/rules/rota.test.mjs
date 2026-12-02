@@ -187,6 +187,20 @@ await t('A HB 는 출석 현황 사본을 쓴다', allOk(hb.doc('rota/hb/gs/att'
 await t('A 팀 교역자는 출석 현황 사본을 읽기만', allOk(ra.doc('rota/hb/gs/att').get()), true);
 await t('A 팀 교역자는 출석 현황 사본에 못 쓰고 못 지운다', allFail(ra.doc('rota/hb/gs/att').set({ v: 2 }), ra.doc('rota/hb/gs/att').delete()), true);
 await t('A 부산 성도(예배위원 · 예배팀 승인) · 팀 밖 · 로그인 안 함은 출석 현황 사본을 못 읽는다', allFail(sd.doc('rota/hb/gs/att').get(), out.doc('rota/hb/gs/att').get(), anon.doc('rota/hb/gs/att').get()), true);
+// ── 1130 ⑨-3b 교회 보고 사본(chr) — HB + HB 가 고른 분(chm)만. 지어낸 이메일 · 가짜 id ──
+const CR = (w) => ({ j: '{"id":"00000000-0000-4000-8000-000000000001"}', week: w, u: 'u1', at: 1 });
+await t('3b chm 을 정하기 전엔 팀 교역자도 사본을 못 읽는다', ga.doc('rota/hb/chr/r_x').get(), false);
+await t('3b HB 는 사본을 쓰고 읽는다', hb.doc('rota/hb/chr/r_a').set(CR('2026-11-29')).then(() => hb.collection('rota/hb/chr').get()), true);
+await t('3b HB 가 고른 분(chm) 정함', hb.doc('rota/hb').set({ chp: ['p1'], chm: ['ga@example.com'] }, { merge: true }), true);
+await t('3b 고른 교역자는 사본을 읽는다(모두 · 하나)', allOk(ga.collection('rota/hb/chr').get(), ga.doc('rota/hb/chr/r_a').get()), true);
+await t('3b 고른 교역자는 사본을 쓰고 지운다(교회 로그인해 읽을 때 · 12주 지난 것)', allOk(ga.doc('rota/hb/chr/r_b').set(CR('2026-11-22')), ga.doc('rota/hb/chr/r_b').delete()), true);
+await t('3b 정한 칸 밖 · 글이 아닌 j · at 없음은 못 쓴다', allFail(ga.doc('rota/hb/chr/r_c').set(Object.assign(CR('w'), { name: 'x' })), ga.doc('rota/hb/chr/r_c').set({ j: 5, week: 'w', u: '', at: 1 }), hb.doc('rota/hb/chr/r_c').set({ j: '', week: 'w', u: '' })), true);
+await t('3b 너무 큰 글은 못 쓴다', hb.doc('rota/hb/chr/r_d').set(Object.assign(CR('w'), { j: 'x'.repeat(200001) })), false);
+await t('3b 팀이지만 안 고른 교역자 · 팀 밖 · 이메일 확인 안 됨 · 로그인 안 함은 못 읽고 못 쓴다', allFail(ra.doc('rota/hb/chr/r_a').get(), ra.collection('rota/hb/chr').get(), ra.doc('rota/hb/chr/r_e').set(CR('w')), out.doc('rota/hb/chr/r_a').get(), gaUnver.doc('rota/hb/chr/r_a').get(), anon.doc('rota/hb/chr/r_a').get()), true);
+await t('3b 부산 성도(승인)는 사본을 못 읽는다', sd.doc('rota/hb/chr/r_a').get(), false);
+await t('3b 고른 교역자는 고른 명단(chm)을 스스로 못 바꾼다', ga.doc('rota/hb').set({ chm: ['ga@example.com', 'zz@example.com'] }, { merge: true }), false);
+await t('3b HB 가 빼면 바로 못 읽는다', hb.doc('rota/hb').set({ chm: [] }, { merge: true }).then(() => ga.doc('rota/hb/chr/r_a').get()), false);
+await hb.doc('rota/hb').set({ chm: ['ga@example.com'] }, { merge: true });
 await t('B2 HB 가 풀면(no) 부산 표도 바로 막힌다', hb.doc('rota/hb/rjoin/usd').set({ st: 'no', dat: 5, by: 'hb' }, { merge: true }).then(() => sd.doc('rota/hb/gs/bserve').get()), false);
 await t('팀에서 빠지면(HB 가 이메일 지움) 더는 못 읽는다', hb.doc('rota/hb').set({ team: ['ra@example.com'] }, { merge: true }).then(() => ga.doc('rota/hb').get()), false);
 await t('… 구글 자료 표도 못 읽는다', ga.doc('rota/hb/gs/bteam').get(), false);

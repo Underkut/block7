@@ -51,7 +51,7 @@ const hb = await device('HB');
 ok('① (S3) 빈 기기는 로그인 문 ⓐ — 섬김 로테이션 · 구글 · 관리자 로그인(접힘)', await hb.evaluate(() => [gateStage(), /섬김 로테이션/.test($('#gate').innerText), !!document.querySelector('#gate [data-act="gtgoogle"]'), !!document.querySelector('#gate .ga.open'), document.title]), ['a', true, true, false, '섬김 로테이션']);
 await hbLogin(hb);
 await until(() => hb.evaluate(() => FB.role === 'owner' && FB.synced));
-ok('① HB 는 주인(owner) · 사람 탭 있음 · 자료 그대로', await state(hb), { role: 'owner', synced: true, tabs: ['week', 'month', 'busan', 'people'], people: 2, err: '' });
+ok('① HB 는 주인(owner) · 사람 탭 있음 · 자료 그대로', await state(hb), { role: 'owner', synced: true, tabs: ['week', 'month', 'serve', 'busan', 'people'], people: 2, err: '' });
 const d1 = await until(async () => { const d = await getDoc('rota/' + HB); return d && d.team ? d : null; });
 ok('① HB 앱이 team(들어올 이메일)을 문서에 적었다', d1 && d1.team, ['ga@example.com']);
 ok('① 빈 기기 로그인으로 계정 자료가 줄지 않았다', [d1.b18.people.length, d1.b18.visits.length, d1.b18.slots.length], [2, 2, 1]);

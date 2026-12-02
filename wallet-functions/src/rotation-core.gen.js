@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-5';
+const APP_VERSION = 'v. 26-1202-6';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3666,7 +3666,7 @@ function chWeeks(list) {
 // 숙지 줄 소제목 떼기(3-1, HB 12/2) — 교회 화면 칸 안 소제목 → 대제목. HB 가 적어 준 것만 · 표에 없는 꼴은 그대로(짐작 ✗)
 // 값 '' = 그 칸 이름(CH_DEPT[section_key]) 그대로. 교회 답(소제목 꼴)이 오면 여기에 더한다
 const CH_SUBS = { '장년부 관련 소식이나 대화': '장년부', '청년부 모임과 성도 소식, 대화': '청년부', '진행 내용': '', '새가족 관련 보고': '새가족 현황', '방문자 관련 보고': '웰컴팀',
-  '중고등부 소식': '중고등부', '영·유아·유치·초등소식': '초등부 소식', '영·유아·유치·초등 소식': '초등부 소식' };
+  '중고등부 소식': '중고등부', '영·유아·유치·초등소식': '초등부 이하', '영·유아·유치·초등 소식': '초등부 이하' };
 function chSub(l, x, key) {
   const main = v => v || CH_DEPT[key] || l; l = String(l || ''); x = String(x || '');
   for (const sub of Object.keys(CH_SUBS)) { const m = x.match(new RegExp('^\\s*' + sub.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：]\\s*'));
@@ -3708,6 +3708,28 @@ function chFace(t, ch, h, today) {
     sub: r.rows[0] ? r.rows[0].l + ' — ' + mtShort(r.rows[0].x, 36) : r.info[0] ? r.info[0].l + ' ' + mtShort(r.info[0].x, 30) : '', foot: '보고 ' + n + '편 · ' + W.length + '주', dots: Math.min(W.length, 6), pill: mdOf(w.week) + (r.who ? ' ' + r.who : '') };
 }
 // 미리보기(?demo=1) · 시험용 — 교회 시험 자료와 같은 꼴(칸 이름 · UTC 시각 · texts 키). 이름은 모두 지어낸 것
+/* 보고 사본 12주(1130 ⑨-3b, HB 12/2 — 담임목사님 YES) — rota/{HB}/chr/{r_보고 id | hand}, 한 장 = 교회가 준 꼴 그대로(j, 글)
+   읽는 분 = HB + HB 가 고른 분(문서 맨 위 chp = 사람 id → chm = 그분들 이메일, 보안 규칙 inCh 가 봄). 교회 로그인해 읽을 때 바뀐 것만 쓰고(원본 updated_at 따라감),
+   이번 주 포함 12주 지난 보고는 지운다. 교회가 돌려준 기간 안에서 사라진 보고(원본 지움 · 제출 취소)도 지우되 한 번에 CH_DEL_MAX 까지 — 넘거나 받은 것이 비면 지우지 않는다(바깥 자료로 지우기 상한) */
+const CH_KEEP_W = 12, CH_DEL_MAX = 3;
+function chmOf(book, ids) { const set = new Set(Array.isArray(ids) ? ids : []); return [...new Set(live(normBook(book).people).filter(p => set.has(p.id) && p.email).map(p => String(p.email)))].sort().slice(0, 20); }
+function chKeepFrom(today) { return addDays(sunOf(today), -7 * (CH_KEEP_W - 1)); }   // 이 주일부터 남김(이번 주 포함 12주)
+function chCopyId(r) { return 'r_' + String(r.id).replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 80); }
+function chCopyPlan(liveList, copies, today, since) {
+  const L = (Array.isArray(liveList) ? liveList : []).filter(r => chReport(r)), C = (Array.isArray(copies) ? copies : []).filter(c => c && c.id && c.id !== 'hand');
+  const keep = chKeepFrom(today), have = {}, ids = new Set(L.map(chCopyId)); for (const c of C) have[c.id] = c;
+  const put = L.filter(r => { const c = have[chCopyId(r)]; return chReport(r).week >= keep && (!c || c.u !== String(r.updated_at || '')); });
+  const old = C.filter(c => !c.week || c.week < keep).map(c => c.id);
+  const gone = C.filter(c => c.week >= keep && since && c.week >= since && !ids.has(c.id)).map(c => c.id), hold = gone.length > CH_DEL_MAX || (!L.length && gone.length > 0);
+  return { put, del: old.concat(hold ? [] : gone), held: hold ? gone.length : 0 };
+}
+function chFromCopies(docs, today) {
+  const keep = chKeepFrom(today), reps = []; let hand = null, at = 0;
+  for (const d of Array.isArray(docs) ? docs : []) { if (!d || typeof d.j !== 'string') continue; let v; try { v = JSON.parse(d.j); } catch (_) { continue; }
+    at = Math.max(at, +d.at || 0);
+    if (d.id === 'hand') { if (Array.isArray(v)) hand = v; } else if (v && typeof v === 'object' && d.week >= keep) reps.push(v); }
+  return { reps, hand, at };
+}
 function chDemo(today) {
   const s0 = sunOf(today), wk = i => addDays(s0, -7 * i), ts = (d, h) => d + 'T' + String(h).padStart(2, '0') + ':00:00.000+00:00', id = n => '00000000-0000-4000-8000-' + String(n).padStart(12, '0');
   const rep = (i, who, st, texts, cm) => ({ id: id(100 + i), week: wk(i), meeting_date: wk(i), author_id: id(who.length), author_name: who, status: st,
