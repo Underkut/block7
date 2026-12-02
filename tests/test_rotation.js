@@ -3445,11 +3445,11 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1202-C) 이어받을 내용 타일 — 열린 것 수(경고 알약) · 맨 위 줄 · 배지 = 열린 것 + 출석 챙길 분 · 로그인 전 = 로그인 자리',
     J([fo.chip, fo.warn, fo.title, fo.badge, fo2.badge, fo2.foot, F('hand', { st: 'out' }).state, F('hand', { st: 'out' }).pill, F('hand', { st: 'ok', hand: T.chHand([]), weeks: [] }).title]),
     ['4건', true, '예배팀 · 중고등부 · 시설 · 전체 방향', 4, 6, '출석 현황 챙길 분 2', 'login', '로그인', '지금 이어받을 것이 없습니다']);
-  sc.eq('(⑨-3c A) 이름: 새가족 교육 · 웰컴팀 · 새가족 현황(훈련 · 환영 ✗) · 기타 사역 정보 접기(처음 접힘) · 주 알약은 제목줄 안(고정) · 좌우 밀기 · ← →',
-  [/training: '새가족 교육'/.test(HTML), /welcome: '웰컴팀'/.test(HTML), /newcomers: '새가족 현황'/.test(HTML), !/'훈련'|'환영'/.test(HTML), /기타 사역 정보/.test(HTML) && /data-k="\$\{ik\}"/.test(HTML),
+  sc.eq('(⑨-3c A) 이름: 새가족 교육 · 웰컴팀 · 새가족 현황(훈련 · 환영 ✗) · 기타 사역 정보 = 접지 않고 숫자 한 줄(1202-U ⑤ 8-1) · 주 알약은 제목줄 안(고정) · 좌우 밀기 · ← →',
+  [/training: '새가족 교육'/.test(HTML), /welcome: '웰컴팀'/.test(HTML), /newcomers: '새가족 현황'/.test(HTML), !/'훈련'|'환영'/.test(HTML), /class="wnums"/.test(HTML) && !/data-k="\$\{ik\}"/.test(HTML),
     /\.replace\(\/<\\\/div>\$\/, seg \+ '<\/div>'\)/.test(HTML), /function chWk\(/.test(HTML) && /ArrowLeft/.test(HTML)], [true, true, true, true, true, true, true]);
   sc.eq('(⑨-3c 시안 A) 묶음: 사역 방향 0 · 장년 · 중고등 · 교회학교 1 · 새가족 현황 · 교육 · 웰컴팀 · 오벧에돔 2 · 시설 · 그 외 · 모르는 키 3 · 화면은 옅은 바탕 + 묶음 제목',
-    [T.chGroup('direction'), T.chGroup('adults'), T.chGroup('youth'), T.chGroup('school'), T.chGroup('visitors'), T.chGroup('training'), T.chGroup('welcome'), T.chGroup('obed_edom'), T.chGroup('facilities'), T.chGroup('others'), T.chGroup('zzz'), /class="chdir"/.test(HTML) && /class="chgh"/.test(HTML)],
+    [T.chGroup('direction'), T.chGroup('adults'), T.chGroup('youth'), T.chGroup('school'), T.chGroup('visitors'), T.chGroup('training'), T.chGroup('welcome'), T.chGroup('obed_edom'), T.chGroup('facilities'), T.chGroup('others'), T.chGroup('zzz'), /class="wdir"/.test(HTML) && /class="wgh"/.test(HTML)],
     [0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, true]);
   sc.eq('(⑨-3c 3-1 · 교회 답 12/2) 소제목: 줄 맨 앞 접두어 넷만 뗌(여러 줄 · sections 뒤 빈 줄 뒤 texts) · 교회학교 = 중고등부 / 초등부 이하 / 둘 다 · 모르면 교회학교 · 접두어 아닌 콜론은 그대로',
     J([T.chSub('장년부 관련 소식이나 대화', '이사 예정', 'adults'), T.chSub('진행 내용', '의자 정리', 'obed_edom'), T.chSub('방문자 관련 보고', 'x', 'welcome'),
@@ -3520,8 +3520,8 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(⑨-4) 부르는 함수 = 교회 표(CH_FNS)에 셀 케어 둘만 더함 · 오류: 부산 담당 밖(P0001 forbidden) · 로그인 안 함(42501 permission denied for function)',
     [T.CH_FNS.includes('busan_cell_reports'), T.CH_FNS.includes('busan_pastoral_notes'), T.CH_FNS.length, T.chErr(E['부산_담당이_아닐_때'], 'call').k, T.chErr({ code: '42501', message: 'permission denied for function busan_cell_reports' }, 'call').k],
     [true, true, 7, 'forbidden', 'expired']);
-  sc.eq('(⑨-4) 셀 케어의 주 = 월요일 시작(교회 보고서는 주일) · 읽을 범위 = 이번 주(월 ~ 일)까지 여덟 주',
-    [T.monOf('2026-11-29'), T.monOf('2026-11-30'), T.monOf('2026-12-02'), J(T.ccRange('2026-12-02'))], ['2026-11-23', '2026-11-30', '2026-11-30', { p_since: '2026-10-12', p_until: '2026-12-06' }]);
+  sc.eq('(⑨-4) 셀 케어의 주 = 월요일 시작(교회 보고서는 주일) · 읽을 범위 = 이번 주(월 ~ 일)까지 열두 주(1202-U ⑤ 물음 7 — 8 → 12)',
+    [T.monOf('2026-11-29'), T.monOf('2026-11-30'), T.monOf('2026-12-02'), J(T.ccRange('2026-12-02')), J(T.ccRange('2026-12-02', 8))], ['2026-11-23', '2026-11-30', '2026-11-30', { p_since: '2026-09-14', p_until: '2026-12-06' }, { p_since: '2026-10-12', p_until: '2026-12-06' }]);
   const draft = Object.assign({}, R[0], { id: 'dx', status: 'draft' }), rr = Object.assign({}, R[0], { id: 'rq', cell_name: '부산 가나셀', status: 'revision_requested', review_status: 'zz', week_start: '2026-11-16' });
   const W = T.ccWeeks(R.concat([draft, rr, null, { id: 'nw', status: 'submitted' }]));
   sc.eq('(⑨-4) 셀 보고 주 묶기 — 새 주 먼저 · 주 안은 셀 이름순 · 작성 중 · 주 없는 줄 버림 · 수정 요청은 받음(화면 이름 그대로, 모르는 확인 값은 글 그대로)',
@@ -3542,14 +3542,14 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const fc = T.ccFace(tl('cellr'), okc, '2026-11-25'), fc2 = T.ccFace(tl('cellr'), okc, '2026-12-02'), fn = T.ccFace(tl('news'), okc, '2026-12-02');
   sc.eq('(⑨-4) 셀 보고 타일 — 이번 주 셀 수 · 교역자 관심 필요(경고 알약 · 배지 · 이름) · 모임 · 못 모임 · 참석 · 지난 주면 날짜',
     J([fc.chip, fc.warn, fc.head, fc.title, fc.sub, fc.foot, fc.badge, fc.pill, fc2.head]),
-    ['관심 1', true, '이번 주 셀 보고 2곳', '부산 서면셀 · 부산 해운대셀', '모임 1 · 못 모임 1 · 참석 2', '11/29 제출', 1, '11/23 2곳', '11/23 주 셀 보고 2곳']);
+    ['관심 1', true, '이번 주 셀 보고 2셀', '부산 서면셀 · 부산 해운대셀', '모임 1 · 못 모임 1 · 참석 2', '11/29 제출', 1, '11/23 2셀', '11/23 주 셀 보고 2셀']);
   const need = T.ccFace(tl('news'), { st: 'ok', notes: T.ccNoteWeeks(N.concat([Object.assign({}, N[1], { id: 'q', met_on: '2026-11-30', acknowledged_name: null, acknowledged_at: null })])) }, '2026-12-02');
   sc.eq('(⑨-4) 성도 동정 타일 — 맨 위 = 가장 최근 동정(만난 날 · 방법 · 이름 · 구분) · 목사님 확인 필요인데 아직 확인 전이면 경고 알약 · 배지(확인된 것은 안 셈)',
-    J([fn.chip, !!fn.warn, fn.head, fn.title, fn.foot, fn.badge === undefined, fn.pill, need.chip, need.warn, need.badge]), ['3일 전', false, '11/29 · 대면 심방', '최예시 · 건강', '동정 2건 · 2주', true, '11/29 최예시', '확인 1', true, 1]);
+    J([fn.chip, !!fn.warn, fn.head, fn.title, fn.foot, fn.badge === undefined, fn.pill, need.chip, need.warn, need.badge]), ['3일 전', false, '11/29 · 대면 심방', '최예시 · 건강', '동정 2건 · 2주', true, '11/29 최예시', '확인 필요 1', true, 1]);
   sc.eq('(⑨-4) 로그인 전 = 로그인 자리(같은 계정 안내) · 읽는 중 · 오류 첫 줄 · 비었을 때 · mtFace 가 cc 타일을 ccFace 로',
     J([T.ccFace(tl('news'), { st: 'out' }).state, T.ccFace(tl('news'), { st: 'out' }).foot, T.ccFace(tl('cellr'), { st: 'busy' }).title, T.ccFace(tl('cellr'), { st: 'err', err: '부산 담당 교역자만 볼 수 있습니다\n셀 케어에서 허락한 분만 열립니다' }).title,
       T.ccFace(tl('cellr'), { st: 'ok', rep: [] }).title, T.ccFace(tl('news'), { st: 'ok', notes: [] }).title, T.mtFace(tl('cellr'), { cc: okc, today: '2026-11-25' }).chip, tl('cellr').st, tl('news').st]),
-    ['login', '셀 케어와 같은 계정 · 6자리 코드', '셀 케어를 읽는 중입니다', '부산 담당 교역자만 볼 수 있습니다', '최근 8주 부산 셀 보고가 없습니다', '최근 8주 부산 성도 동정이 없습니다', '관심 1', 'cc', 'cc']);
+    ['login', '셀 케어와 같은 계정 · 6자리 코드', '셀 케어를 읽는 중입니다', '부산 담당 교역자만 볼 수 있습니다', '최근 12주 부산 셀 보고가 없습니다', '최근 12주 부산 성도 동정이 없습니다', '관심 1', 'cc', 'cc']);
   // ── 본인만 보는 사본 ──
   const td = '2026-12-02', rg = T.ccRange(td), wkj = (list, w) => JSON.stringify(list.filter(x => x.week_start === w));
   const rep = (id, w, u) => Object.assign({}, R[0], { id, week_start: w, updated_at: u || 'u1' });
@@ -3561,7 +3561,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     J([pl.put.map(x => x.id), pl.del.sort(), pl.held, JSON.parse(pl.put[0].j).map(x => x.id)]), [['c_2026-11-16', 'c_2026-11-30'], ['c_2026-08-31', 'c_2026-11-02'], 0, ['c']]);
   const many = C.concat(['2026-10-19', '2026-10-26', '2026-11-09'].map(w => ({ id: 'c_' + w, k: 'c', week: w, j: '[]' })));
   sc.eq('(⑨-4) 바깥 자료로 지우기 상한 — 사라진 주가 3개 넘거나 받은 것이 비면 지우지 않음(12주 지난 것만) · 기간 밖(8주 전보다 옛) 사본은 남김 · 너무 큰 주는 쓰지 않음',
-    J([T.ccCopyPlan('c', L, many, td, rg).del, T.ccCopyPlan('c', L, many, td, rg).held, T.ccCopyPlan('c', [], C, td, rg).del, T.ccCopyPlan('c', L, [{ id: 'c_2026-09-21', k: 'c', week: '2026-09-21', j: '[]' }], td, rg).del,
+    J([T.ccCopyPlan('c', L, many, td, rg).del, T.ccCopyPlan('c', L, many, td, rg).held, T.ccCopyPlan('c', [], C, td, rg).del, T.ccCopyPlan('c', L, [{ id: 'c_2026-09-21', k: 'c', week: '2026-09-21', j: '[]' }], td, T.ccRange(td, 8)).del,
       T.ccCopyPlan('c', [Object.assign(rep('big', '2026-11-30'), { grace_notes: 'x'.repeat(T.CC_J_MAX) })], [], td, rg).put.length]),
     [['c_2026-08-31'], 4, ['c_2026-08-31'], [], 0]);
   const pn = T.ccCopyPlan('n', N, [], '2026-11-30', T.ccRange('2026-11-30'));
@@ -3635,15 +3635,93 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const fc = T.ccFace(tl('cellr'), { st: 'ok', rep: T.ccWeeks(R.concat([st, dup])) }, '2026-11-25'), f0 = T.ccFace(tl('cellr'), { st: 'ok', rep: T.ccWeeks(R) }, '2026-11-25');
   sc.eq('(1202-U ③) 13 셀 보고 카드: 첫 줄 n곳 = 보고를 낸 셀 수(같은 셀 두 편은 하나) · 큰 글 = 낸 셀만 리더 셀(남장년2 = 교역자 셀 · 리더 이름을 모르면 셀 이름) · 넷째 줄 = 가장 늦은 제출일 M/D 제출(한국 날짜)',
     J([fc.head, fc.title, fc.foot, fc.pill, f0.head, f0.title, f0.foot, f0.chip, f0.badge]),
-    ['이번 주 셀 보고 3곳', '교역자 셀 · 부산 서면셀 · 부산 해운대셀', '11/30 제출', '11/23 3곳', '이번 주 셀 보고 2곳', '부산 서면셀 · 부산 해운대셀', '11/29 제출', '관심 1', 1]);
+    ['이번 주 셀 보고 3셀', '교역자 셀 · 부산 서면셀 · 부산 해운대셀', '11/30 제출', '11/23 3셀', '이번 주 셀 보고 2셀', '부산 서면셀 · 부산 해운대셀', '11/29 제출', '관심 1', 1]);
   // 14 성도 동정 카드 우상단 = 며칠 전
   sc.eq('(1202-U ③) 14 며칠 전: 오늘 · 14일까지 N일 전 · 15일부터 M주 전 · 12주부터 P달 전 · 앞날 · 모름은 날짜 그대로 · 비면 비움',
     [['2026-12-02', '2026-12-01', '2026-11-18', '2026-11-17', '2026-09-10', '2026-09-09', '2026-06-02', '2025-11-02', '2026-12-05', ''].map(d => T.agoLabel(d, '2026-12-02')), T.agoLabel('2026-11-29', '')],
     [['오늘', '1일 전', '14일 전', '2주 전', '11주 전', '2달 전', '6달 전', '13달 전', '12/5', ''], '11/29']);
   const fnw = T.ccFace(tl('news'), { st: 'ok', notes: T.ccNoteWeeks(N) }, '2026-12-02'), need = T.ccFace(tl('news'), { st: 'ok', notes: T.ccNoteWeeks(N.concat([Object.assign({}, N[1], { id: 'q', met_on: '2026-11-30', acknowledged_name: null, acknowledged_at: null })])) }, '2026-12-02');
   sc.eq('(1202-U ③) 14 성도 동정 카드: 우상단 = 가장 최근 동정이 며칠 전(MM/DD ✗) · 목사님 확인 필요가 남았으면 그 알림이 먼저',
-    J([fnw.chip, !!fnw.warn, fnw.head, need.chip, need.warn]), ['3일 전', false, '11/29 · 대면 심방', '확인 1', true]);
+    J([fnw.chip, !!fnw.warn, fnw.head, need.chip, need.warn]), ['3일 전', false, '11/29 · 대면 심방', '확인 필요 1', true]);
   sc.eq('(1202-U ③) 셀 케어 · 교회에 쓰는 것 없음 · 책 쓰는 칸 그대로 · 셀리더 이름 칸을 짐작해 읽지 않음',
     [/WRITE_FIELD = 'b18';/.test(HTML), /leader_name|cell_leader|leader:\s*chText\(r\./.test(m[1])], [true, false]);
+}
+// (1202-U ⑤) 보고 화면 구현(HB 12/2 — 일곱 물음 추천대로 + A 확인 상태 빼기 + B 셀리더 임시 이름). 이름은 모두 지어낸 것
+{
+  const c5 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN }; vm.createContext(c5);
+  vm.runInContext(m[1] + ';this.T = { CC_ORDER, CC_WEEKS, CC_KEEP_W, CC_STAFF_CELLS, ccWeeks, ccCellRank, ccCellName, ccAttLines, ccWeekSum, ccMissCells, ccNewsTabs, ccNoteWeeks, ccNeed, ccLeader, ccCellTag, cclClean, CCL_LEN, ccFace, ccRange, chMark, chNames, chLines, chView, chWeeks, chIsNone, mtTile };', c5);
+  const T = c5.T, J = x => JSON.parse(JSON.stringify(x));
+  const XF = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'cellcare-busan-sample.json'), 'utf8')), R = XF.busan_cell_reports.result, N = XF.busan_pastoral_notes.result;
+  const rc = (id, cell, more) => Object.assign({}, R[0], { id, cell_name: cell }, more || {});
+  const W = T.ccWeeks([rc('a', '부산 여장년2셀'), rc('b', '부산 해운대셀'), rc('c', '청년2'), rc('d', '부산 남장년1셀'), rc('e', '부산 가나셀'), rc('f', '부산 청년1셀')]);
+  sc.eq('(1202-U ⑤ 8-2-3) 셀 차례 = 청년1 → 청년2 → 남장년1 → 남장년2 → 여장년1 → 여장년2 · 그 밖의 셀은 뒤에 이름순 · 화면 이름 = 앞 부산 · 끝 셀 걷고 \' 셀\'',
+    [T.CC_ORDER.join(), W[0].reps.map(r => r.cell), ['부산 청년1셀', '남장년2', '부산 해운대셀', '', null].map(T.ccCellName)],
+    ['청년1,청년2,남장년1,남장년2,여장년1,여장년2', ['부산 청년1셀', '청년2', '부산 남장년1셀', '부산 여장년2셀', '부산 가나셀', '부산 해운대셀'], ['청년1 셀', '남장년2 셀', '해운대 셀', '셀', '셀']]);
+  const at = T.ccWeeks([rc('x', '청년1', { attendance: [{ name: '가가', status: 'present' }, { name: '나나', status: 'absent', absence_reason: '출장' }, { name: '다다', status: 'unknown' }, { name: '라라', status: 'present' }, { name: '마마', status: 'absent' }, { name: '바바', status: 'zz' }] })])[0].reps[0];
+  sc.eq('(1202-U ⑤ 8-2-4) 출석 세 줄 = 참석 N 이름 · 결석 N 이름(사유) · 미확인 N 이름 — 빈 줄은 뺌 · 모르는 상태는 미확인 줄에 그 글과 함께(짐작 ✗)',
+    J([T.ccAttLines(at), T.ccAttLines({ att: [{ name: '가가', st: 'present' }] }).map(x => x.k), T.ccAttLines({}).length]),
+    [[{ k: 'P', l: '참석', n: 2, who: [{ name: '가가', why: '' }, { name: '라라', why: '' }] }, { k: 'A', l: '결석', n: 2, who: [{ name: '나나', why: '출장' }, { name: '마마', why: '' }] },
+      { k: 'U', l: '미확인', n: 2, who: [{ name: '다다', why: '' }, { name: '바바', why: 'zz' }] }], ['P'], 0]);
+  const wk = T.ccWeeks(R.concat([rc('dup', '부산 해운대셀')]))[0].reps;
+  sc.eq('(1202-U ⑤ 8-2-6 · 물음 5) 한 줄 요약 = 셀 수(같은 셀 두 편은 하나) · 모임 · 못 모임 · 참석 · 관심 필요 · 보고가 안 보이는 셀 = 여섯 셀 중 없는 것(남장년2 를 내면 빠짐)',
+    J([T.ccWeekSum(wk), T.ccMissCells(wk), T.ccMissCells(T.ccWeeks([rc('m', '부산 남장년2셀'), rc('n', '청년1')])[0].reps), T.ccWeekSum([])]),
+    [{ cells: 2, met: 2, miss: 1, nP: 4, hot: 2 }, T.CC_ORDER, ['청년2', '남장년1', '여장년1', '여장년2'], { cells: 0, met: 0, miss: 0, nP: 0, hot: 0 }]);
+  // 성도 동정 — 12주 · '전체' 알약 · 확인 필요만
+  const NW = T.ccNoteWeeks(N), tabs = T.ccNewsTabs(NW);
+  sc.eq('(1202-U ⑤ 8-3 · 물음 6 · 7) 셀 보고 · 동정 모두 12주(이번 주 월요일 포함 — 12/2 기준 9/14 ~) · 동정 알약 = 맨 앞 전체(모든 건 · 주 수) + 동정이 있는 주만 · 없으면 알약 없음',
+    J([T.CC_WEEKS, T.CC_KEEP_W, T.ccRange('2026-12-02').p_since, tabs.map(x => [x.week, x.notes.length]), tabs[0].all, tabs[0].n, T.ccNewsTabs([]).length]),
+    [12, 12, '2026-09-14', [['all', 2], ['2026-11-23', 1], ['2026-11-16', 1]], true, 2, 0]);
+  const unack = Object.assign({}, N[1], { id: 'q', met_on: '2026-11-30', acknowledged_name: null, acknowledged_at: null }), NW2 = T.ccNoteWeeks(N.concat([unack]));
+  const fnw = T.ccFace(T.mtTile('news'), { st: 'ok', notes: NW2 }, '2026-12-02');
+  sc.eq('(1202-U ⑤ A) 확인 상태는 빼고 \'필요\' 만 — 목사님 확인 필요 + 아직 확인 안 된 것만 셈 · 타일 알약 \'확인 필요 n\' (이미 확인된 것 ✗)',
+    J([NW2.reduce((a, w) => a.concat(w.notes), []).map(n => [n.id.slice(-3), T.ccNeed(n)]), fnw.chip, fnw.badge, T.ccNeed(null)]),
+    [[['q', true], ['601', false], ['602', false]], '확인 필요 1', 1, false]);
+  // 셀리더 — 교역자 셀 > 셀 케어가 준 이름 > HB 임시 이름(ccl) > 셀 이름만
+  const L = { '청년1': '한가상', '남장년2': '두가상' };
+  sc.eq('(1202-U ⑤ B) 셀리더 차례: 교역자 셀(남장년2 — 임시 이름이 있어도) > 셀 케어가 준 이름 > HB 임시 이름(셀 키로 맞춤) > 없음(셀 이름 그대로)',
+    [T.ccLeader('부산 남장년2셀', '', L), T.ccLeader('남장년2', '세가상', L), T.ccLeader('청년1', '세가상', L), T.ccLeader('부산 청년1셀', '', L), T.ccLeader('청년1 셀', ' ', L), T.ccLeader('청년2', '', L), T.ccLeader('청년1', '', null), T.ccLeader('청년1', ''),
+      T.ccCellTag('부산 청년1셀', '', L), T.ccCellTag('부산 청년2셀', '', L), T.ccCellTag('남장년2', '', L)],
+    ['교역자', '교역자', '세가상', '한가상', '한가상', '', '', '', '한가상 셀', '부산 청년2셀', '교역자 셀']);
+  sc.eq('(1202-U ⑤ B) 임시 이름 다듬기 — 키 = 셀 키(부산 · 셀 · 빈칸 걷음) · 앞뒤 빈칸 · 20자 · 빈 것 · 교역자 셀 · 글 아닌 값 버림 · 30셀까지 · 모르는 꼴은 빈 것',
+    J([T.cclClean({ '부산 청년1셀': '  한  가상 ', '청년2': '', '남장년2': '두가상', '여장년1': 'ㄱ'.repeat(30), '여장년2': 5, '': '가' }), T.cclClean(null), T.cclClean(['가']),
+      Object.keys(T.cclClean(Object.fromEntries(Array.from({ length: 40 }, (_, i) => ['셀' + i + 'x', '가'])))).length]),
+    [{ '청년1': '한 가상', '여장년1': 'ㄱ'.repeat(20) }, {}, {}, 30]);
+  const fc = T.ccFace(T.mtTile('cellr'), { st: 'ok', rep: T.ccWeeks([rc('a', '부산 여장년1셀'), rc('b', '부산 청년1셀'), rc('c', '부산 남장년2셀')]), ccl: { '여장년1': '세가상' } }, '2026-11-25');
+  sc.eq('(1202-U ⑤ B · 8-2-6) 셀 보고 타일도 셀 차례 · 임시 이름 · \'곳\' → \'셀\'', [fc.title, fc.head, fc.pill], ['부산 청년1셀 · 교역자 셀 · 세가상 셀', '이번 주 셀 보고 3셀', '11/23 3셀']);
+  // 주간 보고 글 — 나온 분 · 부탁 문장 · 점 목록 · 적은 것 없음 · 숫자 한 줄
+  const txt = '- 가온누 성도님 가정이 이사합니다.\n- 장누리 형제가 왔고 기뻐하는 학생이 있었습니다. 새가족 성도님 둘 · 중고등부 학생 · 우리 형제 · 어르신홍길동 성도님 · 다슬 자매.\n- 다음 교역자께서 전화로 안부를 여쭤 주시면 좋겠습니다. 다 같이 식사합니다.';
+  sc.eq('(1202-U ⑤ 물음 1) 나온 분 = \'이름 + 성도님 · 형제 · 자매 · 학생 · 권사님 · 집사님\' 꼴만 · 이름 2 ~ 4자 · 앞이 한글이면 ✗ · 꾸미는 말(끝 는 · 은 · 한 …) · 부서 · 갈래 말 ✗ · 같은 이름 한 번',
+    J([T.chNames(txt), T.chNames('도윤 권사님과 도윤 권사님, 라온 집사님. 갈 학생 · 바라던 학생 · 새로 오신 성도님 · 서준한 학생 · 하은 자매'), T.chNames(''), T.chNames(null)]),
+    [['가온누', '장누리', '다슬'], ['도윤', '라온'], [], []]);   // '하은' 처럼 끝이 '은' 인 이름은 HB 규칙대로 못 찾는다(꾸미는 말과 못 가림 — 짐작 ✗)
+  const mk = T.chMark('장누리 형제가 왔습니다. 다음 교역자께서 안부를 여쭤 주시면 좋겠습니다! 셀에서 반찬을 나눕니다\n연락이 있으면 좋겠습니다');
+  sc.eq('(1202-U ⑤ 물음 3) 부탁 문장(~주시면 좋겠습니다 · 연락이 있으면 좋겠습니다 …) 한 문장만 칠함 · 이름 조각 따로 · 조각을 이으면 원래 글 그대로',
+    J([mk.map(g => [g.x, g.ask, g.nm]), mk.map(g => g.x).join(''), T.chMark('').length, T.chMark('부탁드립니다').map(g => g.ask)]),
+    [[['장누리', false, '장누리'], [' 형제가 왔습니다. ', false, ''], ['다음 교역자께서 안부를 여쭤 주시면 좋겠습니다!', true, ''], [' 셀에서 반찬을 나눕니다\n', false, ''], ['연락이 있으면 좋겠습니다', true, '']],
+      '장누리 형제가 왔습니다. 다음 교역자께서 안부를 여쭤 주시면 좋겠습니다! 셀에서 반찬을 나눕니다\n연락이 있으면 좋겠습니다', 0, [true]]);
+  sc.eq('(1202-U ⑤ 8-1) 줄 나누기 — 모든 줄이 - · • 로 시작하면 점 목록(표시 뗌) · 섞이면 문단 · 빈 줄 버림 · 없음 · - 만 적힌 칸 = 적은 것 없음',
+    J([T.chLines('- 가\n\n• 나 '), T.chLines('가\n- 나'), T.chLines(''), ['없음', '없습니다.', ' - ', '해당 없음', '없음 — 다음 주', 'x'].map(T.chIsNone)]),
+    [{ list: true, lines: ['가', '나'] }, { list: false, lines: ['가', '나'] }, { list: false, lines: [] }, [true, true, true, true, false, true]]);
+  const CF = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'church-busan-sample.json'), 'utf8')), CW = T.chWeeks(CF.busan_reports.result);
+  const v0 = T.chView(CW[0].reps[0]), v1 = T.chView(Object.assign({}, CW[0].reps[0], { rows: CW[0].reps[0].rows.concat([{ k: 'others', l: '그 외', x: '없음' }]), cm: [{ x: '나래솔 학생 소식 고맙습니다.', re: [] }] }));
+  sc.eq('(1202-U ⑤ 8-1) 주간 보고 한 편 — 사역 방향 · 묶음(부서 · 섬김 부서 · 기타) · 빈 칸 이름 한 줄 · 횟수는 숫자 한 줄(0 뺌) · 그 밖의 기타 사역 정보(횟수 빼고) · 나온 분은 코멘트 글까지',
+    J([v0.dir.map(x => x.l), v0.groups.map(g => [g.name, g.rows.length]), v0.none, v0.nums, v0.info.map(x => x.l), v1.none, v1.names]),
+    [['사역 방향'], [['부서', 4], ['섬김 부서', 5], ['기타', 2]], ['그 외'], [['기차', 2], ['택시', 1], ['식사', 3]], ['동행', '분당 출발', '부산 출발', '숙소', '토요일', '헌금'], ['그 외', '그 외'], ['나래솔']]);
+  // ── 지키는 것(코드 자리) ──
+  const strip = x => x.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
+  const cc = HTML.slice(HTML.indexOf('function paneCc(P, t) {'), HTML.indexOf('function ccClick(t, d) {')), ch = HTML.slice(HTML.indexOf('function paneCh(P, t) {'), HTML.indexOf('function chClick(t, d) {'));
+  sc.eq('(1202-U ⑤ 8-2-1 · 물음 4 · A) 셀 보고 · 동정: 사본 상자 · 머리 \'사본\' 없음 · 맨 아래 \'셀 케어 · n분 전 · 새로 읽기\' 한 줄(로그인 풀린 기기 = 로그인 판) · 확인 상태(rvl · 확인한 분 · 날) 안 그림 · \'곳\' 없음',
+    [/chcp|· 사본|저장된 사본/.test(strip(cc)), /r\.rvl|n\.ack\b|ackAt|확인 전|확인 완료/.test(strip(cc)), /셀 케어\$\{at \?/.test(cc) && /새로 읽기/.test(cc) && /!ok && CC\.st === 'out' \? 'chlogin' : 'ccread'/.test(cc), /곳/.test(strip(cc))],
+    [false, false, true, false]);
+  sc.eq('(1202-U ⑤ 8-1) 주간 보고: 칸 이름 한 줄 + 글(chBody) · 나온 분 알약(chnm) · 모두 펼치기(chall) · 4줄 접기(wclamp) · 맨 아래 한 줄 · 주를 넘기면 모두 펼치기 풀림 · 이어받을 것(hand)의 사본 안내는 그대로',
+    [/class="wit"><h4>/.test(ch) && /chBody\(x\.x\)/.test(ch), /data-act="chnm"/.test(ch), /data-act="chall"/.test(ch), /\.wclamp\{display:-webkit-box;-webkit-line-clamp:4/.test(HTML), /교회 보고서\$\{/.test(ch) && /새로 읽기/.test(ch),
+      (HTML.match(/P\.wk = i; P\.all = false;/g) || []).length, /body = cpBar \+ \(H\.open\.length/.test(ch)], [true, true, true, true, true, 2, true]);
+  sc.eq('(1202-U ⑤ B) 임시 셀리더 저장 = rota/{HB} 맨 위 ccl 한 칸(mergeFields — 책 · b18 ✗) · HB 만 · HB · 교역자 듣기 둘 다 읽음 · 셀 보고 · 타일이 ccLeadMap 을 넘김 · 코드에 적힌 이름은 미리보기(지어낸 것)뿐',
+    [(strip(HTML).match(/\{ ccl \}, \{ mergeFields: \['ccl'\] \}/g) || []).length, /if \(!FB\.user \|\| FB\.role !== 'owner'\) return toast\('HB 계정에서만 정합니다'\);\n  try \{ await FB\.db\.collection\('rota'\)\.doc\(FB\.user\.uid\)\.set\(\{ ccl \}/.test(HTML),
+      (HTML.match(/FB\.ccl = cclClean\(d\.exists \? d\.data\(\)\.ccl : null\);/g) || []).length, /ccLeader\(r\.cell, '', L\)/.test(cc) && /ccl: ccLeadMap\(\)/.test(HTML),
+      /const data = \{ \[WRITE_FIELD\]: S\.book, team: teamOf\(S\.book\), wkeys: wkeysOf\(S\.book\), wpull: true, v: APP_VERSION, at: Date\.now\(\) \};/.test(HTML), /WRITE_FIELD = 'b18';/.test(HTML)],
+    [1, true, 2, true, true, true]);
+  sc.eq('(1202-U ⑤) 판단 정규식에 뒤돌아보기(?<= · ?<!) 없음(옛 아이폰 사파리) · 셀 케어 · 교회에 쓰는 것 그대로 · 셀리더 칸을 짐작해 읽지 않음',
+    [/\(\?<[=!]/.test(m[1].slice(m[1].indexOf('const CH_NM_RE'), m[1].indexOf('function chLines('))), /leader_name|cell_leader|leader:\s*chText\(r\./.test(m[1]), /CH_FNS = \['busan_reports', 'busan_handover_list', 'minister_roster', 'weekly_submission_status', 'busan_handover_set_done', 'busan_cell_reports', 'busan_pastoral_notes'\]/.test(HTML)],
+    [false, false, true]);
 }
 sc.done();

@@ -212,6 +212,15 @@ await t('4 정한 칸 밖 · 모르는 갈래 · 글이 아닌 j · at 없음 ·
   ga.doc('rota/hb/cc/uga/d/c_a').set({ j: 5, week: 'w', k: 'c', at: 1 }), ga.doc('rota/hb/cc/uga/d/c_a').set({ j: '[]', week: 'w', k: 'c' }), ga.doc('rota/hb/cc/uga/d/c_a').set(Object.assign(CC('w'), { j: 'x'.repeat(260001) }))), true);
 await t('4 교역자는 자기 사본을 지운다(12주 지남 · 셀 케어가 부산 담당 밖이라 답함)', ga.doc('rota/hb/cc/uga/d/n_2026-11-23').delete(), true);
 await t('4 chr 고른 명단(chm)과 상관없다 — 안 고른 교역자도 자기 셀 케어 사본은 쓴다', ra.doc('rota/hb/cc/ugb/d/c_2026-11-23').set(CC('2026-11-23')), true);
+// ── 1202-U ⑤ B 셀리더 임시 이름(ccl) — rota/{HB} 맨 위 칸: HB 만 씀 · 팀 교역자 읽음. 규칙은 그대로(지어낸 이름) ──
+await t('B ccl HB 는 셀리더 임시 이름을 맨 위 칸에 쓴다(mergeFields — 책은 그대로)', hb.doc('rota/hb').set({ ccl: { '청년1': '한가상', '여장년1': '두가상' } }, { mergeFields: ['ccl'] })
+  .then(() => hb.doc('rota/hb').get()).then(d => { if (!d.data().b7 || d.data().ccl['청년1'] !== '한가상') throw new Error('책이 지워졌거나 이름이 안 들어감'); }), true);
+await t('B ccl 팀 교역자는 그 칸을 읽는다(같은 문서 읽기)', ga.doc('rota/hb').get().then(d => { if (d.data().ccl['여장년1'] !== '두가상') throw new Error('못 읽음'); }), true);
+await t('B ccl 다른 팀 교역자도 읽는다', ra.doc('rota/hb').get().then(d => { if (!d.data().ccl) throw new Error('못 읽음'); }), true);
+await t('B ccl 팀 교역자는 셀리더 이름을 못 쓴다(merge · update)', allFail(ga.doc('rota/hb').set({ ccl: { '청년1': '세가상' } }, { merge: true }), ga.doc('rota/hb').update({ 'ccl.청년2': '세가상' })), true);
+await t('B ccl 팀 밖 · 이메일 확인 안 됨 · 로그인 안 함 · 부산 성도는 못 읽는다', allFail(out.doc('rota/hb').get(), gaUnver.doc('rota/hb').get(), anon.doc('rota/hb').get(), sd.doc('rota/hb').get()), true);
+await t('B ccl HB 가 고치면(칸 통째 바꿈) 지운 셀은 사라진다', hb.doc('rota/hb').set({ ccl: { '청년1': '한가상' } }, { mergeFields: ['ccl'] })
+  .then(() => ga.doc('rota/hb').get()).then(d => { if (Object.keys(d.data().ccl).join() !== '청년1') throw new Error(JSON.stringify(d.data().ccl)); }), true);
 await t('B2 HB 가 풀면(no) 부산 표도 바로 막힌다', hb.doc('rota/hb/rjoin/usd').set({ st: 'no', dat: 5, by: 'hb' }, { merge: true }).then(() => sd.doc('rota/hb/gs/bserve').get()), false);
 await t('팀에서 빠지면(HB 가 이메일 지움) 더는 못 읽는다', hb.doc('rota/hb').set({ team: ['ra@example.com'] }, { merge: true }).then(() => ga.doc('rota/hb').get()), false);
 await t('… 구글 자료 표도 못 읽는다', ga.doc('rota/hb/gs/bteam').get(), false);

@@ -999,6 +999,34 @@ console.log('㉛ 내 자리 변경 알림 기록 (1128 F1) — 책과 같은 쓰
   ok('㉛ 교역자 화면 · 칸에는 기록 없음', [await ga.evaluate(() => 'chg' in FB.my), JSON.stringify(await getDoc('rota/' + HB + '/staff/' + await ga.evaluate(() => FB.user.uid))).includes('chg')], [false, false]);
   S3P.push(hb3);
 }
+console.log('㉜ 셀리더 이름(임시) (1202-U ⑤ B) — HB 가 메뉴 → 개발에서 적음 → rota/{HB} 맨 위 ccl → 교역자 셀 보고 화면에도');
+{
+  await hb.evaluate(() => { closePane(); openMenu(); }); await sleep(400);
+  await hb.click('#menu [data-mtab="dev"]'); await sleep(600);
+  ok('㉜ HB 메뉴 → 개발에 \'셀리더 이름(임시)\' 단추', await hb.evaluate(() => /셀리더 이름\(임시\)/.test(($('#menu [data-act="cclopen"]') || {}).innerText || '')), true);
+  await hb.click('#menu [data-act="cclopen"]'); await sleep(600);
+  ok('㉜ HB: 판에 여섯 셀 · 남장년2 는 글 칸 없이 \'교역자\'', await hb.evaluate(() => [S.pane && S.pane.kind, [...document.querySelectorAll('#pane [data-ccl]')].map(i => i.dataset.ccl), /남장년2 셀\s*교역자/.test($('#pane').innerText)]),
+    ['ccl', ['청년1', '청년2', '남장년1', '여장년1', '여장년2'], true]);
+  const b0 = JSON.stringify((await getDoc('rota/' + HB)).b18);
+  await hb.fill('#pane [data-ccl="청년1"]', ' 한가상 '); await hb.fill('#pane [data-ccl="여장년1"]', '두가상');
+  await hb.click('#pane [data-act="cclsave"]');
+  const d = await until(async () => { const x = await getDoc('rota/' + HB); return x.ccl && x.ccl['청년1'] ? x : null; });
+  ok('㉜ 계정 문서 맨 위 ccl = { 셀 키: 이름 } (다듬음) · 책(b18)은 한 글자도 그대로', [d && d.ccl, d && JSON.stringify(d.b18) === b0], [{ '청년1': '한가상', '여장년1': '두가상' }, true]);
+  ok('㉜ 교역자 앱이 같은 칸을 읽음(새로 고침 없이)', await until(() => ga.evaluate(() => FB.ccl && FB.ccl['청년1'] === '한가상' ? JSON.stringify(FB.ccl) : '')), JSON.stringify({ '청년1': '한가상', '여장년1': '두가상' }));
+  const wr = await ga.evaluate(async () => { try { await FB.db.collection('rota').doc(FB.team).set({ ccl: { '청년1': '세가상' } }, { mergeFields: ['ccl'] }); return 'wrote'; } catch (e) { return e.code; } });
+  ok('㉜ 교역자는 ccl 을 못 씀', wr, 'permission-denied');
+  // 교역자 본인 셀 케어 사본(교회 로그인 없이 보는 것) — 지어낸 셀 보고 둘
+  const GAU = await ga.evaluate(() => FB.user.uid), MON = await ga.evaluate(() => monOf(todayYmd()));
+  const rep = (id, cell, att) => ({ id, cell_id: id, cell_name: cell, week_start: MON, status: 'submitted', review_status: 'pending', meeting_held: true, meeting_date: MON, meeting_time: '20:00', meeting_place: '셀리더 댁', meeting_cancel_reason: null,
+    grace_notes: '말씀을 함께 읽었습니다.', grace_none: false, submitted_at: MON + 'T03:00:00.000+00:00', reviewed_at: null, updated_at: MON + 'T03:00:00.000+00:00', attendance: att, care_notes: [] });
+  await admin(db => db.doc(`rota/${HB}/cc/${GAU}/d/c_${MON}`).set({ j: JSON.stringify([rep('r2', '부산 남장년2셀', []), rep('r1', '부산 청년1셀', [{ name: '가가', status: 'present' }, { name: '나나', status: 'absent', absence_reason: '출장' }])]), week: MON, k: 'c', at: Date.now() }));
+  await ga.evaluate(() => { closePane(); CC.cpAt = 0; mtTileGo('cellr'); });
+  const got = await until(() => ga.evaluate(() => document.querySelectorAll('#pane .cch').length === 2 ? [...document.querySelectorAll('#pane .cch')].map(x => x.innerText.replace(/\s+/g, ' ').trim()) : null));
+  ok('㉜ 교역자 셀 보고: 셀 차례(청년1 → 남장년2) · 청년1 = 리더 한가상(HB 임시 이름) · 남장년2 = 교역자 · 확인 상태 안 보임', got, ['청년1 셀 리더 한가상', '남장년2 셀 교역자']);
+  ok('㉜ 사본 상자 · 머리 \'사본\' 없음 · 출석 세 줄 · 안 보이는 셀 칸 · 맨 아래 한 줄(로그인 판으로)', await ga.evaluate(() => { const t = $('#pane').innerText; return [/사본/.test(t), [...document.querySelectorAll('#pane .ccat span')].map(x => x.innerText), document.querySelectorAll('#pane .ccmiss').length,
+    /^셀 케어 · /.test($('#pane .msrc span').innerText), $('#pane .msrc button').dataset.act]; }), [false, ['참석 1', '결석 1'], 4, true, 'chlogin']);
+  await ga.evaluate(() => closePane()); await sleep(300);
+}
 console.log('⑥ HB 가 이메일을 지우면');
 await hb.evaluate(() => personApply('pa', p => { delete p.email; }));
 await until(async () => { const d = await getDoc('rota/' + HB); return d.team && d.team.length === 0; });
