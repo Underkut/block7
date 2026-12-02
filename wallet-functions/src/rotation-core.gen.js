@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-6';
+const APP_VERSION = 'v. 26-1202-7';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3585,13 +3585,13 @@ const CH_FNS = ['busan_reports', 'busan_handover_list', 'minister_roster', 'week
 const CH_WEEKS = 8;   // 주간 보고는 이번 주일까지 여덟 주를 읽는다
 // 보고 글 칸(details.texts — 교회 설명서 차례). 예전 보고(report_mode 'sections')의 details.sections 는 교회 화면 칸 키일 수 있어 CH_DEPT 도 함께 본다
 const CH_TEXTS = { youth: '중고등부', young_adults: '청년부', adults: '장년부', visitors: '새가족 현황', direction: '사역 방향', facilities: '시설', served: '섬김 받은 것', others: '그 외' };
-// 숙지 줄 section_key(교회 화면 칸) → 이름. 숙지 줄에는 교회가 준 section_label 이 와서 그것이 앞선다 — 이 표는 비었을 때만
-const CH_DEPT = { direction: '사역 방향', worship: '예배', adults: '장년부', young_adults: '청년부', school: '교회학교', obed_edom: '오벧에돔', newcomers: '새가족 현황',
+// 칸 키 → 화면 이름(HB 12/2 — HB 가 쓴 이름이 교회 section_label 보다 앞섬). sections 키(교회 답 12/2): worship 예배팀 · school 영·유아·유치·초등 = '초등부 이하' · obed_edom · welcome · training
+const CH_DEPT = { direction: '사역 방향', worship: '예배팀', adults: '장년부', young_adults: '청년부', school: '초등부 이하', obed_edom: '오벧에돔', newcomers: '새가족 현황',
   welcome: '웰컴팀', training: '새가족 교육', facilities: '시설', served: '섬김 받은 것', others: '그 외' };
 // 보고 칸 차례(HB 12/2 2-1 ~ 2-4): 사역 방향 → 장년 · 청년 · 중고등 · 교회학교 → 새가족 현황 · 교육 · 웰컴팀 · 오벧에돔 → 시설 · 그 외 · 섬김. 표에 없는 키는 맨 뒤
-const CH_ORDER = ['direction', 'worship', 'adults', 'young_adults', 'youth', 'school', 'visitors', 'newcomers', 'training', 'welcome', 'obed_edom', 'facilities', 'others', 'served'];
+const CH_ORDER = ['direction', 'adults', 'young_adults', 'youth', 'school', 'visitors', 'newcomers', 'training', 'welcome', 'obed_edom', 'worship', 'facilities', 'others', 'served'];
 // 묶음(시안 A, HB 12/2): 0 사역 방향(옅은 바탕) · 1 부서 · 2 섬김 부서 · 3 기타 — 모르는 키는 기타
-const CH_GROUP = { direction: 0, worship: 1, adults: 1, young_adults: 1, youth: 1, school: 1, visitors: 2, newcomers: 2, training: 2, welcome: 2, obed_edom: 2, facilities: 3, others: 3, served: 3 };
+const CH_GROUP = { direction: 0, worship: 2, adults: 1, young_adults: 1, youth: 1, school: 1, visitors: 2, newcomers: 2, training: 2, welcome: 2, obed_edom: 2, facilities: 3, others: 3, served: 3 };
 const CH_GNAME = ['', '부서', '섬김 부서', '기타'];
 function chGroup(k) { return k in CH_GROUP ? CH_GROUP[k] : 3; }
 // 타일에 쓰는 짧은 제목(3-2)
@@ -3663,23 +3663,26 @@ function chWeeks(list) {
   return Object.keys(by).sort().reverse().map(w => ({ week: w, reps: by[w].sort((a, b) => (b.date || '').localeCompare(a.date || '') || chT(b.uAt) - chT(a.uAt)) }));
 }
 // 이어받을 내용 — 열린 것(done_at 없음)과 이어받은 것(되돌리기 몫, 최근 10). raw = 교회 id 그대로(set_done 의 p_item)
-// 숙지 줄 소제목 떼기(3-1, HB 12/2) — 교회 화면 칸 안 소제목 → 대제목. HB 가 적어 준 것만 · 표에 없는 꼴은 그대로(짐작 ✗)
-// 값 '' = 그 칸 이름(CH_DEPT[section_key]) 그대로. 교회 답(소제목 꼴)이 오면 여기에 더한다
-const CH_SUBS = { '장년부 관련 소식이나 대화': '장년부', '청년부 모임과 성도 소식, 대화': '청년부', '진행 내용': '', '새가족 관련 보고': '새가족 현황', '방문자 관련 보고': '웰컴팀',
-  '중고등부 소식': '중고등부', '영·유아·유치·초등소식': '초등부 이하', '영·유아·유치·초등 소식': '초등부 이하' };
-function chSub(l, x, key) {
-  const main = v => v || CH_DEPT[key] || l; l = String(l || ''); x = String(x || '');
-  for (const sub of Object.keys(CH_SUBS)) { const m = x.match(new RegExp('^\\s*' + sub.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：]\\s*'));
-    if (m) return { l: main(CH_SUBS[sub]), x: x.slice(m[0].length) }; }
-  if (l in CH_SUBS) return { l: main(CH_SUBS[l]), x };
-  return { l, x };
+// 숙지 줄 소제목 떼기(3-1 · 교회 답 12/2) — 칸 글 = sections 글 → 빈 줄 → texts 글, texts 글 첫 줄 맨 앞에만 '제목: '(딱 넷). 줄 맨 앞의 그 넷만 뗀다(짐작 ✗)
+// 제목 = HB 이름(CH_DEPT[key]). school 칸은 초등(sections) + 중고등(texts youth, '중고등부 소식: ') — 둘 다면 '중고등부 · 초등부 이하'
+const CH_PFX = { '장년부 관련 소식이나 대화: ': 'adults', '청년부 모임과 성도 소식, 대화: ': 'young_adults', '중고등부 소식: ': 'youth', '새가족 관련 보고: ': 'newcomers' };
+function chSub(l, x, key, rep) {
+  x = String(x || ''); let youth = false, before = '';
+  const lines = x.split('\n'), out = lines.map((ln, i) => { for (const p of Object.keys(CH_PFX)) if (ln.startsWith(p)) { if (CH_PFX[p] === 'youth') { youth = true; before = lines.slice(0, i).join('\n').trim(); } return ln.slice(p.length); } return ln; });
+  let lab = CH_DEPT[key] || String(l || '');
+  if (key === 'school') {   // 접두어가 없으면(한 줄 표시) 그 보고 글에서 어느 쪽 줄인지 찾는다 — 못 찾으면 '교회학교'(짐작 ✗)
+    const det = rep && rep.details && typeof rep.details === 'object' ? rep.details : {}, has = (t, ln) => typeof t === 'string' && ln && t.split('\n').some(z => z.trim() === ln);
+    const ls = out.map(z => z.trim()).filter(Boolean), inY = ls.length && ls.every(z => has((det.texts || {}).youth, z)), inS = ls.length && ls.every(z => has((det.sections || {}).school, z));
+    lab = youth ? (before ? '중고등부 · 초등부 이하' : '중고등부') : inY && !inS ? '중고등부' : inS && !inY ? '초등부 이하' : '교회학교'; }
+  return { l: lab, x: out.join('\n') };
 }
-function chHand(list) {
+function chHand(list, reps) {
+  const byId = {}; for (const r of Array.isArray(reps) ? reps : []) if (r && r.id != null) byId[String(r.id)] = r;
   const all = (Array.isArray(list) ? list : []).filter(h => h && typeof h === 'object' && h.id != null).map(h => ({
     id: String(h.id), raw: h.id, rid: String(h.report_id || ''), week: chYmd(h.week), date: chYmd(h.meeting_date), by: chText(h.report_author), key: String(h.section_key || ''),
     l: chText(h.section_label) || CH_DEPT[h.section_key] || '', x: chText(h.excerpt), ck: chText(h.checked_by_name), ckAt: chKst(h.checked_at),
     dn: chText(h.done_by_name), dnAt: h.done_at ? String(h.done_at) : '', dnDay: chKst(h.done_at), chg: !!(h.report_updated_at && h.checked_at && chT(h.report_updated_at) > chT(h.checked_at)) }));
-  for (const h of all) Object.assign(h, chSub(h.l, h.x, h.key));
+  for (const h of all) Object.assign(h, chSub(h.l, h.x, h.key, byId[h.rid]));
   const open = all.filter(h => !h.dnAt).sort((a, b) => b.week.localeCompare(a.week) || chT(a.ckAt) - chT(b.ckAt));
   const done = all.filter(h => h.dnAt).sort((a, b) => chT(b.dnAt) - chT(a.dnAt)).slice(0, 10);
   return { open, done, all };
@@ -3735,7 +3738,7 @@ function chDemo(today) {
   const rep = (i, who, st, texts, cm) => ({ id: id(100 + i), week: wk(i), meeting_date: wk(i), author_id: id(who.length), author_name: who, status: st,
     submitted_at: ts(addDays(wk(i), 1), 2), reviewed_at: st === 'reviewed' ? ts(addDays(wk(i), 2), 1) : null, updated_at: ts(addDays(wk(i), st === 'reviewed' ? 2 : 1), st === 'reviewed' ? 1 : 9),
     details: { report_mode: 'legacy', companion: i % 2 ? '나래 전도사' : '없음', depart_pangyo: addDays(wk(i), -1), depart_busan: wk(i), offerings: ['금요', '주일 1부', '주일 2부'], offerings_other: '',
-      counts: { train: 2, bus: 0, taxi: i % 2, parking: 0, meals: 3 }, lodging: i % 2 ? '숙소 지출 안 함 (성도 가정에 묵음)' : '숙소 지출 1박', saturday: ['곡 연습', '기도회'], saturday_other: '', texts },
+      counts: { train: 2, bus: 0, taxi: i % 2, parking: 0, meals: 3 }, lodging: i % 2 ? '숙소 지출 안 함 (성도 가정에 묵음)' : '숙소 지출 1박', saturday: ['곡 연습', '기도회'], saturday_other: '', sections: i === 2 ? {} : { worship: '찬양 인도자가 1월부터 바뀝니다.', school: '유치부 네 명 · 초등부 일곱 명.', obed_edom: '성탄 장식 준비 모임.', welcome: '방문자 세 분 안내.', training: '새가족 교육 2주차(두 분).' }, texts },
     comments: cm || [] });
   const reports = [
     rep(0, '가온 목사', 'submitted', { youth: '중등부 교사 한 분이 다음 달부터 쉬십니다.\n학생 수련회 장소 후보 두 곳을 다음 교역자가 봐 주시면 좋겠습니다.', young_adults: '청년부 일곱 명.', adults: '장년부 한 가정 이사 예정.', visitors: '새가족 두 가정.', direction: '성탄 예배 순서를 둘째 주까지 정하기로 했습니다.', facilities: '본당 앞 조명 하나가 깜빡입니다.', served: '토요일 저녁을 한 가정이 섬겨 주셨습니다.', others: '없음' }),
@@ -3744,7 +3747,7 @@ function chDemo(today) {
     rep(2, '다온 목사', 'reviewed', { youth: '겨울 성경학교 일정 셋째 주로.', direction: '교사 모임에 집중했습니다.', facilities: '유아실 난방기 점검 필요.', others: '없음' })];
   const hd = (n, i, key, lab, ex, ck, done) => ({ id: id(300 + n), report_id: id(100 + i), week: wk(i), meeting_date: wk(i), report_author: reports[i].author_name, section_key: key, section_label: lab, excerpt: ex,
     checked_by: id(2), checked_by_name: ck, checked_at: ts(addDays(wk(i), 1), 3), done_by: done ? id(4) : null, done_by_name: done || null, done_at: done ? ts(addDays(wk(i), 6), 8) : null, report_updated_at: reports[i].updated_at });
-  const hand = [hd(1, 0, 'school', '교회학교', '학생 수련회 장소 후보 두 곳을 다음 교역자가 봐 주시면 좋겠습니다.', '가온 목사'),
+  const hand = [hd(1, 0, 'school', '교회학교', '유치부 네 명 · 초등부 일곱 명.\n\n중고등부 소식: 중등부 교사 한 분이 다음 달부터 쉬십니다.\n학생 수련회 장소 후보 두 곳을 다음 교역자가 봐 주시면 좋겠습니다.', '가온 목사'),
     hd(2, 0, 'facilities', '시설 관련 사항', '본당 앞 조명 하나가 깜빡입니다.', '가온 목사'),
     hd(4, 1, 'adults', '장년부', '한 셀은 리더가 바뀌어 다음 교역자가 인사해 주시면 좋겠습니다.', '나래 전도사', '다온 목사')];
   return { reports, hand };
