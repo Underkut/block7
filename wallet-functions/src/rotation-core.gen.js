@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-3';
+const APP_VERSION = 'v. 26-1202-4';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3590,6 +3590,10 @@ const CH_DEPT = { direction: '사역 방향', worship: '예배', adults: '장년
   welcome: '웰컴팀', training: '새가족 교육', facilities: '시설', served: '섬김 받은 것', others: '그 외' };
 // 보고 칸 차례(HB 12/2 2-1 ~ 2-4): 사역 방향 → 장년 · 청년 · 중고등 · 교회학교 → 새가족 현황 · 교육 · 웰컴팀 · 오벧에돔 → 시설 · 그 외 · 섬김. 표에 없는 키는 맨 뒤
 const CH_ORDER = ['direction', 'worship', 'adults', 'young_adults', 'youth', 'school', 'visitors', 'newcomers', 'training', 'welcome', 'obed_edom', 'facilities', 'others', 'served'];
+// 묶음(시안 A, HB 12/2): 0 사역 방향(옅은 바탕) · 1 부서 · 2 섬김 부서 · 3 기타 — 모르는 키는 기타
+const CH_GROUP = { direction: 0, worship: 1, adults: 1, young_adults: 1, youth: 1, school: 1, visitors: 2, newcomers: 2, training: 2, welcome: 2, obed_edom: 2, facilities: 3, others: 3, served: 3 };
+const CH_GNAME = ['', '부서', '섬김 부서', '기타'];
+function chGroup(k) { return k in CH_GROUP ? CH_GROUP[k] : 3; }
 // 타일에 쓰는 짧은 제목(3-2)
 const CH_SHORT = { direction: '전체 방향' };
 const CH_COUNTS = { train: '기차', bus: '버스', taxi: '택시', parking: '주차', meals: '식사' };   // details.counts — 0 ~ 99 또는 null(빈칸)
