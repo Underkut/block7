@@ -269,6 +269,7 @@ BLOCK7·Sweeter 작업과 **같은 때에 돌려도 된다** (2026-10-10 HB 물�
 - **예배팀 일정(R13)**: 서버 `gcal-functions/src/worship.js`(+ `worship-core.js` · `test_worship`)가 2시간마다 예배팀 API 를 **읽기만** 해 `rota/{HB}/ext/worship` 에 기간 통째로 바꿔 끼운다(쓰기 규칙 없음 = 서버만). 열쇠는 Secret Manager `SCHEDULE_API_KEY` — 값을 코드 · 저장소 · 로그 · 화면에 두지 말 것, 앱이 예배팀 API 를 직접 부르지 말 것.
   저장하는 사람은 **인도자 전원 + 우리 명단 분만**(나머지 팀원은 버림 — 예배팀 개발자께 한 약속). 이름 맞추기 명단은 HB 앱이 문서 맨 위 `wkeys`(+ `wpull`)에 적는다 — 책(`b10`)에 넣지 말 것. 겹침은 `worshipClash` (미정 = 노랑). 순서는 `docs/rotation/worship-setup.md`.
   월간 분당 주일 '2부 인도 · LL 인도' 빈 칸은 받은 인도자로 **흐리게 그리기만**(1129 C — `wsLeadCell`, HB 가 적은 값이 이김 · 서버가 맞춘 분만 · 못 맞춘 이름은 비우고 알림 `wsMissNote`). 책 `slots` 에 넣지 말 것 · 이름을 짐작하지 말 것(`test_rotation` (91)).
+  인도 값 차례는 **앱에서 적은 값 > 예배팀 > 옛 구글 시트 가져오기 값**(1202-U ② — 가져온 줄은 `at` 이 판 번호 1 ~ 3 · `slotImp`) — 월간 · 주간 · 챙길 것 · 겹침 모두 `leadEff` 한 곳을 따른다(`test_rotation` (1202-U ②)).
   같은 예배(2부 · LL) 예배인도 + 헌금인도 한 사람 = 빨강(1129 D — `leadOfferClash` · 가져온 인도자도, 미정이어도 빨강 · 고르기 판 `pickNote` 설명 · 급함에도 · `test_rotation` (92)).
   ⚠️ 예배팀에서 가져온 배치는 **최종**이다(초안 · 예비 아님, HB 11/29) — 그 인도자가 있으면 챙길 것 '분당' 빈 자리로 세지 않는다(`alertsOf` · `test_rotation` (93)).
 - **구글 자료(1121-G, HB 11/21)**: 메뉴 '개발' 탭(HB 만)에서 HB 의 부산 예배팀 · 예배위원 구글 시트를 **읽기만** — 읽는 규칙은 `rotation-core` 의 `gs…`(탭 `YY년 M월 MMDD-N` 중 이번 달 · 다음 달의 맨 뒤 판, 칸 자리가 아니라 글자로 줄 · 열을 찾음, '판교중계' = 중계) · `test_rotation` (59).

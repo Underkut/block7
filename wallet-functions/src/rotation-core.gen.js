@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-10';
+const APP_VERSION = 'v. 26-1202-11';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1140,8 +1140,9 @@ function busyOn(book, pid, date) { return live(book.visits).find(v => v.who.incl
    bad(빨강, 둘 다 할 수 없음): 부산에 머무는 날 분당 자리를 맡음 — 주일 · 금요 · 수요 모두 '머무는 날' 글자로 판단한다.
    warn(노랑, 확인 필요): 맡지 않는 일 · 지운 사람 · 두 주 연속 부산 · 2주 안인데 숙소 미정 · 극동방송 주인데 동행 없음.
    부재(R5) · 고정 조건은 아직 없다. */
-function conflicts(book, from, to, today) {
-  const out = [], pm = peopleMap(book), vs = live(book.visits), ss = live(book.slots);
+function conflicts(book, from, to, today, ext) {
+  const sh = leadShadow(book, ext, from, to);   // 예배팀 값에 밀린 옛 시트 인도 자리는 그 사람이 맡은 것이 아니다 (1202-U ②)
+  const out = [], pm = peopleMap(book), vs = live(book.visits), ss = live(book.slots).filter(s => !sh.has(s.id));
   // 노랑(확인 거리)은 이번 주부터만 — 지난 기록(시트에서 가져온 옛 자리)에 노랑을 깔지 않는다. 빨강은 지난 것도 보인다.
   const mon = today ? sunOf(today) : '';   // 이번 주의 시작(주일)
   const inR = (d) => d >= from && d <= to, inW = (d) => inR(d) && (!mon || d >= mon);
@@ -1246,23 +1247,41 @@ function wsLead(book, ext, date, svc) {
   }
   return out;
 }
-// 칸 하나에 무엇을 보일까 — own(HB 가 적은 것) · ws(예배팀에서, 읽기 전용) · miss(이름이 안 맞아 비움) · none
-function wsLeadCell(book, ext, date, svc) {
-  const id = slotId(date, svc, 'lead'), s = (book.slots || []).find(x => x.id === id && !x.del);
-  if (s && ((s.who || []).length || s.txt)) return { mode: 'own' };
+/* ---- 인도 값의 우선순위 (1202-U ②, HB 12/2) — 앱에서 직접 적은 값 > 예배팀 일정 > 구글 시트에서 가져온 옛 값 ----
+   시트 기록 가져오기(R3 importBook)로 들어온 자리는 at 이 가져오기 판 번호(1 ~ 3)라 앱에서 적은 자리(at = 고친 때, ms)와 가려진다.
+   예배팀에 그 예배 인도자가 있으면(이름이 안 맞아 비운 것 = miss 도) 옛 시트 값은 물러난다 — 예배팀 배치가 최종(HB 11/29).
+   책은 그대로 둔다(옛 값을 지우거나 예배팀 값을 저장하지 않음) — 화면 · 챙길 것 · 겹침이 모두 이 한 곳을 따른다. */
+const SLOT_IMP_AT = 1e9;   // 이보다 작은 at = 시트에서 가져온 줄(가져오기 판 번호). 앱에서 고친 때는 1.7e12 쯤
+function slotImp(s) { return !!s && (s.at || 0) < SLOT_IMP_AT; }
+// src: own(앱에서 적음) · ws(예배팀, 맞춘 분 있음) · miss(예배팀 인도자 이름이 안 맞아 비움) · imp(옛 시트 값) · none
+function leadEff(book, ext, date, svc) {
+  const s = (book.slots || []).find(x => x.id === slotId(date, svc, 'lead') && !x.del), has = !!(s && ((s.who || []).length || s.txt));
+  if (has && !slotImp(s)) return { src: 'own', pids: s.who || [], txt: s.txt || '', miss: [], tentative: false };
   const w = wsLead(book, ext, date, svc);
-  if (w.pids.length) return { mode: 'ws', pids: w.pids, miss: w.miss, tentative: w.tentative };
-  if (w.miss.length) return { mode: 'miss', pids: [], miss: w.miss, tentative: w.tentative };
+  if (w.pids.length) return { src: 'ws', pids: w.pids, txt: '', miss: w.miss, tentative: w.tentative };
+  if (w.miss.length) return { src: 'miss', pids: [], txt: '', miss: w.miss, tentative: w.tentative };
+  if (has) return { src: 'imp', pids: s.who || [], txt: s.txt || '', miss: [], tentative: false };
+  return { src: 'none', pids: [], txt: '', miss: [], tentative: false };
+}
+// 예배팀 값에 밀린 옛 시트 인도 자리 id — 겹침(conflicts)이 이 자리의 사람은 그 날 맡은 것으로 보지 않는다
+function leadShadow(book, ext, from, to) {
+  const out = new Set(); if (!ext || !Array.isArray(ext.services)) return out;
+  for (const s of live(book.slots)) if (s.role === 'lead' && (s.svc === 'sun2' || s.svc === 'll') && s.date >= from && s.date <= to && slotImp(s)) {
+    const e = leadEff(book, ext, s.date, s.svc); if (e.src === 'ws' || e.src === 'miss') out.add(s.id); }
+  return out;
+}
+// 칸 하나에 무엇을 보일까 — own(책의 값: 앱에서 적음 · 또는 예배팀에 없는 옛 시트 값) · ws(예배팀에서, 읽기 전용) · miss(이름이 안 맞아 비움) · none
+function wsLeadCell(book, ext, date, svc) {
+  const e = leadEff(book, ext, date, svc);
+  if (e.src === 'own' || e.src === 'imp') return { mode: 'own' };
+  if (e.src === 'ws' || e.src === 'miss') return { mode: e.src, pids: e.pids, miss: e.miss, tentative: e.tentative };
   return { mode: 'none' };
 }
 /* ---- 같은 예배에서 예배인도 + 헌금인도 한 사람 ✗ (1129 D, HB 11/29) ----
    2부 · LL 만(인도 자리가 있는 예배). 인도자 = HB 가 적은 값, 비었으면 예배팀 일정에서 맞춘 분(wsLead — 미정이어도 빨강, HB).
    헌금은 책 자리만. 한 겹침에 두 자리(slot = 헌금 · slot2 = 인도) — 칸 둘 다 빨강, 알림은 한 줄. */
-function leadsFor(book, ext, date, svc) {
-  const s = (book.slots || []).find(x => x.id === slotId(date, svc, 'lead') && !x.del);
-  if (s && ((s.who || []).length || s.txt)) return { pids: s.who || [], ws: false };
-  return { pids: wsLead(book, ext, date, svc).pids, ws: true };
-}
+function leadsFor(book, ext, date, svc) { const e = leadEff(book, ext, date, svc);   // 우선순위는 leadEff 한 곳 (1202-U ②)
+  return { pids: e.pids, ws: e.src === 'ws' || e.src === 'miss' }; }
 function leadOfferClash(book, ext, from, to) {
   const out = [];
   for (const sun of Array.from(new Set(live(book.slots).filter(x => x.date >= from && x.date <= to).map(x => sunOf(x.date))).values()).concat(
@@ -1444,7 +1463,7 @@ function alertsOf(book, today, o) {
   // 급함 — 취소 기한 (숙소마다)
   if (!st) for (const v of vs) v.stay.forEach((s, i) => { if (cancelSoon(s, today)) add('urgent', 'cancel', s.cancelBy, (s.name || '숙소') + ' 취소 기한' + (s.cancelAt ? ' ' + s.cancelAt : ''), vsub(v), '숙소 판', { visit: v.id, col: 'cancel', i }, s.cancelAt); });
   // 겹침(빨강 → 급함) · 확인 거리(노랑 → 확인)
-  for (const c of conflicts(book, today, end, today).concat(leadOfferClash(book, o.ext, today, end), worshipClash(book, o.ext, today, end))) {
+  for (const c of conflicts(book, today, end, today, o.ext).concat(leadOfferClash(book, o.ext, today, end), worshipClash(book, o.ext, today, end))) {
     if (c.kind === 'stay' || !inR(c.date)) continue;   // 숙소 미정은 부산 갈래에서 (기준 하나: 두 달)
     const to = c.slot ? { pick: c.slot } : vs.some(v => v.id === c.visit) ? Object.assign({ visit: c.visit, col: AL_COL[c.kind] || '' }, c.kind === 'sex' ? { i: c.i } : {}) : { newvisit: c.date };
     add(c.level === 'bad' ? 'urgent' : 'chk', c.kind, c.date, conflictText(book, c, pm), c.kind === 'worship' ? (c.tentative ? '예배팀 미정' : '예배팀') : AL_SUB[c.kind] || '',
@@ -1476,7 +1495,7 @@ function alertsOf(book, today, o) {
     if (inR(s)) {
       for (const role of ['preach', 'offer']) { const e = SUN4.filter(sv => empty(slotId(s, sv, role)));
         if (e.length) add('bd', role, s, '주일 ' + ROLE[role], e.length === SUN4.length ? '1~3부 · LL' : e.map(sv => SVC[sv].short).join(' · '), '고르기 판', { pick: slotId(s, e[0], role), all: e.length === SUN4.length }); }
-      for (const sv of ['sun2', 'll']) if (empty(slotId(s, sv, 'lead')) && !wsLead(book, o.ext, s, sv).pids.length) add('bd', 'lead', s, SVC[sv].short + ' 예배인도', '', '고르기 판', { pick: slotId(s, sv, 'lead') });
+      for (const sv of ['sun2', 'll']) { const e = leadEff(book, o.ext, s, sv); if (!e.pids.length && !e.txt) add('bd', 'lead', s, SVC[sv].short + ' 예배인도', '', '고르기 판', { pick: slotId(s, sv, 'lead') }); }   // 비었나는 leadEff 우선순위로 (1202-U ②)
     }
     for (const sv of ['wed', 'fri']) { const d = svcDate(s, sv); if (!inR(d) || d > endD || restOn(book, d)) continue;
       for (const role of ['preach', 'offer'].concat(sv === 'fri' && isLastFri(d) ? ['notice'] : [])) if (empty(slotId(d, sv, role))) add('bd', role, d, role === 'notice' ? 'WN 광고' : (sv === 'fri' ? friWord(d) : SVC[sv].label) + ' ' + roleWord(role, sv, d), '', '고르기 판', { pick: slotId(d, sv, role) }); }

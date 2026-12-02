@@ -95,7 +95,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
   ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead,
-  wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
+  wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobOpen, nobDue, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
@@ -2748,15 +2748,15 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(91) 이름이 안 맞으면 짐작 안 함 = miss · 미정 표시', J(A.wsLeadCell(b, ext, SUN, 'll')), { mode: 'miss', pids: [], miss: ['모르는이'], tentative: true });
   sc.eq('(91) 일부만 맞으면 맞춘 분 + 못 맞춘 이름 · 지운 사람은 넣지 않음', [J(A.wsLeadCell(b, ext, '2026-12-13', 'll')), J(A.wsLeadCell(b, ext, '2026-12-20', 'sun2'))],
     [{ mode: 'ws', pids: ['pb'], miss: ['다른이'], tentative: true }, { mode: 'miss', pids: [], miss: ['지운분'], tentative: false }]);
-  const b2 = J(b); A.setSlot(b2, A.slotId(SUN, 'sun2', 'lead'), ['pb'], '', 'u', 10);
-  const b3 = J(b); A.setSlot(b3, A.slotId(SUN, 'sun2', 'lead'), [], '', 'u', 10);
+  const b2 = J(b); A.setSlot(b2, A.slotId(SUN, 'sun2', 'lead'), ['pb'], '', 'u', 1.7e12);
+  const b3 = J(b); A.setSlot(b3, A.slotId(SUN, 'sun2', 'lead'), [], '', 'u', 1.7e12);
   sc.eq('(91) HB 가 적은 값이 이김 · 비운 자리는 예배팀 것 · 받은 것 없음 = none', [A.wsLeadCell(b2, ext, SUN, 'sun2').mode, A.wsLeadCell(b3, ext, SUN, 'sun2').mode, A.wsLeadCell(b, null, SUN, 'sun2').mode, A.wsLeadCell(b, ext, '2026-12-27', 'll').mode],
     ['own', 'ws', 'none', 'none']);
   sc.eq('(91) 책은 그대로(가져온 것을 저장하지 않음) · 쓰는 칸 b18', [JSON.stringify(b) === JSON.stringify(A.normBook(J(b))), (() => { const x = J(b); A.wsLeadCell(x, ext, SUN, 'sun2'); return x.slots.length; })(), A.WRITE_FIELD], [true, 0, 'b18']);
   const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
   const vm2 = ui.slice(ui.indexOf('function viewMonth()'), ui.indexOf('/* ---------- 화면: 부산 ---------- */'));
-  sc.eq('(91) 화면: 빈 인도 칸만 예배팀 · 흐린 글(wsl) · 미정 노랑(wst) · 누르면 고르기 · 안 맞은 칸 알림 · 겹침 판정은 그대로', [
-    /if \(role === 'lead' && !t\) \{ const w = wsLeadCell\(S\.book, wsExt\(\), date, svc\);/.test(vm2), /'wsl', w\.tentative \? 'wst' : ''/.test(vm2), /data-pick="\$\{id\}"/.test(vm2),
+  sc.eq('(91) 화면: 앱에서 적은 값이 없는 인도 칸은 예배팀 · 흐린 글(wsl) · 미정 노랑(wst) · 누르면 고르기 · 안 맞은 칸 알림 · 겹침 판정은 그대로', [
+    /if \(role === 'lead'\) \{ const w = wsLeadCell\(S\.book, wsExt\(\), date, svc\);/.test(vm2), /'wsl', w\.tentative \? 'wst' : ''/.test(vm2), /data-pick="\$\{id\}"/.test(vm2),
     /wsMiss\.length\) body \+= wsMissNote\(wsMiss\)/.test(vm2), /function worshipClash\(book, ext, from, to\) \{\n  const out = \[\]; if \(!ext \|\| !Array\.isArray\(ext\.services\)\) return out;/.test(HTML),
     /wsLead|wsExt/.test(ui.slice(ui.indexOf('function cloudSave()'), ui.indexOf('// 글자를 치는 중이면')))], [true, true, true, true, true, false]);
 }
@@ -2808,7 +2808,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(92) 2부 직접 값 · LL 예배팀 인도자(미정이어도 빨강) 둘 다 잡음', J(c.map(x => [x.level, x.kind, x.pid, x.slot, x.slot2, x.ws])),
     [['bad', 'leadoffer', 'pa', SUN + '|sun2|offer', SUN + '|sun2|lead', false], ['bad', 'leadoffer', 'pb', SUN + '|ll|offer', SUN + '|ll|lead', true]]);
   sc.eq('(92) 다른 예배끼리는 괜찮음(LL 인도 + 1부 헌금) · 받은 것 없으면 LL 은 없음', [A.leadOfferClash(b, null, '2026-12-01', '2026-12-31').length], [1]);
-  const b2 = J(b); A.setSlot(b2, A.slotId(SUN, 'll', 'lead'), ['pa'], '', 'u', 2);
+  const b2 = J(b); A.setSlot(b2, A.slotId(SUN, 'll', 'lead'), ['pa'], '', 'u', 1.7e12);   // 앱에서 적은 때(ms) — 작은 at 은 시트 가져오기 값이라 예배팀에 밀린다(1202-U ②)
   sc.eq('(92) HB 가 적은 인도자가 예배팀 것을 이김', A.leadOfferClash(b2, ext, '2026-12-01', '2026-12-31').map(x => x.pid), ['pa']);
   const lv = A.levelMap(c);
   sc.eq('(92) 칸 둘 다 빨강(헌금 · 인도)', [lv[SUN + '|sun2|offer'], lv[SUN + '|sun2|lead'], lv[SUN + '|ll|lead']], ['bad', 'bad', 'bad']);
@@ -2826,6 +2826,47 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const ext = { services: [{ date: SUN, service: '주일 2부', status: 'confirmed', leaders: [{ w: 'w', name: '가교역', pid: 'pa' }] }, { date: SUN, service: 'LL', status: 'confirmed', leaders: [{ w: 'x', name: '모르는이' }] }] };
   const bd = (e) => A.alertsOf(b, '2026-12-01', { ext: e }).items.filter(x => x.cat === 'bd' && x.kind === 'lead' && x.date === SUN).map(x => x.main);
   sc.eq('(93) 2부는 예배팀 인도자 있음 → 빠짐 · LL 은 이름이 안 맞아 비어 있음 → 남음 · 받은 것 없으면 둘 다', [bd(ext), bd(null)], [['LL 예배인도'], ['2부 예배인도', 'LL 예배인도']]);
+}
+
+// (1202-U ②) 인도 값 우선순위: 앱에서 적은 값 > 예배팀 일정 > 구글 시트에서 가져온 옛 값 (HB 12/2) — 지어낸 이름만
+{
+  const SUN = '2026-11-29', APP = 1.7e12;
+  const b0 = A.normBook({ people: [{ id: 'pa', name: '가교역', roles: ['lead', 'offer', 'busan'] }, { id: 'pb', name: '나교역', roles: ['lead', 'offer', 'busan'] }, { id: 'pc', name: '다교역', roles: ['lead', 'offer', 'busan'] }] });
+  // 옛 구글 시트 기록 가져오기(R3) — 2부 · LL 인도 '가교역', at = 가져오기 판 번호
+  const imp = { kind: 'rota-import', v: 2, slots: [{ id: A.slotId(SUN, 'sun2', 'lead'), names: ['가교역'] }, { id: A.slotId(SUN, 'll', 'lead'), names: ['가교역'] }, { id: A.slotId('2026-12-06', 'sun2', 'lead'), names: ['가교역'] }] };
+  const b = A.importBook(b0, imp, 'u').book;
+  const ext = { services: [{ date: SUN, service: '주일 2부', status: 'confirmed', leaders: [{ w: 'w1', name: '나교역', pid: 'pb' }] },
+    { date: SUN, service: '라이프라인', status: 'confirmed', leaders: [{ w: 'w2', name: '모르는이' }] }] };
+  const slot = A.slotId(SUN, 'sun2', 'lead');
+  sc.eq('(1202-U ②) 가져온 줄은 옛 시트 값(slotImp) · 앱에서 적은 줄은 아님', [A.slotImp(b.slots.find(x => x.id === slot)), (() => { const x = J(b); A.setSlot(x, slot, ['pc'], '', 'u', APP); return A.slotImp(x.slots.find(y => y.id === slot)); })()], [true, false]);
+  sc.eq('(1202-U ②) 예배팀 값이 옛 시트 값을 이김(11/29 2부: 시트 가교역 · 예배팀 나교역 → 나교역)', J(A.leadEff(b, ext, SUN, 'sun2')), { src: 'ws', pids: ['pb'], txt: '', miss: [], tentative: false });
+  sc.eq('(1202-U ②) 예배팀 이름이 안 맞아도 옛 시트 값을 쓰지 않음(miss = 비움, 짐작 ✗)', [A.leadEff(b, ext, SUN, 'll').src, J(A.leadEff(b, ext, SUN, 'll').pids)], ['miss', []]);
+  sc.eq('(1202-U ②) 예배팀에 없는 날 · 받은 것 없음 = 옛 시트 값 그대로', [A.leadEff(b, ext, '2026-12-06', 'sun2').src, J(A.leadEff(b, ext, '2026-12-06', 'sun2').pids), A.leadEff(b, null, SUN, 'sun2').src], ['imp', ['pa'], 'imp']);
+  const b2 = J(b); A.setSlot(b2, slot, ['pc'], '', 'u', APP);
+  sc.eq('(1202-U ②) 앱에서 적으면 그 값이 예배팀을 이김', [A.leadEff(b2, ext, SUN, 'sun2').src, J(A.leadEff(b2, ext, SUN, 'sun2').pids)], ['own', ['pc']]);
+  const b3 = J(b); A.setSlot(b3, slot, [], '도움 인도', 'u', APP);
+  sc.eq('(1202-U ②) 앱에서 글로만 적어도 앱 값', [A.leadEff(b3, ext, SUN, 'sun2').src, A.leadEff(b3, ext, SUN, 'sun2').txt], ['own', '도움 인도']);
+  sc.eq('(1202-U ②) 월간 칸(wsLeadCell): 예배팀 흐린 글 · 안 맞음 · 옛 값만 있으면 책 값 · 앱 값',
+    [A.wsLeadCell(b, ext, SUN, 'sun2').mode, A.wsLeadCell(b, ext, SUN, 'll').mode, A.wsLeadCell(b, ext, '2026-12-06', 'sun2').mode, A.wsLeadCell(b2, ext, SUN, 'sun2').mode], ['ws', 'miss', 'own', 'own']);
+  // 겹침 — 헌금인도와 같은 사람: 옛 시트 인도자(가교역)가 아니라 예배팀 인도자(나교역)로 본다
+  const bo = J(b); A.setSlot(bo, A.slotId(SUN, 'sun2', 'offer'), ['pa'], '', 'u', APP);
+  const bo2 = J(b); A.setSlot(bo2, A.slotId(SUN, 'sun2', 'offer'), ['pb'], '', 'u', APP);
+  sc.eq('(1202-U ②) 인도 + 헌금 겹침: 밀린 옛 시트 인도자는 안 잡고 예배팀 인도자는 잡음',
+    [A.leadOfferClash(bo, ext, '2026-11-01', '2026-12-31').filter(x => x.date === SUN).length, J(A.leadOfferClash(bo2, ext, '2026-11-01', '2026-12-31').filter(x => x.date === SUN).map(x => [x.pid, x.ws]))], [0, [['pb', true]]]);
+  sc.eq('(1202-U ②) 고르기 판: 헌금 고를 때 옛 시트 인도자는 걸리지 않음 · 예배팀 인도자는 빨강',
+    [A.pickNote(b, 'pa', SUN, 'offer', ['sun2'], ext), J(A.pickNote(b, 'pb', SUN, 'offer', ['sun2'], ext))], [null, { level: 'bad', text: '2부 예배인도(예배팀)' }]);
+  // 부산과 겹침 — 옛 시트 인도자가 그 날 부산에 있어도 예배팀에 밀렸으면 겹침 아님. 받은 것 없으면 예전처럼 겹침.
+  const bv = J(b); A.put(bv, 'visits', { id: A.visitId(SUN), who: ['pa'] }, 'u', APP);
+  const ov = (e) => A.conflicts(bv, '2026-11-01', '2026-12-31', '2026-11-01', e).filter(x => x.kind === 'overlap' && x.date === SUN).map(x => x.slot);
+  sc.eq('(1202-U ②) 부산 겹침: 밀린 옛 시트 자리는 안 봄 · 예배팀 없으면 그대로', [J(ov(ext)), J(ov(null)), J(ov(undefined))], [[], [A.slotId(SUN, 'll', 'lead'), slot], [A.slotId(SUN, 'll', 'lead'), slot]]);
+  // 챙길 것 '빈 자리': 예배팀 인도자 있음 → 빠짐 · 이름 안 맞음(옛 값이 있어도) → 남음 · 옛 값만 → 빠짐
+  const bd = (bk, e) => A.alertsOf(bk, '2026-11-23', { ext: e }).items.filter(x => x.cat === 'bd' && x.kind === 'lead' && (x.date === SUN || x.date === '2026-12-06')).map(x => x.date + ' ' + x.main);
+  sc.eq('(1202-U ②) 챙길 것 빈 인도 자리도 같은 우선순위', [J(bd(b, ext)), J(bd(b, null))], [[SUN + ' LL 예배인도', '2026-12-06 LL 예배인도'], ['2026-12-06 LL 예배인도']]);
+  sc.eq('(1202-U ②) 책은 그대로(옛 값을 지우거나 예배팀 값을 저장하지 않음)', (() => { const x = J(b); A.leadEff(x, ext, SUN, 'sun2'); A.leadShadow(x, ext, '2026-11-01', '2026-12-31'); A.conflicts(x, '2026-11-01', '2026-12-31', '2026-11-01', ext); return JSON.stringify(x) === JSON.stringify(b); })(), true);
+  const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+  sc.eq('(1202-U ②) 화면: 월간 인도 칸은 늘 wsLeadCell · 주간 두 모양(카드 줄 · 표)도 wsLeadHtml · 겹침 두 곳에 ext',
+    [/if \(role === 'lead'\) \{ const w = wsLeadCell\(S\.book, wsExt\(\), date, svc\);/.test(ui), (ui.match(/wsLeadHtml\(svcDate\(/g) || []).length,
+      /conflicts\(book, today, end, today, o\.ext\)/.test(HTML), /conflicts\(book, from, to, today, ext\)\.concat\(leadOfferClash/.test(ui)], [true, 2, true, true]);
 }
 
 // (1130) ① 메모 줄바꿈이 부산 화면에도 · ⑤ 카톡 미리보기 문구 · HB1 취소 · 환불 글은 늘 빨강
