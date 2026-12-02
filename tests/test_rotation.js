@@ -3724,4 +3724,19 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [/\(\?<[=!]/.test(m[1].slice(m[1].indexOf('const CH_NM_RE'), m[1].indexOf('function chLines('))), /leader_name|cell_leader|leader:\s*chText\(r\./.test(m[1]), /CH_FNS = \['busan_reports', 'busan_handover_list', 'minister_roster', 'weekly_submission_status', 'busan_handover_set_done', 'busan_cell_reports', 'busan_pastoral_notes'\]/.test(HTML)],
     [false, false, true]);
 }
+// (1202-2 ②) 출석 현황 차트: 이름 자리 고르기(attLabels) — 이름끼리 · 점과 겹치지 않음 · 칸 밖으로 안 나감 · 화면 코드(사람마다 제 줄 · 빨간 줄 · 눈금은 자료에 맞춤)
+{
+  const c2 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c2);
+  vm.runInContext(m[1] + ';this.T = { attLabels };', c2);
+  const box = { x0: 2, x1: 318, y0: 12, y1: 165 }, hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const pts = [{ x: 100, y: 80, t: '가가가' }, { x: 108, y: 84, t: '나나나' }, { x: 104, y: 70, t: '다다다다' }, { x: 300, y: 40, t: '라라라' }, { x: 100, y: 80 - 9, t: '마마마' }, { x: 20, y: 150, t: '바바바' }];
+  const L = c2.T.attLabels(pts, box), bad = [];
+  L.forEach((a, i) => { if (a.x < box.x0 && a.a !== 'end' || a.x + a.w > box.x1) bad.push('밖 ' + i); L.forEach((b, j) => { if (j > i && hit(a, b)) bad.push('겹침 ' + i + j); });
+    pts.forEach((p, j) => { if (j !== i && hit(a, { x: p.x - 6, y: p.y - 6, w: 12, h: 12 })) bad.push('점 ' + i + j); }); });
+  sc.eq('(1202-2 ②) 이름 자리 — 가까운 점 여섯의 이름이 서로 · 다른 점과 겹치지 않고 칸 밖으로도 안 나감', bad, []);
+  const strip2 = x => x.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''), pa = strip2(HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')));
+  sc.eq('(1202-2 ②) 갑자기 차트: \'점 = 처음 안 오신 주\' 글 없음 · 사람마다 제 줄(LH) · 빨간 점에서 최신 주까지 줄 · 오래 차트: 눈금이 자료에 맞고(mxY · mxX) 이름은 attLabels',
+    [/점 = 처음/.test(pa), /LH = 30/.test(pa) && /cxOf\(n - 1\)/.test(pa) && /stroke="var\(--bad\)" stroke-width="3"/.test(pa), /mxY = Math\.max\(3, hiN \+ 1\)/.test(pa), /attLabels\(pts/.test(pa), /mxY = 10/.test(pa)],
+    [false, true, true, true, false]);
+}
 sc.done();
