@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-16';
+const APP_VERSION = 'v. 26-1202-17';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3420,10 +3420,14 @@ const ATT_SUN = 6, ATT_EVE = 9, ATT_W = 52;   // 주일(1부 · 2부) · 저녁(
 // 기준 — 꾸준 = 최근 8주 중 주일 6번+ · 저녁까지 = 같은 8주 금요 또는 LL 4번+ · 갑자기 = 앞 12주 주일 6번+ 이던 분이 2 ~ 6주 안 보임(넘으면 '오래') ·
 //   새가족 = 시트에서 처음 O 찍힌 주가 최근 12주 · 드물게 = 26주 중 5번 이하. 기록 없는 주가 끼면 그 주를 빼고 같은 비율로(need)
 //   띄엄띄엄 꾸준히(1202-2 ③, HB 12/2) = 52주 중 sparse(4)번+ 오심 · 온 주끼리 간격(기록 있는 주로 셈)의 가운데 값이 spMed(2)주+ · 고름(표준편차 ≤ 평균 × spCv) ·
-//   지금 빈 기간이 평소 간격 × spWait 안 → '갑자기' · '오래' · 챙길 분에서 빼고 '4 꾸준' 안에 따로. sparse 는 HB 가 화면에서 바꿈(이 기기 PREF.attc → attCfg), 나머지는 고정
-const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7, sparse: 4, spLo: 3, spHi: 52, spMed: 2, spCv: 0.5, spWait: 1.5 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
-// 화면에서 바꾸는 기준(이 기기 설정) 다듬기 — 없거나 글자면 기본값 · 정수 · spLo ~ spHi 안
-function attCfg(o) { const n = o && o.sparse != null && o.sparse !== '' && isFinite(+o.sparse) ? Math.round(+o.sparse) : ATT_C.sparse; return { sparse: Math.max(ATT_C.spLo, Math.min(ATT_C.spHi, n)) }; }
+//   지금 빈 기간이 평소 간격 × spWait 안 → '갑자기' · '오래' · 챙길 분에서 빼고 '4 꾸준' 안에 따로. 횟수(sparse) · 간격 차이(cv % — 기본 spCv)는 HB 가 화면에서 바꿈(이 기기 PREF.attc → attCfg), 나머지는 고정
+const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7, sparse: 4, spLo: 3, spHi: 52, spMed: 2, spCv: 0.5, cvLo: 10, cvHi: 100, spWait: 1.5 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
+// 화면에서 바꾸는 기준(이 기기 설정) 다듬기 — 없거나 글자면 기본값. 횟수 = 정수 · spLo ~ spHi · 간격 차이 cv = % · 10 단위 · cvLo ~ cvHi(1202-2 ③-b)
+function attCfg(o) {
+  const num = k => (o && o[k] != null && o[k] !== '' && isFinite(+o[k]) ? +o[k] : null), n = num('sparse'), c = num('cv');
+  return { sparse: Math.max(ATT_C.spLo, Math.min(ATT_C.spHi, n == null ? ATT_C.sparse : Math.round(n))),
+    cv: Math.max(ATT_C.cvLo, Math.min(ATT_C.cvHi, c == null ? Math.round(ATT_C.spCv * 100) : Math.round(c / 10) * 10)) };
+}
 const ATT_MAX = { people: 300, fams: 80, name: 30 };
 const ATT_STAGE = ['처음 오심', '두 번째', '세 번', '네 번 넘게', '저녁까지'];
 const attKey = s => String(s == null ? '' : s).replace(/\s+/g, '');
@@ -3545,7 +3549,7 @@ function attView(m, cfg) {
     for (let i = 0; i <= E; i++) if (A[i]) { n52++; if (pv >= 0) its.push(rng(pv + 1, i, j => H[j])); pv = i; }
     const srt = [...its].sort((a, b) => a - b), k2 = srt.length >> 1, med = srt.length ? (srt.length % 2 ? srt[k2] : (srt[k2 - 1] + srt[k2]) / 2) : 0;
     const mean = its.length ? sum(its) / its.length : 0, sd = its.length ? Math.sqrt(sum(its.map(d => (d - mean) * (d - mean))) / its.length) : 0;
-    const spOk = !isNew && !steady && last >= 0 && n52 >= C.sparse && its.length >= 2 && med >= C.spMed && sd <= C.spCv * mean && gap + 1 <= Math.ceil(med * C.spWait);
+    const spOk = !isNew && !steady && last >= 0 && n52 >= C.sparse && its.length >= 2 && med >= C.spMed && sd <= C.cv / 100 * mean && gap + 1 <= Math.ceil(med * C.spWait);
     const tags = [];
     if (last >= 0) {
       let eL = -1; for (let i = last; i >= 0; i--) if (A[i] & ATT_EVE) { eL = i; break; }
@@ -3555,7 +3559,7 @@ function attView(m, cfg) {
       tags.push(alt.every((v, j) => v === j % 2) ? '격주로 오다 끊김' : sum(b8.slice(4)) < sum(b8.slice(0, 4)) * 0.65 ? '서서히 줄다 끊김' : '갑자기 끊김');
     }
     const fi = famIx.has(p.n) ? famIx.get(p.n) : -1;
-    return { n: p.n, c: p.c || '', g: !!p.g, A, used, last, sp: spOk, spEvery: Math.round(med), n52, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
+    return { n: p.n, c: p.c || '', g: !!p.g, A, used, last, sp: spOk, spEvery: Math.round(med), spVar: its.length >= 2 && mean ? Math.round(100 * sd / mean) : null, n52, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
       preOk: hsp >= 4 && sp >= need(hsp, C.preNeed, C.pre), tags, fam: fi >= 0 ? fams[fi][0] + ' 가정' : '', fi,
       away: last < 0 && p.l ? Math.round((Date.parse(m.last) - Date.parse(p.l)) / 6048e5) : null };
   });
