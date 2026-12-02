@@ -3354,10 +3354,10 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1202-C) 주차 묶기 — 새 주 먼저 · 제출 · 확인만(작성 중 버림) · 같은 주 두 편 · id 없는 줄 버림',
     J(W.map(w => [w.week, w.reps.map(r => r.id.slice(-3))])), [['2026-11-29', ['101']], ['2026-11-22', ['102', 'ry']], ['2026-11-15', ['103']]]);
   const r1 = W[0].reps[0], r2 = W[1].reps[0], ry = W[1].reps[1];
-  sc.eq('(1202-C) 보고 한 편 — 동행 · 출발(날짜 → M/D(요일)) · 숙소 · 토요일 · 헌금 · 횟수(0 빼고 기차 · 택시 · 식사) · 글은 texts 키 이름(youth = 중고등부 · visitors = 새가족) 설명서 차례',
+  sc.eq('(1202-C) 보고 한 편 — 동행 · 출발(날짜 → M/D(요일)) · 숙소 · 토요일 · 헌금 · 횟수(0 빼고 기차 · 택시 · 식사) · 글은 texts 키 이름(youth = 중고등부 · visitors = 새가족 현황) HB 차례(12/2 2-1 ~ 2-4)',
     J([r1.info.map(x => [x.l, x.x]), r1.rows.map(x => x.l)]),
     [[['동행', '없음'], ['분당 출발', '11/28(토)'], ['부산 출발', '11/29(일)'], ['숙소', '숙소 지출 1박 (게스트하우스)'], ['토요일', '곡 연습, 기도회'], ['헌금', '금요, 주일 1부, 주일 2부'], ['횟수', '기차 2 · 택시 1 · 식사 3']],
-      ['중고등부', '청년부', '장년부', '새가족', '사역 방향', '시설', '섬김 받은 것', '그 외']]);
+      ['사역 방향', '장년부', '청년부', '중고등부', '새가족 현황', '시설', '그 외', '섬김 받은 것']]);
   sc.eq("(1202-C) 예전 보고(report_mode 'sections')도 읽음 · 모르는 칸은 키 그대로 · offerings_other 덧붙임 · 제출 뒤 고쳐짐 표시 · 확인 날 한국 시각",
     J([ry.rows.map(x => [x.l, x.x]), W[2].reps[0].info.find(x => x.l === '헌금').x, r1.edited, r2.edited, r2.rAt, r1.sAt]),
     [[['교회학교', '예전 꼴 교회학교 글'], ['zeta', '모르는 칸 글']], '주일 1부, 주일 2부 · 감사헌금 봉투 따로 챙김', true, false, '2026-11-24', '2026-11-30']);
@@ -3376,9 +3376,12 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const fo = F('hand', ok), fo2 = F('hand', ok, h), fw = F('wrep', ok), fl = F('wrep', { st: 'out' }), fe = F('wrep', { st: 'err', err: '부산 담당 교역자만 볼 수 있습니다\n교회 보고서에서 허락한 분만 열립니다' });
   sc.eq('(1202-C) 이어받을 내용 타일 — 열린 것 수(경고 알약) · 맨 위 줄 · 배지 = 열린 것 + 출석 챙길 분 · 로그인 전 = 로그인 자리',
     J([fo.chip, fo.warn, fo.title, fo.badge, fo2.badge, fo2.foot, F('hand', { st: 'out' }).state, F('hand', { st: 'out' }).pill, F('hand', { st: 'ok', hand: T.chHand([]), weeks: [] }).title]),
-    ['3건', true, '교회학교 · 학생 수련회 장소 후보 두 곳을 다음 교역자가 확인해 주시면 좋겠습니다.', 3, 5, '출석 현황 챙길 분 2', 'login', '로그인', '지금 이어받을 것이 없습니다']);
+    ['3건', true, '교회학교 · 시설 관련 사항 · 전체 방향', 3, 5, '출석 현황 챙길 분 2', 'login', '로그인', '지금 이어받을 것이 없습니다']);
+  sc.eq('(⑨-3c A) 이름: 새가족 교육 · 웰컴팀 · 새가족 현황(훈련 · 환영 ✗) · 기타 사역 정보 접기(처음 접힘) · 주 알약은 제목줄 안(고정) · 좌우 밀기 · ← →',
+  [/training: '새가족 교육'/.test(HTML), /welcome: '웰컴팀'/.test(HTML), /newcomers: '새가족 현황'/.test(HTML), !/'훈련'|'환영'/.test(HTML), /기타 사역 정보/.test(HTML) && /data-k="\$\{ik\}"/.test(HTML),
+    /\.replace\(\/<\\\/div>\$\/, seg \+ '<\/div>'\)/.test(HTML), /function chWk\(/.test(HTML) && /ArrowLeft/.test(HTML)], [true, true, true, true, true, true, true]);
   sc.eq('(1202-C) 주간 보고 타일 — 이번 주 보고 · 쓴 분 · 상태 · 첫 글 · 알약 값 날짜 + 이름 · 로그인 전 · 오류 첫 줄 · 보고 없음',
-    J([fw.chip, fw.head, fw.title, /^중고등부 — /.test(fw.sub), fw.foot, fw.pill, fl.state, fl.chip, fe.state, fe.title, F('wrep', { st: 'ok', weeks: [] }).title]),
+    J([fw.chip, fw.head, fw.title, /^사역 방향 — /.test(fw.sub), fw.foot, fw.pill, fl.state, fl.chip, fe.state, fe.title, F('wrep', { st: 'ok', weeks: [] }).title]),
     ['11/29', '이번 주 보고', '박예시 · 제출', true, '보고 3편 · 3주', '11/29 박예시', 'login', '로그인', 'err', '부산 담당 교역자만 볼 수 있습니다', '최근 8주 부산 보고가 없습니다']);
   sc.eq('(1202-C) mtFace 가 교회 타일은 chFace 로(이어받을 내용 · 주간 보고 = st ch) · 성도 동정 · 셀 보고는 그대로 준비 중',
     J([tl('hand').st, tl('wrep').st, T.mtFace(tl('wrep'), { ch: ok, today: TODAY }).chip, T.mtFace(tl('news'), {}).state, T.mtFace(tl('cellr'), {}).state]), ['ch', 'ch', '11/29', 'soon', 'soon']);

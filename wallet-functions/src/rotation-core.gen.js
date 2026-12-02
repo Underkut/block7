@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-2';
+const APP_VERSION = 'v. 26-1202-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3584,10 +3584,14 @@ const CH_SCHEMA = 'report';
 const CH_FNS = ['busan_reports', 'busan_handover_list', 'minister_roster', 'weekly_submission_status', 'busan_handover_set_done'];
 const CH_WEEKS = 8;   // 주간 보고는 이번 주일까지 여덟 주를 읽는다
 // 보고 글 칸(details.texts — 교회 설명서 차례). 예전 보고(report_mode 'sections')의 details.sections 는 교회 화면 칸 키일 수 있어 CH_DEPT 도 함께 본다
-const CH_TEXTS = { youth: '중고등부', young_adults: '청년부', adults: '장년부', visitors: '새가족', direction: '사역 방향', facilities: '시설', served: '섬김 받은 것', others: '그 외' };
+const CH_TEXTS = { youth: '중고등부', young_adults: '청년부', adults: '장년부', visitors: '새가족 현황', direction: '사역 방향', facilities: '시설', served: '섬김 받은 것', others: '그 외' };
 // 숙지 줄 section_key(교회 화면 칸) → 이름. 숙지 줄에는 교회가 준 section_label 이 와서 그것이 앞선다 — 이 표는 비었을 때만
-const CH_DEPT = { direction: '사역 방향', worship: '예배', adults: '장년부', young_adults: '청년부', school: '교회학교', obed_edom: '오벧에돔', newcomers: '새가족',
-  welcome: '환영', training: '훈련', facilities: '시설', served: '섬김 받은 것', others: '그 외' };
+const CH_DEPT = { direction: '사역 방향', worship: '예배', adults: '장년부', young_adults: '청년부', school: '교회학교', obed_edom: '오벧에돔', newcomers: '새가족 현황',
+  welcome: '웰컴팀', training: '새가족 교육', facilities: '시설', served: '섬김 받은 것', others: '그 외' };
+// 보고 칸 차례(HB 12/2 2-1 ~ 2-4): 사역 방향 → 장년 · 청년 · 중고등 · 교회학교 → 새가족 현황 · 교육 · 웰컴팀 · 오벧에돔 → 시설 · 그 외 · 섬김. 표에 없는 키는 맨 뒤
+const CH_ORDER = ['direction', 'worship', 'adults', 'young_adults', 'youth', 'school', 'visitors', 'newcomers', 'training', 'welcome', 'obed_edom', 'facilities', 'others', 'served'];
+// 타일에 쓰는 짧은 제목(3-2)
+const CH_SHORT = { direction: '전체 방향' };
 const CH_COUNTS = { train: '기차', bus: '버스', taxi: '택시', parking: '주차', meals: '식사' };   // details.counts — 0 ~ 99 또는 null(빈칸)
 const CH_INFO = [['companion', '동행'], ['depart_pangyo', '분당 출발'], ['depart_busan', '부산 출발'], ['lodging', '숙소'], ['saturday', '토요일'], ['offerings', '헌금'], ['counts', '횟수']];
 // 오류 → { k, msg } — k: net · expired · forbidden · gone · code · email · rate · other. ph = 'send'(코드 보내기) · 'verify' · 'call'(함수)
@@ -3639,7 +3643,7 @@ function chReport(r) {
   const det = r.details && typeof r.details === 'object' ? r.details : {};
   const info = CH_INFO.map(([k, l]) => { const x = [k === 'counts' ? chCounts(det[k]) : chText(det[k]), chText(det[k + '_other'])].filter(Boolean).join(' · '); return x ? { l, x } : null; }).filter(Boolean);
   const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {}), src = Object.assign({}, obj(det.sections), obj(det.texts)), lab = Object.assign({}, CH_DEPT, CH_TEXTS);
-  const order = Object.keys(CH_TEXTS).concat(Object.keys(CH_DEPT)), keys = order.filter((k, i) => k in src && order.indexOf(k) === i).concat(Object.keys(src).filter(k => !order.includes(k)));
+  const order = CH_ORDER.concat(Object.keys(CH_TEXTS), Object.keys(CH_DEPT)), keys = order.filter((k, i) => k in src && order.indexOf(k) === i).concat(Object.keys(src).filter(k => !order.includes(k)));
   const rows = keys.map(k => { const x = chText(src[k]); return x ? { k, l: lab[k] || k, x } : null; }).filter(Boolean);
   const cmt = c => { if (!c || typeof c !== 'object') return null; const x = chText(c.body);
     return x ? { who: chText(c.author_name), at: chKst(c.created_at), x, re: (Array.isArray(c.replies) ? c.replies : []).map(cmt).filter(Boolean) } : null; };
@@ -3670,7 +3674,7 @@ function chFace(t, ch, h, today) {
   if (t.id === 'hand') {
     const auto = h ? '출석 현황 챙길 분 ' + h.n : '';
     if (st === 'ok') { const o = ch.hand ? ch.hand.open : [];
-      if (o.length) { const a = o[0]; return { state: 'ok', chip: o.length + '건', warn: true, head: '이어받을 것 ' + o.length + (a.week ? ' · ' + mdOf(a.week) + ' 주' : ''), title: (a.l ? mtShort(a.l, 10) + ' · ' : '') + mtShort(a.x, 40), sub: [a.by, a.ck ? a.ck + ' 숙지 표시' : ''].filter(Boolean).join(' · '), foot: auto || '교회 보고 · 다음 교역자 숙지', badge: o.length + (h ? h.n : 0), pill: '' }; }
+      if (o.length) { const a = o[0]; return { state: 'ok', chip: o.length + '건', warn: true, head: '이어받을 것 ' + o.length + (a.week ? ' · ' + mdOf(a.week) + ' 주' : ''), title: mtShort([...new Set(o.map(x => CH_SHORT[x.key] || x.l || '보고'))].join(' · '), 44), sub: [a.by, a.ck ? a.ck + ' 숙지 표시' : ''].filter(Boolean).join(' · '), foot: auto || '교회 보고 · 다음 교역자 숙지', badge: o.length + (h ? h.n : 0), pill: '' }; }
       if (h) return { state: 'ok', chip: '자동', head: '이번 주 챙길 분 ' + h.n, title: h.names, sub: h.sub, foot: '교회 보고 · 이어받을 것 없음', badge: h.n, pill: '' };
       return { state: 'ok', chip: '없음', head: '', title: '지금 이어받을 것이 없습니다', sub: '교회 보고 · 다음 교역자 숙지', foot: '', pill: '없음' };
     }
