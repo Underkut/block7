@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-15';
+const APP_VERSION = 'v. 26-1202-16';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3368,7 +3368,7 @@ function mtFace(t, o) {
     return { state: 'ok', chip: timed ? n.chip : n.chip, head: n.head, title: n.title, sub: n.sub, foot: (timed ? '할 일 ' : '') + cnt + (timed ? '' : '줄'), dots: Math.min(p.m.secs[n.si].items.length, 6), now: n.now, si: n.si, ii: n.ii,
       pill: mtShort((timed ? p.m.secs[n.si].items[n.ii].t + ' ' : '') + n.title, timed ? 13 : 8) };
   }
-  if (p.type === 'att') return attFace(attView(p.m));
+  if (p.type === 'att') return attFace(attView(p.m, o.attc));   // 띄엄띄엄 기준 = 이 기기 설정(1202-2 ③ — 출석 현황 판과 같은 수)
   const c = p.m.cards[0]; if (!c) return { state: 'ok', chip: '', head: '', title: '아직 보고가 없습니다', sub: '', foot: '0편', pill: '' };
   // 1202-U ③(HB 12/2): 중고등부 = 셋째 줄 출석 학생 수 · 이름(교사 ✗) · 넷째 줄 공과 본문(암송 구절 칸의 성경 자리) / 새가족 교육 = 작성 성도 · 인도 교역자 · 진도
   const fv = k => (c.f.find(x => x.k === k) || {}).v || '', youth = t.id === 'myouth', newf = t.id === 'mnewf';
@@ -3419,7 +3419,11 @@ const ATT_SVC = [{ k: 'F', l: '금', b: 1, re: /금요/ }, { k: '1', l: '1부', 
 const ATT_SUN = 6, ATT_EVE = 9, ATT_W = 52;   // 주일(1부 · 2부) · 저녁(금요 · LL) · 사본에 두는 주 수
 // 기준 — 꾸준 = 최근 8주 중 주일 6번+ · 저녁까지 = 같은 8주 금요 또는 LL 4번+ · 갑자기 = 앞 12주 주일 6번+ 이던 분이 2 ~ 6주 안 보임(넘으면 '오래') ·
 //   새가족 = 시트에서 처음 O 찍힌 주가 최근 12주 · 드물게 = 26주 중 5번 이하. 기록 없는 주가 끼면 그 주를 빼고 같은 비율로(need)
-const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
+//   띄엄띄엄 꾸준히(1202-2 ③, HB 12/2) = 52주 중 sparse(4)번+ 오심 · 온 주끼리 간격(기록 있는 주로 셈)의 가운데 값이 spMed(2)주+ · 고름(표준편차 ≤ 평균 × spCv) ·
+//   지금 빈 기간이 평소 간격 × spWait 안 → '갑자기' · '오래' · 챙길 분에서 빼고 '4 꾸준' 안에 따로. sparse 는 HB 가 화면에서 바꿈(이 기기 PREF.attc → attCfg), 나머지는 고정
+const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7, sparse: 4, spLo: 3, spHi: 52, spMed: 2, spCv: 0.5, spWait: 1.5 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
+// 화면에서 바꾸는 기준(이 기기 설정) 다듬기 — 없거나 글자면 기본값 · 정수 · spLo ~ spHi 안
+function attCfg(o) { const n = o && o.sparse != null && o.sparse !== '' && isFinite(+o.sparse) ? Math.round(+o.sparse) : ATT_C.sparse; return { sparse: Math.max(ATT_C.spLo, Math.min(ATT_C.spHi, n)) }; }
 const ATT_MAX = { people: 300, fams: 80, name: 30 };
 const ATT_STAGE = ['처음 오심', '두 번째', '세 번', '네 번 넘게', '저녁까지'];
 const attKey = s => String(s == null ? '' : s).replace(/\s+/g, '');
@@ -3516,10 +3520,10 @@ function attLabels(pts, box) {
   });
   return put;
 }
-// 사본 → 화면이 쓸 묶음(0 전체 · 1 갑자기 · 2 새가족 · 3 오래 · 4 꾸준). 계정에 두지 않고 그때그때 셈
-function attView(m) {
+// 사본 → 화면이 쓸 묶음(0 전체 · 1 갑자기 · 2 새가족 · 3 오래 · 4 꾸준 + 띄엄띄엄). 계정에 두지 않고 그때그때 셈. cfg = 이 기기 기준(attCfg — 띄엄띄엄 횟수)
+function attView(m, cfg) {
   if (!m || !Array.isArray(m.ppl) || typeof m.held !== 'string' || !m.held.length) return null;
-  const C = ATT_C, W = m.held.length, E = W - 1, H = [...m.held].map(c => parseInt(c, 16) || 0), wk = i => addDays(m.wk0, 7 * i);
+  const C = Object.assign({}, ATT_C, attCfg(cfg)), W = m.held.length, E = W - 1, H = [...m.held].map(c => parseInt(c, 16) || 0), wk = i => addDays(m.wk0, 7 * i);
   const need = (n, of, all) => Math.ceil(n * of / all), sum = a => a.reduce((x, y) => x + y, 0);
   const fams = (m.fam || []).map(f => (f && Array.isArray(f.m) ? f.m : [])), famIx = new Map(); fams.forEach((f, i) => f.forEach(n => famIx.set(n, i)));
   const P = m.ppl.map(p => {
@@ -3536,6 +3540,12 @@ function attView(m) {
     let used = 0, missed = 0, next = '';
     if (last >= 0) { for (let i = Math.max(0, last - C.pre + 1); i <= last; i++) used |= A[i]; for (let i = last + 1; i <= E; i++) { missed += attBits(H[i] & used); if (!next && H[i]) next = wk(i); } }
     const isNew = !!p.f && p.f > addDays(m.last, -7 * C.newW);
+    // 띄엄띄엄(1202-2 ③) — 52주 창 안 온 주끼리 간격 = 그 사이 기록 있는 주 수(매주 = 1, 기록 없는 주는 안 셈 — gap 과 같은 셈)
+    const its = []; let pv = -1, n52 = 0;
+    for (let i = 0; i <= E; i++) if (A[i]) { n52++; if (pv >= 0) its.push(rng(pv + 1, i, j => H[j])); pv = i; }
+    const srt = [...its].sort((a, b) => a - b), k2 = srt.length >> 1, med = srt.length ? (srt.length % 2 ? srt[k2] : (srt[k2 - 1] + srt[k2]) / 2) : 0;
+    const mean = its.length ? sum(its) / its.length : 0, sd = its.length ? Math.sqrt(sum(its.map(d => (d - mean) * (d - mean))) / its.length) : 0;
+    const spOk = !isNew && !steady && last >= 0 && n52 >= C.sparse && its.length >= 2 && med >= C.spMed && sd <= C.spCv * mean && gap + 1 <= Math.ceil(med * C.spWait);
     const tags = [];
     if (last >= 0) {
       let eL = -1; for (let i = last; i >= 0; i--) if (A[i] & ATT_EVE) { eL = i; break; }
@@ -3545,17 +3555,18 @@ function attView(m) {
       tags.push(alt.every((v, j) => v === j % 2) ? '격주로 오다 끊김' : sum(b8.slice(4)) < sum(b8.slice(0, 4)) * 0.65 ? '서서히 줄다 끊김' : '갑자기 끊김');
     }
     const fi = famIx.has(p.n) ? famIx.get(p.n) : -1;
-    return { n: p.n, c: p.c || '', g: !!p.g, A, used, last, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
+    return { n: p.n, c: p.c || '', g: !!p.g, A, used, last, sp: spOk, spEvery: Math.round(med), n52, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
       preOk: hsp >= 4 && sp >= need(hsp, C.preNeed, C.pre), tags, fam: fi >= 0 ? fams[fi][0] + ' 가정' : '', fi,
       away: last < 0 && p.l ? Math.round((Date.parse(m.last) - Date.parse(p.l)) / 6048e5) : null };
   });
-  const drop = P.filter(x => !x.isNew && x.last >= 0 && x.gap >= C.dMin && x.gap <= C.dMax && x.preOk);
+  const drop = P.filter(x => !x.isNew && !x.sp && x.last >= 0 && x.gap >= C.dMin && x.gap <= C.dMax && x.preOk);   // 띄엄띄엄인 분은 평소 간격 안이라 '갑자기' 아님
   for (const x of drop) if (x.fi >= 0 && P.some(y => y !== x && y.fi === x.fi && y.last === x.last && y.gap >= C.dMin)) x.tags.push('가족 함께');
   drop.sort((a, b) => b.gap - a.gap || b.missed - a.missed || a.n.localeCompare(b.n, 'ko'));
   const newf = P.filter(x => x.isNew).map(x => { x.stage = x.gap >= 2 && x.cnt <= 2 ? -1 : x.e8 >= 2 && x.cnt >= 4 ? 4 : x.cnt >= 4 ? 3 : x.cnt >= 3 ? 2 : x.cnt >= 2 ? 1 : 0; return x; })
     .sort((a, b) => (a.f < b.f ? -1 : a.f > b.f ? 1 : a.n.localeCompare(b.n, 'ko')));
-  const long = P.filter(x => !x.isNew && !drop.includes(x) && x.last >= 0 && (x.gap > C.dMax || (x.n26 >= 1 && x.n26 <= C.rare && x.gap > 3))).sort((a, b) => b.gap - a.gap || a.n.localeCompare(b.n, 'ko'));
+  const long = P.filter(x => !x.isNew && !x.sp && !drop.includes(x) && x.last >= 0 && (x.gap > C.dMax || (x.n26 >= 1 && x.n26 <= C.rare && x.gap > 3))).sort((a, b) => b.gap - a.gap || a.n.localeCompare(b.n, 'ko'));
   const old = P.filter(x => !x.isNew && x.last < 0).sort((a, b) => (a.l < b.l ? 1 : a.l > b.l ? -1 : a.n.localeCompare(b.n, 'ko')));
+  const sparse = P.filter(x => x.sp).sort((a, b) => a.spEvery - b.spEvery || a.n.localeCompare(b.n, 'ko'));
   const steady = P.filter(x => !x.isNew && x.steady), eveC = steady.filter(x => x.eve), sunC = steady.filter(x => !x.eve);
   const up = steady.filter(x => x.eve && x.hep >= 4 && x.ep < 3), down = steady.filter(x => !x.eve && x.e8 < 2 && x.hep >= 4 && x.ep >= 5);
   const care = drop.concat(newf.filter(x => x.stage === -1));
@@ -3565,7 +3576,7 @@ function attView(m) {
   const lanes = ATT_SVC.map(s => { const v = []; for (let i = E - 11; i <= E; i++) v.push(i >= 0 && H[i] & s.b ? P.filter(x => x.A[i] & s.b).length : null); return { k: s.k, l: s.l, v, now: v[11], avg: avgOf(v.slice(0, 11)) }; });
   const cl = {}; for (const x of drop) if (x.next) cl[x.next] = (cl[x.next] || 0) + 1;
   const big = Object.entries(cl).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1))[0];
-  return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, P, drop, newf, long, old, steady, eveC, sunC, up, down, care,
+  return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, C, P, drop, newf, long, old, steady, sparse, eveC, sunC, up, down, care,
     now: last12[11], avg: avgOf(last12.slice(0, 11)), last12, lanes, cluster: big && big[1] > 1 ? { w: big[0], n: big[1] } : null };
 }
 // 3-3 타일 얼굴(A2) — 챙길 분 수(경고 알약) · 새가족 이름(HB ③ — 숫자만 ✗)
