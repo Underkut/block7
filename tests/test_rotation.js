@@ -3330,7 +3330,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 //   응답 꼴 = 교회 담당자가 준 시험 자료(tests/fixtures/church-busan-sample.json — 사람 · 내용 모두 지어낸 것, 12/2) 그대로 읽어 본다
 {
   const c2 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN }; vm.createContext(c2);
-  vm.runInContext(m[1] + ';this.T = { CH_URL, CH_KEY, CH_STORE, CH_SCHEMA, CH_FNS, CH_WEEKS, CH_DEPT, CH_TEXTS, chErr, chEmailOk, chCode, chRange, chKst, chText, chCounts, chReport, chWeeks, chHand, chFace, chDemo, chGroup, mtFace, mtTile, attHand };', c2);
+  vm.runInContext(m[1] + ';this.T = { chSub, CH_URL, CH_KEY, CH_STORE, CH_SCHEMA, CH_FNS, CH_WEEKS, CH_DEPT, CH_TEXTS, chErr, chEmailOk, chCode, chRange, chKst, chText, chCounts, chReport, chWeeks, chHand, chFace, chDemo, chGroup, mtFace, mtTile, attHand };', c2);
   const T = c2.T, J = x => JSON.parse(JSON.stringify(x)), TODAY = '2026-12-02';
   const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'church-busan-sample.json'), 'utf8'));
   // ── 오류 안내 (교회 시험 자료의 '오류_예시' 꼴) ──
@@ -3383,6 +3383,10 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(⑨-3c 시안 A) 묶음: 사역 방향 0 · 장년 · 중고등 · 교회학교 1 · 새가족 현황 · 교육 · 웰컴팀 · 오벧에돔 2 · 시설 · 그 외 · 모르는 키 3 · 화면은 옅은 바탕 + 묶음 제목',
     [T.chGroup('direction'), T.chGroup('adults'), T.chGroup('youth'), T.chGroup('school'), T.chGroup('visitors'), T.chGroup('training'), T.chGroup('welcome'), T.chGroup('obed_edom'), T.chGroup('facilities'), T.chGroup('others'), T.chGroup('zzz'), /class="chdir"/.test(HTML) && /class="chgh"/.test(HTML)],
     [0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, true]);
+  sc.eq('(⑨-3c 3-1) 소제목 떼기: 칸 이름이 소제목 → 대제목 · 글 앞 \'소제목: \' 뗌 · 진행 내용 = 그 칸 이름 · 중고등부 · 초등부 소식 · 모르는 꼴은 그대로',
+    J([T.chSub('장년부 관련 소식이나 대화', '이사 예정', 'adults'), T.chSub('진행 내용', '의자 정리', 'obed_edom'), T.chSub('방문자 관련 보고', 'x', 'welcome'),
+      T.chSub('교회학교', '중고등부 소식: 교사 쉼', 'school'), T.chSub('교회학교', '영·유아·유치·초등소식 : 발표 연습', 'school'), T.chSub('시설', '조명: 깜빡', 'facilities'), T.chHand([{ id: 1, section_key: 'school', section_label: '교회학교', excerpt: '중고등부 소식: 수련회' }]).open[0].l]),
+    J([{ l: '장년부', x: '이사 예정' }, { l: '오벧에돔', x: '의자 정리' }, { l: '웰컴팀', x: 'x' }, { l: '중고등부', x: '교사 쉼' }, { l: '초등부 소식', x: '발표 연습' }, { l: '시설', x: '조명: 깜빡' }, '중고등부']));
   sc.eq('(1202-C) 주간 보고 타일 — 이번 주 보고 · 쓴 분 · 상태 · 첫 글 · 알약 값 날짜 + 이름 · 로그인 전 · 오류 첫 줄 · 보고 없음',
     J([fw.chip, fw.head, fw.title, /^사역 방향 — /.test(fw.sub), fw.foot, fw.pill, fl.state, fl.chip, fe.state, fe.title, F('wrep', { st: 'ok', weeks: [] }).title]),
     ['11/29', '이번 주 보고', '박예시 · 제출', true, '보고 3편 · 3주', '11/29 박예시', 'login', '로그인', 'err', '부산 담당 교역자만 볼 수 있습니다', '최근 8주 부산 보고가 없습니다']);
