@@ -58,6 +58,12 @@ service cloud.firestore {
         allow create, update: if (isOwner() || inCh()) && request.resource.data.keys().hasOnly(['j', 'week', 'u', 'at'])
           && request.resource.data.j is string && request.resource.data.j.size() <= 200000 && request.resource.data.week is string && request.resource.data.at is number;
       }
+      match /cc/{sid}/d/{id} {
+        allow read: if signedIn() && request.auth.uid == sid && (isOwner() || isMember());
+        allow delete: if signedIn() && request.auth.uid == sid;
+        allow create, update: if signedIn() && request.auth.uid == sid && (isOwner() || isMember()) && request.resource.data.keys().hasOnly(['j', 'week', 'k', 'at'])
+          && request.resource.data.j is string && request.resource.data.j.size() <= 260000 && request.resource.data.week is string && request.resource.data.k in ['c', 'n'] && request.resource.data.at is number;
+      }
       match /kt/{k} {
         allow read: if isOwner() || (isMember() && (k == 'share' || k == request.auth.uid));
         allow write: if isOwner() || (isMember() && k == request.auth.uid && k != 'share' && k != 'hb');

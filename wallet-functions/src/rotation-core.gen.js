@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-8';
+const APP_VERSION = 'v. 26-1202-9';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3076,15 +3076,15 @@ const MT_SRC = [{ k: 'mtl', name: '사역 타임라인', type: 'doc', q: '타임
   { k: 'myouth', name: '중고등부 보고', type: 'sheet', kind: 'youth', q: '중고등부' }, { k: 'mnewf', name: '새가족 교육 보고', type: 'sheet', kind: 'newf', q: '새가족' },
   { k: 'att', name: '부산 예배 출석부', type: 'att', q: '출석부' }];   // 출석 현황(1201-A) — 첫 탭(응답) · '명단' · '가정' 을 읽어 지문으로(attModel)
 // 다섯 묶음 — 차례 · 번호는 HB 기획 그대로(셋째 판 피드백 ①). 타일 번호는 묶음 안 숫자만, 글자색 = 묶음 색. 3 · 4 는 한 띠(pair)
-//   st: doc · sheet = 고른 파일 사본 · rot = 예배위원 탭 부산 판 · ch = 교회 보고서(⑨-3a, 열 때마다 읽기) · soon = 셀 케어 연결 뒤 · slot = 자리만. wide = 넓은 타일(이어받을 내용 — 번호 없음)
+//   st: doc · sheet = 고른 파일 사본 · rot = 예배위원 탭 부산 판 · ch = 교회 보고서(⑨-3a, 열 때마다 읽기) · cc = 셀 케어(⑨-4, 열 때마다 읽기 + 본인만 보는 사본) · soon = 준비 중 · slot = 자리만. wide = 넓은 타일(이어받을 내용 — 번호 없음)
 const MT_GROUPS = [
   { n: '1', name: '사역 매뉴얼', c: '--bs', tiles: [{ id: 'mtl', no: 1, name: '사역 타임라인', ic: 'clock', c: '--bs', st: 'doc' }, { id: 'minfo', no: 2, name: '사역 필요 정보', ic: 'note', c: '--tx2', st: 'doc' }] },
   { n: '2', name: '각종 로테이션', c: '--lead', tiles: [{ id: 'bteam', no: 1, name: '예배팀', ic: 'harp', c: '--lead', st: 'rot' }, { id: 'bserve', no: 2, name: '예배위원', ic: 'gent', c: '--sun', st: 'rot' }] },
   { n: '3', name: '교역자 보고', c: '--wed', pair: true, tiles: [{ id: 'hand', no: 0, name: '이어받을 내용', ic: 'baton', c: '--warn', st: 'ch', wide: true, what: "주간 보고 속 '다음 교역자 숙지' 줄이 여기 모입니다" },
     { id: 'wrep', no: 1, name: '주간 보고', ic: 'rep', c: '--wed', st: 'ch', what: '교회 보고서의 부산 보고 — 제출 · 확인 끝난 것만' },
-    { id: 'news', no: 2, name: '성도 동정', ic: 'who', c: '--tue', st: 'soon', what: '셀 케어의 부산 성도 소식' },
+    { id: 'news', no: 2, name: '성도 동정', ic: 'who', c: '--tue', st: 'cc', what: '셀 케어의 부산 성도 동정 — 내가 볼 수 있는 것만' },
     { id: 'att', no: 3, name: '출석 현황', ic: 'chart', c: '--tue', st: 'sheet' }] },   // 1201-A — 고른 출석부 시트 사본(gs/att)
-  { n: '4', name: '성도 보고', c: '--sp', pair: true, tiles: [{ id: 'cellr', no: 1, name: '셀 보고', ic: 'cell', c: '--sp', st: 'soon', what: '셀 케어의 부산 셀 보고' },
+  { n: '4', name: '성도 보고', c: '--sp', pair: true, tiles: [{ id: 'cellr', no: 1, name: '셀 보고', ic: 'cell', c: '--sp', st: 'cc', what: '셀 케어의 부산 셀 보고 — 내가 볼 수 있는 것만' },
     { id: 'myouth', no: 2, name: '중고등부 보고', ic: 'youth', c: '--sun', st: 'sheet' }, { id: 'mnewf', no: 3, name: '새가족 교육 보고', ic: 'newp', c: '--bs', st: 'sheet' }] },
   { n: '5', name: '앱 바로가기', c: '--tue', apps: true, tiles: [] }
 ];
@@ -3299,10 +3299,11 @@ function mtSaveCheck(prev, next, force) {
 
 /* ---- 타일 얼굴 · 알약 값 ----
    face = { chip(오른쪽 위 알약), head(작은 머리), title(큰 줄), sub(작은 줄), foot(아래 왼쪽), dots, pill(접힌 알약 값) }
-   o = { data: { 열쇠: mtUnpack }, team, serve(gs 사본), today, hm, owner, files(고른 파일 열쇠들), attv(출석 현황), ch(교회 연결 상태 — chFace) } */
+   o = { data: { 열쇠: mtUnpack }, team, serve(gs 사본), today, hm, owner, files(고른 파일 열쇠들), attv(출석 현황), ch(교회 연결 상태 — chFace), cc(셀 케어 — ccFace) } */
 function mtFace(t, o) {
   o = o || {}; const p = (o.data || {})[t.id];
   if (t.st === 'ch') return chFace(t, o.ch, t.id === 'hand' && o.attv ? attHand(o.attv) : null, o.today);   // ⑨-3a 교회 보고 — 이어받을 내용엔 출석 현황 자동 한 줄(A3)도 함께
+  if (t.st === 'cc') return ccFace(t, o.cc, o.today);   // ⑨-4 셀 케어 — 셀 보고 · 성도 동정
   if (t.st === 'soon') return { state: 'soon', chip: '준비 중', head: '', title: t.what || '', sub: '', foot: '교회 연결 뒤', pill: '준비 중' };
   if (t.st === 'slot') return { state: 'slot', chip: '자리만', head: '', title: t.what || '', sub: '', foot: '', pill: '자리만' };
   if (t.st === 'rot') {
@@ -3572,7 +3573,7 @@ function attDemoModel(end) { const d = attDemo(end); return attModel(attReadResp
    교회 보고서(Supabase, 셀 케어와 같은 곳)의 부산 함수를 **열 때마다 읽기만**(사본 없음 — 계정 · 이 기기에 보고 내용을 두지 않는다, 사본 12주는 ⑨-3b).
    로그인 = 6자리 코드(signInWithOtp + verifyOtp, shouldCreateUser: false) — 셀 inside 와 같은 꼴. 로그인 사본은 **제 저장 이름 CH_STORE** 에만:
    셀 inside 는 Supabase 기본 이름을 쓴다 — 같은 sweeter.my 출처라 같은 이름이면 갱신 열쇠를 돌려 써 셀 케어가 둘 다 끊는다.
-   부르는 것은 CH_FNS 다섯뿐(지금 쓰는 것 = busan_reports · busan_handover_list · 쓰기 busan_handover_set_done 하나).
+   부르는 것은 CH_FNS 일곱뿐(지금 쓰는 것 = busan_reports · busan_handover_list · 쓰기 busan_handover_set_done 하나 · 셀 케어 읽기 busan_cell_reports · busan_pastoral_notes — ⑨-4).
    ⛔ busan_handover_mark(숙지 표시 — 교회 화면 몫) · 명세에 없는 함수 · 테이블을 부르지 않는다. 구조를 짐작해 탐색하지 않는다 — 모르는 칸은 감춘다.
    응답 꼴은 교회 담당자가 준 시험 자료(tests/fixtures/church-busan-sample.json, 12/2 — 지어낸 이름)와 같게: 시각은 UTC → 한국 시각으로, week = 그 주 주일,
    보고 글 details.texts 키(youth · young_adults · adults · visitors · direction · facilities · served · others)와 숙지 줄 section_key(교회 화면 칸)는 다르다.
@@ -3581,7 +3582,7 @@ const CH_URL = 'https://mcbbhsvvzqvtrxlbdcks.supabase.co';
 const CH_KEY = 'sb_publishable_hs84BPU44TEcr2wM6boXIw_Saktd9p3';
 const CH_STORE = 'rota-church-auth';   // ⚠️ 셀 inside 의 기본 이름(sb-…-auth-token)과 달라야 한다
 const CH_SCHEMA = 'report';
-const CH_FNS = ['busan_reports', 'busan_handover_list', 'minister_roster', 'weekly_submission_status', 'busan_handover_set_done'];
+const CH_FNS = ['busan_reports', 'busan_handover_list', 'minister_roster', 'weekly_submission_status', 'busan_handover_set_done', 'busan_cell_reports', 'busan_pastoral_notes'];   // 뒤 둘 = 셀 케어(⑨-4, 읽기만)
 const CH_WEEKS = 8;   // 주간 보고는 이번 주일까지 여덟 주를 읽는다
 // 보고 글 칸(details.texts — 교회 설명서 차례). 예전 보고(report_mode 'sections')의 details.sections 는 교회 화면 칸 키일 수 있어 CH_DEPT 도 함께 본다
 const CH_TEXTS = { youth: '중고등부', young_adults: '청년부', adults: '장년부', visitors: '새가족 현황', direction: '사역 방향', facilities: '시설', served: '섬김 받은 것', others: '그 외' };
@@ -3751,6 +3752,121 @@ function chDemo(today) {
     hd(2, 0, 'facilities', '시설 관련 사항', '본당 앞 조명 하나가 깜빡입니다.', '가온 목사'),
     hd(4, 1, 'adults', '장년부', '한 셀은 리더가 바뀌어 다음 교역자가 인사해 주시면 좋겠습니다.', '나래 전도사', '다온 목사')];
   return { reports, hand };
+}
+/* ---------- 셀 케어 연결 (1130 ⑨-4, HB 12/2) ----------
+   셀 케어(교회 보고서와 같은 Supabase · 같은 로그인 CH_STORE)의 부산 함수 둘을 **읽기만** — busan_cell_reports(부산 셀 보고 · 제출된 것만, 출석 · 셀원 소식 포함) ·
+   busan_pastoral_notes(부산 성도 동정). 부르기는 chRpc 한 곳(CH_FNS 에 두 이름). 셀 케어에 쓰는 함수는 없다(설명서 12/2).
+   ⚠️ 같은 함수라도 부르는 교역자마다 결과가 다르다(셀 케어의 지금 권한 그대로) → 사본은 **받은 교역자 본인만**(HB 12/2 고름 —
+   rota/{HB}/cc/{내 uid}/d/{c_ · n_ + 그 주 월요일}, 규칙이 그 uid 만 허락 · HB 도 남의 사본은 못 읽음). 12주 · 원본 따라감(주마다 받은 꼴 그대로 바꿔 끼움).
+   주 = 셀 케어의 주(**월요일 시작** — 교회 보고서는 주일 시작이라 다르다). 시각은 UTC → 한국 날짜(chKst).
+   응답 꼴의 기준 = 셀 케어 담당자가 준 시험 자료(tests/fixtures/cellcare-busan-sample.json — 지어낸 이름 · 가짜 id). 모르는 값은 글 그대로(짐작해 꾸미지 않음).
+   ⛔ 기도제목 · 셀리더 연락 요청 · 동정을 보는 분 목록은 셀 케어가 주지 않는다 — 다른 길로 구하지 말 것. ⚠️ 시험 · 미리보기는 지어낸 이름만. */
+const CC_WEEKS = 8, CC_KEEP_W = 12, CC_DEL_MAX = 3, CC_J_MAX = 250000;   // 한 주 글 상한(규칙 260000 — 한글 3바이트라도 문서 1MB 안)
+const CC_ST = { submitted: '제출 완료', revision_requested: '수정 요청' };   // 작성 중은 오지 않는다(오면 버림)
+const CC_RV = { pending: '확인 전', reviewed: '확인 완료', not_required: '확인 없이 제출 완료' };
+const CC_ATT = { present: '참석', absent: '결석', unknown: '미확인' };
+const CC_CAT = { update: '근황', prayer: '기도제목', faith: '신앙', health: '건강', family: '가정', work_school: '직장 / 학업', relationship: '관계', long_absence: '장기결석', care_needed: '돌봄 필요', other: '기타' };
+const CC_HOW = { in_person: '대면 심방', phone: '전화 심방', text: '문자 심방', other: '기타' };
+function monOf(ymd) { return addDays(ymd, -((dowOf(ymd) + 6) % 7)); }   // 셀 케어의 주 — 그 날이 든 주의 월요일(월 ~ 일)
+// 읽을 범위 — 이번 주(월 ~ 일)까지 n 주. 셀 보고는 week_start, 동정은 met_on 기준(설명서)
+function ccRange(today, n) { const m = monOf(today); return { p_since: addDays(m, -7 * ((n || CC_WEEKS) - 1)), p_until: addDays(m, 6) }; }
+function ccLab(map, v) { const k = v == null ? '' : String(v); return map[k] || k; }   // 모르는 값은 글 그대로
+function ccHm(v) { const m = String(v || '').match(/^(\d{1,2}):(\d{2})/); return m ? m[1].padStart(2, '0') + ':' + m[2] : chText(v); }
+// 셀 보고 한 편 — 제출(submitted) · 수정 요청(revision_requested)만. 셀원 소식은 '교역자 관심 필요' 먼저(나머지는 받은 차례)
+function ccReport(r) {
+  if (!r || typeof r !== 'object' || r.id == null) return null;
+  const st = String(r.status || ''), week = chYmd(r.week_start); if (!(st in CC_ST) || !week) return null;
+  const att = (Array.isArray(r.attendance) ? r.attendance : []).filter(a => a && typeof a === 'object' && chText(a.name))
+    .map(a => ({ name: chText(a.name), st: String(a.status || ''), sl: ccLab(CC_ATT, a.status), why: chText(a.absence_reason) }));
+  const notes = (Array.isArray(r.care_notes) ? r.care_notes : []).filter(c => c && typeof c === 'object' && (chText(c.content) || chText(c.name))).map(c => {
+    const rn = chText(c.related_name), rk = chText(c.relation_kind);
+    return { id: String(c.id == null ? '' : c.id), name: chText(c.name), cats: (Array.isArray(c.categories) ? c.categories : []).map(x => ccLab(CC_CAT, x)).filter(Boolean),
+      x: chText(c.content), rel: rn ? rn + (rk ? '(' + rk + ')' : '') : rk, hot: c.needs_attention === true, at: chKst(c.created_at) }; });
+  const hotFirst = notes.filter(c => c.hot).concat(notes.filter(c => !c.hot)), n = k => att.filter(a => a.st === k).length;
+  return { id: String(r.id), cell: chText(r.cell_name) || '셀', week, st, stl: CC_ST[st], rv: String(r.review_status || ''), rvl: r.review_status ? ccLab(CC_RV, r.review_status) : '',
+    held: r.meeting_held === true ? true : r.meeting_held === false ? false : null, date: chYmd(r.meeting_date), time: ccHm(r.meeting_time), place: chText(r.meeting_place), cancel: chText(r.meeting_cancel_reason),
+    grace: chText(r.grace_notes), graceNone: r.grace_none === true, sAt: chKst(r.submitted_at), rAt: chKst(r.reviewed_at), uAt: String(r.updated_at || ''),
+    edited: chT(r.updated_at) > chT(r.submitted_at) + 60000 && chT(r.updated_at) > chT(r.reviewed_at) + 60000,
+    att, nP: n('present'), nA: n('absent'), nU: n('unknown'), notes: hotFirst, hot: notes.filter(c => c.hot).length };
+}
+// 셀 보고 → 주 묶음(새 주 먼저 · 주 안은 셀 이름순 — 설명서 정렬 그대로)
+function ccWeeks(list) {
+  const by = {}; for (const r of (Array.isArray(list) ? list : []).map(ccReport).filter(Boolean)) (by[r.week] = by[r.week] || []).push(r);
+  return Object.keys(by).sort().reverse().map(w => ({ week: w, reps: by[w].sort((a, b) => a.cell.localeCompare(b.cell, 'ko')) }));
+}
+// 성도 동정 한 건 — 주 = 만난 날(met_on)이 든 월요일 주
+function ccNote(x) {
+  if (!x || typeof x !== 'object' || x.id == null) return null;
+  const date = chYmd(x.met_on); if (!date) return null;
+  return { id: String(x.id), date, week: monOf(date), who: chText(x.person_name), cat: x.category ? ccLab(CC_CAT, x.category) : '', x: chText(x.content), hot: x.needs_pastor === true,
+    how: x.visit_method ? ccLab(CC_HOW, x.visit_method) : '', by: chText(x.author_name), ack: chText(x.acknowledged_name), ackAt: chKst(x.acknowledged_at), at: chKst(x.created_at), atT: chT(x.created_at) };
+}
+function ccNoteWeeks(list) {
+  const by = {}; for (const n of (Array.isArray(list) ? list : []).map(ccNote).filter(Boolean)) (by[n.week] = by[n.week] || []).push(n);
+  return Object.keys(by).sort().reverse().map(w => ({ week: w, notes: by[w].sort((a, b) => b.date.localeCompare(a.date) || b.atT - a.atT) }));
+}
+// 타일 얼굴 — cc = { st: 'out' | 'busy' | 'ok' | 'err', err, rep(ccWeeks), notes(ccNoteWeeks) }
+function ccFace(t, cc, today) {
+  cc = cc || { st: 'out' }; const st = cc.st, news = t.id === 'news';
+  if (st !== 'ok') return { state: st === 'out' ? 'login' : st, chip: st === 'out' ? '로그인' : st === 'err' ? '오류' : '', warn: st === 'err', head: '',
+    title: st === 'busy' ? '셀 케어를 읽는 중입니다' : st === 'err' ? String(cc.err || '').split('\n')[0] : '교회 로그인이 필요합니다',
+    sub: st === 'out' ? (t.what || '') : st === 'err' ? String(cc.err || '').split('\n').slice(1).join(' ') : '', foot: st === 'out' ? '셀 케어와 같은 계정 · 6자리 코드' : '', pill: st === 'out' ? '로그인' : '' };
+  if (news) {
+    const W = cc.notes || [], all = W.reduce((a, w) => a.concat(w.notes), []), need = all.filter(n => n.hot && !n.ack).length;
+    if (!all.length) return { state: 'ok', chip: '', head: '', title: '최근 ' + CC_WEEKS + '주 부산 성도 동정이 없습니다', sub: '셀 케어에서 볼 수 있는 동정만 보입니다', foot: '', pill: '없음' };
+    const a = W[0].notes[0];
+    return { state: 'ok', chip: need ? '확인 ' + need : mdOf(a.date), warn: !!need, head: [mdOf(a.date), a.how].filter(Boolean).join(' · '), title: [a.who, a.cat].filter(Boolean).join(' · '),
+      sub: mtShort(a.x, 40), foot: '동정 ' + all.length + '건 · ' + W.length + '주', dots: Math.min(W.length, 6), badge: need || undefined, pill: mdOf(a.date) + (a.who ? ' ' + a.who : '') };
+  }
+  const W = cc.rep || [], n = W.reduce((a, w) => a + w.reps.length, 0);
+  if (!n) return { state: 'ok', chip: '', head: '', title: '최근 ' + CC_WEEKS + '주 부산 셀 보고가 없습니다', sub: '제출된 보고만 보입니다', foot: '', pill: '없음' };
+  const w = W[0], cur = today && w.week === monOf(today), hot = w.reps.reduce((a, r) => a + r.hot, 0), met = w.reps.filter(r => r.held === true).length, miss = w.reps.filter(r => r.held === false).length;
+  const hn = [...new Set(w.reps.reduce((a, r) => a.concat(r.notes.filter(c => c.hot).map(c => c.name)), []).filter(Boolean))];
+  return { state: 'ok', chip: hot ? '관심 ' + hot : mdOf(w.week), warn: !!hot, head: (cur ? '이번 주' : mdOf(w.week) + ' 주') + ' 셀 보고 ' + w.reps.length + '곳',
+    title: hot ? '교역자 관심 필요 · ' + mtShort(hn.join(' · '), 30) : mtShort(w.reps.map(r => r.cell).join(' · '), 44),
+    sub: ['모임 ' + met, miss ? '못 모임 ' + miss : '', '참석 ' + w.reps.reduce((a, r) => a + r.nP, 0)].filter(Boolean).join(' · '), foot: '보고 ' + n + '편 · ' + W.length + '주', dots: Math.min(W.length, 6),
+    badge: hot || undefined, pill: mdOf(w.week) + ' ' + w.reps.length + '곳' };
+}
+/* 본인만 보는 사본(HB 12/2) — 한 장 = 한 주 · 한 갈래(c 셀 보고 · n 동정), j = 셀 케어가 준 꼴 그대로(글). 받을 때마다 그 주 글이 다르면 바꿔 끼우고(원본 고침 · 지움을 따라감),
+   이번 주 포함 12주 지난 것은 지운다. 받은 기간 안에서 통째로 사라진 주는 지우되 한 번에 CC_DEL_MAX 까지 — 넘거나 받은 것이 비면 지우지 않는다(바깥 자료로 지우기 상한). */
+function ccKeepFrom(today) { return addDays(monOf(today), -7 * (CC_KEEP_W - 1)); }
+function ccWeekOf(k, x) { return k === 'c' ? (ccReport(x) || {}).week || '' : (ccNote(x) || {}).week || ''; }
+function ccCopyPlan(k, live, copies, today, rng) {
+  const keep = ccKeepFrom(today), by = {}, L = (Array.isArray(live) ? live : []).filter(x => ccWeekOf(k, x));
+  for (const x of L) { const w = ccWeekOf(k, x); (by[w] = by[w] || []).push(x); }
+  const mine = (Array.isArray(copies) ? copies : []).filter(c => c && c.k === k && c.id), have = {}; for (const c of mine) have[c.id] = c;
+  const put = Object.keys(by).sort().filter(w => w >= keep).map(w => ({ id: k + '_' + w, week: w, j: JSON.stringify(by[w]) })).filter(p => p.j.length <= CC_J_MAX && (!have[p.id] || have[p.id].j !== p.j));
+  const old = mine.filter(c => !c.week || c.week < keep).map(c => c.id);
+  const gone = mine.filter(c => c.week >= keep && rng && c.week >= rng.p_since && c.week <= rng.p_until && !by[c.week]).map(c => c.id), hold = gone.length > CC_DEL_MAX || (!L.length && gone.length > 0);
+  return { put, del: old.concat(hold ? [] : gone), held: hold ? gone.length : 0 };
+}
+function ccFromCopies(docs, today) {
+  const keep = ccKeepFrom(today), out = { rep: [], notes: [], at: 0 };
+  for (const d of Array.isArray(docs) ? docs : []) { if (!d || typeof d.j !== 'string' || !d.week || d.week < keep || (d.k !== 'c' && d.k !== 'n')) continue; let v; try { v = JSON.parse(d.j); } catch (_) { continue; }
+    if (!Array.isArray(v)) continue; out.at = Math.max(out.at, +d.at || 0); (d.k === 'c' ? out.rep : out.notes).push(...v); }
+  return out;
+}
+// 미리보기(?demo=1) · 시험용 — 셀 케어 시험 자료와 같은 칸 이름 · UTC 시각. 이름은 모두 지어낸 것
+function ccDemo(today) {
+  const m0 = monOf(today), wk = i => addDays(m0, -7 * i), ts = (d, h) => d + 'T' + String(h).padStart(2, '0') + ':00:00.000+00:00', id = n => '00000000-0000-4000-a000-' + String(n).padStart(12, '0');
+  const A = (n, name, status, why) => ({ member_id: id(700 + n), name, status, absence_reason: why || null });
+  const N = (n, mid, name, cats, content, need, rel) => ({ id: id(800 + n), member_id: id(700 + mid), name, categories: cats, content, related_name: rel ? rel[0] : null, relation_kind: rel ? rel[1] : null, needs_attention: !!need, created_at: ts(addDays(wk(0), 1), 12) });
+  const R = (n, i, cell, st, rv, held, att, notes, more) => Object.assign({ id: id(500 + n), cell_id: id(10 + n), cell_name: cell, week_start: wk(i), status: st, review_status: rv, meeting_held: held,
+    meeting_date: held ? addDays(wk(i), 1) : null, meeting_time: held ? '20:00' : null, meeting_place: held ? '셀리더 댁' : null, meeting_cancel_reason: held ? null : '셀리더 가족 행사로 모이지 못했습니다.',
+    grace_notes: held ? '말씀을 함께 읽고 감사 제목을 나눴습니다.' : null, grace_none: !held, submitted_at: ts(addDays(wk(i), 1), 13), reviewed_at: rv === 'reviewed' ? ts(addDays(wk(i), 2), 3) : null,
+    updated_at: rv === 'reviewed' ? ts(addDays(wk(i), 2), 3) : ts(addDays(wk(i), 1), 13), attendance: att, care_notes: notes }, more || {});
+  const reports = [
+    R(1, 0, '부산 바다셀', 'submitted', 'pending', true, [A(1, '김예시', 'present'), A(2, '이샘플', 'absent', '출장'), A(3, '박가상', 'present')],
+      [N(1, 2, '이샘플', ['work_school'], '다음 달 부서 이동이 있어 바쁘다고 합니다.'), N(2, 1, '김예시', ['health', 'family'], '어머님이 다음 주 수술하십니다. 교역자님 연락이 있으면 좋겠습니다.', true, ['김어머님', '부모'])]),
+    R(2, 0, '부산 언덕셀', 'submitted', 'reviewed', false, [], []),
+    R(3, 1, '부산 바다셀', 'revision_requested', 'pending', true, [A(1, '김예시', 'present'), A(2, '이샘플', 'present'), A(3, '박가상', 'unknown')], [N(3, 3, '박가상', ['update'], '새 직장에 적응 중입니다.')]),
+    R(4, 2, '부산 언덕셀', 'submitted', 'not_required', true, [A(4, '최시험', 'present'), A(5, '정예시', 'absent', '감기')], [])];
+  const P = (n, i, d, person, cat, content, need, how, by, ack) => ({ id: id(600 + n), met_on: addDays(wk(i), d), person_name: person, category: cat, content, needs_pastor: !!need, visit_method: how,
+    author_name: by, acknowledged_name: ack || null, acknowledged_at: ack ? ts(addDays(wk(i), d + 1), 0) : null, created_at: ts(addDays(wk(i), d), 2) });
+  const notes = [P(1, 0, 0, '최예시', 'health', '주일 예배 후 만나 뵀습니다. 허리 통증으로 오래 앉아 계시기 힘들다고 하십니다.', false, 'in_person', '박예시'),
+    P(2, 1, 6, '정샘플', 'family', '자녀 진로 문제로 상담했습니다. 다음 교역자께서 한 번 더 안부를 물어 주시면 좋겠습니다.', true, 'phone', '이시험', '담임 목사님'),
+    P(3, 1, 4, '한가상', 'care_needed', '혼자 지내셔서 반찬을 챙겨 드리면 좋겠습니다.', true, 'text', '박예시')];
+  return { reports, notes };
 }
 
 return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail, nobRemind, nobNeed, nobMsg, nobDue };

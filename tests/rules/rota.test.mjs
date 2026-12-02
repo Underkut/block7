@@ -201,6 +201,17 @@ await t('3b 부산 성도(승인)는 사본을 못 읽는다', sd.doc('rota/hb/c
 await t('3b 고른 교역자는 고른 명단(chm)을 스스로 못 바꾼다', ga.doc('rota/hb').set({ chm: ['ga@example.com', 'zz@example.com'] }, { merge: true }), false);
 await t('3b HB 가 빼면 바로 못 읽는다', hb.doc('rota/hb').set({ chm: [] }, { merge: true }).then(() => ga.doc('rota/hb/chr/r_a').get()), false);
 await hb.doc('rota/hb').set({ chm: ['ga@example.com'] }, { merge: true });
+// ── 1130 ⑨-4 셀 케어 사본(cc) — 받은 교역자 본인만(HB 도 남의 칸 ✗). 지어낸 이메일 · 가짜 id ──
+const CC = (w, k) => ({ j: '[{"id":"00000000-0000-4000-a000-000000000501"}]', week: w, k: k || 'c', at: 1 });
+await t('4 교역자는 자기 칸에 셀 케어 사본을 쓰고 읽는다(모두 · 하나)', allOk(ga.doc('rota/hb/cc/uga/d/c_2026-11-23').set(CC('2026-11-23')), ga.doc('rota/hb/cc/uga/d/n_2026-11-23').set(CC('2026-11-23', 'n')), ga.collection('rota/hb/cc/uga/d').get(), ga.doc('rota/hb/cc/uga/d/c_2026-11-23').get()), true);
+await t('4 HB 는 자기 칸에 쓰고 읽는다', allOk(hb.doc('rota/hb/cc/hb/d/c_2026-11-23').set(CC('2026-11-23')), hb.collection('rota/hb/cc/hb/d').get()), true);
+await t('4 HB 도 교역자 칸(사본)을 못 읽고 못 쓰고 못 지운다', allFail(hb.doc('rota/hb/cc/uga/d/c_2026-11-23').get(), hb.collection('rota/hb/cc/uga/d').get(), hb.doc('rota/hb/cc/uga/d/c_x').set(CC('w')), hb.doc('rota/hb/cc/uga/d/c_2026-11-23').delete()), true);
+await t('4 다른 교역자 칸은 못 읽고 못 쓴다', allFail(ra.doc('rota/hb/cc/uga/d/c_2026-11-23').get(), ra.collection('rota/hb/cc/uga/d').get(), ra.doc('rota/hb/cc/uga/d/c_y').set(CC('w')), ga.doc('rota/hb/cc/hb/d/c_2026-11-23').get()), true);
+await t('4 팀 밖 · 이메일 확인 안 됨 · 로그인 안 함 · 부산 성도는 자기 uid 칸이라도 못 쓰고 못 읽는다', allFail(out.doc('rota/hb/cc/uzz/d/c_1').set(CC('w')), gaUnver.doc('rota/hb/cc/uga2/d/c_1').set(CC('w')), anon.doc('rota/hb/cc/uga/d/c_2026-11-23').get(), sd.doc('rota/hb/cc/usd/d/c_1').set(CC('w')), sd.doc('rota/hb/cc/uga/d/c_2026-11-23').get()), true);
+await t('4 정한 칸 밖 · 모르는 갈래 · 글이 아닌 j · at 없음 · 너무 큰 글은 못 쓴다', allFail(ga.doc('rota/hb/cc/uga/d/c_a').set(Object.assign(CC('w'), { name: 'x' })), ga.doc('rota/hb/cc/uga/d/c_a').set(CC('w', 'z')),
+  ga.doc('rota/hb/cc/uga/d/c_a').set({ j: 5, week: 'w', k: 'c', at: 1 }), ga.doc('rota/hb/cc/uga/d/c_a').set({ j: '[]', week: 'w', k: 'c' }), ga.doc('rota/hb/cc/uga/d/c_a').set(Object.assign(CC('w'), { j: 'x'.repeat(260001) }))), true);
+await t('4 교역자는 자기 사본을 지운다(12주 지남 · 셀 케어가 부산 담당 밖이라 답함)', ga.doc('rota/hb/cc/uga/d/n_2026-11-23').delete(), true);
+await t('4 chr 고른 명단(chm)과 상관없다 — 안 고른 교역자도 자기 셀 케어 사본은 쓴다', ra.doc('rota/hb/cc/ugb/d/c_2026-11-23').set(CC('2026-11-23')), true);
 await t('B2 HB 가 풀면(no) 부산 표도 바로 막힌다', hb.doc('rota/hb/rjoin/usd').set({ st: 'no', dat: 5, by: 'hb' }, { merge: true }).then(() => sd.doc('rota/hb/gs/bserve').get()), false);
 await t('팀에서 빠지면(HB 가 이메일 지움) 더는 못 읽는다', hb.doc('rota/hb').set({ team: ['ra@example.com'] }, { merge: true }).then(() => ga.doc('rota/hb').get()), false);
 await t('… 구글 자료 표도 못 읽는다', ga.doc('rota/hb/gs/bteam').get(), false);
@@ -208,5 +219,6 @@ await t('… 예배위원 월 판도 못 읽는다', ga.doc('rota/hb/svm/2026-11
 await t('… 함께 쓰는 프리셋도 못 읽는다', ga.doc('rota/hb/kt/share').get(), false);
 await t('… 자기 프리셋에도 못 쓴다', ga.doc('rota/hb/kt/uga').set(KI('가', false, 9)), false);
 await t('… 자기 칸에도 못 쓴다', ga.doc('rota/hb/staff/uga').set({ email: 'ga@example.com', at: 9 }), false);
+await t('… 셀 케어 사본도 못 읽고 못 쓴다(지우기만 — 본인 사본 정리)', allOk(allFail(ga.doc('rota/hb/cc/uga/d/c_2026-11-23').get(), ga.doc('rota/hb/cc/uga/d/c_z').set(CC('w'))), ga.doc('rota/hb/cc/uga/d/c_2026-11-23').delete()), true);
 console.log(`결과: 통과 ${n - bad} / 실패 ${bad}`);
 await env.cleanup(); process.exit(bad ? 1 : 0);
