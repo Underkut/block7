@@ -79,6 +79,24 @@ console.log('\n②-2 모양 지키기');
   sc.eq('오류 표시 (열쇠 · 한도 · 꺼짐 · 서버)', [401, 403, 429, 503, 500].map(C.errOf), ['key', 'key', 'limit', 'off', 'server']);
 }
 
+console.log('\n⑥ 지난 날 남기기 (1202-U ②, HB 12/2 — 8주 · 인도자만)');
+{
+  const d0 = C.digest(RESP, WKEYS, {});
+  const nx = (from, svcs) => Object.assign(J(RESP), { from, services: svcs });
+  const d1 = C.digest(nx('2026-11-23', []), WKEYS, d0.map, d0.services);
+  sc.eq('⑥ 기간 앞 예배는 인도자 있는 것만(워십나잇 인도자 없음 → 버림) · 2부 인도자 사람 id 이어짐', d1.services.map(s => [s.date, s.service, s.leaders.map(x => x.pid || x.name).join(), s.members.length, s.past]),
+    [['2026-11-18', '수요예배', '김인도', 0, true], ['2026-11-22', '주일 2부', 'p1', 0, true]]);
+  const d2 = C.digest(nx('2026-12-30', []), WKEYS, d1.map, d1.services);
+  sc.eq('⑥ 다음 받기에도 이어 남음(8주 안)', d2.services.map(s => s.date), ['2026-11-18', '2026-11-22']);
+  const d3 = C.digest(nx('2027-01-14', []), WKEYS, d2.map, d2.services);
+  sc.eq('⑥ 8주 지나면 지움 (1/14 기준 11/19 앞은 버림 → 11/22 만)', [C.PAST_DAYS, d3.services.map(s => s.date)], [56, ['2026-11-22']]);
+  sc.eq('⑥ 명단에서 빠진 분은 지난 날에도 사람 id 를 떼고 이름만', C.digest(nx('2026-11-23', []), { p2: ['홍교역'] }, d0.map, d0.services).services[1].leaders, [{ w: W2, name: '조목사' }]);
+  sc.eq('⑥ 기간 안 날짜는 지난번 것을 쓰지 않음(받은 것이 이김) · 같은 예배 두 번은 하나만', [C.digest(RESP, WKEYS, d0.map, d0.services).services.length, C.keepPast(d0.services.concat(d0.services), '2026-11-23', d0.map).length], [3, 2]);
+  sc.eq('⑥ 이상한 지난 자료는 버림(모양 · 날짜 · id)', [C.keepPast(null, '2026-11-23', {}).length, C.keepPast([{ date: 'x', sid: 'a', leaders: [{ w: W1 }] }, { date: '2026-11-20', sid: 'b c', leaders: [{ w: W1 }] }, 7], '2026-11-23', {}).length], [0, 0]);
+  const many = Array.from({ length: 200 }, (_, i) => ({ date: '2026-11-' + String(1 + (i % 20)).padStart(2, '0'), sid: 's' + i, leaders: [{ w: W1, name: '김인도' }] }));
+  sc.eq('⑥ 많아야 MAX_PAST 개(늦은 날 쪽)', [C.keepPast(many, '2026-11-23', {}).length, C.MAX_PAST], [120, 120]);
+}
+
 console.log('\n④ ⑤ 서버');
 {
   const store = {}; let fetches = [], reply = { status: 200, body: RESP }, sched = null, handler = null, schedOpt = null;
@@ -121,12 +139,19 @@ console.log('\n④ ⑤ 서버');
     reply = { status: 200, body: Object.assign(J(RESP), { from: '2026-11-19', services: J(RESP).services.slice(1) }) };
     await sched();
     const e2 = store['rota/hbUID0001/ext/worship'];
-    sc.eq('④ 빠진 배정 · 지난 날짜는 사라진다(통째로 바꿔 끼움)', [e2.from, e2.services.map(s => s.date)], ['2026-11-19', ['2026-11-22', '2026-12-12']]);
+    sc.eq('④ 기간 앞으로 밀린 날(11/18)은 인도자만 남고(팀원 버림 · past) 기간 안은 받은 그대로 (1202-U ②)', [e2.from, e2.services.map(s => s.date + (s.past ? ' past' : '')), e2.services[0].leaders, e2.services[0].members],
+      ['2026-11-19', ['2026-11-18 past', '2026-11-22', '2026-12-12'], [{ w: W1, name: '김인도' }], []]);
+    sc.eq('② 지난 날에도 명단 밖 팀원 이름은 없다', JSON.stringify(e2).includes('박싱어'), false);
+    reply = { status: 200, body: Object.assign(J(RESP), { from: '2026-11-19', services: J(RESP).services.slice(1, 2) }) };
+    await sched();
+    sc.eq('④ 기간 안에서 빠진 배정(12/12)은 사라진다(통째로 바꿔 끼움)', store['rota/hbUID0001/ext/worship'].services.map(s => s.date), ['2026-11-18', '2026-11-22']);
+    reply = { status: 200, body: Object.assign(J(RESP), { from: '2026-11-19', services: J(RESP).services.slice(1) }) };
+    await sched();
     sc.eq('④ 맞춤(map)은 이어진다', e2.map, { [W2]: 'p1' });
     reply = { status: 500, body: {} };
     await sched();
     const e3 = store['rota/hbUID0001/ext/worship'];
-    sc.eq('④ 받기 실패면 마지막 자료 그대로 + err', [e3.services.length, e3.err, !!e3.errAt], [2, 'server', true]);
+    sc.eq('④ 받기 실패면 마지막 자료 그대로 + err', [e3.services.length, e3.err, !!e3.errAt], [3, 'server', true]);
     sc.eq('① 로그에 열쇠가 없다', logs.join('|').includes('SECRET'), false);
     reply = { status: 200, body: RESP };
     // 지금 받기

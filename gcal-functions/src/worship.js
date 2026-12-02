@@ -9,6 +9,7 @@
  * worship (HTTP) POST /now — HB 본인(rota/{uid} 주인)이 '지금 받기'. 10분에 한 번.
  *
  * rota/{uid}/ext/worship = { at, from, to, gen, services, map, dup, err?, errAt? } — 보안 규칙: HB · 팀 읽기만, 쓰기는 서버만.
+ *   services 에는 받은 기간 앞 8주의 지난 예배도 이어 남긴다(past: true · 인도자만 · 팀원 없음, 1202-U ②).
  */
 const { onRequest } = require("firebase-functions/v2/https");
 const { onSchedule } = require("firebase-functions/v2/scheduler");
@@ -34,8 +35,8 @@ async function pullOne(uid, now) {
   const prev = await extRef(uid).get();
   try {
     const resp = await fetchSchedule();
-    const d = C.digest(resp, top.get("wkeys") || {}, prev.exists ? prev.get("map") : {});
-    await extRef(uid).set(Object.assign({ at: now }, d));   // 통째로 바꿔 끼움 (merge 아님)
+    const d = C.digest(resp, top.get("wkeys") || {}, prev.exists ? prev.get("map") : {}, prev.exists ? prev.get("services") : []);
+    await extRef(uid).set(Object.assign({ at: now }, d));   // 받은 기간은 통째로 바꿔 끼움 (merge 아님) — 지난 날 8주는 인도자만 이어 남김 (1202-U ②)
     return { ok: true, n: d.services.length };
   } catch (e) {
     const code = e.code || "server";
