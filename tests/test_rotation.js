@@ -95,7 +95,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
   ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead,
-  wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
+  wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobOpen, nobDue, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
@@ -2867,6 +2867,32 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1202-U ②) 화면: 월간 인도 칸은 늘 wsLeadCell · 주간 두 모양(카드 줄 · 표)도 wsLeadHtml · 겹침 두 곳에 ext',
     [/if \(role === 'lead'\) \{ const w = wsLeadCell\(S\.book, wsExt\(\), date, svc\);/.test(ui), (ui.match(/wsLeadHtml\(svcDate\(/g) || []).length,
       /conflicts\(book, today, end, today, o\.ext\)/.test(HTML), /conflicts\(book, from, to, today, ext\)\.concat\(leadOfferClash/.test(ui)], [true, 2, true, true]);
+}
+
+// (1202-U ②-2) 내 일정 · 맡은 횟수도 같은 차례 (HB 12/2) — 지어낸 이름만
+{
+  const SUN = '2026-12-06', APP = 1.7e12;
+  const b0 = A.normBook({ people: [{ id: 'pa', name: '가교역', roles: ['lead', 'offer', 'preach', 'busan'] }, { id: 'pb', name: '나교역', roles: ['lead', 'offer', 'preach', 'busan'] }] });
+  const b = A.importBook(b0, { kind: 'rota-import', v: 2, slots: [{ id: A.slotId(SUN, 'sun2', 'lead'), names: ['가교역'] }, { id: A.slotId('2026-12-13', 'sun2', 'lead'), names: ['가교역'] }] }, 'u').book;
+  A.setSlot(b, A.slotId(SUN, 'sun1', 'preach'), ['pa'], '', 'u', APP);
+  const ext = { services: [{ date: SUN, service: '주일 2부', status: 'confirmed', leaders: [{ w: 'w', name: '나교역', pid: 'pb' }] }, { date: '2026-12-20', service: 'LL', status: 'confirmed', leaders: [{ w: 'w', name: '나교역', pid: 'pb' }] }] };
+  const it = (pid, e) => J(A.myItems(b, pid, '2026-12-01', '2026-12-31', e).filter(r => r.kind === 'slot').map(r => r.date + ' ' + r.role + ' ' + r.svcs.join(',')));
+  sc.eq('(1202-U ②-2) 내 일정: 밀린 옛 시트 인도는 빠지고(가교역) · 예배팀 인도가 들어옴(나교역) · 예배팀에 없는 날 옛 값은 남음',
+    [it('pa', ext), it('pb', ext)], [[SUN + ' preach sun1', '2026-12-13 lead sun2'], [SUN + ' lead sun2', '2026-12-20 lead ll']]);
+  sc.eq('(1202-U ②-2) 받은 것 없으면 예전 그대로', [it('pa', null), it('pb', null)], [[SUN + ' preach sun1', SUN + ' lead sun2', '2026-12-13 lead sun2'], []]);
+  sc.eq('(1202-U ②-2) 맡은 횟수(예배인도): 가교역 2 → 1 · 나교역 0 → 2 · 설교는 그대로',
+    [A.countRole(b, 'pa', 'lead', '2026-12', ext), A.countRole(b, 'pb', 'lead', '2026-12', ext), A.countRole(b, 'pa', 'lead', '2026-12'), A.countRole(b, 'pb', 'lead', '2026-12'), A.countRole(b, 'pa', 'preach', '2026-12', ext)], [1, 2, 2, 0, 1]);
+  const b2 = J(b); A.setSlot(b2, A.slotId(SUN, 'sun2', 'lead'), ['pa'], '', 'u', APP);
+  sc.eq('(1202-U ②-2) 앱에서 적으면 그 값이 내 일정 · 횟수에도 이김', [A.countRole(b2, 'pa', 'lead', '2026-12', ext), A.countRole(b2, 'pb', 'lead', '2026-12', ext)], [2, 1]);
+  sc.eq('(1202-U ②-2) 옛 시트와 같은 사람을 다시 골라도 앱 값으로 굳음(바뀐 것 · 앱 값 · 앱 줄은 같으면 그대로)', [A.leadEff(b2, ext, SUN, 'sun2').src, A.slotImp(b2.slots.find(x => x.id === A.slotId(SUN, 'sun2', 'lead'))), A.setSlot(b2, A.slotId(SUN, 'sun2', 'lead'), ['pa'], '', 'u', APP + 1)], ['own', false, false]);
+  sc.eq('(1202-U ②-2) 8주 표 · 다가오는 것 · 사람 한눈에도 같은 길', [A.myWeeks(b, 'pb', '2026-11-29', 3, ext)[1].sunItems.map(r => r.role), A.myAhead(b, 'pb', '2026-12-01', 4, ext).tally.lead, A.personStats(b, 'pb', '2026-12-01', ext).next.length], [['lead'], 2, 2]);
+  sc.eq('(1202-U ②-2) 책은 그대로', (() => { const x = J(b); A.myItems(x, 'pb', '2026-12-01', '2026-12-31', ext); A.countRole(x, 'pb', 'lead', '2026-12', ext); return JSON.stringify(x) === JSON.stringify(b); })(), true);
+  const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+  sc.eq('(1202-U ②-2) 화면이 예배팀 일정을 넘김: 내 일정(목록 · 8주 · 주) · 사람 판 · 고르기 판 횟수 · 내보내기',
+    [/myAhead\(S\.book, me\.id, today, MINE_WEEKS, wsExt\(\)\)/.test(ui), /myWeeks\(S\.book, me\.id, sun0, MINE_WEEKS, wsExt\(\)\)/.test(ui), /myItems\(S\.book, me\.id, sw\.sun, addDays\(sw\.sun, 6\), wsExt\(\)\)/.test(ui),
+      /personStats\(S\.book, p\.id, todayYmd\(\), wsExt\(\)\)/.test(ui), /countRole\(S\.book, p\.id, role, ym, wsExt\(\)\)/.test(ui), /ws: wsExt\(\), noPriv/.test(ui)], [true, true, true, true, true, true]);
+  sc.eq('(1202-U ②-2) 고르기 판: 밀린 옛 시트 인도는 빈 것으로 보고(pickCur) · 예배팀 값 안내 · 넣기도 같은 값에서',
+    [/const cur = pickCur\(\);/.test(ui), /const now = Date\.now\(\), cur = pickCur\(\);/.test(ui), /예배팀 일정: \$\{w\.src === 'ws'/.test(ui), /if \(s\.role === 'lead' && slotImp\(s\)\)/.test(ui)], [true, true, true, true]);
 }
 
 // (1130) ① 메모 줄바꿈이 부산 화면에도 · ⑤ 카톡 미리보기 문구 · HB1 취소 · 환불 글은 늘 빨강
