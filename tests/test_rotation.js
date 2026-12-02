@@ -3106,7 +3106,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const fd = F('mtl', { data: { mtl: M.mtUnpack(J(M.mtPack('mtl', tl, 1))) } });
   sc.eq('(1130-9) 타임라인 타일 = 지금 줄 · 알약 값 \'15:30 오벧에돔…\'', J([fd.chip, fd.head, fd.title, fd.pill, fd.now]), ['토요일', '지금 · 15:30', '오벧에돔 기도회 @대예배실', '15:30 오벧에돔…', true]);
   const fy = F('myouth', { data: { myouth: M.mtUnpack(J(pk)) } });
-  sc.eq('(1130-9) 시트 타일 = 최근 보고 한 장 · 알약 값 날짜', J([fy.chip, fy.head, fy.title, fy.sub, fy.foot, fy.pill]), ['최근', '11/22 공과', '3과 왕께 드리는 경배', '2명 · 새봄 선생님', '2편', '11/22']);
+  sc.eq('(1130-9) 시트 타일 = 최근 보고 한 장 · 알약 값 날짜', J([fy.chip, fy.head, fy.title, fy.sub, fy.foot, fy.pill]), ['최근', '11/22 공과', '3과 왕께 드리는 경배', '2명 · 다은, 시우', '마태복음 2:11', '11/22']);   // 1202-U ③: 학생 이름 · 공과 본문
   const ft = F('bteam', { team }), fs0 = F('bserve', {});
   sc.eq('(1130-9) 예배팀 타일 = 이번 주일(토요일이면 다음 날) 본 예배 · 알약 값 \'12/6 이름\' · 시트 없음', J([ft.state, ft.chip, /이번 주일/.test(ft.head), !!ft.title, /^12\/6 /.test(ft.pill), fs0.state]), ['ok', '12/6', true, true, true, 'none']);
   // 알림 띠
@@ -3456,8 +3456,8 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
       T.chSub('교회학교', '중고등부 소식: 교사 쉼', 'school'), T.chSub('교회학교', '유치부 넷.\n\n중고등부 소식: 교사 쉼\n수련회', 'school'), T.chSub('장년부', '셀 둘.\n\n장년부 관련 소식이나 대화: 이사 예정', 'adults'), T.chSub('교회학교', '초등부 일곱.', 'school', { details: { sections: { school: '초등부 일곱.' }, texts: {} } }), T.chSub('교회학교', '안 보임 줄', 'school', { details: { sections: {}, texts: { youth: '다른 글' } } }), T.chSub('시설', '조명: 깜빡', 'facilities'), T.chHand([{ id: 1, section_key: 'school', section_label: '교회학교', excerpt: '중고등부 소식: 수련회' }]).open[0].l]),
     J([{ l: '장년부', x: '이사 예정' }, { l: '오벧에돔', x: '의자 정리' }, { l: '웰컴팀', x: 'x' }, { l: '중고등부', x: '교사 쉼' }, { l: '중고등부 · 초등부 이하', x: '유치부 넷.\n\n교사 쉼\n수련회' }, { l: '장년부', x: '셀 둘.\n\n이사 예정' }, { l: '초등부 이하', x: '초등부 일곱.' }, { l: '교회학교', x: '안 보임 줄' }, { l: '시설', x: '조명: 깜빡' }, '중고등부']));
   sc.eq('(1202-C) 주간 보고 타일 — 이번 주 보고 · 쓴 분 · 상태 · 첫 글 · 알약 값 날짜 + 이름 · 로그인 전 · 오류 첫 줄 · 보고 없음',
-    J([fw.chip, fw.head, fw.title, /^사역 방향 — /.test(fw.sub), fw.foot, fw.pill, fl.state, fl.chip, fe.state, fe.title, F('wrep', { st: 'ok', weeks: [] }).title]),
-    ['11/29', '이번 주 보고', '박예시 · 제출', true, '보고 3편 · 3주', '11/29 박예시', 'login', '로그인', 'err', '부산 담당 교역자만 볼 수 있습니다', '최근 8주 부산 보고가 없습니다']);
+    J([fw.chip, fw.head, fw.title, /^연말 행사/.test(fw.sub), fw.foot, fw.pill, fl.state, fl.chip, fe.state, fe.title, F('wrep', { st: 'ok', weeks: [] }).title]),
+    ['11/29', '이번 주 보고', '박예시 · 제출', true, '11/30 제출', '11/29 박예시', 'login', '로그인', 'err', '부산 담당 교역자만 볼 수 있습니다', '최근 8주 부산 보고가 없습니다']);
   sc.eq('(1202-C) mtFace 가 교회 타일은 chFace 로(이어받을 내용 · 주간 보고 = st ch) · 성도 동정 · 셀 보고는 셀 케어(⑨-4, 로그인 전 = 로그인)',
     J([tl('hand').st, tl('wrep').st, T.mtFace(tl('wrep'), { ch: ok, today: TODAY }).chip, T.mtFace(tl('news'), {}).state, T.mtFace(tl('cellr'), {}).state]), ['ch', 'ch', '11/29', 'login', 'login']);
   // 미리보기 자료도 교회 시험 자료와 같은 꼴
@@ -3542,10 +3542,10 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const fc = T.ccFace(tl('cellr'), okc, '2026-11-25'), fc2 = T.ccFace(tl('cellr'), okc, '2026-12-02'), fn = T.ccFace(tl('news'), okc, '2026-12-02');
   sc.eq('(⑨-4) 셀 보고 타일 — 이번 주 셀 수 · 교역자 관심 필요(경고 알약 · 배지 · 이름) · 모임 · 못 모임 · 참석 · 지난 주면 날짜',
     J([fc.chip, fc.warn, fc.head, fc.title, fc.sub, fc.foot, fc.badge, fc.pill, fc2.head]),
-    ['관심 1', true, '이번 주 셀 보고 2곳', '교역자 관심 필요 · 김예시', '모임 1 · 못 모임 1 · 참석 2', '보고 2편 · 1주', 1, '11/23 2곳', '11/23 주 셀 보고 2곳']);
+    ['관심 1', true, '이번 주 셀 보고 2곳', '부산 서면셀 · 부산 해운대셀', '모임 1 · 못 모임 1 · 참석 2', '11/29 제출', 1, '11/23 2곳', '11/23 주 셀 보고 2곳']);
   const need = T.ccFace(tl('news'), { st: 'ok', notes: T.ccNoteWeeks(N.concat([Object.assign({}, N[1], { id: 'q', met_on: '2026-11-30', acknowledged_name: null, acknowledged_at: null })])) }, '2026-12-02');
   sc.eq('(⑨-4) 성도 동정 타일 — 맨 위 = 가장 최근 동정(만난 날 · 방법 · 이름 · 구분) · 목사님 확인 필요인데 아직 확인 전이면 경고 알약 · 배지(확인된 것은 안 셈)',
-    J([fn.chip, !!fn.warn, fn.head, fn.title, fn.foot, fn.badge === undefined, fn.pill, need.chip, need.warn, need.badge]), ['11/29', false, '11/29 · 대면 심방', '최예시 · 건강', '동정 2건 · 2주', true, '11/29 최예시', '확인 1', true, 1]);
+    J([fn.chip, !!fn.warn, fn.head, fn.title, fn.foot, fn.badge === undefined, fn.pill, need.chip, need.warn, need.badge]), ['3일 전', false, '11/29 · 대면 심방', '최예시 · 건강', '동정 2건 · 2주', true, '11/29 최예시', '확인 1', true, 1]);
   sc.eq('(⑨-4) 로그인 전 = 로그인 자리(같은 계정 안내) · 읽는 중 · 오류 첫 줄 · 비었을 때 · mtFace 가 cc 타일을 ccFace 로',
     J([T.ccFace(tl('news'), { st: 'out' }).state, T.ccFace(tl('news'), { st: 'out' }).foot, T.ccFace(tl('cellr'), { st: 'busy' }).title, T.ccFace(tl('cellr'), { st: 'err', err: '부산 담당 교역자만 볼 수 있습니다\n셀 케어에서 허락한 분만 열립니다' }).title,
       T.ccFace(tl('cellr'), { st: 'ok', rep: [] }).title, T.ccFace(tl('news'), { st: 'ok', notes: [] }).title, T.mtFace(tl('cellr'), { cc: okc, today: '2026-11-25' }).chip, tl('cellr').st, tl('news').st]),
@@ -3600,5 +3600,50 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1202-1 · 5 · 3) 내보내기 · 자동 배열 제안 · 분당 특별예배 더하기는 HB(owner)만 · 점선(todo) · 내 일정 알약은 교역자만(성도 인도자 · 담임 · 초청 뺌)',
     [/function isOwner\(\) \{ return FB\.role === 'owner'; \}/.test(HTML), /isOwner\(\) \? '<button class="btn todo"[^`]*data-act="auto"/.test(HTML), /own && isOwner\(\) \? `<p style="margin:6px 0 0"><button class="txtbtn" data-act="specnew"/.test(HTML), /칸을 누르면 사람을 고릅니다/.test(HTML), /ps\.filter\(p => !p\.kind \|\| p\.id === self\)\.map\(p => `<button class="tg sm" data-me=/.test(HTML)],
     [true, true, true, false, true]);
+}
+// (1202-U ③) 사역 자료 카드 줄 (HB 12/2 A가 9 · 10 · 11 · 13 · 14) — 지어낸 이름 · 가짜 id 만
+{
+  const c5 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN }; vm.createContext(c5);
+  vm.runInContext(m[1] + ';this.T = { mtFace, mtTile, mtSheetModel, mtPack, mtUnpack, mtDemo, mtVerseRef, agoLabel, CC_STAFF_CELLS, ccCellKey, ccLeader, ccCellTag, ccWeeks, ccNoteWeeks, ccFace, chWeeks, chFace };', c5);
+  const T = c5.T, J = x => JSON.parse(JSON.stringify(x)), tl = id => T.mtTile(id);
+  // 9-2 공과 본문 = 암송 구절 칸의 성경 자리만(시트에 '본문' 칸은 없음 — 12/2 열어 봄). 못 찾으면 첫 줄을 짧게
+  sc.eq('(1202-U ③) 9-2 암송 구절 글 → 성경 자리: 장 · 절 꼴 · 콜론 꼴 · 대괄호 · 끝에 붙은 것 · 범위 · 없으면 첫 줄 · 빈칸',
+    ['마태복음2장 11절', '에베소서 4:14\n이는 우리가 이제부터', '[요1:14] 말씀이 육신이 되어', '다 하나님의 영광을 위하여 하라 [고전10:31]', '아버지의 뜻이 아니니라 \n마18:14', '[눅13:18-19]\n18 그러므로',
+      '로마서 8장16절', '누가복음 1장 31~33절', '시편 23편 말씀을 나눔\n둘째 줄', '', null].map(T.mtVerseRef),
+    ['마태복음2장 11절', '에베소서 4:14', '요1:14', '고전10:31', '마18:14', '눅13:18-19', '로마서 8장16절', '누가복음 1장 31~33절', '시편 23편 말씀을 나눔', '', '']);
+  const pk = k => T.mtUnpack(J(T.mtPack(k, T.mtSheetModel(T.mtDemo(k), k === 'myouth' ? 'youth' : 'newf', 'x'), 3)));
+  const F = (id, o) => T.mtFace(tl(id), Object.assign({ today: '2026-12-02', owner: true, files: [] }, o));
+  const fy = F('myouth', { data: { myouth: pk('myouth') } }), fn = F('mnewf', { data: { mnewf: pk('mnewf') } });
+  sc.eq('(1202-U ③) 9 중고등부 카드: 셋째 줄 = 출석 학생 수 · 이름 모두(교사 이름 ✗) · 넷째 줄 = 공과 본문(편 수 ✗)', J([fy.head, fy.title, fy.sub, fy.foot]), ['11/22 공과', '3과 왕께 드리는 경배', '2명 · 다은, 시우', '마태복음 2:11']);
+  sc.eq('(1202-U ③) 10 새가족 교육 카드: 셋째 줄 = 작성 성도 · 인도 교역자 · 넷째 줄 = 진도 값(편 수 ✗)', J([fn.head, fn.title, fn.sub, fn.foot]), ['11/22 교육', '나래', '하람 집사 · 가온 목사', '수료']);
+  const one = T.mtUnpack(J(T.mtPack('myouth', T.mtSheetModel([['공과 날짜', '출석 학생', '오늘 나간 진도', '작성자 이름'], ['11. 29', '', '4과', '새봄']], 'youth', 'x'), 3)));
+  sc.eq('(1202-U ③) 9 출석 학생 칸이 비면 셋째 줄 비움 · 암송 칸이 없으면 넷째 줄 비움', J([F('myouth', { data: { myouth: one } }).sub, F('myouth', { data: { myouth: one } }).foot]), ['', '']);
+  // 11 주간 보고 카드 — 교회 시험 자료
+  const CF = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'church-busan-sample.json'), 'utf8')), CR = CF.busan_reports.result;
+  const fw = T.chFace(tl('wrep'), { st: 'ok', weeks: T.chWeeks(CR) }, null, '2026-12-02');
+  const noDir = T.chFace(tl('wrep'), { st: 'ok', weeks: T.chWeeks([Object.assign({}, CR[0], { details: Object.assign({}, CR[0].details, { texts: { youth: '여섯 명.' } }) })]) }, null, '2026-12-02');
+  sc.eq('(1202-U ③) 11 주간 보고 카드: 셋째 줄 = 사역 방향 글만(줄바꿈은 빈칸 — 한 줄 · 넘치면 … 은 화면) · 넷째 줄 = 제출일 M/D 제출(한국 날짜) · 사역 방향이 없으면 비움',
+    J([fw.title, fw.sub, fw.foot, noDir.sub, noDir.foot]), ['박예시 · 제출', '연말 행사 준비로 셀 리더 모임을 따로 가졌습니다. 12월 둘째 주까지 성탄 예배 순서를 확정하기로 했습니다.', '11/30 제출', '', '11/30 제출']);
+  sc.eq('(1202-U ③) 11 셋째 줄 칸(.ts)은 한 줄 · 넘치면 … (화면)', [/\.mtile \.ts\{[^}]*white-space:nowrap;overflow:hidden;text-overflow:ellipsis/.test(HTML)], [true]);
+  // 13 셀리더 규칙 — 한 곳(core). 교역자가 맡는 셀(HB: 남장년2)은 '교역자'
+  sc.eq('(1202-U ③) 셀리더 규칙: 셀 이름 맞추기(빈칸 · 앞 부산 · 끝 셀 걷음) · 남장년2 = 교역자(리더 이름이 와도) · 그 밖은 받은 이름 · 이름 모르면 셀 이름 그대로',
+    [T.CC_STAFF_CELLS.join(), ['남장년2', '부산 남장년 2 셀', '남장년2셀', '남장년1', '청년2'].map(T.ccCellKey), T.ccLeader('남장년2', '한가상'), T.ccLeader('부산 남장년2셀', ''), T.ccLeader('청년1', ' 한가상 '), T.ccLeader('청년1', ''),
+      T.ccCellTag('남장년2', ''), T.ccCellTag('청년1', '한가상'), T.ccCellTag('부산 해운대셀', ''), T.ccCellTag('', '')],
+    ['남장년2', ['남장년2', '남장년2', '남장년2', '남장년1', '청년2'], '교역자', '교역자', '한가상', '', '교역자 셀', '한가상 셀', '부산 해운대셀', '셀']);
+  const XF = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'cellcare-busan-sample.json'), 'utf8')), R = XF.busan_cell_reports.result, N = XF.busan_pastoral_notes.result;
+  const st = Object.assign({}, R[1], { id: 'st', cell_name: '부산 남장년2셀', submitted_at: '2026-11-29T16:30:00.000+00:00', review_status: 'pending' }), dup = Object.assign({}, R[0], { id: 'dp', status: 'revision_requested', submitted_at: '2026-11-25T01:00:00.000+00:00' });
+  const fc = T.ccFace(tl('cellr'), { st: 'ok', rep: T.ccWeeks(R.concat([st, dup])) }, '2026-11-25'), f0 = T.ccFace(tl('cellr'), { st: 'ok', rep: T.ccWeeks(R) }, '2026-11-25');
+  sc.eq('(1202-U ③) 13 셀 보고 카드: 첫 줄 n곳 = 보고를 낸 셀 수(같은 셀 두 편은 하나) · 큰 글 = 낸 셀만 리더 셀(남장년2 = 교역자 셀 · 리더 이름을 모르면 셀 이름) · 넷째 줄 = 가장 늦은 제출일 M/D 제출(한국 날짜)',
+    J([fc.head, fc.title, fc.foot, fc.pill, f0.head, f0.title, f0.foot, f0.chip, f0.badge]),
+    ['이번 주 셀 보고 3곳', '교역자 셀 · 부산 서면셀 · 부산 해운대셀', '11/30 제출', '11/23 3곳', '이번 주 셀 보고 2곳', '부산 서면셀 · 부산 해운대셀', '11/29 제출', '관심 1', 1]);
+  // 14 성도 동정 카드 우상단 = 며칠 전
+  sc.eq('(1202-U ③) 14 며칠 전: 오늘 · 14일까지 N일 전 · 15일부터 M주 전 · 12주부터 P달 전 · 앞날 · 모름은 날짜 그대로 · 비면 비움',
+    [['2026-12-02', '2026-12-01', '2026-11-18', '2026-11-17', '2026-09-10', '2026-09-09', '2026-06-02', '2025-11-02', '2026-12-05', ''].map(d => T.agoLabel(d, '2026-12-02')), T.agoLabel('2026-11-29', '')],
+    [['오늘', '1일 전', '14일 전', '2주 전', '11주 전', '2달 전', '6달 전', '13달 전', '12/5', ''], '11/29']);
+  const fnw = T.ccFace(tl('news'), { st: 'ok', notes: T.ccNoteWeeks(N) }, '2026-12-02'), need = T.ccFace(tl('news'), { st: 'ok', notes: T.ccNoteWeeks(N.concat([Object.assign({}, N[1], { id: 'q', met_on: '2026-11-30', acknowledged_name: null, acknowledged_at: null })])) }, '2026-12-02');
+  sc.eq('(1202-U ③) 14 성도 동정 카드: 우상단 = 가장 최근 동정이 며칠 전(MM/DD ✗) · 목사님 확인 필요가 남았으면 그 알림이 먼저',
+    J([fnw.chip, !!fnw.warn, fnw.head, need.chip, need.warn]), ['3일 전', false, '11/29 · 대면 심방', '확인 1', true]);
+  sc.eq('(1202-U ③) 셀 케어 · 교회에 쓰는 것 없음 · 책 쓰는 칸 그대로 · 셀리더 이름 칸을 짐작해 읽지 않음',
+    [/WRITE_FIELD = 'b18';/.test(HTML), /leader_name|cell_leader|leader:\s*chText\(r\./.test(m[1])], [true, false]);
 }
 sc.done();
