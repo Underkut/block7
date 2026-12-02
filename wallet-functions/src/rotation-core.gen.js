@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-11';
+const APP_VERSION = 'v. 26-1202-12';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -998,7 +998,7 @@ function setSlot(book, id, who, txt, by, now) {
   who = ids(who); txt = str(txt, 30);
   const cur = book.slots.find(x => x.id === id && !x.del);
   if (!who.length && !txt) return cur ? drop(book, 'slots', id, by, now) : false;
-  if (cur && JSON.stringify(cur.who) === JSON.stringify(who) && cur.txt === txt) return false;
+  if (cur && !(slotImp(cur) && now >= SLOT_IMP_AT) && JSON.stringify(cur.who) === JSON.stringify(who) && cur.txt === txt) return false;   // 옛 시트 줄은 같은 사람을 다시 골라도 앱 값으로 굳힌다 — 예배팀 값보다 앞서게 (1202-U ②)
   return put(book, 'slots', Object.assign({}, cur || {}, { id, who, txt }), by, now);
 }
 
@@ -1588,13 +1588,13 @@ function exportRows(book, view, ym, o) {
     const r8 = mineRange(ym, today, 8), head = [`${p.name} 님의 일정 · ${mdOf(r8.from)} ~ ${mdOf(r8.to)}`];
     if (o.grid) {
       const one = (r) => itemLabel(r), rows = [head, ['주', '주일', '수', '금', '부산', '부산 인도']];
-      for (const w of myWeeks(book, p.id, r8.sun0, 8)) rows.push([weekLabel(w.sun) + (w.away.length ? ' (부재)' : ''), w.sunItems.map(one).join(' · '), w.mid.map(one).join(' · '), w.fri.map(one).join(' · '),
+      for (const w of myWeeks(book, p.id, r8.sun0, 8, o.ws)) rows.push([weekLabel(w.sun) + (w.away.length ? ' (부재)' : ''), w.sunItems.map(one).join(' · '), w.mid.map(one).join(' · '), w.fri.map(one).join(' · '),
         w.bs.map(x => (x.cont ? '~ ' + mdOf(x.end) : mdOf(x.date) + (x.end !== x.date ? '~' + mdOf(x.end) : '') + ' ' + dayS(sortDays(x.v.date, x.v.days || defaultDays(x.v.date))))).concat(w.bl.map(x => mdOf(x.date) + ' ' + x.text)).join(' · '),
         w.bs.filter(x => !x.cont).map(x => leadLine(book, x.v)).filter(Boolean).join(' / ')]);
       return rows;
     }
     const rows = [head, ['날짜', '요일', '갈래', '맡은 일', '부산 인도']];
-    for (const r of myItems(book, p.id, r8.from, r8.to)) rows.push([mdOf(r.date) + (r.end && r.end !== r.date ? '~' + mdOf(r.end) : ''), dw(r.date), r.kind === 'slot' ? (r.role === 'lead' ? '예배인도' : XG[r.grp]) : '부산', itemLabel(r), r.kind === 'visit' ? leadLine(book, r.v) : '']);
+    for (const r of myItems(book, p.id, r8.from, r8.to, o.ws)) rows.push([mdOf(r.date) + (r.end && r.end !== r.date ? '~' + mdOf(r.end) : ''), dw(r.date), r.kind === 'slot' ? (r.role === 'lead' ? '예배인도' : XG[r.grp]) : '부산', itemLabel(r), r.kind === 'visit' ? leadLine(book, r.v) : '']);
     return rows;
   }
   if (view === 'matrix') {
@@ -1631,9 +1631,9 @@ function exportRows(book, view, ym, o) {
   return [];
 }
 // 사람 한눈에 — 마지막 부산 · 석 달 부산 횟수 · 다가오는 자리 셋 · 앞으로의 부재
-function personStats(book, pid, today) {
+function personStats(book, pid, today, ext) {
   const bs = live(book.visits).filter(v => v.who.includes(pid)).map(v => v.date).sort();
-  const past = bs.filter(d => d < today), next = myItems(book, pid, today, addDays(today, 90)).slice(0, 3);
+  const past = bs.filter(d => d < today), next = myItems(book, pid, today, addDays(today, 90), ext).slice(0, 3);
   const p = book.people.find(x => x.id === pid);
   return { last: past[past.length - 1] || '', busan3: past.filter(d => d >= addDays(today, -91)).length, next, away: ((p && p.away) || []).filter(a => a.to >= today) };
 }
@@ -1680,9 +1680,22 @@ function weekTags(book, pid, sun) {
   return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : ro[a.t] - ro[b.t]));
 }
 // ③ 내 일정: 그 사람이 맡은 것 날짜순 — 같은 날 같은 일의 주일 예배들은 한 줄('1부 · 3부 헌금')
-function myItems(book, pid, from, to) {
+// 예배팀 일정에서 그 사람이 맡은 분당 2부 · LL 인도 자리(앱에서 적은 값이 없는 칸만 — leadEff 차례, 1202-U ②) — 책의 자리 줄과 같은 꼴
+function wsLeadSlots(book, ext, pid, from, to) {
+  const out = []; if (!ext || !Array.isArray(ext.services)) return out;
+  for (const d of [...new Set(ext.services.filter(x => x && x.date >= from && x.date <= to).map(x => x.date))].sort())
+    for (const svc of ['sun2', 'll']) { if (svcDate(sunOf(d), svc) !== d) continue; const e = leadEff(book, ext, d, svc);
+      if (e.src === 'ws' && (!pid || e.pids.includes(pid))) out.push({ id: slotId(d, svc, 'lead'), date: d, svc, role: 'lead', who: e.pids, txt: '', ws: true }); }
+  return out;
+}
+// 내 일정 · 맡은 횟수가 보는 자리 — 책의 자리에서 예배팀 값에 밀린 옛 시트 인도 자리는 빼고, 예배팀 인도 자리를 더한다 (1202-U ②)
+function slotsFor(book, ext, pid, from, to) {
+  const sh = leadShadow(book, ext, from, to);
+  return live(book.slots).filter(s => s.date >= from && s.date <= to && !sh.has(s.id) && (!pid || s.who.includes(pid))).concat(wsLeadSlots(book, ext, pid, from, to));
+}
+function myItems(book, pid, from, to, ext) {
   const rows = [];
-  for (const s of live(book.slots)) if (s.date >= from && s.date <= to && s.who.includes(pid)) {
+  for (const s of slotsFor(book, ext, pid, from, to)) {
     if (isSpec(s.svc) && !specOf(book, s.date, s.svc)) continue;   // 예배가 지워진 자리
     const r = rows.find(x => x.kind === 'slot' && x.date === s.date && x.role === s.role && x.grp === svcGroup(s.svc) && !isSpec(s.svc));
     if (r) { r.svcs.push(s.svc); r.ids.push(s.id); } else rows.push(Object.assign({ kind: 'slot', date: s.date, role: s.role, grp: svcGroup(s.svc), svcs: [s.svc], ids: [s.id], id: s.id }, isSpec(s.svc) ? { name: (specOf(book, s.date, s.svc) || {}).n || '특별예배' } : {}));
@@ -1702,9 +1715,9 @@ function dayItems(book, date) {
 }
 
 // 그 달에 그 역할을 몇 번 맡았나 (고르기 판에 보여 줘 고르게 나누도록)
-function countRole(book, pid, role, ym) {
+function countRole(book, pid, role, ym, ext) {
   if (role === 'busan') return live(book.visits).filter(v => v.date.slice(0, 7) === ym && v.who.includes(pid)).length;
-  return new Set(live(book.slots).filter(s => s.role === role && s.date.slice(0, 7) === ym && s.who.includes(pid)).map(s => s.date)).size;   // 날 수 (주일 네 예배는 한 번)
+  return new Set(slotsFor(book, ext, pid, ym + '-01', ym + '-31').filter(s => s.role === role).map(s => s.date)).size;   // 인도는 leadEff 차례 (1202-U ②)   // 날 수 (주일 네 예배는 한 번)
 }
 /* ---- 예약 읽기 (R9 — HB 11/15 '3+1') ----
    아고다 · 트립닷컴 예약 화면 사진(R9a)이나 예약 확인 메일(R9b)을 AI(제미나이)가 읽은 답을 다듬고, 맞는 부산 방문을 찾고, 숙소 초안에 채운다.
@@ -1795,8 +1808,8 @@ function mailSlot(v, bk) {
 /* ---- 내 일정 (R8b) ----
    목록 = 오늘 · 다음 차례 · 가까운 부산 준비 · 그다음(myAhead), 격자 = 한 줄이 한 주(myWeeks). 둘 다 달 구분 없이 n주. */
 function dayGap(a, b) { return Math.round((new Date(b + 'T00:00:00Z') - new Date(a + 'T00:00:00Z')) / 864e5); }
-function myAhead(book, pid, today, weeks) {
-  const to = addDays(sunOf(today), (weeks || 8) * 7 - 1), rows = myItems(book, pid, today, to);
+function myAhead(book, pid, today, weeks, ext) {
+  const to = addDays(sunOf(today), (weeks || 8) * 7 - 1), rows = myItems(book, pid, today, to, ext);
   const trip = rows.find(r => r.kind === 'visit' && r.date <= addDays(today, 21)) || null;   // 3주 안에 떠나거나 지금 머무는 방문
   const todays = rows.filter(r => r.kind === 'slot' && r.date === today);
   const next = rows.find(r => r.kind === 'slot' && r.date > today) || null;   // 다음 차례 = 오늘 뒤 가장 가까운 분당 자리
@@ -1806,10 +1819,10 @@ function myAhead(book, pid, today, weeks) {
   return { from: today, to, todays, next, trip, rest, tally };
 }
 // 한 줄이 한 주(주일~토): 주일 · 주중(수 · 옛 화) · 금 · 부산 · 내가 적은 부재. 주를 넘는 부산(금토 + 다음 주일)은 떠나는 주에 적고 다음 주에는 cont 로만
-function myWeeks(book, pid, sun0, n) {
+function myWeeks(book, pid, sun0, n, ext) {
   const p = book.people.find(x => x.id === pid), out = [];
   for (let i = 0; i < n; i++) {
-    const sun = addDays(sun0, i * 7), sat = addDays(sun, 6), rows = myItems(book, pid, sun, sat);
+    const sun = addDays(sun0, i * 7), sat = addDays(sun, 6), rows = myItems(book, pid, sun, sat, ext);
     const of = (f) => rows.filter(r => r.kind === 'slot' && f(r.grp));
     out.push({ sun, sunItems: of(g => g === 'sun'), mid: of(g => g !== 'sun' && g !== 'fri'), fri: of(g => g === 'fri'),
       bs: rows.filter(r => r.kind === 'visit').map(r => ({ id: r.id, v: r.v, date: r.date, end: r.end, cont: r.date < sun })), bl: rows.filter(r => r.kind === 'blead'),
