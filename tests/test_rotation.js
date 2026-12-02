@@ -76,7 +76,7 @@ if (!m) { console.error('rotation-core 덩어리를 못 찾았습니다'); proce
 const ctx = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder };
 vm.createContext(ctx);
 vm.runInContext(m[1] + `
-this.A = { APP_VERSION, SVC, GRID, sunOf, busanFri, monthSundays, addMonths, svcDate, slotId, visitId, markId,
+this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, monthSundays, addMonths, svcDate, slotId, visitId, markId,
   normBook, mergeBook, sameBook, pickBook, isEmptyBook, put, drop, live, weekPlan, groupRole, whoText, stayState, slotLabel,
   stayPeriod, dayS, stayWhole, visitLeads, normLead, leadOf, leadIs, leadOpen, leadDate, LEAD_SVC, myAhead, myWeeks, tripChecks, normUi, homeTo, nameSpans, HOMES, dayGap, stayDates, busyOn, conflicts, conflictText, levelMap, wkeysOf, sameWkeys, worshipOn, worshipClash, pickNote, countRole, setSlot, weekVisits, defaultDays, canDo, friKey, roleSvcsUI, friNoOpen, svcShortUI, FRI4K, normPerson, pickDoc, importBook, personIdFor, svcShown, sortDays, dayChoices, weekLabel, propose, applyProposal, weekTags, myItems, dayItems, visitSun, weekFriName, weekStays, nearCls, busanOn, optList, optAdd, optMove, optEdit, optMerge, optId, ensureOpts, strayStays, autoNights, teamOf, normStaff, absorb, staffPatch, staffMerge, personByEmail, staffEdits, canOn, awayOn, pinOn, chores, copyVisit, sheetTSV, personStats, friName, isLastFri, preachFold, textToPerson, countTextFor, dayLines, weekdayRows, bookingPrompt, normBooking, parseBookings, bookingNights, bookingVisit, bookingSeen, bookingToDraft, bookingLine, normStay, MAIL_Q, htmlText, mailClean, mailPrompt, mailBookings, mailRows, mailSlot, normAds, adsText, adsRep, adsRich, adsLinkLabel, adsByDay, ADS_NOGROUP, showId, normShow, showOf, bsWarnSun, leadCell, leadsAt, leadLine, tsvOf, csvOf, sheetRows, exportRows, itemLabel, mineRange,
   normVisit, normMeet, MEET_K, MEET_G, meetText, mateText, mateLink, linkMates, colTarget, STAFF_COLS, OLD_FIELDS, WRITE_FIELD,
@@ -966,7 +966,7 @@ sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘�
     [/openPane\(\{ kind: 'exp', v: viewOk\(PREF\.mview\) \? PREF\.mview : 'sheet', all: false \}\)/.test(HTML), /<select class="inp expsel\$\{all \? ' dim' : ''\}" id="exp-view"/.test(HTML) && /if \(t\.id === 'exp-view'\) \{ S\.pane\.v = t\.value; S\.pane\.all = false;/.test(HTML), /data-act="expall" aria-pressed="\$\{all\}"/.test(HTML) && /if \(a === 'expall'\) \{ S\.pane\.all = !S\.pane\.all;/.test(HTML),
       /<span class="spacer"><\/span><button class="btn" data-act="expcopy">복사<\/button><button class="btn ghost" data-act="expcsv">CSV<\/button>/.test(HTML), (HTML.match(/exportRows\(S\.book/g) || []).length], [true, true, true, true, 1]);
   sc.eq('㉜ 주차별: 금요 영역 첫 줄에 금요예배 이름(머리줄 아님) · 마지막 금요일은 WORSHIP NIGHT · 넷째 금요일이 마지막이 아니면 비움',
-    [/svc === 'fri' && role === 'preach' \? `<tr\$\{sep\}><td class="rl h-fri">금요예배<\/td>/.test(HTML), /weekFriName\(p\.sun\) \|\| \(isLastFri\(p\.fri\) \? 'WORSHIP NIGHT' : ''\)/.test(HTML), /\$\{weekLabel\(p\.sun\)\}\$\{p\.mark/.test(HTML), ['2026-11-27', '2026-11-20', '2026-11-06', '2026-11-13'].map(d => A.isLastFri(d))], [true, true, true, [true, false, false, false]]);
+    [/svc === 'fri' && role === 'preach' \? `<tr\$\{sep\}><td class="rl h-fri">금요예배<\/td>/.test(HTML), /weekFriName\(p\.sun\) \? weekFriName\(p\.sun\) \+ \(friPray\(p\.fri\) \? ' 기도회' : ''\) : \(isLastFri\(p\.fri\) \? 'WORSHIP NIGHT' : ''\)/.test(HTML), /\$\{weekLabel\(p\.sun\)\}\$\{p\.mark/.test(HTML), ['2026-11-27', '2026-11-20', '2026-11-06', '2026-11-13'].map(d => A.isLastFri(d))], [true, true, true, [true, false, false, false]]);
   sc.eq('㉜ 화면: 부산 요약 \'예배 인도\' 칸 · 내 일정 부산 줄 · 8주 표 부산 칸 · 부산 준비 카드에 인도 알약',
     [/<th class="h-bs">예배 인도<\/th>/.test(HTML), /<td style="text-align:left">\$\{cb_\(v, 'lead', leadChips\(v\)\)\}<\/td>/.test(HTML), (HTML.match(/leadChips\(v, ' · '\)/g) || []).length, /leadChips\(x\.v\)/.test(HTML), /leadChips\(v, ' · '\)\}\$\{others\.length/.test(HTML)], [true, true, 2, true, true]);
 }
@@ -1965,9 +1965,9 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // ── 화면 · 지킬 것 (코드에서)
   const ui = HTML.slice(HTML.indexOf('/* ---------- 구글 자료 보이기 (1121-G G3'), HTML.indexOf('/* ---------- 부산 주일 광고 (R12 C)'));
   sc.eq('(61) 화면 구역이 있음 · 계정 · 시트 · 책에 안 씀(set · update · delete · fetch · saveBook 없음)', [ui.length > 1000, /\.(set|update|delete)\(|fetch\(|saveBook|cloudSave|gsStore|gsApi/.test(ui)], [true, false]);
-  sc.eq('(61) 월간 보기 둘을 VIEWS 에 · 첫 화면에도 · 내보내기에는 없음', [/bteam: \{ name: '부산 예배팀'/.test(HTML), /bserve: \{ name: '부산 예배위원'/.test(HTML), A.HOMES.includes('month:bteam') && A.HOMES.includes('month:bserve'), /viewKeys\(\)\.filter\(k => !GS_VIEWS\.includes\(k\)\)/.test(HTML), /GS_VIEWS\.includes\(mview\) \? '' : '<button class="txtbtn" data-act="export">/.test(HTML)], [true, true, true, true, true]);
+  sc.eq('(61) 월간 보기 둘을 VIEWS 에 · 첫 화면에도 · 내보내기에는 없음', [/bteam: \{ name: '부산 예배팀'/.test(HTML), /bserve: \{ name: '부산 예배위원'/.test(HTML), A.HOMES.includes('month:bteam') && A.HOMES.includes('month:bserve'), /viewKeys\(\)\.filter\(k => !GS_VIEWS\.includes\(k\)\)/.test(HTML), /GS_VIEWS\.includes\(mview\) \|\| !isOwner\(\) \? '' : '<button class="txtbtn todo" data-act="export"/.test(HTML)], [true, true, true, true, true]);
   sc.eq('(61) 사람별은 HB 만(교역자에게 알약이 없음) · 교역자도 예배 순서 · 알약은 누름', [/const gsCntOk = \(\) => !isStaff\(\);/.test(ui), /ms\.length && gsCntOk\(\) \? \['cnt'\]/.test(ui), /'gsweek', 'gsback'(, '\w+')*\]\);/.test(HTML), /d\.gsv \|\| d\.gsm/.test(HTML), /\(d\.act === 'ads' \|\| d\.act === 'gsweek'\) && !S\.pane\.edit/.test(HTML)], [true, true, true, true, true]);
-  sc.eq('(61) 카드 · 부산 일정 판 · 내 일정 · 주 머리에서 예배 순서 판으로', [/row\('예배 순서', gsSumSpan\(v\), true\)/.test(HTML), /\$\{gsSumLine\(v\)\}/.test(HTML), /\$\{gsVisitSec\(v\)\}/.test(HTML), /gsMine\(gsData\('bteam'\), gsData\('bserve'\), gsKeys\(S\.book, me\.id\), from, to\)/.test(HTML), /data-act="gsweek" data-sun="\$\{sun\}"><b>\$\{label\}/.test(ui), /gsweek: paneGsWeek/.test(HTML)], [true, true, true, true, true, true]);
+  sc.eq('(61) 카드 · 부산 일정 판 · 내 일정 · 주 머리에서 예배 순서 판으로', [/row\('예배 섬김', gsSumSpan\(v\), true\)/.test(HTML), /\$\{gsSumLine\(v\)\}/.test(HTML), /\$\{gsVisitSec\(v\)\}/.test(HTML), /gsMine\(gsData\('bteam'\), gsData\('bserve'\), gsKeys\(S\.book, me\.id\), from, to\)/.test(HTML), /data-act="gsweek" data-sun="\$\{sun\}"><b>\$\{label\}/.test(ui), /gsweek: paneGsWeek/.test(HTML)], [true, true, true, true, true, true]);
   sc.eq('(61) 미리보기는 gsDemo 표 · 실제는 계정 표(S.gs)만', [/if \(!DEMO\) return \(S\.gs && S\.gs\[k\]\) \|\| null;/.test(ui), /gsDemo\(x\.k, m\)/.test(ui)], [true, true]);
 }
 
@@ -2842,7 +2842,8 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1130) ⑥ 챙길 것 아이콘: 갈래마다 하나 · 급함은 빨강 · 분당 설교 · 헌금 · 인도는 새 그림',
     [ic({ kind: 'stay', cat: 'busan', main: '숙소 미정' }), ic({ kind: 'travel', cat: 'busan', main: '교통 미정' }), ic({ kind: 'cancel', cat: 'urgent', main: '취소' }), ic({ kind: 'overlap', cat: 'urgent', main: '겹침' }),
      ic({ kind: 'lead', cat: 'bd', main: '2부 설교' }), ic({ kind: 'lead', cat: 'bd', main: '3부 헌금' }), ic({ kind: 'lead', cat: 'bd', main: '2부 예배인도' }), ic({ kind: 'lead', cat: 'busan', main: '예배 인도 미정' })],
-    ['bed|--bs', 'train|--wed', 'clock|--bad', 'who|--bad', 'pulpit|--sun', 'offer|--sun', 'lead|--sun', 'ev|--fri']);
+    ['bed|--bs', 'train|--wed', 'clock|--bad', 'who|--bad', 'pulpit|--sun', 'gent|--sun', 'lead|--sun', 'ev|--fri']);   // 1202 A나 6: 헌금 · 안내 · 봉독 = 예배위원 그림(gent)
+  sc.eq('(1202-7) 숙소 · 성별 겹침(sex)은 침대 그림', [ic({ kind: 'sex', cat: 'urgent', main: '남자 교역자' })], ['bed|--bad']);
   sc.eq('(1130) ⑥ 새 그림 셋(pulpit · offer · lead)이 VPI 에 · 행에 그림 칸(aic)', [/ {2}pulpit: '/.test(HTML), / {2}offer: '/.test(HTML), / {2}lead: '/.test(HTML), /class="aic"/.test(HTML)], [true, true, true, true]);
   const sh = HTML.slice(HTML.indexOf('function staySubH('), HTML.indexOf('// 교역자가 직접 적은 칸이면'));
   sc.eq('(1130) 취소 · 환불 글은 기한과 무관하게 빨강(badc)', [/class="badc"/.test(sh), /cancelSoon/.test(sh)], [true, false]);
@@ -3522,5 +3523,15 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(⑨-4) 규칙 — cc 는 그 칸 주인(sid = 로그인 uid)만 · 팀일 때 읽고 쓰기 · 정한 칸(j · week · k · at)만 · 글 크기 상한 ≥ 앱 상한',
     [/match \/cc\/\{sid\}\/d\/\{id\} \{\n\s+allow read: if signedIn\(\) && request\.auth\.uid == sid && \(isOwner\(\) \|\| isMember\(\)\);/.test(RU), /hasOnly\(\['j', 'week', 'k', 'at'\]\)/.test(RU), +(RU.match(/j\.size\(\) <= (\d+) && request\.resource\.data\.week is string && request\.resource\.data\.k/) || [])[1] >= T.CC_J_MAX], [true, true, true]);
   sc.eq('(⑨-4) 시험 자료는 지어낸 것 — 가짜 uuid(00000000-0000-4000-…)만', [JSON.stringify(FX).match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g).every(x => x.startsWith('00000000-0000-4000-'))], [true]);
+}
+
+// (1202) A나 — 금요기도회 · 기도인도(첫째 금요일 AWAKE 만) · 관리자만 보이는 단추 · 내 일정 알약은 교역자만 · 아이콘
+{
+  sc.eq('(1202-2) 첫째 금요일(AWAKE)만 금요기도회 · 기도인도 — 둘째 · 셋째 · 마지막 금요일 · 금요 아닌 날은 그대로',
+    [A.friWord('2026-12-04'), A.friWord('2026-12-11'), A.friWord('2026-11-27'), A.friPray('2026-12-03'), A.roleWord('preach', 'fri', '2026-12-04'), A.roleWord('preach', 'fri', '2026-12-11'), A.roleWord('offer', 'fri', '2026-12-04'), A.roleWord('preach', 'sun1', '2026-12-06')],
+    ['금요기도회', '금요예배', '금요예배', false, '기도인도', '설교', '헌금인도', '설교']);
+  sc.eq('(1202-1 · 5 · 3) 내보내기 · 자동 배열 제안 · 분당 특별예배 더하기는 HB(owner)만 · 점선(todo) · 내 일정 알약은 교역자만(성도 인도자 · 담임 · 초청 뺌)',
+    [/function isOwner\(\) \{ return FB\.role === 'owner'; \}/.test(HTML), /isOwner\(\) \? '<button class="btn todo"[^`]*data-act="auto"/.test(HTML), /own && isOwner\(\) \? `<p style="margin:6px 0 0"><button class="txtbtn" data-act="specnew"/.test(HTML), /칸을 누르면 사람을 고릅니다/.test(HTML), /ps\.filter\(p => !p\.kind \|\| p\.id === self\)\.map\(p => `<button class="tg sm" data-me=/.test(HTML)],
+    [true, true, true, false, true]);
 }
 sc.done();

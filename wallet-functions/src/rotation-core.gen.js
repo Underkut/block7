@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-9';
+const APP_VERSION = 'v. 26-1202-10';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -72,6 +72,10 @@ function slotLabel(svc, role) {
 // 부산 금요예배 이름 — 시트의 금1 · 금2 · 금3 (HB 11/14: 풀네임으로)
 const FRI_NAMES = ['', 'AWAKE', 'REVIVED', 'ENCOUNTER'];
 function friName(sun) { return FRI_NAMES[busanFri(sun)] || ''; }
+// 첫째 금요일(AWAKE)만 '금요예배'가 아니라 '금요기도회', 그 날 '설교'는 '기도인도' (HB 12/2 · 1202 A나 2) — 자료 이름(fri1 · preach)은 그대로, 화면 글자만
+function friPray(date) { return dowOf(date) === 5 && busanFri(addDays(date, 2)) === 1; }
+function friWord(date) { return friPray(date) ? '금요기도회' : '금요예배'; }
+function roleWord(role, svc, date) { return role === 'preach' && svc === 'fri' && date && friPray(date) ? '기도인도' : ROLE[role]; }
 // 그 달의 마지막 금요일인가 (WN 광고 칸이 있는 날)
 function isLastFri(ymd) { return dowOf(ymd) === 5 && addDays(ymd, 7).slice(0, 7) !== ymd.slice(0, 7); }
 
@@ -101,7 +105,7 @@ function specsIn(book, from, to) { return live(book.specs || []).filter(x => x.d
 // 그 날 정해진 예배가 쉬는가 — 쉬게 한 특별예배
 function restOn(book, date) { return live(book.specs || []).find(x => x.date === date && x.rest) || null; }
 // 자리 이름 — 특별예배면 그 예배 이름: '성탄 예배 설교'
-function slotLabelB(book, date, svc, role) { const sp = specOf(book, date, svc); return sp ? sp.n + ' ' + (role === 'lead' ? '예배인도' : ROLE[role]) : slotLabel(svc, role); }
+function slotLabelB(book, date, svc, role) { const sp = specOf(book, date, svc); return sp ? sp.n + ' ' + (role === 'lead' ? '예배인도' : ROLE[role]) : svc === 'fri' && role === 'preach' && friPray(date) ? '금요 기도인도' : slotLabel(svc, role); }
 function nextSpecK(book, date) { for (let k = 1; k <= 9; k++) if (!(book.specs || []).some(x => x.id === specId(date, k))) return k; return 0; }
 // 특별예배 지우기 — 예배 줄과 그 자리들(지운 표지)
 function dropSpec(book, id, by, now) {
@@ -1475,7 +1479,7 @@ function alertsOf(book, today, o) {
       for (const sv of ['sun2', 'll']) if (empty(slotId(s, sv, 'lead')) && !wsLead(book, o.ext, s, sv).pids.length) add('bd', 'lead', s, SVC[sv].short + ' 예배인도', '', '고르기 판', { pick: slotId(s, sv, 'lead') });
     }
     for (const sv of ['wed', 'fri']) { const d = svcDate(s, sv); if (!inR(d) || d > endD || restOn(book, d)) continue;
-      for (const role of ['preach', 'offer'].concat(sv === 'fri' && isLastFri(d) ? ['notice'] : [])) if (empty(slotId(d, sv, role))) add('bd', role, d, role === 'notice' ? 'WN 광고' : SVC[sv].label + ' ' + ROLE[role], '', '고르기 판', { pick: slotId(d, sv, role) }); }
+      for (const role of ['preach', 'offer'].concat(sv === 'fri' && isLastFri(d) ? ['notice'] : [])) if (empty(slotId(d, sv, role))) add('bd', role, d, role === 'notice' ? 'WN 광고' : (sv === 'fri' ? friWord(d) : SVC[sv].label) + ' ' + roleWord(role, sv, d), '', '고르기 판', { pick: slotId(d, sv, role) }); }
   }
   if (!st) for (const sp of specsIn(book, today, endD)) for (const r of sp.roles) { const id = slotId(sp.date, 'x' + sp.k, r);
     if (empty(id)) add('bd', r, sp.date, slotLabelB(book, sp.date, 'x' + sp.k, r), sp.t || '', '고르기 판', { pick: id }, sp.t); }
@@ -1542,7 +1546,7 @@ function itemLabel(r) {
   if (r.kind === 'visit') return (r.v.title ? r.v.title + ' · ' : '') + dayS(sortDays(r.v.date, r.v.days || defaultDays(r.v.date))) + (stayText(r.v) ? ' · ' + stayText(r.v) : '');
   if (r.kind === 'blead') return r.text;
   if (r.grp === 'sp') return (r.name || '특별예배') + ' ' + (r.role === 'lead' ? '예배인도' : ROLE[r.role]);   // 분당 특별예배 (1116-2 E)
-  return (r.grp === 'sun' ? r.svcs.map(x => SVC[x].short).join(' · ') + ' ' : '') + (r.role === 'notice' ? 'WN 광고' : r.role === 'lead' ? '예배인도' : r.grp !== 'sun' && r.role === 'offer' ? '헌금' : ROLE[r.role]);
+  return (r.grp === 'sun' ? r.svcs.map(x => SVC[x].short).join(' · ') + ' ' : '') + (r.role === 'notice' ? 'WN 광고' : r.role === 'lead' ? '예배인도' : r.grp !== 'sun' && r.role === 'offer' ? '헌금' : roleWord(r.role, r.grp, r.date));
 }
 // 내 일정이 보는 날들: 이번 달이면 오늘부터, 다른 달이면 그 달 첫날부터 n주
 function mineRange(ym, today, weeks) { const from = today.slice(0, 7) === ym ? today : ym + '-01', sun0 = sunOf(from); return { from, sun0, to: addDays(sun0, (weeks || 8) * 7 - 1) }; }
