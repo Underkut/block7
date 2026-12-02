@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-4';
+const APP_VERSION = 'v. 26-1202-5';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3663,11 +3663,23 @@ function chWeeks(list) {
   return Object.keys(by).sort().reverse().map(w => ({ week: w, reps: by[w].sort((a, b) => (b.date || '').localeCompare(a.date || '') || chT(b.uAt) - chT(a.uAt)) }));
 }
 // 이어받을 내용 — 열린 것(done_at 없음)과 이어받은 것(되돌리기 몫, 최근 10). raw = 교회 id 그대로(set_done 의 p_item)
+// 숙지 줄 소제목 떼기(3-1, HB 12/2) — 교회 화면 칸 안 소제목 → 대제목. HB 가 적어 준 것만 · 표에 없는 꼴은 그대로(짐작 ✗)
+// 값 '' = 그 칸 이름(CH_DEPT[section_key]) 그대로. 교회 답(소제목 꼴)이 오면 여기에 더한다
+const CH_SUBS = { '장년부 관련 소식이나 대화': '장년부', '청년부 모임과 성도 소식, 대화': '청년부', '진행 내용': '', '새가족 관련 보고': '새가족 현황', '방문자 관련 보고': '웰컴팀',
+  '중고등부 소식': '중고등부', '영·유아·유치·초등소식': '초등부 소식', '영·유아·유치·초등 소식': '초등부 소식' };
+function chSub(l, x, key) {
+  const main = v => v || CH_DEPT[key] || l; l = String(l || ''); x = String(x || '');
+  for (const sub of Object.keys(CH_SUBS)) { const m = x.match(new RegExp('^\\s*' + sub.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*[:：]\\s*'));
+    if (m) return { l: main(CH_SUBS[sub]), x: x.slice(m[0].length) }; }
+  if (l in CH_SUBS) return { l: main(CH_SUBS[l]), x };
+  return { l, x };
+}
 function chHand(list) {
   const all = (Array.isArray(list) ? list : []).filter(h => h && typeof h === 'object' && h.id != null).map(h => ({
     id: String(h.id), raw: h.id, rid: String(h.report_id || ''), week: chYmd(h.week), date: chYmd(h.meeting_date), by: chText(h.report_author), key: String(h.section_key || ''),
     l: chText(h.section_label) || CH_DEPT[h.section_key] || '', x: chText(h.excerpt), ck: chText(h.checked_by_name), ckAt: chKst(h.checked_at),
     dn: chText(h.done_by_name), dnAt: h.done_at ? String(h.done_at) : '', dnDay: chKst(h.done_at), chg: !!(h.report_updated_at && h.checked_at && chT(h.report_updated_at) > chT(h.checked_at)) }));
+  for (const h of all) Object.assign(h, chSub(h.l, h.x, h.key));
   const open = all.filter(h => !h.dnAt).sort((a, b) => b.week.localeCompare(a.week) || chT(a.ckAt) - chT(b.ckAt));
   const done = all.filter(h => h.dnAt).sort((a, b) => chT(b.dnAt) - chT(a.dnAt)).slice(0, 10);
   return { open, done, all };
