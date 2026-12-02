@@ -3284,7 +3284,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 //   기록 없는 예배는 결석이 아님 · 타일 얼굴(챙길 분 · 새가족 이름) · 이어받을 내용 자동 한 줄 · 화면 자리 · 읽기만. 이름은 모두 지어낸 것
 {
   const c1 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c1);
-  vm.runInContext(m[1] + ';this.T = { ATT_SVC, ATT_C, ATT_W, ATT_STAGE, attMark, attSvcOf, attReadResp, attReadRoster, attReadFam, attModel, attView, attFace, attHand, attFreq, attNames, attDemo, attDemoModel, mtPack, mtUnpack, mtSaveCheck, mtFace, mtTile, MT_SRC, gsSrcNorm, addDays };', c1);
+  vm.runInContext(m[1] + ';this.T = { ATT_SVC, ATT_C, ATT_W, ATT_STAGE, attMark, attSvcOf, attReadResp, attReadRoster, attReadFam, attModel, attView, attCfg, attFace, attHand, attFreq, attNames, attDemo, attDemoModel, mtPack, mtUnpack, mtSaveCheck, mtFace, mtTile, MT_SRC, gsSrcNorm, addDays };', c1);
   const T = c1.T, J = x => JSON.parse(JSON.stringify(x)), END = '2026-11-29';
   const SVN = ['금요 예배', '주일 1부 대예배', '주일 2부 대예배', '라이프라인 예배'];
   const wkOf = i => T.addDays(END, -7 * i);   // i = 몇 주 전(0 = 마지막 주일)
@@ -3392,6 +3392,40 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const rd = HTML.slice(HTML.indexOf('async function mtReadOne('), HTML.indexOf('async function mtStore('));
   sc.eq("(1201-A) 읽기만 — 첫 탭(응답) · '명단' · '가정' 세 탭 values:batchGet(쓰기 요청 없음) · 메뉴 개발 구글 자료 판에도 출석부 고르기 · 이름 누르기(전화)는 목록 줄에서 비킴",
     [/if \(src\.type === 'att'\)/.test(rd), /values:batchGet/.test(rd), /method:\s*'(POST|PUT|PATCH)'|:batchUpdate|:append/.test(rd), /MT_SRC\.map\(mtSrcRow\)/.test(HTML), /PH_SKIP = '[^']*\[data-attp\]/.test(HTML)], [true, true, false, true, true]);
+
+  // ── (1202-2 ③) 띄엄띄엄 꾸준히 오시는 분(HB 12/2) — 52주 중 ATT_C.sparse(4)번+ · 온 주끼리 간격(기록 있는 주로 셈)이 고르고 · 지금 빈 기간이 평소 간격 안 ──
+  //   → '갑자기 빠진 분' · '오래 안 오시는 분' · 챙길 분에서 빼고 '4 꾸준' 안에 따로. 기준 수는 이 기기 설정(attCfg)으로 바꿈
+  const VC = (ppl, o, cfg) => T.attView(T.attModel(T.attReadResp(sheet(ppl, Object.assign({ W: 52 }, o))), null, null, '출석부'), cfg);
+  const at3 = [2, 4, 14, 16, 40], sp = {
+    '격주': i => (i >= 2 && i % 2 === 0 ? 4 : 0),              // 격주로 꾸준 · 지금 2주째(평소 간격 안) — 예전엔 '갑자기'
+    '네주': i => (i >= 5 && (i - 5) % 4 === 0 ? 4 : 0),        // 4주마다 · 지금 5주째(4 × 1.5 = 6 안)
+    '다섯주': i => (i >= 4 && (i - 4) % 5 === 0 ? 4 : 0),      // 5주마다 · 26주 중 5번 — 예전엔 '오래(드물게)'
+    '격주끊': i => (i >= 4 && i % 2 === 0 ? 4 : 0),            // 격주였는데 지금 4주째(2 × 1.5 = 3 넘음) → 그대로 '갑자기'
+    '들쭉': i => (at3.includes(i) ? 4 : 0),                    // 다섯 번이지만 간격이 들쭉날쭉 → 띄엄띄엄 아님
+    '세번': i => ([5, 9, 13].includes(i) ? 4 : 0),             // 고르지만 세 번뿐(기준 4) → 아님(처음 온 주가 12주 밖이라 새가족도 아님)
+    '늘봄': every(4) };
+  const vs = VC(sp), nm3 = a => a.map(x => x.n);
+  sc.eq('(1202-2 ③) 띄엄띄엄 = 52주 중 4번+ · 간격이 고름 · 지금 빈 기간이 평소 간격의 1.5배 안 — 격주 · 네주 · 다섯주만(들쭉 · 세 번 · 늘봄 ✗) · 보통 몇 주마다 · 52주 중 몇 번',
+    [nm3(vs.sparse), vs.sparse.map(x => x.spEvery + ':' + x.n52), T.ATT_C.sparse], [['격주', '네주', '다섯주'], ['2:25', '4:12', '5:10'], 4]);
+  sc.eq("(1202-2 ③) 띄엄띄엄인 분은 '갑자기' 에서 빠지고 '오래' 로도 안 넘어감(다섯주는 예전 '오래') · 평소 간격을 넘은 격주끊은 그대로 '갑자기' · 꾸준(8주)과 안 겹침",
+    [nm3(vs.drop), nm3(vs.long).filter(n => ['격주', '네주', '다섯주'].includes(n)), vs.sparse.some(x => vs.steady.includes(x)), nm3(vs.steady)], [['격주끊'], [], false, ['늘봄']]);
+  const fs = T.attFace(vs), hs = T.attHand(vs);
+  sc.eq('(1202-2 ③) 챙길 분 수가 어긋나지 않음 — care = 갑자기(격주끊)만 · 타일 알약 · 이어받을 내용 한 줄 수 · 이름에 띄엄띄엄인 분 없음',
+    [nm3(vs.care), fs.chip, fs.title, hs.n, hs.line, /격주 |네주|다섯주/.test(fs.title + hs.line)], [['격주끊'], '챙길 분 1', '격주끊', 1, '이번 주 챙길 분 1 · 격주끊', false]);
+  const before = VC(sp, null, { sparse: 99 });   // 기준을 끝까지(52) 올리면 예전처럼(띄엄띄엄 없음)
+  sc.eq("(1202-2 ③) 기준을 올리면(이 기기 설정) 띄엄띄엄이 없어지고 예전 자리로 — 격주 · 격주끊 = '갑자기', 다섯주 = '오래' · 기준 11 이면 다섯주(10번)만 빠짐",
+    [nm3(before.sparse), nm3(before.drop), nm3(before.long).includes('다섯주'), nm3(VC(sp, null, { sparse: 11 }).sparse), nm3(VC(sp, null, { sparse: 3 }).sparse)],
+    [[], ['격주끊', '격주'], true, ['격주', '네주'], ['격주', '네주', '세번', '다섯주']]);
+  const vu = VC({ '네주': i => (i >= 7 && (i - 7) % 4 === 0 ? 4 : 0) }, { held: i => (i === 1 || i === 2 ? 0 : 13) });
+  sc.eq('(1202-2 ③) 기록 없는 주는 결석으로 안 셈 — 4주마다 오시는 분이 7주째여도 그중 두 주가 기록 없음 → 5주째 = 평소 간격 안(띄엄띄엄) · 같은 사람이 기록이 다 있으면 7주째 = 오래',
+    [nm3(vu.sparse), vu.P[0].gap, nm3(VC({ '네주': i => (i >= 7 && (i - 7) % 4 === 0 ? 4 : 0) }).long)], [['네주'], 5, ['네주']]);
+  sc.eq('(1202-2 ③) 기준 다듬기(attCfg) — 없으면 ATT_C.sparse · 정수로 · 3 ~ 52 안 · 글자는 기본값',
+    [null, { sparse: 0 }, { sparse: 99 }, { sparse: 'x' }, { sparse: 6.6 }].map(o => T.attCfg(o).sparse), [4, 3, 52, 4, 7]);
+  const pa3 = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')), mc3 = HTML.slice(HTML.indexOf('function matClick('), HTML.indexOf('/* ---- 교회 연결 화면'));
+  sc.eq("(1202-2 ③) 화면 — '4 꾸준' 안 '띄엄띄엄 꾸준히 오시는 분' 카드 · 바로가기 알약 · 기준 [−] [+] 은 이 기기(PREF.attc · savePref) · 셈은 attViewOf · 타일 얼굴도 같은 기준",
+    [/띄엄띄엄 꾸준히 오시는 분/.test(pa3) && /attSecHead\('at-s4'[\s\S]*\$\{spCard\}/.test(pa3), /data-act="attsp"/.test(pa3), /'at-s4sp', '띄엄띄엄'/.test(pa3),
+      /d\.act === 'attsp'[^\n]*PREF\.attc = [^\n]*savePref\(\)/.test(mc3), /attView\(p\.m, PREF\.attc\)/.test(HTML), /attc: PREF\.attc/.test(HTML), /attFace\(attView\(p\.m, o\.attc\)\)/.test(HTML)],
+    [true, true, true, true, true, true, true]);
 }
 
 // (1202-C) 교회 연결 ⑨-3a(HB 12/2): 6자리 코드 로그인 · 열 때마다 읽기(사본 없음) · 이어받을 내용 · 주간 보고 · 쓰기는 busan_handover_set_done 하나.
