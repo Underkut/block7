@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1201-11';
+const APP_VERSION = 'v. 26-1202-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3076,12 +3076,12 @@ const MT_SRC = [{ k: 'mtl', name: '사역 타임라인', type: 'doc', q: '타임
   { k: 'myouth', name: '중고등부 보고', type: 'sheet', kind: 'youth', q: '중고등부' }, { k: 'mnewf', name: '새가족 교육 보고', type: 'sheet', kind: 'newf', q: '새가족' },
   { k: 'att', name: '부산 예배 출석부', type: 'att', q: '출석부' }];   // 출석 현황(1201-A) — 첫 탭(응답) · '명단' · '가정' 을 읽어 지문으로(attModel)
 // 다섯 묶음 — 차례 · 번호는 HB 기획 그대로(셋째 판 피드백 ①). 타일 번호는 묶음 안 숫자만, 글자색 = 묶음 색. 3 · 4 는 한 띠(pair)
-//   st: doc · sheet = 고른 파일 사본 · rot = 예배위원 탭 부산 판 · soon = 교회 연결 뒤(⑨-3) · slot = 자리만. wide = 넓은 타일(이어받을 내용 — 번호 없음)
+//   st: doc · sheet = 고른 파일 사본 · rot = 예배위원 탭 부산 판 · ch = 교회 보고서(⑨-3a, 열 때마다 읽기) · soon = 셀 케어 연결 뒤 · slot = 자리만. wide = 넓은 타일(이어받을 내용 — 번호 없음)
 const MT_GROUPS = [
   { n: '1', name: '사역 매뉴얼', c: '--bs', tiles: [{ id: 'mtl', no: 1, name: '사역 타임라인', ic: 'clock', c: '--bs', st: 'doc' }, { id: 'minfo', no: 2, name: '사역 필요 정보', ic: 'note', c: '--tx2', st: 'doc' }] },
   { n: '2', name: '각종 로테이션', c: '--lead', tiles: [{ id: 'bteam', no: 1, name: '예배팀', ic: 'harp', c: '--lead', st: 'rot' }, { id: 'bserve', no: 2, name: '예배위원', ic: 'gent', c: '--sun', st: 'rot' }] },
-  { n: '3', name: '교역자 보고', c: '--wed', pair: true, tiles: [{ id: 'hand', no: 0, name: '이어받을 내용', ic: 'baton', c: '--warn', st: 'soon', wide: true, what: "주간 보고 속 '다음 교역자 숙지' 줄이 여기 모입니다" },
-    { id: 'wrep', no: 1, name: '주간 보고', ic: 'rep', c: '--wed', st: 'soon', what: '교회 보고서의 부산 보고 — 제출 · 확인 끝난 것만' },
+  { n: '3', name: '교역자 보고', c: '--wed', pair: true, tiles: [{ id: 'hand', no: 0, name: '이어받을 내용', ic: 'baton', c: '--warn', st: 'ch', wide: true, what: "주간 보고 속 '다음 교역자 숙지' 줄이 여기 모입니다" },
+    { id: 'wrep', no: 1, name: '주간 보고', ic: 'rep', c: '--wed', st: 'ch', what: '교회 보고서의 부산 보고 — 제출 · 확인 끝난 것만' },
     { id: 'news', no: 2, name: '성도 동정', ic: 'who', c: '--tue', st: 'soon', what: '셀 케어의 부산 성도 소식' },
     { id: 'att', no: 3, name: '출석 현황', ic: 'chart', c: '--tue', st: 'sheet' }] },   // 1201-A — 고른 출석부 시트 사본(gs/att)
   { n: '4', name: '성도 보고', c: '--sp', pair: true, tiles: [{ id: 'cellr', no: 1, name: '셀 보고', ic: 'cell', c: '--sp', st: 'soon', what: '셀 케어의 부산 셀 보고' },
@@ -3299,11 +3299,10 @@ function mtSaveCheck(prev, next, force) {
 
 /* ---- 타일 얼굴 · 알약 값 ----
    face = { chip(오른쪽 위 알약), head(작은 머리), title(큰 줄), sub(작은 줄), foot(아래 왼쪽), dots, pill(접힌 알약 값) }
-   o = { data: { 열쇠: mtUnpack }, team, serve(gs 사본), today, hm, owner, files(고른 파일 열쇠들) } */
+   o = { data: { 열쇠: mtUnpack }, team, serve(gs 사본), today, hm, owner, files(고른 파일 열쇠들), attv(출석 현황), ch(교회 연결 상태 — chFace) } */
 function mtFace(t, o) {
   o = o || {}; const p = (o.data || {})[t.id];
-  if (t.id === 'hand' && o.attv) { const h = attHand(o.attv);   // A3 — 교회 연결 전에도 출석 현황의 '이번 주 챙길 분' 한 줄은 저절로(HB 제안 8번)
-    if (h) return { state: 'ok', go: 'att', chip: '자동', head: '이번 주 챙길 분 ' + h.n, title: h.names, sub: h.sub, foot: '교회 보고 연결은 준비 중', badge: h.n, pill: '' }; }
+  if (t.st === 'ch') return chFace(t, o.ch, t.id === 'hand' && o.attv ? attHand(o.attv) : null, o.today);   // ⑨-3a 교회 보고 — 이어받을 내용엔 출석 현황 자동 한 줄(A3)도 함께
   if (t.st === 'soon') return { state: 'soon', chip: '준비 중', head: '', title: t.what || '', sub: '', foot: '교회 연결 뒤', pill: '준비 중' };
   if (t.st === 'slot') return { state: 'slot', chip: '자리만', head: '', title: t.what || '', sub: '', foot: '', pill: '자리만' };
   if (t.st === 'rot') {
@@ -3569,6 +3568,128 @@ function attDemo(end) {
   return { title: '부산 예배 출석부(미리보기)', resp: rows, roster, fam };
 }
 function attDemoModel(end) { const d = attDemo(end); return attModel(attReadResp(d.resp), attReadRoster(d.roster), attReadFam(d.fam), d.title); }
+/* ---------- 교회 연결 (1130 ⑨-3a, HB 12/2) ----------
+   교회 보고서(Supabase, 셀 케어와 같은 곳)의 부산 함수를 **열 때마다 읽기만**(사본 없음 — 계정 · 이 기기에 보고 내용을 두지 않는다, 사본 12주는 ⑨-3b).
+   로그인 = 6자리 코드(signInWithOtp + verifyOtp, shouldCreateUser: false) — 셀 inside 와 같은 꼴. 로그인 사본은 **제 저장 이름 CH_STORE** 에만:
+   셀 inside 는 Supabase 기본 이름을 쓴다 — 같은 sweeter.my 출처라 같은 이름이면 갱신 열쇠를 돌려 써 셀 케어가 둘 다 끊는다.
+   부르는 것은 CH_FNS 다섯뿐(지금 쓰는 것 = busan_reports · busan_handover_list · 쓰기 busan_handover_set_done 하나).
+   ⛔ busan_handover_mark(숙지 표시 — 교회 화면 몫) · 명세에 없는 함수 · 테이블을 부르지 않는다. 구조를 짐작해 탐색하지 않는다 — 모르는 칸은 감춘다.
+   ⚠️ 시험 · 미리보기는 지어낸 이름만. */
+const CH_URL = 'https://mcbbhsvvzqvtrxlbdcks.supabase.co';
+const CH_KEY = 'sb_publishable_hs84BPU44TEcr2wM6boXIw_Saktd9p3';
+const CH_STORE = 'rota-church-auth';   // ⚠️ 셀 inside 의 기본 이름(sb-…-auth-token)과 달라야 한다
+const CH_SCHEMA = 'report';
+const CH_FNS = ['busan_reports', 'busan_handover_list', 'minister_roster', 'weekly_submission_status', 'busan_handover_set_done'];
+const CH_WEEKS = 8;   // 주간 보고는 이번 주일까지 여덟 주를 읽는다
+// 부서 칸 키(교회 설명서) → 화면 이름. 이어받을 내용(section_label)에서 교회가 준 이름이 오면 그것이 앞선다(chLabels)
+const CH_DEPT = { direction: '디렉션', worship: '예배', adults: '장년', young_adults: '청년', school: '교회학교', obed_edom: '오벧에돔', newcomers: '새가족',
+  welcome: '환영', training: '훈련', facilities: '시설', served: '섬김', others: '기타' };
+const CH_INFO = [['companion', '동행'], ['depart_pangyo', '분당 출발'], ['depart_busan', '부산 출발'], ['lodging', '숙소'], ['saturday', '토요일'], ['offerings', '헌금'], ['counts', '인원']];
+// 오류 → { k, msg } — k: net · expired · forbidden · code · email · rate · other. ph = 'send'(코드 보내기) · 'verify' · 'call'(함수)
+function chErr(e, ph) {
+  const m = String((e && (e.message || e.error_description || e.msg || e.code)) || e || ''), code = String((e && e.code) || '');
+  if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return { k: 'net', msg: '인터넷 연결을 확인해 주세요' };
+  if (ph === 'send') {
+    if (/rate|security purposes|seconds|too many/i.test(m)) return { k: 'rate', msg: '메일을 너무 자주 요청했습니다\n잠시 후 다시 시도해 주세요' };
+    if (/signup|not allowed|not found|Signups|NOT_APPROVED|Database error|user/i.test(m)) return { k: 'email', msg: '교회 보고서에 등록된 이메일이 아닙니다\n교회 보고서에서 쓰시는 이메일인지 확인해 주세요' };
+    return { k: 'other', msg: '메일을 보내지 못했습니다 (' + m.slice(0, 80) + ')' };
+  }
+  if (ph === 'verify') return { k: 'code', msg: '코드가 맞지 않거나 시간이 지났습니다\n메일을 다시 받아 주세요' };
+  if (/forbidden|permission denied|not authorized|42501/i.test(m + ' ' + code)) return { k: 'forbidden', msg: '부산 담당 교역자만 볼 수 있습니다\n교회 보고서에서 허락한 분만 열립니다' };
+  if (/JWT|jwt expired|invalid claim|not logged|session|refresh token|PGRST301|401/i.test(m + ' ' + code)) return { k: 'expired', msg: '교회 로그인이 만료되었습니다\n다시 로그인해 주세요' };
+  return { k: 'other', msg: '교회 보고서를 읽지 못했습니다 (' + m.slice(0, 80) + ')' };
+}
+// 이메일 · 코드 다듬기
+function chEmailOk(s) { return /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(String(s || '').trim()); }
+function chCode(s) { const c = String(s || '').replace(/\D/g, ''); return c.length >= 6 && c.length <= 8 ? c : ''; }
+// 주간 보고 읽을 범위 — 이번 주(주일 ~ 토)의 주일까지 n 주. 주차 = 그 주 주일(교회 설명서)
+function chRange(today, n) { const end = sunOf(today); return { p_since: addDays(end, -7 * ((n || CH_WEEKS) - 1)), p_until: end }; }
+const CH_YMD = /^\d{4}-\d{2}-\d{2}/;
+function chYmd(v) { const s = String(v || ''); return CH_YMD.test(s) ? s.slice(0, 10) : ''; }
+// 칸 값 → 글. 글 · 숫자는 그대로, 목록은 쉼표로, 묶음은 '이름 값' 으로(모르는 꼴은 빈 글 — 짐작해 꾸미지 않음)
+function chText(v, deep) {
+  if (v == null || v === false) return '';
+  if (typeof v === 'string') return v.trim();
+  if (typeof v === 'number') return String(v);
+  if (v === true) return '예';
+  if ((deep || 0) > 2) return '';
+  if (Array.isArray(v)) return v.map(x => chText(x, (deep || 0) + 1)).filter(Boolean).join(', ');
+  if (typeof v === 'object') return Object.keys(v).map(k => { const x = chText(v[k], (deep || 0) + 1); return x ? (CH_DEPT[k] || k) + ' ' + x : ''; }).filter(Boolean).join(' · ');
+  return '';
+}
+function chLabels(hand) { const o = Object.assign({}, CH_DEPT); for (const h of (hand && hand.all) || []) if (h.key && h.l) o[h.key] = h.l; return o; }
+// 보고 한 편 다듬기 — 제출 · 확인만(교회도 그것만 준다, 한 번 더 거름). 부서 글은 texts 를 먼저, 없으면 sections
+function chReport(r, lab) {
+  if (!r || typeof r !== 'object' || !r.id) return null;
+  const st = String(r.status || ''); if (st !== 'submitted' && st !== 'reviewed') return null;
+  lab = lab || CH_DEPT; const det = r.details && typeof r.details === 'object' ? r.details : {};
+  const info = CH_INFO.map(([k, l]) => { const x = [chText(det[k]), chText(det[k + '_other'])].filter(Boolean).join(' · '); return x ? { l, x } : null; }).filter(Boolean);
+  const src = det.texts && typeof det.texts === 'object' && !Array.isArray(det.texts) && Object.keys(det.texts).length ? det.texts : det.sections && typeof det.sections === 'object' && !Array.isArray(det.sections) ? det.sections : {};
+  const keys = Object.keys(CH_DEPT).filter(k => k in src).concat(Object.keys(src).filter(k => !(k in CH_DEPT)));
+  const rows = keys.map(k => { const x = chText(src[k]); return x ? { k, l: lab[k] || k, x } : null; }).filter(Boolean);
+  const cmt = c => { if (!c || typeof c !== 'object') return null; const x = chText(c.body != null ? c.body : c.content != null ? c.content : c.text);
+    return x ? { who: chText(c.author_name || c.user_name || c.name), at: chYmd(c.created_at), x, re: (Array.isArray(c.replies) ? c.replies : []).map(cmt).filter(Boolean) } : null; };
+  const cm = (Array.isArray(r.comments) ? r.comments : []).map(cmt).filter(Boolean);
+  return { id: String(r.id), week: chYmd(r.week) || (chYmd(r.meeting_date) ? sunOf(chYmd(r.meeting_date)) : ''), date: chYmd(r.meeting_date), who: chText(r.author_name), st,
+    sAt: String(r.submitted_at || ''), rAt: String(r.reviewed_at || ''), uAt: String(r.updated_at || ''), info, rows, cm, ncm: cm.reduce((a, c) => a + 1 + c.re.length, 0) };
+}
+// 보고 목록 → 주차 묶음(새 주 먼저 · 주 안은 모임 날 늦은 것 먼저)
+function chWeeks(list, hand) {
+  const lab = chLabels(hand), reps = (Array.isArray(list) ? list : []).map(r => chReport(r, lab)).filter(Boolean), by = {};
+  for (const r of reps) (by[r.week] = by[r.week] || []).push(r);
+  return Object.keys(by).sort().reverse().map(w => ({ week: w, reps: by[w].sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.uAt.localeCompare(a.uAt)) }));
+}
+// 이어받을 내용 — 열린 것(done_at 없음)과 이어받은 것(되돌리기 몫, 최근 10)
+function chHand(list) {
+  const all = (Array.isArray(list) ? list : []).filter(h => h && typeof h === 'object' && h.id != null).map(h => ({
+    id: String(h.id), raw: h.id, rid: String(h.report_id || ''), week: chYmd(h.week), date: chYmd(h.meeting_date), by: chText(h.report_author), key: String(h.section_key || ''),
+    l: chText(h.section_label) || CH_DEPT[h.section_key] || '', x: chText(h.excerpt), ck: chText(h.checked_by_name), ckAt: chYmd(h.checked_at),
+    dn: chText(h.done_by_name), dnAt: String(h.done_at || ''), chg: !!(h.report_updated_at && h.checked_at && String(h.report_updated_at) > String(h.checked_at)) }));
+  const open = all.filter(h => !h.dnAt).sort((a, b) => b.week.localeCompare(a.week) || a.l.localeCompare(b.l, 'ko'));
+  const done = all.filter(h => h.dnAt).sort((a, b) => b.dnAt.localeCompare(a.dnAt)).slice(0, 10);
+  return { open, done, all };
+}
+// 타일 얼굴(3 묶음 이어받을 내용 · 주간 보고) — ch = { st: 'out' | 'busy' | 'ok' | 'err', err, weeks, hand }. 출석 현황 자동 한 줄(attHand)은 로그인과 상관없이
+function chFace(t, ch, h, today) {
+  ch = ch || { st: 'out' }; const st = ch.st;
+  if (t.id === 'hand') {
+    const auto = h ? '출석 현황 챙길 분 ' + h.n : '';
+    if (st === 'ok') { const o = ch.hand ? ch.hand.open : [];
+      if (o.length) { const a = o[0]; return { state: 'ok', chip: o.length + '건', warn: true, head: '이어받을 것 ' + o.length + (a.week ? ' · ' + mdOf(a.week) + ' 주' : ''), title: (a.l ? a.l + ' · ' : '') + mtShort(a.x, 40), sub: [a.by, a.ck ? a.ck + ' 숙지 표시' : ''].filter(Boolean).join(' · '), foot: auto || '교회 보고 · 다음 교역자 숙지', badge: o.length + (h ? h.n : 0), pill: '' }; }
+      if (h) return { state: 'ok', chip: '자동', head: '이번 주 챙길 분 ' + h.n, title: h.names, sub: h.sub, foot: '교회 보고 · 이어받을 것 없음', badge: h.n, pill: '' };
+      return { state: 'ok', chip: '없음', head: '', title: '지금 이어받을 것이 없습니다', sub: '교회 보고 · 다음 교역자 숙지', foot: '', pill: '없음' };
+    }
+    const why = st === 'busy' ? '교회 보고서를 읽는 중입니다' : st === 'err' ? String(ch.err || '').split('\n')[0] : '교회 로그인이 필요합니다';
+    if (h) return { state: 'ok', chip: '자동', head: '이번 주 챙길 분 ' + h.n, title: h.names, sub: h.sub, foot: why, badge: h.n, pill: '' };
+    return { state: st === 'out' ? 'login' : st, chip: st === 'out' ? '로그인' : st === 'err' ? '오류' : '', warn: st === 'err', head: '', title: why, sub: st === 'out' ? "보고 속 '다음 교역자 숙지' 줄이 여기 모입니다" : '', foot: st === 'out' ? '이메일로 받은 6자리 코드' : '', pill: st === 'out' ? '로그인' : '' };
+  }
+  if (st !== 'ok') return { state: st === 'out' ? 'login' : st, chip: st === 'out' ? '로그인' : st === 'err' ? '오류' : '', warn: st === 'err', head: '',
+    title: st === 'busy' ? '교회 보고서를 읽는 중입니다' : st === 'err' ? String(ch.err || '').split('\n')[0] : '교회 로그인이 필요합니다',
+    sub: st === 'out' ? '교회 보고서의 부산 보고 — 제출 · 확인 끝난 것만' : st === 'err' ? String(ch.err || '').split('\n').slice(1).join(' ') : '', foot: st === 'out' ? '이메일로 받은 6자리 코드' : '', pill: st === 'out' ? '로그인' : '' };
+  const W = ch.weeks || [], n = W.reduce((a, w) => a + w.reps.length, 0);
+  if (!n) return { state: 'ok', chip: '', head: '', title: '최근 ' + CH_WEEKS + '주 부산 보고가 없습니다', sub: '제출 · 확인 끝난 보고만 보입니다', foot: '', pill: '없음' };
+  const w = W[0], r = w.reps[0], cur = today && w.week === sunOf(today);
+  return { state: 'ok', chip: mdOf(w.week), head: (cur ? '이번 주' : mdOf(w.week) + ' 주') + ' 보고' + (w.reps.length > 1 ? ' ' + w.reps.length + '편' : ''), title: [r.who, r.st === 'reviewed' ? '확인됨' : '제출'].filter(Boolean).join(' · '),
+    sub: r.rows[0] ? r.rows[0].l + ' — ' + mtShort(r.rows[0].x, 36) : r.info[0] ? r.info[0].l + ' ' + mtShort(r.info[0].x, 30) : '', foot: '보고 ' + n + '편 · ' + W.length + '주', dots: Math.min(W.length, 6), pill: mdOf(w.week) + (r.who ? ' ' + r.who : '') };
+}
+// 미리보기(?demo=1) · 시험용 — 교회 함수가 주는 꼴(명세의 칸 이름) 그대로. 이름은 모두 지어낸 것
+function chDemo(today) {
+  const s0 = sunOf(today), wk = i => addDays(s0, -7 * i), ts = (d, h) => d + 'T' + String(h).padStart(2, '0') + ':00:00+09:00';
+  const rep = (i, who, st, txt, extra) => ({ id: 'r' + i, week: wk(i), meeting_date: wk(i), author_id: 'a' + who.length, author_name: who, status: st,
+    submitted_at: ts(addDays(wk(i), 1), 10), reviewed_at: st === 'reviewed' ? ts(addDays(wk(i), 2), 9) : null, updated_at: ts(addDays(wk(i), 1), 11),
+    details: Object.assign({ companion: '나래 전도사', depart_pangyo: '토 13:30 KTX', depart_busan: '주일 18:40 KTX', lodging: '부산역 근처 호텔', saturday: '오벧에돔 기도회', counts: { adults: 41, young_adults: 12 }, texts: txt, report_mode: 'full' }, extra || {}),
+    comments: i === 1 ? [{ author_name: '다온 목사', body: '수고 많으셨습니다. 새가족 두 분은 다음 주에도 챙겨 주세요.', created_at: ts(addDays(wk(i), 2), 10), replies: [{ author_name: '가온 목사', body: '네, 연락드리겠습니다.', created_at: ts(addDays(wk(i), 2), 12) }] }] : [] });
+  const reports = [
+    rep(0, '가온 목사', 'submitted', { worship: '2부 찬양이 조금 길었습니다. 다음 주는 세 곡으로.', newcomers: '새가족 윤가람 님이 두 번째 오셨습니다. 식사 교제 함께.', others: '' }),
+    rep(1, '나래 전도사', 'reviewed', { worship: '라이프라인 예배 자막이 한 번 멈췄습니다.', school: '중고등부 공과 3과. 여섯 명.', obed_edom: '토요 기도회 아홉 분.' }),
+    rep(2, '다온 목사', 'reviewed', { adults: '장년 셀 모임 두 곳 함께함.', welcome: '안내 위원 한 분 쉬심.' }),
+    rep(4, '가온 목사', 'reviewed', { facilities: '대예배실 오른쪽 스피커 잡음 — 시설팀에 말씀드림.' })];
+  const hand = [
+    { id: 'h1', report_id: 'r0', week: wk(0), meeting_date: wk(0), report_author: '가온 목사', section_key: 'newcomers', section_label: '새가족', excerpt: '윤가람 님 — 다음 주 새가족 교육 2과. 오시면 꼭 인사.', checked_by: 'u1', checked_by_name: '다온 목사', checked_at: ts(addDays(wk(0), 1), 15), done_by: null, done_by_name: null, done_at: null, report_updated_at: ts(addDays(wk(0), 1), 11) },
+    { id: 'h2', report_id: 'r1', week: wk(1), meeting_date: wk(1), report_author: '나래 전도사', section_key: 'worship', section_label: '예배', excerpt: '라이프라인 예배 자막 노트북 — 시작 전에 다시 켜 볼 것.', checked_by: 'u1', checked_by_name: '다온 목사', checked_at: ts(addDays(wk(1), 2), 9), done_by: null, done_by_name: null, done_at: null, report_updated_at: ts(addDays(wk(1), 2), 11) },
+    { id: 'h3', report_id: 'r2', week: wk(2), meeting_date: wk(2), report_author: '다온 목사', section_key: 'welcome', section_label: '환영', excerpt: '안내 위원 한 자리 비어 있음.', checked_by: 'u1', checked_by_name: '다온 목사', checked_at: ts(addDays(wk(2), 1), 9), done_by: 'u2', done_by_name: '나래 전도사', done_at: ts(addDays(wk(1), -1), 20), report_updated_at: ts(addDays(wk(2), 1), 11) }];
+  return { reports, hand };
+}
 
 return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail, nobRemind, nobNeed, nobMsg, nobDue };
 })();
