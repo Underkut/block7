@@ -312,6 +312,7 @@ BLOCK7·Sweeter 작업과 **같은 때에 돌려도 된다** (2026-10-10 HB 물�
 - **교회 연결(1130 ⑨-3a, HB 12/2)**: 사역 자료 '이어받을 내용' · '3-1 주간 보고' 는 교회 보고서(셀 케어와 같은 Supabase · `CH_URL` · `CH_KEY`)를 **열 때마다 읽기만** — `supabase.schema('report').rpc` 로 `busan_handover_list` · `busan_reports`, 쓰기는 `busan_handover_set_done`(이어받았음 · 되돌리기) **하나뿐**. 부르기는 `chRpc` 한 곳(표 `CH_FNS`) — `busan_handover_mark` · 명세에 없는 함수 · 테이블을 부르지 말 것.
   로그인은 6자리 코드(`signInWithOtp` · `shouldCreateUser: false` + `verifyOtp`) · 로그인 사본은 **제 저장 이름 `CH_STORE`**(`rota-church-auth`) — 셀 inside 의 기본 이름을 읽거나 같이 쓰지 말 것(같은 sweeter.my 라 갱신 열쇠를 돌려 써 셀 케어가 둘 다 끊는다) · 로그아웃은 `scope: 'local'`(메뉴 → 계정 '교회 로그아웃', 앱 로그아웃 때 함께).
   보고 내용은 화면 메모리(`CH`)에만 — 계정 · 이 기기에 두지 말 것(사본 12주는 ⑨-3b, 보안 규칙 · 에뮬레이터 시험과 함께). 판단(`chErr` · `chWeeks` · `chHand` · `chFace`)은 core · `test_rotation` (1202-C), 미리보기 `?demo=1`(로그인 판은 `&ch=out`).
+  응답 꼴의 기준은 교회 담당자가 준 시험 자료 `tests/fixtures/church-busan-sample.json`(지어낸 이름 · 가짜 id) — 시각은 UTC(`chKst` 로 한국 날짜) · 보고 글 키(`details.texts` — youth · visitors …)와 숙지 줄 `section_key` 는 다르다. 교회가 꼴을 바꾸면 이 파일을 새로 받아 바꾸고 시험부터.
 - ⚠️ 공개 저장소 — 시험 · 미리보기(`?demo=1`) · 커밋 메시지에 **실제 교역자 · 성도 · 숙소 호스트 가정 이름을 넣지 말 것.**
   시트 기록 가져오기 파일(`rota-import` JSON)에는 실제 이름이 있다 — 저장소에 넣지 말고 HB 에게 따로 건넨다(읽는 규칙은 ROADMAP 1114-R 'R3 정한 것').
 - 버전 표시 · 새 버전 확인은 개발자(HB 계정)만 본다. 자리는 `VER_SPOT`(개발 중 'top', 안정되면 'bottom' — HB 11/14).
