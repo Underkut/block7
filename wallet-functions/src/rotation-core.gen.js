@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1202-14';
+const APP_VERSION = 'v. 26-1202-15';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3501,6 +3501,21 @@ function attModel(resp, roster, fams, name) {
 function attFreq(n26) { if (!n26) return '26주 동안 없음'; const f = Math.round(ATT_C.view / n26); return f <= 1 ? '거의 매주' : f <= 2 ? '격주쯤' : f <= 5 ? '한 달에 한 번쯤' : Math.round(f / 4.3) + '달에 한 번쯤'; }
 function attNames(list, n) { const a = (list || []).map(x => (typeof x === 'string' ? x : x.n)); n = n || 3; return a.slice(0, n).join(' · ') + (a.length > n ? ' 외 ' + (a.length - n) : ''); }
 
+// 점 곁에 이름 놓기(1202-2) — 오른쪽 · 왼쪽 · 위 · 아래 · 대각선 순으로, 다른 이름 · 다른 점과 겹치지 않는 첫 자리. pts = [{ x, y, t }], box = 놓을 수 있는 칸
+function attLabels(pts, box) {
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  const dots = pts.map(p => ({ x: p.x - 6, y: p.y - 6, w: 12, h: 12 })), put = [];
+  pts.forEach((p, i) => {
+    const w = Math.max(14, Math.round([...String(p.t)].length * 11.5)), h = 12, r = 7;
+    const C = [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]].map(([dx, dy]) => {
+      const x = dx > 0 ? p.x + r + 2 : dx < 0 ? p.x - r - 2 - w : p.x - w / 2, y = dy < 0 ? p.y - r - h : dy > 0 ? p.y + r : p.y - h / 2;
+      return { x, y, w, h, a: dx > 0 ? 'start' : dx < 0 ? 'end' : 'middle', tx: dx > 0 ? x : dx < 0 ? x + w : x + w / 2, ty: y + h - 2 };
+    });
+    const inX = c => c.x >= box.x0 && c.x + c.w <= box.x1, ok = c => inX(c) && c.y >= box.y0 && c.y + c.h <= box.y1 && !put.some(q => hit(c, q)) && !dots.some((d, j) => j !== i && hit(c, d));
+    put.push(C.find(ok) || C.find(inX) || C[0]);
+  });
+  return put;
+}
 // 사본 → 화면이 쓸 묶음(0 전체 · 1 갑자기 · 2 새가족 · 3 오래 · 4 꾸준). 계정에 두지 않고 그때그때 셈
 function attView(m) {
   if (!m || !Array.isArray(m.ppl) || typeof m.held !== 'string' || !m.held.length) return null;
