@@ -3421,10 +3421,18 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [nm3(vu.sparse), vu.P[0].gap, nm3(VC({ '네주': i => (i >= 7 && (i - 7) % 4 === 0 ? 4 : 0) }).long)], [['네주'], 5, ['네주']]);
   sc.eq('(1202-2 ③) 기준 다듬기(attCfg) — 없으면 ATT_C.sparse · 정수로 · 3 ~ 52 안 · 글자는 기본값',
     [null, { sparse: 0 }, { sparse: 99 }, { sparse: 'x' }, { sparse: 6.6 }].map(o => T.attCfg(o).sparse), [4, 3, 52, 4, 7]);
+  // (1202-2 ③-b, HB 12/2) '간격이 고름' 기준도 화면에서 — 간격 차이 = 간격의 표준편차 ÷ 평균(%) · 기본 50 · 10 ~ 100
+  const iv = [2, 4, 10, 12, 18, 20, 26, 28, 34, 36, 42, 44, 50], spv = { '이육': i => (iv.includes(i) ? 4 : 0), '들쭉': sp['들쭉'], '격주': sp['격주'] };   // 이육 = 간격 2 · 6 번갈아(평균 4 · 차이 50%)
+  const cvOf = (cv, n) => VC(spv, null, { cv }).P.find(x => x.n === n);
+  sc.eq("(1202-2 ③-b) 간격 차이 기준 — 2 · 6 번갈아 오시는 분(차이 50%)은 기준 50 이면 띄엄띄엄 · 40 이면 아님 · 들쭉(95%)은 100 이면 띄엄띄엄 · 격주(0%)는 늘 · 사람마다 차이(%) 셈",
+    [nm3(VC(spv).sparse), nm3(VC(spv, null, { cv: 40 }).sparse), nm3(VC(spv, null, { cv: 100 }).sparse), cvOf(50, '이육').spVar, cvOf(50, '들쭉').spVar, cvOf(50, '격주').spVar],
+    [['격주', '이육'], ['격주'], ['격주', '이육', '들쭉'], 50, 95, 0]);
+  sc.eq('(1202-2 ③-b) 기준 다듬기(attCfg) — 간격 차이 없으면 ATT_C.spCv(50%) · 10 단위로 · 10 ~ 100 안 · 글자는 기본값 · 횟수와 따로',
+    [null, { cv: 0 }, { cv: 300 }, { cv: 'x' }, { cv: 64 }, { sparse: 6 }].map(o => T.attCfg(o).cv).concat([T.attCfg({ cv: 30 }).sparse]), [50, 10, 100, 50, 60, 50, 4]);
   const pa3 = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')), mc3 = HTML.slice(HTML.indexOf('function matClick('), HTML.indexOf('/* ---- 교회 연결 화면'));
   sc.eq("(1202-2 ③) 화면 — '4 꾸준' 안 '띄엄띄엄 꾸준히 오시는 분' 카드 · 바로가기 알약 · 기준 [−] [+] 은 이 기기(PREF.attc · savePref) · 셈은 attViewOf · 타일 얼굴도 같은 기준",
-    [/띄엄띄엄 꾸준히 오시는 분/.test(pa3) && /attSecHead\('at-s4'[\s\S]*\$\{spCard\}/.test(pa3), /data-act="attsp"/.test(pa3), /'at-s4sp', '띄엄띄엄'/.test(pa3),
-      /d\.act === 'attsp'[^\n]*PREF\.attc = [^\n]*savePref\(\)/.test(mc3), /attView\(p\.m, PREF\.attc\)/.test(HTML), /attc: PREF\.attc/.test(HTML), /attFace\(attView\(p\.m, o\.attc\)\)/.test(HTML)],
+    [/띄엄띄엄 꾸준히 오시는 분/.test(pa3) && /attSecHead\('at-s4'[\s\S]*\$\{spCard\}/.test(pa3), /step\('attsp'/.test(pa3), /'at-s4sp', '띄엄띄엄'/.test(pa3),
+      /d\.act === 'attsp'[^\n]*PREF\.attc = [^\n]*savePref\(\)/.test(mc3) && /d\.act === 'attcv'[^\n]*PREF\.attc = [^\n]*savePref\(\)/.test(mc3) && /step\('attcv'/.test(pa3) && /data-act="\$\{act\}"/.test(pa3) && /간격 차이/.test(pa3), /attView\(p\.m, PREF\.attc\)/.test(HTML), /attc: PREF\.attc/.test(HTML), /attFace\(attView\(p\.m, o\.attc\)\)/.test(HTML)],
     [true, true, true, true, true, true, true]);
 }
 
