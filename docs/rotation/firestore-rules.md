@@ -3,7 +3,7 @@
 로테이션 자료는 HB 파이어베이스(block7-8f24e)의 `rota/{HB uid}` 문서 한 장에 있다.
 BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않고 **로테이션 덩어리 하나만** 바꾼다.
 
-## 지금 붙일 덩어리 (2026-12-01, 1130 ⑨-2 — 교역자 칸에 부산 불가한 날 `nob` 더함 · 1130 ③-B2 — 로그인 신청에 캠퍼스 · 갈래(`camp` · `part`) · 승인된 부산 성도는 고른 부산 표(`gs/bserve` · `gs/bteam`)만 읽기 · 2026-11-26, 1122-V S3 — 로그인 신청 칸 `rjoin` · 자기 표지 `rotahome` · 승인된 예배위원(성도) 읽기 · 설정 `sv/cfg` 를 교역자 · 성도에게 엶 · 1123-B B3 — 카톡 글 프리셋 칸 `kt` 더함 · 1122-V S1b — 분당 예배위원 칸 `sv` · `svm` 더함 · 1121-G G2 구글 자료 칸 `gs` · R13 예배팀 일정 · R6 교역자 함께 쓰기)
+## 지금 붙일 덩어리 (2026-12-02, 1130 ⑨-4 — 셀 케어 사본 `cc` 본인만 · 2026-12-01, 1130 ⑨-2 — 교역자 칸에 부산 불가한 날 `nob` 더함 · 1130 ③-B2 — 로그인 신청에 캠퍼스 · 갈래(`camp` · `part`) · 승인된 부산 성도는 고른 부산 표(`gs/bserve` · `gs/bteam`)만 읽기 · 2026-11-26, 1122-V S3 — 로그인 신청 칸 `rjoin` · 자기 표지 `rotahome` · 승인된 예배위원(성도) 읽기 · 설정 `sv/cfg` 를 교역자 · 성도에게 엶 · 1123-B B3 — 카톡 글 프리셋 칸 `kt` 더함 · 1122-V S1b — 분당 예배위원 칸 `sv` · `svm` 더함 · 1121-G G2 구글 자료 칸 `gs` · R13 예배팀 일정 · R6 교역자 함께 쓰기)
 
 1. https://console.firebase.google.com → **block7-8f24e** → 왼쪽 **빌드** → **Firestore Database** → 위쪽 **규칙** 탭
 2. `// ── 교역자 로테이션(rota) — 여기서부터 ──` 줄부터 `// ── 교역자 로테이션 — 여기까지 ──` 줄까지를 **통째로 지운다**
@@ -69,6 +69,12 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
         allow read, delete: if isOwner() || inCh();
         allow create, update: if (isOwner() || inCh()) && request.resource.data.keys().hasOnly(['j', 'week', 'u', 'at'])
           && request.resource.data.j is string && request.resource.data.j.size() <= 200000 && request.resource.data.week is string && request.resource.data.at is number;
+      }
+      match /cc/{sid}/d/{id} {
+        allow read: if signedIn() && request.auth.uid == sid && (isOwner() || isMember());
+        allow delete: if signedIn() && request.auth.uid == sid;
+        allow create, update: if signedIn() && request.auth.uid == sid && (isOwner() || isMember()) && request.resource.data.keys().hasOnly(['j', 'week', 'k', 'at'])
+          && request.resource.data.j is string && request.resource.data.j.size() <= 260000 && request.resource.data.week is string && request.resource.data.k in ['c', 'n'] && request.resource.data.at is number;
       }
       match /kt/{k} {
         allow read: if isOwner() || (isMember() && (k == 'share' || k == request.auth.uid));
@@ -137,12 +143,16 @@ HB 계정은 BLOCK7 과 같은 이메일 · 비밀번호 계정이다. 같은 �
   - 숙소 · 교통 · 모임(방문) · 부재 · 가능 일정(사람)은 칸마다 고친 때(`stayAt` …)와 교역자가 적었으면 그 사람(`stayBy` …)이 따로 있다 — 나중에 적은 쪽이 이긴다.
 - `rota/{HB uid}/staff/{교역자 uid}` — 교역자 한 분의 칸: `email` · `visits`(방문마다 `stay` · `travel` · `meet`(모임, 1116-2 B) · `bs`(부산 상영) · `tx`(전달용 텍스트, 1117-Z 4) + 고친 때 — 규칙은 `visits` 안을 가리지 않으니 칸이 늘어도 규칙을 고칠 것은 없다) · `away` · `can` + 고친 때 · `nob`(부산 불가한 날 — 달마다 `{ d: 날들, ok: 체크 완료 때, at }`, 1130 ⑨-2). 교역자 앱만 쓴다.
 - `rota/{HB uid}/kt/{hb | share | 교역자 uid}` (1123-B B3) — 카톡 글 프리셋: `{ v, items: { id: { n(이름) · t(문장 틀) · ord(차례) · share · del · at } } }`. 프리셋 한 줄씩 합쳐 쓰고 지우기는 표지(`del`). 기본 다섯(봉독 · 안내 · 헌금 · 예배팀 인도 · 금요)은 앱 안에 있어 HB 가 고치거나 끌 때만 줄이 생긴다.
+- `rota/{HB uid}/cc/{교역자 uid}/d/{c_ | n_ + 그 주 월요일}` (1130 ⑨-4) — 셀 케어 셀 보고(`c`) · 성도 동정(`n`) 사본, **받은 교역자 본인만**: `{ j(셀 케어가 준 꼴 그대로 글) · week · k · at }`. 12주 지나면 지움 · 셀 케어가 '부산 담당 밖' 이라 답하면 내 사본을 지움.
 - `rota/{HB uid}/img/{id}` — 숙소 예약 화면 사진 한 장(`d`: 줄인 JPEG, `visit`, `at`, 교역자가 올렸으면 `by`). 책에는 사진 id 만 들어 있다.
 - 모양과 맞추는 규칙은 `rotation/index.html` 의 `rotation-core`, 시험은 `tests/test_rotation.js`.
 - 문서 한 장은 1MB 까지다. 앱은 900KB 를 넘기면 올리지 않고 알린다.
 - `users/{uid}`(BLOCK7 · Sweeter)는 건드리지 않는다. `cellbook/{uid}`(셀 inside)는 **AI 열쇠를 읽기만**(R9 — 예약 사진 · 메일 읽기). 셀 inside 규칙이 이미 본인 읽기를 허락하므로 규칙을 고칠 것은 없다.
 
 ## 예전 덩어리 (기록)
+
+- 1130 ⑨-4 (rotation v. 26-1202-9): 안에 `match /cc/{sid}/d/{id}` 여섯 줄(셀 케어 셀 보고 · 성도 동정 **본인만 보는 사본** 12주) 더함. 읽고 쓰는 분 = 그 칸 주인(`sid` = 로그인한 그 교역자 uid) 한 분뿐 — HB 도 남의 칸은 못 읽는다(셀 케어는 교역자마다 보이는 것이 달라서, HB 12/2). 쓰고 읽기는 팀(HB · 교역자)일 때만, 지우기는 본인이면 늘.
+  붙이기 전에는 사본이 쌓이지 않고(조용히 넘어감) 교회 로그인 없이 볼 사본이 없다 — 교회 로그인해서 셀 케어를 읽는 것은 그대로 된다.
 
 - 1130 ⑨-3b (rotation v. 26-1202-6): 함수 하나(`inCh`) · 안에 `match /chr/{id}` 다섯 줄(교회 보고 사본 12주) 더함. 읽는 분 = HB + HB 가 메뉴 → 개발 '부산 보고 볼 분' 에서 고른 분(문서 맨 위 `chm` 이메일 — 담임목사님이 허락한 부산 담당 8분).
   붙이기 전에는 사본이 쌓이지 않고(조용히 넘어감) 교회 로그인 없이 볼 사본이 없다 — 교회 로그인해서 읽는 것은 그대로 된다.
