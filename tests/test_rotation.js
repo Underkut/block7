@@ -3330,7 +3330,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 //   응답 꼴 = 교회 담당자가 준 시험 자료(tests/fixtures/church-busan-sample.json — 사람 · 내용 모두 지어낸 것, 12/2) 그대로 읽어 본다
 {
   const c2 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN }; vm.createContext(c2);
-  vm.runInContext(m[1] + ';this.T = { CH_URL, CH_KEY, CH_STORE, CH_SCHEMA, CH_FNS, CH_WEEKS, CH_DEPT, CH_TEXTS, chErr, chEmailOk, chCode, chRange, chKst, chText, chCounts, chReport, chWeeks, chHand, chFace, chDemo, mtFace, mtTile, attHand };', c2);
+  vm.runInContext(m[1] + ';this.T = { CH_URL, CH_KEY, CH_STORE, CH_SCHEMA, CH_FNS, CH_WEEKS, CH_DEPT, CH_TEXTS, chErr, chEmailOk, chCode, chRange, chKst, chText, chCounts, chReport, chWeeks, chHand, chFace, chDemo, chGroup, mtFace, mtTile, attHand };', c2);
   const T = c2.T, J = x => JSON.parse(JSON.stringify(x)), TODAY = '2026-12-02';
   const FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'church-busan-sample.json'), 'utf8'));
   // ── 오류 안내 (교회 시험 자료의 '오류_예시' 꼴) ──
@@ -3380,6 +3380,9 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(⑨-3c A) 이름: 새가족 교육 · 웰컴팀 · 새가족 현황(훈련 · 환영 ✗) · 기타 사역 정보 접기(처음 접힘) · 주 알약은 제목줄 안(고정) · 좌우 밀기 · ← →',
   [/training: '새가족 교육'/.test(HTML), /welcome: '웰컴팀'/.test(HTML), /newcomers: '새가족 현황'/.test(HTML), !/'훈련'|'환영'/.test(HTML), /기타 사역 정보/.test(HTML) && /data-k="\$\{ik\}"/.test(HTML),
     /\.replace\(\/<\\\/div>\$\/, seg \+ '<\/div>'\)/.test(HTML), /function chWk\(/.test(HTML) && /ArrowLeft/.test(HTML)], [true, true, true, true, true, true, true]);
+  sc.eq('(⑨-3c 시안 A) 묶음: 사역 방향 0 · 장년 · 중고등 · 교회학교 1 · 새가족 현황 · 교육 · 웰컴팀 · 오벧에돔 2 · 시설 · 그 외 · 모르는 키 3 · 화면은 옅은 바탕 + 묶음 제목',
+    [T.chGroup('direction'), T.chGroup('adults'), T.chGroup('youth'), T.chGroup('school'), T.chGroup('visitors'), T.chGroup('training'), T.chGroup('welcome'), T.chGroup('obed_edom'), T.chGroup('facilities'), T.chGroup('others'), T.chGroup('zzz'), /class="chdir"/.test(HTML) && /class="chgh"/.test(HTML)],
+    [0, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, true]);
   sc.eq('(1202-C) 주간 보고 타일 — 이번 주 보고 · 쓴 분 · 상태 · 첫 글 · 알약 값 날짜 + 이름 · 로그인 전 · 오류 첫 줄 · 보고 없음',
     J([fw.chip, fw.head, fw.title, /^사역 방향 — /.test(fw.sub), fw.foot, fw.pill, fl.state, fl.chip, fe.state, fe.title, F('wrep', { st: 'ok', weeks: [] }).title]),
     ['11/29', '이번 주 보고', '박예시 · 제출', true, '보고 3편 · 3주', '11/29 박예시', 'login', '로그인', 'err', '부산 담당 교역자만 볼 수 있습니다', '최근 8주 부산 보고가 없습니다']);
