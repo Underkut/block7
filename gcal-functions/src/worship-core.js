@@ -7,11 +7,14 @@
  *   - 맞추기: 예배팀 id → 우리 사람 id 를 map 에 남긴다. 처음 한 번은 이름(띄어쓰기 무시)으로, 그 뒤로는 id 로만.
  *     같은 이름이 둘(예배팀 id 둘 · 우리 사람 둘)이면 맞추지 않고 dup 에 — HB 가 고른다(짐작 금지).
  *   - 기간은 매번 통째로 바꿔 끼운다(지운 배정은 따로 알려 주지 않는다 — 명세 6장).
+ *   - 단, 받은 기간보다 **앞선 날**(지난 날)은 지난번 자료에서 8주(PAST_DAYS)만 남긴다 — **인도자만, 팀원은 버림**(1202-U ②, HB 12/2 '1').
+ *     API 가 오늘부터만 주어 지난 주일의 예배팀 인도자가 사라지면 앱이 옛 시트 값으로 돌아갔다. 지난 날은 더 받지 않으니 마지막에 본 그대로다.
  */
 const API = "https://tlcworship.gabia.io/api/external/schedule";
 const STATUS = ["tentative", "confirmed", "changed"];
 const MIN_GAP = 10 * 60e3;          // '지금 받기' 는 10분에 한 번
 const MAX_SVC = 400, MAX_MEM = 40;
+const PAST_DAYS = 56, MAX_PAST = 120;   // 지난 날 남기기 — 8주 · 많아야 120 예배
 
 const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 const norm = (s) => String(s || "").replace(/\s+/g, "");
@@ -28,8 +31,22 @@ function nameIndex(wkeys) {
   return ix;
 }
 
-// 받은 응답 → 저장할 모양. prevMap = 지난번 { 예배팀 id: 사람 id }
-function digest(resp, wkeys, prevMap) {
+// 지난번 자료(prev = 저장된 services)에서 받은 기간 앞(from 전) 8주 안의 예배 — 인도자만 남기고 사람 id 는 지금 맞춤(map)으로 다시 단다
+function keepPast(prev, from, map) {
+  if (!okDate(from) || !Array.isArray(prev)) return [];
+  const cut = new Date(Date.parse(from + "T00:00:00Z") - PAST_DAYS * 864e5).toISOString().slice(0, 10), seen = new Set();
+  return prev.filter((s) => s && okDate(s.date) && s.date < from && s.date >= cut && okId(s.sid) && Array.isArray(s.leaders) && s.leaders.length)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)).filter((s) => { const k = s.date + "|" + s.sid; if (seen.has(k)) return false; seen.add(k); return true; })
+    .slice(-MAX_PAST).map((s) => ({
+      date: s.date, time: /^\d{2}:\d{2}$/.test(s.time || "") ? s.time : null, sid: s.sid, service: str(s.service, 30), special: s.special === true,
+      status: STATUS.includes(s.status) ? s.status : "tentative", upd: str(s.upd, 40),
+      leaders: s.leaders.filter((x) => x && okId(x.w)).slice(0, 6).map((x) => { const o = { w: x.w, name: str(x.name, 30) }; if (map[x.w]) o.pid = map[x.w]; return o; }),
+      members: [], past: true,
+    }));
+}
+
+// 받은 응답 → 저장할 모양. prevMap = 지난번 { 예배팀 id: 사람 id } · prevServices = 지난번 services(지난 날 남기기)
+function digest(resp, wkeys, prevMap, prevServices) {
   if (!resp || typeof resp !== "object" || !Array.isArray(resp.services) || !okDate(resp.from) || !okDate(resp.to))
     throw Object.assign(new Error("shape"), { code: "shape" });
   const pids = new Set(Object.keys(wkeys || {}).filter(okId));
@@ -73,7 +90,7 @@ function digest(resp, wkeys, prevMap) {
       leaders, members,
     });
   }
-  return { from: resp.from, to: resp.to, gen: str(resp.generatedAt, 40), services, map, dup: [...dup].sort() };
+  return { from: resp.from, to: resp.to, gen: str(resp.generatedAt, 40), services: keepPast(prevServices, resp.from, map).concat(services), map, dup: [...dup].sort() };
 }
 
 // 오류 → 짧은 표시 (열쇠 값 · 응답 내용은 담지 않는다)
@@ -85,4 +102,4 @@ function errOf(status) {
 }
 const due = (lastAt, now) => !lastAt || now - lastAt >= MIN_GAP;
 
-module.exports = { API, STATUS, MIN_GAP, norm, okDate, okId, nameIndex, digest, errOf, due };
+module.exports = { API, STATUS, MIN_GAP, PAST_DAYS, MAX_PAST, norm, okDate, okId, nameIndex, keepPast, digest, errOf, due };
