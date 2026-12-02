@@ -26,6 +26,7 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
         && d.name is string && d.name.size() > 0 && d.name.size() <= 20 && d.at is number && campOk(d); }
       function campOk(d) { return (!('camp' in d) || d.camp in ['bd', 'bs'])
         && (!('part' in d) || (d.part is list && d.part.size() <= 2 && d.part.hasOnly(['sv', 'tm']))); }
+      function inCh() { return verified() && request.auth.token.email in get(/databases/$(database)/documents/rota/$(uid)).data.get('chm', []); }
       function bsPart(p) { return isServer() && get(joinDoc()).data.get('camp', '') == 'bs' && p in get(joinDoc()).data.get('part', []); }
       allow read: if isOwner() || inTeam(resource.data);
       allow write: if isOwner();
@@ -63,6 +64,11 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
         allow update: if isOwner() || (verified() && request.auth.uid == jid && resource.data.st in ['wait', 'no']
           && joinOk(request.resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'at', 'v', 'st', 'camp', 'part']));
         allow delete: if isOwner() || (signedIn() && request.auth.uid == jid && resource.data.st != 'ok');
+      }
+      match /chr/{id} {
+        allow read, delete: if isOwner() || inCh();
+        allow create, update: if (isOwner() || inCh()) && request.resource.data.keys().hasOnly(['j', 'week', 'u', 'at'])
+          && request.resource.data.j is string && request.resource.data.j.size() <= 200000 && request.resource.data.week is string && request.resource.data.at is number;
       }
       match /kt/{k} {
         allow read: if isOwner() || (isMember() && (k == 'share' || k == request.auth.uid));
@@ -137,6 +143,9 @@ HB 계정은 BLOCK7 과 같은 이메일 · 비밀번호 계정이다. 같은 �
 - `users/{uid}`(BLOCK7 · Sweeter)는 건드리지 않는다. `cellbook/{uid}`(셀 inside)는 **AI 열쇠를 읽기만**(R9 — 예약 사진 · 메일 읽기). 셀 inside 규칙이 이미 본인 읽기를 허락하므로 규칙을 고칠 것은 없다.
 
 ## 예전 덩어리 (기록)
+
+- 1130 ⑨-3b (rotation v. 26-1202-6): 함수 하나(`inCh`) · 안에 `match /chr/{id}` 다섯 줄(교회 보고 사본 12주) 더함. 읽는 분 = HB + HB 가 메뉴 → 개발 '부산 보고 볼 분' 에서 고른 분(문서 맨 위 `chm` 이메일 — 담임목사님이 허락한 부산 담당 8분).
+  붙이기 전에는 사본이 쌓이지 않고(조용히 넘어감) 교회 로그인 없이 볼 사본이 없다 — 교회 로그인해서 읽는 것은 그대로 된다.
 
 - 1130 ⑨-2 (rotation v. 26-1201-9): 교역자 칸(`staff/{sid}`)에 넣을 수 있는 칸 이름에 **`'nob'` 한 낱말** 더함 — 부산 불가한 날.
   붙이기 전에는 교역자가 날을 눌러도 '적을 권한이 없습니다' 가 뜨고 HB 에게 안 보인다(HB 본인 것은 책에 바로 들어가 그대로 됨).

@@ -14,6 +14,7 @@ service cloud.firestore {
         && d.name is string && d.name.size() > 0 && d.name.size() <= 20 && d.at is number && campOk(d); }
       function campOk(d) { return (!('camp' in d) || d.camp in ['bd', 'bs'])
         && (!('part' in d) || (d.part is list && d.part.size() <= 2 && d.part.hasOnly(['sv', 'tm']))); }
+      function inCh() { return verified() && request.auth.token.email in get(/databases/$(database)/documents/rota/$(uid)).data.get('chm', []); }
       function bsPart(p) { return isServer() && get(joinDoc()).data.get('camp', '') == 'bs' && p in get(joinDoc()).data.get('part', []); }
       allow read: if isOwner() || inTeam(resource.data);
       allow write: if isOwner();
@@ -51,6 +52,11 @@ service cloud.firestore {
         allow update: if isOwner() || (verified() && request.auth.uid == jid && resource.data.st in ['wait', 'no']
           && joinOk(request.resource.data) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'at', 'v', 'st', 'camp', 'part']));
         allow delete: if isOwner() || (signedIn() && request.auth.uid == jid && resource.data.st != 'ok');
+      }
+      match /chr/{id} {
+        allow read, delete: if isOwner() || inCh();
+        allow create, update: if (isOwner() || inCh()) && request.resource.data.keys().hasOnly(['j', 'week', 'u', 'at'])
+          && request.resource.data.j is string && request.resource.data.j.size() <= 200000 && request.resource.data.week is string && request.resource.data.at is number;
       }
       match /kt/{k} {
         allow read: if isOwner() || (isMember() && (k == 'share' || k == request.auth.uid));
