@@ -3284,7 +3284,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 //   기록 없는 예배는 결석이 아님 · 타일 얼굴(챙길 분 · 새가족 이름) · 이어받을 내용 자동 한 줄 · 화면 자리 · 읽기만. 이름은 모두 지어낸 것
 {
   const c1 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c1);
-  vm.runInContext(m[1] + ';this.T = { ATT_SVC, ATT_C, ATT_W, ATT_STAGE, attMark, attSvcOf, attReadResp, attReadRoster, attReadFam, attModel, attView, attCfg, attFace, attHand, attFreq, attNames, attDemo, attDemoModel, mtPack, mtUnpack, mtSaveCheck, mtFace, mtTile, MT_SRC, gsSrcNorm, addDays, ATT_WHY0, ATT_WHY_MAX, whyNorm, whyOf, whySet, whyKindAdd, whyKindRen, whyKindDel };', c1);
+  vm.runInContext(m[1] + ';this.T = { ATT_SVC, ATT_C, ATT_W, ATT_STAGE, attMark, attSvcOf, attReadResp, attReadRoster, attReadFam, attModel, attView, attCfg, attFace, attHand, attFreq, attNames, attDemo, attDemoModel, mtPack, mtUnpack, mtSaveCheck, mtFace, mtTile, MT_SRC, gsSrcNorm, addDays, ATT_WHY0, ATT_WHY_MAX, whyNorm, whyOf, whySet, whyKindAdd, whyKindRen, whyKindDel, whyKindMove, whyShow };', c1);
   const T = c1.T, J = x => JSON.parse(JSON.stringify(x)), END = '2026-11-29';
   const SVN = ['금요 예배', '주일 1부 대예배', '주일 2부 대예배', '라이프라인 예배'];
   const wkOf = i => T.addDays(END, -7 * i);   // i = 몇 주 전(0 = 마지막 주일)
@@ -3474,10 +3474,30 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [J(nm3(vw.care)), J(nm3(v0.care)), nm3(vw.steady), T.attFace(vw).chip === T.attFace(v0).chip], [J(nm3(v0.care)), J(nm3(v0.care)), nm3(v0.steady), true]);
   // 화면 · 저장 자리 — HB 만 · 새 칸 gs/attwhy(책 · 사본 gs/att 에 넣지 않음) · 시트 쓰기 없음
   const pa4 = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')), ws4 = HTML.slice(HTML.indexOf('function whyCan('), HTML.indexOf('/* 안 오심 사유 끝 */'));
-  sc.eq("(1202-2 ④) 화면 — '3 오래' 줄마다 N주 아래 사유 메뉴(HB 만 · whyCan) · 사유별 명단 · 항목 관리 · 저장은 gs/attwhy 한 칸(whyRef)뿐 — 책 · gs/att · 시트에 쓰지 않음 · HB 만 듣기(listenGs own)",
-    [/whyBtn\(x\)/.test(pa4) && /whyCan\(\)/.test(pa4), /whyList\(v\)/.test(pa4), /P\.whyEd/.test(pa4), /gsRef\('attwhy'\)/.test(ws4), /gsRef\('att'\)|saveBook|cloudSave|values:batchUpdate|:append/.test(ws4),
+  sc.eq("(1202-2 ④) 화면 — '3 오래' 줄마다 N주 아래 사유 메뉴(HB 만 · whyCan) · 사유 알약 줄(④-b — 옛 사유별 명단 대신) · 항목 관리 · 저장은 gs/attwhy 한 칸(whyRef)뿐 — 책 · gs/att · 시트에 쓰지 않음 · HB 만 듣기(listenGs own)",
+    [/whyBtn\(x\)/.test(pa4) && /whyCan\(\)/.test(pa4), /whyChips\(v\)/.test(pa4) && !/whyList\(/.test(HTML), /P\.whyEd/.test(pa4), /gsRef\('attwhy'\)/.test(ws4), /gsRef\('att'\)|saveBook|cloudSave|values:batchUpdate|:append/.test(ws4),
       /own \? \['src', 'attwhy'\]/.test(HTML), /function whyCan\(\) \{ return DEMO \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(HTML)],
     [true, true, true, true, false, true, true]);
+
+  // ── (1202-2 ④-b) 사유 차례 끌기 · '3 오래' 사유 알약 줄(HB 12/3) — 차례 = kinds 배열 차례(whyKindMove) · 알약 = [미정 n] + 사람이 있는 사유만 차례대로 · 켠 묶음의 분이 카드 · 점 그림에 ──
+  const SJ = JSON.stringify, mv1 = T.whyKindMove(wy, 'etc', 0, 40), mv2 = T.whyKindMove(wy, 'bd', 99, 41), mv3 = T.whyKindMove(wy, 'mil', 3, 42);
+  sc.eq('(1202-2 ④-b) 사유 차례 바꾸기(whyKindMove) — 그 자리(0 부터)로 · 넘치면 끝 · 모자라면 처음 · 같은 자리면 same · 없는 사유 거절 · 정해 둔 분은 그대로 · 문서가 없으면 처음 여섯에서',
+    [kn(mv1.doc), kn(mv2.doc), mv3.same === true, T.whyKindMove(wy, 'mv', -5, 1).doc.kinds[0].id, T.whyKindMove(wy, 'nope', 0, 1).ok, SJ(mv1.doc.who) === SJ(T.whyNorm(wy).who), mv1.doc.at, kn(T.whyKindMove(null, 'abr', 1, 1).doc)],
+    [['기타', '분당', '이사', '나감', '군대', '유학'], ['이사', '나감', '군대', '유학', '기타', '분당'], true, 'mv', false, true, 40, ['분당', '유학', '이사', '나감', '군대', '기타']]);
+  const VS = (why, show) => T.attView(T.attModel(T.attReadResp(sheet(lp, { W: 70 })), null, null, '출석부'), null, why, show);
+  const tb = v => v.whyTabs.map(t => t.n + ':' + t.c + (t.on ? '+' : ''));
+  sc.eq("(1202-2 ④-b) 알약 줄(whyTabs) — [미정 n] 맨 앞 · 사람이 있는 사유만 사유 차례대로(0명 사유는 숨김) · 처음 값 = 미정만 켜짐(longShow = 예전 '오래' 그대로) · 차례를 바꾸면 알약 차례도 · 사유 칸이 없으면(교역자) 알약 없음 · 예전 그대로",
+    [tb(VS(wy)), nm3(VS(wy).longShow), SJ(nm3(VS(wy).longShow)) === SJ(nm3(VS(wy).long)), tb(VS(T.whyKindMove(wy, 'mil', 0, 1).doc)), VS(null).whyTabs, SJ(nm3(VS(null).longShow)) === SJ(nm3(v0.long)), VS(null, ['mv']).whyTabs],
+    [['미정:2+', '이사:2', '군대:1'], ['먼', '드문'], true, ['미정:2+', '군대:1', '이사:2'], null, true, null]);
+  const sh = VS(wy, ['', 'mv']), so = VS(wy, ['mil']), s0 = VS(wy, []);
+  sc.eq("(1202-2 ④-b) 켠 알약의 분이 함께 — 미정 + 이사 = 오래된 차례로 섞임(다시 오신 분 · 1년 넘게 기록 없는 분은 뒤) · 군대만 = 그분만(미정 끔 → whyOn false) · 다 끄면 빈 목록 · 모르는 값은 버림 · 셈(챙길 분 · '오래' 수)은 알약과 상관없음",
+    [nm3(sh.longShow), tb(sh), nm3(so.longShow), so.whyOn, sh.whyOn, s0.longShow.length, tb(VS(wy, ['zz', 7, 'mil'])), SJ(nm3(so.care)) === SJ(nm3(VS(wy).care)) && so.long.length === 2],
+    [['먼', '긴', '드문', '돌아옴'], ['미정:2+', '이사:2+', '군대:1'], ['옛분'], false, true, 0, ['미정:2', '이사:2', '군대:1+'], true]);
+  const ws5 = HTML.slice(HTML.indexOf('function whyCan('), HTML.indexOf('/* 안 오심 사유 끝 */')), mg5 = HTML.slice(HTML.indexOf('function mgInit('), HTML.indexOf('mgInit();'));
+  sc.eq("(1202-2 ④-b) 화면 — 알약 켜고 끄기는 이 기기(PREF.attws · savePref)만 · 계정에 쓰지 않음 · 셈은 attViewOf(알약 값도 캐시 열쇠) · 항목 관리 판 손잡이(#atwlist · 목록 관리 MG 와 같은 끌기 — 판 손짓은 MG 가 잡으면 놓음) · 놓으면 whyKindMove → whySave",
+    [/PREF\.attws = [^\n]*savePref\(\)/.test(ws5), /function whyShowTog[\s\S]{0,600}gsRef|function whyShowTog[\s\S]{0,600}whySave/.test(ws5), /attView\(p\.m, PREF\.attc, w, PREF\.attws\)/.test(HTML), /id="atwlist"/.test(ws5) && /class="mghd"/.test(ws5),
+      /#atwlist \.mghd/.test(mg5) && /whyKindMove\(/.test(HTML.slice(HTML.indexOf('function whyCan('))), /MG\.el \|\| MG\.pend/.test(HTML.slice(HTML.indexOf('function paneGest('), HTML.indexOf('function paneGest(') + 400))],
+    [true, false, true, true, true, true]);
 }
 
 // (1202-C) 교회 연결 ⑨-3a(HB 12/2): 6자리 코드 로그인 · 열 때마다 읽기(사본 없음) · 이어받을 내용 · 주간 보고 · 쓰기는 busan_handover_set_done 하나.
