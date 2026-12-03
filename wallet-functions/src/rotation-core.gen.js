@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1203-2';
+const APP_VERSION = 'v. 26-1203-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3528,7 +3528,8 @@ function attLabels(pts, box) {
 }
 // 사본 → 화면이 쓸 묶음(0 전체 · 1 갑자기 · 2 새가족 · 3 오래 · 4 꾸준 + 띄엄띄엄). 계정에 두지 않고 그때그때 셈. cfg = 이 기기 기준(attCfg — 띄엄띄엄 횟수)
 //   why = 안 오심 사유(1202-2 ④ — gs/attwhy, HB 만 · 없으면 예전 그대로) → 사유가 정해진 분은 '오래' · '1년 가까이' 에서 빼고 whyL(사유별 명단)에
-function attView(m, cfg, why) {
+//   show = '3 오래' 알약 줄에서 켠 묶음(④-b — whyShow · 이 기기). whyTabs = [미정 n] + 사람이 있는 사유 차례대로 · longShow = 켠 묶음의 분(카드 · 점 그림) — 셈(챙길 분 · long 수)과는 상관없음
+function attView(m, cfg, why, show) {
   if (!m || !Array.isArray(m.ppl) || typeof m.held !== 'string' || !m.held.length) return null;
   const WY = why ? whyNorm(why) : null;
   const C = Object.assign({}, ATT_C, attCfg(cfg)), W = m.held.length, E = W - 1, H = [...m.held].map(c => parseInt(c, 16) || 0), wk = i => addDays(m.wk0, 7 * i);
@@ -3587,7 +3588,12 @@ function attView(m, cfg, why) {
   // 사유별 명단(④) — 사유 차례대로 · 안에서는 오래 안 오신 차례(1년 넘게 기록 없는 분은 맨 뒤). 다시 오신 분(back = 최근 2주 안)은 HB 가 되돌리게 표시만 — 저절로 풀지 않는다
   const whyL = WY ? WY.kinds.map(k => ({ id: k.id, n: k.n, list: P.filter(x => x.why && x.why.id === k.id).sort((a, b) => (a.last < 0) - (b.last < 0) || (b.gap || 0) - (a.gap || 0) || a.n.localeCompare(b.n, 'ko')) })).filter(g => g.list.length) : [];
   for (const g of whyL) for (const x of g.list) x.back = x.last >= 0 && x.gap <= 1;
+  // 알약 줄(④-b) — 미정(= 지금 '오래') 맨 앞 · 사람이 있는 사유만(0명은 숨김 — 폰에서 줄이 넘치지 않게, 차례 확인은 항목 관리 판). 켠 묶음의 분을 오래된 차례로 섞음(다시 오신 분 · 1년 넘게 기록 없는 분은 뒤)
+  const SH = whyShow(show), whyTabs = WY ? [{ id: '', n: '미정', c: long.length, on: SH.includes('') }].concat(whyL.map(g => ({ id: g.id, n: g.n, c: g.list.length, on: SH.includes(g.id) }))) : null;
+  const longShow = !whyTabs ? long : (whyTabs[0].on ? long : []).concat(...whyL.filter(g => SH.includes(g.id)).map(g => g.list))
+    .sort((a, b) => (a.last < 0) - (b.last < 0) || !!a.back - !!b.back || (b.gap || 0) - (a.gap || 0) || a.n.localeCompare(b.n, 'ko'));
   return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, C, P, drop, newf, long, old, steady, sparse, eveC, sunC, up, down, care, whyL, whyN: whyL.reduce((a, g) => a + g.list.length, 0), whyK: WY ? WY.kinds : null,
+    whyTabs, longShow, whyOn: !whyTabs || whyTabs[0].on,
     now: last12[11], avg: avgOf(last12.slice(0, 11)), last12, lanes, cluster: big && big[1] > 1 ? { w: big[0], n: big[1] } : null };
 }
 // 3-3 타일 얼굴(A2) — 챙길 분 수(경고 알약) · 새가족 이름(HB ③ — 숫자만 ✗)
@@ -3660,6 +3666,16 @@ function whyKindDel(w, id, now) {
   const n = Object.values(w.who).filter(x => x.k === id).length;
   return { ok: true, n, doc: whyNorm({ kinds: w.kinds.filter(k => k.id !== id), who: w.who, at: now }) };
 }
+// 사유 차례 바꾸기(④-b, HB 12/3 — 항목 관리 판 손잡이) — id 를 to 자리(0 부터)로. 넘치면 끝 · 모자라면 처음 · 같은 자리면 same. 차례 = kinds 배열 차례(문서 모양 그대로)
+function whyKindMove(w, id, to, now) {
+  w = whyNorm(w); const i = w.kinds.findIndex(k => k.id === id); if (i < 0) return { ok: false, why: '없는 사유입니다' };
+  const j = Math.max(0, Math.min(w.kinds.length - 1, Math.round(+to) || 0));
+  if (i === j) return { ok: true, same: true, doc: w };
+  const ks = w.kinds.slice(), [k] = ks.splice(i, 1); ks.splice(j, 0, k);
+  return { ok: true, doc: whyNorm({ kinds: ks, who: w.who, at: now }) };
+}
+// '3 오래' 알약 줄에서 켠 묶음(④-b) — '' = 미정 · 나머지 = 사유 id. 이 기기 PREF.attws(계정 ✗). 값이 없으면 미정만(예전 화면 그대로)
+function whyShow(s) { return Array.isArray(s) ? [...new Set(s.filter(x => typeof x === 'string' && x.length <= 16))] : ['']; }
 // 미리보기(?demo=1) · 시험용 출석부 — 실제 시트와 같은 꼴(첫 탭 · '명단' · '가정'). 이름은 모두 지어낸 것. end = 마지막 주일
 function attDemo(end) {
   const W = 26, wkS = i => addDays(end, -7 * (W - 1 - i)), held = (w, s) => (s === 1 ? w >= 19 : !(s === 0 && (w === 9 || w === 17)));
