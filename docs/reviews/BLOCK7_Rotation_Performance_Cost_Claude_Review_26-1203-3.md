@@ -287,6 +287,7 @@ HB의 기억("예배팀 정보를 엄청 불러왔다")의 실체는 **예배팀
 
 - **Cloud Scheduler 목록 확인**(7-2) → `docs/push/setup.md` 4장대로 **일시중지해 둔 옛 예약(versepush · block7Notify)이 남아 있으면 삭제**하고, 옛 Cloud Run `versepush` · 함수 `block7Notify` · `block7TestPush`도 지운다. 남길 것은 `studyTick` · `walletEvening` · `worshipPull`. 🔶 일시중지된 예약도 요금 대상인지는 목록과 다음 날 결제로 확인한다.
 - **Hosting 보관 버전 수 30**(7-3).
+- ✅ **12/3 HB 화면으로 확인**: 예약 작업 5개 = 사용 중 3(`studyTick` 1분 · `walletEvening` 매일 21시 · `worshipPull` 2시간) + **일시중지 2**(`firebase-schedule-block7Notify…` 10분 · `versePushEveryMin` 매분, 둘 다 10/24 이후 한 번도 안 돎). 일시중지도 작업 수에 들어 무료 3개를 넘긴 것이다 → 둘을 지우면 예약 작업 요금 ₩0. 앱 코드에서 옛 서버를 부르는 곳은 BLOCK7 '알림 테스트 [서버]' 의 대체 길(`block7TestPush`, 새 서버가 404 일 때만) 하나뿐이라 지워도 평소 동작은 같다. Hosting 보관 30 설정 완료(예상 저장 567.86 MB).
 
 ### 4 — 섬김 로테이션 '바뀐 것 없이 다시 쓰기'
 
@@ -324,7 +325,7 @@ HB의 기억("예배팀 정보를 엄청 불러왔다")의 실체는 **예배팀
 
 1. 휴대폰에 **Google Cloud** 앱을 설치하고 HB 구글 계정으로 로그인한다(알림 허용).
 2. 컴퓨터에서 **console.cloud.google.com/monitoring/alerting** → 위쪽 프로젝트가 **block7-8f24e**인지 확인.
-3. **'알림 채널 수정(Edit notification channels)'** → **Mobile Devices(모바일 기기)** 줄 → 추가 → 1번 폰이 보이면 고른다.
+3. **'알림 채널 수정(Edit notification channels)'** → **Mobile Devices** 줄에 HB 계정 이름으로 된 **범위 'User'** 줄이 이미 있다(12/3 HB 화면 ✅ — 계정 단위 채널이라, 그 계정으로 Google Cloud 앱에 로그인한 기기 모두에 온다). 'Add New' 는 누르지 않는다(기기 단위 등록은 폰 앱의 '알림' 쪽에서만 된다는 안내가 뜬다).
 4. 돌아와서 **'+ 정책 만들기(Create policy)'**:
    - **측정항목 선택** → 'Firestore Instance'(또는 Cloud Firestore Database) → **Document Writes**(write_count).
    - 롤링 창(Rolling window) **1시간**, 함수 **합계(sum)**.
