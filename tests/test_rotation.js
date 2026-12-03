@@ -3284,7 +3284,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 //   기록 없는 예배는 결석이 아님 · 타일 얼굴(챙길 분 · 새가족 이름) · 이어받을 내용 자동 한 줄 · 화면 자리 · 읽기만. 이름은 모두 지어낸 것
 {
   const c1 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c1);
-  vm.runInContext(m[1] + ';this.T = { ATT_SVC, ATT_C, ATT_W, ATT_STAGE, attMark, attSvcOf, attReadResp, attReadRoster, attReadFam, attModel, attView, attCfg, attFace, attHand, attFreq, attNames, attDemo, attDemoModel, mtPack, mtUnpack, mtSaveCheck, mtFace, mtTile, MT_SRC, gsSrcNorm, addDays, ATT_WHY0, ATT_WHY_MAX, whyNorm, whyOf, whySet, whyKindAdd, whyKindRen, whyKindDel, whyKindMove, whyShow };', c1);
+  vm.runInContext(m[1] + ';this.T = { ATT_SVC, ATT_C, ATT_W, ATT_STAGE, attMark, attSvcOf, attReadResp, attReadRoster, attReadFam, attModel, attView, attCfg, attFace, attHand, attFreq, attNames, attDemo, attDemoModel, mtPack, mtUnpack, mtSaveCheck, mtFace, mtTile, MT_SRC, gsSrcNorm, addDays, ATT_WHY0, ATT_WHY_MAX, whyNorm, whyOf, whySet, whyKindAdd, whyKindRen, whyKindDel, whyKindMove, whyShow, attRankBands, attRankRows };', c1);
   const T = c1.T, J = x => JSON.parse(JSON.stringify(x)), END = '2026-11-29';
   const SVN = ['금요 예배', '주일 1부 대예배', '주일 2부 대예배', '라이프라인 예배'];
   const wkOf = i => T.addDays(END, -7 * i);   // i = 몇 주 전(0 = 마지막 주일)
@@ -3498,6 +3498,38 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [/PREF\.attws = [^\n]*savePref\(\)/.test(ws5), /function whyShowTog[\s\S]{0,600}gsRef|function whyShowTog[\s\S]{0,600}whySave/.test(ws5), /attView\(p\.m, PREF\.attc, w, PREF\.attws\)/.test(HTML), /id="atwlist"/.test(ws5) && /class="mghd"/.test(ws5),
       /#atwlist \.mghd/.test(mg5) && /whyKindMove\(/.test(HTML.slice(HTML.indexOf('function whyCan('))), /MG\.el \|\| MG\.pend/.test(HTML.slice(HTML.indexOf('function paneGest('), HTML.indexOf('function paneGest(') + 400))],
     [true, false, true, true, true, true]);
+  // ── (1202-2 ⑤) 맨 앞 카드 '최근 12주 출석 많은 순'(E안, HB 12/2) — 분포 막대(구간 여섯 · 온 주 수) + 격자(세로 = 주일 횟수 · 가로 = 주일만 / 저녁 2번+) · 새가족 · 1년 기록 없는 분은 뺌 · 기록 없는 주는 같은 비율로 ──
+  const rkCut = n => (b => b.lo === b.hi ? '' + b.lo : b.lo + '-' + b.hi)(n);
+  const rkB = h => T.attRankBands(h).map(b => b.l + ':' + rkCut(b)), rkR = h => T.attRankRows(h).map(b => b.l + ':' + rkCut(b));
+  sc.eq('(1202-2 ⑤) 구간 경계 — 기록 있는 주 11 = 시안 그대로(11 · 9~10 · 6~8 · 3~5 · 1~2 · 0) · 12 = 같은 비율(12 · 10~11 · 7~9 · 4~6 · 1~3 · 0) · 격자 세로도 11 = 9+ · 6~8 · 1~5',
+    [rkB(11), rkB(12), rkR(11), rkR(12)],
+    [['매주:11', '거의 매주:9-10', '자주:6-8', '가끔:3-5', '드물게:1-2', '0번:0'], ['매주:12', '거의 매주:10-11', '자주:7-9', '가끔:4-6', '드물게:1-3', '0번:0'], ['꾸준:9-11', '자주:6-8', '가끔:1-5', '안 오심:0'], ['꾸준:10-12', '자주:7-9', '가끔:1-6', '안 오심:0']]);
+  let rkOk = true, rkRo = true;
+  for (let h = 1; h <= 12; h++) for (let n = 0; n <= h; n++) {
+    if (T.attRankBands(h).filter(b => n >= b.lo && n <= b.hi).length !== 1) rkOk = false;
+    if (T.attRankRows(h).filter(b => n >= b.lo && n <= Math.max(b.hi, b.lo === b.hi ? b.lo : -1)).length < 1 && n >= 0) rkRo = false;   // 모든 횟수는 어느 칸엔가 든다
+    if (T.attRankRows(h).filter(b => b.lo <= b.hi && n >= b.lo && n <= b.hi).length !== 1) rkRo = false;                                    // … 그리고 한 칸에만
+  }
+  sc.eq('(1202-2 ⑤) 기록 있는 주가 1 ~ 12 어느 쪽이어도 — 모든 횟수가 구간 하나 · 격자 칸 하나에만 든다(합이 전체 인원과 맞는 바탕)', [rkOk, rkRo, T.attRankBands(0).length], [true, true, 0]);
+  const A4 = i => 4, rkP = (n, add) => i => (i < n ? (add || 4) : i >= 14 ? 4 : 0);   // 최근 12주 중 n주 오심(add = 그 주 예배 비트 · 4 = 2부 · 5 = 금 + 2부) · 그 전은 늘 와서 새가족 아님
+  const rkPpl = { '다온': i => 4, '하람': i => (i < 12 ? 5 : 4), '라온': rkP(10), '나래': rkP(8), '이든': rkP(5), '도하': rkP(2, 5), '시우': rkP(5, 1), '유나': rkP(0), '새봄': i => (i < 3 ? 4 : 0), '옛분': i => 0 };
+  const rkV = held => T.attView(T.attModel(T.attReadResp(sheet(rkPpl, { W: 30, held })), null, null, '출석부'));
+  const rkSum = v => ({ bands: v.rank.bands.map(b => b.l + ':' + b.list.map(x => x.n).join(',')), rows: v.rank.rows.map(r => r.l + '|' + r.c.map(l => l.map(x => x.n).join(',')).join('|')) });
+  const r12 = rkV(null), r11 = rkV(i => (i === 5 ? 0 : 13));
+  sc.eq('(1202-2 ⑤) 분포 막대 — 기록 12주: 온 주 수로 여섯 구간 · 같은 구간은 많이 오신 순 다음 가나다 · 새가족(새봄) · 1년 기록 없는 분(옛분)은 뺌 · 구간 인원 합 = 전체 = 8',
+    [rkSum(r12).bands, r12.rank.N, r12.rank.bands.reduce((a, b) => a + b.list.length, 0), r12.rank.h],
+    [['매주:다온,하람', '거의 매주:라온', '자주:나래', '가끔:시우,이든', '드물게:도하', '0번:유나'], 8, 8, 12]);
+  sc.eq('(1202-2 ⑤) 격자 — 세로 = 주일(2부) 횟수 · 가로 = 저녁(금요 · LL) 2번 이상 · 금요만 오는 시우는 주일 0 = 안 오심 × 저녁까지 · 칸 합 = 전체',
+    [rkSum(r12).rows, r12.rank.rows.reduce((a, r) => a + r.c[0].length + r.c[1].length, 0), r12.rank.eve],
+    [['꾸준|다온,라온|하람', '자주|나래|', '가끔|이든|도하', '안 오심|유나|시우'], 8, 2]);
+  sc.eq('(1202-2 ⑤) 기록 없는 주(5주 전 폼 없음)는 셈에서 빼고 같은 비율로 — 11주 기준 구간 · 기록 없는 주에 오신 흔적은 안 셈(라온 10 → 9) · 같은 사람이 같은 구간',
+    [r11.rank.h, r11.rank.hS, r11.rank.bands.map(b => b.l + ':' + rkCut(b)), rkSum(r11).bands, pick(r11, '라온').rk12, rkSum(r11).rows],
+    [11, 11, ['매주:11', '거의 매주:9-10', '자주:6-8', '가끔:3-5', '드물게:1-2', '0번:0'], ['매주:다온,하람', '거의 매주:라온', '자주:나래', '가끔:시우,이든', '드물게:도하', '0번:유나'], 9, ['꾸준|다온,라온|하람', '자주|나래|', '가끔|이든|도하', '안 오심|유나|시우']]);
+  const rkJs = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')), rkCd = HTML.slice(HTML.indexOf('function attRankCard('), HTML.indexOf('function paneAtt('));
+  sc.eq('(1202-2 ⑤) 화면 — 맨 앞 카드가 4 꾸준 제목 바로 뒤 · 기존 카드(주일만 · 저녁까지) 앞 · 이름은 접지 않음(details · 더 보기 · 펼치기 없음) · 이름 알약은 attp 로 사람 판 · 맨 위 알약 \'많은 순\' · 칸 위 한 줄 행 이름 + 두 열(.atrkh 가 한 줄 전체)',
+    [/attSecHead\(\'at-s4\', \'4\', \'꾸준히 오시는 분\', \'[^\']*\'\) \+ attRankCard\(v\) \+ `<div class="atcard"><div class="atcamps">/.test(rkJs), (rkCd.match(/<details|더 보기|펼치기|hidden/g) || []).length, /data-act="attp"/.test(rkCd), /\[\'at-s4rk\', \'많은 순\'/.test(rkJs) && /id="at-s4rk"/.test(rkCd),
+      /\.atrkh\{grid-column:1\/-1/.test(HTML) && /\.atrkg\{[^}]*repeat\(2,minmax\(0,1fr\)\)/.test(HTML), /최근 12주 출석 많은 순/.test(rkJs)],
+    [true, 0, true, true, true, true]);
 }
 
 // (1202-C) 교회 연결 ⑨-3a(HB 12/2): 6자리 코드 로그인 · 열 때마다 읽기(사본 없음) · 이어받을 내용 · 주간 보고 · 쓰기는 busan_handover_set_done 하나.
@@ -3844,5 +3876,6 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1202-2 ②) 갑자기 차트: \'점 = 처음 안 오신 주\' 글 없음 · 사람마다 제 줄(LH) · 빨간 점에서 최신 주까지 줄 · 오래 차트: 눈금이 자료에 맞고(mxY · mxX) 이름은 attLabels',
     [/점 = 처음/.test(pa), /LH = 30/.test(pa) && /cxOf\(n - 1\)/.test(pa) && /stroke="var\(--bad\)" stroke-width="3"/.test(pa), /mxY = Math\.max\(3, hiN \+ 1\)/.test(pa), /attLabels\(pts/.test(pa), /mxY = 10/.test(pa)],
     [false, true, true, true, false]);
+
 }
 sc.done();

@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1203-3';
+const APP_VERSION = 'v. 26-1203-4';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3422,7 +3422,7 @@ const ATT_SUN = 6, ATT_EVE = 9, ATT_W = 52;   // 주일(1부 · 2부) · 저녁(
 //   띄엄띄엄 꾸준히(1202-2 ③, HB 12/2) = 52주 중 sparse ~ sparseHi 번 오심 · 온 주끼리 간격(기록 있는 주로 셈)의 가운데 값이 spMed(2)주+ ·
 //   간격 차이(③-c, HB 12/3) = 그 간격 중 rtMiss(2)주 이상 빠진 것(간격 3+)들의 가장 긴 것 ÷ 가장 짧은 것(배, 소수 한 자리)이 rlo ~ rhi — 그런 간격이 둘 이상일 때만 셈(격주로 오시는 분은 셈 없음 = 아님) ·
 //   지금 빈 기간이 평소 간격 × spWait 안 → '갑자기' · '오래' · 챙길 분에서 빼고 '4 꾸준' 안에 따로. 횟수 · 간격 차이 범위는 HB 가 화면 슬라이더로 바꿈(이 기기 PREF.attc → attCfg), 나머지는 고정
-const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7, sparse: 4, spLo: 3, spHi: 52, spMed: 2, rtMiss: 2, rlo: 1, rhi: 2, rMin: 1, rMax: 5, spWait: 1.5 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
+const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7, sparse: 4, spLo: 3, spHi: 52, spMed: 2, rtMiss: 2, rlo: 1, rhi: 2, rMin: 1, rMax: 5, spWait: 1.5, rank: 12, rankEve: 2 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
 // 화면에서 바꾸는 기준(이 기기 설정) 다듬기 — 없거나 글자면 기본값. 횟수 sparse ~ sparseHi = 정수 · spLo ~ spHi(기본 sparse ~ spHi) · 간격 차이 rlo ~ rhi = 0.1 배 단위 · rMin ~ rMax · 아래 > 위면 맞바꿈(옛 cv 칸은 무시)
 function attCfg(o) {
   const num = k => (o && o[k] != null && o[k] !== '' && isFinite(+o[k]) ? +o[k] : null), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -3529,11 +3529,26 @@ function attLabels(pts, box) {
 // 사본 → 화면이 쓸 묶음(0 전체 · 1 갑자기 · 2 새가족 · 3 오래 · 4 꾸준 + 띄엄띄엄). 계정에 두지 않고 그때그때 셈. cfg = 이 기기 기준(attCfg — 띄엄띄엄 횟수)
 //   why = 안 오심 사유(1202-2 ④ — gs/attwhy, HB 만 · 없으면 예전 그대로) → 사유가 정해진 분은 '오래' · '1년 가까이' 에서 빼고 whyL(사유별 명단)에
 //   show = '3 오래' 알약 줄에서 켠 묶음(④-b — whyShow · 이 기기). whyTabs = [미정 n] + 사람이 있는 사유 차례대로 · longShow = 켠 묶음의 분(카드 · 점 그림) — 셈(챙길 분 · long 수)과는 상관없음
+// 최근 12주 출석 많은 순(1202-2 ⑤, HB 12/2 E안) — 구간 경계는 '기록 있는 주 11' 기준 시안 값(11 · 9~10 · 6~8 · 3~5 · 1~2 · 0)을 기록 있는 주 수 h 에 같은 비율로(need 와 같은 올림).
+//   막대(온 주 수)와 격자(주일 횟수 · 저녁 2번+)가 같은 사람 몫이라 모든 횟수는 구간 하나 · 칸 하나에만 든다(시험이 지킴). h = 0 이면 구간 없음
+const ATT_RK = { base: 11, hi: 9, mid: 6, low: 3, sun: [9, 6] };
+function attRankBands(h) {
+  if (!(h >= 1)) return [];
+  const B = ATT_RK, cut = c => Math.ceil(h * c / B.base), lows = [h, cut(B.hi), cut(B.mid), cut(B.low), 1, 0];
+  for (let i = 1; i < 5; i++) lows[i] = Math.max(1, Math.min(lows[i], lows[i - 1] - 1));   // 줄어든 h 에서 구간이 겹치지 않게(비면 hi < lo)
+  const L = ['매주', '거의 매주', '자주', '가끔', '드물게', '0번'];
+  return lows.map((lo, i) => ({ k: 'b' + i, l: L[i], lo, hi: i === 0 ? h : i === 5 ? 0 : lows[i - 1] - 1 })).filter(b => b.lo <= b.hi);
+}
+function attRankRows(hS) {
+  const B = ATT_RK, kk = Math.max(1, Math.ceil(hS * B.sun[0] / B.base)), jj = Math.min(kk, Math.max(1, Math.ceil(hS * B.sun[1] / B.base)));
+  return [{ k: 'r0', l: '꾸준', lo: kk, hi: Math.max(kk, hS) }, { k: 'r1', l: '자주', lo: jj, hi: kk - 1 }, { k: 'r2', l: '가끔', lo: 1, hi: jj - 1 }, { k: 'r3', l: '안 오심', lo: 0, hi: 0 }].filter(b => b.lo <= b.hi);
+}
 function attView(m, cfg, why, show) {
   if (!m || !Array.isArray(m.ppl) || typeof m.held !== 'string' || !m.held.length) return null;
   const WY = why ? whyNorm(why) : null;
   const C = Object.assign({}, ATT_C, attCfg(cfg)), W = m.held.length, E = W - 1, H = [...m.held].map(c => parseInt(c, 16) || 0), wk = i => addDays(m.wk0, 7 * i);
   const need = (n, of, all) => Math.ceil(n * of / all), sum = a => a.reduce((x, y) => x + y, 0);
+  const rkA = Math.max(0, E - C.rank + 1), hAll = H.slice(rkA).filter(b => b).length, hSun = H.slice(rkA).filter(b => b & ATT_SUN).length;   // 12주 창 안 기록 있는 주(⑤)
   const fams = (m.fam || []).map(f => (f && Array.isArray(f.m) ? f.m : [])), famIx = new Map(); fams.forEach((f, i) => f.forEach(n => famIx.set(n, i)));
   const P = m.ppl.map(p => {
     const A = [...String(p.a || '').padEnd(W, '0').slice(0, W)].map((c, i) => (parseInt(c, 16) || 0) & H[i]);
@@ -3543,6 +3558,7 @@ function attView(m, cfg, why, show) {
     const s8 = rng(E - 7, E, i => A[i] & ATT_SUN), h8 = rng(E - 7, E, i => H[i] & ATT_SUN);
     const e8 = rng(E - 7, E, i => A[i] & ATT_EVE), he8 = rng(E - 7, E, i => H[i] & ATT_EVE);
     const ep = rng(E - 15, E - 8, i => A[i] & ATT_EVE), hep = rng(E - 15, E - 8, i => H[i] & ATT_EVE);
+    const rk12 = rng(rkA, E, i => A[i]), rs12 = rng(rkA, E, i => A[i] & ATT_SUN), re12 = rng(rkA, E, i => A[i] & ATT_EVE);   // 12주 중 온 주 · 주일 온 주 · 저녁 온 주(⑤)
     const n26 = rng(E - C.view + 1, E, i => A[i]), cnt = rng(0, E, i => A[i]);
     const steady = h8 >= 4 && s8 >= need(h8, C.sNeed, C.s8), eve = he8 >= 2 && e8 >= need(he8, C.eNeed, C.s8);
     const sp = last >= 0 ? rng(last - C.pre + 1, last, i => A[i] & ATT_SUN) : 0, hsp = last >= 0 ? rng(last - C.pre + 1, last, i => H[i] & ATT_SUN) : 0;
@@ -3564,7 +3580,7 @@ function attView(m, cfg, why, show) {
       tags.push(alt.every((v, j) => v === j % 2) ? '격주로 오다 끊김' : sum(b8.slice(4)) < sum(b8.slice(0, 4)) * 0.65 ? '서서히 줄다 끊김' : '갑자기 끊김');
     }
     const fi = famIx.has(p.n) ? famIx.get(p.n) : -1;
-    return { n: p.n, c: p.c || '', g: !!p.g, why: WY ? whyOf(WY, p.n) : null, A, used, last, sp: spOk, spEvery: Math.round(med), spRatio: ratio, n52, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
+    return { n: p.n, c: p.c || '', g: !!p.g, why: WY ? whyOf(WY, p.n) : null, A, used, last, sp: spOk, spEvery: Math.round(med), spRatio: ratio, n52, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, rk12, rs12, re12, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
       preOk: hsp >= 4 && sp >= need(hsp, C.preNeed, C.pre), tags, fam: fi >= 0 ? fams[fi][0] + ' 가정' : '', fi,
       away: last < 0 && p.l ? Math.round((Date.parse(m.last) - Date.parse(p.l)) / 6048e5) : null };
   });
@@ -3579,6 +3595,11 @@ function attView(m, cfg, why, show) {
   const steady = P.filter(x => !x.isNew && x.steady), eveC = steady.filter(x => x.eve), sunC = steady.filter(x => !x.eve);
   const up = steady.filter(x => x.eve && x.hep >= 4 && x.ep < 3), down = steady.filter(x => !x.eve && x.e8 < 2 && x.hep >= 4 && x.ep >= 5);
   const care = drop.concat(newf.filter(x => x.stage === -1));
+  // ⑤ 맨 앞 카드 — 새가족(2 번 몫) · 1년 넘게 기록 없는 분(접는 줄 몫)은 뺀다. 사유가 있는 분은 그대로(셈은 사유와 무관)
+  const rkL = P.filter(x => !x.isNew && x.last >= 0), rkSort = (a, b) => b.rk12 - a.rk12 || a.n.localeCompare(b.n, 'ko');
+  const rank = hAll ? { N: rkL.length, h: hAll, hS: hSun, eve: C.rankEve,
+    bands: attRankBands(hAll).map(b => Object.assign({}, b, { list: rkL.filter(x => x.rk12 >= b.lo && x.rk12 <= b.hi).sort(rkSort) })),
+    rows: attRankRows(hSun).map(r => { const l = rkL.filter(x => x.rs12 >= r.lo && x.rs12 <= r.hi).sort((a, b) => b.rs12 - a.rs12 || rkSort(a, b)); return Object.assign({}, r, { c: [l.filter(x => x.re12 < C.rankEve), l.filter(x => x.re12 >= C.rankEve)] }); }) } : null;
   // 0 전체 — 이번 주(마지막 기록 주) 한 번이라도 오신 분 · 앞 11주 평균(기록 없는 주 빼고) · 예배마다
   const face = i => (H[i] ? P.filter(x => x.A[i]).length : null), avgOf = a => { const v = a.filter(x => x != null); return v.length ? Math.round(sum(v) / v.length) : null; };
   const last12 = []; for (let i = E - 11; i <= E; i++) last12.push(i >= 0 ? face(i) : null);
@@ -3592,7 +3613,7 @@ function attView(m, cfg, why, show) {
   const SH = whyShow(show), whyTabs = WY ? [{ id: '', n: '미정', c: long.length, on: SH.includes('') }].concat(whyL.map(g => ({ id: g.id, n: g.n, c: g.list.length, on: SH.includes(g.id) }))) : null;
   const longShow = !whyTabs ? long : (whyTabs[0].on ? long : []).concat(...whyL.filter(g => SH.includes(g.id)).map(g => g.list))
     .sort((a, b) => (a.last < 0) - (b.last < 0) || !!a.back - !!b.back || (b.gap || 0) - (a.gap || 0) || a.n.localeCompare(b.n, 'ko'));
-  return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, C, P, drop, newf, long, old, steady, sparse, eveC, sunC, up, down, care, whyL, whyN: whyL.reduce((a, g) => a + g.list.length, 0), whyK: WY ? WY.kinds : null,
+  return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, C, P, drop, newf, long, old, steady, sparse, eveC, sunC, up, down, care, rank, whyL, whyN: whyL.reduce((a, g) => a + g.list.length, 0), whyK: WY ? WY.kinds : null,
     whyTabs, longShow, whyOn: !whyTabs || whyTabs[0].on,
     now: last12[11], avg: avgOf(last12.slice(0, 11)), last12, lanes, cluster: big && big[1] > 1 ? { w: big[0], n: big[1] } : null };
 }
