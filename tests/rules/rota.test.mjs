@@ -187,6 +187,11 @@ await t('A HB 는 출석 현황 사본을 쓴다', allOk(hb.doc('rota/hb/gs/att'
 await t('A 팀 교역자는 출석 현황 사본을 읽기만', allOk(ra.doc('rota/hb/gs/att').get()), true);
 await t('A 팀 교역자는 출석 현황 사본에 못 쓰고 못 지운다', allFail(ra.doc('rota/hb/gs/att').set({ v: 2 }), ra.doc('rota/hb/gs/att').delete()), true);
 await t('A 부산 성도(예배위원 · 예배팀 승인) · 팀 밖 · 로그인 안 함은 출석 현황 사본을 못 읽는다', allFail(sd.doc('rota/hb/gs/att').get(), out.doc('rota/hb/gs/att').get(), anon.doc('rota/hb/gs/att').get()), true);
+// ── 1202-2 ④ 안 오심 사유(gs/attwhy) — HB 만 읽고 쓴다(src 와 같음). 팀 교역자 · 부산 성도 · 팀 밖 ✗. 지어낸 이름 ──
+await t('W HB 는 안 오심 사유를 쓰고 읽는다', allOk(hb.doc('rota/hb/gs/attwhy').set({ v: 1, kinds: [{ id: 'mil', n: '군대' }], who: { '가람': { k: 'mil', at: 1 } }, at: 1 }), hb.doc('rota/hb/gs/attwhy').get()), true);
+await t('W 팀 교역자는 안 오심 사유를 못 읽는다(출석 사본 gs/att 는 읽음)', allFail(ra.doc('rota/hb/gs/attwhy').get(), ga.doc('rota/hb/gs/attwhy').get()), true);
+await t('W 팀 교역자는 안 오심 사유에 못 쓰고 못 지운다', allFail(ra.doc('rota/hb/gs/attwhy').set({ v: 2 }), ra.doc('rota/hb/gs/attwhy').delete()), true);
+await t('W 부산 성도 · 팀 밖 · 로그인 안 함은 안 오심 사유를 못 읽는다', allFail(sd.doc('rota/hb/gs/attwhy').get(), out.doc('rota/hb/gs/attwhy').get(), anon.doc('rota/hb/gs/attwhy').get()), true);
 // ── 1130 ⑨-3b 교회 보고 사본(chr) — HB + HB 가 고른 분(chm)만. 지어낸 이메일 · 가짜 id ──
 const CR = (w) => ({ j: '{"id":"00000000-0000-4000-8000-000000000001"}', week: w, u: 'u1', at: 1 });
 await t('3b chm 을 정하기 전엔 팀 교역자도 사본을 못 읽는다', ga.doc('rota/hb/chr/r_x').get(), false);

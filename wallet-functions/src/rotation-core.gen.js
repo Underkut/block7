@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1203-1';
+const APP_VERSION = 'v. 26-1203-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3527,8 +3527,10 @@ function attLabels(pts, box) {
   return put;
 }
 // 사본 → 화면이 쓸 묶음(0 전체 · 1 갑자기 · 2 새가족 · 3 오래 · 4 꾸준 + 띄엄띄엄). 계정에 두지 않고 그때그때 셈. cfg = 이 기기 기준(attCfg — 띄엄띄엄 횟수)
-function attView(m, cfg) {
+//   why = 안 오심 사유(1202-2 ④ — gs/attwhy, HB 만 · 없으면 예전 그대로) → 사유가 정해진 분은 '오래' · '1년 가까이' 에서 빼고 whyL(사유별 명단)에
+function attView(m, cfg, why) {
   if (!m || !Array.isArray(m.ppl) || typeof m.held !== 'string' || !m.held.length) return null;
+  const WY = why ? whyNorm(why) : null;
   const C = Object.assign({}, ATT_C, attCfg(cfg)), W = m.held.length, E = W - 1, H = [...m.held].map(c => parseInt(c, 16) || 0), wk = i => addDays(m.wk0, 7 * i);
   const need = (n, of, all) => Math.ceil(n * of / all), sum = a => a.reduce((x, y) => x + y, 0);
   const fams = (m.fam || []).map(f => (f && Array.isArray(f.m) ? f.m : [])), famIx = new Map(); fams.forEach((f, i) => f.forEach(n => famIx.set(n, i)));
@@ -3561,7 +3563,7 @@ function attView(m, cfg) {
       tags.push(alt.every((v, j) => v === j % 2) ? '격주로 오다 끊김' : sum(b8.slice(4)) < sum(b8.slice(0, 4)) * 0.65 ? '서서히 줄다 끊김' : '갑자기 끊김');
     }
     const fi = famIx.has(p.n) ? famIx.get(p.n) : -1;
-    return { n: p.n, c: p.c || '', g: !!p.g, A, used, last, sp: spOk, spEvery: Math.round(med), spRatio: ratio, n52, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
+    return { n: p.n, c: p.c || '', g: !!p.g, why: WY ? whyOf(WY, p.n) : null, A, used, last, sp: spOk, spEvery: Math.round(med), spRatio: ratio, n52, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
       preOk: hsp >= 4 && sp >= need(hsp, C.preNeed, C.pre), tags, fam: fi >= 0 ? fams[fi][0] + ' 가정' : '', fi,
       away: last < 0 && p.l ? Math.round((Date.parse(m.last) - Date.parse(p.l)) / 6048e5) : null };
   });
@@ -3570,8 +3572,8 @@ function attView(m, cfg) {
   drop.sort((a, b) => b.gap - a.gap || b.missed - a.missed || a.n.localeCompare(b.n, 'ko'));
   const newf = P.filter(x => x.isNew).map(x => { x.stage = x.gap >= 2 && x.cnt <= 2 ? -1 : x.e8 >= 2 && x.cnt >= 4 ? 4 : x.cnt >= 4 ? 3 : x.cnt >= 3 ? 2 : x.cnt >= 2 ? 1 : 0; return x; })
     .sort((a, b) => (a.f < b.f ? -1 : a.f > b.f ? 1 : a.n.localeCompare(b.n, 'ko')));
-  const long = P.filter(x => !x.isNew && !x.sp && !drop.includes(x) && x.last >= 0 && (x.gap > C.dMax || (x.n26 >= 1 && x.n26 <= C.rare && x.gap > 3))).sort((a, b) => b.gap - a.gap || a.n.localeCompare(b.n, 'ko'));
-  const old = P.filter(x => !x.isNew && x.last < 0).sort((a, b) => (a.l < b.l ? 1 : a.l > b.l ? -1 : a.n.localeCompare(b.n, 'ko')));
+  const long = P.filter(x => !x.isNew && !x.sp && !x.why && !drop.includes(x) && x.last >= 0 && (x.gap > C.dMax || (x.n26 >= 1 && x.n26 <= C.rare && x.gap > 3))).sort((a, b) => b.gap - a.gap || a.n.localeCompare(b.n, 'ko'));
+  const old = P.filter(x => !x.isNew && !x.why && x.last < 0).sort((a, b) => (a.l < b.l ? 1 : a.l > b.l ? -1 : a.n.localeCompare(b.n, 'ko')));
   const sparse = P.filter(x => x.sp).sort((a, b) => a.spEvery - b.spEvery || a.n.localeCompare(b.n, 'ko'));
   const steady = P.filter(x => !x.isNew && x.steady), eveC = steady.filter(x => x.eve), sunC = steady.filter(x => !x.eve);
   const up = steady.filter(x => x.eve && x.hep >= 4 && x.ep < 3), down = steady.filter(x => !x.eve && x.e8 < 2 && x.hep >= 4 && x.ep >= 5);
@@ -3582,7 +3584,10 @@ function attView(m, cfg) {
   const lanes = ATT_SVC.map(s => { const v = []; for (let i = E - 11; i <= E; i++) v.push(i >= 0 && H[i] & s.b ? P.filter(x => x.A[i] & s.b).length : null); return { k: s.k, l: s.l, v, now: v[11], avg: avgOf(v.slice(0, 11)) }; });
   const cl = {}; for (const x of drop) if (x.next) cl[x.next] = (cl[x.next] || 0) + 1;
   const big = Object.entries(cl).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? 1 : -1))[0];
-  return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, C, P, drop, newf, long, old, steady, sparse, eveC, sunC, up, down, care,
+  // 사유별 명단(④) — 사유 차례대로 · 안에서는 오래 안 오신 차례(1년 넘게 기록 없는 분은 맨 뒤). 다시 오신 분(back = 최근 2주 안)은 HB 가 되돌리게 표시만 — 저절로 풀지 않는다
+  const whyL = WY ? WY.kinds.map(k => ({ id: k.id, n: k.n, list: P.filter(x => x.why && x.why.id === k.id).sort((a, b) => (a.last < 0) - (b.last < 0) || (b.gap || 0) - (a.gap || 0) || a.n.localeCompare(b.n, 'ko')) })).filter(g => g.list.length) : [];
+  for (const g of whyL) for (const x of g.list) x.back = x.last >= 0 && x.gap <= 1;
+  return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, C, P, drop, newf, long, old, steady, sparse, eveC, sunC, up, down, care, whyL, whyN: whyL.reduce((a, g) => a + g.list.length, 0), whyK: WY ? WY.kinds : null,
     now: last12[11], avg: avgOf(last12.slice(0, 11)), last12, lanes, cluster: big && big[1] > 1 ? { w: big[0], n: big[1] } : null };
 }
 // 3-3 타일 얼굴(A2) — 챙길 분 수(경고 알약) · 새가족 이름(HB ③ — 숫자만 ✗)
@@ -3600,6 +3605,60 @@ function attHand(v) {
   const nd = v.drop.length, ns = v.care.length - nd;
   return { n: v.care.length, line: '이번 주 챙길 분 ' + v.care.length + ' · ' + attNames(v.care, 3), names: attNames(v.care, 3),
     sub: [nd ? '갑자기 빠진 분 ' + nd : '', ns ? '새가족 ' + ns : ''].filter(Boolean).join(' · ') + ' — 출석 현황에서 저절로' };
+}
+// 안 오심 사유(1202-2 ④, HB 12/2) — HB 만 읽고 쓰는 계정 칸 rota/{HB}/gs/attwhy 한 장(보안 규칙 gs 에서 attwhy 는 HB 만):
+//   { v, kinds: [{ id, n }], who: { 이름 열쇠(attKey): { k: 사유 id, at } }, at }. kinds 가 없으면 처음 여섯(ATT_WHY0) · 사유 id 는 고정(이름을 고쳐도 정해 둔 분은 그대로).
+//   사유가 정해진 분은 '오래 안 오시는 분' · '1년 가까이 기록 없는 분' 에서 접고 사유별 명단(whyL)에 — 되돌리면(사유 없음) 예전 자리로. 사유를 지우면 그 사유의 분도 되돌림.
+//   ⛔ 책(b18) · 사본 gs/att · 시트 · 폼에 두지 말 것 · 사유 글을 시트(특이 사항 칸)에서 읽어 오지 말 것. 교역자 앱은 이 칸을 못 읽어 예전 그대로 본다
+const ATT_WHY0 = [{ id: 'bd', n: '분당' }, { id: 'mv', n: '이사' }, { id: 'out', n: '나감' }, { id: 'mil', n: '군대' }, { id: 'abr', n: '유학' }, { id: 'etc', n: '기타' }];
+const ATT_WHY_MAX = { kinds: 20, name: 12, who: 400 };
+const whyName = n => String(n == null ? '' : n).replace(/\s+/g, ' ').trim().slice(0, ATT_WHY_MAX.name);
+function whyNorm(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const kinds = [], ids = new Set(), names = new Set(), who = {};
+  for (const k of (Array.isArray(d.kinds) ? d.kinds : ATT_WHY0)) {
+    const id = String((k && k.id) || '').replace(/[^\w-]/g, '').slice(0, 16), n = whyName(k && k.n);
+    if (!id || !n || ids.has(id) || names.has(n) || kinds.length >= ATT_WHY_MAX.kinds) continue;
+    ids.add(id); names.add(n); kinds.push({ id, n });
+  }
+  let c = 0;
+  if (d.who && typeof d.who === 'object') for (const key of Object.keys(d.who).sort()) {
+    const x = d.who[key], k2 = attKey(key).slice(0, ATT_MAX.name);
+    if (!k2 || !x || !ids.has(x.k) || who[k2] || c >= ATT_WHY_MAX.who) continue;   // 지운 사유를 가리키는 줄은 버림(= 되돌림)
+    who[k2] = { k: x.k, at: +x.at || 0 }; c++;
+  }
+  return { v: 1, kinds, who, at: +d.at || 0 };
+}
+function whyOf(w, name) { const x = w && w.who && w.who[attKey(name)]; return x ? (w.kinds.find(k => k.id === x.k) || null) : null; }
+// 한 분의 사유 정하기 · 바꾸기 · 되돌리기(id = '' · null) → { ok, doc, why }
+function whySet(w, name, id, now) {
+  w = whyNorm(w); const key = attKey(name).slice(0, ATT_MAX.name); if (!key) return { ok: false, why: '이름이 없습니다' };
+  if (id && !w.kinds.some(k => k.id === id)) return { ok: false, why: '없는 사유입니다' };
+  const who = Object.assign({}, w.who); if (id) who[key] = { k: id, at: now }; else delete who[key];
+  if (id && !w.who[key] && Object.keys(who).length > ATT_WHY_MAX.who) return { ok: false, why: '더 넣을 수 없습니다(' + ATT_WHY_MAX.who + '분까지)' };
+  return { ok: true, doc: whyNorm({ kinds: w.kinds, who, at: now }) };
+}
+// 항목 관리 — 사유 이름 더하기 · 고치기 · 지우기 → { ok, doc, why, n(지울 때 되돌린 분 수) }
+function whyKindAdd(w, name, now) {
+  w = whyNorm(w); const n = whyName(name);
+  if (!n) return { ok: false, why: '사유 이름을 적어 주세요' };
+  if (w.kinds.some(k => k.n === n)) return { ok: false, why: "'" + n + "' 사유가 이미 있습니다" };
+  if (w.kinds.length >= ATT_WHY_MAX.kinds) return { ok: false, why: '사유는 ' + ATT_WHY_MAX.kinds + '개까지입니다' };
+  let id = 'k' + Math.max(0, Math.floor(+now || 0)).toString(36), i = 1; while (w.kinds.some(k => k.id === id)) id = 'k' + Math.floor(+now || 0).toString(36) + (i++);
+  return { ok: true, id, doc: whyNorm({ kinds: w.kinds.concat([{ id, n }]), who: w.who, at: now }) };
+}
+function whyKindRen(w, id, name, now) {
+  w = whyNorm(w); const n = whyName(name), k = w.kinds.find(x => x.id === id);
+  if (!k) return { ok: false, why: '없는 사유입니다' };
+  if (!n) return { ok: false, why: '사유 이름을 적어 주세요' };
+  if (k.n === n) return { ok: true, same: true, doc: w };
+  if (w.kinds.some(x => x.id !== id && x.n === n)) return { ok: false, why: "'" + n + "' 사유가 이미 있습니다" };
+  return { ok: true, doc: whyNorm({ kinds: w.kinds.map(x => (x.id === id ? { id, n } : x)), who: w.who, at: now }) };
+}
+function whyKindDel(w, id, now) {
+  w = whyNorm(w); if (!w.kinds.some(k => k.id === id)) return { ok: false, why: '없는 사유입니다' };
+  const n = Object.values(w.who).filter(x => x.k === id).length;
+  return { ok: true, n, doc: whyNorm({ kinds: w.kinds.filter(k => k.id !== id), who: w.who, at: now }) };
 }
 // 미리보기(?demo=1) · 시험용 출석부 — 실제 시트와 같은 꼴(첫 탭 · '명단' · '가정'). 이름은 모두 지어낸 것. end = 마지막 주일
 function attDemo(end) {

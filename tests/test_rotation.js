@@ -1705,7 +1705,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const pn = HTML.slice(HTML.indexOf('function openPane('), HTML.indexOf('const xBtn = '));
   const pg = pn.slice(pn.indexOf('function paneGest('));
   sc.eq('(56) A 제목줄 끌어내리기 · 왼쪽 가장자리 24px 밀기 · 4분의 1 또는 빠른 튕김 40px · 반대쪽 고무줄 · 그늘 옅어짐', [/const PG_EDGE = 24;/.test(pn), /tg\.closest\('\.phead'\)/.test(pg), /g\.d > big \/ 4 \|\| fast/.test(pg), /g\.d > 40/.test(pg), /Math\.max\(v \* 0\.2, -16\)/.test(pg), /bg\.style\.opacity = String\(1 - /.test(pg)], [true, true, true, true, true, true]);
-  sc.eq('(56) A 닫기는 × 와 같은 길 — 편집 중이면 요약으로(paneStays), 표에서 바로 연 항목은 놓은 자리에서 이어 나감(closeVEdit → closePane(o))', [/if \(!paneStays\(\)\) return closePane\(\{ from, to:/.test(pg), /return closeVEdit\(false, o\)/.test(pn), /if \(S\.pane\.direct\) return closePane\(o\);/.test(HTML), /function paneStays\(\) \{ const P = S\.pane; return !!\(P && \(\(P\.kind === 'visit' && P\.edit && \(P\.edit\.manage \|\| !P\.direct\)\) \|\| \(P\.kind === 'mat' && P\.who\)\)\); \}/.test(pn)], [true, true, true, true]);
+  sc.eq('(56) A 닫기는 × 와 같은 길 — 편집 중이면 요약으로(paneStays), 표에서 바로 연 항목은 놓은 자리에서 이어 나감(closeVEdit → closePane(o))', [/if \(!paneStays\(\)\) return closePane\(\{ from, to:/.test(pg), /return closeVEdit\(false, o\)/.test(pn), /if \(S\.pane\.direct\) return closePane\(o\);/.test(HTML), /function paneStays\(\) \{ const P = S\.pane; return !!\(P && \(\(P\.kind === 'visit' && P\.edit && \(P\.edit\.manage \|\| !P\.direct\)\) \|\| \(P\.kind === 'mat' && \(P\.who \|\| P\.whyEd\)\)\)\); \}/.test(pn)], [true, true, true, true]);
   sc.eq('(56) A 목록 끌기(MG) · 알약 끌기(SP) · 사진 보기 · 글자 칸과 안 엉킴 · 손짓 끝 누름은 버림 · 제목줄 touch-action:none', [/MG\.el \|\| MG\.pend \|\| \(SP\.el && \(SP\.lift \|\| SP\.drag\)\) \|\| \$\('#lightbox'\)/.test(pg), /tg\.closest\('input,textarea,select'\)/.test(pg), /PG\.eat = Date\.now\(\)/.test(pg), /\.phead\{touch-action:none/.test(HTML)], [true, true, true, true]);
   sc.eq('(56) C 판을 붙이기 전에 뒤 화면 잠금 · 닫힌 뒤(다른 판 없으면) 풀고 보던 자리로 · body fixed · 붙은 것(제목줄 · 기둥)은 제자리', [pn.indexOf('pageLock(true)') < pn.indexOf("el.id = 'pane'"), /if \(!\$\('#pane'\)\) pageLock\(false\)/.test(pn), /window\.scrollTo\(0, PL\.y\)/.test(pn), /html\.plock body\{position:fixed/.test(HTML), /header\.top, #side/.test(pn)], [true, true, true, true, true]);
   sc.eq('(56) 닫히는 중에 다시 열면 닫기 움직임을 멈추고 그 판을 다시 올림', /if \(el && el\.dataset\.closing\) \{ delete el\.dataset\.closing;/.test(pn), true);
@@ -1886,7 +1886,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // (60) G2: 계정에 쓰는 곳은 gs 칸 둘(고른 파일 · 읽은 표)뿐 — 책 · 교역자 칸 · update 없음
   const sets = gs.match(/\.(set|update|delete)\(/g) || [];
   sc.eq('(60) 계정에 쓰는 곳: gsRef(…).set 셋(src · 표 · 읽은 때)뿐 · collection(\'gs\') 밖으로 안 씀 · update/delete 없음', [sets.length, (gs.match(/gsRef\([^)]*\)\.set\(/g) || []).length, /\.update\(|\.delete\(/.test(gs.replace(/delete GS\.res\[[^\]]+\]/g, '')), /collection\('(staff|img|ext)'\)/.test(gs), /FB\.db\.collection\('rota'\)\.doc\([^)]*\)\.set\(/.test(gs)], [3, 3, false, false, false]);
-  sc.eq('(60) HB 만 계정에 씀(owner) · 교역자는 표 둘 + 연락처(1123-T)만 듣고 src 는 안 들음', [/function gsCloudSrc\(o\) \{ if \(DEMO \|\| !FB\.user \|\| FB\.role !== 'owner'\) return;/.test(gs), /if \(!FB\.user \|\| FB\.role !== 'owner'\) \{ r\.saved = \{ state: 'off' \}; return; \}/.test(gs), /GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], MT_SRC\.map\(x => x\.k\), own \? \['src'\] : \[\]\)/.test(gs), /listenGs\(u\.uid, true\)/.test(HTML), /listenGs\(team, false\)/.test(HTML)], [true, true, true, true, true]);
+  sc.eq('(60) HB 만 계정에 씀(owner) · 교역자는 표 둘 + 연락처(1123-T)만 듣고 src 는 안 들음', [/function gsCloudSrc\(o\) \{ if \(DEMO \|\| !FB\.user \|\| FB\.role !== 'owner'\) return;/.test(gs), /if \(!FB\.user \|\| FB\.role !== 'owner'\) \{ r\.saved = \{ state: 'off' \}; return; \}/.test(gs), /GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], MT_SRC\.map\(x => x\.k\), own \? \['src', 'attwhy'\] : \[\]\)/.test(gs), /listenGs\(u\.uid, true\)/.test(HTML), /listenGs\(team, false\)/.test(HTML)], [true, true, true, true, true]);
   sc.eq('(60) 미리보기 시트 채우기는 시트 칸(bteam · bserve)으로 판단 — 고른 파일에 at 칸이 생겨도', /if \(DEMO && !GS_SRC\.some\(x => gsFiles\(\)\[x\.k\]\)\) lsSet\(GS_KEY/.test(gs) && !/Object\.keys\(gsFiles\(\)\)/.test(gs), true);
   sc.eq('(60) 견주기는 지문(h)끼리 — 계정 문서를 JSON.stringify 로 견주지 않음(1117-F)', /JSON\.stringify\(S\.gs|JSON\.stringify\(d\.data\(\)/.test(gs), false);
   sc.eq('(60) 로그아웃 · 계정 바뀜이면 표 · 읽은 것 · 자동 시각을 비움(남의 표를 들고 있지 않게)', /function stopListen\(\) \{[^\n]*'unsubG'[^\n]*S\.gs = \{\}; GS\.res = \{\}; GS\.autoAt = 0; ktReset\(\); \}/.test(HTML), true);   // ktReset = 카톡 글 프리셋도(1123-B B3)
@@ -3284,7 +3284,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 //   기록 없는 예배는 결석이 아님 · 타일 얼굴(챙길 분 · 새가족 이름) · 이어받을 내용 자동 한 줄 · 화면 자리 · 읽기만. 이름은 모두 지어낸 것
 {
   const c1 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c1);
-  vm.runInContext(m[1] + ';this.T = { ATT_SVC, ATT_C, ATT_W, ATT_STAGE, attMark, attSvcOf, attReadResp, attReadRoster, attReadFam, attModel, attView, attCfg, attFace, attHand, attFreq, attNames, attDemo, attDemoModel, mtPack, mtUnpack, mtSaveCheck, mtFace, mtTile, MT_SRC, gsSrcNorm, addDays };', c1);
+  vm.runInContext(m[1] + ';this.T = { ATT_SVC, ATT_C, ATT_W, ATT_STAGE, attMark, attSvcOf, attReadResp, attReadRoster, attReadFam, attModel, attView, attCfg, attFace, attHand, attFreq, attNames, attDemo, attDemoModel, mtPack, mtUnpack, mtSaveCheck, mtFace, mtTile, MT_SRC, gsSrcNorm, addDays, ATT_WHY0, ATT_WHY_MAX, whyNorm, whyOf, whySet, whyKindAdd, whyKindRen, whyKindDel };', c1);
   const T = c1.T, J = x => JSON.parse(JSON.stringify(x)), END = '2026-11-29';
   const SVN = ['금요 예배', '주일 1부 대예배', '주일 2부 대예배', '라이프라인 예배'];
   const wkOf = i => T.addDays(END, -7 * i);   // i = 몇 주 전(0 = 마지막 주일)
@@ -3384,7 +3384,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const pa = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre('));
   const order = ['at-s0', 'at-s1', 'at-s2', 'at-s3', 'at-s4'].map(k => pa.indexOf("attSecHead('" + k + "'"));
   sc.eq('(1201-A) 전체 페이지 차례 0 전체 → 1 갑자기 → 2 새가족 → 3 오래 → 4 꾸준(HB ①) · 바로가기 알약 · 사람 누르면 지문 판 · × · 손짓은 목록으로',
-    [order.every((x, i) => x > 0 && (!i || x > order[i - 1])), /data-act="attjump"/.test(pa), /if \(P\.who\)/.test(pa), /if \(S\.pane && S\.pane\.kind === 'mat' && S\.pane\.who\) \{ S\.pane\.who = null;/.test(HTML), /\(P\.kind === 'mat' && P\.who\)/.test(HTML)],
+    [order.every((x, i) => x > 0 && (!i || x > order[i - 1])), /data-act="attjump"/.test(pa), /if \(P\.who\)/.test(pa), /if \(S\.pane && S\.pane\.kind === 'mat' && \(S\.pane\.who \|\| S\.pane\.whyEd\)\) \{ S\.pane\.who = null;/.test(HTML), /\(P\.kind === 'mat' && \(P\.who \|\| P\.whyEd\)\)/.test(HTML)],
     [true, true, true, true, true]);
   sc.eq("(1201-A) 그림 색 — 출석 = --bs 채움 · 마지막 출석 뒤 빠짐만 --bad 테두리 · 칼라 꺼짐 · 켜짐 둘 다 같은 칸 이름(박힌 색 없음)",
     [/fill="var\(--bs\)"/.test(pa + HTML.slice(HTML.indexOf('function attFp('), HTML.indexOf('function attSpark('))), /stroke="var\(--bad\)"/.test(HTML.slice(HTML.indexOf('function attFp('), HTML.indexOf('function attSpark('))),
@@ -3436,8 +3436,48 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq("(1202-2 ③-c) 화면 — '4 꾸준' 안 '띄엄띄엄 꾸준히 오시는 분' 카드 · 바로가기 알약 · 손잡이 둘 범위 슬라이더 두 개(횟수 · 간격 차이, role=slider) · 놓을 때 이 기기(PREF.attc · savePref)에 · 손가락을 칸 없이 따라감(움직일 땐 반올림 안 한 자리) · 판 손짓과 안 엉킴 · 셈은 attViewOf · 타일 얼굴도 같은 기준",
     [/띄엄띄엄 꾸준히 오시는 분/.test(pa3) && /attSecHead\('at-s4'[\s\S]*\$\{spCard\}/.test(pa3), /attRs\('n'/.test(pa3) && /attRs\('r'/.test(pa3) && /role="slider"/.test(HTML), /'at-s4sp', '띄엄띄엄'/.test(pa3),
       /PREF\.attc = attCfg\([^\n]*savePref\(\)/.test(rs3) && /mtPaint\('att'\)/.test(rs3) && /setPointerCapture/.test(rs3), /--a', \(f\[0\] \* 100\)/.test(rs3), /closest\('\.atrs'\)/.test(pg3) && /\.atrs\{[^}]*touch-action:none/.test(HTML),
-      /attView\(p\.m, PREF\.attc\)/.test(HTML), /attc: PREF\.attc/.test(HTML), /attFace\(attView\(p\.m, o\.attc\)\)/.test(HTML), /d\.act === 'att(sp|cv)'/.test(HTML)],
+      /attView\(p\.m, PREF\.attc(, [^)]*)?\)/.test(HTML), /attc: PREF\.attc/.test(HTML), /attFace\(attView\(p\.m, o\.attc\)\)/.test(HTML), /d\.act === 'att(sp|cv)'/.test(HTML)],
     [true, true, true, true, true, true, true, true, true, false]);
+
+  // ── (1202-2 ④) 안 오심 사유(HB 12/2) — HB 만 보는 계정 칸 gs/attwhy · 처음 여섯 · 항목 관리(더하기 · 고치기 · 지우기) · 사유가 정해진 분은 '오래' 에서 접고 사유별 명단 · 되돌리기 ──
+  //   이름은 모두 지어낸 것. 사유 열쇠 = 이름 열쇠(attKey — 띄어 써도 같은 분)
+  const kn = w => w.kinds.map(k => k.n), w0 = T.whyNorm(null);
+  sc.eq('(1202-2 ④) 처음 사유 여섯(분당 · 이사 · 나감 · 군대 · 유학 · 기타) — 칸이 없거나 kinds 가 없으면 이 여섯 · 정해 둔 분 없음 · 모양 { v, kinds, who, at }',
+    [kn(w0), J(w0.who), Object.keys(w0).sort(), kn(T.whyNorm({ who: {} }))], [['분당', '이사', '나감', '군대', '유학', '기타'], {}, ['at', 'kinds', 'v', 'who'], ['분당', '이사', '나감', '군대', '유학', '기타']]);
+  const s1 = T.whySet(null, '가 람', 'mil', 100), w1 = s1.doc;
+  sc.eq('(1202-2 ④) 사유 정하기 — 열쇠는 이름 열쇠(띄어 써도 같은 분) · 사유 id 와 때만(이름 글 · 사유 글은 열쇠 말고 없음) · 없는 사유 · 빈 이름은 거절 · 되돌리기(빈 id) = 줄을 뺌',
+    [s1.ok, J(w1.who), T.whyOf(w1, '가람').n, T.whyOf(w1, '가 람 ').id, T.whyOf(w1, '나래'), T.whySet(w1, '나래', 'zzz', 1).ok, T.whySet(w1, '  ', 'mil', 1).ok, J(T.whySet(w1, '가람', '', 200).doc.who), T.whySet(w1, '가람', 'abr', 300).doc.who['가람'].k],
+    [true, { '가람': { k: 'mil', at: 100 } }, '군대', 'mil', null, false, false, {}, 'abr']);
+  const a1 = T.whyKindAdd(w1, ' 요양  병원 ', 400), wa = a1.doc, ren = T.whyKindRen(wa, 'mil', '입대', 500), wr = ren.doc, del = T.whyKindDel(wr, 'mil', 600), wd = del.doc;
+  sc.eq("(1202-2 ④) 항목 관리 — 더하기(빈칸 정리 · 새 id) · 같은 이름 · 빈 이름 거절 · 고치기 = 이름만 바뀌고 정해 둔 분은 그대로(id 고정) · 같은 이름이면 그대로 · 다른 사유 이름과 같으면 거절 · 지우기 = 그 사유의 분은 되돌림(수를 알림)",
+    [a1.ok, kn(wa).slice(-1)[0], a1.id !== 'mil' && wa.kinds.every(k => k.id), T.whyKindAdd(wa, '군대', 1).ok, T.whyKindAdd(wa, ' ', 1).ok, ren.ok, T.whyOf(wr, '가람').n, T.whyKindRen(wr, 'mil', '입대', 1).same, T.whyKindRen(wr, 'mil', '이사', 1).ok, T.whyKindRen(wr, 'nope', 'x', 1).ok,
+      del.ok, del.n, kn(wd).includes('입대'), J(wd.who), T.whyKindDel(wd, 'mil', 1).ok],
+    [true, '요양 병원', true, false, false, true, '입대', true, false, false, true, 1, false, {}, false]);
+  let wm = w0; for (let i = 0; i < 14; i++) { const r = T.whyKindAdd(wm, '사유' + i, 1000 + i); if (r.ok) wm = r.doc; }
+  const twice = T.whyKindAdd(T.whyKindAdd(w0, '하나', 7).doc, '둘', 7);
+  sc.eq('(1202-2 ④) 상한 — 사유 20개 · 이름 12자 · 같은 때 두 번 더해도 id 겹침 없음 · 모르는 꼴(지운 사유를 가리키는 줄 · 빈 이름 · 겹친 id)은 다듬으며 버림',
+    [wm.kinds.length, T.whyKindAdd(wm, '하나 더', 9).ok, T.whyNorm({ kinds: [{ id: 'a', n: '가나다라마바사아자차카타파하' }] }).kinds[0].n.length, new Set(twice.doc.kinds.map(k => k.id)).size === twice.doc.kinds.length,
+      J(T.whyNorm({ kinds: [{ id: 'a', n: '갑' }, { id: 'a', n: '을' }, { id: 'b', n: '' }], who: { '가람': { k: 'zz' }, '나래': { k: 'a', at: 3 } } }))],
+    [20, false, 12, true, { v: 1, kinds: [{ id: 'a', n: '갑' }], who: { '나래': { k: 'a', at: 3 } }, at: 0 }]);
+  // 화면이 쓰는 묶음 — '오래' 셋(긴 · 드문 · 먼) + '1년 가까이 기록 없는 분' 하나 + 다시 오신 분
+  const lp = { '긴': i => (i >= 10 && i <= 25 ? 4 : 0), '드문': i => ([9, 20, 30].includes(i) ? 4 : 0), '먼': i => (i >= 12 && i <= 30 ? 4 : 0), '옛분': i => (i >= 60 ? 4 : 0), '돌아옴': i => (i === 0 || i >= 20 ? 4 : 0), '늘봄': every(4) };
+  const VW = why => T.attView(T.attModel(T.attReadResp(sheet(lp, { W: 70 })), null, null, '출석부'), null, why);
+  const v0 = VW(null), wy = ['긴', '옛분', '돌아옴'].reduce((w, n, i) => T.whySet(w, n, ['mv', 'mil', 'mv'][i], 10 + i).doc, null), vw = VW(wy);
+  sc.eq("(1202-2 ④) 사유가 정해진 분은 '오래 안 오시는 분' · '1년 가까이 기록 없는 분' 에서 접힘 — 사유별 명단(사유 차례 · 안에서는 오래된 차례) · 수 · 사유 없는 칸(교역자)은 예전 그대로",
+    [nm3(v0.long), nm3(v0.old), nm3(vw.long), nm3(vw.old), vw.whyL.map(g => g.n + ':' + nm3(g.list).join(',')), vw.whyN, J(v0.whyL), v0.whyN, VW({ kinds: [] }).long.length === v0.long.length],
+    [['먼', '긴', '드문'], ['옛분'], ['먼', '드문'], [], ['이사:긴,돌아옴', '군대:옛분'], 3, [], 0, true]);
+  const back = vw.whyL[0].list.find(x => x.n === '돌아옴');
+  sc.eq("(1202-2 ④) 다시 오신 분(사유가 있는데 최근 2주 안에 오심)은 저절로 풀지 않고 표시만(back) — HB 가 되돌림 · 되돌리면 예전 자리로(긴 = '오래') · 사유를 지우면 그 분들도 되돌아옴",
+    [back.back, vw.whyL[0].list[0].back, nm3(VW(T.whySet(wy, '긴', '', 20).doc).long).includes('긴'), nm3(VW(T.whyKindDel(wy, 'mv', 30).doc).long), nm3(VW(T.whyKindDel(wy, 'mv', 30).doc).old)],
+    [true, false, true, ['먼', '긴', '드문'], []]);
+  sc.eq("(1202-2 ④) 사유는 '오래' 만 접음 — 챙길 분 · 타일 알약 · 이어받을 내용 한 줄 · 꾸준은 그대로(사유 칸과 상관없음)",
+    [J(nm3(vw.care)), J(nm3(v0.care)), nm3(vw.steady), T.attFace(vw).chip === T.attFace(v0).chip], [J(nm3(v0.care)), J(nm3(v0.care)), nm3(v0.steady), true]);
+  // 화면 · 저장 자리 — HB 만 · 새 칸 gs/attwhy(책 · 사본 gs/att 에 넣지 않음) · 시트 쓰기 없음
+  const pa4 = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')), ws4 = HTML.slice(HTML.indexOf('function whyCan('), HTML.indexOf('/* 안 오심 사유 끝 */'));
+  sc.eq("(1202-2 ④) 화면 — '3 오래' 줄마다 N주 아래 사유 메뉴(HB 만 · whyCan) · 사유별 명단 · 항목 관리 · 저장은 gs/attwhy 한 칸(whyRef)뿐 — 책 · gs/att · 시트에 쓰지 않음 · HB 만 듣기(listenGs own)",
+    [/whyBtn\(x\)/.test(pa4) && /whyCan\(\)/.test(pa4), /whyList\(v\)/.test(pa4), /P\.whyEd/.test(pa4), /gsRef\('attwhy'\)/.test(ws4), /gsRef\('att'\)|saveBook|cloudSave|values:batchUpdate|:append/.test(ws4),
+      /own \? \['src', 'attwhy'\]/.test(HTML), /function whyCan\(\) \{ return DEMO \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(HTML)],
+    [true, true, true, true, false, true, true]);
 }
 
 // (1202-C) 교회 연결 ⑨-3a(HB 12/2): 6자리 코드 로그인 · 열 때마다 읽기(사본 없음) · 이어받을 내용 · 주간 보고 · 쓰기는 busan_handover_set_done 하나.
