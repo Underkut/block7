@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1204-2';
+const APP_VERSION = 'v. 26-1204-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3433,14 +3433,39 @@ const ATT_SUN = 6, ATT_EVE = 9, ATT_W = 52;   // 주일(1부 · 2부) · 저녁(
 //   띄엄띄엄 꾸준히(1202-2 ③, HB 12/2) = 52주 중 sparse ~ sparseHi 번 오심 · 온 주끼리 간격(기록 있는 주로 셈)의 가운데 값이 spMed(2)주+ ·
 //   간격 차이(③-c, HB 12/3) = 그 간격 중 rtMiss(2)주 이상 빠진 것(간격 3+)들의 가장 긴 것 ÷ 가장 짧은 것(배, 소수 한 자리)이 rlo ~ rhi — 그런 간격이 둘 이상일 때만 셈(격주로 오시는 분은 셈 없음 = 아님) ·
 //   지금 빈 기간이 평소 간격 × spWait 안 → '갑자기' · '오래' · 챙길 분에서 빼고 '4 꾸준' 안에 따로. 횟수 · 간격 차이 범위는 HB 가 화면 슬라이더로 바꿈(이 기기 PREF.attc → attCfg), 나머지는 고정
-const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7, sparse: 4, spLo: 3, spHi: 52, spMed: 2, rtMiss: 2, rlo: 1, rhi: 2, rMin: 1, rMax: 5, spWait: 1.5, rank: 12, rankEve: 2 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
+const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7, sparse: 4, spLo: 3, spHi: 52, spMed: 2, rtMiss: 2, rlo: 1, rhi: 2, rMin: 1, rMax: 5, spWait: 1.5, rank: 12, rankEve: 2, bkLo: 0, bkHi: 2, bkMin: 0, bkMax: 12, awLo: 4, awHi: 52, awMin: 2, awMax: 52 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
 // 화면에서 바꾸는 기준(이 기기 설정) 다듬기 — 없거나 글자면 기본값. 횟수 sparse ~ sparseHi = 정수 · spLo ~ spHi(기본 sparse ~ spHi) · 간격 차이 rlo ~ rhi = 0.1 배 단위 · rMin ~ rMax · 아래 > 위면 맞바꿈(옛 cv 칸은 무시)
+//   오랜만에 오신 분(1204 ③, HB 12/4) — 오신 때 bkLo ~ bkHi 주 전(0 ~ 12, 기본 0 ~ 2) · 그 전 연속 빠진 주 awLo ~ awHi(2 ~ 52, 기본 4 ~ 52) · 정수
 function attCfg(o) {
   const num = k => (o && o[k] != null && o[k] !== '' && isFinite(+o[k]) ? +o[k] : null), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-  const int = (k, d) => cl(num(k) == null ? d : Math.round(num(k)), ATT_C.spLo, ATT_C.spHi), dec = (k, d) => cl(num(k) == null ? d : Math.round(num(k) * 10) / 10, ATT_C.rMin, ATT_C.rMax);
+  const int = (k, d, lo, hi) => cl(num(k) == null ? d : Math.round(num(k)), lo == null ? ATT_C.spLo : lo, hi == null ? ATT_C.spHi : hi), dec = (k, d) => cl(num(k) == null ? d : Math.round(num(k) * 10) / 10, ATT_C.rMin, ATT_C.rMax);
   const a = int('sparse', ATT_C.sparse), b = int('sparseHi', ATT_C.spHi), c = dec('rlo', ATT_C.rlo), d = dec('rhi', ATT_C.rhi);
-  return { sparse: Math.min(a, b), sparseHi: Math.max(a, b), rlo: Math.min(c, d), rhi: Math.max(c, d) };
+  const e = int('bkLo', ATT_C.bkLo, ATT_C.bkMin, ATT_C.bkMax), f = int('bkHi', ATT_C.bkHi, ATT_C.bkMin, ATT_C.bkMax), g = int('awLo', ATT_C.awLo, ATT_C.awMin, ATT_C.awMax), h = int('awHi', ATT_C.awHi, ATT_C.awMin, ATT_C.awMax);
+  return { sparse: Math.min(a, b), sparseHi: Math.max(a, b), rlo: Math.min(c, d), rhi: Math.max(c, d), bkLo: Math.min(e, f), bkHi: Math.max(e, f), awLo: Math.min(g, h), awHi: Math.max(g, h) };
 }
+// 기간 글(1204 ③, HB '4주 넘으면 달로') — 4주까지 'n주' · 넘으면 달(반올림, 1달부터) · 12달부터 'n년 (m달)'. attAgo = 오신 때(이번 주 · 지난주 · n주 전)
+function attSpan(w) {
+  w = Math.max(0, Math.round(+w || 0)); if (w <= 4) return w + '주';
+  const m = Math.max(1, Math.round(w * 7 / 30.44)); return m < 12 ? m + '달' : Math.floor(m / 12) + '년' + (m % 12 ? ' ' + (m % 12) + '달' : '');
+}
+function attAgo(n) { return !n ? '이번 주' : n === 1 ? '지난주' : attSpan(n) + ' 전'; }
+// 줄 글 'n주 전 m주 만에' — m = 빠진 주 + 1(앞서 오신 주부터 센 주) · 창(52주) 앞에만 오셨던 분은 아는 만큼 '넘게' · 그 뒤 또 오셨으면 '그 뒤 n번 더'
+// ⓘ 설명 글(1204 ③, HB '설명 글은 ⓘ 팝업으로') — 묶음마다 한 덩어리. 기준 값(이 기기 attCfg 포함)이 글에 들어간다 — 화면은 이 글을 팝업으로만 보인다
+function attInfo(v) {
+  const C = (v && v.C) || Object.assign({}, ATT_C, attCfg(null)), R = v && v.rank, f1 = n => n.toFixed(1), wk = n => (n ? n + '주 전' : '이번 주');
+  const aw = C.awHi >= C.awMax ? C.awLo + '주 이상' : C.awLo + ' ~ ' + C.awHi + '주', bk = C.bkLo === C.bkHi ? wk(C.bkLo) : wk(C.bkLo) + ' ~ ' + wk(C.bkHi);
+  return {
+    s0: "'오신 분' = 그 주 금요 · 주일 · LL 중 한 번이라도(여러 예배에 와도 한 번). 평균은 앞 11주(기록 없는 주는 빼고). 기록 없는 예배는 셈에서 뺍니다.",
+    s1: `앞 ${C.pre}주에 주일 ${C.preNeed}번 넘게 꾸준하시던 분이 ${C.dMin} ~ ${C.dMax}주째 안 보이시는 분입니다. 'n주째' 는 폼을 적은 주만 셉니다. 'n번 연속 빠짐' = 그분이 다니던 예배가 그동안 열린 횟수. ${C.dMax}주가 넘으면 '4 오래 안 오시는 분' 으로 갑니다.`,
+    s2: `시트에서 처음 O 가 찍힌 주가 최근 ${C.newW}주 안인 분입니다. 처음 오신 뒤 2주 넘게 안 보이시면 챙길 분에 듭니다.`,
+    s3: `그 전 ${aw} 빠지셨다가 ${bk}에 오신 분입니다. 'n주 전 m주 만에' = n주 전에 오셨고, 앞서 오신 때부터 m주 만(빠진 주 + 1 · 4주 넘으면 달). 기록 없는 주는 빼고 셉니다. 1년 기록 앞에만 오셨던 분은 아는 만큼 '넘게'. 새가족 · 띄엄띄엄 꾸준히 오시는 분(평소 간격)은 뺍니다. 손잡이를 끌어 바꾸면 이 기기에만 저장됩니다.`,
+    s4: `${C.dMax}주 넘게 안 보이시거나, 26주 중 ${C.rare}번 이하로 드물게 오시다 3주 넘게 안 보이시는 분입니다. 점 그림은 왼쪽일수록 오래 · 아래일수록 드물게(옅은 칸 = ${C.dMax}주 넘게). 사유를 정한 분은 위 알약으로 켜고 끕니다(이 기기).`,
+    s5: `꾸준함 = 최근 8주 중 주일 ${C.sNeed}번 이상. 저녁까지 = 같은 8주에 금요 또는 LL ${C.eNeed}번 이상. 옮김 = 앞선 8주와 견줌(화살표 아래 이름). 기록 없는 주는 빼고 같은 비율로 봅니다.`,
+    rk: R ? `기록 있는 주 ${R.h}주 기준(기록 없는 주는 빼고 구간 경계를 같은 비율로). 격자 = 주일(1부 · 2부) 온 주 수 × 같은 기간 저녁(금요 · LL) ${R.eve}번 이상 여부. 처음 오신 새가족 · 1년 넘게 기록 없는 분은 뺐습니다. 이름을 누르면 그분 출석 판.` : `최근 ${C.rank}주 기록이 없어 순서를 못 셉니다.`,
+    sp: `1년(52주)에 ${C.sparse} ~ ${C.sparseHi}번 오시고, 2주 이상 빠지셨던 간격들 가운데 가장 긴 것 ÷ 가장 짧은 것(간격 차이)이 ${f1(C.rlo)} ~ ${f1(C.rhi)}배인 분입니다. 1.0배 = 늘 같은 간격(예: 4주마다 오시면 3주씩 빠지심). 2주 이상 빠진 적이 두 번이 안 되면(격주로 오시는 분 등) 간격 차이를 셀 수 없어 넣지 않습니다. 지금 안 보이신 기간이 평소 간격의 ${C.spWait}배 안이면 '갑자기 빠진 분' · '오래 안 오시는 분' · 챙길 분에 넣지 않습니다. 손잡이를 끌어 바꾸면 이 기기에만 저장됩니다.`
+  };
+}
+function attBackTxt(x) { const b = x && x.bk; return b ? attAgo(b.ago) + ' ' + attSpan(b.away + 1) + (b.far ? ' 넘게' : '') + ' 만에' + (b.after ? ' · 그 뒤 ' + b.after + '번 더' : '') : ''; }
 const ATT_MAX = { people: 300, fams: 80, name: 30 };
 const ATT_STAGE = ['처음 오심', '두 번째', '세 번', '네 번 넘게', '저녁까지'];
 const attKey = s => String(s == null ? '' : s).replace(/\s+/g, '');
@@ -3577,8 +3602,12 @@ function attView(m, cfg, why, show) {
     if (last >= 0) { for (let i = Math.max(0, last - C.pre + 1); i <= last; i++) used |= A[i]; for (let i = last + 1; i <= E; i++) { missed += attBits(H[i] & used); if (!next && H[i]) next = wk(i); } }
     const isNew = !!p.f && p.f > addDays(m.last, -7 * C.newW);
     // 띄엄띄엄(1202-2 ③) — 52주 창 안 온 주끼리 간격 = 그 사이 기록 있는 주 수(매주 = 1, 기록 없는 주는 안 셈 — gap 과 같은 셈)
-    const its = []; let pv = -1, n52 = 0;
-    for (let i = 0; i <= E; i++) if (A[i]) { n52++; if (pv >= 0) its.push(rng(pv + 1, i, j => H[j])); pv = i; }
+    const its = [], ix = []; let pv = -1, n52 = 0;
+    for (let i = 0; i <= E; i++) if (A[i]) { n52++; ix.push(i); if (pv >= 0) its.push(rng(pv + 1, i, j => H[j])); pv = i; }
+    // 오랜만에 오신 때(1204 ③) — 가장 최근의 '그 전 awLo 주 이상 빠졌다가 오신 주'. 빠진 주 = 그 사이 기록 있는 주(gap 과 같은 셈) · 창 앞에 오신 적이 있으면(p.f) far — 창 안 만큼만 앎
+    let bk = null;
+    for (let k = ix.length - 1; k >= 0; k--) { const i = ix[k], far = k === 0, away = far ? (p.f && p.f < m.wk0 ? rng(0, i - 1, j => H[j]) : -1) : rng(ix[k - 1] + 1, i - 1, j => H[j]);
+      if (away >= C.awLo) { bk = { i, away, far, ago: rng(i + 1, E, j => H[j]), after: ix.length - 1 - k }; break; } }
     const srt = [...its].sort((a, b) => a - b), k2 = srt.length >> 1, med = srt.length ? (srt.length % 2 ? srt[k2] : (srt[k2 - 1] + srt[k2]) / 2) : 0;
     const rt = its.filter(d => d - 1 >= C.rtMiss), ratio = rt.length >= 2 ? Math.round(10 * Math.max(...rt) / Math.min(...rt)) / 10 : null;   // 간격 차이(③-c) — 2주 이상 빠진 간격만
     const spOk = !isNew && !steady && last >= 0 && n52 >= C.sparse && n52 <= C.sparseHi && ratio != null && ratio >= C.rlo && ratio <= C.rhi && med >= C.spMed && gap + 1 <= Math.ceil(med * C.spWait);
@@ -3591,7 +3620,7 @@ function attView(m, cfg, why, show) {
       tags.push(alt.every((v, j) => v === j % 2) ? '격주로 오다 끊김' : sum(b8.slice(4)) < sum(b8.slice(0, 4)) * 0.65 ? '서서히 줄다 끊김' : '갑자기 끊김');
     }
     const fi = famIx.has(p.n) ? famIx.get(p.n) : -1;
-    return { n: p.n, c: p.c || '', g: !!p.g, why: WY ? whyOf(WY, p.n) : null, A, used, last, sp: spOk, spEvery: Math.round(med), spRatio: ratio, n52, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, rk12, rs12, re12, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
+    return { n: p.n, c: p.c || '', g: !!p.g, why: WY ? whyOf(WY, p.n) : null, A, used, last, sp: spOk, bk, spEvery: Math.round(med), spRatio: ratio, n52, lastW: last >= 0 ? wk(last) : (p.l || ''), gap, missed, next, s8, h8, e8, he8, ep, hep, n26, rk12, rs12, re12, cnt, steady, eve, isNew, f: p.f || '', l: p.l || '',
       preOk: hsp >= 4 && sp >= need(hsp, C.preNeed, C.pre), tags, fam: fi >= 0 ? fams[fi][0] + ' 가정' : '', fi,
       away: last < 0 && p.l ? Math.round((Date.parse(m.last) - Date.parse(p.l)) / 6048e5) : null };
   });
@@ -3603,6 +3632,9 @@ function attView(m, cfg, why, show) {
   const long = P.filter(x => !x.isNew && !x.sp && !x.why && !drop.includes(x) && x.last >= 0 && (x.gap > C.dMax || (x.n26 >= 1 && x.n26 <= C.rare && x.gap > 3))).sort((a, b) => b.gap - a.gap || a.n.localeCompare(b.n, 'ko'));
   const old = P.filter(x => !x.isNew && !x.why && x.last < 0).sort((a, b) => (a.l < b.l ? 1 : a.l > b.l ? -1 : a.n.localeCompare(b.n, 'ko')));
   const sparse = P.filter(x => x.sp).sort((a, b) => a.spEvery - b.spEvery || a.n.localeCompare(b.n, 'ko'));
+  // 3 오랜만에 오신 분(1204 ③) — 오신 때 bkLo ~ bkHi 주 전 · 그 전 빠진 주 awLo ~ awHi. 새가족(2 번 몫) · 띄엄띄엄(평소 간격)은 뺌 · 최근에 오신 차례 → 오래 빠진 분 먼저
+  const ret = P.filter(x => !x.isNew && !x.sp && x.bk && x.bk.away <= C.awHi && x.bk.ago >= C.bkLo && x.bk.ago <= C.bkHi)
+    .sort((a, b) => a.bk.ago - b.bk.ago || b.bk.away - a.bk.away || a.n.localeCompare(b.n, 'ko'));
   const steady = P.filter(x => !x.isNew && x.steady), eveC = steady.filter(x => x.eve), sunC = steady.filter(x => !x.eve);
   const up = steady.filter(x => x.eve && x.hep >= 4 && x.ep < 3), down = steady.filter(x => !x.eve && x.e8 < 2 && x.hep >= 4 && x.ep >= 5);
   const care = drop.concat(newf.filter(x => x.stage === -1));
@@ -3624,7 +3656,7 @@ function attView(m, cfg, why, show) {
   const SH = whyShow(show), whyTabs = WY ? [{ id: '', n: '미정', c: long.length, on: SH.includes('') }].concat(whyL.map(g => ({ id: g.id, n: g.n, c: g.list.length, on: SH.includes(g.id) }))) : null;
   const longShow = !whyTabs ? long : (whyTabs[0].on ? long : []).concat(...whyL.filter(g => SH.includes(g.id)).map(g => g.list))
     .sort((a, b) => (a.last < 0) - (b.last < 0) || !!a.back - !!b.back || (b.gap || 0) - (a.gap || 0) || a.n.localeCompare(b.n, 'ko'));
-  return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, C, P, drop, newf, long, old, steady, sparse, eveC, sunC, up, down, care, rank, whyL, whyN: whyL.reduce((a, g) => a + g.list.length, 0), whyK: WY ? WY.kinds : null,
+  return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, C, P, drop, newf, ret, long, old, steady, sparse, eveC, sunC, up, down, care, rank, whyL, whyN: whyL.reduce((a, g) => a + g.list.length, 0), whyK: WY ? WY.kinds : null,
     whyTabs, longShow, whyOn: !whyTabs || whyTabs[0].on,
     now: last12[11], avg: avgOf(last12.slice(0, 11)), last12, lanes, cluster: big && big[1] > 1 ? { w: big[0], n: big[1] } : null };
 }
@@ -3732,6 +3764,8 @@ function attDemo(end) {
   add('백서진', (w, s) => (s === 2 ? p(0.95) : s === 1 ? false : w < 18 ? p(0.9) : false));
   add('문채온', (w, s) => (s === 2 ? p(0.93) : s === 1 ? false : w < 19 ? p(0.85) : p(0.1)));
   add('편소이', (w, s) => (w < 18 ? s === 2 && p(0.9) : s === 1 && p(0.95)));
+  add('소다윤', (w, s) => s === 2 && (w <= 8 || w === 25));            // 오랜만에 오신 분(1204 ③) — 무작위 없이(뒤 사람들의 무작위 값이 그대로 남게)
+  add('채이든', (w, s) => s === 2 && ((w >= 3 && w <= 12) || w === 23 || w === 25));
   const cut = P.length;   // 여기서부터 '특이 사항' 뒤에 나중에 더한 칸(새가족)
   add('윤가람', (w, s) => w >= 18 && (s === 2 ? p(0.95) : s === 3 ? w >= 22 && p(0.95) : false));
   add('탁이안', (w, s) => s === 2 && [21, 22, 24, 25].includes(w));
