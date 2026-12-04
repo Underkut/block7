@@ -3102,7 +3102,10 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const team = M.gsJoin([Object.assign(M.gsReadTeam(M.gsDemo('bteam', '2026-12').values, M.gsDemo('bteam', '2026-12').merges, '2026-12'), {})]);
   const F = (id, o) => M.mtFace(tile(id), Object.assign({ today: ymd, hm: '15:40', owner: true, files: [] }, o));
   sc.eq('(1130-9) 타일 얼굴 — 셀 케어 타일은 로그인 전 = 로그인(⑨-4) · HB 가 안 고름 = 고르기(출석 현황도 1201-A 부터) · 교역자에겐 기다림',
-    J([F('news').state, F('att').state, F('att').title, F('mtl').state, F('mtl').pill, F('mtl', { owner: false }).state, F('mtl', { files: ['mtl'] }).title]), ['login', 'pick', '구글 시트를 골라 주세요', 'pick', '고르기', 'none', '읽는 중입니다']);
+    J([F('news').state, F('att').state, F('att').title, F('mtl').state, F('mtl').pill, F('mtl', { owner: false }).state, F('mtl', { files: ['mtl'] }).title]), ['login', 'pick', '구글 시트를 골라 주세요', 'pick', '고르기', 'none', '읽기를 준비하는 중입니다']);
+  sc.eq('(1204) 사본이 없을 때 단계별 한 줄 — 받는 중 · 구글 읽는 중 · 구글 연결 필요 · 교역자엔 아직 올라온 자료 없음',
+    J([F('mtl', { files: ['mtl'], heard: [] }).title, F('mtl', { files: ['mtl'], heard: ['mtl'], reading: true }).title, F('mtl', { files: ['mtl'], heard: ['mtl'], conn: 'scope' }).title, F('mtl', { owner: false, heard: ['mtl'] }).title, F('mtl', { owner: false, heard: [] }).title, F('bteam', { heard: [] }).title, F('bteam', { owner: false, heard: ['bteam'] }).title]),
+    ['계정에서 받는 중입니다', '구글에서 읽는 중입니다', '구글 연결이 필요합니다', '아직 올라온 자료가 없습니다', '계정에서 받는 중입니다', '계정에서 받는 중입니다', '아직 올라온 표가 없습니다']);
   const fd = F('mtl', { data: { mtl: M.mtUnpack(J(M.mtPack('mtl', tl, 1))) } });
   sc.eq('(1130-9) 타임라인 타일 = 지금 줄 · 알약 값 \'15:30 오벧에돔…\'', J([fd.chip, fd.head, fd.title, fd.pill, fd.now]), ['토요일', '지금 · 15:30', '오벧에돔 기도회 @대예배실', '15:30 오벧에돔…', true]);
   const fy = F('myouth', { data: { myouth: M.mtUnpack(J(pk)) } });
