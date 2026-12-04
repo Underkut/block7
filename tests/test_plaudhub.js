@@ -30,6 +30,8 @@
 //  ㉚ (1128 ①) 지침 여럿 — 예전 지침 하나 = '심방' 기본 그대로 · 걸린 키워드의 지침(맨 위 먼저) · HB 가 고른 지침 · 지운 지침 · 목록 다듬기 · 답 꼴은 늘 · 계기판 고르기 판
 //  ㉛ (1128 ④) 전사 힘 — Mac 마다 Power · Middle · Light · 일꾼 수(-t) · 우선순위(띄운 뒤 낮춤) · 시간 제한 배수 · 하는 일 글
 //  ㉒ (P3b) 잠근 사본 — 암호 문구 → 키 · 맞는 암호만 열림 · 잠근 글에 평문이 없음 · 표지에 암호가 없음 · 계기판 복사(누른 자리에서 시작) · 받기 이름
+//  ㉜ (1204 창 B-A) [지금] · [모두 지금 시작] — 누른 녹음은 시작될 때까지 들고 있음 · 모르는 녹음은 계정에서 읽어 옴 · 실패 뒤 기다림도 건너뜀 ·
+//      끝난 녹음은 맡기(tryClaim)로 다시 안 읽음 · PLAUD 전사로 바꿔도 있던 AI 초안은 그대로(OpenAI 비용) · 기다리는 줄의 까닭 · 저절로 시작하는 때
 const fs = require('fs'), path = require('path'), vm = require('vm'), http = require('http'), os = require('os');
 const { makeScorer } = require('./_load');
 const sc = makeScorer();
@@ -539,7 +541,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉓ 드라이브에서 지운 것은 저절로 다시 전사하지 않음(끝남 그대로)', A.claimCheck({ st: 'done', gone: true }, '집', 0).why, 'done');
   const HELPER = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8'), dt = /async function dropTxt[\s\S]*?\n}\n/.exec(HELPER)[0];
   sc.eq('㉓ txt 지우기 · 다시 전사 — 머리말 ID 파일 · 잠근 사본을 지우고 일감을 새로(뺌 · 고름)', /locate\(driveIndex\(drive\), id\)/.test(dt) && /fs\.rmSync\(path\.join\(drive, loc\.file\)\)/.test(dt) && /\{ delete: docName\('txt', id\) \}/.test(dt) && /pick: PH\.fsEnc\(again \? 'in' : 'out'\)/.test(dt), true);
-  sc.eq('㉓ 지금 — 누른 녹음부터 맡음', /if \(kick && want\.includes\(kick\)\) want = \[kick\]/.test(HELPER), true);
+  sc.eq('㉓ 지금 — 누른 녹음부터 맡음(core wantNow · 누른 것은 시작될 때까지 들고 있음)', /const want = PH\.wantNow\(st\.recs, J, settings, st\.mac, now, st\.kicks\)/.test(HELPER) && /st\.kicks = PH\.kickPrune\(/.test(HELPER) && !/kickId/.test(HELPER), true);
   sc.eq('㉓ 끝난 줄: 왼쪽 동그라미는 빈 채 · 눌러도 고름이 안 바뀜(data-act 없음) · 보기 · 복사 · 받기 · ⋯ 차례', /\(fin \? '' : ' data-act="pick"/.test(HTML) && /ib\('view', r\.id\) \+ ib\('copy', r\.id\) \+ ib\('save', r\.id\) \+ ib\('more', r\.id\)/.test(HTML), true);
   sc.eq('㉓ 보기 아이콘 = HB 가 준 모양(둥근 네모 안 세 줄, 마지막이 짧음)', /view: '<svg viewBox="0 0 24 24"><rect x="3\.5" y="3\.5" width="17" height="17" rx="2\.5"\/><path d="M7\.5 9h9M7\.5 12\.5h9M7\.5 16h5"\/><\/svg>'/.test(HTML), true);
   sc.eq('㉓ Mac 카드: 모두 ✓ 면 접고(기기마다 펼친 것 기억) · ✕ 가 있으면 저절로 펼침 · 꺼진 Mac 은 한 줄', /open = bad \|\| S\.open\.has\(v\.name\)/.test(HTML) && /\(open \? '<ul class="ready">'/.test(HTML) && /if \(!v\.alive\) return '<div class="card mac off">' \+ head \+ '<\/div>'/.test(HTML), true);
@@ -572,10 +574,10 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉕ p 이름 알아보기', [A.isPName('26-1113 11;42 p 김하늘.txt'), A.isPName('26-1113 11;42 p.txt'), A.isPName('26-1113 11;42 p (2).txt'), A.isPName('26-1113 11;42 박소망.txt'), A.isPName('26-1113 11;42 pd.txt')], [true, true, true, false, false]);
   sc.eq('㉕ 이름으로 찾기에 p 꼴도', A.locateTxt(ID('a'), { n: '11-13 김하늘', t }, ['26-1113 11;42 p 김하늘.txt'], {}, {}).file, '26-1113 11;42 p 김하늘.txt');
   const now = Date.UTC(2026, 10, 24, 3, 0), H = 3600e3;
-  sc.eq('㉕ PLAUD 전사가 없으면 녹음 뒤 6시간 기다림 · 있으면 안 기다림', [A.waitPlaud({ c: now - 2 * H }, now), A.waitPlaud({ c: now - 7 * H }, now), A.waitPlaud({ c: now - H, p: true }, now), A.plaudWaitUntil({ c: now - 2 * H })], [true, false, false, now + 4 * H]);
-  const recs = { [ID('a')]: { id: ID('a'), n: '김하늘 심방', t: now - H, c: now - H, d: 60 }, [ID('b')]: { id: ID('b'), n: '박소망 심방', t: now - H, c: now - H, d: 60, p: true } };
+  sc.eq('㉕ PLAUD 전사가 없으면 녹음 뒤 1시간 기다림(HB 12/4 — 6시간에서) · 있으면 안 기다림', [A.PLAUD_WAIT_MS, A.waitPlaud({ c: now - 30 * 60e3 }, now), A.waitPlaud({ c: now - 2 * H }, now), A.waitPlaud({ c: now - 10 * 60e3, p: true }, now), A.plaudWaitUntil({ c: now - 20 * 60e3 })], [H, true, false, false, now + 40 * 60e3]);
+  const recs = { [ID('a')]: { id: ID('a'), n: '김하늘 심방', t: now - 20 * 60e3, c: now - 20 * 60e3, d: 60 }, [ID('b')]: { id: ID('b'), n: '박소망 심방', t: now - 20 * 60e3, c: now - 20 * 60e3, d: 60, p: true } };
   const v = A.listView(recs, {}, { kw: ['심방'] }, now);
-  sc.eq('㉕ 계기판: 기다리는 줄에 기다림 끝 시각 · PLAUD 전사가 있는 줄은 안 기다림', [v.find(x => x.id === ID('a')).wait, v.find(x => x.id === ID('b')).wait, v.find(x => x.id === ID('b')).p], [now + 5 * H, 0, true]);
+  sc.eq('㉕ 계기판: 기다리는 줄에 기다림 끝 시각 · PLAUD 전사가 있는 줄은 안 기다림', [v.find(x => x.id === ID('a')).wait, v.find(x => x.id === ID('b')).wait, v.find(x => x.id === ID('b')).p], [now + 40 * 60e3, 0, true]);
   sc.eq('㉕ whisper 되풀이 알아보기(말소리가 거의 없는 짧은 녹음 꼴)', [A.looksStuck(Array(20).fill('모델은 \'모델\'의 \'모델\'입니다.').join('\n')), A.looksStuck('안녕하세요.\n네 목사님.\n지난주 이야기요.\n네.\n감사합니다.\n기도할게요.\n네.')], [true, false]);
   const S2 = { docs: {} }, io = { read: async id => ({ job: S2.docs[id] ? J(S2.docs[id].v) : null, ver: S2.docs[id] ? S2.docs[id].ver : null, now: 1 }),
     write: async (id, patch, ver) => { const cur = S2.docs[id]; if ((cur ? cur.ver : null) !== ver) return false; S2.docs[id] = { v: Object.assign({}, cur ? cur.v : {}, patch), ver: (cur ? cur.ver : 0) + 1 }; return true; } };
@@ -584,8 +586,8 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const HELPER = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8'), wo = /async function workOne[\s\S]*?\n}\n/.exec(HELPER)[0];
   sc.eq('㉕ PLAUD 전사문을 먼저 받고, 없을 때만 소리를 받아 whisper', wo.indexOf('plaudTxt(J, trf)') > 0 && wo.indexOf('plaudTxt(J, trf)') < wo.indexOf('fetchAudio'), true);
   sc.eq('㉕ PLAUD 전사문 명령은 PIPE 표로 · -o 파일로', J(A.pipeArgv('tr', { id: ID('a'), out: '/w/a.plaud.txt' })), ['plaud', 'transcript', ID('a'), '-o', '/w/a.plaud.txt']);
-  sc.eq('㉕ 기다림은 [지금] 누른 녹음만 건너뜀', /filter\(id => id === kick \|\| !PH\.waitPlaud\(st\.recs\[id\], now\)\)/.test(HELPER), true);
-  sc.eq('㉕ whisper 로 만든 것에 PLAUD 전사가 생기면 바꿈 — 한 차례 2개 · 드라이브에서 지운 것 · 뺀 것 · 이미 p 는 그대로', /j\.src === 'p' \|\| j\.gone \|\| j\.pick === 'out'/.test(HELPER) && /if \(n\+\+ >= 2\) break;/.test(HELPER) && /dropTxt\(id, true\)/.test(HELPER), true);
+  sc.eq('㉕ 기다림은 [지금] 누른 녹음만 건너뜀(core wantNow)', [J(A.wantNow(recs, {}, { kw: ['심방'] }, '집', now, {})), J(A.wantNow(recs, {}, { kw: ['심방'] }, '집', now, { [ID('a')]: now }))], [[ID('b')], [ID('a'), ID('b')]]);
+  sc.eq('㉕ whisper 로 만든 것에 PLAUD 전사가 생기면 바꿈 — 한 차례 2개 · 드라이브에서 지운 것 · 뺀 것 · 이미 p 는 그대로 · 초안 만드는 중이면 다음에 · 초안은 그대로(keep)', /j\.src === 'p' \|\| j\.gone \|\| j\.pick === 'out'/.test(HELPER) && /if \(j\.dr === 'run'\) continue;/.test(HELPER) && /if \(n\+\+ >= 2\) break;/.test(HELPER) && /dropTxt\(id, true, true\)/.test(HELPER), true);
   sc.eq('㉕ 계기판: 보기 단추 앞 P · W 알약(W 빨강 = 의심)', /'<span class="pill p" title="PLAUD 전사문을 가져옴">P<\/span>'/.test(HTML) && /'<span class="pill w' \+ \(r\.odd \? ' odd' : ''\)/.test(HTML) && /if \(done\) right = len \+ drb \+ pill \+ '<span class="ibs">' \+ ib\('view'/.test(HTML), true);
   // (P4b) 화면 다듬기 — 로고 머리줄 · 알약 색 · 회색 단추 · 모든 줄 길이 · 성공한 요청의 옛 실패 감춤
   const MAN = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'plaudhub', 'manifest.json'), 'utf8')), SW = fs.readFileSync(path.join(__dirname, '..', 'plaudhub', 'sw.js'), 'utf8');
@@ -661,7 +663,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉖ 규격은 심방 노트 파일에서 떼어 씀(두 벌 아님)', /new URL\('\.\.\/care\/index\.html', SITE\)/.test(HELPER) && !/function pkValidate/.test(HELPER), true);
   sc.eq('㉖ 실패 까닭에는 칸 자리만(값 · 이름 없음)', /split\(' — '\)\[0\]/.test(HELPER), true);
   sc.eq('㉖ 집기 · 적기는 조건부 쓰기(두 Mac 겹침 · 그 사이 [다시 만들기])', /upd\(\['job', id\], \{ dr: 'run' \}, \{ pre: \{ updateTime: js\[id\]\._ut \}/.test(HELPER) && /upd\(\['job', id\], \{ dr: 'ok' \}, Object\.assign\(\{ del: \['dre'\] \}, ver \? \{ pre: \{ updateTime: ver \} \}/.test(HELPER), true);
-  sc.eq('㉖ 다시 전사해도 보낸 것(sent)은 남기고, 아니면 낡은 초안을 지움', /const sent = [\s\S]{0,120}\.dr === 'sent'/.test(HELPER) && /sent \? \[\] : \[\{ delete: docName\('draft', id\) \}\]/.test(HELPER), true);
+  sc.eq('㉖ 다시 전사해도 보낸 것(sent)은 남기고, 아니면 낡은 초안을 지움 — PLAUD 전사로 저절로 바꿀 때(keep)는 초안 · 상태 · 지침 그대로(1204)', /sent = j0\.dr === 'sent', hold = sent \|\| !!\(keep && j0\.dr\)/.test(HELPER) && /if \(hold\) jf\.dr = PH\.fsEnc\(j0\.dr\); if \(keep && j0\.gd\) jf\.gd = PH\.fsEnc\(j0\.gd\);/.test(HELPER) && /hold \? \[\] : \[\{ delete: docName\('draft', id\) \}\]/.test(HELPER), true);
   sc.eq('㉖ 계기판 승인: 같은 녹음 확인 → RAW 로 한 줄 → 다시 읽어 확인한 뒤에만 sent', /chk = await read\(\); if \(!chk\.ok\) throw[\s\S]*:append\?valueInputOption=RAW&insertDataOption=INSERT_ROWS[\s\S]*chk = await read\(\); if \(!chk\.ok \|\| !chk\.has\) throw[\s\S]*dr: 'sent'/.test(HTML), true);
   sc.eq('㉖ 계기판: 고칠 점 · 지침은 잠가서 계정에', /encText\(k, fb\.slice\(0, FB_MAX\)\); await dref\.set\(\{ fc: e\.c, fiv: e\.iv \}/.test(HTML) && /collection\('cfg'\)\.doc\('guide'\)\.set\(\{ c: e\.c, iv: e\.iv, v: 1 \}\)/.test(HTML), true);
   sc.eq('㉖ 열쇠 넣기 자리는 이 Mac(127.0.0.1)뿐 — 계정에 열쇠를 쓰지 않음', /helperCall\('\/aikey', \{ k \}/.test(HTML) && !/ai: \{[^}]*\bk\b/.test(HTML), true);
@@ -793,6 +795,49 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉒ 계기판 복사는 누른 자리에서 시작(ClipboardItem 에 약속) — 아이폰', /new ClipboardItem\(\{ 'text\/plain': p\.then/.test(HTML), true);
   sc.eq('㉒ 받기 파일 이름 = 드라이브 이름', /a\.download = fileOf\(id\)/.test(HTML) && /function fileOf\(id\) \{ return txtBase\(/.test(HTML), true);
   sc.eq('㉒ 계기판 키는 이 기기에만(계정에 쓰지 않음)', /localStorage\.setItem\(KEY_LS/.test(HTML) && !/set\(\{[^}]*\bkey\b/.test(HTML), true);
+}
+// ㉜ (1204 창 B-A) 지금 시작 · 기다림 까닭 · 초안 다시 안 만듦
+{
+  const now = Date.UTC(2026, 11, 4, 5, 0), H = 3600e3, set = { kw: ['심방'] }, HELPER = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8');
+  const R = { [ID('a')]: { id: ID('a'), n: '김하늘 심방', t: now - 30 * 60e3, c: now - 30 * 60e3, d: 60 },                 // 키워드 · PLAUD 전사 기다림
+    [ID('b')]: { id: ID('b'), n: '박소망 심방', t: now - 5 * H, c: now - 5 * H, d: 60 },                                 // 키워드 · 기다림 끝남
+    [ID('c')]: { id: ID('c'), n: '지어낸 모임', t: now - 6 * H, c: now - 6 * H, d: 60 },                                 // 안 고름
+    [ID('e')]: { id: ID('e'), n: '이하늘 심방', t: now - 7 * H, c: now - 7 * H, d: 60 },                                 // 끝남
+    [ID('f')]: { id: ID('f'), n: '최소망 심방', t: now - 8 * H, c: now - 8 * H, d: 60 } };                               // 방금 실패
+  const JB = { [ID('e')]: { st: 'done' }, [ID('f')]: { st: 'fail', at: now - 10 * 60e3 } };
+  sc.eq('㉜ 실패 뒤 한 시간 기다림 — [지금] 누른 녹음만 건너뜀(force)', [A.claimCheck({ st: 'fail', at: now - 60e3 }, '집', now).why, A.claimCheck({ st: 'fail', at: now - 60e3 }, '집', now, true).ok, A.claimCheck({ st: 'done' }, '집', now, true).ok, A.claimCheck({ pick: 'out' }, '집', now, true).ok], ['wait', true, false, false]);
+  sc.eq('㉜ 맡을 차례(누른 것 없음) — 기다림 끝난 b 만(a 는 PLAUD 기다림 · e 끝남 · f 실패 기다림 · c 안 고름)', J(A.wantNow(R, JB, set, '집', now, {})), [ID('b')]);
+  const K1 = A.kickAdd({}, ID('a'), now);
+  sc.eq('㉜ [지금](번호) — 그 녹음만 들고 · 먼저 맡음 · PLAUD 기다림 건너뜀', [J(Object.keys(K1)), J(A.wantNow(R, JB, set, '집', now, K1))], [[ID('a')], [ID('a'), ID('b')]]);
+  const R2 = Object.assign({}, R, { [ID('g')]: { id: ID('g'), n: '', t: now - 20 * 60e3, c: now - 20 * 60e3, d: 60 } }), JB2 = Object.assign({}, JB, { [ID('g')]: { pick: 'in' } });   // g = 키워드 없이 직접 고름
+  const K2 = A.kickPrune(A.kickAdd({}, '', now - 60e3), R2, JB2, set, now);
+  sc.eq('㉜ [모두 지금 시작](번호 없음) — 일감을 읽은 뒤 고른 것 중 아직 시작 안 한 것 모두로 풂(직접 고름 · 실패 넣음 · 끝남 · 안 고름 뺌) → 기다림 · 실패 기다림 모두 건너뜀', [J(Object.keys(A.kickAdd({}, '', now))), J(Object.keys(K2).sort()), J(A.wantNow(R2, JB2, set, '집', now, K2).sort())], [[A.KICK_ALL], [ID('a'), ID('b'), ID('f'), ID('g')].sort(), [ID('a'), ID('b'), ID('f'), ID('g')].sort()]);
+  sc.eq('㉜ 모르는 녹음 번호도 들고 있음(도우미가 계정에서 읽어 옴) · 이상한 번호는 안 듦', [J(Object.keys(A.kickAdd({}, ID('z'), now))), J(Object.keys(A.kickAdd({}, '../x', now)))], [[ID('z')], []]);
+  const KP = A.kickPrune({ [ID('a')]: now - H, [ID('b')]: now, [ID('c')]: now, [ID('e')]: now, [ID('z')]: now, [ID('f')]: now - 7 * H }, R, Object.assign({}, JB, { [ID('b')]: { st: 'work', mac: '사무실', at: now } }), set, now);
+  sc.eq('㉜ 내려놓기 — 맡겨짐(다른 Mac 이라도) · 끝남 · 안 고름 · 6시간 지남은 내려놓고, 아직 모르는 녹음 · 시작 전은 그대로', J(Object.keys(KP).sort()), [ID('a'), ID('z')].sort());
+  sc.eq('㉜ 뺀 녹음은 내려놓음', J(Object.keys(A.kickPrune({ [ID('a')]: now }, R, { [ID('a')]: { pick: 'out' } }, set, now))), []);
+  // 끝냄 — 이미 초안이 있으면 다시 만들지 않음(OpenAI 비용)
+  const fin = async dr => { const S3 = { docs: { [ID('a')]: { v: Object.assign({ st: 'work', mac: '집', step: 'drive' }, dr ? { dr } : {}), ver: 1 } } };
+    const io = { read: async id => ({ job: J(S3.docs[id].v), ver: S3.docs[id].ver, now: 1 }), write: async (id, patch, ver) => { if (S3.docs[id].ver !== ver) return false; S3.docs[id] = { v: Object.assign({}, S3.docs[id].v, patch), ver: ver + 1 }; return true; } };
+    await A.finish(io, ID('a'), '집', true, '', { src: 'p', dr: 'wait' }); return S3.docs[ID('a')].v.dr || ''; };
+  sc.eq('㉜ 전사 끝 — 초안 없음 → 저절로 wait · wait 그대로 · ok · 실패 · 만드는 중 · 보냄(sent) 은 그대로(다시 안 만듦)', [await fin(''), await fin('wait'), await fin('ok'), await fin('fail'), await fin('run'), await fin('sent')], ['wait', 'wait', 'ok', 'fail', 'run', 'sent']);
+  // 기다리는 줄의 까닭 · 저절로 시작하는 때
+  const on = [{ alive: true, auto: true, busy: false }], busy = [{ alive: true, auto: true, busy: true }], off = [{ alive: true, auto: false, busy: false }];
+  const ww = (r, m, k) => { const x = A.waitWhy(Object.assign({ picked: true }, r), m, now, k); return x ? x.k + ':' + x.text : ''; };
+  sc.eq('㉜ 까닭 — PLAUD 전사 기다림(오늘이면 시각만) · 실패 · 켜진 Mac 없음 · 앞 녹음 · 곧 · 지금 보냄',
+    [ww({ wait: now + 40 * 60e3 }, on), ww({ job: 'fail', err: '전사 실패 (whisper 3)', retry: now + 50 * 60e3 }, on), ww({ job: 'fail', err: 'x', retry: now - 1 }, on), ww({}, off), ww({ wait: now + 60e3 }, []), ww({}, busy), ww({}, on), ww({ wait: now + 40 * 60e3 }, busy, true)],
+    ['plaud:PLAUD 전사를 기다리는 중 — 오후 2:40에 저절로 whisper 로 시작합니다 · 바로 하려면 [지금]', 'fail:실패: 전사 실패 (whisper 3) — 오후 2:50에 저절로 다시 합니다 · 바로 하려면 [지금]', 'fail:실패: x — 곧 다시 합니다',
+     'mac:켜진 Mac 이 없어 기다리는 중 — Mac 이 켜지면 저절로 시작합니다', 'mac:켜진 Mac 이 없어 기다리는 중 — Mac 이 켜지면 저절로 시작합니다', 'busy:차례를 기다리는 중 — 앞 녹음이 끝나면 저절로 시작합니다', 'soon:곧 시작합니다(3분 안) · 바로 하려면 [지금]',
+     'kick:지금 시작하라고 보냈습니다 — 30초 안에 시작합니다 (앞 녹음이 끝난 뒤)']);
+  sc.eq('㉜ 까닭 — 하는 중 · 끝남 · 안 고른 줄은 없음 · 다른 날이면 날짜까지', [A.waitWhy({ picked: true, job: 'work' }, on, now), A.waitWhy({ picked: true, job: 'done' }, on, now), A.waitWhy({ picked: false }, on, now), /^plaud:PLAUD 전사를 기다리는 중 — 12\. 5\. \(토\) 오전 1:30에/.test(ww({ wait: Date.UTC(2026, 11, 4, 16, 30) }, on))], [null, null, null, true]);
+  const lv = A.listView({ [ID('f')]: R[ID('f')] }, { [ID('f')]: JB[ID('f')] }, set, now)[0];
+  sc.eq('㉜ 계기판 줄 — 실패한 일감은 다시 할 때(retry = 실패 + 1시간)', lv.retry, now - 10 * 60e3 + H);
+  sc.eq('㉜ 계기판 줄에 까닭(core waitWhy) · 지금 보내고 Mac 이 받기 전 · 바쁜 Mac 은 녹음 하는 일만(AI 초안은 아님)', /const ww = waitWhy\(r, macInfo\(\), now\(\), kickedLately\(r\.id\)\)/.test(HTML) && /busy: \/녹음 받는\|전사 중\|드라이브에 쓰는\|모델 시험\/\.test\(x\.doing\)/.test(HTML) && /c\.st === 'new' \|\| c\.st === 'run'/.test(HTML), true);
+  // 도우미 — 모르는 녹음 · 모두 · 끝난 것 다시 안 읽기
+  sc.eq('㉜ 도우미: 모르는 녹음이면 계정의 녹음 줄을 그 자리에서 읽음 · 모두면 기간 안 녹음 줄을 한 번 읽어 더함', /if \(arg && !\(st\.recs && st\.recs\[arg\]\)\) \{ const r = await getDoc\('rec', arg\)/.test(HELPER) && /if \(!arg\) await recsAdd\(settings\)/.test(HELPER), true);
+  sc.eq('㉜ 도우미: 지금 요청은 그 차례 안에서 바로 맡기 · 초안도', /st\.lastJob = 0; st\.lastDraft = 0;/.test(/async function takeKick[\s\S]*?\n}\n/.exec(HELPER)[0]), true);
+  sc.eq('㉜ 도우미: 끝난 것으로 기억한 녹음은 \'끝남\' 표시를 채워 넘김(맡기로 일감을 다시 읽지 않게)', /const now = serverNow\(\), J = doneMarks\(jobs\);/.test(HELPER) && /for \(const id of st\.done\) if \(!J\[id\]\) J\[id\] = \{ id, st: 'done' \}/.test(HELPER), true);
+  sc.eq('㉜ 도우미: 맡기에 force(누른 녹음) · 맡으면 · 끝남 · 뺌 · 다른 Mac 이 맡음이면 내려놓음', /PH\.tryClaim\(jobIO, id, st\.mac, \{ force: id in st\.kicks \}\)/.test(HELPER) && /\['done', 'out', 'busy'\]\.includes\(c\.why\)\) delete st\.kicks\[id\]/.test(HELPER), true);
 }
 sc.done();
 })().catch(e => { console.error(e); process.exit(1); });
