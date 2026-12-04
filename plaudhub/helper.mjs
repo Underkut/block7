@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const HELPER_VERSION = 'h. 26-1128-1';
+export const HELPER_VERSION = 'h. 26-1204-1';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -48,7 +48,7 @@ process.env.PLAUD_TELEMETRY_DISABLED = '1'; process.env.DO_NOT_TRACK = '1'; proc
 
 let PH = null;   // 판단 덩어리
 const st = { tok: null, idTok: '', idExp: 0, mac: '', skew: 0, doing: '쉼', ready: {}, models: [], err: '', warn: '', cli: '', lastBeat: 0, lastList: 0, lastReady: 0, lastJob: 0,
-  busy: false, needPair: false, sentKey: '', job: null, recs: null, done: new Set(), key: '', disk: {}, lastSync: 0, listed: 0, kickId: '', gone: new Set(), goneWarn: '', okSeen: new Set(), pOk: new Set(),
+  busy: false, needPair: false, sentKey: '', job: null, recs: null, done: new Set(), key: '', disk: {}, lastSync: 0, listed: 0, kicks: {}, gone: new Set(), goneWarn: '', okSeen: new Set(), pOk: new Set(),
   ai: '', aim: [], lastAim: 0, lastDraft: 0, drafting: '', aiWarn: '', CARE: null, rulesOld: 0, useWarn: '' };
 
 function log(...a) { const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '); console.log(new Date().toISOString(), PH ? PH.clean(s, 2000) : s.replace(/https?:\/\/\S+/g, '[주소]')); }
@@ -313,7 +313,7 @@ async function doCmds(settings) {
 }
 async function runCmd(c, I, settings) {
   if (c.what === 'check') { await checkReady(settings); return { ok: true, log: '' }; }
-  if (c.what === 'kick') { st.lastJob = 0; st.kickId = c.arg || ''; return { ok: true, log: '' }; }   // 지금 시작 — 다음 차례(30초 안)에 맡을 일감을 봄
+  if (c.what === 'kick') return takeKick(c.arg || '', settings);   // 지금 시작 — 시작될 때까지 들고 있다(1204)
   if (c.what === 'rmtxt' || c.what === 'redo') return dropTxt(c.arg, c.what === 'redo');
   if (c.what === 'clean') {   // 비우기 — 전사 · 시험 중이면 먼저 멈추고(그 일감은 실패 '임시 파일을 비움' → 한 시간 뒤 다시) 일 폴더를 비운다
     const J = st.job; if (J) { stopJob(J, 'clean'); for (let i = 0; i < 60 && st.job === J; i++) await new Promise(r => setTimeout(r, 250)); }
@@ -479,22 +479,46 @@ async function syncDrive(drive) {
   }
 }
 // txt 지우기 · 다시 전사(P3c) — 드라이브 파일(머리말 ID) · 잠근 사본을 지우고 일감을 새로 씀(지우기 = 뺌, 다시 = 고름). PLAUD 원본은 그대로
-async function dropTxt(id, again) {
+// keep = whisper → PLAUD 전사로 저절로 바꿀 때(1204): 이미 있는 AI 초안 · 그 상태(dr) · 고른 지침(gd)을 그대로 둔다 — 같은 녹음의 초안을 또 만들지 않게(OpenAI 비용)
+async function dropTxt(id, again, keep) {
   if (!PH.ID_RE.test(String(id || ''))) return { ok: false, log: '녹음 번호가 이상합니다' };
   const drive = driveFolder(); if (!drive) return { ok: false, log: '이 Mac 에서 드라이브 폴더를 찾지 못했습니다' };
   const loc = locate(driveIndex(drive), id);
   if (loc) { try { fs.rmSync(path.join(drive, loc.file)); } catch (e) { return { ok: false, log: '드라이브 파일을 지우지 못했습니다' }; } }
   rememberName(id, '');
   // (P4) 이미 대기함에 넣은 녹음은 그 표시(sent)와 초안을 남긴다 — 다시 전사해도 초안을 또 만들어 두 번 넣지 않게. 아니면 낡은 초안을 지운다
-  const sent = ((await getMany('job', [id]))[id] || {}).dr === 'sent', jf = { pick: PH.fsEnc(again ? 'in' : 'out') }; if (sent) jf.dr = PH.fsEnc('sent');
-  const r = await commit([{ delete: docName('txt', id) }].concat(sent ? [] : [{ delete: docName('draft', id) }], [{ update: { name: docName('job', id), fields: jf } }]));   // 일감은 통째로 새로(단계 · 맡은 Mac · gone 을 지움)
+  const j0 = (await getMany('job', [id]))[id] || {}, sent = j0.dr === 'sent', hold = sent || !!(keep && j0.dr), jf = { pick: PH.fsEnc(again ? 'in' : 'out') };
+  if (hold) jf.dr = PH.fsEnc(j0.dr); if (keep && j0.gd) jf.gd = PH.fsEnc(j0.gd);
+  const r = await commit([{ delete: docName('txt', id) }].concat(hold ? [] : [{ delete: docName('draft', id) }], [{ update: { name: docName('job', id), fields: jf } }]));   // 일감은 통째로 새로(단계 · 맡은 Mac · gone 을 지움)
   if (!r.ok) return { ok: false, log: '계정에 적지 못했습니다 ' + r.status };
   st.done.delete(id); st.gone.delete(id); st.okSeen.delete(id);
   const u = upDone(); if (u.delete(id)) writeJson('uploaded.json', [...u]);
-  if (again) { st.lastJob = 0; st.kickId = id; }
+  if (again) { st.lastJob = 0; st.kicks[id] = serverNow(); }
   log(again ? '다시 전사 — 지움' : '전사 txt 지움', id);
   return { ok: true, log: '' };
 }
+
+// [지금] · [모두 지금 시작](1204) — 예전에는 이 Mac 이 모르는 녹음(다른 Mac 이 방금 계정에 적은 것)이면 요청을 버렸다(자기 목록은 10분마다).
+//   이제 모르는 녹음은 계정의 녹음 줄을 그 자리에서 읽어 오고, '모두'(번호 없음)면 기간 안 녹음 줄을 한 번 읽어 모르는 것을 더한다.
+//   누른 녹음은 시작될 때까지 st.kicks 에 든다(core kickAdd · kickPrune) — 그 녹음만 PLAUD 전사 기다림 · 실패 뒤 기다림을 건너뛴다
+async function takeKick(arg, settings) {
+  if (arg && !PH.ID_RE.test(arg)) return { ok: false, log: '녹음 번호가 이상합니다' };
+  if (arg && !(st.recs && st.recs[arg])) { const r = await getDoc('rec', arg).catch(() => null); if (r) st.recs = Object.assign(st.recs || {}, { [arg]: r }); }
+  if (!arg) await recsAdd(settings).catch(e => log('녹음 줄 읽기 실패', String(e.message || e)));
+  st.kicks = PH.kickAdd(st.kicks, arg, serverNow());
+  st.lastJob = 0; st.lastDraft = 0;   // 다음 차례를 기다리지 않고 바로(이 차례 안에서)
+  log('지금 시작 요청', arg || '고른 녹음 모두');
+  return { ok: true, log: '' };
+}
+// 기간 안 녹음 줄을 계정에서 읽어 이 Mac 이 모르는 것만 더한다(지우지는 않음 — 지우기는 목록 읽기 refreshList 몫)
+async function recsAdd(settings) {
+  const s = PH.settingsOf(settings), from = serverNow() - s.days * 86400e3, got = await queryColl('rec', 'c', 'GREATER_THAN_OR_EQUAL', Math.floor(from - 86400e3));
+  const R = Object.assign({}, st.recs || {}); for (const [id, r] of Object.entries(got)) if (!R[id]) R[id] = r;
+  st.recs = R;
+}
+// 끝난 것으로 기억한 녹음은 일감을 다시 읽지 않으므로 '끝남' 표시만 채워 넘긴다 — 안 그러면 키워드 녹음은 '새 일감' 으로 보여
+//   3분마다 맡기(tryClaim)가 그 일감을 하나씩 다시 읽었다(1204 에서 찾음)
+function doneMarks(jobs) { const J = Object.assign({}, jobs || {}); for (const id of st.done) if (!J[id]) J[id] = { id, st: 'done' }; return J; }
 
 // 맡을 일감 찾기 — 쉬는 동안 JOB_MS 마다. 고른 녹음 중 오래된 것부터, 맡으면 뒤에서 돌린다
 async function pickWork(settings) {
@@ -506,7 +530,7 @@ async function pickWork(settings) {
   const jobs = ids.length ? await getMany('job', ids) : {};
   for (const id of Object.keys(jobs)) if (jobs[id].st === 'done') st.done.add(id);
   await syncDrive(drive).catch(e => log('드라이브 정리 실패', String(e.message || e)));
-  if (!PH.autoOn(settings, st.mac)) { st.kickId = ''; if (st.warn) { st.warn = ''; await beat(true).catch(() => { }); } return; }   // 이 Mac 은 자동 전사 꺼짐(HB)
+  if (!PH.autoOn(settings, st.mac)) { st.kicks = {}; if (st.warn) { st.warn = ''; await beat(true).catch(() => { }); } return; }   // 이 Mac 은 자동 전사 꺼짐(HB)
   if (PH.workBlock(st.ready).length) return;
   const s = PH.settingsOf(settings), m = PH.modelOf(s.model); if (!modelOk(m)) { st.ready.model = false; return; }
   // whisper 로 만든 것인데 PLAUD 전사가 생긴 것 → PLAUD 것으로 바꿈(HB 11/24 '가'). 한 차례 2개 · 드라이브에서 지운 것 · 뺀 것은 그대로
@@ -515,20 +539,21 @@ async function pickWork(settings) {
     const js = await getMany('job', up); let n = 0;
     for (const id of up) { const j = js[id];
       if (!j || j.st !== 'done' || j.src === 'p' || j.gone || j.pick === 'out') { st.pOk.add(id); continue; }
+      if (j.dr === 'run') continue;   // AI 초안을 만드는 중이면 다음 차례에(그 사이 일감을 바꾸면 만든 초안을 버리게 됨)
       if (n++ >= 2) break;
-      const r = await dropTxt(id, true); log('PLAUD 전사로 바꿈', id, r.ok ? '' : PH.clean(r.log, 80)); }
+      const r = await dropTxt(id, true, true); log('PLAUD 전사로 바꿈', id, r.ok ? '' : PH.clean(r.log, 80)); }
   }
-  const now = serverNow(), kick = st.kickId;
-  let want = PH.wantedJobs(st.recs, jobs, s, st.mac, now).filter(id => id === kick || !PH.waitPlaud(st.recs[id], now));   // PLAUD 전사를 기다리는 것은 건너뜀(6시간 · [지금] 은 바로)
-  if (kick && want.includes(kick)) want = [kick].concat(want.filter(x => x !== kick));   // '지금' 누른 녹음부터
-  st.kickId = '';
+  const now = serverNow(), J = doneMarks(jobs);
+  st.kicks = PH.kickPrune(st.kicks, st.recs, J, settings, now);   // 맡겨진 · 끝난 · 뺀 것은 내려놓음 — 남은 것은 시작될 때까지 든다
+  const want = PH.wantNow(st.recs, J, settings, st.mac, now, st.kicks);   // '지금' 누른 녹음부터 · PLAUD 전사 기다림(1시간)은 누른 녹음만 건너뜀
   if (!want.length) { if (st.warn) { st.warn = ''; await beat(true).catch(() => { }); } return; }
   for (const id of want) {
     const rec = st.recs[id] || {}, sp = PH.spaceCheck(freeBytes(), rec.d);
     if (!sp.ok) { const w = PH.spaceMsg(sp); if (w !== st.warn) { st.warn = w; log('공간 모자람 — 맡지 않음', id); await beat(true).catch(() => { }); } return; }
     if (st.warn) st.warn = '';
-    const c = await PH.tryClaim(jobIO, id, st.mac);
-    if (!c.ok) { if (c.why === 'done') st.done.add(id); continue; }
+    const c = await PH.tryClaim(jobIO, id, st.mac, { force: id in st.kicks });
+    if (!c.ok) { if (c.why === 'done') st.done.add(id); if (['done', 'out', 'busy'].includes(c.why)) delete st.kicks[id]; continue; }
+    delete st.kicks[id];
     const lv = PH.resOf(settings, st.mac), J = st.job = { kind: 'job', id, step: 'get', t0: Date.now(), okAt: Date.now(), pct: null, child: null, stop: '', lv, plan: PH.resPlan(lv, os.cpus().length) };
     log('맡음', id, c.how === 'expired' ? '(꺼진 ' + (c.from || '다른') + ' Mac 에게서 이어받음)' : '');
     await beat(true).catch(() => { });

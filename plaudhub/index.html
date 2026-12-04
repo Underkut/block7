@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1128-2 -->
+<!-- PLAUDHUB v. 26-1204-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -158,6 +158,8 @@ select.field{appearance:auto}
 .rec .meta{font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:1px}
 .rec .why{font-size:11px;padding:1px 7px;border-radius:9px;background:var(--chip);color:var(--chip-ink)}
 .rec .why.out{background:transparent;color:var(--dim);padding:0}
+.rec .wwhy{color:var(--ink)}
+.rec .wwhy.kick{color:var(--teal)}
 .steps{display:flex;gap:4px;font-size:11px;color:var(--dim);flex:none}
 .steps span.on{color:var(--ok)} .steps span.cur{color:var(--warn)}
 .empty{color:var(--sub);text-align:center;padding:26px 10px;font-size:14px}
@@ -202,9 +204,9 @@ select.field{appearance:auto}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1128-2";
+const APP_VERSION = "v. 26-1204-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1128-1';
+const HELPER_LATEST = 'h. 26-1204-1';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -477,7 +479,8 @@ function listView(recs, jobs, settings, nowMs, speeds) {
       return { id: r.id, name: r.n || '', when: kstLabel(r.t, nowMs), t: r.t, dur: durLabel(r.d), d: r.d || 0, st, picked: isPicked(st), hit: kh ? kh.w : '',
         job: j && j.st ? j.st : '', step: j && j.step ? j.step : '', mac: j && j.mac ? j.mac : '', err: j && j.st === 'fail' && j.err ? j.err : '', gone: !!(j && j.st === 'done' && j.gone), src: j && j.st === 'done' ? (j.src === 'p' ? 'p' : 'w') : '', odd: !!(j && j.odd), p: !!r.p, dr: j && DR_ST.includes(j.dr) ? j.dr : '', dre: j && j.dre ? String(j.dre) : '',
         full: st === 'in' ? !!(j && DR_ST.includes(j.dr)) : st === 'auto' ? drAuto(r, j, settings) : false,   // 초안까지 고른 줄(가득 찬 체크)
-        wait: !(j && j.st) && isPicked(st) && waitPlaud(r, nowMs) ? plaudWaitUntil(r) : 0, est: estMin(r.d, s.model, speeds) }; })
+        wait: !(j && j.st === 'work' || j && j.st === 'done') && isPicked(st) && waitPlaud(r, nowMs) ? plaudWaitUntil(r) : 0, est: estMin(r.d, s.model, speeds),
+        retry: j && j.st === 'fail' && Number.isFinite(j.at) ? j.at + FAIL_WAIT_MS : 0 }; })
     .map(x => Object.assign(x, { tab: tabOf(x), rest: titleRest(x.name), tm: hhmm(x.t), day: dayKey(x.t) }))
     .sort((a, b) => (b.t || 0) - (a.t || 0) || (a.id < b.id ? -1 : 1));
 }
@@ -511,7 +514,8 @@ function recPlan(old, rows, fromMs) {
    맡은 Mac 이 LEASE_MS 동안 시각을 새로 찍지 않으면 풀린다. 일하는 동안 RENEW_MS 마다 renew 한다(3 ~ 5시간 녹음). */
 // 실패한 일감은 한 시간 뒤에 다시 집는다(곧바로 또 집으면 같은 까닭으로 계속 실패하며 Mac 을 붙잡는다)
 const FAIL_WAIT_MS = 60 * 60 * 1000;
-function claimCheck(job, mac, now) {
+// force = HB 가 [지금] 을 누른 녹음 — 실패 뒤 한 시간 기다림도 건너뛴다(1204 — 실패 줄의 [지금] 이 한 시간 동안 아무 일도 안 하던 것)
+function claimCheck(job, mac, now, force) {
   if (!job) return { ok: true, how: 'new' };
   if (job.pick === 'out') return { ok: false, why: 'out' };
   if (job.st === 'done') return { ok: false, why: 'done' };
@@ -520,14 +524,14 @@ function claimCheck(job, mac, now) {
     if (Number.isFinite(job.at) && now - job.at < LEASE_MS) return { ok: false, why: 'busy', mac: job.mac };
     return { ok: true, how: 'expired', from: job.mac || '' };
   }
-  if (job.st === 'fail' && Number.isFinite(job.at) && now - job.at < FAIL_WAIT_MS) return { ok: false, why: 'wait' };
+  if (job.st === 'fail' && !force && Number.isFinite(job.at) && now - job.at < FAIL_WAIT_MS) return { ok: false, why: 'wait' };
   return { ok: true, how: 'open' };
 }
 // io.read(id) → { job, ver, now } · io.write(id, patch, ver) → true(씀) | false(그 사이 남이 바꿈). patch 의 at 은 io 가 파이어베이스 시계로 찍는다
-async function tryClaim(io, id, mac) {
+async function tryClaim(io, id, mac, o) {
   for (let i = 0; i < 3; i++) {
     const { job, ver, now } = await io.read(id);
-    const c = claimCheck(job, mac, now); if (!c.ok) return c;
+    const c = claimCheck(job, mac, now, !!(o && o.force)); if (!c.ok) return c;
     const step = job && job.st === 'work' && job.mac === mac && job.step ? job.step : 'get';
     if (await io.write(id, { st: 'work', step, mac }, ver)) return Object.assign({}, c, { step });
   }
@@ -544,7 +548,7 @@ async function finish(io, id, mac, ok, err, extra) {
   const { job, ver } = await io.read(id);
   if (!job || job.st !== 'work' || job.mac !== mac) return { ok: false, why: 'lost' };
   const x = extra || {}, done = { st: 'done', step: 'drive', mac }; if (x.src === 'p' || x.src === 'w') done.src = x.src; if (typeof x.odd === 'boolean') done.odd = x.odd;
-  if (x.dr === 'wait' && job.dr !== 'sent') done.dr = 'wait';   // P4 — 저절로 초안(키워드). 이미 대기함에 넣은 녹음은 다시 만들지 않는다
+  if (x.dr === 'wait' && (!job.dr || job.dr === 'wait')) done.dr = 'wait';   // P4 — 저절로 초안(키워드). 이미 초안이 있거나(ok · 실패 · 만드는 중) 대기함에 넣은(sent) 녹음은 다시 만들지 않는다(1204 — OpenAI 비용)
   return { ok: await io.write(id, ok ? done : { st: 'fail', step: job.step || 'get', mac, err: String(err || '').slice(0, 120) }, ver) };
 }
 // 맡을 차례: 골랐고 · 끝나지 않았고 · 지금 맡을 수 있는 것, 오래된 녹음부터
@@ -552,6 +556,54 @@ function wantedJobs(recs, jobs, settings, mac, now) {
   const s = settingsOf(settings), J = jobs || {};
   return Object.values(recs || {}).filter(r => r && ID_RE.test(r.id || '') && isPicked(pickState(r, J[r.id], s.kw, s.kwt)) && claimCheck(J[r.id] || null, mac, now).ok)
     .sort((a, b) => (a.t || 0) - (b.t || 0)).map(r => r.id);
+}
+
+/* ---------- [지금] · [모두 지금 시작] (요청 kick — 1204) ----------
+   예전에는 요청을 받은 그 차례에 한 번만 보고 버렸다: 이 Mac 이 아직 모르는 녹음(다른 Mac 이 방금 계정에 적은 것)이면 그냥 사라졌고,
+   [모두 지금 시작](녹음 번호 없음)은 기다리는 녹음을 하나도 건너뛰지 못했다. 이제는 Mac 이 '지금 해 달라' 는 녹음 목록(kicks = { 녹음번호: 누른 때 })을
+   **시작될 때까지** 들고 있다 — 누군가 맡거나 · 끝나거나 · 빠지거나 · KICK_TTL_MS 가 지나면 내려놓는다. */
+const KICK_TTL_MS = 6 * 3600e3, KICK_ALL = '*';
+// arg = 녹음 번호(그것만) · '' = 고른 녹음 전부(KICK_ALL 표 — 일감을 읽은 뒤 kickPrune 이 '고른 · 아직 시작 안 한 것' 으로 푼다).
+// 모르는 번호도 일단 든다(도우미가 계정에서 그 녹음 줄을 읽어 온다)
+function kickAdd(kicks, arg, now) {
+  const K = Object.assign({}, kicks || {});
+  if (!arg) K[KICK_ALL] = now; else if (ID_RE.test(String(arg))) K[arg] = now;
+  return K;
+}
+// 다 된 것은 내려놓는다 — 맡겨짐(work) · 끝남 · 뺌 · 안 고름(녹음 줄을 알 때만) · 오래됨. '모두' 표는 여기서 고른 녹음들로 푼다(일감을 읽은 뒤라야 '직접 고름' 을 안다)
+function kickPrune(kicks, recs, jobs, settings, now) {
+  const K = {}, s = settingsOf(settings), J = jobs || {}, R = recs || {}, src = Object.assign({}, kicks || {}), all = src[KICK_ALL];
+  delete src[KICK_ALL];
+  if (Number.isFinite(all)) for (const r of Object.values(R)) if (r && ID_RE.test(r.id || '') && !(r.id in src)) src[r.id] = all;
+  for (const [id, at] of Object.entries(src)) {
+    const j = J[id], r = R[id];
+    if (!Number.isFinite(at) || now - at > KICK_TTL_MS) continue;
+    if (j && (j.st === 'done' || j.st === 'work' || j.pick === 'out')) continue;
+    if (r && !isPicked(pickState(r, j, s.kw, s.kwt))) continue;
+    K[id] = at;
+  }
+  return K;
+}
+// 지금 맡을 차례 — 누른 녹음 먼저(누른 차례), 그다음 오래된 녹음부터. PLAUD 전사 기다림 · 실패 뒤 기다림은 누른 녹음만 건너뛴다
+function wantNow(recs, jobs, settings, mac, now, kicks) {
+  const s = settingsOf(settings), J = jobs || {}, K = kicks || {};
+  return Object.values(recs || {}).filter(r => { if (!r || !ID_RE.test(r.id || '')) return false; const k = r.id in K;
+      return isPicked(pickState(r, J[r.id], s.kw, s.kwt)) && claimCheck(J[r.id] || null, mac, now, k).ok && (k || !waitPlaud(r, now)); })
+    .sort((a, b) => ((a.id in K) ? 0 : 1) - ((b.id in K) ? 0 : 1) || ((a.id in K) ? K[a.id] - K[b.id] : 0) || (a.t || 0) - (b.t || 0)).map(r => r.id);
+}
+
+// 기다리는 줄의 까닭 · 저절로 시작하는 때(계기판 — 1204 B-A4). macs = [{ alive, auto, busy }] · kicked = 지금 요청을 보낸 지 얼마 안 됨
+function waitWhy(row, macs, nowMs, kicked) {
+  const r = row || {}, on = (macs || []).filter(m => m && m.alive && m.auto);
+  if (r.job === 'work' || r.job === 'done' || !r.picked) return null;
+  const at = ms => dayKey(ms) === dayKey(nowMs) ? kstLabel(ms, nowMs).replace(/^(\d+\. )?\d+\. \d+\. \(.\) /, '') : kstLabel(ms, nowMs);   // 오늘이면 '오후 3:10'
+  if (kicked) return { k: 'kick', text: '지금 시작하라고 보냈습니다 — 30초 안에 시작합니다' + (on.length && on.every(m => m.busy) ? ' (앞 녹음이 끝난 뒤)' : '') };
+  if (r.job === 'fail') return { k: 'fail', until: r.retry > nowMs ? r.retry : 0, text: '실패: ' + (r.err || '까닭 모름') + ' — '
+    + (!on.length ? 'Mac 이 켜지면 다시 합니다' : r.retry > nowMs ? at(r.retry) + '에 저절로 다시 합니다 · 바로 하려면 [지금]' : '곧 다시 합니다') };
+  if (!on.length) return { k: 'mac', text: '켜진 Mac 이 없어 기다리는 중 — Mac 이 켜지면 저절로 시작합니다' };
+  if (r.wait > nowMs) return { k: 'plaud', until: r.wait, text: 'PLAUD 전사를 기다리는 중 — ' + at(r.wait) + '에 저절로 whisper 로 시작합니다 · 바로 하려면 [지금]' };
+  if (on.every(m => m.busy)) return { k: 'busy', text: '차례를 기다리는 중 — 앞 녹음이 끝나면 저절로 시작합니다' };
+  return { k: 'soon', text: '곧 시작합니다(3분 안) · 바로 하려면 [지금]' };
 }
 
 /* ---------- 계정 쪽 요청 (cmd/{id}) ---------- */
@@ -698,8 +750,9 @@ function dayLabel(ms, nowMs) {
 const LONG_SEC = 3600;   // 1시간 넘는 녹음은 길이를 진하게
 // 드라이브에서 지운 것 알아채기: 끝난 녹음인데 폴더에 파일이 없음 → gone. 한 번에 많이 사라지면(드라이브 앱이 잠깐 비어 보임) 적지 않고 알림
 const GONE_CAP = 3;
-// PLAUD 전사를 기다림(HB 11/24 '나'): 고른 녹음에 PLAUD 전사가 없으면 녹음 뒤 6시간은 whisper 를 돌리지 않는다. [지금](kick) 은 바로
-const PLAUD_WAIT_MS = 6 * 3600e3;
+// PLAUD 전사를 기다림(HB 11/24 '나'): 고른 녹음에 PLAUD 전사가 없으면 녹음 뒤 1시간은 whisper 를 돌리지 않는다. [지금](kick) 은 바로
+// (HB 12/4 — 6시간 → 1시간. 6시간은 '초안까지' 고른 새 녹음이 반나절 '전사 중' 탭에 서 있게 했다)
+const PLAUD_WAIT_MS = 1 * 3600e3;
 function plaudWaitUntil(rec) { const r = rec || {}, b = Number.isFinite(r.c) ? r.c : r.t; return r.p || !Number.isFinite(b) ? 0 : b + PLAUD_WAIT_MS; }
 function waitPlaud(rec, nowMs) { const u = plaudWaitUntil(rec); return !!u && nowMs < u; }
 // whisper 가 같은 말을 되풀이했나(말소리가 거의 없는 짧은 녹음 — '모델은 모델의 모델입니다' 수십 줄): 같은 줄이 6번 넘게 · 또는 줄의 절반 넘게가 한 줄
@@ -937,7 +990,7 @@ function gdMove(settings, id, dir) {
 var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS, RENEW_MS, ALIVE_MS, DEFAULT_KW, KW_MAX, KW_LEN, DAY_CHOICES, DEFAULT_DAYS,
   MODELS, DEFAULT_MODEL, modelOf, modelUrl, READY, INSTALLS, CMD_WHAT, stripAnsi, durSec, parseRecent, parseFileDetail, apiMs, kst, kstLabel, durLabel, agoLabel,
   cleanKw, normKw, addKw, removeKw, kwHit, kwtOf, kwAdd, kwWhich, pickState, isPicked, tapPick, tapPick2, sttInfo, sttLabel, settingsOf, estMin, listView, macView, normMac, DEL_CAP, recPlan,
-  claimCheck, tryClaim, renew, finish, wantedJobs, CMD_STALE_MS, cmdFor, clean, fsEnc, fsDec, fsDoc,
+  claimCheck, tryClaim, renew, finish, wantedJobs, KICK_TTL_MS, KICK_ALL, kickAdd, kickPrune, wantNow, waitWhy, CMD_STALE_MS, cmdFor, clean, fsEnc, fsDec, fsDoc,
   CMD_WHILE_BUSY, DRIVE_DIR, WHISPER_BINS, PIPE, pipeArgv, parseAudioUrl, curlConf, parseProgress, SPACE_SPARE, needBytes, gbLabel, spaceCheck, spaceMsg,
   WORK_NEEDS, workBlock, txtName, kstIso, cleanText, txtOf, workLabel, TEST_SEC, speedsOf, perMinLabel, testView, FAIL_WAIT_MS,
   NAME_MAX, safeName, txtBase, uniqueName, nameFits, idFromTxt, txtBody, autoOn, canRemoveModel,
@@ -1483,6 +1536,10 @@ const IB_NAME = { view: '보기', copy: '복사', save: '받기', more: '다시 
 function ib(act, id) { return '<button class="ib" data-act="' + act + '" data-id="' + esc(id) + '" title="' + IB_NAME[act] + '" aria-label="' + IB_NAME[act] + '">' + ICON[act] + '</button>'; }
 // 녹음 한 줄 — 시안 B2 · D1. 끝난 것은 왼쪽 동그라미가 빈 채(눌러도 고름이 바뀌지 않음, HB 11/24) · 오른쪽에 상태 · 단추
 function macDoing(name) { const d = S.macs[name]; return d ? macView(d, now()).doing : ''; }
+// 기다림 까닭에 쓰는 Mac 모습(켜짐 · 자동 전사 · 녹음을 하는 중) — 'AI 초안 만드는 중' 은 전사를 막지 않는다
+function macInfo() { return aliveMacs().map(x => ({ alive: true, auto: autoOn(S.settings, x.name), busy: /녹음 받는|전사 중|드라이브에 쓰는|모델 시험/.test(x.doing) })); }
+// 이 녹음(또는 '모두')에 [지금] 을 보냈고 Mac 이 아직 받기 전인가(받은 뒤 1분까지) — 받은 뒤에는 Mac 이 시작될 때까지 들고 있으니 줄은 본래 까닭(앞 녹음 · …)을 보인다
+function kickedLately(id) { const t = now(); return Object.values(S.cmds).some(c => c.what === 'kick' && (!c.arg || c.arg === id) && Number.isFinite(c.at) && t - c.at < 5 * 60e3 && (c.st === 'new' || c.st === 'run' || c.st === 'ok' && c.arg === id && t - c.at < 60e3)); }
 function recHtml(r) {
   const done = r.job === 'done' && !r.gone, fin = r.job === 'done', rec = S.recs[r.id] || {}, isNew = S.seenPrev && Number.isFinite(rec.c) && rec.c > S.seenPrev;
   const stepName = { get: '받는 중', stt: '전사 중', drive: '드라이브에 쓰는 중' };
@@ -1498,8 +1555,10 @@ function recHtml(r) {
   else if (r.gone) { right = len + '<span class="s fail">드라이브에 없음</span><button class="lnk" data-act="redo" data-id="' + esc(r.id) + '">다시 전사</button>' + ib('more', r.id); sub = '드라이브에서 지운 것 같습니다 · 저절로 다시 하지 않습니다'; }
   else if (r.job === 'work') { right = len + '<span class="s work">' + (r.step === 'stt' ? sttLabel(sttInfo(macDoing(r.mac))) : stepName[r.step] || '하는 중') + (r.mac ? ' · ' + esc(r.mac) : '') + '</span>'; if (S.ws && S.ws.by[r.id]) sub = '<span class="tmp">임시 파일 ' + bytesLabel(S.ws.by[r.id]) + '</span>'; }
   else if (r.picked) { right = (r.job === 'fail' ? '<span class="s fail">실패</span>' : len) + '<button class="btn ghost sm" data-act="kick" data-id="' + esc(r.id) + '" title="켜진 Mac 이 30초 안에 시작">지금</button>';
-    sub = (r.job === 'fail' ? '실패: ' + esc(r.err || '') + ' — 한 시간 뒤 다시 합니다 · ' : '')
-      + (r.wait ? 'PLAUD 전사를 기다림 — ' + esc(kstLabel(r.wait, now()).replace(/^\d+\. \d+\. \(.\) /, '')) + ' 뒤 whisper · ' : r.p ? 'PLAUD 전사문을 가져옴 · ' : '전사 어림 ' + durLabel(r.est * 60) + ' · ')
+    // 왜 기다리는지 · 몇 시에 저절로 시작하는지(1204 B-A4) — 판단은 core waitWhy
+    const ww = waitWhy(r, macInfo(), now(), kickedLately(r.id));
+    sub = (ww ? '<span class="wwhy ' + ww.k + '">' + esc(ww.text) + '</span> · ' : '')
+      + (r.p ? 'PLAUD 전사문을 가져옴 · ' : ww && ww.k === 'plaud' ? '' : '전사 어림 ' + durLabel(r.est * 60) + ' · ')
       + (r.st === 'auto' ? '키워드 \'' + esc(r.hit) + '\' · ' : '') + (r.full ? '<b class="mdd">초안까지</b>' : '<b class="mdt">전사까지</b>') + (r.st === 'auto' ? '' : ' · 직접 고름'); }
   else right = (r.st === 'out' ? '<span class="s out">작업안함</span>' : '') + len;
   // 끝난 것(드라이브에 없음 포함)은 왼쪽 동그라미가 빈 채 · 눌러도 고름이 안 바뀜(HB 11/24)

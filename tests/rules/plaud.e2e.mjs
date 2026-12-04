@@ -15,7 +15,8 @@
 // (P3b) 파일 이름 = PLAUD 제목('YY-MMDD HH;MM 글') · 옛 f_….txt 를 새 이름으로 · PLAUD 에서 제목을 고치면 이름도 따라감 · Mac 마다 자동 전사(계기판 스위치)
 //   · 잠근 사본(계기판에서 암호 정하기 → 이 Mac 도우미에 저절로 · 틀린 키 거절 → 복사 · 받기 = 드라이브 본문) · 안 쓰는 모델 지우기 · ⑮ 임시 파일 크기(줄 · 합계) → 비우기.
 // ⑰ (P3d) 구글 드라이브 '온라인 전용'(내용을 못 읽음) — 이름으로 찾아 잘못된 '드라이브에 없음' 을 되돌리고 · 옛 녹음번호.txt 를 새 이름으로 · 새로 '없음' 으로 적지 않음
-// ⑱ (P3e) PLAUD 전사문 — 있으면 whisper 대신 가져와 'p' 이름 · P 알약 · 없으면 녹음 뒤 6시간 기다림 → [지금] 이면 whisper · whisper 로 만든 것에 PLAUD 전사가 생기면 바꿈 · 되풀이 전사는 W 빨강
+// ⑱ (P3e) PLAUD 전사문 — 있으면 whisper 대신 가져와 'p' 이름 · P 알약 · 없으면 녹음 뒤 1시간 기다림(HB 12/4) → [지금] 이면 whisper · whisper 로 만든 것에 PLAUD 전사가 생기면 바꿈 · 되풀이 전사는 W 빨강
+// ㉝ (1204 B-A) 이 Mac 이 모르는 녹음(다른 Mac 이 적은 줄)도 [지금] 한 번에 맡음 · [모두 지금 시작] 은 PLAUD 기다림 · 실패 기다림도 건너뜀 · 기다리는 줄에 까닭과 시작 때
 // ⑲ (P4) AI 초안 — 가짜 OpenAI: 틀린 열쇠 거절 · 열쇠는 그 Mac 에만(600) · 키워드 녹음은 저절로 · 규격에 걸리면 한 번 더 · 잠근 초안만 계정에 · 기록에 글 · 열쇠 없음
 //        · 계기판 초안 판 · 고칠 점 → 다시 만들기 · [승인] → 가짜 시트 'AI 입력대기' 한 줄(같은 녹음 두 번 안 넣음) · 지침 고치기 · 한도 실패 · 이 Mac 에 열쇠 넣기(화면)
 // ㉒ (1128 ①④) 지침 목록 · 지침 더하기(이름 · 연결 키워드 · 잠근 본문) · 키워드 녹음은 연결된 지침 · 키워드 없는 녹음은 [초안까지] 에서 고름(기본 심방) · 지우기 /
@@ -162,7 +163,7 @@ const wStarts = id => lines('wcalls').filter(l => l.includes(' ' + id + '.wav ')
 const driveTxts = () => { try { return fs.readdirSync(DRIVE).filter(f => f !== '메모.txt').sort(); } catch (_) { return []; } };
 
 try {
-  await adminSet('plaud/' + UID, { kw: ['심방'], days: 14 });
+  await adminSet('plaud/' + UID, { kw: ['심방'], days: 30 });   // 30일 — 아래 녹음 날짜(11/17 ~)가 박혀 있어 14일이면 12/1 부터 기간 밖으로 밀렸다(⑮ 가 멈춤, 12/4)
   const home = startHelper('home', 47931, { tools: true, drive: '내 드라이브', models: ['large-v3-turbo-q5_0', 'medium-q5_0'] });
   const hello = await until(() => fetch('http://127.0.0.1:47931/hello', { headers: { origin: 'http://127.0.0.1:8765' } }).then(r => r.json()));
   ok('① 도우미가 뜨고 판단 덩어리를 계기판 파일에서 떼어 옴', hello && hello.app === 'plaudhub' && !hello.paired && fs.existsSync(path.join(home.dir, 'core.js')), hello);
@@ -492,6 +493,8 @@ try {
     await pg.click('[data-act="kickall"]');
     const kc = await until(async () => { const d = await admin('plaud/' + UID + '/cmd'); const x = d && Object.values(d).find(c => c.what === 'kick' && c.mac === '집'); return x && x.st === 'ok' && x; }, 20000);
     ok('⑯ 모두 지금 시작 → 켜지고 자동 전사가 켜진 Mac(집)이 요청을 받음', !!kc && kc.mac === '집', kc);
+    const gK = await until(async () => { const d = await admin('plaud/' + UID + '/job/' + ID('g')); return d && d.st === 'done' && d; }, 30000);
+    ok('⑯ (1204) 모두 지금 시작은 실패 뒤 한 시간 기다림도 건너뜀 — 방금 실패한 g 를 바로 다시 해 끝냄', !!gK, gK);
     // ⑰ (P3d) 온라인 전용
     killGroup(home.ch); await sleep(500);
     fs.renameSync(path.join(DRIVE, NAME.f), path.join(DRIVE, ID('f') + '.txt'));   // P3 때 이름으로 되돌려 둠
@@ -509,7 +512,7 @@ try {
     const PT = '[00:01 - 00:05] Speaker 1: 지어낸 PLAUD 전사 글입니다\n[00:06 - 00:09] Speaker 2: 네 목사님';
     const R3 = JSON.parse(fs.readFileSync(RECF, 'utf8'));
     R3.push([ID('h'), '11-20 지어낸 셀 심방: 다음 모임', '2026-11-20T03:00:00', '5m00s', PT]);   // PLAUD 가 전사하며 'MM-DD …' 로 바꾼 제목
-    R3.push([ID('i'), '', iso(Date.now() - 3600e3), '3m00s']);   // 한 시간 전 녹음 · PLAUD 전사 없음
+    R3.push([ID('i'), '', iso(Date.now() - 20 * 60e3), '3m00s']);   // 20분 전 녹음 · PLAUD 전사 없음(기다림 1시간 — HB 12/4)
     fs.writeFileSync(RECF, JSON.stringify(R3));
     await userAdd(hb.idToken, 'plaud/' + UID + '/cmd', { mac: '집', what: 'refresh', st: 'new', at: Date.now() });
     const NH = '26-1120 12;00 p 지어낸 셀 심방; 다음 모임.txt';
@@ -527,8 +530,8 @@ try {
     await adminPatch('plaud/' + UID + '/job/' + ID('i'), { pick: 'in' });
     await sleep(5000);
     const iWait = await admin('plaud/' + UID + '/job/' + ID('i'));
-    const rowI = await until(async () => { const t = await pg.textContent('[data-id="' + ID('i') + '"]').catch(() => ''); return /PLAUD 전사를 기다림/.test(t) && t; }, 10000);
-    ok('⑱ PLAUD 전사가 없는 한 시간 전 녹음은 맡지 않고 기다림(계기판에 \'PLAUD 전사를 기다림 — … 뒤 whisper\')', iWait && !iWait.st && !!rowI && wStarts(ID('i')).length === 0, [iWait, rowI]);
+    const rowI = await until(async () => { const t = await pg.textContent('[data-id="' + ID('i') + '"]').catch(() => ''); return /PLAUD 전사를 기다리는 중 — 오[전후] \d+:\d\d에 저절로 whisper 로 시작합니다 · 바로 하려면 \[지금\]/.test(t) && t; }, 10000);
+    ok('⑱ PLAUD 전사가 없는 20분 전 녹음은 맡지 않고 기다림(계기판에 \'PLAUD 전사를 기다리는 중 — 오후 n:nn에 저절로 whisper 로 시작 · [지금]\')', iWait && !iWait.st && !!rowI && wStarts(ID('i')).length === 0, [iWait, rowI]);
     await pg.click('[data-id="' + ID('i') + '"] [data-act="kick"]');
     const iDone = await until(async () => { const d = await admin('plaud/' + UID + '/job/' + ID('i')); return d && d.st === 'done' && d; }, 40000);
     ok('⑱ [지금] → 기다리지 않고 whisper · src w · 되풀이 전사라 odd', !!iDone && iDone.src === 'w' && iDone.odd === true && wStarts(ID('i')).length === 1, iDone);
@@ -542,6 +545,27 @@ try {
     const NE = '26-1119 11;00 p 지어낸 셀 모임.txt';
     const eUp = await until(async () => { const d = await admin('plaud/' + UID + '/job/' + ID('e')); const fsx = driveTxts().filter(x => x.startsWith('26-1119 11;00')); return d && d.st === 'done' && d.src === 'p' && fsx.length === 1 && fsx[0] === NE && d; }, 60000);
     ok('⑱ whisper 로 만든 e 에 PLAUD 전사가 생기자 PLAUD 것으로 바꿈 — 파일 하나(p) · 내용 = PLAUD 전사', !!eUp && fs.readFileSync(path.join(DRIVE, NE), 'utf8').includes('e 의 PLAUD 전사'), [eUp, driveTxts().filter(x => x.startsWith('26-1119')), home2.log().slice(-1500)]);
+    // ㉝ (1204 B-A3 · A2) 이 Mac 이 아직 모르는 녹음 — 다른 Mac 이 방금 계정에 적은 것(이 Mac 의 목록 읽기는 10분마다)
+    //    예전: [지금] 을 받아도 모르는 녹음이라 버림 → HB 가 여러 번 눌러야 했다 · [모두 지금 시작] 은 PLAUD 기다림 녹음을 하나도 못 집었다
+    {
+      // 분이 서로 다르게(제목이 비면 파일 이름이 녹음 시각 — 같은 분이면 이름이 겹쳐 '이미 있음' 으로 본다) · ⑱ 의 i(20분 전)와도 다르게 · 뒤 시험이 쓰는 번호(o ~ s)와 겹치지 않게 v · w · x
+      const R6 = JSON.parse(fs.readFileSync(RECF, 'utf8')), tOf = { v: Date.now() - 27 * 60e3, w: Date.now() - 33 * 60e3, x: Date.now() - 39 * 60e3 };
+      for (const k of ['v', 'w', 'x']) R6.push([ID(k), '', iso(tOf[k]), '2m00s']);   // PLAUD 에는 있음(받기 · 전사 가능) — 집 Mac 은 아직 목록을 안 읽음
+      fs.writeFileSync(RECF, JSON.stringify(R6));
+      for (const k of ['v', 'w', 'x']) { const tr = Math.floor(tOf[k] / 1000) * 1000; await adminSet('plaud/' + UID + '/rec/' + ID(k), { n: '', t: tr, c: tr, d: 120, p: false }); }   // 다른 Mac 이 적은 줄인 척
+      for (const k of ['v', 'w', 'x']) await adminPatch('plaud/' + UID + '/job/' + ID(k), { pick: 'in', at: Date.now() });
+      await sleep(4000);
+      ok('㉝ 모르는 녹음 셋은 저절로는 안 맡음(집 Mac 은 아직 모름 · 알아도 PLAUD 기다림)', (await Promise.all(['v', 'w', 'x'].map(k => admin('plaud/' + UID + '/job/' + ID(k))))).every(d => d && !d.st));
+      const rowV = await until(async () => { const e = await pg.$('[data-id="' + ID('v') + '"] [data-act="kick"]'); return e; }, 15000);
+      await rowV.click();
+      const vDone = await until(async () => { const d = await admin('plaud/' + UID + '/job/' + ID('v')); return d && d.st === 'done' && d; }, 40000);
+      ok('㉝ [지금] 한 번 → 모르는 녹음이어도 계정에서 녹음 줄을 읽어 바로 맡아 끝냄', !!vDone && wStarts(ID('v')).length === 1 && /지금 시작 요청/.test(home2.log()), [vDone, home2.log().slice(-600)]);
+      const ww = await until(async () => { const t = await pg.textContent('[data-id="' + ID('w') + '"]').catch(() => ''); return /PLAUD 전사를 기다리는 중/.test(t) && t; }, 10000);
+      ok('㉝ 남은 둘은 계기판에 까닭 · 저절로 시작하는 때', !!ww, ww);
+      await pg.click('[data-act="kickall"]');
+      const wxDone = await until(async () => { const ds = await Promise.all(['w', 'x'].map(k => admin('plaud/' + UID + '/job/' + ID(k)))); return ds.every(d => d && d.st === 'done') && ds; }, 60000);
+      ok('㉝ [모두 지금 시작] 한 번 → 모르는 녹음 · PLAUD 기다림 녹음 둘 다 바로 끝냄', !!wxDone, wxDone || home2.log().slice(-800));
+    }
     // ⑲ (P4) AI 초안
     const aiPost = (port, k) => fetch('http://127.0.0.1:' + port + '/aikey', { method: 'POST', headers: { origin: 'http://127.0.0.1:8765', 'content-type': 'application/json' }, body: JSON.stringify({ k }) });
     ok('⑲ 열쇠 없는 동안: 키워드 녹음(a)은 초안 기다림(wait) · 이름 없는 녹음(i)은 아님', (await admin('plaud/' + UID + '/job/' + ID('a'))).dr === 'wait' && !(await admin('plaud/' + UID + '/job/' + ID('i'))).dr);
