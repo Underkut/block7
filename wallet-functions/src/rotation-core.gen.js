@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1203-4';
+const APP_VERSION = 'v. 26-1204-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3345,6 +3345,16 @@ function mtSaveCheck(prev, next, force) {
 /* ---- 타일 얼굴 · 알약 값 ----
    face = { chip(오른쪽 위 알약), head(작은 머리), title(큰 줄), sub(작은 줄), foot(아래 왼쪽), dots, pill(접힌 알약 값) }
    o = { data: { 열쇠: mtUnpack }, team, serve(gs 사본), today, hm, owner, files(고른 파일 열쇠들), attv(출석 현황), ch(교회 연결 상태 — chFace), cc(셀 케어 — ccFace) } */
+/* 사본이 아직 없을 때의 한 줄 — 단계마다 다른 말(1204): 계정에서 받는 중 → (HB) 구글 연결 필요 · 구글에서 읽는 중 · 읽기 준비 / (교역자) 아직 올라온 자료 없음.
+   o.heard = 계정 칸 중 이미 소식을 들은 열쇠들(없으면 들은 것으로 침) · o.reading = 지금 구글에서 읽는 중 · o.conn = 구글 연결 상태('no' · 'scope' = 연결 필요) */
+function mtWait(t, o) {
+  const n = (title, sub) => ({ state: 'none', chip: '', head: '', title, sub: sub || '', foot: '', pill: '' });
+  if (o.heard && !o.heard.includes(t.id)) return n('계정에서 받는 중입니다');
+  if (!o.owner) return n('아직 올라온 자료가 없습니다', 'HB 가 읽어 올리면 보입니다');
+  if (o.reading) return n('구글에서 읽는 중입니다');
+  if (o.conn === 'no' || o.conn === 'scope') return n('구글 연결이 필요합니다', '메뉴 → 개발 → 구글 자료');
+  return n('읽기를 준비하는 중입니다');
+}
 function mtFace(t, o) {
   o = o || {}; const p = (o.data || {})[t.id];
   if (t.st === 'ch') return chFace(t, o.ch, t.id === 'hand' && o.attv ? attHand(o.attv) : null, o.today);   // ⑨-3a 교회 보고 — 이어받을 내용엔 출석 현황 자동 한 줄(A3)도 함께
@@ -3354,13 +3364,13 @@ function mtFace(t, o) {
   if (t.st === 'rot') {
     const sun = visitSun(o.today), wk = gsWeek(t.id === 'bteam' ? o.team : null, t.id === 'bserve' ? o.serve : null, sun), mx = gsMain(wk, sun), b = gsBriefParts(mx);
     const has = !!gsJ(t.id === 'bteam' ? o.team : o.serve);
-    if (!has) return { state: 'none', chip: '', head: '', title: '아직 읽은 시트가 없습니다', sub: '', foot: '', pill: '' };
+    if (!has) return { state: 'none', chip: '', head: '', title: o.heard && !o.heard.includes(t.id) ? '계정에서 받는 중입니다' : o.owner ? '아직 읽은 시트가 없습니다' : '아직 올라온 표가 없습니다', sub: '', foot: '', pill: '' };
     const parts = b.parts.map(x => x.role + ' ' + x.names.join(' ')), md = mdOf(sun);
     return { state: 'ok', chip: md, head: (o.today === sun ? '오늘' : '이번 주일') + (mx && mx.label ? ' · ' + mx.label : ''), title: b.relay && !parts.length ? '분당 중계' : parts[0] || '아직 비어 있음', sub: parts.slice(1, 3).join(' · '),
       foot: wk.length ? '그 주 예배 ' + wk.length : '', dots: Math.min(wk.length, 6), pill: md + (b.parts[0] ? ' ' + b.parts[0].names[0] : '') };
   }
   if (!p) return o.owner && !(o.files || []).includes(t.id) ? { state: 'pick', chip: '고르기', head: '', title: '구글 ' + (t.st === 'doc' ? '문서' : '시트') + '를 골라 주세요', sub: '고른 파일만 읽습니다(쓰지 않음)', foot: '', pill: '고르기' }
-    : { state: 'none', chip: '', head: '', title: o.owner ? '읽는 중입니다' : '아직 HB 가 고르지 않았습니다', sub: '', foot: '', pill: '' };
+    : mtWait(t, o);
   if (p.type === 'doc') {
     const n = mtNow(p.m, o.today, o.hm), cnt = p.m.secs.reduce((a, s) => a + s.items.length, 0);
     if (!n) return { state: 'ok', chip: '', head: '', title: '비어 있는 문서', sub: '', foot: '', pill: '' };
