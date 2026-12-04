@@ -1462,9 +1462,11 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
       { id: 'v|2026-11-29', who: ['pa'], days: '토일', travel: [{ dir: 'down', mode: 'KTX' }] }, { id: 'v|2026-12-06', who: [], days: '토일' }] });
   const H = A.alertsOf(sb, TD), G = A.alertsOf(sb, TD, { staff: 'pa', bs: '2026-11-22' });
   sc.eq('㊷ HB 판에는 취소 기한 · 숙소 · 분당 · 일정 없는 주일이 있다', [H.items.some(x => x.kind === 'cancel'), H.items.some(x => x.kind === 'stay'), H.n.bd > 0, H.items.some(x => x.kind === 'novisit')], [true, true, true, true]);
-  sc.eq('㊷ 교역자 판: 겹침(남의 것도) · 확인 · 내 일정 교통편 · 상영 — 그 밖은 없다', J(G.items.map(x => [x.cat, x.kind, x.date])),
-    [['urgent', 'overlap', '2026-11-22'], ['busan', 'show', '2026-11-22'], ['chk', 'role', '2026-11-25'], ['busan', 'travel', '2026-11-29']]);
-  sc.eq('㊷ 교역자 판 개수: 분당 0', [G.n.urgent, G.n.busan, G.n.bd, G.n.chk], [1, 2, 0, 1]);
+  sc.eq('㊷ 교역자 판: 내 겹침 · 확인 · 내 일정 교통편 · 상영 — 남의 겹침(나나 11/22) · 남의 확인(마마 11/25)은 없다(1204 ②)', J(G.items.map(x => [x.cat, x.kind, x.date])),
+    [['busan', 'show', '2026-11-22'], ['busan', 'travel', '2026-11-29']]);
+  sc.eq('㊷ 교역자 판 개수: 분당 0', [G.n.urgent, G.n.busan, G.n.bd, G.n.chk], [0, 2, 0, 0]);
+  const Gb = A.alertsOf(sb, TD, { staff: 'pb' });
+  sc.eq('㊷ 그 겹침의 본인(나나) 판에는 있다', Gb.items.filter(x => x.kind === 'overlap').map(x => x.date), ['2026-11-22']);
   sc.eq('㊷ 사람 탭에 이름이 없는 교역자(빈 id)는 판이 HB 처럼 되지 않는다', A.alertsOf(sb, TD, { staff: '?' }).items.some(x => x.kind === 'cancel' || x.cat === 'bd'), false);
   // 화면 코드
   sc.eq('㊷ 교역자 판은 alertData 한 곳에서 staff 를 넘긴다 · 분당 알약은 HB 만', [/staff: isStaff\(\) \? \(myPid\(\) \|\| '\?'\) : ''/.test(HTML), /ALERT_CATS\.filter\(c => !isStaff\(\) \|\| c\[0\] !== 'bd'\)/.test(HTML)], [true, true]);
@@ -1886,7 +1888,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // (60) G2: 계정에 쓰는 곳은 gs 칸 둘(고른 파일 · 읽은 표)뿐 — 책 · 교역자 칸 · update 없음
   const sets = gs.match(/\.(set|update|delete)\(/g) || [];
   sc.eq('(60) 계정에 쓰는 곳: gsRef(…).set 셋(src · 표 · 읽은 때)뿐 · collection(\'gs\') 밖으로 안 씀 · update/delete 없음', [sets.length, (gs.match(/gsRef\([^)]*\)\.set\(/g) || []).length, /\.update\(|\.delete\(/.test(gs.replace(/delete GS\.res\[[^\]]+\]/g, '')), /collection\('(staff|img|ext)'\)/.test(gs), /FB\.db\.collection\('rota'\)\.doc\([^)]*\)\.set\(/.test(gs)], [3, 3, false, false, false]);
-  sc.eq('(60) HB 만 계정에 씀(owner) · 교역자는 표 둘 + 연락처(1123-T)만 듣고 src 는 안 들음', [/function gsCloudSrc\(o\) \{ if \(DEMO \|\| !FB\.user \|\| FB\.role !== 'owner'\) return;/.test(gs), /if \(!FB\.user \|\| FB\.role !== 'owner'\) \{ r\.saved = \{ state: 'off' \}; return; \}/.test(gs), /GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], MT_SRC\.map\(x => x\.k\), own \? \['src', 'attwhy'\] : \[\]\)/.test(gs), /listenGs\(u\.uid, true\)/.test(HTML), /listenGs\(team, false\)/.test(HTML)], [true, true, true, true, true]);
+  sc.eq('(60) HB 만 계정에 씀(owner) · 교역자는 표 둘 + 연락처(1123-T)만 듣고 src 는 안 들음', [/function gsCloudSrc\(o\) \{ if \(DEMO \|\| !FB\.user \|\| FB\.role !== 'owner'\) return;/.test(gs), /if \(!FB\.user \|\| FB\.role !== 'owner'\) \{ r\.saved = \{ state: 'off' \}; return; \}/.test(gs), /GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], MT_SRC\.map\(x => x\.k\), \['attwhy'\], own \? \['src'\] : \[\]\)/.test(gs), /listenGs\(u\.uid, true\)/.test(HTML), /listenGs\(team, false\)/.test(HTML)], [true, true, true, true, true]);
   sc.eq('(60) 미리보기 시트 채우기는 시트 칸(bteam · bserve)으로 판단 — 고른 파일에 at 칸이 생겨도', /if \(DEMO && !GS_SRC\.some\(x => gsFiles\(\)\[x\.k\]\)\) lsSet\(GS_KEY/.test(gs) && !/Object\.keys\(gsFiles\(\)\)/.test(gs), true);
   sc.eq('(60) 견주기는 지문(h)끼리 — 계정 문서를 JSON.stringify 로 견주지 않음(1117-F)', /JSON\.stringify\(S\.gs|JSON\.stringify\(d\.data\(\)/.test(gs), false);
   sc.eq('(60) 로그아웃 · 계정 바뀜이면 표 · 읽은 것 · 자동 시각을 비움(남의 표를 들고 있지 않게)', /function stopListen\(\) \{[^\n]*'unsubG'[^\n]*S\.gs = \{\}; GS\.res = \{\}; GS\.autoAt = 0; ktReset\(\); \}/.test(HTML), true);   // ktReset = 카톡 글 프리셋도(1123-B B3)
@@ -3479,7 +3481,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const pa4 = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')), ws4 = HTML.slice(HTML.indexOf('function whyCan('), HTML.indexOf('/* 안 오심 사유 끝 */'));
   sc.eq("(1202-2 ④) 화면 — '3 오래' 줄마다 N주 아래 사유 메뉴(HB 만 · whyCan) · 사유 알약 줄(④-b — 옛 사유별 명단 대신) · 항목 관리 · 저장은 gs/attwhy 한 칸(whyRef)뿐 — 책 · gs/att · 시트에 쓰지 않음 · HB 만 듣기(listenGs own)",
     [/whyBtn\(x\)/.test(pa4) && /whyCan\(\)/.test(pa4), /whyChips\(v\)/.test(pa4) && !/whyList\(/.test(HTML), /P\.whyEd/.test(pa4), /gsRef\('attwhy'\)/.test(ws4), /gsRef\('att'\)|saveBook|cloudSave|values:batchUpdate|:append/.test(ws4),
-      /own \? \['src', 'attwhy'\]/.test(HTML), /function whyCan\(\) \{ return DEMO \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(HTML)],
+      /\['attwhy'\], own \? \['src'\]/.test(HTML), /function whyCan\(\) \{ return DEMO \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(HTML)],
     [true, true, true, true, false, true, true]);
 
   // ── (1202-2 ④-b) 사유 차례 끌기 · '3 오래' 사유 알약 줄(HB 12/3) — 차례 = kinds 배열 차례(whyKindMove) · 알약 = [미정 n] + 사람이 있는 사유만 차례대로 · 켠 묶음의 분이 카드 · 점 그림에 ──
@@ -3864,6 +3866,33 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1202-U ⑤) 판단 정규식에 뒤돌아보기(?<= · ?<!) 없음(옛 아이폰 사파리) · 셀 케어 · 교회에 쓰는 것 그대로 · 셀리더 칸을 짐작해 읽지 않음',
     [/\(\?<[=!]/.test(m[1].slice(m[1].indexOf('const CH_NM_RE'), m[1].indexOf('function chLines('))), /leader_name|cell_leader|leader:\s*chText\(r\./.test(m[1]), /CH_FNS = \['busan_reports', 'busan_handover_list', 'minister_roster', 'weekly_submission_status', 'busan_handover_set_done', 'busan_cell_reports', 'busan_pastoral_notes'\]/.test(HTML)],
     [false, false, true]);
+}
+// (1204 ②) 교역자 계정 셋(HB 12/4) — ① 챙길 것은 자기 것만(숙소 · 성별 · 겹침 · 극동방송 동행) ② 헤더에 분당 기간도 ③ 안 오심 사유 알약 줄을 교역자도(켜고 끄기는 각자 기기 · 정하기는 HB 만). 지어낸 이름
+{
+  const TD = '2026-12-01';
+  const bk = A.normBook({ people: [{ id: 'pa', name: '가교역', roles: ['busan'] }, { id: 'pb', name: '나교역', roles: ['busan'] }],
+    visits: [{ id: A.visitId('2026-12-20'), who: ['pb'], days: '토일', stay: [{ kind: 'hotel', name: '호텔', status: 'done' }], travel: [{ dir: 'down', mode: 'KTX' }, { dir: 'up', mode: 'KTX' }] },
+      { id: A.visitId('2026-12-27'), who: ['pa'], days: '토일', stay: [{ kind: 'home', name: '댁', status: 'done' }], travel: [{ dir: 'down', mode: 'KTX' }, { dir: 'up', mode: 'KTX' }] }] });
+  A.setSex(bk, 'pa', 'm', 'u', 1); A.setSex(bk, 'pb', 'f', 'u', 1);
+  A.put(bk, 'marks', { id: 'm|2026-12-20', tags: ['극동방송'] }, 'u', 1);
+  const k = (o, kind) => A.alertsOf(bk, TD, o).items.filter(x => x.kind === kind).map(x => x.date);
+  sc.eq('(1204 ②-1) 숙소 · 성별: HB 는 둘 다 · 가교역(남)은 자기 12/27 만 · 나교역(여)은 자기 12/20 만 · 이름 없는 교역자(?)는 없음',
+    [k({}, 'sex'), k({ staff: 'pa' }, 'sex'), k({ staff: 'pb' }, 'sex'), k({ staff: '?' }, 'sex')], [['2026-12-20', '2026-12-27'], ['2026-12-27'], ['2026-12-20'], []]);
+  sc.eq('(1204 ②-1) 사람 칸이 없는 줄(극동방송 동행) — 그 부산 일정에 든 교역자에게만', [k({}, 'staff'), k({ staff: 'pa' }, 'staff'), k({ staff: 'pb' }, 'staff')], [['2026-12-20'], [], ['2026-12-20']]);
+  const strip = x => x.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
+  const ap = strip(HTML.slice(HTML.indexOf('function alertPanel('), HTML.indexOf('function alertPanel(') + 4000));
+  sc.eq('(1204 ②-2) 챙길 것 머리: 부산 · 분당 기간을 교역자에게도 (분당 갈래 알약은 그대로 HB 만)',
+    [/<span class="bs">부산 ~\$\{mdOf\(A\.toB\)\}<\/span><span class="bd">분당 ~\$\{mdOf\(A\.toD\)\}<\/span>/.test(ap), /isStaff\(\) \? '' : `<span class="bd">/.test(ap), /ALERT_CATS\.filter\(c => !isStaff\(\) \|\| c\[0\] !== 'bd'\)/.test(ap)], [true, false, true]);
+  const ws = strip(HTML.slice(HTML.indexOf('function whyCan('), HTML.indexOf('/* 안 오심 사유 끝 */'))), pa = strip(HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')));
+  sc.eq('(1204 ②-3) 사유 읽기는 모두(whyDoc 에 whyCan 없음) · 알약 줄은 누구나 · 사유 메뉴 · 항목 관리는 HB 만(wc) · 교역자 줄엔 사유 이름만 · 누름은 attws 만 교역자에게',
+    [/function whyDoc\(\) \{ return DEMO/.test(ws), /\$\{whyChips\(v\)\}/.test(pa), /wc \? whyBtn\(x\)/.test(pa) && /wc \? whyMenu\(v, x\)/.test(pa), /if \(P\.whyEd && whyCan\(\)\)/.test(pa), /atwb has ro/.test(pa),
+      /\(whyCan\(\) \|\| d\.act === 'attws'\) && whyClick\(t, d\)/.test(HTML), /!t\.dataset\.whyk \|\| !t\.closest\('#pane'\) \|\| !whyCan\(\)/.test(HTML)],
+    [true, true, true, true, true, true, true]);
+  sc.eq('(1204 ②-3) 교역자도 gs/attwhy 를 듣는다(읽기만) · src 는 HB 만 · 알약 켜고 끄기는 이 기기(PREF.attws · savePref) · 쓰기는 whySave 한 곳(gsRef) — whyCan 으로만 닿음',
+    [/\['attwhy'\], own \? \['src'\] : \[\]/.test(HTML), /PREF\.attws = on \?[^\n]*savePref\(\)/.test(ws), (HTML.match(/gsRef\('attwhy'\)/g) || []).length], [true, true, 1]);
+  const rules = fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8');
+  sc.eq("(1204 ②-3) 보안 규칙: gs 읽기에서 attwhy 를 막던 한 마디를 뺌(팀 교역자 읽기) · src 는 그대로 HB 만 · 쓰기는 HB 만",
+    [/match \/gs\/\{k\} \{\n\s+allow read:[^\n]*attwhy/.test(rules), /allow read: if isOwner\(\) \|\| \(k != 'src' && isMember\(\)\)/.test(rules), /match \/gs\/\{k\} \{\n\s+allow read:[^\n]*\n\s+allow write: if isOwner\(\);/.test(rules)], [false, true, true]);
 }
 // (1202-2 ②) 출석 현황 차트: 이름 자리 고르기(attLabels) — 이름끼리 · 점과 겹치지 않음 · 칸 밖으로 안 나감 · 화면 코드(사람마다 제 줄 · 빨간 줄 · 눈금은 자료에 맞춤)
 {

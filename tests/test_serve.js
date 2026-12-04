@@ -423,7 +423,7 @@ function svB0() { return Object.values(bd('2026-11', [cell('2026-11-22', '1', 'c
       /j\.part\.map\(k => \(k === 'tm' \? 'bteam' : 'bserve'\)\)/.test(g2), /listenGs\(team, false, keys\)/.test(g2), /gsRef\([^)]*\)\.set|collection\('gs'\)[^;]*\.(set|update|delete)\(/.test(g2), /function leaveServe\(\) \{[^\n]*serveGs\(''\)/.test(g2)],
     [true, true, true, true, false, true]);
   sc.eq('㉑ 코드: 듣는 표는 늘 정한 목록 안에서만(only 는 거르기만 — 넓히지 못함) · 부산 승인은 명단 · 책에 쓰지 않음',
-    [/const keys = GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], MT_SRC\.map\(x => x\.k\), own \? \['src', 'attwhy'\] : \[\]\)\.filter\(k => !only \|\| only\.includes\(k\)\)/.test(HTML), /if \(s\.kind === 'bs'\) \{ \/\* 부산[^}]*\*\/ \}\n    else if \(s\.kind === 'sv'\)/.test(HTML)], [true, true]);
+    [/const keys = GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], MT_SRC\.map\(x => x\.k\), \['attwhy'\], own \? \['src'\] : \[\]\)\.filter\(k => !only \|\| only\.includes\(k\)\)/.test(HTML), /if \(s\.kind === 'bs'\) \{ \/\* 부산[^}]*\*\/ \}\n    else if \(s\.kind === 'sv'\)/.test(HTML)], [true, true]);
   sc.eq('㉑ 같은 이름이면 미리 고름(빈칸 무시) · 성도 열쇠는 어느 꼴이든 같음', [A.svJoinCands('문소라', A.svBsNames(SV2, TM2, ['sv'])).pick, A.svBsKey('문 소라') === A.svBsKey('문소라')], ['문 소라', true]);
 }
 
