@@ -344,8 +344,9 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const v = A.macView({ id: '집', at: now - 60e3, doing: '쉼', v: A.HELPER_LATEST, ready: { brew: true, whisper: false } }, now);
   sc.eq('⑭ 1분 전 소식 = 켜짐', [v.alive, v.ago, v.doing], [true, '방금', '쉼']);
   sc.eq('⑭ 준비 상태 ✓ ✗ 모름', v.ready.filter(x => ['brew', 'whisper', 'model'].includes(x.k)).map(x => x.ok), [true, false, null]);
-  const w = A.macView({ id: '사무실', at: now - 7 * 60e3, doing: '목록 읽는 중', v: 'h. 26-1101-1' }, now);
-  sc.eq('⑭ 7분 소식 없음 = 꺼짐 · 낡은 도우미', [w.alive, w.doing, w.old], [false, '꺼짐', true]);
+  const w = A.macView({ id: '사무실', at: now - 13 * 60e3, doing: '목록 읽는 중', v: 'h. 26-1101-1' }, now);
+  sc.eq('⑭ 7분 전 소식은 아직 켜짐(1204 — 소식이 같으면 5분마다라 12분까지)', A.macView({ id: '사무실', at: now - 7 * 60e3, doing: '쉼', v: A.HELPER_LATEST }, now).alive, true);
+  sc.eq('⑭ 13분 소식 없음 = 꺼짐 · 낡은 도우미', [w.alive, w.doing, w.old], [false, '꺼짐', true]);
   sc.eq('⑭ 이름 다듬기', [A.normMac(' 집 '), A.normMac('a/b'), A.normMac(''), A.normMac('가'.repeat(13)), A.normMac('__x__')], ['집', '', '', '', '']);
   sc.eq('⑭ P4d 동그라미는 체크만 · 위 [전사까지] · [초안까지] 로 확정(길게 누르기 · 옮김 전환 · 되돌리기 줄 없음)', /data-act="commit" data-d="0"/.test(HTML) && /data-act="commit" data-d="1"/.test(HTML) && /case 'commit': return commitSel\(d\.d === '1'\)/.test(HTML) && !/LONG_MS|lvStart|unmove|contextmenu/.test(HTML), true);
   sc.eq('⑭ P4d 확정은 tapPick2(없음 · 초안이면 길게)로 pick + dr 만 쓴다', /tapPick2\('none', !!draft,/.test(HTML), true);
@@ -560,7 +561,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const HELPER = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8'), sd = /async function syncDrive[\s\S]*?\n}\n/.exec(HELPER)[0];
   sc.eq('㉔ 이름 바꾸기는 틀림없을 때만(sure) · 바꾼 이름은 기억', /if \(loc\.sure && !PH\.nameFits\(cur, base\)/.test(sd) && /rememberName\(id, to\)/.test(sd), true);
   sc.eq('㉔ 이름으로만 알아본 파일도 기억(제목이 바뀌어도 계속 찾음 — 온라인 전용 + PLAUD 제목 바꿈)', /else if \(D\.map\[id\] !== cur\) rememberName\(id, cur\)/.test(sd), true);
-  sc.eq('㉔ 있는데 \'드라이브에 없음\' 으로 적힌 것은 되돌림(gone: false)', /upd\(\['job', id\], \{ gone: false \}\)/.test(sd), true);
+  sc.eq('㉔ 있는데 \'드라이브에 없음\' 으로 적힌 것은 되돌림(gone: false)', /upd\(\['job', id\], \{ gone: false \}, \{ serverAt: true \}\)/.test(sd), true);
   sc.eq('㉔ 끝난 줄 · 드라이브에 없음 줄 모두 왼쪽 동그라미가 빈 채(눌러도 고름이 안 바뀜)', /fin = r\.job === 'done'/.test(HTML), true);
 }
 // ㉕ (P3e) PLAUD 전사문
@@ -662,7 +663,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉖ 초안은 잠가서만 계정에 · 시트에는 쓰지 않음(도우미에 sheets 주소 없음)', /PH\.encText\(st\.key, JSON\.stringify\(\{ md: got\.md/.test(HELPER) && !/sheets\.googleapis/.test(HELPER) && !/docName\('draft', id\), fields: \{ md/.test(HELPER), true);
   sc.eq('㉖ 규격은 심방 노트 파일에서 떼어 씀(두 벌 아님)', /new URL\('\.\.\/care\/index\.html', SITE\)/.test(HELPER) && !/function pkValidate/.test(HELPER), true);
   sc.eq('㉖ 실패 까닭에는 칸 자리만(값 · 이름 없음)', /split\(' — '\)\[0\]/.test(HELPER), true);
-  sc.eq('㉖ 집기 · 적기는 조건부 쓰기(두 Mac 겹침 · 그 사이 [다시 만들기])', /upd\(\['job', id\], \{ dr: 'run' \}, \{ pre: \{ updateTime: js\[id\]\._ut \}/.test(HELPER) && /upd\(\['job', id\], \{ dr: 'ok' \}, Object\.assign\(\{ del: \['dre'\] \}, ver \? \{ pre: \{ updateTime: ver \} \}/.test(HELPER), true);
+  sc.eq('㉖ 집기 · 적기는 조건부 쓰기(두 Mac 겹침 · 그 사이 [다시 만들기])', /upd\(\['job', id\], \{ dr: 'run' \}, \{ pre: \{ updateTime: js\[id\]\._ut \}/.test(HELPER) && /upd\(\['job', id\], \{ dr: 'ok' \}, Object\.assign\(\{ del: \['dre'\], serverAt: true \}, ver \? \{ pre: \{ updateTime: ver \} \}/.test(HELPER), true);
   sc.eq('㉖ 다시 전사해도 보낸 것(sent)은 남기고, 아니면 낡은 초안을 지움 — PLAUD 전사로 저절로 바꿀 때(keep)는 초안 · 상태 · 지침 그대로(1204)', /sent = j0\.dr === 'sent', hold = sent \|\| !!\(keep && j0\.dr\)/.test(HELPER) && /if \(hold\) jf\.dr = PH\.fsEnc\(j0\.dr\); if \(keep && j0\.gd\) jf\.gd = PH\.fsEnc\(j0\.gd\);/.test(HELPER) && /hold \? \[\] : \[\{ delete: docName\('draft', id\) \}\]/.test(HELPER), true);
   sc.eq('㉖ 계기판 승인: 같은 녹음 확인 → RAW 로 한 줄 → 다시 읽어 확인한 뒤에만 sent', /chk = await read\(\); if \(!chk\.ok\) throw[\s\S]*:append\?valueInputOption=RAW&insertDataOption=INSERT_ROWS[\s\S]*chk = await read\(\); if \(!chk\.ok \|\| !chk\.has\) throw[\s\S]*dr: 'sent'/.test(HTML), true);
   sc.eq('㉖ 계기판: 고칠 점 · 지침은 잠가서 계정에', /encText\(k, fb\.slice\(0, FB_MAX\)\); await dref\.set\(\{ fc: e\.c, fiv: e\.iv \}/.test(HTML) && /collection\('cfg'\)\.doc\('guide'\)\.set\(\{ c: e\.c, iv: e\.iv, v: 1 \}\)/.test(HTML), true);
@@ -834,10 +835,56 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉜ 계기판 줄 — 실패한 일감은 다시 할 때(retry = 실패 + 1시간)', lv.retry, now - 10 * 60e3 + H);
   sc.eq('㉜ 계기판 줄에 까닭(core waitWhy) · 지금 보내고 Mac 이 받기 전 · 바쁜 Mac 은 녹음 하는 일만(AI 초안은 아님)', /const ww = waitWhy\(r, macInfo\(\), now\(\), kickedLately\(r\.id\)\)/.test(HTML) && /busy: \/녹음 받는\|전사 중\|드라이브에 쓰는\|모델 시험\/\.test\(x\.doing\)/.test(HTML) && /c\.st === 'new' \|\| c\.st === 'run'/.test(HTML), true);
   // 도우미 — 모르는 녹음 · 모두 · 끝난 것 다시 안 읽기
-  sc.eq('㉜ 도우미: 모르는 녹음이면 계정의 녹음 줄을 그 자리에서 읽음 · 모두면 기간 안 녹음 줄을 한 번 읽어 더함', /if \(arg && !\(st\.recs && st\.recs\[arg\]\)\) \{ const r = await getDoc\('rec', arg\)/.test(HELPER) && /if \(!arg\) await recsAdd\(settings\)/.test(HELPER), true);
+  sc.eq('㉜ 도우미: 모르는 녹음이면 계정의 녹음 줄을 그 자리에서 읽음 · 모두면 기간 안 녹음 줄을 한 번 읽어 더함', /if \(arg && !\(st\.recs && st\.recs\[arg\]\)\) \{ const r = await getDoc\('rec', arg\)/.test(HELPER) && /if \(!arg\) \{ st\.jobFull = 0; await recsAdd\(settings\)/.test(HELPER), true);
   sc.eq('㉜ 도우미: 지금 요청은 그 차례 안에서 바로 맡기 · 초안도', /st\.lastJob = 0; st\.lastDraft = 0;/.test(/async function takeKick[\s\S]*?\n}\n/.exec(HELPER)[0]), true);
   sc.eq('㉜ 도우미: 끝난 것으로 기억한 녹음은 \'끝남\' 표시를 채워 넘김(맡기로 일감을 다시 읽지 않게)', /const now = serverNow\(\), J = doneMarks\(jobs\);/.test(HELPER) && /for \(const id of st\.done\) if \(!J\[id\]\) J\[id\] = \{ id, st: 'done' \}/.test(HELPER), true);
   sc.eq('㉜ 도우미: 맡기에 force(누른 녹음) · 맡으면 · 끝남 · 뺌 · 다른 Mac 이 맡음이면 내려놓음', /PH\.tryClaim\(jobIO, id, st\.mac, \{ force: id in st\.kicks \}\)/.test(HELPER) && /\['done', 'out', 'busy'\]\.includes\(c\.why\)\) delete st\.kicks\[id\]/.test(HELPER), true);
+}
+// ㉞ (1204 창 B-B) 읽기 줄이기 — 일감은 '바뀐 것만'(at) · 설정 3분 · 녹음 줄은 PLAUD 목록이 바뀔 때만 · 소식 5분 · 초안 3분
+{
+  const HELPER = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8');
+  const H = 3600e3, now = Date.UTC(2026, 11, 4, 5, 0), j = (st, x) => Object.assign({ st }, x || {});
+  sc.eq('㉞ 간격 — 설정 3분 · 일감 전부 · 녹음 줄 전부는 하루 한 번 · 겹침 10분 · 꺼짐 12분', [A.SET_MS, A.JOB_FULL_MS, A.REC_FULL_MS, A.JOB_OVERLAP_MS, A.ALIVE_MS], [3 * 60e3, 24 * H, 24 * H, 10 * 60e3, 12 * 60e3]);
+  // jobsApply — 바뀐 것만 합치기 · 전부 읽으면 새로
+  const C0 = { a: j('done'), b: j('done'), c: { pick: 'in' } };
+  let r = A.jobsApply(C0, { b: { pick: 'in' }, d: j('done') }, false);   // b = 다른 Mac 이 다시 전사(일감을 새로) · d = 새로 끝남
+  sc.eq('㉞ 바뀐 것만 — 합치고 끝남 · 안 끝남을 알려 줌(다른 Mac 의 다시 전사도)', [Object.keys(r.cache).sort().join(''), r.cache.b.st, r.done, r.undone, C0.b.st], ['abcd', undefined, ['d'], ['b'], 'done']);
+  r = A.jobsApply(C0, { a: j('done'), c: j('fail', { at: now }) }, true);
+  sc.eq('㉞ 전부 읽음 — 기억을 새로 · 사라진 일감(b)은 안 끝남으로', [Object.keys(r.cache).sort().join(''), r.done, r.undone.sort()], ['ac', ['a'], ['b', 'c']]);
+  sc.eq('㉞ 처음(기억 없음)도 됨', A.jobsApply(null, { a: j('work') }, false).undone, ['a']);
+  // 실패 뒤 다시 하기는 새 쓰기 없이 기억(at)만으로 — 실패를 적을 때 at 이 새로 찍혀 '바뀐 것' 으로 한 번 읽히고, 한 시간 뒤 맡는다
+  { const fr = { [ID('f')]: { id: ID('f'), n: '', t: now - 5 * H, c: now - 5 * H, d: 600, p: false } }, set = { kw: ['심방'], days: 14 };
+    const mem = A.jobsApply({ [ID('f')]: { st: 'work', mac: '집', pick: 'in', at: now - 20 * 60e3 } }, { [ID('f')]: { st: 'fail', mac: '집', pick: 'in', err: '전사 실패', at: now } }, false).cache;
+    sc.eq('㉞ 실패 뒤 다시 하기 — 기억한 실패(at)만으로 30분 뒤는 아직 · 61분 뒤 맡음 · 다른 Mac 도', [A.wantNow(fr, mem, set, '집', now + 30 * 60e3, {}), A.wantNow(fr, mem, set, '집', now + 61 * 60e3, {}), A.wantNow(fr, mem, set, '사무실', now + 61 * 60e3, {})], [[], [ID('f')], [ID('f')]]); }
+  sc.eq('㉞ 찾는 기준 = 지난번 읽기 − 10분(처음은 0)', [A.jobSince(now), A.jobSince(0), A.jobSince(undefined)], [now - 10 * 60e3, 0, 0]);
+  // recFp — 같은 목록이면 계정 녹음 줄을 다시 안 읽음
+  const rows = [{ id: ID('a'), name: '지어낸 심방', t: now, c: now, d: 60, p: false }, { id: ID('b'), name: '', t: now - H, c: now - H, d: 30, p: false }];
+  const fp = A.recFp(rows, 14), ch = f => A.recFp(rows.map((x, i) => i ? x : Object.assign({}, x, f)), 14);
+  sc.eq('㉞ 목록 지문 — 같으면 같음 · 제목 · 길이 · PLAUD 전사 · 기간 · 줄 수가 바뀌면 다름',
+    [A.recFp(rows.map(x => Object.assign({}, x)), 14) === fp, ch({ name: '고친 제목' }) === fp, ch({ d: 61 }) === fp, ch({ p: true }) === fp, A.recFp(rows, 30) === fp, A.recFp(rows.slice(1), 14) === fp],
+    [true, false, false, false, false, false]);
+  // 도우미 — 일감을 바꾸는 곳은 모두 at 을 파이어베이스 시계로
+  const jobUpd = HELPER.match(/upd\(\['job', id\],[^\n]*/g) || [];
+  sc.eq('㉞ 도우미: 일감 쓰기(upd job)는 모두 at = 파이어베이스 시계(serverAt)', jobUpd.length >= 5 && jobUpd.every(x => /serverAt: true/.test(x)), true, jobUpd.filter(x => !/serverAt: true/.test(x)));
+  sc.eq('㉞ 도우미: 다시 전사 · 지우기(일감 통째로 새로)도 at · 맡기 · 새로 찍기 · 끝은 jobIO(serverAt)',
+    /\{ update: \{ name: docName\('job', id\), fields: jf \}, updateTransforms: \[\{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' \}\] \}/.test(HELPER) && /upd\(\['job', id\], patch, \{ serverAt: true,/.test(HELPER) && (HELPER.match(/docName\('job', id\), fields/g) || []).length === 1, true);
+  const rj = /async function readJobs\(\) \{[\s\S]*?\n\}\n/.exec(HELPER)[0];
+  sc.eq('㉞ 도우미: 일감은 바뀐 것만(at >) · 하루 한 번 전부 · 새로 안 녹음만 따로 · 끝난 것 기억을 맞춤',
+    /queryColl\('job', 'at', 'GREATER_THAN', new Date\(PH\.jobSince\(st\.jobSeen\)\)\)/.test(rj) && /Date\.now\(\) - st\.jobFull > JOB_FULL_MS\(\)/.test(rj) && /!st\.jobKnown\.has\(id\)/.test(rj)
+    && /for \(const id of a\.undone\) \{ st\.done\.delete\(id\)/.test(rj) && /const jobs = await readJobs\(\);/.test(HELPER), true);
+  sc.eq('㉞ 도우미: \'끝난 것\' 기억을 목록마다 비우지 않음 · 시각은 파이어베이스 시각 값으로 견줌', !/st\.done\.clear\(\)/.test(HELPER) && /value instanceof Date \? \{ timestampValue: value\.toISOString\(\) \}/.test(HELPER), true);
+  sc.eq('㉞ 도우미: [모두 지금 시작] · 목록 새로 읽기 요청 = 일감 전부 대조', /if \(!arg\) \{ st\.jobFull = 0;/.test(HELPER) && /c\.what === 'refresh'\) \{ st\.lastList = 0; st\.recFp = ''; st\.jobFull = 0;/.test(HELPER), true);
+  const rs = /async function readSettings\(fresh\) \{[\s\S]*?\n\}\n/.exec(HELPER)[0], tk = /async function tick\(\) \{[\s\S]*?\n\}\n/.exec(HELPER)[0];
+  sc.eq('㉞ 도우미: 설정은 3분마다 · 요청을 처리하면 바로 · 못 읽으면 지난 것',
+    /Date\.now\(\) - st\.lastSet < SET_MS\(\)\) return st\.set;/.test(rs) && /return st\.set \|\| \{\};/.test(rs) && /if \(await doCmds\(settings\)\) settings = await readSettings\(true\);/.test(tk) && !/getDoc\(\)/.test(tk), true);
+  const rl = /async function refreshList\(settings\) \{[\s\S]*?\n\}\n/.exec(HELPER)[0];
+  sc.eq('㉞ 도우미: PLAUD 목록이 같으면 계정 녹음 줄을 안 읽음(하루 한 번은 전부) · 목록 읽는 동안 소식을 따로 안 씀',
+    /if \(st\.recs && fp === st\.recFp && Date\.now\(\) - st\.recFull < REC_FULL_MS\(\)\)/.test(rl) && rl.indexOf('fp === st.recFp') < rl.indexOf("queryColl('rec'") && !/beat\(true\)/.test(rl), true);
+  sc.eq('㉞ 도우미: 소식 5분(바뀌면 바로) · 초안 3분', /const BEAT_MS = envMs\('PLAUDHUB_BEAT_MS', 5 \* 60e3\)/.test(HELPER) && /const DRAFT_MS = envMs\('PLAUDHUB_DRAFT_MS', 3 \* 60e3\)/.test(HELPER), true);
+  // 계기판 — 일감 쓰기는 모두 jobAt(at = 파이어베이스 시계) · 초안을 청하면 AI Mac 에 '지금'
+  const sets = HTML.match(/collection\('job'\)\.doc\([^)]*\)\.set\([^\n]*/g) || [];
+  sc.eq('㉞ 계기판: 일감 쓰기는 모두 at 을 함께(jobAt)', sets.length >= 5 && sets.every(x => /\.set\(jobAt\(/.test(x)) && /function jobAt\(data\) \{ return Object\.assign\(\{\}, data, \{ at: firebase\.firestore\.FieldValue\.serverTimestamp\(\) \}\); \}/.test(HTML), true, sets);
+  sc.eq('㉞ 계기판: 초안을 청하면 켜진 AI Mac 에 \'지금\'(3분 차례를 기다리지 않게)', /for \(const m of aiMacs\(\)\) if \(macView\(m, now\(\)\)\.alive\) sendCmd\(m\.id, 'kick', id, true\);/.test(HTML), true);
 }
 sc.done();
 })().catch(e => { console.error(e); process.exit(1); });
