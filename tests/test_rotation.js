@@ -3439,7 +3439,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     ['4 52 1 2', '3 52 1 2', '52 52 1 2', '4 52 1 2', '7 30 1 2', '10 20 1 2', '4 52 1 5', '4 52 1 2.3', '4 52 2 3', '4 52 1 2']);
   const pa3 = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')), rs3 = HTML.slice(HTML.indexOf('function attRs('), HTML.indexOf('/* 범위 슬라이더 끝 */')), pg3 = HTML.slice(HTML.indexOf('function paneGest('), HTML.indexOf('function paneGest(') + 900);
   sc.eq("(1202-2 ③-c) 화면 — '4 꾸준' 안 '띄엄띄엄 꾸준히 오시는 분' 카드 · 바로가기 알약 · 손잡이 둘 범위 슬라이더 두 개(횟수 · 간격 차이, role=slider) · 놓을 때 이 기기(PREF.attc · savePref)에 · 손가락을 칸 없이 따라감(움직일 땐 반올림 안 한 자리) · 판 손짓과 안 엉킴 · 셈은 attViewOf · 타일 얼굴도 같은 기준",
-    [/띄엄띄엄 꾸준히 오시는 분/.test(pa3) && /attSecHead\('at-s4'[\s\S]*\$\{spCard\}/.test(pa3), /attRs\('n'/.test(pa3) && /attRs\('r'/.test(pa3) && /role="slider"/.test(HTML), /'at-s4sp', '띄엄띄엄'/.test(pa3),
+    [/띄엄띄엄 꾸준히 오시는 분/.test(pa3) && /attSecHead\('at-s4'[\s\S]*\$\{spCard\}/.test(pa3), /attRs\('n'/.test(pa3) && /attRs\('r'/.test(pa3) && /role="slider"/.test(HTML), /'at-s5sp', '띄엄띄엄'/.test(pa3),
       /PREF\.attc = attCfg\([^\n]*savePref\(\)/.test(rs3) && /mtPaint\('att'\)/.test(rs3) && /setPointerCapture/.test(rs3), /--a', \(f\[0\] \* 100\)/.test(rs3), /closest\('\.atrs'\)/.test(pg3) && /\.atrs\{[^}]*touch-action:none/.test(HTML),
       /attView\(p\.m, PREF\.attc(, [^)]*)?\)/.test(HTML), /attc: PREF\.attc/.test(HTML), /attFace\(attView\(p\.m, o\.attc\)\)/.test(HTML), /d\.act === 'att(sp|cv)'/.test(HTML)],
     [true, true, true, true, true, true, true, true, true, false]);
@@ -3532,7 +3532,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [11, 11, ['매주:11', '거의 매주:9-10', '자주:6-8', '가끔:3-5', '드물게:1-2', '0번:0'], ['매주:다온,하람', '거의 매주:라온', '자주:나래', '가끔:시우,이든', '드물게:도하', '0번:유나'], 9, ['꾸준|다온,라온|하람', '자주|나래|', '가끔|이든|도하', '안 오심|유나|시우']]);
   const rkJs = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')), rkCd = HTML.slice(HTML.indexOf('function attRankCard('), HTML.indexOf('function paneAtt('));
   sc.eq('(1202-2 ⑤) 화면 — 맨 앞 카드가 4 꾸준 제목 바로 뒤 · 기존 카드(주일만 · 저녁까지) 앞 · 이름은 접지 않음(details · 더 보기 · 펼치기 없음) · 이름 알약은 attp 로 사람 판 · 맨 위 알약 \'많은 순\' · 칸 위 한 줄 행 이름 + 두 열(.atrkh 가 한 줄 전체)',
-    [/attSecHead\(\'at-s4\', \'4\', \'꾸준히 오시는 분\', \'[^\']*\'\) \+ attRankCard\(v\) \+ `<div class="atcard"><div class="atcamps">/.test(rkJs), (rkCd.match(/<details|더 보기|펼치기|hidden/g) || []).length, /data-act="attp"/.test(rkCd), /\[\'at-s4rk\', \'많은 순\'/.test(rkJs) && /id="at-s4rk"/.test(rkCd),
+    [/attSecHead\(\'at-s5\', \'5\', \'꾸준히 오시는 분\', \'[^\']*\', attIb\(\'s5\'\)\) \+ attRankCard\(v\) \+ `<div class="atcard"><div class="atcamps">/.test(rkJs), (rkCd.match(/<details|더 보기|펼치기|hidden/g) || []).length, /data-act="attp"/.test(rkCd), /\[\'at-s5rk\', \'많은 순\'/.test(rkJs) && /id="at-s5rk"/.test(rkCd),
       /\.atrkh\{grid-column:1\/-1/.test(HTML) && /\.atrkg\{[^}]*repeat\(2,minmax\(0,1fr\)\)/.test(HTML), /최근 12주 출석 많은 순/.test(rkJs)],
     [true, 0, true, true, true, true]);
 }
@@ -3893,6 +3893,67 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const rules = fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8');
   sc.eq("(1204 ②-3) 보안 규칙: gs 읽기에서 attwhy 를 막던 한 마디를 뺌(팀 교역자 읽기) · src 는 그대로 HB 만 · 쓰기는 HB 만",
     [/match \/gs\/\{k\} \{\n\s+allow read:[^\n]*attwhy/.test(rules), /allow read: if isOwner\(\) \|\| \(k != 'src' && isMember\(\)\)/.test(rules), /match \/gs\/\{k\} \{\n\s+allow read:[^\n]*\n\s+allow write: if isOwner\(\);/.test(rules)], [false, true, true]);
+}
+// (1204 ③) 출석 현황 1-4 ~ 1-7(HB 12/4) — 3 '오랜만에 오신 분'(손잡이 둘 슬라이더 둘: 오신 때 몇 주 전 · 그 전 연속 몇 주 빠짐 · 줄 글 'n주 전 m주 만에', 4주 넘으면 달) ·
+//   '4 오래' 점 그림 x축 뒤집기(왼쪽 = 오래전 · 오른쪽 = 최근) · 사람 줄 사유 = '안 오심' 아래 알약(되돌리기 알약 없음 — 고른 알약을 다시 누르면 미정) · 설명 글은 ⓘ 팝업 · '5 꾸준' 화살표에 옮긴 분 이름. 이름은 모두 지어낸 것
+{
+  const c3 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c3);
+  vm.runInContext(m[1] + ';this.T = { ATT_C, attCfg, attView, attModel, attReadResp, attSpan, attAgo, attBackTxt, attInfo, addDays, attDemoModel };', c3);
+  const T = c3.T, END = '2026-11-29', wkOf = i => T.addDays(END, -7 * i), SVN = ['금요 예배', '주일 1부 대예배', '주일 2부 대예배', '라이프라인 예배'];
+  const md = d => +d.slice(5, 7) + '. ' + +d.slice(8, 10), ts = (d, h) => d.slice(0, 4) + '. ' + +d.slice(5, 7) + '. ' + +d.slice(8, 10) + ' ' + (h < 12 ? '오전 ' : '오후 ') + ((h % 12) || 12) + ':00:00';
+  const sheet = (ppl, o) => { o = o || {}; const names = Object.keys(ppl), W = o.W || 52;
+    const rows = [['타임스탬프', '예배 날짜', '작성자', '예배 이름', '출석\n인원'].concat(names, ['특이 사항 (결석, 온라인 참석 등)'])];
+    for (let i = 0; i < W; i++) { const sun = wkOf(i), hb = o.held ? o.held(i) : 13;
+      for (let s = 0; s < 4; s++) { if (!(hb & (1 << s))) continue; const d = s === 0 ? T.addDays(sun, -2) : sun;
+        rows.push([ts(d, 12 + s), md(d), '가온 목사', SVN[s], ''].concat(names.map(n => ((ppl[n](i) || 0) & (1 << s) ? 'O' : '')), [''])); } }
+    return rows; };
+  const V = (ppl, o, cfg) => T.attView(T.attModel(T.attReadResp(sheet(ppl, o)), null, null, '출석부'), cfg);
+  const cf = o => { const c = T.attCfg(o); return [c.bkLo, c.bkHi, c.awLo, c.awHi].join(' '); };
+  sc.eq("(1204 ③) 기준 다듬기(attCfg) — 오신 때 0 ~ 12주 전(기본 0 ~ 2) · 그 전 빠짐 2 ~ 52주(기본 4 ~ 52) · 정수 · 아래 > 위면 맞바꿈 · 글자는 기본값 · 띄엄띄엄 값은 그대로",
+    [cf(null), cf({ bkLo: 5, bkHi: 1 }), cf({ bkHi: 99, awLo: 0, awHi: '가' }), cf({ awLo: 10.6, awHi: 8 }), T.attCfg({ sparse: 6 }).sparse, T.attCfg({ bkHi: 4 }).rhi],
+    ['0 2 4 52', '1 5 4 52', '0 12 2 52', '0 2 8 11', 6, 2]);
+  sc.eq("(1204 ③) 기간 글 — 4주까지는 주 · 넘으면 달(반올림, 1달부터) · 12달부터 해 · 오신 때는 이번 주 · 지난주 · n주 전",
+    [[1, 4, 5, 9, 13, 26, 52, 60].map(T.attSpan), [0, 1, 2, 4, 6].map(T.attAgo)],
+    [['1주', '4주', '1달', '2달', '3달', '6달', '1년', '1년 2달'], ['이번 주', '지난주', '2주 전', '4주 전', '1달 전']]);
+  const PP = { '돌아옴': i => (i === 1 || (i >= 20 && i <= 40) ? 4 : 0), '이번주': i => (i === 0 || i >= 7 ? 4 : 0), '연달아': i => (i <= 2 || i >= 15 ? 4 : 0), '짧게': i => (i === 0 || i >= 3 ? 4 : 0),
+    '늘봄': () => 4, '먼옛': i => (i === 0 ? 4 : 0), '새봄': i => (i === 0 || i === 5 ? 4 : 0), '띄엄': i => (i % 5 === 0 ? 4 : 0), '옛적': i => (i === 30 ? 4 : 0) };
+  const base = sheet(PP); base.push([ts(wkOf(60), 12), md(wkOf(60)), '가온 목사', SVN[2], ''].concat(Object.keys(PP).map(n => (n === '먼옛' ? 'O' : '')), ['']));   // 먼옛 = 52주 창 앞에 한 번 오신 분(창 밖 기록)
+  const vb = cfg => T.attView(T.attModel(T.attReadResp(base), null, null, '출석부'), cfg), v0 = vb(null), rn = v => v.ret.map(x => x.n);
+  const bt = n => { const x = v0.ret.find(y => y.n === n); return x ? T.attBackTxt(x) : null; };
+  sc.eq("(1204 ③) 오랜만에 오신 분 — 그 전 4주 이상 빠졌다가 이번 주 ~ 2주 전에 오신 분 · 최근에 오신 차례(같으면 오래 빠진 분 먼저) · 짧게(2주) · 늘 · 새가족 · 띄엄띄엄(평소 간격) · 처음 한 번만 오신 분(옛적)은 뺌",
+    [rn(v0), v0.P.find(x => x.n === '띄엄').sp, v0.newf.map(x => x.n)], [['먼옛', '이번주', '돌아옴', '연달아'], true, ['새봄']]);
+  sc.eq("(1204 ③) 줄 글 'n주 전 m주 만에'(m = 빠진 주 + 1 · 4주 넘으면 달) · 창(52주) 앞에만 오셨던 분은 아는 만큼 '넘게' · 오신 뒤 또 오셨으면 '그 뒤 n번 더'",
+    [bt('이번주'), bt('돌아옴'), bt('연달아'), bt('먼옛'), v0.ret.map(x => x.bk.away + (x.bk.far ? '+' : '') + '/' + x.bk.ago + '/' + x.bk.after)],
+    ['이번 주 2달 만에', '지난주 4달 만에', '2주 전 3달 만에 · 그 뒤 2번 더', '이번 주 1년 넘게 만에', ['51+/0/0', '6/0/0', '18/1/0', '12/2/2']]);
+  sc.eq("(1204 ③) 손잡이 — 오신 때 이번 주만 · 빠짐 10주 이상 · 빠짐 2 ~ 5주(짧게 · 띄엄띄엄은 빼고) · 빠짐 위 끝을 52 밑으로 내리면 '넘게' 분도 아는 만큼으로 견줌",
+    [rn(vb({ bkHi: 0 })), rn(vb({ awLo: 10 })), rn(vb({ awLo: 2, awHi: 5 })), rn(vb({ awHi: 40 }))], [['먼옛', '이번주'], ['먼옛', '돌아옴', '연달아'], ['짧게'], ['이번주', '돌아옴', '연달아']]);
+  const vh = V({ '이번주': i => (i === 0 || i >= 7 ? 4 : 0) }, { held: i => (i === 3 ? 0 : 13) });
+  sc.eq("(1204 ③) 기록 없는 주(폼을 안 적은 주)는 빠진 주로 안 셈(6 → 5주) · 셈은 다른 묶음(챙길 분 · 갑자기 · 오래)을 건드리지 않음",
+    [vh.ret.map(x => x.n + x.bk.away), JSON.stringify(v0.care.map(x => x.n)) === JSON.stringify(T.attView(T.attModel(T.attReadResp(base), null, null, '출석부'), { bkHi: 12, awLo: 2 }).care.map(x => x.n))], [['이번주5'], true]);
+  const dv = T.attView(T.attDemoModel(END));
+  sc.eq("(1204 ③) 미리보기 출석부에도 오랜만에 오신 분(지어낸 이름) — 이번 주 · 2주 전", dv.ret.map(x => x.n + ' ' + T.attBackTxt(x)), ['소다윤 이번 주 4달 만에', '채이든 2주 전 3달 만에 · 그 뒤 1번 더']);
+  const inf = T.attInfo(v0);
+  sc.eq("(1204 ③) ⓘ 설명 글 — 묶음마다 하나(0 ~ 5 · 많은 순 · 띄엄띄엄) · 기준 값이 글에 들어감(이 기기 기준)",
+    [Object.keys(inf).sort(), /4주 이상 빠지셨다가/.test(inf.s3) && /이번 주 ~ 2주 전/.test(inf.s3), /1년\(52주\)에 4 ~ 52번/.test(inf.sp), /최근 8주 중 주일 6번 이상/.test(inf.s5)],
+    [['rk', 's0', 's1', 's2', 's3', 's4', 's5', 'sp'], true, true, true]);
+  // 화면 자리
+  const strip = x => x.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, ''), pa = strip(HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')));
+  const ws = strip(HTML.slice(HTML.indexOf('function whyCan('), HTML.indexOf('/* 안 오심 사유 끝 */'))), rs = strip(HTML.slice(HTML.indexOf('function attRs('), HTML.indexOf('/* 범위 슬라이더 끝 */')));
+  const order = [['at-s0', '0', '전체 한눈에'], ['at-s1', '1', '최근 갑자기 빠진 분'], ['at-s2', '2', '새가족'], ['at-s3', '3', '오랜만에 오신 분'], ['at-s4', '4', '오래 안 오시는 분'], ['at-s5', '5', '꾸준히 오시는 분']]
+    .map(([id, no, nm]) => pa.indexOf(`attSecHead('${id}', '${no}', '${nm}'`));
+  sc.eq("(1204 ③) 화면 차례 0 전체 → 1 갑자기 → 2 새가족 → 3 오랜만 → 4 오래 → 5 꾸준 · 3 에 손잡이 둘 슬라이더 둘(b · g) · 바로가기 '오랜만' · 놓으면 이 기기(PREF.attc)에만 · 끄는 동안 명 수",
+    [order.every((x, i) => x > 0 && (!i || x > order[i - 1])), /attRs\('b'/.test(pa) && /attRs\('g'/.test(pa), /\['at-s3', '오랜만', v\.ret\.length/.test(pa), /PREF\.attc = attCfg\(nc\); savePref\(\)/.test(rs) && !/gsRef|cloudSave|saveBook/.test(rs), /#at-s3c \.atsph b/.test(rs), /attBackTxt\(x\)/.test(pa)],
+    [true, true, true, true, true, true]);
+  sc.eq("(1204 ③) 4 오래 점 그림 x축 뒤집기 — 왼쪽 = 오래전 · 오른쪽 = 최근(1 - 비율) · 옅은 칸(6주 넘게)은 왼쪽 · 글 '왼쪽일수록 오래'",
+    [/const X = a => L \+ \(w - L - 10\) \* \(1 - Math\.min\(a, mxX\) \/ mxX\)/.test(pa), /왼쪽일수록 오래/.test(pa), /오른쪽일수록 오래/.test(pa), /x="\$\{X\(mxX\)\}" y="10" width="\$\{X\(ATT_C\.dMax\) - X\(mxX\)\}"/.test(pa)], [true, true, false, true]);
+  sc.eq("(1204 ③) 사람 줄 사유 — '안 오심' 아래 알약(꺾쇠 그림 없음 · 교역자는 같은 알약 모양 글자만) · 메뉴에 '되돌리기' 알약 없음 · 고른 알약을 다시 누르면 미정 · 항목 관리는 그대로",
+    [/`<b>\$\{x\.gap\}주<\/b>안 오심` : ''\) \+ \(wc \? whyBtn\(x\)/.test(pa), !/<svg/.test(ws.slice(ws.indexOf('function whyBtn('), ws.indexOf('function whyMenu('))), /되돌리기/.test(ws.slice(ws.indexOf('function whyMenu('), ws.indexOf('function whyChips('))), /cur && cur\.id === d\.k \? '' : d\.k/.test(ws), /data-act="attwed"/.test(ws),
+      /\.atwb\{[^}]*border-radius:99px/.test(HTML) && /\.atwb\{[^}]*display:flex/.test(HTML), /atwb has ro/.test(pa)],
+    [true, true, false, true, true, true, true]);
+  sc.eq("(1204 ③) ⓘ 팝업 — 묶음 제목 · 카드 머리에 ⓘ(data-act=\"atinfo\") · 긴 설명 글은 카드에서 빠짐 · 바깥 누름 · 다시 그리기 · 판 닫기에 닫힘 · '5 꾸준' 화살표 아래 옮긴 분 이름(누르면 그분 판)",
+    [(pa.match(/attIb\('/g) || []).length >= 7, /손잡이를 끌어 바꾸면 이 기기에만 저장됩니다/.test(pa), /이름을 누르면 그분 출석 판/.test(pa), /closest\('#atinfo,\[data-act="atinfo"\]'\)\)\) atInfoClose\(\)/.test(HTML), /function renderPane\(\) \{[^\n]*atInfoClose\(\)/.test(HTML),
+      /<b>→ \$\{v\.up\.length\}<\/b>저녁까지로<div class="atfn">\$\{nmf\(v\.up\)\}<\/div>/.test(pa) && /<b>← \$\{v\.down\.length\}<\/b>주일만으로<div class="atfn">\$\{nmf\(v\.down\)\}<\/div>/.test(pa)],
+    [true, false, false, true, true, true]);
 }
 // (1202-2 ②) 출석 현황 차트: 이름 자리 고르기(attLabels) — 이름끼리 · 점과 겹치지 않음 · 칸 밖으로 안 나감 · 화면 코드(사람마다 제 줄 · 빨간 줄 · 눈금은 자료에 맞춤)
 {
