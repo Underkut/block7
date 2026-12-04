@@ -54,8 +54,8 @@ const PH = (() => { const html = fs.readFileSync(path.join(ROOT, 'plaudhub', 'in
   const c = { console, Math, JSON, Number, Object, Set, Map, Array, String, Date, RegExp, Promise, Error, crypto: globalThis.crypto, TextEncoder, TextDecoder, btoa, atob }; vm.createContext(c); vm.runInContext(code + ';this.__PH=PH', c); return c.__PH; })();
 const admin = async p => { const r = await fetch(DOCS + '/' + p, { headers: { authorization: 'Bearer owner' } }); if (r.status === 404) return null; const j = await r.json(); return j.documents ? Object.fromEntries(j.documents.map(d => { const o = PH.fsDoc(d); return [o.id, o]; })) : (j.fields || j.name ? PH.fsDoc(j) : {}); };
 const adminSet = (p, v) => { const f = {}; for (const k of Object.keys(v)) f[k] = PH.fsEnc(v[k]); return fetch(DOCS + '/' + p, { method: 'PATCH', headers: { authorization: 'Bearer owner', 'content-type': 'application/json' }, body: JSON.stringify({ fields: f }) }); };
-// 몇 칸만 고침(at 은 파이어베이스 시각 값으로)
-const adminPatch = (p, v) => { const f = {}; for (const k of Object.keys(v)) f[k] = k === 'at' ? { timestampValue: new Date(v[k]).toISOString() } : PH.fsEnc(v[k]);
+// 몇 칸만 고침(at 은 파이어베이스 시각 값으로). 일감(job)은 지금 계기판처럼 at 을 늘 함께 — 도우미는 '바뀐 것만'(at) 읽는다(1204). at 을 주면 그 값(시간 되돌리기 흉내)
+const adminPatch = (p, v) => { if (/\/job\//.test(p) && !('at' in v)) v = Object.assign({}, v, { at: Date.now() }); const f = {}; for (const k of Object.keys(v)) f[k] = k === 'at' ? { timestampValue: new Date(v[k]).toISOString() } : PH.fsEnc(v[k]);
   return fetch(DOCS + '/' + p + '?' + Object.keys(v).map(k => 'updateMask.fieldPaths=' + k).join('&'), { method: 'PATCH', headers: { authorization: 'Bearer owner', 'content-type': 'application/json' }, body: JSON.stringify({ fields: f }) }); };
 const userAdd = (tok, coll, v) => { const f = {}; for (const k of Object.keys(v)) f[k] = PH.fsEnc(v[k]); return fetch(DOCS + '/' + coll, { method: 'POST', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ fields: f }) }); };
 
@@ -151,7 +151,8 @@ const startHelper = (name, port, o = {}) => {
     const fd = fs.openSync(path.join(md, m.file), 'w'); fs.ftruncateSync(fd, m.mb * 1e6); fs.closeSync(fd); }   // 빈 큰 파일(실제 공간은 안 씀)
   const env = Object.assign({}, process.env, { PATH: bin + (o.tools ? ':' + tools : '') + ':' + process.env.PATH, PLAUDHUB_DIR: dir, PLAUDHUB_PORT: String(port), PLAUDHUB_SITE: 'http://127.0.0.1:' + SITE_PORT + '/plaudhub/',
     PLAUDHUB_TOKEN_URL: AUTH + '/securetoken.googleapis.com/v1/token', PLAUDHUB_FS_HOST: FS, PLAUDHUB_DEV_ORIGIN: 'http://127.0.0.1:8765', HOME: dir,
-    PLAUDHUB_TICK_MS: '1000', PLAUDHUB_EVICT: o.evict || '', PLAUDHUB_JOB_MS: '1500', PLAUDHUB_RENEW_MS: '2000', PLAUDHUB_FAKE_FREE_FILE: path.join(dir, 'fakefree'), PLAUDHUB_OPENAI_URL: 'http://127.0.0.1:' + AI_PORT + '/v1', PLAUDHUB_DRAFT_MS: '1500', no_proxy: '127.0.0.1,localhost', NO_PROXY: '127.0.0.1,localhost' });
+    PLAUDHUB_TICK_MS: '1000', PLAUDHUB_SET_MS: '1000', PLAUDHUB_JOB_FULL_MS: '15000',   // 설정은 시험에서 바로바로 · 일감 전부 대조는 15초마다(시험은 at 을 과거로 돌려 '31분 소식 없음' 을 흉내 — 바뀐 것만 읽기로는 못 봄. 실제로는 기억한 at 이 그대로 늙어 30분 뒤 이어받음)
+     PLAUDHUB_EVICT: o.evict || '', PLAUDHUB_JOB_MS: '1500', PLAUDHUB_RENEW_MS: '2000', PLAUDHUB_FAKE_FREE_FILE: path.join(dir, 'fakefree'), PLAUDHUB_OPENAI_URL: 'http://127.0.0.1:' + AI_PORT + '/v1', PLAUDHUB_DRAFT_MS: '1500', no_proxy: '127.0.0.1,localhost', NO_PROXY: '127.0.0.1,localhost' });
   const ch = spawn(process.execPath, [path.join(ROOT, 'plaudhub', 'helper.mjs')], { env, detached: true }); let logs = '';
   ch.stdout.on('data', d => logs += d); ch.stderr.on('data', d => logs += d); kids.push(ch);
   return { dir, port, name, ch, log: () => logs, free: v => fs.writeFileSync(path.join(dir, 'fakefree'), String(v)) };
@@ -424,7 +425,7 @@ try {
     ok('⑬ 일하는 동안 맡은 시각을 새로 찍음(renew)', ew && ew2 && ew2.at > ew.at && ew2.mac === ew.mac, [ew && ew.at, ew2 && ew2.at]);
     const dead = ew && (ew.mac === '집' ? home : office), live = dead === home ? office : home;
     if (dead) killGroup(dead.ch);
-    await adminPatch('plaud/' + UID + '/mac/' + ew.mac, { at: Date.now() - 10 * 60e3 });   // 죽은 Mac 의 마지막 소식이 10분 전인 것처럼(계기판은 6분 넘으면 '꺼짐')
+    await adminPatch('plaud/' + UID + '/mac/' + ew.mac, { at: Date.now() - 15 * 60e3 });   // 죽은 Mac 의 마지막 소식이 15분 전인 것처럼(계기판은 12분 넘으면 '꺼짐' — 1204)
     await pg.click('[data-act="auto"][data-mac="집"]');   // 집을 다시 켬 → 꺼진 사무실 일감을 이어받음
     await until(async () => { const d = await admin('plaud/' + UID); return d && d.auto && d.auto['집'] === true; }, 10000);
     await adminPatch('plaud/' + UID + '/job/' + ID('e'), { at: Date.now() - 31 * 60e3 });   // 31분 동안 소식이 없던 것처럼

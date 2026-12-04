@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1204-1 -->
+<!-- PLAUDHUB v. 26-1204-2 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -204,16 +204,21 @@ select.field{appearance:auto}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1204-1";
+const APP_VERSION = "v. 26-1204-2";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1204-1';
+const HELPER_LATEST = 'h. 26-1204-2';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
 const ID_RE = /^[A-Za-z0-9_]{8,64}$/;   // 녹음 번호(지금은 f_ + 16진수 32자). 보안 규칙도 같은 꼴만 받는다
 const LEASE_MS = 30 * 60 * 1000;          // 맡은 Mac 이 이만큼 소식이 없으면 다른 Mac 이 이어받는다
 const RENEW_MS = 5 * 60 * 1000;           // 일하는 동안 맡은 시각을 새로 찍는 간격(긴 녹음 — HB 결정 ④)
-const ALIVE_MS = 6 * 60 * 1000;           // 도우미는 2분마다 소식을 남긴다 — 6분 넘게 없으면 '꺼짐'
+const ALIVE_MS = 12 * 60 * 1000;          // 도우미는 소식이 같으면 5분마다(바뀌면 바로) 남긴다 — 12분 넘게 없으면 '꺼짐'(1204 비용 줄이기 — 예전 2분 · 6분)
+// (1204 비용 줄이기) 도우미가 계정을 읽는 간격 — 쉬는 두 Mac 이 하루 읽기의 대부분이었다(쿼리 통계 12/3)
+const SET_MS = 3 * 60e3;                 // 설정 문서 — 예전 30초마다. 요청(cmd)을 처리하면 그 자리에서 새로
+const JOB_FULL_MS = 24 * 3600e3;         // 일감 전부 대조는 하루 한 번(+ 처음 · [모두 지금 시작] · 목록 새로 읽기 요청) — 그 사이에는 바뀐 것만
+const JOB_OVERLAP_MS = 10 * 60e3;        // '바뀐 것만' 은 지난번 읽은 때보다 10분 앞부터(시계 어긋남 · 늦게 들어온 쓰기를 놓치지 않게 — 겹쳐 다시 읽는 것은 몇 개뿐)
+const REC_FULL_MS = 24 * 3600e3;         // 계정 녹음 줄 전부 읽기는 PLAUD 목록이 바뀌었을 때 + 하루 한 번
 const DEFAULT_KW = ['심방'];
 const KW_MAX = 20, KW_LEN = 20;
 const DAY_CHOICES = [7, 14, 30], DEFAULT_DAYS = 14;
@@ -562,6 +567,23 @@ function wantedJobs(recs, jobs, settings, mac, now) {
    예전에는 요청을 받은 그 차례에 한 번만 보고 버렸다: 이 Mac 이 아직 모르는 녹음(다른 Mac 이 방금 계정에 적은 것)이면 그냥 사라졌고,
    [모두 지금 시작](녹음 번호 없음)은 기다리는 녹음을 하나도 건너뛰지 못했다. 이제는 Mac 이 '지금 해 달라' 는 녹음 목록(kicks = { 녹음번호: 누른 때 })을
    **시작될 때까지** 들고 있다 — 누군가 맡거나 · 끝나거나 · 빠지거나 · KICK_TTL_MS 가 지나면 내려놓는다. */
+/* (1204 비용 줄이기) 일감 읽기를 '바뀐 것만' — 예전: 3분마다 끝나지 않은 녹음의 일감을 모두 + 10분마다 '끝난 것' 기억을 비워 전부 다시.
+   이제: 처음 · 하루 한 번만 전부, 그 사이에는 '맡은 시각(at)이 지난번 읽은 때 이후' 인 일감만 찾는다(한 칸 조건 — 콘솔 색인 필요 없음).
+   그래서 일감을 바꾸는 곳은 **모두 at 을 파이어베이스 시계로 새로 쓴다**(계기판 고르기 · 빼기 · 초안 요청 · 보냄, 도우미 맡기 · 새로 찍기 · 끝 · 실패 ·
+   드라이브에 없음 · 초안 · 다시 전사). 보안 규칙은 이미 '파이어베이스 시계면' at 을 받는다(atOk) — 규칙 · 색인을 안 고친다.
+   낡은 계기판이 at 없이 쓴 것은 하루 한 번 전부 읽을 때 잡힌다([모두 지금 시작] 을 누르면 그 자리에서). updateTime 으로는 조회를 거를 수 없다. */
+// 읽은 일감을 기억에 합친다(full = 전부 읽음 — 기억을 새로) → 끝난 번호 · 안 끝난 번호(도우미의 '끝난 것' 기억을 맞춤 — 다른 Mac 의 다시 전사 · 지우기도 여기서 앎)
+function jobsApply(cache, got, full) {
+  const old = cache || {}, C = full ? {} : Object.assign({}, old), done = [], undone = [];
+  for (const [id, j] of Object.entries(got || {})) { C[id] = j; (j && j.st === 'done' ? done : undone).push(id); }
+  if (full) for (const id of Object.keys(old)) if (!(id in C)) undone.push(id);
+  return { cache: C, done, undone };
+}
+// '바뀐 것만' 찾을 때 기준(파이어베이스 시계 천분의 1초) — 지난번 읽기 시작에서 겹침만큼 앞
+function jobSince(seen) { return Math.max(0, (Number(seen) || 0) - JOB_OVERLAP_MS); }
+// PLAUD 목록이 지난번과 같은지 — 같으면 계정의 녹음 줄을 다시 읽지 않는다(예전 10분마다 기간 안 줄 전부)
+function recFp(rows, days) { return JSON.stringify([days, (rows || []).map(r => [r.id, r.name, r.t, r.c, r.d, !!r.p])]); }
+
 const KICK_TTL_MS = 6 * 3600e3, KICK_ALL = '*';
 // arg = 녹음 번호(그것만) · '' = 고른 녹음 전부(KICK_ALL 표 — 일감을 읽은 뒤 kickPrune 이 '고른 · 아직 시작 안 한 것' 으로 푼다).
 // 모르는 번호도 일단 든다(도우미가 계정에서 그 녹음 줄을 읽어 온다)
@@ -987,7 +1009,7 @@ function gdMove(settings, id, dir) {
   if (i < 0 || j < 0 || j >= l.length) return l; const t = l[i]; l[i] = l[j]; l[j] = t; return l;
 }
 
-var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS, RENEW_MS, ALIVE_MS, DEFAULT_KW, KW_MAX, KW_LEN, DAY_CHOICES, DEFAULT_DAYS,
+var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS, RENEW_MS, ALIVE_MS, SET_MS, JOB_FULL_MS, JOB_OVERLAP_MS, REC_FULL_MS, jobsApply, jobSince, recFp, DEFAULT_KW, KW_MAX, KW_LEN, DAY_CHOICES, DEFAULT_DAYS,
   MODELS, DEFAULT_MODEL, modelOf, modelUrl, READY, INSTALLS, CMD_WHAT, stripAnsi, durSec, parseRecent, parseFileDetail, apiMs, kst, kstLabel, durLabel, agoLabel,
   cleanKw, normKw, addKw, removeKw, kwHit, kwtOf, kwAdd, kwWhich, pickState, isPicked, tapPick, tapPick2, sttInfo, sttLabel, settingsOf, estMin, listView, macView, normMac, DEL_CAP, recPlan,
   claimCheck, tryClaim, renew, finish, wantedJobs, KICK_TTL_MS, KICK_ALL, kickAdd, kickPrune, wantNow, waitWhy, CMD_STALE_MS, cmdFor, clean, fsEnc, fsDec, fsDoc,
@@ -1193,6 +1215,8 @@ async function lockSubmit() {
 // 고르기(HB 11/25) — 새 녹음의 동그라미는 체크만(이 화면 안에서만, 저장하지 않음). 위에 뜨는 [전사까지] · [초안까지] · [작업안함] 을 눌러야 확정 → 일감 { pick: in (+ dr: wait) }(tapPick2)
 // 이미 고른 줄(할 것)을 누르면 뺀다 — pick out · 미리 적은 dr wait 도 함께 지움
 function selPrune(rows) { for (const id of [...S.sel]) { const r = rows.find(x => x.id === id); if (!r || r.picked || r.job) S.sel.delete(id); } }
+// (1204) 일감을 바꿀 때는 언제나 맡은 시각(at)도 파이어베이스 시계로 — 도우미가 '지난번 이후 바뀐 일감' 만 묻는다(core jobsApply 위 설명)
+function jobAt(data) { return Object.assign({}, data, { at: firebase.firestore.FieldValue.serverTimestamp() }); }
 function pickWrite(id, w) {   // 화면 쪽 일감을 바꾸고 계정에 쓸 칸을 돌려준다
   const prev = S.jobs[id] || null, job = Object.assign({}, prev || { id }, { pick: w.pick }), data = { pick: w.pick };
   if (w.dr === 'wait') { job.dr = 'wait'; data.dr = 'wait'; } else if (w.dr === 'del') { delete job.dr; if (!DEMO) data.dr = firebase.firestore.FieldValue.delete(); }
@@ -1203,7 +1227,7 @@ async function setPick(id, st) {
   if (!isPicked(st)) { if (S.sel.has(id)) S.sel.delete(id); else S.sel.add(id); return render(); }   // 체크만
   const data = pickWrite(id, tapPick2(st, false, S.jobs[id] || null)); render();
   if (DEMO) return;
-  try { await base().collection('job').doc(id).set(data, { merge: true }); }
+  try { await base().collection('job').doc(id).set(jobAt(data), { merge: true }); }
   catch (e) { toast('고르지 못했습니다\n' + (e.message || '')); }
 }
 // (1128 ①) [초안까지] — 키워드에 안 걸린 녹음이고 더한 지침이 있으면 먼저 지침을 묻는다(기본 = 심방). gd = 고른 지침
@@ -1213,7 +1237,7 @@ async function commitSel(draft, gd, only) {
   for (const id of ids) S.sel.delete(id);
   const ws = ids.map(id => [id, pickWrite(id, Object.assign(tapPick2('none', !!draft, S.jobs[id] || null), draft && gd ? { gd } : {}))]); render();
   if (DEMO) return;
-  try { await Promise.all(ws.map(([id, data]) => base().collection('job').doc(id).set(data, { merge: true }))); }
+  try { await Promise.all(ws.map(([id, data]) => base().collection('job').doc(id).set(jobAt(data), { merge: true }))); }
   catch (e) { toast('고르지 못했습니다\n' + (e.message || '')); }
 }
 // 작업안함(HB 11/28) — 체크한 새 녹음을 한꺼번에 '하지 않음' 으로: 일감 pick out(새 녹음에서 빠지고 전체에만 남음)
@@ -1221,7 +1245,7 @@ async function skipSel() {
   const ids = [...S.sel]; S.sel.clear(); if (!ids.length) return render();
   const ws = ids.map(id => [id, pickWrite(id, { pick: 'out', dr: '' })]); render();
   if (DEMO) return;
-  try { await Promise.all(ws.map(([id, data]) => base().collection('job').doc(id).set(data, { merge: true }))); }
+  try { await Promise.all(ws.map(([id, data]) => base().collection('job').doc(id).set(jobAt(data), { merge: true }))); }
   catch (e) { toast('처리하지 못했습니다\n' + (e.message || '')); }
 }
 async function sendCmd(mac, what, arg, quietOk) {
@@ -1283,7 +1307,7 @@ async function draftOf(id) {
   return (DRAFT[id] = JSON.parse(await decText(k, d.data())));
 }
 function openDraft(id) { openPane({ kind: 'draft', id, fb: '', err: '', loading: false, seen: null }); }
-// 초안 만들기 · 다시 만들기 — 일감에 'wait' 만 적으면 열쇠가 있는 Mac 이 1분 안에 집는다. 고칠 점은 잠가서 초안 문서에
+// 초안 만들기 · 다시 만들기 — 일감에 'wait' 를 적고 열쇠가 있는 켜진 Mac 에 '지금' 을 보내면 30초 안에 집는다(안 보내도 3분 안). 고칠 점은 잠가서 초안 문서에
 async function drMake(id, again, gd) {
   if (!again && !gd && gdAsk(S.recs[id], S.settings)) return openPane({ kind: 'gdpick', ids: [id], then: 'make', sel: GD_BASE });   // (1128 ①) 지침 고르기
   if (DEMO) return toast('미리보기에서는 보내지 않습니다');
@@ -1293,7 +1317,8 @@ async function drMake(id, again, gd) {
     const dref = base().collection('draft').doc(id), del = firebase.firestore.FieldValue.delete();
     if (fb) { const e = await encText(k, fb.slice(0, FB_MAX)); await dref.set({ fc: e.c, fiv: e.iv }, { merge: true }); }
     else await dref.update({ fc: del, fiv: del }).catch(() => { });   // 고칠 점 없이 다시 = 처음부터
-    await base().collection('job').doc(id).set(Object.assign({ dr: 'wait', dre: del }, gd ? { gd } : {}), { merge: true });
+    await base().collection('job').doc(id).set(jobAt(Object.assign({ dr: 'wait', dre: del }, gd ? { gd } : {})), { merge: true });
+    for (const m of aiMacs()) if (macView(m, now()).alive) sendCmd(m.id, 'kick', id, true);   // (1204) 초안 차례(3분)를 기다리지 않고 30초 안에
     delete DRAFT[id]; if (S.pane && S.pane.kind === 'draft') S.pane.fb = '';
     toast((fb ? '고칠 점을 넣어 다시 만듭니다' : again ? '초안을 처음부터 다시 만듭니다' : 'AI 초안을 만들라고 보냈습니다') + '\n' + (aiMacs().some(m => macView(m, now()).alive) ? '1 ~ 3분쯤 걸립니다' : 'OpenAI 열쇠가 있는 Mac 이 켜지면 만듭니다'));
   } catch (e) { toast('보내지 못했습니다\n' + (e.message || '')); }
@@ -1331,7 +1356,7 @@ async function drApprove(id) {
       chk = await read(); if (!chk.ok || !chk.has) throw new Error('넣은 줄을 다시 읽어 확인하지 못했습니다\n시트를 열어 봐 주세요');
       toast('대기함 접수 완료 (아직 기록 저장 전)\n심방 노트에서 열어 확인하고 저장해 주세요');
     }
-    await base().collection('job').doc(id).set({ dr: 'sent' }, { merge: true });
+    await base().collection('job').doc(id).set(jobAt({ dr: 'sent' }), { merge: true });
   } catch (e) { toast('대기함에 넣지 못했습니다\n' + (e.message || '')); }
   S.apBusy = false; renderPane();
 }
