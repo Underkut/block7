@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1204-1';
+const APP_VERSION = 'v. 26-1204-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1457,7 +1457,7 @@ const AL_COL = { bno: 'who', away: 'who', role: 'who', gone: 'who', twice: 'who'
 function alertsOf(book, today, o) {
   o = o || {}; const e0 = alertEnd(today), endB = isYmd(o.endB) ? o.endB : e0, endD = isYmd(o.endD) ? o.endD : e0;   // 갈래마다 끝날(2b) — 없으면 두 달
   const end = endB > endD ? endB : endD, pm = peopleMap(book), out = [], inR = (d) => isYmd(d) && d >= today && d <= end;   // 겹침 · 확인은 긴 쪽
-  const st = typeof o.staff === 'string' && o.staff ? o.staff : null;   // 교역자 판(1117-Z 2c): 겹침 · 확인 + 자기 부산 일정 교통편 · 상영만 — 금액 · 취소 기한 · 숙소 · 분당 빈 자리 · 인도 · 일정 없는 주일은 HB 만
+  const st = typeof o.staff === 'string' && o.staff ? o.staff : null;   // 교역자 판(1117-Z 2c · 1204 ②): 자기 겹침 · 확인 + 자기 부산 일정 교통편 · 상영만 — 금액 · 취소 기한 · 숙소 · 분당 빈 자리 · 인도 · 일정 없는 주일은 HB 만
   const add = (cat, kind, date, main, sub, go, to, t) => out.push({ cat, kind, date, t: t || '', main, sub: sub || '', go, to, dd: dDay(today, date) });
   const vs = live(book.visits), who = (v) => whoText(book, v.who, '', pm), vsub = (v) => [mdOf(v.date) + ' 부산', who(v), v.title].filter(Boolean).join(' · ');
   // 급함 — 취소 기한 (숙소마다)
@@ -1465,6 +1465,7 @@ function alertsOf(book, today, o) {
   // 겹침(빨강 → 급함) · 확인 거리(노랑 → 확인)
   for (const c of conflicts(book, today, end, today, o.ext).concat(leadOfferClash(book, o.ext, today, end), worshipClash(book, o.ext, today, end))) {
     if (c.kind === 'stay' || !inR(c.date)) continue;   // 숙소 미정은 부산 갈래에서 (기준 하나: 두 달)
+    if (st && !(c.pid ? c.pid === st : c.visit && vs.some(v => v.id === c.visit && v.who.includes(st)))) continue;   // 교역자 판은 자기 것만(1204 ②, HB 12/4) — 남의 숙소 · 성별 · 겹침 ✗ · 사람이 없는 줄(극동방송 동행)은 자기 부산 일정일 때만
     const to = c.slot ? { pick: c.slot } : vs.some(v => v.id === c.visit) ? Object.assign({ visit: c.visit, col: AL_COL[c.kind] || '' }, c.kind === 'sex' ? { i: c.i } : {}) : { newvisit: c.date };
     add(c.level === 'bad' ? 'urgent' : 'chk', c.kind, c.date, conflictText(book, c, pm), c.kind === 'worship' ? (c.tentative ? '예배팀 미정' : '예배팀') : AL_SUB[c.kind] || '',
       to.pick ? '고르기 판' : to.newvisit ? '부산 일정 더하기' : '부산 일정 판', to);

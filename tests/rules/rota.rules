@@ -34,7 +34,7 @@ service cloud.firestore {
         allow read: if isOwner() || isMember();
       }
       match /gs/{k} {
-        allow read: if isOwner() || (k != 'src' && k != 'attwhy' && isMember()) || (k == 'bserve' && bsPart('sv')) || (k == 'bteam' && bsPart('tm'));
+        allow read: if isOwner() || (k != 'src' && isMember()) || (k == 'bserve' && bsPart('sv')) || (k == 'bteam' && bsPart('tm'));
         allow write: if isOwner();
       }
       match /sv/{k} {
