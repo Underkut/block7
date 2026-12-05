@@ -62,7 +62,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   ATTR_MANAGED, FORM_REMOVE_MAX, parseAttrRows, planAttrSync, formUpdateRequests, placeQuestionRequest, etcCandidates, rowHasId, trashHeadState, backupMatches,
   ymdAdd, daysBetween, weekStartOf, monthCells, relDay, buildModel, filterVisits, filterOptions, peopleList, strip10, weeklyDepth, roleHeat, splitPeriods, countBy, ARCHIVE_DEFAULT, glanceModel, attMark,
   ATT_TAB, ATT_HEAD, ATT_SVC, parseAttendText, parseAttend, attendOf, attHabit, seatRecent, attRow, attPatch, validateAttend, attendOnlyPeople, prayMarkIndex, prayPeople, prayJoin, attQuiet, ATT_QUIET_DAYS,
-  ATT_OPT_TAB, ATT_OPT_FIELDS, ATT_OPT_MAX, attOptDefaults, attWithText, attWithList, attWithJoin, attWithToggle, attRoleList, attOptsParse, attOptsUse, attOptsRows, attOptAdd, attOptRemove, attOptRename, attOptMove, svcTimeParse, svcTimeText, svcTimeHit, svcPick, attOptSetTime, SVC_PRE, svcKind, svcOffset, svcPreOf, svcPreFill, svcNowList, pillFold, splitNames, attDays, formQOf, PAY_DEFAULT, verNum, isNewer, isDevEmail, optsParse, optsRows, VIS_OPT_TAB, VIS_OPT_FIELDS, visOptDefaults, visOptsUse, recentNames, cellToken, cellGroups, CELL_SB_KEY, QN_TAB, QN_HEAD, QN_MAX, qnParse, qnEncode, qnDecode, parseQnTab, qnPlan, qnB7Text, qnSubs,
+  ATT_OPT_TAB, ATT_OPT_FIELDS, ATT_OPT_MAX, attOptDefaults, attWithText, attWithList, attWithJoin, attWithToggle, attRoleList, attOptsParse, attOptsUse, attOptsRows, attOptAdd, attOptRemove, attOptRename, attOptMove, svcTimeParse, svcTimeText, svcTimeHit, svcPick, attOptSetTime, SVC_PRE, svcKind, svcOffset, svcPreOf, svcPreFill, svcNowList, pillFold, NG_TABS, nameCho, nameGroupOf, nameGroups, splitNames, attDays, formQOf, PAY_DEFAULT, verNum, isNewer, isDevEmail, optsParse, optsRows, VIS_OPT_TAB, VIS_OPT_FIELDS, visOptDefaults, visOptsUse, recentNames, cellToken, cellGroups, CELL_SB_KEY, QN_TAB, QN_HEAD, QN_MAX, qnParse, qnEncode, qnDecode, parseQnTab, qnPlan, qnB7Text, qnSubs,
   groupCanon, parseWho, whoKeys, whoMerge, whoRemove, whoShort, splitNotes, joinNotes, visitPreview, personNote, cellFind, cellPeople, groupFromHistory,
   NX_COLS, NX_TABS, ACT_NX, NX_PRIO, NX_BASIS, CELL_MAX, NX_LIVE, nxReady, nxPlan, qnMerge, qnText, cfgView, nameCands, newRowValues, editPatch, recordCells, qnEncode,
   PK_VER, PK_AI_HEAD, pkValidate, pkJsonText, pkParse, mdToPacket, pkDate, pkCleanName, pkNormText, pkHash, pkDraft, pkAttrIssues, pkApplyAttrs, pkLinkCands, pkBodyNames, pkLinkRows, pkLinkOpen, pkResolve, pkNewPeople, pkDups, pkMeetDup, parseMeetTab, parseRosterTab, pkEtcText, pkActRows, pkUnadopted, pkRecordOut, pkMeetRow, pkActTabRow, importRowValues,
@@ -1724,6 +1724,21 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(61) 지금 커버 시간의 모임 — 겹치면 둘 다(차례대로) · 없으면 빈 목록', [J(A.svcNowList(U, sun(11, 0))), J(A.svcNowList(U, sun(12, 30))), J(A.svcNowList(U, sun(14, 40)))], [['주일 2부', '부서 모임'], ['주일 3부', '부서 모임'], []]);
   sc.eq('(61) 접기 — 차례 그대로 · 빈 값 무시 · 남길 것이 없으면 모두 접음', [J(A.pillFold(['가', '나', '다', '라'], ['다', '가', ''])), J(A.pillFold(['가', '나'], ['']))], [{ show: ['가', '다'], rest: ['나', '라'] }, { show: [], rest: ['가', '나'] }]);
   sc.eq('(61) 고르기(svcPick)는 예전 그대로 — 커버 시간 안 맨 앞', A.svcPick(U, sun(11, 0)), '주일 2부');
+}
+
+// ── (62) 1129-4 F 이름 알약 묶음 — ★ · 셀 · ㄱ · ㄴ-ㅅ · ㅇ · ㅈ-ㅎ (초성으로 나눔, 이름은 지어낸 것) ──
+{
+  const J = x => JSON.parse(JSON.stringify(x));
+  sc.eq('(62) 묶음 차례 · 이름 — HB 가 적은 여섯 그대로', A.NG_TABS.map(t => t[1]), ['★', '셀', 'ㄱ', 'ㄴ-ㅅ', 'ㅇ', 'ㅈ-ㅎ']);
+  sc.eq('(62) 경계 — 가 · 까 ㄱ / 나 · 시 · 싸 ㄴ-ㅅ / 아 ㅇ / 자 · 짜 · 히 ㅈ-ㅎ', ['가람', '까치', '나래', '다온', '라온', '보미', '빛나', '시온', '쌍별', '아라', '자람', '짜온', '하늘', '힘찬'].map(A.nameGroupOf),
+    ['g', 'g', 'n', 'n', 'n', 'n', 'n', 'n', 'n', 'o', 'j', 'j', 'j', 'j']);
+  sc.eq('(62) 경계 끝 글자 — 낗(ㄲ 끝) ㄱ · 낙(ㄴ 처음) ㄴ-ㅅ · 앃(ㅆ 끝) ㄴ-ㅅ · 아(ㅇ 처음) ㅇ · 잏(ㅇ 끝) ㅇ · 자(ㅈ 처음) ㅈ-ㅎ', ['낗', '낙', '앃', '아', '잏', '자'].map(A.nameGroupOf), ['g', 'n', 'n', 'o', 'o', 'j']);
+  sc.eq('(62) 영문 · 숫자 → ㅈ-ㅎ 끝 · 빈 이름 · 빈칸만 → 없음 · 앞 기호는 건너뜀 · 낱자모도', ['Kate', 'abc', '7번', '', '   ', null, '(가온)', ' 나래', 'ㅇㅇ', 'ㅎ'].map(A.nameGroupOf), ['j', 'j', 'j', '', '', '', 'g', 'n', 'o', 'j']);
+  const G = A.nameGroups(['하늘', 'Kate', '가람', '나래', '아라', '가 람', '', '다온', '빛나', '자람'], ['아라', '하늘'], ['시온', '가람']);
+  sc.eq('(62) 묶기 — ★ · 셀은 차례 그대로 · 초성 묶음은 가나다 · 영문은 끝 · 띄어쓰기 무시로 하나 · 셀 이름도 초성 묶음에', J(G),
+    { star: ['아라', '하늘'], cell: ['시온', '가람'], g: ['가람'], n: ['나래', '다온', '빛나', '시온'], o: ['아라'], j: ['자람', '하늘', 'Kate'] });
+  sc.eq('(62) 빈 목록 · 없는 인자도 깨지지 않음', J(A.nameGroups()), { star: [], cell: [], g: [], n: [], o: [], j: [] });
+  sc.eq('(62) 같은 이름 둘(★ 안) — 하나만', J(A.nameGroups([], ['가온', '가 온', '가온'], []).star), ['가온']);
 }
 
 sc.done();
