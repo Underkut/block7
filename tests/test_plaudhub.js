@@ -32,6 +32,8 @@
 //  ㉒ (P3b) 잠근 사본 — 암호 문구 → 키 · 맞는 암호만 열림 · 잠근 글에 평문이 없음 · 표지에 암호가 없음 · 계기판 복사(누른 자리에서 시작) · 받기 이름
 //  ㉜ (1204 창 B-A) [지금] · [모두 지금 시작] — 누른 녹음은 시작될 때까지 들고 있음 · 모르는 녹음은 계정에서 읽어 옴 · 실패 뒤 기다림도 건너뜀 ·
 //      끝난 녹음은 맡기(tryClaim)로 다시 안 읽음 · PLAUD 전사로 바꿔도 있던 AI 초안은 그대로(OpenAI 비용) · 기다리는 줄의 까닭 · 저절로 시작하는 때
+//  ㉟ (1129-2) 이야기 대상 — 답 꼴(AI_PACKET)의 기록마다 story_about · 심방 노트 규격(care-core pkValidate)이 같은 칸을 받음 · 답 꼴에 나온 칸 이름을 규격이 모두 앎 ·
+//      도우미 판을 올려 새 답 꼴 · 규격을 함께 받게(⑫)
 const fs = require('fs'), path = require('path'), vm = require('vm'), http = require('http'), os = require('os');
 const { makeScorer } = require('./_load');
 const sc = makeScorer();
@@ -886,5 +888,24 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉞ 계기판: 일감 쓰기는 모두 at 을 함께(jobAt)', sets.length >= 5 && sets.every(x => /\.set\(jobAt\(/.test(x)) && /function jobAt\(data\) \{ return Object\.assign\(\{\}, data, \{ at: firebase\.firestore\.FieldValue\.serverTimestamp\(\) \}\); \}/.test(HTML), true, sets);
   sc.eq('㉞ 계기판: 초안을 청하면 켜진 AI Mac 에 \'지금\'(3분 차례를 기다리지 않게)', /for \(const m of aiMacs\(\)\) if \(macView\(m, now\(\)\)\.alive\) sendCmd\(m\.id, 'kick', id, true\);/.test(HTML), true);
 }
+// ㉟ (1129-2) 이야기 대상 — 답 꼴과 심방 노트 규격이 같은 칸을 안다(이름은 지어낸 것)
+{
+  const CARE = fs.readFileSync(path.join(ROOT, 'care', 'index.html'), 'utf8'), cm = /<script id="care-core">([\s\S]*?)<\/script>/.exec(CARE);
+  const cx = { console, Math, JSON, Number, Object, Set, Map, Array, String, Date, RegExp, Promise, Error, URL, Intl, encodeURIComponent, decodeURIComponent };
+  vm.createContext(cx); vm.runInContext(cm[1] + '\n;this.__C = { pkValidate, pkDraft };', cx);
+  const C = cx.__C;
+  sc.eq('㉟ 답 꼴 — 기록마다 story_about(사람 이름 글 목록) · 언제 쓰는지 · 그분 기록은 안 만듦 · 초안 글에도 한 줄', [/"story_about":\[이야기 대상 — 사람 이름만 글\]\}\]/.test(A.AI_PACKET), /story_about\(이야기 대상\): 그 성도와 나눈 이야기가 주로 다른 분에 관한 것이면/.test(A.AI_PACKET),
+    /그분 기록은 만들지 않고 person_name 에도 넣지 않는다/.test(A.AI_PACKET), /'이야기 대상: 이름' 한 줄/.test(A.AI_PACKET)], [true, true, true, true]);
+  const rec = x => Object.assign({ person_name: '가온', person_confirmed: true, speaker_label: null, category: null, contact_method: '전화', depth: '얕음', summary_line: '안부', brief_note: '나래 이야기', detailed_note_markdown: '',
+    priority: '일반', long_term_watch: '', information_basis: '직접', tags: [], next_questions: [], actions: [{ text: '연락', authority: 'AI 제안', owner: null, due_date: null, priority: '일반', kind: '기타', target_person: null }] }, x);
+  const pk = r => ({ schema_version: 'hb-care.v1', source: { kind: 'plaud', source_id: ID('s'), source_url: null, title: '지어낸 통화', recorded_at: null, duration_ms: null },
+    event: { kind: 'call', date: '2026-12-01', title: '지어낸 통화', group_summary: '', details_markdown: '', location: null }, records: [r], unknown_speakers: [], mentioned_people: ['나래'], import_notes: '' });
+  sc.eq('㉟ 규격 — story_about 있음 · 없음(옛 묶음) 모두 통과 · 글 목록이 아니면 오류', [C.pkValidate(pk(rec({ story_about: ['나래'] }))).length, C.pkValidate(pk(rec({}))).length, C.pkValidate(pk(rec({ story_about: '나래' }))).length], [0, 0, 1]);
+  sc.eq('㉟ 심방 노트 초안 — 이야기 대상 칸으로(이름 칸 그대로)', [C.pkDraft(pk(rec({ story_about: ['나래'] })), 'json').recs[0].form.about, C.pkDraft(pk(rec({ story_about: ['나래'] })), 'json').recs[0].form.name], ['나래', '가온']);
+  const keysIn = [...new Set([...A.AI_PACKET.matchAll(/"([a-z_]+)":/g)].map(m => m[1]))].filter(k => k !== 'draft_markdown' && k !== 'packet');   // 둘은 묶음 바깥 겉꼴
+  const unknown = keysIn.filter(k => { const r = rec({}), p = pk(r); if (k in p || k in r || k in p.event || k in r.actions[0]) return false; r[k] = []; return C.pkValidate(p).some(e => e.includes("'" + k + "'")); });
+  sc.eq('㉟ 답 꼴에 나온 칸 이름을 심방 노트 규격이 모두 안다(모르는 칸 오류 없음)', unknown, []);
+}
+
 sc.done();
 })().catch(e => { console.error(e); process.exit(1); });
