@@ -84,6 +84,11 @@ const aiSrv = http.createServer((q, s) => {
     send(200, { usage: { prompt_tokens: 1000, completion_tokens: 200, prompt_tokens_details: { cached_tokens: 0 } }, choices: [{ message: { role: 'assistant', content: JSON.stringify({ draft_markdown: '① 핵심 한줄 — 지어낸 초안 ' + id + (fb ? '\n고침: ' + fb : ''), packet }) } }] });
   });
 }).listen(AI_PORT, '127.0.0.1');
+// (1206-2) 가짜 알림 서버 — 도우미가 단계마다 보내는 것을 모은다(실제는 wallet-functions/src/plaudpush.js). 계기판이 보내는 것은 아래 ctx.route 가 같은 곳에 모은다
+const PUSH_PORT = 8768, PUSHQ = [];
+const pushSrv = http.createServer((q, s) => { let b = ''; q.on('data', d => b += d); q.on('end', () => {
+  try { PUSHQ.push({ from: 'mac', path: q.url, auth: q.headers.authorization || '', body: JSON.parse(b || '{}') }); } catch (_) { }
+  s.writeHead(200, { 'content-type': 'application/json' }); s.end('{"total":0,"success":0}'); }); }).listen(PUSH_PORT, '127.0.0.1');
 
 // 가짜 PLAUD CLI — 공식 CLI 0.3.15 가 터미널이 아닐 때 내놓는 글과 같은 꼴
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'plaud-e2e-')), bin = path.join(tmp, 'bin'), tools = path.join(tmp, 'tools'); fs.mkdirSync(bin); fs.mkdirSync(tools);
@@ -152,7 +157,7 @@ const startHelper = (name, port, o = {}) => {
   const env = Object.assign({}, process.env, { PATH: bin + (o.tools ? ':' + tools : '') + ':' + process.env.PATH, PLAUDHUB_DIR: dir, PLAUDHUB_PORT: String(port), PLAUDHUB_SITE: 'http://127.0.0.1:' + SITE_PORT + '/plaudhub/',
     PLAUDHUB_TOKEN_URL: AUTH + '/securetoken.googleapis.com/v1/token', PLAUDHUB_FS_HOST: FS, PLAUDHUB_DEV_ORIGIN: 'http://127.0.0.1:8765', HOME: dir,
     PLAUDHUB_TICK_MS: '1000', PLAUDHUB_SET_MS: '1000', PLAUDHUB_JOB_FULL_MS: '15000',   // 설정은 시험에서 바로바로 · 일감 전부 대조는 15초마다(시험은 at 을 과거로 돌려 '31분 소식 없음' 을 흉내 — 바뀐 것만 읽기로는 못 봄. 실제로는 기억한 at 이 그대로 늙어 30분 뒤 이어받음)
-     PLAUDHUB_EVICT: o.evict || '', PLAUDHUB_JOB_MS: '1500', PLAUDHUB_RENEW_MS: '2000', PLAUDHUB_FAKE_FREE_FILE: path.join(dir, 'fakefree'), PLAUDHUB_OPENAI_URL: 'http://127.0.0.1:' + AI_PORT + '/v1', PLAUDHUB_DRAFT_MS: '1500', no_proxy: '127.0.0.1,localhost', NO_PROXY: '127.0.0.1,localhost' });
+     PLAUDHUB_EVICT: o.evict || '', PLAUDHUB_JOB_MS: '1500', PLAUDHUB_RENEW_MS: '2000', PLAUDHUB_FAKE_FREE_FILE: path.join(dir, 'fakefree'), PLAUDHUB_OPENAI_URL: 'http://127.0.0.1:' + AI_PORT + '/v1', PLAUDHUB_DRAFT_MS: '1500', PLAUDHUB_PUSH_URL: 'http://127.0.0.1:' + PUSH_PORT, no_proxy: '127.0.0.1,localhost', NO_PROXY: '127.0.0.1,localhost' });
   const ch = spawn(process.execPath, [path.join(ROOT, 'plaudhub', 'helper.mjs')], { env, detached: true }); let logs = '';
   ch.stdout.on('data', d => logs += d); ch.stderr.on('data', d => logs += d); kids.push(ch);
   return { dir, port, name, ch, log: () => logs, free: v => fs.writeFileSync(path.join(dir, 'fakefree'), String(v)) };
@@ -256,6 +261,9 @@ try {
     await ctx.addInitScript(() => { let fb; Object.defineProperty(window, 'firebase', { configurable: true, get() { return fb; }, set(v) { fb = v;
       if (v && v.initializeApp && !v.__emu) { v.__emu = 1; const orig = v.initializeApp.bind(v);
         v.initializeApp = (cfg, name) => { const app = orig(cfg, name); app.auth().useEmulator('http://127.0.0.1:9099', { disableWarnings: true }); app.firestore().useEmulator('127.0.0.1', 8089); return app; }; } } }); });
+    await ctx.route('https://asia-northeast3-block7-8f24e.cloudfunctions.net/plaudpush/**', r => { const q = r.request(), p = new URL(q.url()).pathname.replace('/plaudpush', '');
+      let body = {}; try { body = JSON.parse(q.postData() || '{}'); } catch (_) { } PUSHQ.push({ from: 'web', path: p, auth: q.headers().authorization || '', body });
+      r.fulfill({ contentType: 'application/json', body: JSON.stringify(p === '/status' ? { devices: 0, mine: false, off: {} } : { total: 0, success: 0 }) }); });
     const pg = await ctx.newPage(); const errs = []; pg.on('pageerror', e => errs.push(e.message));
     await pg.goto('https://block7.my/plaudhub/');
     await pg.waitForSelector('#fb-em'); await pg.fill('#fb-em', 'hb@example.com'); await pg.fill('#fb-pw', 'secret12'); await pg.click('[data-act="login"]');
@@ -848,10 +856,15 @@ try {
     await pg.click('#pane [data-act="gddel"]');
     ok('㉒ 지우기 → 설정 gd 비고 · cfg/' + 'g_… 도 지워짐 · 심방 지침은 그대로', !!(await until(async () => { const d = await admin('plaud/' + UID); return d && Array.isArray(d.gd) && !d.gd.length && !(await admin('plaud/' + UID + '/cfg/' + gid)) && !!(await admin('plaud/' + UID + '/cfg/guide')); }, 10000)));
     await pg.keyboard.press('Escape'); await sleep(300);
+    // (1206-2) 단계 알림 — 도우미는 단계마다 · 계기판은 [승인] 뒤 · 싣는 것은 갈래 · 글 · 앞 글자 셋 · 번호뿐
+    const evs = PUSHQ.filter(x => x.path === '/ev'), kinds = new Set(evs.filter(x => x.from === 'mac').map(x => x.body.k));
+    ok('㉞ 알림 — 도우미가 받기 시작 · 전사 시작 · 전사 끝 · 초안 시작 · 초안 완성을 보냄 · 계기판이 대기함 보냄', ['get', 'stt', 'done', 'drun', 'drok'].every(k => kinds.has(k)) && evs.some(x => x.from === 'web' && x.body.k === 'sent'), [...kinds]);
+    ok('㉞ 알림 — 로그인 열쇠 · 칸 넷뿐 · 앞 글자 12자 안 · 전체 제목 · 전사 글 없음', evs.length > 0 && evs.every(x => /^Bearer .+/.test(x.auth) && Object.keys(x.body).sort().join() === 'f,id,k,t' && String(x.body.f).length <= 12 && !/집사 심방|성도 전화심방|지어낸 전사/.test(JSON.stringify(x.body))), evs.slice(0, 3));
+    ok('㉞ 알림 — 계기판 메뉴 \'알림\' 이 서버 상태를 읽음', PUSHQ.some(x => x.from === 'web' && x.path === '/status'));
     ok('⑨ 계기판 화면 오류 없음', errs.length === 0, errs);
   } finally { await browser.close(); }
 } catch (e) { bad++; console.log('  ✗ 도중에 멈춤', e && e.stack); }
-finally { kids.forEach(killGroup); site.close(); aiSrv.close(); }
+finally { kids.forEach(killGroup); site.close(); aiSrv.close(); pushSrv.close(); }
 console.log(`결과: 통과 ${n - bad} / 실패 ${bad}`);
 fs.rmSync(tmp, { recursive: true, force: true });
 process.exit(bad ? 1 : 0);

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1206-1 -->
+<!-- PLAUDHUB v. 26-1206-2 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -205,9 +205,9 @@ select.field{appearance:auto}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1206-1";
+const APP_VERSION = "v. 26-1206-2";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1204-2';
+const HELPER_LATEST = 'h. 26-1206-1';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -1010,6 +1010,34 @@ function gdMove(settings, id, dir) {
   if (i < 0 || j < 0 || j >= l.length) return l; const t = l[i]; l[i] = l[j]; l[j] = t; return l;
 }
 
+/* ---------- (1206-2) 단계마다 푸시 알림 — 도우미 · 계기판이 단계를 바꾼 그 자리에서 알림 서버(wallet-functions/src/plaudpush.js)에
+   '갈래 · 앞 글자 셋 · 녹음 번호' 만 보낸다. 서버는 녹음 칸을 읽지 않고, 'n건' 은 기기의 워커(sw.js)가 떠 있는 같은 갈래 알림에 더해 센다.
+   ⚠️ 전사 글 · 초안 · 전체 제목을 싣지 말 것 — 갈래 열쇠는 서버 plaudpush-core.js 의 KINDS 와 같게(test_plaudpush ③) ---------- */
+const PUSH_URL = 'https://asia-northeast3-block7-8f24e.cloudfunctions.net/plaudpush';
+const PUSH_KINDS = [
+  { k: 'get', label: '받기 시작', t: '녹음을 받기 시작했어요' },
+  { k: 'stt', label: '전사 시작', t: '전사를 시작했어요' },
+  { k: 'done', label: '전사 끝', t: '전사가 끝났어요' },
+  { k: 'fail', label: '전사 실패', t: '전사하지 못했어요' },
+  { k: 'drun', label: '초안 시작', t: '초안을 만들기 시작했어요' },
+  { k: 'drok', label: '초안 완성', t: '초안이 나왔어요' },
+  { k: 'drfail', label: '초안 실패', t: '초안을 만들지 못했어요' },
+  { k: 'sent', label: '대기함 보냄', t: '심방 노트 대기함에 보냈어요' },
+];
+const PUSH_FRAG = 3;
+// 녹음 제목에서 날짜 · 시각을 뗀 글의 앞 글자 셋 + '..'(HB 12/6). 셋 이하면 그대로 · 제목이 시각뿐이면 녹음 시각(어느 녹음인지 알게)
+function pushFrag(rec) {
+  const r = rec || {}, s = titleRest(r.n).replace(/\s+/g, ' ').trim();
+  if (!s) return hhmm(r.t);
+  const a = Array.from(s); return a.length > PUSH_FRAG ? a.slice(0, PUSH_FRAG).join('').trimEnd() + '..' : s;
+}
+// 서버로 보낼 한 건 — 모르는 갈래 · 이상한 번호는 null(보내지 않음)
+function pushEv(k, id, rec) {
+  const x = PUSH_KINDS.find(p => p.k === k); if (!x || !ID_RE.test(String(id || ''))) return null;
+  return { k, t: x.t, f: pushFrag(rec), id };
+}
+// 서버가 돌려준 '끈 갈래' 를 아는 열쇠만으로
+function pushOffOf(off) { const o = {}; for (const p of PUSH_KINDS) if (off && off[p.k] === true) o[p.k] = true; return o; }
 var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS, RENEW_MS, ALIVE_MS, SET_MS, JOB_FULL_MS, JOB_OVERLAP_MS, REC_FULL_MS, jobsApply, jobSince, recFp, DEFAULT_KW, KW_MAX, KW_LEN, DAY_CHOICES, DEFAULT_DAYS,
   MODELS, DEFAULT_MODEL, modelOf, modelUrl, READY, INSTALLS, CMD_WHAT, stripAnsi, durSec, parseRecent, parseFileDetail, apiMs, kst, kstLabel, durLabel, agoLabel,
   cleanKw, normKw, addKw, removeKw, kwHit, kwtOf, kwAdd, kwWhich, pickState, isPicked, tapPick, tapPick2, sttInfo, sttLabel, settingsOf, estMin, listView, macView, normMac, DEL_CAP, recPlan,
@@ -1022,7 +1050,7 @@ var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS
   stripMd, isPName, PLAUD_WAIT_MS, plaudWaitUntil, waitPlaud, looksStuck,
   AI_URL, DR_ST, DR_LEASE_MS, DRAFT_MAX, GUIDE_MAX, FB_MAX, AI_KEY_RE, INBOX_TAB_NAME, PK_VERSION, INBOX_COLS, aiOf, aiModels, AI_NEED, PRICE_MAX, priceOf, aiModelFor, monthKey, MONTH_RE, useOf, fieldKey, useWrite, useView, usdLabel, krwLabel, tokLabel, useLine, RULES_OLD, MAC_NEW, AI_GUIDE, AI_PACKET, aiSystem,
   aiMessages, aiRetry, aiParse, aiErr, drAuto, drTake, inboxRow, inboxHas, drLabel,
-  RES, RES_DEFAULT, resOf, resLabel, resPlan, GD_BASE, GD_BASE_NAME, GD_MAX, GD_NAME, GD_ID_RE, gdName, gdList, gdAll, gdOf, gdHit, guideFor, gdAsk, gdNewId, gdPut, gdDel, gdMove };
+  RES, RES_DEFAULT, resOf, resLabel, resPlan, PUSH_URL, PUSH_KINDS, PUSH_FRAG, pushFrag, pushEv, pushOffOf, GD_BASE, GD_BASE_NAME, GD_MAX, GD_NAME, GD_ID_RE, gdName, gdList, gdAll, gdOf, gdHit, guideFor, gdAsk, gdNewId, gdPut, gdDel, gdMove };
 </script>
 
 <header class="top">
@@ -1358,6 +1386,7 @@ async function drApprove(id) {
       toast('대기함 접수 완료 (아직 기록 저장 전)\n심방 노트에서 열어 확인하고 저장해 주세요');
     }
     await base().collection('job').doc(id).set(jobAt({ dr: 'sent' }), { merge: true });
+    pushSend('sent', id);   // (1206-2) 대기함 보냄 알림 — 기다리지 않음
   } catch (e) { toast('대기함에 넣지 못했습니다\n' + (e.message || '')); }
   S.apBusy = false; renderPane();
 }
@@ -1632,6 +1661,7 @@ function renderPane() {
       + '<h3>전사 글 암호</h3><div class="msg">' + (!(S.settings && S.settings.kdf) ? '아직 안 정함 — 정하면 폰 · 패드에서 전사 글을 복사 · 받기 합니다.' : devKey() ? '✓ 이 기기에서 열림' : '정해 둠 — 이 기기에서는 아직 안 엶') + '</div>'
       + '<div class="pairbox"><button class="btn ghost" data-act="lockpane">' + (!(S.settings && S.settings.kdf) ? '암호 정하기' : devKey() ? '보기' : '암호 넣기') + '</button></div>'
       + aiMenuHtml()
+      + pushMenuHtml()
       + '<h3>이 Mac</h3><div class="msg">Mac 크롬에서 눌러 주세요. 크롬이 \'다른 앱 · 기기 접근\' 을 물으면 허용합니다.</div>'
       + '<div class="pairbox"><button class="btn ghost" data-act="pairpane">이 Mac 연결</button></div>'
       + '<h3>설치 · 지우기</h3>' + installHelp()
@@ -1872,6 +1902,71 @@ function paneGest(el) {
     addEventListener('pointermove', mv); addEventListener('pointerup', up); addEventListener('pointercancel', up); });
 }
 
+/* ---------- (1206-2) 단계 알림 — 이 기기 켜기 · 끄기 · 시험 · 갈래 끄고 켜기. 등록 · 끈 갈래는 서버만 쓰는 plaudpush/{uid}(보안 규칙에 없음 — 규칙 그대로)
+   단계 알림은 단계를 바꾼 쪽이 보낸다: 받기 · 전사 · 초안은 Mac 도우미, 대기함 보냄은 여기([승인]). 'n건' 으로 모으기는 워커(sw.js) ---------- */
+const FCM_VAPID = 'BORlzx8_k0YgJyVlwh-RmPmXkXkX6X3w2R-FlFkd1uXIb15waShnzjiE1tW3iwOI86Fyn1tw32uD5tKOwa2jtog';   // BLOCK7 과 같은 프로젝트 키(공개 값)
+const PUSH_LS = 'plaudhub_push_v1';
+const PSH = { st: null, busy: false, msg: '', at: 0 };
+function pushTok() { try { return localStorage.getItem(PUSH_LS) || ''; } catch (_) { return ''; } }
+async function pushFn(p, body) {
+  const t = await FB.auth.currentUser.getIdToken();
+  const r = await fetch(PUSH_URL + p, { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || (r.status === 404 ? '알림 서버가 아직 올라가지 않았습니다' : '서버 ' + r.status));
+  return j;
+}
+function pushRepaint() { if (S.pane && S.pane.kind === 'menu') renderPane(); }
+async function pushStatus(force) {
+  if (DEMO || !FB.user || (!force && Date.now() - PSH.at < 30e3)) return;
+  PSH.at = Date.now();
+  try { PSH.st = await pushFn('/status', { token: pushTok() }); PSH.msg = ''; } catch (e) { PSH.st = null; PSH.msg = e.message || String(e); }
+  pushRepaint();
+}
+// 아이폰은 누른 그 자리에서 허락을 물어야 한다 — 허락 묻기 앞에 기다림을 두지 않는다(심방 노트 pushOn 과 같은 차례)
+async function pushOn() {
+  if (PSH.busy) return; PSH.busy = true; PSH.msg = ''; pushRepaint();
+  try {
+    if (!('serviceWorker' in navigator) || !('Notification' in window)) throw new Error('이 브라우저는 알림을 받을 수 없습니다\n아이폰 · 아이패드는 홈 화면에 추가한 앱으로 열어 주세요');
+    const perm = await Notification.requestPermission(); if (perm !== 'granted') throw new Error('알림 권한이 허용되지 않았습니다\n기기 설정에서 이 앱의 알림을 켜 주세요');
+    await loadJs('https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
+    if (firebase.messaging.isSupported && !(await firebase.messaging.isSupported())) throw new Error('이 환경에서는 알림이 지원되지 않습니다\n아이폰 · 아이패드는 홈 화면 앱으로 열어 주세요');
+    const reg = await navigator.serviceWorker.register('sw.js'); await navigator.serviceWorker.ready;
+    const tok = await FB.app.messaging().getToken({ vapidKey: FCM_VAPID, serviceWorkerRegistration: reg });
+    if (!tok) throw new Error('기기 등록 번호를 받지 못했습니다');
+    await pushFn('/on', { token: tok, ua: navigator.userAgent.slice(0, 80) });
+    try { localStorage.setItem(PUSH_LS, tok); } catch (_) { }
+    toast('이 기기에서 알림을 켰습니다\n받기 · 전사 · 초안 · 대기함 보냄마다 알려 드립니다');
+  } catch (e) { PSH.msg = e.message || String(e); toast('알림을 켜지 못했습니다\n' + PSH.msg); }
+  PSH.busy = false; await pushStatus(true);
+}
+async function pushOff() {
+  if (PSH.busy) return; PSH.busy = true; pushRepaint();
+  try { await pushFn('/off', { token: pushTok() }); try { localStorage.removeItem(PUSH_LS); } catch (_) { } toast('이 기기의 알림을 껐습니다'); }
+  catch (e) { toast('끄지 못했습니다\n' + (e.message || '')); }
+  PSH.busy = false; await pushStatus(true);
+}
+async function pushTest() { try { const r = await pushFn('/test'); toast('시험 알림을 보냈습니다\n기기 ' + r.total + '대 중 ' + r.success + '대'); } catch (e) { toast('시험 알림을 못 보냈습니다\n' + (e.message || '')); } }
+async function pushKind(k) {
+  if (!PSH.st) return;
+  const off = pushOffOf(PSH.st.off); if (off[k]) delete off[k]; else off[k] = true;
+  const was = PSH.st.off; PSH.st.off = off; pushRepaint();
+  try { PSH.st.off = pushOffOf((await pushFn('/set', { off })).off); const p = PUSH_KINDS.find(x => x.k === k); toast("'" + p.label + "' 알림을 " + (off[k] ? '껐습니다' : '켰습니다')); }
+  catch (e) { PSH.st.off = was; toast('저장하지 못했습니다\n' + (e.message || '')); }
+  pushRepaint();
+}
+// 단계를 바꾼 그 자리에서 한 건 — 기다리지 않고, 못 보내도 일은 그대로
+function pushSend(k, id) { const ev = pushEv(k, id, S.recs[id]); if (!ev || DEMO || !FB.user) return; pushFn('/ev', ev).catch(() => { }); }
+function pushMenuHtml() {
+  if (DEMO) return '<h3>알림</h3><div class="msg">미리보기에서는 알림을 켜지 않습니다.</div>';
+  if (!PSH.st && !PSH.msg) setTimeout(() => pushStatus(true), 0);
+  const st = PSH.st, mine = !!(st && st.mine), off = pushOffOf(st && st.off);
+  const d = PSH.msg ? esc(PSH.msg) : !st ? '확인하는 중…' : st.devices ? '켜진 기기 ' + st.devices + '대' + (mine ? ' (이 기기 포함)' : ' — 이 기기는 아직') : '아직 켠 기기가 없습니다';
+  return '<h3>알림</h3><div class="msg">' + d + '\n받기 · 전사 · 초안 · 대기함 보냄 단계마다 알려 드립니다. 알림에는 단계 · 건수 · 제목 앞 글자 셋만 나옵니다. 폰 · 패드 · 컴퓨터 크롬마다 한 번씩 켜 주세요(아이폰 · 아이패드는 홈 화면 앱으로).</div>'
+    + '<div class="pairbox" style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn ghost" data-act="' + (mine ? 'pushoff' : 'pushon') + '"' + (PSH.busy ? ' disabled' : '') + '>' + (PSH.busy ? '…' : mine ? '이 기기 끄기' : '이 기기 켜기') + '</button>'
+    + (st && st.devices ? '<button class="btn ghost" data-act="pushtest">시험 알림</button>' : '') + '</div>'
+    + (st ? '<div class="msg" style="margin-top:8px">알릴 단계 — 누르면 끄고 켭니다(모든 기기에 함께)</div><div class="chips">' + PUSH_KINDS.map(p => '<button class="chip' + (off[p.k] ? '' : ' sel') + '" data-act="pushkind" data-k="' + p.k + '" aria-pressed="' + !off[p.k] + '">' + esc(p.label) + '</button>').join('') + '</div>' : '');
+}
+
 /* ---------- 누르기 ---------- */
 document.addEventListener('click', e => {
   if (Date.now() - PG.eat < 350) return;
@@ -1879,6 +1974,10 @@ document.addEventListener('click', e => {
   switch (d.act) {
     case 'login': return fbLogin();
     case 'logout': return fbLogout();
+    case 'pushon': return pushOn();
+    case 'pushoff': return pushOff();
+    case 'pushtest': return pushTest();
+    case 'pushkind': return pushKind(d.k);
     case 'menu': return openPane({ kind: 'menu' });
     case 'reload': {
       const on = Object.values(S.macs).map(x => macView(x, now())).filter(x => x.alive);

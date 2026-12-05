@@ -21,7 +21,7 @@ import vm from 'node:vm';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-export const HELPER_VERSION = 'h. 26-1204-2';
+export const HELPER_VERSION = 'h. 26-1206-1';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -38,7 +38,8 @@ const TICK_MS = envMs('PLAUDHUB_TICK_MS', 30e3);       // 요청 · 소식 차�
 const JOB_MS = envMs('PLAUDHUB_JOB_MS', 3 * 60e3);     // 쉬는 동안 맡을 일감을 보는 간격(읽기 횟수를 아끼려 3분)
 const BEAT_MS = envMs('PLAUDHUB_BEAT_MS', 5 * 60e3);   // 소식이 같으면 이 간격(1204 — 예전 2분). 바뀌면 바로(50초에 한 번까지)
 const DRAFT_MS = envMs('PLAUDHUB_DRAFT_MS', 3 * 60e3); // (P4) 초안 기다리는 녹음을 보는 간격 — 열쇠가 있는 Mac 만(대개 0개, 읽기 한 번). 1204: 1분 → 3분(계기판이 초안을 청하면 '지금' 요청도 함께 보내 30초 안)
-const AI_BASE = process.env.PLAUDHUB_OPENAI_URL || '';   // 시험만 가짜 OpenAI 로(실제는 core 의 AI_URL)
+const AI_BASE = process.env.PLAUDHUB_OPENAI_URL || '';
+const PUSH_ENV = process.env.PLAUDHUB_PUSH_URL;          // (1206-2) 시험만 가짜 알림 서버로 · 'off' 면 안 보냄(실제는 core 의 PUSH_URL)   // 시험만 가짜 OpenAI 로(실제는 core 의 AI_URL)
 const AI_MS = envMs('PLAUDHUB_AI_MS', 8 * 60e3);       // 한 번 부르는 데 기다리는 시간
 const WORK = () => path.join(DIR, 'work'), TESTDIR = () => path.join(DIR, 'test');
 
@@ -377,6 +378,18 @@ async function keep(J) {
 }
 function stopJob(J, why) { if (J.stop) return; J.stop = why; if (J.child) { try { J.child.kill('SIGTERM'); } catch (_) { } } }
 const alive = J => { if (J.stop) throw new Error('멈춤'); };
+// (1206-2) 단계 알림 — 단계를 바꾼 그 자리에서 알림 서버에 한 건(갈래 · 제목 앞 글자 셋 · 녹음 번호만, core pushEv).
+//   기다리지 않고, 못 보내도 일은 그대로. 기록에는 갈래 · 상태 번호만(제목 ✗)
+function pushSend(k, id, rec) {
+  const url = PUSH_ENV != null ? PUSH_ENV : PH.PUSH_URL;
+  if (!url || url === 'off' || !PH.pushEv) return;
+  const ev = PH.pushEv(k, id, rec || (st.recs && st.recs[id])); if (!ev) return;
+  (async () => {
+    const t = await idToken(), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20e3);
+    try { const r = await fetch(url + '/ev', { method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(ev), signal: ctl.signal });
+      if (!r.ok && r.status !== 404) log('알림 못 보냄', k, r.status); } finally { clearTimeout(tm); }
+  })().catch(() => { });
+}
 async function setStep(J, step) { J.step = step; J.pct = null; if (!(await keep(J))) { if (!J.stop) stopJob(J, 'lost'); } alive(J); beat(true).catch(() => { }); }
 
 // 음성 받기: plaud audio → 24시간 주소(글에서만 읽고 버림) → curl 이 표준 입력으로 받아 ogg 로
@@ -584,6 +597,7 @@ async function pickWork(settings) {
     delete st.kicks[id];
     const lv = PH.resOf(settings, st.mac), J = st.job = { kind: 'job', id, step: 'get', t0: Date.now(), okAt: Date.now(), pct: null, child: null, stop: '', lv, plan: PH.resPlan(lv, os.cpus().length) };
     log('맡음', id, c.how === 'expired' ? '(꺼진 ' + (c.from || '다른') + ' Mac 에게서 이어받음)' : '');
+    pushSend('get', id, rec);
     await beat(true).catch(() => { });
     workOne(J, rec, m, drive, settings).catch(e => log('일감 오류', id, String(e.message || e))).finally(() => { st.job = null; st.lastJob = 0; beat(true).catch(() => { }); });
     return;
@@ -613,7 +627,7 @@ async function workOne(J, rec, m, drive, settings) {
     if (!text) {
       src = 'w';
       await fetchAudio(J, ogg, rec.d);
-      await setStep(J, 'stt');
+      await setStep(J, 'stt'); pushSend('stt', J.id, rec);
       const secs = await toWav(J, 'wav', { ogg, wav }); rmQuiet(ogg);
       text = await stt(J, m, wav, out, secs); rmQuiet(wav);
       odd = PH.looksStuck(text); if (odd) log('전사 의심 — 같은 말 되풀이', J.id);
@@ -626,6 +640,7 @@ async function workOne(J, rec, m, drive, settings) {
     await uploadTxt(J.id, PH.txtBody(content)).catch(e => log('잠근 사본 오류', J.id, String(e.message || e)));
     const dr = PH.drAuto(rec, null, settings) ? 'wait' : '';   // (P4) 키워드로 골라진 녹음은 AI 초안을 저절로(열쇠가 있는 Mac 이 집음)
     const f = await PH.finish(jobIO, J.id, st.mac, true, '', { src, odd, dr }); st.done.add(J.id); st.pOk.add(J.id); if (dr) st.lastDraft = 0;
+    pushSend('done', J.id, rec);
     log('전사 끝', J.id, Math.round((Date.now() - J.t0) / 60e3) + '분 걸림', f.ok ? '' : '(끝 표시는 못 함 — 드라이브 파일이 있어 다시 하지 않음)');
   } catch (e) {
     if (J.stop === 'lost') { log('맡김을 잃어 멈춤 — 다른 Mac 이 이어 함', J.id); return; }
@@ -633,6 +648,7 @@ async function workOne(J, rec, m, drive, settings) {
     if (!(e instanceof Fail) && !J.stop) log('도우미 오류', J.id, String(e && e.message || e));
     await PH.finish(jobIO, J.id, st.mac, false, PH.clean(why, 120)).catch(() => { });
     log('전사 실패', J.id, PH.clean(why, 120));
+    if (!J.stop) pushSend('fail', J.id, rec);   // HB 가 뺐거나 임시 파일을 비운 것은 알리지 않음
   } finally {
     clearInterval(timer); stopJob(J, J.stop || 'end');
     rmQuiet(ogg, wav, out + '.txt', part, trf);   // 받은 소리 · WAV · 중간 글은 끝나면 지운다(디스크)
@@ -735,13 +751,13 @@ async function draftTick(settings) {
   const took = await commit([upd(['job', id], { dr: 'run' }, { pre: { updateTime: js[id]._ut }, del: ['dre'], serverAt: true })]);
   if (!took.ok) return;   // 그 사이 다른 Mac 이 집었거나 HB 가 바꿈
   const ver = ((took.j.writeResults || [])[0] || {}).updateTime;
-  st.drafting = id; beat(true).catch(() => { });
+  st.drafting = id; beat(true).catch(() => { }); pushSend('drun', id);
   draftOne(id, ver, settings, js[id]).catch(e => log('AI 초안 오류', id, String(e.message || e))).finally(() => { st.drafting = ''; st.lastDraft = 0; beat(true).catch(() => { }); });
 }
 async function draftOne(id, ver, settings, job) {
-  const t0 = Date.now(); let model = '';
+  const t0 = Date.now(); let model = '', rec = {};
   try {
-    const rec = (st.recs && st.recs[id]) || await getDoc('rec', id).catch(() => null) || {};
+    rec = (st.recs && st.recs[id]) || await getDoc('rec', id).catch(() => null) || {};
     const d0 = await getDoc('draft', id).catch(() => null);
     let prev = null, fb = '';   // [다시 만들기] — HB 가 적은 고칠 점과 앞 초안
     if (d0 && d0.fc && d0.fiv) { try { fb = await PH.decText(st.key, { c: d0.fc, iv: d0.fiv }); if (d0.c) prev = JSON.parse(await PH.decText(st.key, d0)); } catch (_) { prev = null; } }
@@ -768,11 +784,13 @@ async function draftOne(id, ver, settings, job) {
       upd(['job', id], { dr: 'ok' }, Object.assign({ del: ['dre'], serverAt: true }, ver ? { pre: { updateTime: ver } } : {}))]);
     if (!w.ok) { log('AI 초안 — 그 사이 바뀜, 적지 않음', id); return; }   // HB 가 그 사이 [다시 만들기] · 다시 전사 → 다음 차례에 새로
     log('AI 초안', id, model, gid, Math.round((Date.now() - t0) / 1000) + '초');
+    pushSend('drok', id, rec);
   } catch (e) {
     const why = e instanceof Fail ? e.message : '도우미 오류';
     if (!(e instanceof Fail)) log('AI 초안 도우미 오류', id, String(e && e.message || e));
     await commit([upd(['job', id], { dr: 'fail', dre: PH.clean(why, 120) }, Object.assign({ serverAt: true }, ver ? { pre: { updateTime: ver } } : {}))]).catch(() => { });
     log('AI 초안 실패', id, model, PH.clean(why, 120));
+    pushSend('drfail', id, rec);
   }
 }
 
