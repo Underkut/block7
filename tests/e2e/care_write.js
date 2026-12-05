@@ -1602,13 +1602,16 @@ eq('⑲-2 (1115-X) 읽는 중에 누른 입력 단추는 창을 바로 연다 �
     eq('㊵ D1 지시문 복사 아이콘은 선으로(검은 네모 아님)', await page.$eval(LN + ' [data-act="guidecopy"] svg', e => getComputedStyle(e).fill), 'none');
     await page.evaluate(() => { S.layers.length = 0; S.view = 'attend'; render(); }); await page.waitForTimeout(200);
     await page.click('[data-act="attadd"]'); await page.waitForTimeout(300);
-    const rn = await page.$$eval(LN + ' .recent .rn', x => x.map(e => e.dataset.v));
-    eq('㊵ I 출석 — 이름 칸 아래 최근 이름 줄 · 셀 단추', [rn.length > 0, await page.$$eval(LN + ' .recent .cellbtn', x => x.length)], [true, 1]);
-    await page.click(LN + ' .recent .rn[data-v="' + rn[0] + '"]'); await page.waitForTimeout(150);
-    if (rn[1]) { await page.click(LN + ' .recent .rn[data-v="' + rn[1] + '"]'); await page.waitForTimeout(150); }
+    // 1129-4 F — 최근 이름 줄 · 셀 단추 자리에 이름 알약 묶음(★ · 셀 · ㄱ · ㄴ-ㅅ · ㅇ · ㅈ-ㅎ, 자세히는 e2e care_namegroups)
+    await page.evaluate(() => { S.ngTab = 'g'; render(); }); await page.waitForTimeout(200);
+    const rn = await page.$$eval(LN + ' .ngpane [data-act="ngpick"]', x => x.map(e => e.dataset.v));
+    eq('㊵ I 출석 — 이름 칸 아래 이름 알약 묶음(최근 이름 줄 · 셀 단추 대신, 셀은 묶음 안)', [rn.length > 0, await page.$$eval(LN + ' .recent', x => x.length), await page.$$eval(LN + ' .ngtabs [data-v="cell"]', x => x.length)], [true, 0, 1]);
+    await page.click(LN + ' .ngpane [data-v="' + rn[0] + '"]'); await page.waitForTimeout(150);
+    if (rn[1]) { await page.click(LN + ' .ngpane [data-v="' + rn[1] + '"]'); await page.waitForTimeout(150); }
     eq('㊵ I 누르면 이름 칸에 쉼표로 더해짐', await page.inputValue(LN + ' [data-f="name"]'), rn.slice(0, 2).join(', '));
-    await page.click(LN + ' .recent .rn[data-v="' + rn[0] + '"]'); await page.waitForTimeout(150);
+    await page.click(LN + ' .ngpane [data-v="' + rn[0] + '"]'); await page.waitForTimeout(150);
     eq('㊵ I 다시 누르면 빠짐', await page.inputValue(LN + ' [data-f="name"]'), rn.slice(1, 2).join(', '));
+    await page.evaluate(() => { S.ngTab = ''; });
     if (process.env.SHOT) { await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT + '/att.png' }); await page.setViewportSize({ width: 760, height: 900 }); await page.waitForTimeout(300); }
     await page.evaluate(() => { topLayer().dirty = false; S.layers.length = 0; S.view = 'list'; render(); });
 

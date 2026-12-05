@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-3 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -150,6 +150,15 @@ svg.qb .ck2{stroke:var(--paper);stroke-width:1.7;stroke-linecap:round;fill:none}
 .rtabs{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 2px;padding:0 16px;scrollbar-width:none}.rtabs::-webkit-scrollbar{display:none}.rtabs button{flex:none;padding:6px 12px;border-radius:999px;background:var(--s2);font-size:12.5px;color:var(--tx2);white-space:nowrap}.rtabs button small{color:var(--tx3);margin-left:2px}.rtabs button[aria-pressed="true"]{background:var(--ac);color:var(--on-ac);font-weight:600}.rtabs button[aria-pressed="true"] small{color:inherit;opacity:.7}
 .rhead{display:flex;align-items:center;gap:8px;margin:20px 0 4px}.rhead b{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--ac-soft);color:var(--ac)}.rhead.none b{background:var(--s2);color:var(--tx2)}.rhead span{font-size:12px;color:var(--tx3)}.rhead i{flex:1;height:1px;background:var(--line)}
 .favs{margin:4px 0 10px}.favs .opts{gap:6px}
+.ngbox{margin:4px 0 10px}.fld .ngbox{margin:10px 0 0}
+.ngtabs{display:flex;gap:2px;margin-bottom:8px}
+.ngtabs button{flex:1;min-width:0;height:30px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--tx2);transition:background-color .2s var(--ease),color .2s var(--ease)}
+.ngtabs button[aria-selected="true"]{background:var(--s2);color:var(--tx)}
+.ngpane{max-height:196px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}.ngpane::-webkit-scrollbar{display:none}
+.ngpane .favs{margin:0}.ngpane .opts{gap:6px}
+.ngcell{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font-size:12px;color:var(--tx3)}.ngcell:first-child{margin-top:0}.ngcell .send{margin-left:auto;padding:0}
+.ngempty{margin:4px 0;font-size:12px;color:var(--tx3)}.ngempty a{color:var(--ac)}
+@media (prefers-reduced-motion:reduce){.ngtabs button{transition:none}}
 .wk-sort{display:flex;justify-content:flex-end;margin:-4px 0 2px}.wk-sort button{width:30px;height:26px;display:grid;place-items:center}.wk-sort svg{width:11px;height:13px;fill:var(--line2);stroke:none}.wk-sort svg .on{fill:var(--tx2)}
 .dt-tm{color:var(--tx3);font-size:.85em}
 .c-only{display:flex;flex-direction:column;gap:4px;margin-top:6px;text-align:left}.c-only .oi{display:flex;gap:8px;align-items:flex-start;font-size:14px;line-height:1.5;color:var(--tx)}.c-only .oi.more{font-size:12px;color:var(--tx3);padding-left:22px}.c-only .oi .ak{margin-right:2px}
@@ -1100,7 +1109,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-2';
+const APP_VERSION = 'v. 26-1206-3';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3070,6 +3079,26 @@ function svcPreFill(o, svc, now) {   // 그 모임으로 지금 열면 고를 �
 function svcNowList(o, now) { const tm = (o && o.svcTime) || {}; return ((o && o.svc) || []).filter(v => svcTimeHit(tm[v], now)); }   // 지금 커버 시간에 드는 모임(차례대로)
 // 접기 — 목록 차례 그대로 보일 것 · 접을 것. keep 이 비면 아무것도 안 보인다(접을 것만)
 function pillFold(list, keep) { const K = new Set((keep || []).filter(Boolean)); return { show: (list || []).filter(v => K.has(v)), rest: (list || []).filter(v => !K.has(v)) }; }
+// ── 1129-4 F 이름 알약 묶음 — ★(바로 적을 분) · 셀(셀 명단) · 초성 넷. 쌍자음은 앞 자음 묶음(ㄲ → ㄱ · ㄸ ㅃ ㅆ → ㄴ-ㅅ · ㅉ → ㅈ-ㅎ) ──
+//    한글로 시작하지 않는 이름(영문 · 숫자)은 ㅈ-ㅎ 끝에 · 빈 이름은 어디에도 안 넣는다. 묶음 안은 가나다(영문은 뒤)
+const NG_TABS = [['star', '★'], ['cell', '셀'], ['g', 'ㄱ'], ['n', 'ㄴ-ㅅ'], ['o', 'ㅇ'], ['j', 'ㅈ-ㅎ']];
+const NG_CHO = 'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ';
+function nameCho(name) {   // → 첫 글자의 초성 번호 0 ~ 18(NG_CHO 차례) · 한글이 아니면 -1 · 빈 이름 null. 앞의 기호 · 괄호는 건너뛴다
+  const s = String(name == null ? '' : name).replace(/^[^0-9A-Za-z\u3131-\u318E\uAC00-\uD7A3]+/, ''); if (!s) return null;
+  const c = s.charCodeAt(0);
+  if (c >= 0xAC00 && c <= 0xD7A3) return Math.floor((c - 0xAC00) / 588);
+  const j = NG_CHO.indexOf(s[0]); return j >= 0 ? j : -1;
+}
+function nameGroupOf(name) { const c = nameCho(name); return c == null ? '' : c < 0 ? 'j' : c <= 1 ? 'g' : c <= 10 ? 'n' : c === 11 ? 'o' : 'j'; }
+// all = 이름 후보 · fav = 바로 적을 분(차례 그대로) · cell = 셀 명단 이름(차례 그대로) → { star, cell, g, n, o, j } (띄어쓰기 무시로 하나씩)
+function nameGroups(all, fav, cell) {
+  const uniq = list => { const seen = new Set(); return (list || []).map(n => String(n == null ? '' : n).trim()).filter(n => { const k = nameKey(n); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
+  const out = { star: uniq(fav), cell: uniq(cell), g: [], n: [], o: [], j: [] };
+  uniq((all || []).concat(fav || [], cell || [])).forEach(n => { const g = nameGroupOf(n); if (g) out[g].push(n); });
+  const han = n => nameCho(n) >= 0 ? 0 : 1;
+  ['g', 'n', 'o', 'j'].forEach(k => out[k].sort((a, b) => han(a) - han(b) || a.localeCompare(b, 'ko')));
+  return out;
+}
 function attOptSetTime(o, v, t) {
   if (!(o.svc || []).includes(v)) return false; t = svcTimeNorm(t);
   const tm = o.svcTime || (o.svcTime = {}), was = JSON.stringify(tm[v] || null);
@@ -5238,13 +5267,88 @@ function attSuggHtml(L) {
     return '<button data-act="attpick" data-v="' + esc(n) + '">' + nm(n) + (last ? ' <small>' + md(last.date) + ' ' + esc(last.svc) + '</small>' : '') + '</button>';
   }).join('');
 }
+// ── 1129-4 F 이름 알약 묶음 (판단은 care-core 의 nameGroups) ──
+//   두 자리: 출석 탭 위(L 없음 — 누르면 그 이름으로 출석 입력) · 출석 입력 이름 칸 아래(L — 누르면 넣고 다시 누르면 뺌, 여럿).
+//   ★ = 바로 적을 분(출석 탭 위에서는 예전처럼 + · 길게 눌러 끌기 · 이름 바꾸기 · 지우기) · 셀 = 셀 명단(셀 단추와 같은 길, 읽기만 · 새 저장 칸 없음)
+function ngCur() { return NG_TABS.some(t => t[0] === S.ngTab) ? S.ngTab : 'star'; }
+function ngCellNames() { return CELLS.state === 'ok' ? (CELLS.groups || []).flatMap(cellPeople) : []; }
+function ngHtml(L) {
+  const k = ngCur();
+  return '<div class="ngbox"><div class="ngtabs" role="tablist" aria-label="이름 묶음">' + NG_TABS.map(t => '<button role="tab" data-act="ngtab" data-v="' + t[0] + '" aria-selected="' + (t[0] === k) + '">' + t[1] + '</button>').join('') + '</div>' +
+    '<div class="ngpane" data-noswipe data-ng="' + k + '">' + ngPaneHtml(k, L) + '</div></div>';
+}
+function ngPill(n, L, on) { return L ? '<button class="opt" data-act="ngpick" data-v="' + esc(n) + '" aria-pressed="' + !!on + '">' + nm(n) + '</button>' : '<button class="opt" data-act="favgo" data-v="' + esc(n) + '">' + nm(n) + '</button>'; }
+function ngPaneHtml(k, L) {
+  const fav = ATTO().fav || [], inL = new Set(L ? splitNames(L.form.name).map(nameKey) : []), pill = n => ngPill(n, L, inL.has(nameKey(n)));
+  const empty = t => '<p class="ngempty">' + t + '</p>';
+  if (k === 'star' && !L) return '<div class="favs"><div class="opts pills" data-k="fav">' + fav.map(n => '<button class="opt" data-act="favgo" data-k="fav" data-v="' + esc(n) + '">' + nm(n) + '</button>').join('') + plusHtml(S.attTab, 'fav', '바로 적을 분', false, true) + '</div>' +
+    (fav.length ? '' : empty('+ 로 자주 적는 분을 더해 두면 눌러서 바로 출석을 적습니다.')) + '</div>';
+  if (k === 'cell') {
+    if (CELLS.state === 'idle') { setTimeout(() => { if (CELLS.state === 'idle') loadCells(); }, 0); return empty('셀 명단을 읽는 중…'); }
+    if (CELLS.state === 'loading') return empty('셀 명단을 읽는 중…');
+    const go = ' <a href="../cell/" target="_blank" rel="noopener">셀 inside 열기</a>';
+    if (CELLS.state === 'none') return empty('이 브라우저에 셀 inside 로그인이 없습니다.' + go);
+    if (CELLS.state === 'expired') return empty('셀 inside 로그인이 오래되었습니다. 한 번 열면 이어집니다.' + go);
+    if (CELLS.state === 'noacct') return empty('셀 케어에서 이 계정의 셀을 찾지 못했습니다.');
+    if (CELLS.state === 'err') return empty('셀 명단을 읽지 못했습니다 · <button class="send" data-act="cellreload" style="padding:0">다시 읽기</button>');
+    const G = (CELLS.groups || []).filter(g => cellPeople(g).length); if (!G.length) return empty('이번 주 내 분파셀이 없습니다.');
+    return G.map(g => '<div class="ngcell"><span>' + esc(cellLabel(g)) + '</span>' + (L ? '<button class="send" data-act="ngcellall" data-v="' + esc(g.id) + '">셀 전체</button>' : '') + '</div><div class="opts">' + cellPeople(g).map(pill).join('') + '</div>').join('');
+  }
+  const list = nameGroups(attNames(), fav, ngCellNames())[k] || [];
+  if (!list.length) return empty(k === 'star' ? '출석 탭 위 ★ 에서 + 로 자주 적는 분을 더해 두면 여기에도 나옵니다.' : '이 묶음에 아직 이름이 없습니다.');
+  return '<div class="opts">' + list.map(pill).join('') + '</div>';
+}
+function ngPaneEl() { return document.querySelector(topLayer() ? '#layers > .layer:last-child .ngpane' : '#app .ngpane'); }
+function ngSync(L) { const p = ngPaneEl(); if (p) p.innerHTML = ngPaneHtml(ngCur(), L); }
+// 묶음 바꾸기 — 나가고(150ms) → 그리고 → 들어온다(300ms), 높이는 스르륵. 손짓으로 넘긴 때는 이미 나갔으므로 들어오기만
+function ngGo(k, fromSwipe) {
+  const i0 = NG_TABS.findIndex(t => t[0] === ngCur()), i1 = NG_TABS.findIndex(t => t[0] === k); if (i1 < 0 || i1 === i0) return;
+  const dir = Math.sign(i1 - i0), p = ngPaneEl(), h0 = p ? p.offsetHeight : 0;
+  const swap = () => {
+    S.ngTab = k; render();
+    const np = ngPaneEl(); if (!np || RM.matches) return;
+    const h1 = np.offsetHeight;
+    np.animate([{ opacity: 0, transform: 'translateX(' + (dir * 28) + 'px)', height: h0 + 'px' }, { opacity: 1, transform: 'none', height: h1 + 'px' }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' });
+  };
+  if (!p || RM.matches || fromSwipe) return swap();
+  p.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-dir * 28) + 'px)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = swap;
+}
+// 손가락 따라 넘기기 — 왼쪽 가장자리(겹 화면 닫기 손짓) · 알약을 들어 끄는 중은 건드리지 않는다
+(function ngSwipe() {
+  let x0 = 0, y0 = 0, t0 = 0, dx = 0, lock = null, pane = null;
+  document.addEventListener('touchstart', e => {
+    pane = null; if (e.touches.length !== 1) return;
+    const p = e.target.closest && e.target.closest('.ngpane'); if (!p || e.touches[0].clientX < 28 || e.target.closest('input,textarea')) return;
+    pane = p; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); dx = 0; lock = null;
+  }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!pane) return;
+    if (DR.lifted) { pane.style.transform = ''; pane.style.opacity = ''; pane = null; return; }
+    const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (lock === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) lock = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+    if (lock !== 'x') return;
+    e.preventDefault();
+    const i = NG_TABS.findIndex(t => t[0] === ngCur()), edge = (mx > 0 && i === 0) || (mx < 0 && i === NG_TABS.length - 1);
+    dx = edge ? mx / 3 : mx;   // 더 갈 데 없는 쪽은 고무줄처럼
+    pane.style.transform = 'translateX(' + dx + 'px)'; pane.style.opacity = String(1 - Math.min(.5, Math.abs(dx) / pane.offsetWidth * .6));
+  }, { passive: false });
+  document.addEventListener('touchend', () => {
+    if (!pane || lock !== 'x') { pane = null; return; }
+    const p = pane, w = p.offsetWidth, fast = Math.abs(dx) > 40 && Date.now() - t0 < 250; pane = null;
+    const i = NG_TABS.findIndex(t => t[0] === ngCur()), to = NG_TABS[i + (dx < 0 ? 1 : -1)];
+    if ((Math.abs(dx) > w / 4 || fast) && to) {
+      const dir = dx < 0 ? 1 : -1;
+      p.animate([{ transform: 'translateX(' + dx + 'px)', opacity: p.style.opacity }, { transform: 'translateX(' + (-dir * w) + 'px)', opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = () => ngGo(to[0], true);
+    } else {
+      p.animate([{ transform: 'translateX(' + dx + 'px)', opacity: p.style.opacity }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)' }).onfinish = () => { p.style.transform = ''; p.style.opacity = ''; };
+    }
+  });
+})();
 // 1108-C2 출석 탭 — 예전 '성도 탭 위 요약 칸 → 겹 화면 목록' 을 탭 하나로
 function vAttend() {
   const all = AT(), n = S.attN || 60, list = all.slice(0, n);
   let h = head('출석', null, ['attpaste', '붙여 넣기', 'paste']) + '<div class="ph-body">';
-  { const T = S.attTab, fav = ATTO().fav || [];   // 1113-E 1 바로 적을 분 — 누르면 그 이름이 든 출석 입력. 길게 눌러 끌면 순서 · 그대로 떼면 이름 바꾸기 · 지우기
-    h += '<div class="favs"><div class="opts pills" data-k="fav">' + fav.map(n => '<button class="opt" data-act="favgo" data-k="fav" data-v="' + esc(n) + '">' + nm(n) + '</button>').join('') + plusHtml(T, 'fav', '바로 적을 분', false, true) + '</div>' +
-      (fav.length ? '' : '<p class="muted" style="margin:4px 0 0;font-size:12px">+ 로 자주 적는 분을 더해 두면 눌러서 바로 출석을 적습니다.</p>') + '</div>' + omenuHtml(T); }
+  h += ngHtml(null) + omenuHtml(S.attTab);   // 1129-4 F 이름 알약 묶음 — ★(바로 적을 분) · 셀 · 초성 넷. 누르면 그 이름이 든 출석 입력
   const quiet = attQuiet(all, today()).filter(o => !isGone(o.name));
   if (quiet.length) h += '<div class="h-sec" style="margin-top:6px">요즘 안 보이는 분<small>' + ATT_QUIET_DAYS / 7 + '주 넘게 · 늘 오던 분</small></div>' + quiet.map(o => '<div class="todo" style="grid-template-columns:1fr auto"><button class="lab" data-act="person" data-v="' + esc(o.name) + '">' + nm(o.name) + '<small>마지막 ' + md(o.last) + (o.svc ? ' ' + esc(o.svc) : '') + ' · ' + Math.floor(o.days / 7) + '주째 · 출석 ' + o.n + '번</small></button><button class="send" data-act="b7person" data-v="' + esc(o.name) + '">BLOCK7</button></div>').join('');
   if (!all.length) h += '<p class="empty">아직 출석 기록이 없습니다. 아래 "+" 로 한 분씩 적거나, 오른쪽 위 붙여 넣기로 메모를 그대로 넣어 보세요.<br>예배 · 부서 모임 · 개인 기도에 온 분을 적습니다. 시트의 \'출석\' 탭에만 저장됩니다.</p>';
@@ -5577,7 +5681,7 @@ function lAttEdit(L) {
   const f = L.form, names = splitNames(f.name), known = names.length === 1 && attNames().some(n => nameKey(n) === nameKey(names[0]));
   let h = lhead(L.id ? '출석 고치기' : '출석했어요', L) + '<div class="ph-body" style="padding-bottom:110px">' + earlyHtml(L);
   h += '<div class="fsec">누가</div><div class="fld"><input class="inp" data-f="name" value="' + esc(f.name) + '" placeholder="' + (L.id ? '성도 이름' : '성도 이름 (여럿은 쉼표 · 빈칸)') + '" autocomplete="off" aria-label="성도 이름"><div class="sugg" id="nameSugg">' + attSuggHtml(L) + '</div>' +
-    '<div class="hint" id="nameHint">' + attNameHint(L) + '</div>' + (L.id ? '' : recentHtml(L)) + '</div>';
+    '<div class="hint" id="nameHint">' + attNameHint(L) + '</div>' + (L.id ? '' : ngHtml(L)) + '</div>';   // 1129-4 F 최근 이름 줄 · 셀 단추 → 이름 알약 묶음(셀은 묶음 안)
   const multi = attMulti(L), rolesF = multiHtml(L, 'roles', '소속 · 역할', attRoleBase(), 'rolesEtc', '직접 적기 (쉼표로 여럿)') + roleHint(L);   // 1115-4 구분 · 1115-5 ④ 사람 값 · 1113-D I 심방 입력과 같은 최근 이름 줄 · 셀
   if (multi) {   // 1122-K K3 — 탭 한 줄 아래 구분 · 함께 온 분 · 섬김
     const sel = L.rk.sel, nm = sel ? L.rk.nm[sel] : '', own = Object.keys(L.rk.pp || {}).filter(k => L.rk.per[k] && k !== sel).map(k => L.rk.nm[k]);
@@ -7680,7 +7784,7 @@ document.addEventListener('input', e => {
     }
     if (f === 'name' && !L.id && !e.isComposing && /\S\s$/.test(e.target.value)) { const r = spaceNames(e.target.value, knownNames()); if (r.changed) e.target.value = r.text + ', '; }   // 1122-F 빈칸 — 모두 아는 이름이면 쉼표로
     L.form[f] = e.target.value;
-    if (f === 'name') { const sg = $('nameSugg'); if (sg) sg.innerHTML = attSuggHtml(L); const nh = $('nameHint'); if (nh) nh.textContent = attNameHint(L);
+    if (f === 'name') { const sg = $('nameSugg'); if (sg) sg.innerHTML = attSuggHtml(L); const nh = $('nameHint'); if (nh) nh.textContent = attNameHint(L); ngSync(L);
       const r0 = JSON.stringify([L.form.roles, L.form.rolesEtc]); roleSync(L); if (JSON.stringify([L.form.roles, L.form.rolesEtc]) !== r0) { render(); return; } }   // 1115-5 ④ 아는 분을 적으면 그분 구분을 불러온다
     if (f === 'rolesEtc') roleHintSync(L);
     if (f === 'date') { render(); return; }
@@ -7814,6 +7918,9 @@ document.addEventListener('click', e => {
   if (a === 'attpopedit') { S.attPop = null; render(); openAttEdit(v); return; }
   if (a === 'attsolo') { const L = topLayer(); if (L && L.type === 'attedit') { L.form.with = L.form.with === ATT_SOLO ? '' : ATT_SOLO; if (L.open) L.open.with = false; L.dirty = true; render(); } return; }
   if (a === 'favgo') { openAttEdit(null, v); return; }
+  if (a === 'ngtab') { ngGo(v); return; }   // 1129-4 F
+  if (a === 'ngpick') { const L = topLayer(); if (L && L.type === 'attedit') { const s0 = L.form.svc; attNameAdd(L, [v], true); if (!L.id && L.form.svc !== s0) attPreApply(L); render(); } return; }   // 버릇으로 모임이 골라지면 미리 고르기도(attpick 과 같게)
+  if (a === 'ngcellall') { const L = topLayer(), g = (CELLS.groups || []).find(x => String(x.id) === v); if (L && L.type === 'attedit' && g) { const ppl = cellPeople(g); attNameAdd(L, ppl); render(); toast(cellLabel(g) + ' ' + ppl.length + '명을 넣었습니다\n안 오신 분은 다시 눌러 빼 주세요'); } return; }
   if (a === 'attopen') { if (v) openAttEdit(v); return; }
   if (a === 'attpaste') { openLayer('attpaste', { form: { paste: '' } }); return; }
   if (a === 'attmore') { S.attN = (S.attN || 60) + 60; render(); return; }
@@ -8072,7 +8179,7 @@ document.addEventListener('pointerdown', e => {
 //   예전엔 누르는 순간 칸을 먼저 풀어(위 blur) 자판이 내려가며 화면이 움직였고, 아이폰이 그 '누름' 을 버려 두 번 눌러야 들어갔다.
 //   이제 후보를 누를 땐 칸을 풀지 않고(자판 그대로), 뗄 때(10px 안에서) 그 단추의 일을 하고 → 뒤따르는 진짜 '누름' 은 먹는다.
 //   넣은 뒤엔 자판을 내린다 — 이야기 대상(abpick)만 다음 이름을 이어 적게 칸에 남는다(원래대로).
-const TAP_PICK = '[data-act="pickname"],[data-act="attpick"],[data-act="abpick"]';
+const TAP_PICK = '[data-act="pickname"],[data-act="attpick"],[data-act="abpick"],[data-act="ngpick"],[data-act="ngtab"],[data-act="ngcellall"]';   // 1129-4 F 이름 알약 묶음도
 const TP = { b: null, x: 0, y: 0, pid: 0, eat: 0 };
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest(TAP_PICK), ae = document.activeElement;
