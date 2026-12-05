@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -304,14 +304,16 @@ body.dragging{cursor:grabbing}
 .omenu-bg{position:fixed;inset:0;background:rgba(0,0,0,.28);z-index:40}
 .omenu{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));width:min(92vw,380px);background:var(--paper);border-radius:16px;box-shadow:var(--shadow);z-index:41;padding:8px;display:flex;flex-direction:column}
 .omenu .tmdays{display:flex;gap:4px;padding:4px 8px;flex-wrap:wrap}.omenu .tmdays .opt{padding:8px 0;flex:1;text-align:center;min-width:36px}
-.omenu .tmrow{display:flex;gap:10px;padding:8px 12px}.omenu .tmrow>div{flex:1;font-size:13px;color:var(--tx2);display:flex;flex-direction:column;gap:4px}
+.omenu .tmrow{display:flex;gap:10px;padding:8px 12px}.omenu .tmrow>div{flex:1;min-width:0;font-size:13px;color:var(--tx2);display:flex;flex-direction:column;gap:4px}
 /* 1115 시간 휠 — 처음(00)에서 끝(23 · 55)까지만 돈다(이어 돌지 않음) · 분은 5분 단위 */
 .whl{position:relative;display:flex;height:160px;border-radius:12px;background:var(--s1);overflow:hidden}
 .whl:before{content:"";position:absolute;left:6px;right:6px;top:64px;height:32px;border-radius:8px;background:var(--paper);box-shadow:0 0 0 1px var(--line);pointer-events:none}
 .whc{position:relative;flex:1;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;touch-action:pan-y;padding:64px 0;scrollbar-width:none;-webkit-overflow-scrolling:touch}.whc::-webkit-scrollbar{display:none}
 .whi{height:32px;line-height:32px;text-align:center;font-size:17px;color:var(--tx);scroll-snap-align:center;font-variant-numeric:tabular-nums;cursor:pointer}
 .whs{align-self:center;position:relative;font-size:17px;color:var(--tx2)}
-.pills .opt .otm{display:block;font-size:10.5px;opacity:.7;margin-top:1px}
+.pills .opt .otm{display:inline;font-size:10.5px;opacity:.6;margin-left:5px;font-variant-numeric:tabular-nums}
+.pills .opt.pfh{display:none}
+.pills .opt.pft{border-style:dashed;color:var(--tx3);display:inline-flex;align-items:center;gap:2px}.pills .opt.pft .tv-chev{width:12px;height:12px}.pills .opt.pft[aria-expanded="true"] .tv-chev{transform:rotate(180deg)}
 .omenu .t{padding:10px 12px 8px;font-size:13px;color:var(--tx2)}.omenu button{padding:13px 12px;text-align:left;border-radius:10px;font-size:15px}.omenu button:hover{background:var(--s1)}.omenu .danger{color:var(--warn)}
 .attsum{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;margin:2px 0 12px;border-radius:14px;background:var(--s1);border:1px solid var(--line);text-align:left}
 .attsum span{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -1098,7 +1100,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-1';
+const APP_VERSION = 'v. 26-1206-2';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3011,15 +3013,19 @@ function attOptsParse(values) {
 // t = { days: [0..6](일=0), s: 'HH:MM', e: 'HH:MM' }. 요일이 없거나 시각이 틀리면 null. 마침이 시작보다 이르면 다음 날 그 시각까지.
 const DOW_KO = ['일', '월', '화', '수', '목', '금', '토'];
 function hmOk(x) { const m = /^(\d{1,2}):(\d{2})$/.exec(norm(x)); return m && +m[1] < 24 && +m[2] < 60 ? String(+m[1]).padStart(2, '0') + ':' + m[2] : ''; }
+// 1129-3 D: s~e 는 '커버 시간'(부터 · 까지 — 이 예배로 보는 때, 예배 전 · 뒤까지), st 는 '예배 시작'(없어도 됨). 글은 '일 10:30~12:30 · 시작 11:00'
+//   (시작은 커버 글 뒤에 — 옛 앱도 커버는 그대로 읽는다)
 function svcTimeNorm(t) {
-  if (!t) return null; const days = [...new Set((t.days || []).map(Number).filter(d => d >= 0 && d <= 6))].sort(), s = hmOk(t.s), e = hmOk(t.e);
-  return days.length && s && e && s !== e ? { days, s, e } : null;
+  if (!t) return null; const days = [...new Set((t.days || []).map(Number).filter(d => d >= 0 && d <= 6))].sort(), s = hmOk(t.s), e = hmOk(t.e), st = hmOk(t.st);
+  if (!(days.length && s && e && s !== e)) return null;
+  const o = { days, s, e }; if (st) o.st = st; return o;
 }
-function svcTimeText(t) { t = svcTimeNorm(t); return t ? t.days.map(d => DOW_KO[d]).join(' · ') + ' ' + t.s + '~' + t.e : ''; }
+function svcTimeText(t) { t = svcTimeNorm(t); return t ? t.days.map(d => DOW_KO[d]).join(' · ') + ' ' + t.s + '~' + t.e + (t.st ? ' · 시작 ' + t.st : '') : ''; }
 function svcTimeParse(x) {
   const str = norm(x), m = /(\d{1,2}:\d{2})\s*[~\-–]\s*(\d{1,2}:\d{2})/.exec(str); if (!m) return null;
   const days = []; str.slice(0, m.index).replace(/[일월화수목금토]/g, c => { days.push(DOW_KO.indexOf(c)); return c; });
-  return svcTimeNorm({ days, s: m[1], e: m[2] });
+  const st = /시작\s*(\d{1,2}:\d{2})/.exec(str.slice(m.index + m[0].length));
+  return svcTimeNorm({ days, s: m[1], e: m[2], st: st ? st[1] : '' });
 }
 function svcTimeHit(t, now) {   // now 가 그 모임 시간 안인가
   t = svcTimeNorm(t); if (!t) return false;
@@ -3032,6 +3038,38 @@ function svcPick(o, now) {
   const L = (o && o.svc) || [], tm = (o && o.svcTime) || {};
   return L.find(v => svcTimeHit(tm[v], now)) || L.find(v => !svcTimeNorm(tm[v])) || '';
 }
+// ── 1129-3 D (HB 11/29) 지금 예배만 펼치기 · '언제 왔나 · 보였나' 미리 고르기 ──
+// 분 규칙은 HB 1129 메시지 D2 그대로(ROADMAP 1129 3) — 예배 시작 기준 분 [부터, 까지), 까지 null = 이후 쭉(커버 시간 안에서).
+// 예배 갈래는 알약 이름으로(svcKind). 규칙 이름('예배 전' …)은 그 칸 알약 목록에 있을 때만 고른다(빈칸 무시) — 없으면 짐작하지 않는다.
+const SVC_PRE = {
+  sun: { from: [['예배 전', -10, 0], ['찬양 중', 0, 20], ['헌금부터', 20, 30]], seen: [['말씀 중', 30, 60], ['말씀 후', 60, 70]] },
+  ll: { from: [['예배 전', -60, 0], ['찬양 중', 0, 45], ['헌금부터', 45, 55]], seen: [['말씀 중', 55, null]] },
+  fri: { from: [['예배 전', -60, 0], ['찬양 중', 0, 40], ['헌금부터', 40, 50]], seen: [['말씀 중', 50, null]] },
+  wed: { from: [['예배 전', -60, 0], ['찬양 중', 0, 30], ['헌금부터', 30, 40]], seen: [['말씀 중', 40, 60], ['말씀 후', 60, 90]] }
+};
+function svcKind(name) {   // 주일 1 · 2 · 3부 = sun · 라이프라인 = ll · 금요 = fri · 수요 = wed · 그 밖 ''
+  const n = norm(name).replace(/\s+/g, '');
+  if (/라이프라인|^LL/i.test(n)) return 'll'; if (/금요/.test(n)) return 'fri'; if (/수요/.test(n)) return 'wed'; if (/주일[123]부/.test(n)) return 'sun'; return '';
+}
+function svcOffset(t, now) {   // 지금이 예배 시작에서 몇 분 지났나(앞이면 음수). 시작이 없거나 커버 시간 밖이면 null
+  t = svcTimeNorm(t); if (!t || !t.st || !svcTimeHit(t, now)) return null;
+  let d = now.getHours() * 60 + now.getMinutes() - (+t.st.slice(0, 2) * 60 + +t.st.slice(3));
+  if (d < -720) d += 1440; else if (d >= 720) d -= 1440;
+  return d;
+}
+function svcPreOf(kind, off) {   // → { from, seen } 규칙 이름('' = 고를 것 없음) · 모르는 갈래 · 분 없음이면 null
+  const R = SVC_PRE[kind]; if (!R || off == null) return null;
+  const hit = list => (list.find(r => off >= r[1] && (r[2] == null || off < r[2])) || [''])[0];
+  return { from: hit(R.from), seen: hit(R.seen) };
+}
+function svcPreFill(o, svc, now) {   // 그 모임으로 지금 열면 고를 알약 { from, seen } — 그 칸 목록의 알약 이름으로. 미리 고를 때가 아니면 null
+  const p = svcPreOf(svcKind(svc), svcOffset(((o && o.svcTime) || {})[svc], now)); if (!p) return null;
+  const k0 = x => norm(x).replace(/\s+/g, ''), find = (k, v) => v ? (((o && o[k]) || []).find(x => k0(x) === k0(v)) || '') : '';
+  return { from: find('from', p.from), seen: find('seen', p.seen) };
+}
+function svcNowList(o, now) { const tm = (o && o.svcTime) || {}; return ((o && o.svc) || []).filter(v => svcTimeHit(tm[v], now)); }   // 지금 커버 시간에 드는 모임(차례대로)
+// 접기 — 목록 차례 그대로 보일 것 · 접을 것. keep 이 비면 아무것도 안 보인다(접을 것만)
+function pillFold(list, keep) { const K = new Set((keep || []).filter(Boolean)); return { show: (list || []).filter(v => K.has(v)), rest: (list || []).filter(v => !K.has(v)) }; }
 function attOptSetTime(o, v, t) {
   if (!(o.svc || []).includes(v)) return false; t = svcTimeNorm(t);
   const tm = o.svcTime || (o.svcTime = {}), was = JSON.stringify(tm[v] || null);
@@ -5313,9 +5351,11 @@ function attFieldHtml(L, k, noEtc) {
   if (k === 'seat' && L.type === 'attedit' && !noEtc) { const sf = seatFieldHtml(L, opts, cur, open); if (sf) return sf; }   // 1122-S 배치가 있으면 작은 지도 + 앉았던 자리
   const seatGo = k === 'seat' && L.type === 'attedit' ? '<button class="seatgo" data-act="seatmap" aria-label="자리 배치">' + IC.seat + '배치</button>' : '';   // 1115-4 ③
   let h = '<div class="fld"><span class="lb">' + esc(C.label(k)) + seatGo + '</span><div class="opts pills" data-k="' + k + '">';
-  const tm = (k === 'svc' && C.opts().svcTime) || {};   // 1115 예배 · 모임 — 정한 요일 · 시간을 작게
-  h += opts.map(v => '<button class="opt" data-act="aone" data-k="' + k + '" data-v="' + esc(v) + '" aria-pressed="' + (cur === v) + '">' + esc(v) + (tm[v] ? '<small class="otm">' + esc(svcTimeText(tm[v])) + '</small>' : '') + '</button>').join('');
-  h += plusHtml(L, k, C.label(k), open, noEtc) + '</div>';
+  const tm = (k === 'svc' && C.opts().svcTime) || {};   // 1115 예배 · 모임 — 1129-3 D 알약 옆엔 예배 시작 하나만 작게(커버 시간은 길게 눌러 '요일 · 시간')
+  const fd = attFold(L, k, opts, cur), hid = fd && !fd.open ? new Set(fd.rest) : null;   // 1129-3 D 지금 예배 · 미리 고른 알약 밖은 접기
+  h += opts.map(v => '<button class="opt' + (hid && hid.has(v) ? ' pfh' : '') + '" data-act="aone" data-k="' + k + '" data-v="' + esc(v) + '" aria-pressed="' + (cur === v) + '">' + esc(v) + (tm[v] && tm[v].st ? '<small class="otm">' + esc(tm[v].st) + '</small>' : '') + '</button>').join('');
+  if (fd) h += '<button class="opt pft" data-act="afold" data-k="' + k + '" aria-expanded="' + fd.open + '">' + (fd.open ? '접기' : '더 보기 ' + fd.rest.length) + IC_CHEV + '</button>';
+  h += (hid ? '' : plusHtml(L, k, C.label(k), open, noEtc)) + '</div>';
   if (open) h += '<input class="inp etc" data-f="' + k + '" data-etc="1" value="' + esc(opts.includes(cur) ? '' : cur) + '" placeholder="직접 적기" aria-label="' + esc(C.label(k)) + ' 직접 적기">';
   return h + '</div>';
 }
@@ -5585,8 +5625,8 @@ function omenuHtml(L) {
     const t = om.time;
     return '<div class="omenu-bg" data-act="aoptx"></div><div class="omenu" role="dialog"><div class="t">' + esc(om.v) + ' · 요일 · 시간</div>' +
       '<div class="tmdays">' + DOW_KO.map((d, i) => '<button class="opt" data-act="aopttd" data-v="' + i + '" aria-pressed="' + t.days.includes(i) + '">' + d + '</button>').join('') + '</div>' +
-      '<div class="tmrow"><div>시작' + wheelHtml('s', t.s) + '</div><div>마침' + wheelHtml('e', t.e) + '</div></div>' +
-      '<p class="hint" style="margin:4px 12px">출석 입력을 이 시간에 열면 이 알약이 먼저 골라집니다.</p>' +
+      '<div class="tmrow"><div>커버 부터' + wheelHtml('s', t.s) + '</div><div>커버 까지' + wheelHtml('e', t.e) + '</div><div>예배 시작' + wheelHtml('st', t.st) + '</div></div>' +
+      '<p class="hint" style="margin:4px 12px">커버 시간 = 이 예배로 보는 때(예배 전 · 뒤까지). 그때 출석 입력을 열면 이 알약만 펼쳐 골라 두고, 언제 왔나 · 보였나는 예배 시작 기준으로 골라 둡니다.</p>' +
       '<button data-act="aopttsave">저장</button>' + (t.had ? '<button class="danger" data-act="aopttclr">시간 지우기</button>' : '') + '<button data-act="aoptx">취소</button></div>';
   }
   const cur = svcT && (C.opts().svcTime || {})[om.v];
@@ -5856,12 +5896,48 @@ function lAttPaste(L) {
   h += '<div id="attPrev">' + attPreviewHtml(L) + '</div>';
   return h + '</div><div class="ph-foot"><button class="btn pri" data-act="attpastesave">완료</button></div>';
 }
+// ── 1129-3 D 지금 예배만 펼치기 · '언제 왔나 · 보였나' 미리 고르기 (판단은 care-core 의 svcPreFill · svcNowList · pillFold) ──
+// 새 출석 · 날짜가 오늘일 때만. '지금' 은 창을 연 때(L.at) — 쓰는 동안 시간이 지나도 접힘이 바뀌지 않게
+function attNowOk(L) { return !!L && L.type === 'attedit' && !L.id && L.form.date === today() && !optsWait(); }
+function attPreApply(L) {
+  if (!L || L.type !== 'attedit' || L.id) return;
+  const now = L.at || (L.at = new Date()), o = ATTO(), f = L.form, was = L.pre || { from: '', seen: '' }, ok = attNowOk(L), p = ok ? svcPreFill(o, f.svc, now) : null;
+  ['from', 'seen'].forEach(k => { if (!f[k] || f[k] === was[k]) f[k] = p ? p[k] : ''; });   // 손으로 고른 것은 그대로 · 저절로 고른 것만 바꾼다
+  L.pre = p; L.hit = ok ? svcNowList(o, now) : [];
+}
+// 접을 칸이면 { rest: 접을 알약, open } — 예배 · 모임 = 지금 커버 시간의 모임 + 고른 것, 언제 왔나 · 보였나 = 미리 고른 것 + 고른 것(미리 고를 때만). 언제 갔나는 접지 않는다
+function attFold(L, k, opts, cur) {
+  if (!attNowOk(L)) return null;
+  const keep = k === 'svc' ? ((L.hit || []).length ? L.hit.concat([cur]) : null) : (k === 'from' || k === 'seen') && L.pre ? [L.pre[k], cur] : null;
+  if (!keep) return null;
+  const r = pillFold(opts, keep).rest; if (!r.length) return null;
+  return { rest: r, open: !!(L.unf && L.unf[k]) };
+}
+// 펴기 · 접기 — 접을 땐 숨을 알약을 먼저 옅게, 높이는 스르륵(1015 화면 전환 기본)
+function attFoldToggle(L, k) {
+  const box = () => document.querySelector('#layers > .layer:last-child .pills[data-k="' + k + '"]');
+  const a = box(), h0 = a ? a.offsetHeight : 0, opening = !(L.unf && L.unf[k]), C = optCtx(L);
+  const fd = C ? attFold(L, k, C.opts()[k] || [], L.form[k] || '') : null, rest = new Set(fd ? fd.rest : []);
+  const go = () => {
+    (L.unf = L.unf || {})[k] = opening; render();
+    const b = box(); if (!b || RM.matches) return;
+    const h1 = b.offsetHeight, E = 'cubic-bezier(.22,.8,.24,1)';
+    if (h0 && h0 !== h1) { b.style.overflow = 'hidden'; b.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 300, easing: E }).onfinish = () => { b.style.overflow = ''; }; }
+    if (opening) b.querySelectorAll('.opt[data-act="aone"]').forEach(x => { if (rest.has(x.dataset.v)) x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: E }); });
+  };
+  if (opening || !a || RM.matches) { go(); return; }
+  const out = [...a.querySelectorAll('.opt[data-act="aone"]')].filter(x => rest.has(x.dataset.v)).concat([...a.querySelectorAll('.opt.etc')]);
+  if (!out.length) { go(); return; }
+  let n = out.length; out.forEach(x => { x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { if (--n === 0) go(); }; });
+}
 function openAttEdit(id, name, pre) {   // pre = { date, svc } — 출석 목록의 모임 줄 빈 곳을 눌러 열 때(1115-5 6): 그 날짜 · 그 모임이 골라진 채
   if (id) { const a = AT().find(x => x.id === id); if (!a) return; openLayer('attedit', { id, form: { name: a.name, date: a.date, svc: a.svc, from: a.from, seen: a.seen || '', to: a.to, seat: a.seat, with: a.with, serve: a.serve || '', memo: a.memo, ...attRoleSplit(a.role) }, open: {} }); return; }
   const hb = name ? attHabit(AT(), name) : { svc: '', seat: '' };
-  openLayer('attedit', { id: null, form: { name: name || '', date: today(), svc: optsWait() ? '' : svcPick(ATTO(), new Date()), from: '', seen: '', to: '', seat: hb.seat, with: '', serve: '', memo: '', roles: [], rolesEtc: '' }, open: {} });
-  if (pre) { const L = topLayer(); if (pre.date) L.form.date = pre.date; if (pre.svc !== undefined) L.form.svc = pre.svc; render(); }
-  attRoleFill(topLayer());
+  const at = new Date();
+  openLayer('attedit', { id: null, at, form: { name: name || '', date: today(), svc: optsWait() ? '' : svcPick(ATTO(), at), from: '', seen: '', to: '', seat: hb.seat, with: '', serve: '', memo: '', roles: [], rolesEtc: '' }, open: {} });
+  const L = topLayer(); if (pre) { if (pre.date) L.form.date = pre.date; if (pre.svc !== undefined) L.form.svc = pre.svc; }
+  attPreApply(L); render();   // 1129-3 D
+  attRoleFill(L);
 }
 function attRoleSplit(role) { const all = attRoleList([], role), RO = attRoleBase(); return { roles: all.filter(r => RO.includes(r)), rolesEtc: all.filter(r => !RO.includes(r)).join(', ') }; }
 async function saveAttend(L) {
@@ -7333,7 +7409,7 @@ function earlySettle() {
   S.layers.forEach(L => {
     if (!L.early || !L.form) return;
     if (L.type === 'attedit' && !L.id) {
-      if (L.autoSvc && !optsWait()) { L.autoSvc = false; if (!L.form.svc) L.form.svc = svcPick(ATTO(), new Date()); }
+      if (L.autoSvc && !optsWait()) { L.autoSvc = false; if (!L.form.svc) L.form.svc = svcPick(ATTO(), L.at || new Date()); attPreApply(L); }   // 1129-3 D 알약이 온 뒤에 미리 고르기
       attRoleFill(L);
     }
     if (L.type === 'edit') roleSync(L);   // 1115-5 ④ 그분 구분 — 다 읽은 뒤에(읽기 전에 고른 것은 더해 둔다)
@@ -7747,14 +7823,15 @@ document.addEventListener('click', e => {
     if (a === 'aone' && k === 'with' && L.type === 'attedit') {   // 1115-5 3 함께 온 분은 여럿 — 눌러 더하고 다시 눌러 빼기('혼자' 였으면 그 이름만 남기고 혼자는 꺼짐)
       const wasSolo = norm(L.form.with) === ATT_SOLO; L.form.with = attWithToggle(L.form.with, v); if (wasSolo) render(); else withSync(L); return;
     }
-    if (a === 'aone') { L.form[k] = L.form[k] === v ? '' : v; chipsSync(k, L.form[k], 'aone'); const ei = document.querySelector('.layer:last-child [data-f="' + k + '"][data-etc]'); if (ei) ei.value = ''; crowSync(L); if (k === 'seat' && L.type === 'attedit') seatPicked(L, b); return; }
+    if (a === 'aone') { L.form[k] = L.form[k] === v ? '' : v; chipsSync(k, L.form[k], 'aone'); const ei = document.querySelector('.layer:last-child [data-f="' + k + '"][data-etc]'); if (ei) ei.value = ''; crowSync(L); if (k === 'seat' && L.type === 'attedit') seatPicked(L, b); if (k === 'svc' && L.type === 'attedit' && !L.id) { attPreApply(L); render(); } return; }   // 1129-3 D 모임을 바꾸면 미리 고르기도
     else {
       const t = nameTail(L.form.name), parts = t.parts; parts[parts.length - 1] = (parts.length > 1 ? ' ' : '') + t.head.concat(v).join(', '); L.form.name = parts.join(',');   // 1122-F '가온 나…' 에서 고르면 '가온, 나래'
-      if (!L.id && splitNames(L.form.name).length === 1) { const hb = attHabit(AT(), v); if (!L.form.svc) L.form.svc = hb.svc; if (!L.form.seat) L.form.seat = hb.seat; }
+      if (!L.id && splitNames(L.form.name).length === 1) { const hb = attHabit(AT(), v); if (!L.form.svc && hb.svc) { L.form.svc = hb.svc; attPreApply(L); } if (!L.form.seat) L.form.seat = hb.seat; }
     }
     render(); return;
   }
-  if (a === 'adate') { const L = topLayer(); if (L && (L.type === 'attedit' || L.type === 'edit')) { L.form[k || 'date'] = v; L.dirty = true; render(); } return; }
+  if (a === 'adate') { const L = topLayer(); if (L && (L.type === 'attedit' || L.type === 'edit')) { L.form[k || 'date'] = v; L.dirty = true; if (L.type === 'attedit') attPreApply(L); render(); } return; }   // 1129-3 D 오늘이 아니면 미리 고르기 · 접기를 걷는다
+  if (a === 'afold') { const L = topLayer(); if (L && L.type === 'attedit') attFoldToggle(L, k); return; }
   if (a === 'aetc') { const L = topLayer(); if (optCtx(L)) { L.open = L.open || {}; L.open[k] = !L.open[k]; L.plus = null; render(); if (L.open[k]) { const i = document.querySelector('.layer:last-child .pills[data-k="' + k + '"] ~ input.etc, .layer:last-child #methodChips[data-k="' + k + '"] ~ input.etc'); if (i) i.focus(); } } return; }
   if (a === 'aplus') { const L = topLayer(); if (L) { L.plus = L.plus === k ? null : k; render(); } return; }
   if (a === 'crow') { const L = topLayer(); if (L) { L.crow = L.crow === k ? null : k; L.plus = null; render(); } return; }
@@ -7790,9 +7867,9 @@ document.addEventListener('click', e => {
   if (a === 'aopttime' || a === 'aopttd' || a === 'aopttsave' || a === 'aopttclr') {   // 1115 예배 · 모임 알약 요일 · 시간
     const L = optL(), C = optCtx(L); if (!C || !L.omenu) return; const om = L.omenu;
     document.querySelectorAll('.whl[data-omt]').forEach(i => { if (om.time) om.time[i.dataset.omt] = i.dataset.val; });
-    if (a === 'aopttime') { const t = (C.opts().svcTime || {})[om.v]; om.time = t ? { days: t.days.slice(), s: t.s, e: t.e, had: true } : { days: [], s: '10:00', e: '11:00', had: false }; render(); return; }
+    if (a === 'aopttime') { const t = (C.opts().svcTime || {})[om.v]; om.time = t ? { days: t.days.slice(), s: t.s, e: t.e, st: t.st || t.s, had: true } : { days: [], s: '10:00', e: '11:00', st: '10:00', had: false }; render(); return; }
     if (a === 'aopttd') { const d = +v, ds = om.time.days; om.time.days = ds.includes(d) ? ds.filter(x => x !== d) : ds.concat([d]); render(); return; }
-    if (a === 'aopttsave' && !svcTimeNorm(om.time)) { toast('요일을 하나 넘게 고르고\n시작 · 마침 시각을 다르게 맞춰 주세요'); return; }
+    if (a === 'aopttsave' && !svcTimeNorm(om.time)) { toast('요일을 하나 넘게 고르고\n커버 시간 부터 · 까지를 다르게 맞춰 주세요'); return; }
     const t = a === 'aopttclr' ? null : om.time; L.omenu = null;
     if (!C.change(o => attOptSetTime(o, om.v, t), t ? om.v + '\n' + svcTimeText(t) : om.v + '\n시간을 지웠습니다')) render();
     return;
