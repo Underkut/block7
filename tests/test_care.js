@@ -38,6 +38,7 @@
 //  (58) (1128-P2) 주요 시기 — '주요 시기' 탭(한 줄 = 한 사건) · 정확한 날 또는 대략('2026년 11월 초') · 대략은 기간(초 1~10 · 중순 11~20 · 말 21~끝) · 지난 · 다가올 나누기 · 한눈에 2주 · 줄 쓰기 · 고치기는 바뀐 칸만 · 같은 ID 둘이면 안 씀
 //  (59) (1128-P3) 이야기 대상 — 응답 탭 끝 '이야기 대상' 열(쉼표) · 열이 없는 옛 시트도 읽힘 · v.names 에 넣지 않음(셀 inside · 기도노트 꼴 그대로) · 그 기록의 이름은 빼고 · 안 바꾸면 칸이 안 바뀜 · @이름 찾기 · 고르기 · B 쪽 모음(B 심방 셈 밖)
 //  (60) (1129-2) 이야기 대상을 AI 묶음(hb-care.v1)에 — records[].story_about(글 목록 · 없어도 됨) · 틀린 꼴은 오류 · 초안 → v.about 자리(이름 칸 · v.names 아님) · 확인 창에서 명단 이름으로 이음 · 갱신은 합침 · Markdown '이야기 대상' · ChatGPT 지시문
+//  (61) (1129-3 D) 예배 시작 · 커버 시간 — 탭 셋째 열 '… · 시작 HH:MM'(옛 글 · 옛 앱 그대로) · 갈래(주일 1 · 2 · 3부 · 라이프라인 · 금요 · 수요) · 지금 예배 · '언제 왔나 · 보였나' 미리 고르기(HB D2 분 규칙 경계값) · 접기
 //  ⑧ 열쇠 서버: 심방 노트는 '고른 파일만'(drive.file) 권한만 더 묻고, sweeter.my/care/ 로만 돌아간다
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -61,7 +62,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   ATTR_MANAGED, FORM_REMOVE_MAX, parseAttrRows, planAttrSync, formUpdateRequests, placeQuestionRequest, etcCandidates, rowHasId, trashHeadState, backupMatches,
   ymdAdd, daysBetween, weekStartOf, monthCells, relDay, buildModel, filterVisits, filterOptions, peopleList, strip10, weeklyDepth, roleHeat, splitPeriods, countBy, ARCHIVE_DEFAULT, glanceModel, attMark,
   ATT_TAB, ATT_HEAD, ATT_SVC, parseAttendText, parseAttend, attendOf, attHabit, seatRecent, attRow, attPatch, validateAttend, attendOnlyPeople, prayMarkIndex, prayPeople, prayJoin, attQuiet, ATT_QUIET_DAYS,
-  ATT_OPT_TAB, ATT_OPT_FIELDS, ATT_OPT_MAX, attOptDefaults, attWithText, attWithList, attWithJoin, attWithToggle, attRoleList, attOptsParse, attOptsUse, attOptsRows, attOptAdd, attOptRemove, attOptRename, attOptMove, svcTimeParse, svcTimeText, svcTimeHit, svcPick, attOptSetTime, splitNames, attDays, formQOf, PAY_DEFAULT, verNum, isNewer, isDevEmail, optsParse, optsRows, VIS_OPT_TAB, VIS_OPT_FIELDS, visOptDefaults, visOptsUse, recentNames, cellToken, cellGroups, CELL_SB_KEY, QN_TAB, QN_HEAD, QN_MAX, qnParse, qnEncode, qnDecode, parseQnTab, qnPlan, qnB7Text, qnSubs,
+  ATT_OPT_TAB, ATT_OPT_FIELDS, ATT_OPT_MAX, attOptDefaults, attWithText, attWithList, attWithJoin, attWithToggle, attRoleList, attOptsParse, attOptsUse, attOptsRows, attOptAdd, attOptRemove, attOptRename, attOptMove, svcTimeParse, svcTimeText, svcTimeHit, svcPick, attOptSetTime, SVC_PRE, svcKind, svcOffset, svcPreOf, svcPreFill, svcNowList, pillFold, splitNames, attDays, formQOf, PAY_DEFAULT, verNum, isNewer, isDevEmail, optsParse, optsRows, VIS_OPT_TAB, VIS_OPT_FIELDS, visOptDefaults, visOptsUse, recentNames, cellToken, cellGroups, CELL_SB_KEY, QN_TAB, QN_HEAD, QN_MAX, qnParse, qnEncode, qnDecode, parseQnTab, qnPlan, qnB7Text, qnSubs,
   groupCanon, parseWho, whoKeys, whoMerge, whoRemove, whoShort, splitNotes, joinNotes, visitPreview, personNote, cellFind, cellPeople, groupFromHistory,
   NX_COLS, NX_TABS, ACT_NX, NX_PRIO, NX_BASIS, CELL_MAX, NX_LIVE, nxReady, nxPlan, qnMerge, qnText, cfgView, nameCands, newRowValues, editPatch, recordCells, qnEncode,
   PK_VER, PK_AI_HEAD, pkValidate, pkJsonText, pkParse, mdToPacket, pkDate, pkCleanName, pkNormText, pkHash, pkDraft, pkAttrIssues, pkApplyAttrs, pkLinkCands, pkBodyNames, pkLinkRows, pkLinkOpen, pkResolve, pkNewPeople, pkDups, pkMeetDup, parseMeetTab, parseRosterTab, pkEtcText, pkActRows, pkUnadopted, pkRecordOut, pkMeetRow, pkActTabRow, importRowValues,
@@ -1678,6 +1679,51 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq("(60) Markdown '이야기 대상' — 그 성도 기록에만(내용 글 사이에 적어도) · 없는 기록은 칸도 없음 · 초안 about", [J(mp.packet.records.map(r => r.story_about || null)), mp.packet.records[0].brief_note, A.pkDraft(mp.packet, 'md').recs.map(r => r.form.about)], [[['나래', '다온'], null], '나래 이야기', ['나래, 다온', '']]);
   // ChatGPT 지시문
   sc.eq('(60) ChatGPT 지시문 — story_about 안내(두 꼴 모두)', [A.chatgptGuide('S').includes('story_about'), A.chatgptGuide('S', 'paste').includes('story_about')], [true, true]);
+}
+
+// ── (61) 1129-3 D 예배 시작 · 지금 예배 · 미리 고르기 (분 규칙 = HB 1129 D2) ──
+{
+  const J = x => JSON.parse(JSON.stringify(x));
+  sc.eq('(61) 시간 글 — 예배 시작은 커버 글 뒤에 · 없으면 예전 글 그대로', [A.svcTimeText({ days: [0], s: '10:30', e: '12:30', st: '11:00' }), A.svcTimeText({ days: [0], s: '10:30', e: '12:30' })], ['일 10:30~12:30 · 시작 11:00', '일 10:30~12:30']);
+  sc.eq('(61) 읽기 — 시작이 있으면 st · 옛 글은 st 없음 · 틀린 시작은 버림', J([A.svcTimeParse('일 10:30~12:30 · 시작 11:00'), A.svcTimeParse('수 19:00~21:30'), A.svcTimeParse('금 19:00~23:00 · 시작 25:00')]),
+    [{ days: [0], s: '10:30', e: '12:30', st: '11:00' }, { days: [3], s: '19:00', e: '21:30' }, { days: [5], s: '19:00', e: '23:00' }]);
+  { const old = /(\d{1,2}:\d{2})\s*[~\-–]\s*(\d{1,2}:\d{2})/.exec('일 10:30~12:30 · 시작 11:00');   // 옛 앱의 읽기 — 커버는 그대로
+    sc.eq('(61) 옛 앱도 커버 시간은 그대로 읽는다', [old[1], old[2]], ['10:30', '12:30']); }
+  const P = A.attOptsParse([['칸', '값', '시간'], ['예배 · 모임', '주일 2부', '일 10:30~12:30 · 시작 11:00'], ['예배 · 모임', '주일 3부', '일 12:30~14:30 · 시작 13:00'], ['예배 · 모임', '라이프라인', '일 15:00~18:00 · 시작 16:00'],
+    ['예배 · 모임', '금요예배', '금 19:00~23:00 · 시작 20:00'], ['예배 · 모임', '수요예배', '수 18:30~21:30 · 시작 19:30'], ['예배 · 모임', '부서 모임', '일 10:00~14:00 · 시작 10:00'], ['예배 · 모임', '개인 기도', ''],
+    ['언제 왔나', '예배 전'], ['언제 왔나', '찬양 중'], ['언제 왔나', '헌금 부터'], ['언제 보였나', '말씀 중'], ['언제 보였나', '말씀 후'], ['언제 갔나', '끝까지']]);
+  const U = A.attOptsUse(P, []);
+  sc.eq('(61) 탭 읽기 · 다시 쓰기 — 시작이 따라간다', [J(U.svcTime['주일 2부']), A.attOptsRows(U).find(r => r[1] === '수요예배')[2]], [{ days: [0], s: '10:30', e: '12:30', st: '11:00' }, '수 18:30~21:30 · 시작 19:30']);
+  sc.eq('(61) 갈래 — 주일 1 · 2 · 3부 · 라이프라인 · 금요 · 수요 · 그 밖은 없음', ['주일 1부', '주일2부', '주일 3부', '라이프라인', 'LL', '금요예배', '수요 예배', '부서 모임', '주일 학교', '개인 기도'].map(A.svcKind), ['sun', 'sun', 'sun', 'll', 'll', 'fri', 'wed', '', '', '']);
+  const sun = (h, m) => new Date(2026, 10, 15, h, m), fri = (h, m) => new Date(2026, 10, 20, h, m), wed = (h, m) => new Date(2026, 10, 18, h, m);   // 2026-11-15 = 일요일
+  sc.eq('(61) 시작에서 몇 분 — 커버 밖 · 시작 없음은 null', [A.svcOffset(U.svcTime['주일 2부'], sun(10, 50)), A.svcOffset(U.svcTime['주일 2부'], sun(12, 0)), A.svcOffset(U.svcTime['주일 2부'], sun(12, 40)), A.svcOffset({ days: [0], s: '10:00', e: '11:00' }, sun(10, 30)), A.svcOffset(U.svcTime['주일 2부'], fri(10, 50))], [-10, 60, null, null, null]);
+  sc.eq('(61) 밤을 넘기는 커버 — 자정 뒤도 이어서 셈', A.svcOffset({ days: [5], s: '22:00', e: '02:00', st: '23:30' }, new Date(2026, 10, 21, 0, 30)), 60);
+  const pre = (svc, d) => { const p = A.svcPreFill(U, svc, d); return p && [p.from, p.seen]; };
+  // 주일 2부(시작 11:00) — 예배 전 -10~0 · 찬양 0~20 · 헌금부터 20~30 · 말씀 중 30~60 · 말씀 후 60~70
+  sc.eq('(61) 주일 경계 — 10:49 없음 · 10:50 예배 전 · 11:00 찬양 · 11:19 찬양 · 11:20 헌금 · 11:30 말씀 중 · 11:59 말씀 중 · 12:00 말씀 후 · 12:09 말씀 후 · 12:10 없음',
+    [[10, 49], [10, 50], [11, 0], [11, 19], [11, 20], [11, 30], [11, 59], [12, 0], [12, 9], [12, 10]].map(x => pre('주일 2부', sun(x[0], x[1]))),
+    [['', ''], ['예배 전', ''], ['찬양 중', ''], ['찬양 중', ''], ['헌금 부터', ''], ['', '말씀 중'], ['', '말씀 중'], ['', '말씀 후'], ['', '말씀 후'], ['', '']]);
+  sc.eq('(61) 헌금부터 — 알약 이름의 빈칸은 따지지 않는다(헌금 부터)', pre('주일 3부', sun(13, 25)), ['헌금 부터', '']);
+  // 라이프라인(시작 16:00) — 예배 전 -60 · 찬양 45분 · 헌금 45~55 · 말씀 중 55분 이후 쭉(커버 끝 18:00 전까지) · 말씀 후 없음
+  sc.eq('(61) 라이프라인 경계 — 15:00 예배 전 · 16:44 찬양 · 16:45 헌금 · 16:55 말씀 중 · 17:59 말씀 중 · 18:00 커버 밖',
+    [[15, 0], [16, 44], [16, 45], [16, 55], [17, 59], [18, 0]].map(x => pre('라이프라인', sun(x[0], x[1]))), [['예배 전', ''], ['찬양 중', ''], ['헌금 부터', ''], ['', '말씀 중'], ['', '말씀 중'], null]);
+  // 금요(시작 20:00) — 예배 전 -60 · 찬양 40 · 헌금 40~50 · 말씀 중 50 이후 쭉
+  sc.eq('(61) 금요 경계 — 18:59 커버 밖 · 19:00 예배 전 · 20:39 찬양 · 20:40 헌금 · 20:49 헌금 · 20:50 말씀 중 · 22:30 말씀 중',
+    [[18, 59], [19, 0], [20, 39], [20, 40], [20, 49], [20, 50], [22, 30]].map(x => pre('금요예배', fri(x[0], x[1]))), [null, ['예배 전', ''], ['찬양 중', ''], ['헌금 부터', ''], ['헌금 부터', ''], ['', '말씀 중'], ['', '말씀 중']]);
+  // 수요(시작 19:30) — 예배 전 -60(커버가 18:30 부터) · 찬양 30 · 헌금 30~40 · 말씀 중 40~60 · 말씀 후 60~90
+  sc.eq('(61) 수요 경계 — 18:30 예배 전 · 19:59 찬양 · 20:00 헌금 · 20:10 말씀 중 · 20:29 말씀 중 · 20:30 말씀 후 · 20:59 말씀 후 · 21:00 없음',
+    [[18, 30], [19, 59], [20, 0], [20, 10], [20, 29], [20, 30], [20, 59], [21, 0]].map(x => pre('수요예배', wed(x[0], x[1]))), [['예배 전', ''], ['찬양 중', ''], ['헌금 부터', ''], ['', '말씀 중'], ['', '말씀 중'], ['', '말씀 후'], ['', '말씀 후'], ['', '']]);
+  sc.eq('(61) 미리 고르지 않음 — 모르는 갈래(부서 모임) · 시간 없음 · 다른 요일', [A.svcPreFill(U, '부서 모임', sun(10, 30)), A.svcPreFill(U, '개인 기도', sun(11, 0)), A.svcPreFill(U, '주일 2부', wed(11, 0))], [null, null, null]);
+  sc.eq('(61) 규칙 이름이 목록에 없으면 짐작하지 않는다', (() => { const p = A.svcPreFill(Object.assign({}, U, { from: ['처음부터'], seen: ['말씀 때'] }), '주일 2부', sun(10, 55)); return [p.from, p.seen]; })(), ['', '']);
+  sc.eq('(61) 분 규칙 표 — HB D2 그대로', J(A.SVC_PRE), {
+    sun: { from: [['예배 전', -10, 0], ['찬양 중', 0, 20], ['헌금부터', 20, 30]], seen: [['말씀 중', 30, 60], ['말씀 후', 60, 70]] },
+    ll: { from: [['예배 전', -60, 0], ['찬양 중', 0, 45], ['헌금부터', 45, 55]], seen: [['말씀 중', 55, null]] },
+    fri: { from: [['예배 전', -60, 0], ['찬양 중', 0, 40], ['헌금부터', 40, 50]], seen: [['말씀 중', 50, null]] },
+    wed: { from: [['예배 전', -60, 0], ['찬양 중', 0, 30], ['헌금부터', 30, 40]], seen: [['말씀 중', 40, 60], ['말씀 후', 60, 90]] } });
+  // 지금 예배(D1) · 접기
+  sc.eq('(61) 지금 커버 시간의 모임 — 겹치면 둘 다(차례대로) · 없으면 빈 목록', [J(A.svcNowList(U, sun(11, 0))), J(A.svcNowList(U, sun(12, 30))), J(A.svcNowList(U, sun(14, 40)))], [['주일 2부', '부서 모임'], ['주일 3부', '부서 모임'], []]);
+  sc.eq('(61) 접기 — 차례 그대로 · 빈 값 무시 · 남길 것이 없으면 모두 접음', [J(A.pillFold(['가', '나', '다', '라'], ['다', '가', ''])), J(A.pillFold(['가', '나'], ['']))], [{ show: ['가', '다'], rest: ['나', '라'] }, { show: [], rest: ['가', '나'] }]);
+  sc.eq('(61) 고르기(svcPick)는 예전 그대로 — 커버 시간 안 맨 앞', A.svcPick(U, sun(11, 0)), '주일 2부');
 }
 
 sc.done();

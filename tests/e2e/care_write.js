@@ -791,14 +791,14 @@ eq('⑲-2 (1115-X) 읽는 중에 누른 입력 단추는 창을 바로 연다 �
   eq('㊼ 시간 휠 — 시 24칸 · 분 12칸(5분 단위: 00 ~ 55)', await page.$$eval(LY + ' .omenu .whl[data-omt="s"] .whc', c => [c[0].children.length, [...c[1].children].map(x => x.textContent).join(',')]), [24, '00,05,10,15,20,25,30,35,40,45,50,55']);
   const roll = (k, c, top) => page.evaluate(([k, c, top]) => { document.querySelector('.omenu .whl[data-omt="' + k + '"] [data-c="' + c + '"]').scrollTop = top; }, [k, c, top]);
   await roll('s', 'h', 0); await roll('s', 'm', 0); await roll('e', 'h', 99999); await roll('e', 'm', 99999); await page.waitForTimeout(400);
-  eq('㊼ 끝까지 굴려도 이어 돌지 않고 멈춘다', await page.$$eval(LY + ' .omenu .whl', w => w.map(x => x.dataset.val)), ['00:00', '23:55']);
+  eq('㊼ 끝까지 굴려도 이어 돌지 않고 멈춘다(셋째 휠 = 1129-3 예배 시작, 처음 값 10:00)', await page.$$eval(LY + ' .omenu .whl', w => w.map(x => x.dataset.val)), ['00:00', '23:55', '10:00']);
   await roll('s', 'm', 32 * 3); await page.waitForTimeout(300);
   eq('㊼ 분을 세 칸 굴리면 15분', await page.$eval(LY + ' .omenu .whl[data-omt="s"]', x => x.dataset.val), '00:15');
   await roll('s', 'm', 0); await page.waitForTimeout(300);
   await page.click(LY + ' .omenu [data-act="aopttsave"]'); await page.waitForTimeout(1200);
   const TT = () => (tab('출석 선택지') || { rows: [] }).rows.find(r => r[0] === '예배 · 모임' && r[1] === '새벽기도');
-  eq('㊺ 시간 저장 → 탭 셋째 열 · 머리글 시간', [tab('출석 선택지').rows[0][2], TT()[2]], ['시간', ['일', '월', '화', '수', '목', '금', '토'][nowD] + ' 00:00~23:55']);
-  eq('㊺ 알약에 시간이 작게', await page.$eval(LY + ' [data-act="aone"][data-k="svc"][data-v="새벽기도"] .otm', e => e.textContent), ['일', '월', '화', '수', '목', '금', '토'][nowD] + ' 00:00~23:55');
+  eq('㊺ 시간 저장 → 탭 셋째 열 · 머리글 시간(1129-3 커버 시간 뒤에 예배 시작)', [tab('출석 선택지').rows[0][2], TT()[2]], ['시간', ['일', '월', '화', '수', '목', '금', '토'][nowD] + ' 00:00~23:55 · 시작 10:00']);
+  eq('㊺ 알약 옆엔 예배 시작 하나만 작게(1129-3)', await page.$eval(LY + ' [data-act="aone"][data-k="svc"][data-v="새벽기도"] .otm', e => e.textContent), '10:00');
   eq('㊺ 지금 열면 그 알약 · 시간 없으면 시간 없는 맨 앞', await page.evaluate(() => [svcPick(ATTO(), new Date()), svcPick(ATTO(), new Date(Date.now() + 864e5)) === ATTO().svc.find(v => !(ATTO().svcTime || {})[v])]), ['새벽기도', true]);
   await page.click(LY + ' [data-act="aone"][data-k="svc"][data-v="새벽기도"]', { button: 'right' }); await page.waitForTimeout(300);
   await page.evaluate(() => { window.prompt = () => '새벽 기도회'; });
