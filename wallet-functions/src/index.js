@@ -182,3 +182,5 @@ exports.carepush = require("./carepush").carepush;
 exports.b7siri = require("./b7siri").b7siri;
 // 교역자 로테이션 알림 (sweeter.my/rotation/, 1123-B B4) — HTTP 하나 (보낼 때 셈은 studyTick 이 함께 돈다). BLOCK7 알림과 따로
 exports.rotapush = require("./rotapush").rotapush;
+// 심방 녹음(plaudhub) 단계 알림 (1206-2) — HTTP 하나. 틱 없음: 도우미 · 계기판이 단계를 바꾼 그 자리에서 부른다
+exports.plaudpush = require("./plaudpush").plaudpush;

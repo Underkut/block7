@@ -398,6 +398,9 @@ PLAUD 심방 녹음 → (집 · 사무실 Mac 중 켜진 쪽이) 받기 → whis
   설치 · 삭제는 화면에 무엇 · 어디 · 크기 · 명령을 보이고 HB 가 누를 때만.
 - **도우미 로그인 = 계기판 '이 Mac 연결'**: 그 Mac 크롬이 127.0.0.1:47211 로 HB 갱신 열쇠를 건넨다 → `~/Library/Application Support/plaudhub/token.json`(600). 연결 자리는 **`https://block7.my` 출처 + 127.0.0.1 주소만** 받는다(⑫ · e2e ⑧) — 넓히지 말 것.
   서비스 열쇠 파일(프로젝트 전체 권한)은 쓰지 않는다. 열쇠는 저장소에 두지 않는다.
+- **단계 알림(1206-2, HB 12/6)**: 받기 시작 · 전사 시작 · 끝 · 실패 · 초안 시작 · 완성 · 실패 · 대기함 보냄 — **단계를 바꾼 쪽이 그 자리에서** 서버 `wallet-functions/src/plaudpush.js` 의 `/ev` 를 부른다(도우미 · 계기판 [승인] 의 `pushSend`).
+  1분 틱 · Firestore 트리거를 만들지 말 것 · 서버가 녹음 칸을 읽게 하지 말 것 — 싣는 것은 **갈래 · 앞 글자 셋(core `pushFrag`) · 녹음 번호뿐**(전사 글 · 초안 · 전체 제목 ✗). 갈래 열쇠는 core `PUSH_KINDS` = 서버 `KINDS`(`test_plaudpush` ③).
+  기기 등록 · 끈 갈래는 서버만 쓰는 `plaudpush/{uid}` — `plaud/{uid}` 설정에 넣지 말 것(규칙을 또 붙이게 됨). 'n건' 모으기는 워커 `sw.js`(`phMerge`) 한 곳. 순서는 `docs/plaudhub/push-setup.md`.
 - Make · Zapier · 제미나이 무료에 심방 내용을 보내지 않는다. 승인 전 시트 쓰기 금지(ChatGPT 지침 v2.2). 시험 · 미리보기(`?demo=1`) · 커밋 메시지는 지어낸 이름만.
 
 규칙 문서는 **`CLAUDE.md` 하나가 원본**이다. `AGENTS.md`(Codex 용)는

@@ -108,7 +108,7 @@ const startHelper = (name, mac, port, o = {}) => {
   if (o.ai) w('ai.json', { k: AI_KEY });
   const env = Object.assign({}, process.env, { PATH: bin + ':' + process.env.PATH, PLAUDHUB_DIR: dir, PLAUDHUB_PORT: String(port), PLAUDHUB_SITE: 'http://127.0.0.1:' + SITE_PORT + '/plaudhub/',
     PLAUDHUB_TOKEN_URL: AUTH + '/securetoken.googleapis.com/v1/token', PLAUDHUB_FS_HOST: 'http://127.0.0.1:' + PROXY_PORT, HOME: dir, PLAUDHUB_OPENAI_URL: 'http://127.0.0.1:' + AI_PORT + '/v1',
-    PLAUDHUB_FAKE_FREE_FILE: path.join(dir, 'fakefree'), PLAUD_TIMEX: String(X), NODE_OPTIONS: '--import=' + path.join(HERE, 'plaud.fast.mjs'), no_proxy: '127.0.0.1,localhost', NO_PROXY: '127.0.0.1,localhost' });
+    PLAUDHUB_FAKE_FREE_FILE: path.join(dir, 'fakefree'), PLAUDHUB_PUSH_URL: 'off', PLAUD_TIMEX: String(X), NODE_OPTIONS: '--import=' + path.join(HERE, 'plaud.fast.mjs'), no_proxy: '127.0.0.1,localhost', NO_PROXY: '127.0.0.1,localhost' });
   const ch = spawn(process.execPath, [path.join(ROOT, 'plaudhub', 'helper.mjs')], { env, detached: true }); let logs = '';
   ch.stdout.on('data', d => logs += d); ch.stderr.on('data', d => logs += d); kids.push(ch);
   return { log: () => logs };
