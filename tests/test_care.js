@@ -37,6 +37,7 @@
 //  (57) (1128-P1) 성도 삭제 — 기록 0건이면 '성도' 탭 그분 줄만 지움(아래 줄부터 · 원래 칸 보관 = 되돌리기) · 기록이 있으면 '상태' 칸에 삭제됨(숨김) · 상한 · 숨김 풀기 · 목록에서 빠짐
 //  (58) (1128-P2) 주요 시기 — '주요 시기' 탭(한 줄 = 한 사건) · 정확한 날 또는 대략('2026년 11월 초') · 대략은 기간(초 1~10 · 중순 11~20 · 말 21~끝) · 지난 · 다가올 나누기 · 한눈에 2주 · 줄 쓰기 · 고치기는 바뀐 칸만 · 같은 ID 둘이면 안 씀
 //  (59) (1128-P3) 이야기 대상 — 응답 탭 끝 '이야기 대상' 열(쉼표) · 열이 없는 옛 시트도 읽힘 · v.names 에 넣지 않음(셀 inside · 기도노트 꼴 그대로) · 그 기록의 이름은 빼고 · 안 바꾸면 칸이 안 바뀜 · @이름 찾기 · 고르기 · B 쪽 모음(B 심방 셈 밖)
+//  (60) (1129-2) 이야기 대상을 AI 묶음(hb-care.v1)에 — records[].story_about(글 목록 · 없어도 됨) · 틀린 꼴은 오류 · 초안 → v.about 자리(이름 칸 · v.names 아님) · 확인 창에서 명단 이름으로 이음 · 갱신은 합침 · Markdown '이야기 대상' · ChatGPT 지시문
 //  ⑧ 열쇠 서버: 심방 노트는 '고른 파일만'(drive.file) 권한만 더 묻고, sweeter.my/care/ 로만 돌아간다
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -1632,6 +1633,51 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   // B 쪽 모음
   const V = [Object.assign({}, v, { key: 'k1', ymd: '2026-11-20' }), { key: 'k2', ymd: '2026-11-21', names: ['나래'], who: ['나래'], about: [] }, { key: 'k3', ymd: '2026-11-22', names: ['나래', '라온'], who: ['나래', '라온'], about: ['나래'] }, { key: 'k4', ymd: '2026-11-18', names: ['다온'], who: ['다온'], about: ['나 래'], archived: true }];
   sc.eq('(59) B 쪽 — 다른 분 기록에서 B 를 말한 것만(B 본인 기록은 빼고) · 최근 순 · 보관은 따로', J([A.storyOf(V, '나래').map(x => x.key), A.storyOf(V, '나래', true).map(x => x.key)]), [['k1'], ['k1', 'k4']]);
+}
+
+// ── (60) 1129-2 이야기 대상을 AI 묶음(hb-care.v1)에 — 이름 · 내용은 지어낸 것 ──
+{
+  const rec = (name, extra) => Object.assign({ person_name: name, person_confirmed: true, speaker_label: null, category: null, contact_method: '전화', depth: '중간', summary_line: name + ' 핵심', brief_note: name + ' 짧은 메모',
+    detailed_note_markdown: '', priority: '일반', long_term_watch: '', information_basis: '직접', tags: [], next_questions: [], actions: [] }, extra || {});
+  const pk = (recs, men) => ({ schema_version: 'hb-care.v1', source: { kind: 'plaud', source_id: 'f_story', source_url: null, title: '가온 통화', recorded_at: null, duration_ms: null },
+    event: { kind: 'call', date: '2026-12-01', title: '가온 통화', group_summary: '', details_markdown: '', location: null }, records: recs, unknown_speakers: [], mentioned_people: men || [] });
+  // 규격
+  const P = pk([rec('가온 성도', { story_about: ['나래빛 자매', '다온'] })], ['나래빛']);
+  sc.eq('(60) 규격 — story_about(글 목록)은 받는다 · 없는 옛 묶음도 그대로', [A.pkValidate(P), A.pkValidate(pk([rec('가온')]))], [[], []]);
+  sc.eq('(60) 규격 — 목록이 아니거나 글이 아니면 어디가 왜', [A.pkValidate(pk([rec('가온', { story_about: '나래' })])), A.pkValidate(pk([rec('가온', { story_about: [{ name: '나래' }] })]))],
+    [['records[0].story_about — 목록이어야 합니다'], ['records[0].story_about[0] — 글이어야 합니다']]);
+  sc.eq('(60) 규격 — 맨 바깥에 두면 모르는 칸(기록마다 칸)', A.pkValidate(Object.assign(pk([rec('가온')]), { story_about: ['나래'] })), ["(맨 바깥) — 모르는 칸 'story_about' (규격에 없음)"]);
+  sc.eq('(60) 대기함 — 새 칸이 든 줄도 기다림 목록으로', A.inboxCheck(A.parseInbox([['접수ID', '접수시각', '스키마버전', '패킷JSON', '상태', '오류', '원본ID', '생성된 기록ID', '처리시각'], ['Q1', '', 'hb-care.v1', JSON.stringify(P), '대기', '', 'f_story', '', '']]), 0).waiting.length, 1);
+  // 초안 — 이름 칸은 그대로, 이야기 대상 칸에(호칭 떼고 · 그 기록 본인 · 셀 표시 · 겹침 빼고)
+  const d = A.pkDraft(pk([rec('가온 성도', { story_about: ['나래 자매', '가온', '다온', '다 온', '모래 셀', ''] })]), 'json');
+  sc.eq('(60) 초안 — about 칸 · 이름 칸 그대로', [d.recs[0].form.name, d.recs[0].form.about], ['가온', '나래, 다온']);
+  sc.eq('(60) 초안 — 칸이 없으면 빈 글', A.pkDraft(pk([rec('가온')]), 'json').recs[0].form.about, '');
+  // 확인 창 — 이야기 대상 이름도 명단에 잇는다(언급된 사람에 없던 이름도)
+  const C = A.nameCands({ '가온': { roles: [], last: '' }, '박나래': { roles: [], last: '' } }, [], [], []);
+  const rows = A.pkLinkRows(d, C);
+  sc.eq('(60) 확인 창 — 이야기 대상 이름도 줄로(명단에 있으면 이음 · 없으면 잇지 않음)', J(rows.map(x => [x.role, x.raw, x.pick, x.mode])), [['rec', '가온 성도', '가온', 'auto'], ['men', '나래', '박나래', 'auto'], ['men', '다온', '', 'skip']]);
+  const res = A.pkResolve(d, rows)[0];
+  sc.eq('(60) 확인 끝 — 이은 이름으로 · 잇지 않은 이름은 적힌 그대로', J([res.person, res.about, res.mentions]), ['가온', ['박나래', '다온'], ['박나래']]);
+  const out = A.pkRecordOut(d, d.recs[0], res, '', 0);
+  sc.eq('(60) 저장할 꼴 — about 은 이야기 대상 열로 · 이름 칸에는 안 섞임', [out.form.name, out.form.about], ['가온', '박나래, 다온']);
+  const H = ['Timestamp', '심방 날짜', '성도 이름', '구분', '전화 / 만남', '내용', '태그', '액션', '대화 깊이', '기록ID', '출처', '심방일', '수정', '확인', '보관'].concat(A.NX_COLS, [A.STORY_COL]);
+  const hm = A.headerMap(H).map, ir = A.importRowValues(H, hm, out.form, 'C9', 0, out.extra), at = n => ir.row[H.indexOf(n)];
+  sc.eq('(60) 새 줄 — 응답 탭 끝 이야기 대상 열 · 성도 이름 칸은 그분만', [at('이야기 대상'), at('성도 이름'), ir.lost], ['박나래, 다온', '가온', []]);
+  const v = A.rowToVisit(ir.row, hm, {});
+  sc.eq('(60) 다시 읽으면 v.about · v.names 에는 안 들어감(셀 inside · 기도노트 꼴 그대로)', J([v.names, v.about]), [['가온'], ['박나래', '다온']]);
+  sc.eq('(60) 옛 시트(열 없음) — lost 로 알림(저장 단계가 먼저 열을 더한다)', A.importRowValues(H.slice(0, -1), A.headerMap(H.slice(0, -1)).map, out.form, 'C9', 0, out.extra).lost, ['@이야기 대상']);
+  sc.eq('(60) 옛 묶음 — 이야기 대상 없음 → 칸 비움', (() => { const d0 = A.pkDraft(pk([rec('가온')]), 'json'), r0 = A.pkLinkRows(d0, C); return A.pkRecordOut(d0, d0.recs[0], A.pkResolve(d0, r0)[0], '', 0).form.about; })(), '');
+  sc.eq('(60) 예전 부름(about 없는 res)도 초안 값 그대로', A.pkRecordOut(d, d.recs[0], { person: '가온', mentions: [], hash: 'h' }, '', 0).form.about, '나래, 다온');
+  // 셀모임 — 기록마다 따로, 다른 기록의 본인이 이야기 대상이어도 된다(그 기록 본인만 빼기)
+  const dg = A.pkDraft(Object.assign(pk([rec('가온', { story_about: ['라온'] }), rec('라온', { story_about: ['라온', '가온'] })]), { event: { kind: 'group', date: '2026-12-01', title: '셀', group_summary: '나눔', details_markdown: '', location: null } }), 'json');
+  sc.eq('(60) 셀모임 — 기록마다 따로 · 그 기록 본인만 뺌', dg.recs.map(r => r.form.about), ['라온', '가온']);
+  { const rg = A.pkLinkRows(dg, A.nameCands({ '가온': {}, '김라온': {} }, [], [], [])); rg[1].mode = 'ok'; rg[1].pick = '김라온';
+    sc.eq('(60) 셀모임 — 다른 기록 본인을 이야기 대상으로 · 확인 창에서 그 기록을 이은 이름으로', A.pkResolve(dg, rg).map(x => [x.person, x.about]), [['가온', ['김라온']], ['김라온', ['가온']]]); }
+  // Markdown 보고서
+  const mp = A.mdToPacket('날짜: 2026-12-01\n## 성도: 가온\n핵심 한줄: 안부\n내용: 나래 이야기\n이야기 대상: 나래, 다온\n방식: 전화\n## 성도: 라온\n핵심 한줄: 짧게\n내용: 안부\n방식: 전화');
+  sc.eq("(60) Markdown '이야기 대상' — 그 성도 기록에만(내용 글 사이에 적어도) · 없는 기록은 칸도 없음 · 초안 about", [J(mp.packet.records.map(r => r.story_about || null)), mp.packet.records[0].brief_note, A.pkDraft(mp.packet, 'md').recs.map(r => r.form.about)], [[['나래', '다온'], null], '나래 이야기', ['나래, 다온', '']]);
+  // ChatGPT 지시문
+  sc.eq('(60) ChatGPT 지시문 — story_about 안내(두 꼴 모두)', [A.chatgptGuide('S').includes('story_about'), A.chatgptGuide('S', 'paste').includes('story_about')], [true, true]);
 }
 
 sc.done();
