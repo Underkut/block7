@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1206-1 -->
+<!-- PLAUDHUB v. 26-1206-2 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -205,9 +205,9 @@ select.field{appearance:auto}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1206-1";
+const APP_VERSION = "v. 26-1206-2";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1204-2';
+const HELPER_LATEST = 'h. 26-1206-1';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -904,10 +904,12 @@ const AI_PACKET = [
   ' "records":[{"person_name":이름,"person_confirmed":true|false,"speaker_label":null 또는 글,"category":null,"contact_method":"전화" 또는 "만남","depth":"얕음|중간|깊음",',
   '   "summary_line":① 핵심 한줄,"brief_note":② 내용,"detailed_note_markdown":"### 사실 / ### 경위 / ### 목양적 관찰(AI 해석) 소제목으로 ③과 ⑧","priority":"긴급|이번주|장기관찰|일반",',
   '   "long_term_watch":⑥,"information_basis":"직접|전언|혼합|미확인","tags":[],"next_questions":[⑦ 글],',
-  '   "actions":[{"text":글,"authority":"실제 약속|목회자 확정|AI 제안","owner":null 또는 글,"due_date":null 또는 "YYYY-MM-DD","priority":"긴급|이번주|일반","kind":"기타","target_person":null 또는 글}]}],',
+  '   "actions":[{"text":글,"authority":"실제 약속|목회자 확정|AI 제안","owner":null 또는 글,"due_date":null 또는 "YYYY-MM-DD","priority":"긴급|이번주|일반","kind":"기타","target_person":null 또는 글}],',
+  '   "story_about":[이야기 대상 — 사람 이름만 글]}],',
   ' "unknown_speakers":[글],"mentioned_people":[사람 이름만 글],"import_notes":""}',
   '- records 는 하나 이상(대상 성도마다 하나). 셀모임은 event.kind "group" + 공통 기록은 event 에.',
   '- unknown_speakers · mentioned_people 은 글 목록(묶음 아님). mentioned_people 에는 사람 이름만.',
+  '- story_about(이야기 대상): 그 성도와 나눈 이야기가 주로 다른 분에 관한 것이면 그분 이름을 그 기록에(글 목록). 그분 기록은 만들지 않고 person_name 에도 넣지 않는다(mentioned_people 에는 함께). 아니면 []. draft_markdown 기본 정보에도 \'이야기 대상: 이름\' 한 줄.',
   '- source 칸은 쓰지 않는다(앱이 채운다). 전사 원문을 packet 에 넣지 않는다.',
 ].join('\n');
 function aiSystem(guide) { const g = String(guide || '').trim(); return (g || AI_GUIDE) + '\n\n' + AI_PACKET; }
