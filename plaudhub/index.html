@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1204-2 -->
+<!-- PLAUDHUB v. 26-1206-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -30,7 +30,8 @@
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f);font-weight:400}
 html.plock body{position:fixed;left:0;right:0;overflow:hidden}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-input{font:inherit;color:inherit}
+input,textarea,select{font:inherit;color:inherit}
+:root{color-scheme:light dark}
 header.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;
   padding:calc(var(--safe-t) + 10px) 16px 10px;background:var(--bg)}
 header.top{gap:8px;justify-content:flex-start;padding-left:10px;padding-right:6px}
@@ -204,7 +205,7 @@ select.field{appearance:auto}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1204-2";
+const APP_VERSION = "v. 26-1206-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
 const HELPER_LATEST = 'h. 26-1204-2';
 const PROJECT = 'block7-8f24e';
