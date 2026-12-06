@@ -72,7 +72,8 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
-  ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS };`, ctx);
+  ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
+  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1841,7 +1842,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(65) 앱 — DATA.attend = parseAttend · DATA.absent = parseAbsent', [/DATA\.attend = attAlias\(parseAttend\(V\(ATT_TAB\)\)/.test(HTML), /DATA\.absent = attAlias\(parseAbsent\(V\(ATT_TAB\)\)/.test(HTML)], [true, true]);
   const fnOf = i => { const before = HTML.slice(0, i), mm = before.match(/(?:^|\n)(?:async )?function (\w+)\(|(?:^|\n)\s*if \(a === '(\w+)'\)/g); const last = mm ? mm[mm.length - 1] : ''; const f = last.match(/function (\w+)|a === '(\w+)'/); return f ? (f[1] || f[2]) : '?'; };
   const uses = new Set(); let mi; const re = /\bAB\(\)/g; while ((mi = re.exec(HTML))) if (HTML.slice(mi.index - 9, mi.index) !== 'function ') uses.add(fnOf(mi.index));
-  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'attPopHtml', 'attdel', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
+  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'attPopHtml', 'attdel', 'bulkCalc', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
 }
 
 // ── (66) 1206-D 2-3 C 연락해 볼 분 — 결석 기록 + 안 보이는 분 한 목록(사유 모름이 위) · 통계. 출석 셈에는 결석을 섞지 않는다(이름은 지어낸 것) ──
@@ -1867,6 +1868,63 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(66) 결석을 넣어도 안 보이는 분(출석 셈)은 그대로 — attQuiet 는 출석만', A.attQuiet(attend.concat(absent), T).map(q => q.name).sort(), A.attQuiet(attend, T).map(q => q.name).sort());
   sc.eq('(66) 결석 기록이 없으면 안 보이는 분만 사유 모름으로', A.absInsight({ attend, absent: [], today: T }).rows.every(r => r.k === 1), true);
   sc.eq('(66) 명단 밖(숨긴 분 · 구분 걸림)은 뺀다', A.absInsight({ attend, absent, today: T, names: new Set(['가나']) }).rows.map(r => r.name), ['가나']);
+}
+
+// ── (67) 1206-E 대량 간단 출첵 — '주일 오전' · 이미 출석 · 미리 눌러 두기(A) · 위 모음(C) · 저장 계획 · 되돌리기(이름은 지어낸 것) ──
+{
+  const T = '2026-12-06';   // 주일
+  const at = (d, n, svc) => ({ id: 'a' + d + n + svc, date: d, name: n, svc: svc == null ? '주일 2부' : svc });
+  const ab = (d, n, svc) => ({ id: 'b' + d + n, date: d, name: n, svc: svc || '', abs: true, why: '' });
+  sc.eq('(67) 주일 오전은 주일 갈래 · 이름 다듬기에 안 깨짐', [A.svcKind('주일 오전'), A.svcKind('주일오전'), A.svcKind('주일 2부'), A.svcKind('라이프라인'), A.svcKind('금요예배')], ['sun', 'sun', 'sun', 'll', 'fri']);
+  sc.eq('(67) 적을 예배 이름 — 주일 오전 그대로 · 나머지는 HB 선택지의 같은 갈래 · 날짜만은 비움',
+    ['sun', 'll', 'fri', 'wed', 'date'].map(k => A.bulkSvcName(k, ['주일 1부', '라이프 라인', '금요 제자예배', '수요예배'])), ['주일 오전', '라이프라인', '금요제자예배', '수요예배', '']);
+  sc.eq('(67) 선택지에 없으면 기본 이름', ['ll', 'fri', 'wed'].map(k => A.bulkSvcName(k, [])), ['라이프라인', '금요예배', '수요예배']);
+  sc.eq('(67) 처음 고를 예배 — 주일 · 수 · 금, 그 밖은 날짜만', ['2026-12-06', '2026-12-02', '2026-12-04', '2026-12-05'].map(A.bulkKindOf), ['sun', 'wed', 'fri', 'date']);
+  const present = [
+    at(T, '가온', '주일 1부'), at(T, '나래', '주일 3부'), at(T, '다솜', '라이프라인'), at(T, '라온', ''),
+    at('2026-11-29', '가온'), at('2026-11-29', '마루'), at('2026-11-29', '바다', '주일 오전'),
+    at('2026-11-22', '가온'), at('2026-11-22', '마루'), at('2026-11-15', '가온'), at('2026-11-15', '사랑'),
+    at('2026-11-27', '마루', '금요예배'), at('2026-08-02', '아름'),
+  ];
+  const absent = [ab(T, '보람', '주일 2부'), ab(T, '소담', '')];
+  const D = A.bulkDone(present, absent, T, 'sun');
+  sc.eq('(67) 주일 오전의 이미 출석 — 1 · 3부 출석 · 예배 칸 빈 출석(그날 하루) · 결석(주일 · 그날 하루)', Object.keys(D).sort(), ['가온', '나래', '라온', '보람', '소담']);
+  sc.eq('(67) 이름 아래 작은 글 — 몇 부 · 결석', [D['가온'].label, D['나래'].label, D['보람'].label, D['보람'].abs], ['1부', '3부', '결석', true]);
+  sc.eq('(67) 라이프라인의 이미 출석 — 라이프라인 · 빈 칸 · 그날 결석만', Object.keys(A.bulkDone(present, absent, T, 'll')).sort(), ['다솜', '라온', '소담']);
+  sc.eq('(67) 날짜만 — 그날 아무 예배 · 결석', Object.keys(A.bulkDone(present, absent, T, 'date')).sort(), ['가온', '나래', '다솜', '라온', '보람', '소담']);
+  sc.eq('(67) 결석 줄을 출석 목록에 섞여 받아도 결석으로만', A.bulkDone(present.concat(absent), [], T, 'sun')['보람'], undefined);
+  // 미리 눌러 두기 — 기간 안 주일 예배가 있었던 날 = 11/15 · 11/22 · 11/29 (3날). 8/2 는 기간 밖
+  const from = A.bulkFrom(T, 12, null);
+  sc.eq('(67) 기간 — 주 수 · 보관 기준(없으면 12주) · 안 함', [from, A.bulkFrom(T, '', '2026-10-01'), A.bulkFrom(T, '', null), A.bulkFrom(T, '', '2027-01-01'), A.bulkFrom(T, 'off', '2026-10-01')], ['2026-09-13', '2026-10-01', '2026-09-13', '2026-09-13', null]);
+  const P = A.bulkPre(present, T, 'sun', from);
+  sc.eq('(67) 미리 눌린 분 · 온 날 / 예배 날 · 단계(3분의 2 넘게 = 3)', Object.keys(P).sort().map(k => k + P[k].n + '/' + P[k].of + 'f' + P[k].f), ['가온3/3f3', '마루2/3f2', '바다1/3f1', '사랑1/3f1']);
+  sc.eq('(67) 오늘 기록 · 다른 갈래(금요) · 기간 밖은 셈에 안 듦', [!!P['아름'], P['마루'].n], [false, 2]);
+  sc.eq('(67) 날짜만 · 기간 없음은 미리 안 누름', [Object.keys(A.bulkPre(present, T, 'date', from)).length, Object.keys(A.bulkPre(present, T, 'sun', null)).length], [0, 0]);
+  sc.eq('(67) 결석은 미리 눌러 두기 셈에 안 듦', Object.keys(A.bulkPre(present.concat([ab('2026-11-29', '자람', '주일 2부')]), T, 'sun', from)).includes('자람'), false);
+  // 누름(A): 미리 눌린 것 → 뺌 → 내가 누름 · 안 눌린 것 → 내가 누름 → 해제
+  const st = {};
+  st['마루'] = A.bulkTap('마루', P, st); const s1 = st['마루'];
+  st['마루'] = A.bulkTap('마루', P, st); const s2 = st['마루'];
+  st['나무'] = A.bulkTap('나무', P, st); const s3 = st['나무'];
+  sc.eq('(67) 누름 — 미리 눌린 분: 뺌 → 내가 누름 · 안 눌린 분: 내가 누름 → 해제', [s1, s2, s3, A.bulkTap('나무', P, st)], ['off', 'me', 'me', undefined]);
+  sc.eq('(67) 미리 눌린 분은 그대로 고른 것(A — 저장됨) · 뺀 분은 아님', [A.bulkOn('가온', P, {}), A.bulkOn('사랑', P, { 사랑: 'off' }), A.bulkOn('나무', P, {})], [true, false, false]);
+  sc.eq('(67) 문지르기 — 첫 알약과 같은 상태', [A.bulkSet('사랑', P, false), A.bulkSet('나무', P, false), A.bulkSet('사랑', P, true)], ['off', undefined, 'me']);
+  const names = A.bulkNames(['차오', '나무', '가온 '], P, D);
+  sc.eq('(67) 화면 명단 — 바탕 + 미리 눌린 분 + 이미 적힌 분 · 하나씩 · 가나다', names, ['가온', '나래', '나무', '라온', '마루', '바다', '보람', '사랑', '소담', '차오']);
+  sc.eq('(67) 위 모음(C) — 이미 적힌 가온은 빼고 온 날 많은 순', A.bulkTop(names, P, D), ['마루', '바다', '사랑']);
+  // 저장 계획
+  const pl = A.bulkPlan(['마루', '가온', '마루', ' 차 오', '보람', ''], T, 'sun', present, absent, ['주일 1부']);
+  sc.eq('(67) 저장 계획 — 이미 적힌 분(출석 · 결석) 빼고 · 같은 분 한 번 · 띄어쓰기 무시', [pl.rows.map(r => r.name + '|' + r.svc + '|' + r.date), pl.skip.map(x => x.name + (x.abs ? '결석' : '출석'))],
+    [['마루|주일 오전|2026-12-06', '차 오|주일 오전|2026-12-06'], ['가온출석', '보람결석']]);
+  const big = A.bulkPlan(Array.from({ length: A.BULK_MAX + 1 }, (_, i) => '가' + i), T, 'date', [], [], []);
+  sc.eq('(67) 상한 — 80줄 넘으면 over · 날짜만은 예배 칸 비움', [big.over, A.bulkPlan(['가1'], T, 'date', [], [], []).rows[0].svc, A.bulkPlan(['가1'], T, 'sun', [], [], []).over], [true, '', false]);
+  sc.eq('(67) 같은 날 두 번 저장해도 두 줄이 안 생김 — 첫 저장 줄이 이미 출석이 된다',
+    A.bulkPlan(['마루'], T, 'sun', present.concat([{ id: 'n1', date: T, name: '마루', svc: '주일 오전' }]), absent, []).rows.length, 0);
+  // 되돌리기
+  const V = [['출석ID', '날짜', '성도'], ['T1', T, '가'], ['T2', T, '나'], ['X', T, '다'], ['T3', T, '라'], ['T3', T, '라2'], ['T4', T, '마']];
+  const U = A.bulkUndoRows(V, ['T1', 'T2', 'T3', 'T4', 'T9']);
+  sc.eq('(67) 되돌리기 — 아래 줄부터 · 같은 ID 둘(T3) · 없는 ID 는 건드리지 않음', [U.rows, U.miss, U.over], [[7, 3, 2], 2, false]);
+  sc.eq('(67) 되돌리기 상한 · 출석ID 칸 없음', [A.bulkUndoRows(V, Array.from({ length: 81 }, (_, i) => 'Z' + i)).over, A.bulkUndoRows([['날짜']], ['T1']).rows.length], [true, 0]);
 }
 
 sc.done();
