@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>심방 노트 시안 1206-E · 대량 간단 출첵</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="mock.css"><link rel="stylesheet" href="bulk.css"></head>
+<body>
+<div class="mk-top"><span class="demo">시안 1206-E · 대량 간단 출첵</span><span class="sp"></span><span class="demo">폭</span><div class="w"><button data-w="phone" aria-pressed="true">폰 390</button><button data-w="pad" aria-pressed="false">아이패드 820</button></div></div>
+<div class="mk-wrap">
+<h1>대량 간단 출첵 — 시안 셋</h1>
+<p class="lead"><b>시안만</b>입니다 — 앱은 아직 안 고쳤습니다. 이름 · 출석은 모두 지어낸 것이고, 저장 단추를 눌러도 아무 데도 안 적힙니다.<br>
+세 안 모두 바탕은 HB 님이 고른 그대로입니다: 출석 탭 머리 아이콘 → 전체 화면 · 날짜 ‹ › · 예배 알약 다섯(<b>주일 오전</b> · 라이프라인 · 금요 · 수요 · 날짜만) · 찾기 + 초성 점프 · 가나다 알약 · 이미 출석은 회색 · 맨 아래 저장 하나 · 저장 뒤 '되돌리기'.<br>
+<b>세 안이 다른 곳은 '지난번' 미리 눌러 두기 하나</b>입니다 — 미리 눌러 둔 분이 <b>저장 때 그대로 적히는지</b>, 그리고 어디에 놓이는지.</p>
+
+<div class="howto"><b>눌러 보세요</b>
+<ul><li>알약 한 번 누름 = 체크 / 다시 누르면 해제</li>
+<li><b>문지르기</b>: 알약을 <b>살짝 길게(0.3초) 누른 채</b> 옆 알약 위로 쓸면 지나간 알약이 모두 첫 알약과 같은 상태가 됩니다(체크면 체크, 해제면 해제). 그냥 쓸면 화면이 굴러갑니다 — 스크롤과 안 엉키게.</li>
+<li>‹ › 로 날짜를 바꾸거나 예배 알약을 바꾸면 '이미 출석' · 미리 눌러 둔 분이 그 예배 기준으로 바뀝니다.</li>
+<li>맨 위 오른쪽 작은 글 '지난 12주' 를 누르면 기간이 바뀝니다(실제로는 설정창에서 — 아래 '설정' 참고).</li></ul></div>
+
+<div class="legend"><b>알약 모양(세 안 공통)</b>
+<span class="pl2 me">내가 누름</span>
+<span class="pl2 pre f3">자주 온 분</span><span class="pl2 pre f2">가끔</span><span class="pl2 pre f1">드물게</span>
+<span class="pl2 done">이미 출석<small>2부</small></span><span class="pl2 done ab">결석 기록<small>결석</small></span>
+<span class="pl2">안 누름</span>
+<p class="demo">'자주 · 가끔 · 드물게' = 지난 기간 같은 예배 중 온 비율(3분의 2 넘게 · 3분의 1 넘게 · 그 아래). 미리 눌러 둔 알약 아래 작은 숫자(예: 9/12)가 그 까닭입니다.</p></div>
+
+<section class="mk-opt" id="A"><h2><span>A</span>미리 눌러 둔 분도 <b>그대로 저장</b> (HB 말씀 그대로)</h2>
+<p class="one">지난 기간에 한 번이라도 온 분은 처음부터 눌려 있고(색 = 자주 · 가끔 · 드물게), 저장하면 <b>함께 적힙니다</b>. 안 오신 분만 눌러서 뺍니다.</p>
+<div class="mk-cols"><div class="frame" id="fA"></div><div class="mk-note">
+<h3>누름</h3><ul><li>미리 눌린 알약을 누르면 <b>빠짐</b>(빈 알약) · 다시 누르면 '내가 누름'(진한 색)</li><li>저장 단추에 <b>'내가 n · 미리 m'</b> 을 나눠 보여 줌</li></ul>
+<h3>좋은 점</h3><ul><li>매주 비슷한 분이 오시면 <b>가장 빠름</b> — 빠진 분만 몇 번 누르면 끝</li></ul>
+<h3>걱정</h3><ul><li class="no">확인 안 하고 저장하면 <b>안 오신 분이 출석으로 적힘</b>(되돌리기는 있음). '드물게' 분까지 눌려 있어 뺄 일이 많을 수 있음</li></ul>
+<div class="rec">한 줄: 가장 빠르지만 실수 하나가 시트에 남는다.</div></div></div></section>
+
+<section class="mk-opt" id="B"><h2><span>B</span>미리 <b>표시만</b> — 확정한 분만 저장</h2>
+<p class="one">미리 눌러 둔 분은 <b>테두리 · 옅은 색</b>으로만 보이고, 한 번 누르면 확정(진한 색). 저장은 확정한 분만. 맨 위 <b>'자주 온 분 모두 확정'</b> 한 번으로 빠르게.</p>
+<div class="mk-cols"><div class="frame" id="fB"></div><div class="mk-note">
+<h3>누름</h3><ul><li>표시된 알약 누름 = 확정 · 다시 누르면 표시로 돌아감</li><li>맨 위 '자주 n분 모두 확정' · '가끔까지' 두 단계 단추(누른 만큼만)</li></ul>
+<h3>좋은 점</h3><ul><li><b>저장되는 것 = 내가 진하게 만든 것</b> — 화면이 곧 시트. 실수로 적힐 일이 없음</li></ul>
+<h3>걱정</h3><ul><li>A 보다 한 번 더 누름(모두 확정 단추 하나)</li></ul>
+<div class="rec">추천 ★ — 빠르기는 거의 A 만큼, 실수 걱정은 없음. 데이터가 쌓일수록 '자주' 가 정확해짐.</div></div></div></section>
+
+<section class="mk-opt" id="C"><h2><span>C</span>지난번 온 분을 <b>위 구역</b>에 모으기</h2>
+<p class="one">위 '지난번 · 자주 온 순' 구역에 온 비율 높은 순으로 모아 미리 눌러 두고(A 처럼 저장됨), 아래 '그 밖의 분' 은 가나다. 초성 점프는 아래 구역에만.</p>
+<div class="mk-cols"><div class="frame" id="fC"></div><div class="mk-note">
+<h3>누름</h3><ul><li>A 와 같음(미리 눌린 것 = 저장됨) — 다만 미리 눌린 분이 <b>한곳에 모여</b> 훑어보며 빼기 쉬움</li></ul>
+<h3>좋은 점</h3><ul><li>빠진 분 찾기가 쉽다 — 위 구역만 보면 됨</li></ul>
+<h3>걱정</h3><ul><li class="no">A 와 같은 실수 걱정 · 한 사람이 위 · 아래 어디 있는지 매주 바뀜(가나다로 찾을 때 헷갈림)</li></ul>
+<div class="rec">한 줄: 훑어보기는 편하지만 자리가 매주 바뀐다.</div></div></div></section>
+
+<section class="mk-opt" id="S"><h2><span>설정</span>지난 출석 반영 기간</h2>
+<p class="one">설정창 '출석' 쪽에 한 줄. 기본은 <b>보관 기준을 따름</b>(보관 기준 날짜부터 오늘까지). 이름이 안 드는 값 하나라 다른 기기와 함께 써도 됩니다.</p>
+<div class="setrow"><div><b>지난 출석 반영 기간</b><small>대량 출첵에서 미리 눌러 두는 기준</small></div>
+<select><option selected>보관 기준 따라 (지금 12주)</option><option>4주</option><option>8주</option><option>12주</option><option>26주</option><option>미리 눌러 두지 않음</option></select></div>
+</section>
+
+<h2 style="margin-top:34px;font-size:16px">비교 한눈에</h2>
+<table class="cmp"><tr><th></th><th>A 그대로 저장</th><th class="rec">B 표시만 · 확정 저장</th><th>C 위 구역</th></tr>
+<tr><td>빠르기</td><td>가장 빠름</td><td class="rec">거의 같음(단추 하나 더)</td><td>빠름</td></tr>
+<tr><td>잘못 적힐 걱정</td><td>있음(되돌리기로 수습)</td><td class="rec">없음</td><td>있음</td></tr>
+<tr><td>사람 찾기</td><td>가나다 그대로</td><td class="rec">가나다 그대로</td><td>위 · 아래 두 곳</td></tr></table>
+<p class="demo" style="margin-top:12px"><b>세 안 공통</b>: 시트에는 이름 · 날짜 · 예배('주일 오전' 그대로 · '날짜만' 은 예배 칸 비움)만 · 소속 · 구분 · 어떻게는 비움 · 새 열 없음 · 쓰기 직전 시트를 다시 읽어 이미 적힌 분은 한 번 더 거름 · 한 번에 최대 80줄 · 저장 뒤 토스트 '되돌리기' 로 방금 적은 줄을 한꺼번에 지움. 체크 상태는 화면에만(계정 · 기기에 안 남김).</p>
+<p class="demo">이미 출석 기준: 주일 오전 = 그날 주일 1 · 2 · 3부 · 주일 오전 중 하나라도 / 날짜만 = 그날 아무 예배든 / 결석 기록이 있는 분도 회색('결석' — 결석 위에 출석을 겹쳐 적지 않음, 1206-6 규칙).</p>
+</div>
+<div id="toast" hidden></div>
+<script src="bulk.js"></script>
+</body></html>
