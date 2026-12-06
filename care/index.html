@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-12 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-13 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -328,7 +328,7 @@ svg.qb{width:14px;height:14px;stroke:var(--ac);fill:none;stroke-width:1.6;stroke
 .pills .opt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .msbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,28px);display:flex;gap:6px;align-items:center;padding:6px;background:var(--paper);border-radius:999px;box-shadow:var(--shadow);z-index:30;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.22,.8,.24,1),opacity .25s}
 .msbar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-.msbar button{border:0;background:none;font:inherit;font-size:14px;padding:10px 16px;border-radius:999px;color:var(--tx2);cursor:pointer}.msbar .go{background:var(--ac);color:var(--on-ac);font-weight:600}
+.msbar .msn{font-size:13px;color:var(--tx2);padding:0 4px 0 12px}.msbar button{border:0;background:none;font:inherit;font-size:14px;padding:10px 16px;border-radius:999px;color:var(--tx2);cursor:pointer}.msbar .go{background:var(--ac);color:var(--on-ac);font-weight:600}
 .msdrop{position:fixed;left:50%;top:68%;width:min(60vw,232px);height:78px;margin:-39px 0 0;transform:translateX(-50%) scale(.9);border-radius:24px;background:rgba(220,38,38,.2);border:1.5px dashed rgba(220,38,38,.65);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;z-index:35;transition:opacity .25s,transform .3s cubic-bezier(.22,.8,.24,1),background .15s}
 .msdrop.on{opacity:1;transform:translateX(-50%) scale(1)}.msdrop.on.hot{background:rgba(220,38,38,.46);transform:translateX(-50%) scale(1.06)}
 .opt.msghost{position:fixed;left:0;top:0;z-index:36;pointer-events:none;box-shadow:var(--shadow);background:var(--paper);border-color:var(--ac)}
@@ -445,6 +445,17 @@ button.asv-n{text-align:left}button.asv-n:active{opacity:.55}
 .asv-p{font-size:14.5px;line-height:1.85;min-width:0}
 .asv-p .an{display:inline;white-space:nowrap;padding:0;margin:0;font:inherit;color:var(--tx);background:none;border:0;cursor:pointer}
 .asv-p .an:active{opacity:.55}
+.asv-p .abl{font-size:11px;color:var(--tx3);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin:0 4px 0 2px;vertical-align:1px}
+.asv-p .an.ab{color:var(--tx3)}
+.abspill{justify-self:start;margin-left:6px;border:1px solid var(--line);background:none;color:var(--tx2);font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.abspill[aria-pressed="true"]{background:var(--ac);color:var(--on-ac);border-color:var(--ac);font-weight:600}
+.absnote{font-size:12px;color:var(--tx3);margin:6px 2px 0}
+.ngacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ngact{position:relative;border:0;background:var(--chip,rgba(0,0,0,.06));color:var(--tx);font:inherit;font-size:13px;font-weight:500;height:32px;padding:0 20px 0 12px;border-radius:6px 0 0 6px;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ngact.go{background:var(--ac);color:var(--on-ac)}
+.ngact.ab{background:color-mix(in srgb,var(--tx3) 22%,transparent)}
+.ngact small{font-size:11px;opacity:.8;margin-left:3px}
+.ngact:active{opacity:.7}
 .apop{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(90vw,360px);max-height:80vh;overflow:auto;background:var(--paper);border-radius:16px;box-shadow:var(--shadow);z-index:41;padding:6px 8px 18px}
 .apop-h{display:grid;grid-template-columns:40px 1fr 40px;align-items:center}
 .apop-h b{text-align:center;font-size:16px;font-weight:600}
@@ -1152,7 +1163,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-12';
+const APP_VERSION = 'v. 26-1206-13';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -2113,7 +2124,7 @@ function roleUnion(lists) { const out = []; (lists || []).forEach(l => (l || [])
 function personRoleMap(visits, attend, ptab) {
   const ev = [], out = {}, P = ptab || {};
   (visits || []).forEach(v => { const w = vWho(v).filter(n => !groupCanon(n)); w.forEach(n => ev.push({ n, at: (v.ymd || '') + ' ' + (v.clock || ''), roles: v.recRoles || v.allRoles || [], solo: w.length === 1 })); });
-  (attend || []).forEach(a => { const n = norm(a.name); if (n) ev.push({ n, at: (a.date || '') + ' ' + (a.at || '').slice(11), roles: attRoleList([], a.role), solo: true }); });
+  attOnly(attend).forEach(a => { const n = norm(a.name); if (n) ev.push({ n, at: (a.date || '') + ' ' + (a.at || '').slice(11), roles: attRoleList([], a.role), solo: true }); });
   ev.sort((a, b) => b.at.localeCompare(a.at));
   const acc = {};
   ev.forEach(e => { const k = nameKey(e.n); if (!k) return; const x = acc[k] || (acc[k] = { name: e.n, solo: [], group: [] }); (e.solo ? x.solo : x.group).push(e.roles); });
@@ -2857,7 +2868,28 @@ function stampLocal(nowMs) { const d = new Date(nowMs); return ymdOf(d) + ' ' + 
 // 이름은 심방 기록 · 기도노트 · 셀에 없어도 된다(처음 보는 분도 적는다). 내용은 이 탭에만 — 다른 앱은 읽기만 한다.
 const ATT_TAB = '출석';
 const ATT_HEAD = ['출석ID', '날짜', '성도', '예배 · 모임', '언제 왔나', '언제 보였나', '언제 갔나', '자리', '함께', '섬김', '메모', '적은 시각', '구분'];   // 1115-4 구분(쉼표로 여럿)은 맨 끝 — 예전 탭엔 머리글만 오른쪽에 더해진다
-const ATT_KEYS = { '출석ID': 'id', '날짜': 'date', '성도': 'name', '예배 · 모임': 'svc', '언제 왔나': 'from', '언제 보였나': 'seen', '언제 갔나': 'to', '자리': 'seat', '함께': 'with', '섬김': 'serve', '메모': 'memo', '적은 시각': 'at', '구분': 'role' };
+const ATT_KEYS = { '출석ID': 'id', '날짜': 'date', '성도': 'name', '예배 · 모임': 'svc', '언제 왔나': 'from', '언제 보였나': 'seen', '언제 갔나': 'to', '자리': 'seat', '함께': 'with', '섬김': 'serve', '메모': 'memo', '적은 시각': 'at', '구분': 'role', '결석': 'abs', '결석 사유': 'why' };
+// 1206-6 결석 (HB 2026-12-06) — 같은 '출석' 탭, 같은 한 줄 꼴(한 사람 · 한 예배)에 '결석' 칸 표시 + '결석 사유'. 처음 결석을 적을 때 오른쪽 끝에 두 칸을 더한다(없는 옛 탭도 그대로 읽힘).
+//   ⚠️ 결석 줄은 출석이 아니다 — parseAttend 는 결석 줄을 **빼고** 돌려준다(셀 inside · 기도노트도 이것을 부른다). 결석 줄은 parseAbsent 로만.
+//   출석을 세는 판단(attendOf · attQuiet · ngActive · seatRecent · attendOnlyPeople · recentNames · personRoleMap · glanceModel · attSearchStats)은 섞인 목록을 받아도 attOnly 로 한 번 더 거른다.
+const ATT_ABS = '결석', ATT_ABS_HEAD = ['결석', '결석 사유'];
+function attAbsOn(v) { const s = norm(v); return !!s && !/^(0|x|n|no|false|아니오|아니요|출석)$/i.test(s); }   // 칸에 무엇이든 적혀 있으면 결석 — 'X' · '아니오' · '출석' 만 아님
+function attOnly(list) { return (list || []).filter(a => a && !a.abs); }
+// 같은 사람 · 같은 날 · 같은 예배에 출석과 결석이 겹치는가 — 막는다(덮지 않음). 결석의 예배가 비었으면 '그날 하루' 로 본다
+function attClash(list, name, date, svc) {
+  const k = nameKey(name), sk = nameKey(attSvcNorm(svc || ''));
+  return (list || []).find(a => a && nameKey(a.name) === k && a.date === date && (nameKey(attSvcNorm(a.svc || '')) === sk || !sk || !nameKey(a.svc))) || null;
+}
+// 여럿을 한꺼번에 적기 전 — 겹치는 분은 빼고 적는다. present = 출석 줄 · absent = 결석 줄 · abs = 이번에 적을 것이 결석인가
+//  → { ok: [이름], clash: [{ name, abs }] } — 같은 갈래(결석 위에 또 결석)도 막는다 · 출석 위 출석은 예전 그대로 둔다
+function attClashPlan(names, date, svc, abs, present, absent) {
+  const ok = [], clash = [];
+  (names || []).forEach(n => {
+    const p = attClash(present, n, date, svc), b = attClash(absent, n, date, svc);
+    if (abs ? (p || b) : b) clash.push({ name: n, abs: abs ? !p : true }); else ok.push(n);
+  });
+  return { ok, clash };
+}
 const ATT_SVC = ['주일 1부', '주일 2부', '주일 3부', '라이프라인', '수요예배', '금요예배', '부서 모임', '개인 기도'];   // HB 2026-11-08: 예배가 대부분이지만 모임 · 개인 기도도
 const ATT_FROM = ['처음부터', '찬양 중', '말씀 전', '말씀 중', '헌금부터'];
 const ATT_TO = ['끝까지', '축도 전', '기도 때 나감', '말씀 뒤 나감', '중간에 나감'];
@@ -2868,7 +2900,7 @@ function attYmd(v) {
   return m ? ymd3(+m[1], +m[2], +m[3]) : '';
 }
 // 탭 → [{id, date, name, svc, from, to, seat, with, memo, at, row}] (최근 것 먼저). 열은 머리글 이름으로 찾는다.
-function parseAttend(values) {
+function attParseAll(values) {
   const h = ((values && values[0]) || []).map(norm), out = [];
   for (let i = 1; i < (values || []).length; i++) {
     const r = values[i] || [], a = { row: i + 1 };
@@ -2877,11 +2909,18 @@ function parseAttend(values) {
     ['id', 'name', 'svc', 'from', 'seen', 'to', 'seat', 'with', 'serve', 'at', 'role'].forEach(k => { a[k] = norm(a[k]); });
     a.memo = String(a.memo == null ? '' : a.memo).trim();
     if (!a.name) continue;
+    if (attAbsOn(a.abs)) { a.abs = true; a.why = String(a.why == null ? '' : a.why).trim(); } else { delete a.abs; delete a.why; }   // 출석 줄은 예전 모양 그대로(칸 둘이 없다)
     out.push(a);
   }
   return out.sort((x, y) => (y.date || '').localeCompare(x.date || '') || y.row - x.row);
 }
-function attRow(header, a) { return (header || []).map(x => { const k = ATT_KEYS[norm(x)]; return k ? (a[k] == null ? '' : a[k]) : ''; }); }
+function parseAttend(values) { return attParseAll(values).filter(a => !a.abs); }   // 출석만 — 결석 줄은 뺀다(셀 inside · 기도노트 · 이 앱의 모든 출석 셈)
+function parseAbsent(values) { return attParseAll(values).filter(a => a.abs); }
+// 출석 탭 날짜 목록에만 — 출석 · 결석을 날짜 최근 순으로 한 목록(같은 날은 시트 줄 거꾸로, parseAttend 와 같은 차례)
+function attMixed(present, absent) { return attOnly(present).concat((absent || []).filter(a => a && a.abs)).sort((x, y) => (y.date || '').localeCompare(x.date || '') || y.row - x.row); }   // 1206-6 결석 줄만 — 출석 탭 날짜 목록 · 고치기 · 겹침 막기에만 쓴다
+function attRow(header, a) { return (header || []).map(x => { const k = ATT_KEYS[norm(x)]; if (k === 'abs') return a.abs ? ATT_ABS : ''; if (k === 'why') return a.abs ? (a.why == null ? '' : String(a.why).trim()) : ''; return k ? (a[k] == null ? '' : a[k]) : ''; }); }
+// 결석 한 줄 — 이름 · 날짜 · 예배 · 구분 · 사유만(언제 왔나 · 자리 · 함께 · 섬김 · 메모는 적지 않는다 — 입력 창에서 감춘 값은 버리지 않고 창에만 남는다)
+function absRowOf(f) { return { name: norm(f.name), date: f.date, svc: f.svc || '', role: f.role || '', abs: true, why: String(f.why == null ? '' : f.why).trim() }; }
 function validateAttend(a) {
   const e = [];
   if (!norm(a && a.name)) e.push('성도 이름을 적어 주세요');
@@ -2891,10 +2930,13 @@ function validateAttend(a) {
 // 고치기 — 바뀐 칸만 { 머리글: 값 }
 function attPatch(old, a) {
   const c = {};
-  Object.keys(ATT_KEYS).forEach(k => { const f = ATT_KEYS[k]; if (f === 'id' || f === 'at') return; if (norm(old[f]) !== norm(a[f]) || (f === 'memo' && String(old.memo || '').trim() !== String(a.memo || '').trim())) c[k] = a[f] == null ? '' : a[f]; });
+  Object.keys(ATT_KEYS).forEach(k => { const f = ATT_KEYS[k]; if (f === 'id' || f === 'at') return;
+    if (f === 'abs') { if (!!old.abs !== !!a.abs) c[k] = a.abs ? ATT_ABS : ''; return; }   // 1206-6 결석 표시 · 사유(출석으로 돌리면 사유도 비운다)
+    if (f === 'why') { const w0 = old.abs ? String(old.why || '').trim() : '', w1 = a.abs ? String(a.why || '').trim() : ''; if (w0 !== w1 || (!a.abs && old.abs && old.why)) c[k] = w1; return; }
+    if (norm(old[f]) !== norm(a[f]) || (f === 'memo' && String(old.memo || '').trim() !== String(a.memo || '').trim())) c[k] = a[f] == null ? '' : a[f]; });
   return c;
 }
-function attendOf(list, name) { const k = nameKey(name); return k ? (list || []).filter(a => nameKey(a.name) === k) : []; }
+function attendOf(list, name) { const k = nameKey(name); return k ? attOnly(list).filter(a => nameKey(a.name) === k) : []; }   // 1206-6 결석 줄은 세지 않는다
 // 같은 사람의 지난 출석에서 자주 앉은 자리 · 자주 온 예배 (새로 적을 때 미리 채움)
 function attHabit(list, name) {
   // 1122-S 띄어쓰기만 다른 값('맨 앞' · '맨앞')은 하나로 센다 — 보이는 꼴은 가장 최근 것(앉았던 자리 칩 seatRecent 와 같은 셈)
@@ -2905,7 +2947,7 @@ function attHabit(list, name) {
 function seatRecent(list, names, max) {
   const keys = new Set((names || []).map(nameKey).filter(Boolean)), c = {}, first = {}, show = {}; let i = 0;
   if (!keys.size) return [];
-  (list || []).forEach(a => { if (!a || !keys.has(nameKey(a.name))) return; const s = norm(a.seat), k = nameKey(s); if (!k) return; if (!(k in c)) { c[k] = 0; first[k] = i++; show[k] = s; } c[k]++; });
+  attOnly(list).forEach(a => { if (!keys.has(nameKey(a.name))) return; const s = norm(a.seat), k = nameKey(s); if (!k) return; if (!(k in c)) { c[k] = 0; first[k] = i++; show[k] = s; } c[k]++; });
   return Object.keys(c).sort((x, y) => c[y] - c[x] || first[x] - first[y]).slice(0, max || 3).map(k => ({ seat: show[k], n: c[k] }));
 }
 // 예배 이름 다듬기 — '주일3부' '주일 3부 예배' → '주일 3부', '라이프 라인' → '라이프라인'. 모르면 그대로.
@@ -2921,14 +2963,14 @@ function attSvcNorm(s) {
 const ATT_QUIET_DAYS = 14;
 function attQuiet(list, today, days) {
   const d = days || ATT_QUIET_DAYS, by = {};
-  (list || []).forEach(a => { const k = nameKey(a.name); if (!k || !a.date) return; const o = by[k] || (by[k] = { name: a.name, n: 0, last: '', svc: '' }); o.n++; if (a.date > o.last) { o.last = a.date; o.svc = a.svc || ''; o.name = a.name; } });
+  attOnly(list).forEach(a => { const k = nameKey(a.name); if (!k || !a.date) return; const o = by[k] || (by[k] = { name: a.name, n: 0, last: '', svc: '' }); o.n++; if (a.date > o.last) { o.last = a.date; o.svc = a.svc || ''; o.name = a.name; } });
   return Object.keys(by).map(k => by[k]).filter(o => o.n >= 2 && o.last && daysBetween(o.last, today) >= d)
     .map(o => Object.assign(o, { days: daysBetween(o.last, today) })).sort((a, b) => a.last.localeCompare(b.last));
 }
 // 성도 목록에 넣을 '출석만 있는 분' — 심방 기록 이름과 띄어쓰기 무시로 같으면 뺀다
 function attendOnlyPeople(list, visitNames) {
   const have = new Set((visitNames || []).map(nameKey)), by = {};
-  (list || []).forEach(a => { const k = nameKey(a.name); if (!k || have.has(k)) return; if (!by[k] || (a.date || '') > (by[k].last || '')) by[k] = { name: a.name, last: a.date || '' }; });
+  attOnly(list).forEach(a => { const k = nameKey(a.name); if (!k || have.has(k)) return; if (!by[k] || (a.date || '') > (by[k].last || '')) by[k] = { name: a.name, last: a.date || '' }; });
   return Object.keys(by).map(k => by[k]);
 }
 
@@ -3097,7 +3139,7 @@ function nameGroupOf(name) { const c = nameCho(name); return c == null ? '' : c 
 function ngActive(people, attends, cutoff) {
   const seen = new Set(), out = [], add = n => { n = String(n == null ? '' : n).trim(); const k = nameKey(n); if (k && n !== '(이름 없음)' && !seen.has(k)) { seen.add(k); out.push(n); } };
   Object.keys(people || {}).forEach(n => { if (!people[n].archivedOnly) add(n); });
-  (attends || []).forEach(a => { if (!(cutoff && a.date && a.date < cutoff)) add(a.name); });
+  attOnly(attends).forEach(a => { if (!(cutoff && a.date && a.date < cutoff)) add(a.name); });
   return out;
 }
 function nameGroups(all, fav, cell) {
@@ -3394,7 +3436,7 @@ function recentNames(visits, attends, cutoff) {   // cutoff(보관 기준 날짜
   const m = new Map();
   const add = (name, day) => { const n = norm(name), k = nameKey(n); if (!k) return; const o = m.get(k); if (!o) m.set(k, { name: n, last: day || '' }); else if ((day || '') > o.last) o.last = day; };
   (visits || []).forEach(v => { const w = v.groups ? { groups: v.groups, names: v.names || [] } : parseWho(v.name); w.groups.concat(w.names).forEach(n => add(n, v.ymd)); });   // 1112-M 사람 하나하나 + 셀 표시
-  (attends || []).forEach(a => add(a.name, a.date));
+  attOnly(attends).forEach(a => add(a.name, a.date));
   return [...m.values()].filter(o => !(cutoff && o.last && o.last < cutoff)).sort((a, b) => (b.last > a.last ? 1 : b.last < a.last ? -1 : a.name.localeCompare(b.name))).map(o => o.name);
 }
 // 1109-E3 '셀' 단추 — 셀 inside(같은 sweeter.my)가 이 브라우저에 둔 셀 케어 로그인을 **읽기만** 한다.
@@ -3596,7 +3638,7 @@ function glanceModel(o) {
   const get = n => { const k = nameKey(n); return k ? (by[k] || (by[k] = { name: n, roles: [], vs: [], at: [] })) : null; };
   all.forEach(v => { const w = vWho(v); (w.length ? w : [v.name]).forEach(n => { const p = get(n); if (p) p.vs.push(v); }); });
   Object.keys(P).forEach(n => { const p = by[nameKey(n)]; if (p) { p.name = n; p.roles = (P[n].roles || []).slice(); } });
-  (o.attend || []).forEach(a => { if (!a.date) return; const p = get(a.name); if (p) p.at.push(a); });
+  attOnly(o.attend).forEach(a => { if (!a.date) return; const p = get(a.name); if (p) p.at.push(a); });
   (o.roster || []).forEach(n => get(n));
   if (o.gone) Object.keys(by).forEach(k => { if (o.gone[k]) delete by[k]; });   // 1128-P1 목록에서 숨긴 분(성도 탭 '상태' = 삭제됨) — 기록은 그대로, 사람 셈에서만 뺀다
   if (o.proles) Object.keys(by).forEach(k => { const x = o.proles[k]; if (x) by[k].roles = x.roles.slice(); });   // 1115-5 ④ 출석만 · 성도 탭에만 있는 분도 그분 구분
@@ -4022,7 +4064,8 @@ async function loadData(quiet) {
     DATA.qn = parseQnTab(V(QN_TAB)); qnOverlay();
     DATA.plans = parsePlans(V(PLAN_TAB));
     DATA.alias = peopleAliases(V('성도'));   // 1122-C 옛 이름 → 새 이름 (성도 탭 '예전 이름' 칸)
-    DATA.attend = attAlias(parseAttend(V(ATT_TAB)), DATA.alias);
+    DATA.attend = attAlias(parseAttend(V(ATT_TAB)), DATA.alias);   // 출석만 — 결석 줄은 아래 DATA.absent 로 따로(1206-6)
+    DATA.absent = attAlias(parseAbsent(V(ATT_TAB)), DATA.alias);
     DATA.events = parseSigiTab(V(SIGI_TAB), DATA.alias);   // 1128-P2 주요 시기
     DATA.attOpts = attOptsParse(V(ATT_OPT_TAB));
     DATA.visOpts = optsParse(V(VIS_OPT_TAB), VIS_OPT_FIELDS);
@@ -4517,18 +4560,21 @@ async function importCalEvent(evId) {
 }
 // ── 1108-A 출석 — '출석' 탭 (처음 적을 때 만든다 · 응답 탭 준비와 상관없다) ──
 async function attTab(s) { const v = await readTab(s.id, ATT_TAB); return { v, h: (v[0] || []).map(norm) }; }
-async function ensureAttTab(s) {
+async function ensureAttTab(s, abs) {   // abs = 결석을 적을 때 — '결석' · '결석 사유' 두 칸도(1206-6 · 처음 결석을 적을 때만 더한다)
   const m = await sheetMeta(s.id), t = (m.sheets || []).find(x => x.properties.title === ATT_TAB);
   if (!t) await gapi(SH + s.id + ':batchUpdate', { method: 'POST', body: { requests: [{ addSheet: { properties: { title: ATT_TAB } } }] } });
+  const want = abs ? ATT_HEAD.concat(ATT_ABS_HEAD) : ATT_HEAD;
   const { v, h } = await attTab(s);
-  if (!h.length || !h.some(Boolean)) { await batchValues(s.id, [{ range: "'" + ATT_TAB + "'!A1", values: [ATT_HEAD] }]); return ATT_HEAD.slice(); }
+  if (!h.length || !h.some(Boolean)) { await batchValues(s.id, [{ range: "'" + ATT_TAB + "'!A1", values: [want] }]); return want.slice(); }
   if (h.indexOf('출석ID') < 0 || h.indexOf('성도') < 0) throw new Error("'출석' 탭의 첫 줄이 앱이 아는 머리글이 아닙니다 — 쓰지 않았습니다.");
-  const miss = ATT_HEAD.filter(x => h.indexOf(x) < 0);   // 나중에 생긴 칸은 오른쪽 끝에 머리글만 더한다
-  if (miss.length) { await batchValues(s.id, [{ range: a1(ATT_TAB, h.length, 1), values: [miss] }]); return h.concat(miss); }
-  return h;
+  const pc = planColumns(h, (((t || {}).properties || {}).gridProperties || {}).columnCount || 26, want);   // 나중에 생긴 칸은 오른쪽 끝에 머리글만 더한다(칸이 모자라면 늘림)
+  if (!pc.add.length) return h;
+  if (pc.grow && t) await gapi(SH + s.id + ':batchUpdate', { method: 'POST', body: { requests: [{ appendDimension: { sheetId: t.properties.sheetId, dimension: 'COLUMNS', length: pc.grow } }] } });
+  await batchValues(s.id, [{ range: a1(ATT_TAB, pc.start, 1), values: [pc.add] }]);
+  const out = h.slice(0, pc.start); while (out.length < pc.start) out.push(''); return out.concat(pc.add);
 }
 async function attWriteNew(items) {
-  const s = saved().sheet, h = await ensureAttTab(s), now = Date.now(), at = stampLocal(now);
+  const s = saved().sheet, h = await ensureAttTab(s, items.some(a => a.abs)), now = Date.now(), at = stampLocal(now);
   const rows = items.map((a, i) => attRow(h, Object.assign({}, a, { id: newId('T', now + i, Math.random()), at, svc: attSvcNorm(a.svc) })));
   await gapi(SH + s.id + '/values/' + rng(ATT_TAB, 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: rows } });
   return rows.length;
@@ -4547,7 +4593,7 @@ async function attFind(s, id) {
 }
 async function attWriteEdit(old, a) {
   const cells = attPatch(old, Object.assign({}, a, { svc: attSvcNorm(a.svc) })); if (!Object.keys(cells).length) return 0;
-  const s = saved().sheet; if (Object.keys(cells).some(k => k === '구분')) await ensureAttTab(s);   // 1115-4 예전 탭엔 '구분' 머리글부터
+  const s = saved().sheet; if (Object.keys(cells).some(k => k === '구분' || k === '결석' || k === '결석 사유')) await ensureAttTab(s, !!a.abs);   // 1115-4 예전 탭엔 '구분' 머리글부터 · 1206-6 결석 칸도
   const { r, h } = await attFind(s, old.id);
   await batchValues(s.id, Object.keys(cells).filter(k => h.indexOf(k) >= 0).map(k => ({ range: a1(ATT_TAB, h.indexOf(k), r), values: [[cells[k]]] })));
   return Object.keys(cells).length;
@@ -5068,6 +5114,7 @@ function tlRow(x, who, byName) {   // byName — 1128-P3 줄 앞에 그 기록�
   return '<button data-act="open" data-v="' + esc(x.key) + '"' + (x.archived ? ' class="arch"' : '') + '><span class="d">' + md(x.ymd) + (x.ymd && x.ymd.slice(0, 4) !== today().slice(0, 4) ? '<br>' + x.ymd.slice(2, 4) + '년' : '') + '</span><span><span class="t1">' + (byName ? '<b class="tl-by">' + esc(whoShort(x.name)) + '</b>' : '') + depth(x.depthN) + meth(x) + (n > 0 ? '<span class="withn">함께 ' + n + '분</span>' : '') + aboutPill(x) + '</span><span class="t2">' + esc((mine ? firstLine(mine) : visitPreview(x)) || '(내용 없음)') + '</span></span></button>';
 }
 function lhead(title, L, left) {
+  if (typeof left === 'string') return '<div class="ph-head r2">' + left + '<h3>' + title + '</h3><span style="display:flex;justify-content:flex-end"><button class="ic" data-act="close" aria-label="닫기">' + IC.x + '</button></span></div>';   // 1206-6 왼쪽에 알약(출석 입력 '결석')
   return '<div class="ph-head">' + (left ? '<button class="ic" data-act="' + left[0] + '" data-v="' + esc(L.key || '') + '" aria-label="' + left[1] + '">' + IC[left[2]] + '</button>' : '<span></span>') + '<h3>' + title + '</h3><button class="ic" data-act="close" aria-label="닫기">' + IC.x + '</button></div>';
 }
 
@@ -5151,7 +5198,7 @@ function openPEdit(n) {
   const r = rolesOf(n), RO = attRoleBase();
   openLayer('pedit', { orig: n, init: r.slice(), form: { name: n, roles: r.filter(x => RO.includes(x)), rolesEtc: r.filter(x => !RO.includes(x)).join(', ') } });
 }
-function peditTaken(nn) { const k = nameKey(nn); return !!k && (!!(DATA.ptab || {})[k] || Object.keys(M().people || {}).some(x => nameKey(x) === k) || AT().some(a => nameKey(a.name) === k)); }
+function peditTaken(nn) { const k = nameKey(nn); return !!k && (!!(DATA.ptab || {})[k] || Object.keys(M().people || {}).some(x => nameKey(x) === k) || AT().concat(AB()).some(a => nameKey(a.name) === k)); }
 function peditBad(nn) {
   if (!nn) return '이름을 적어 주세요';
   if (/[,，、]/.test(nn)) return '한 분 이름만 적어 주세요(쉼표 없이)';
@@ -5201,11 +5248,11 @@ async function savePEdit(L) {
 }
 
 // ── 1128-P1 성도 지우기 · 다시 보이기 — 시트 '성도' 탭 그분 줄만(personDelPlan · personShowPlan) ──
-function personRecCount(n) { return { v: M().visits.filter(v => hasPerson(v, n)).length, a: attendOf(AT(), n).length }; }
+function personRecCount(n) { const k = nameKey(n); return { v: M().visits.filter(v => hasPerson(v, n)).length, a: attendOf(AT(), n).length, b: AB().filter(x => nameKey(x.name) === k).length }; }   // 1206-6 결석 줄도 기록(지우기 판단에만 — 출석 수에는 안 넣음)
 async function personDelete(n) {
   if (!(await waitData())) return;
-  const c = personRecCount(n), recs = c.v + c.a;
-  const ask = recs ? n + ' 님에게 기록이 있습니다\n심방 ' + c.v + '건 · 출석 ' + c.a + '건\n\n기록은 그대로 두고\n성도 목록에서만 숨길까요?\n\n(시트 \'성도\' 탭 이분 줄 \'상태\' 칸에 \'삭제됨\')'
+  const c = personRecCount(n), recs = c.v + c.a + c.b;
+  const ask = recs ? n + ' 님에게 기록이 있습니다\n심방 ' + c.v + '건 · 출석 ' + c.a + '건' + (c.b ? ' · 결석 ' + c.b + '건' : '') + '\n\n기록은 그대로 두고\n성도 목록에서만 숨길까요?\n\n(시트 \'성도\' 탭 이분 줄 \'상태\' 칸에 \'삭제됨\')'
     : n + ' 님을 지울까요?\n\n심방 · 출석 기록이 없어\n시트 \'성도\' 탭의 이분 줄만 지웁니다.';
   if (!confirm(ask)) return;
   const s = saved().sheet, m = await sheetMeta(s.id), tab = (m.sheets || []).map(x => x.properties).find(p => p.title === '성도');
@@ -5378,7 +5425,8 @@ document.addEventListener('input', e => {   // 이야기 대상 칸 — 쉼표 �
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.dataset && e.target.dataset.f === 'aboutq') { e.preventDefault(); const L = topLayer(); if (!L) return; L.aq = e.target.value; aboutFlush(L); aboutRefresh(L); const i = document.querySelector('[data-f="aboutq"]'); if (i) i.focus(); } });
 
 // ───────────────────────────── 출석 (1108-A) ─────────────────────────────
-function AT() { return DATA.attend || []; }
+function AT() { return DATA.attend || []; }   // 출석만(결석 줄 없음)
+function AB() { return DATA.absent || []; }   // 1206-6 결석 줄만 — 출석 탭 날짜 목록 · 팝업 · 고치기 · 겹침 막기에만
 function attSub(a, noRole) { return [noRole ? '' : a.role, [a.from, a.seen ? a.seen + ' 보임' : '', a.to].filter(Boolean).join(' → '), a.seat, attWithText(a.with), a.serve ? a.serve + ' 섬김' : ''].filter(Boolean).join(' · '); }
 function attRowHtml(a, withName, noRole) {
   const sub = attSub(a, noRole), memo = firstLine(a.memo || '');
@@ -5449,7 +5497,7 @@ function ngPaneHtml(k, L) {
   const fav = ATTO().fav || [], inL = new Set(L ? splitNames(L.form.name).map(nameKey) : []), pill = n => ngPill(n, L, inL.has(nameKey(n)));
   const empty = t => '<p class="ngempty">' + t + '</p>';
   if (k === 'star' && !L) return '<div class="favs"><div class="opts pills" data-k="fav">' + fav.map(n => '<button class="opt" data-act="favgo" data-k="fav" data-v="' + esc(n) + '"' + msAria(n) + '>' + nm(n) + '</button>').join('') + plusHtml(S.attTab, 'fav', '바로 적을 분', false, true) + '</div>' +
-    (fav.length ? '' : empty('+ 로 자주 적는 분을 더해 두면 눌러서 바로 출석을 적습니다.')) + '</div>';
+    ngActsHtml() + (fav.length ? '' : empty('+ 로 자주 적는 분을 더해 두면 눌러서 바로 출석을 적습니다.')) + '</div>';
   if (k === 'cell') {
     if (CELLS.state === 'idle') { setTimeout(() => { if (CELLS.state === 'idle') loadCells(); }, 0); return empty('셀 명단을 읽는 중…'); }
     if (CELLS.state === 'loading') return empty('셀 명단을 읽는 중…');
@@ -5459,13 +5507,13 @@ function ngPaneHtml(k, L) {
     if (CELLS.state === 'noacct') return empty('셀 케어에서 이 계정의 셀을 찾지 못했습니다.');
     if (CELLS.state === 'err') return empty('셀 명단을 읽지 못했습니다 · <button class="send" data-act="cellreload" style="padding:0">다시 읽기</button>');
     const G = (CELLS.groups || []).filter(g => cellPeople(g).length); if (!G.length) return empty('이번 주 내 분파셀이 없습니다.');
-    return G.map(g => '<div class="ngcell"><span>' + esc(cellLabel(g)) + '</span>' + (L ? '<button class="send" data-act="ngcellall" data-v="' + esc(g.id) + '">셀 전체</button>' : '') + '</div><div class="opts">' + cellPeople(g).map(pill).join('') + '</div>').join('');
+    return G.map(g => '<div class="ngcell"><span>' + esc(cellLabel(g)) + '</span>' + (L ? '<button class="send" data-act="ngcellall" data-v="' + esc(g.id) + '">셀 전체</button>' : '') + '</div><div class="opts">' + cellPeople(g).map(pill).join('') + '</div>').join('') + (!L && msOn() ? ngActsHtml() : '');
   }
   if (k === 'star') return '<div class="opts">' + nameGroups([], fav, []).star.map(pill).join('') + plusHtml(L, 'fav', '바로 적을 분', false, true) + '</div>' +   // 1206-3 ③ 입력 창 ★ 에도 + (예전엔 없어 더할 수 없었다)
     (fav.length ? '' : empty('+ 로 자주 적는 분을 더해 두면 눌러서 바로 넣습니다.'));
   const list = nameGroups(ngNames(), fav, ngCellNames())[k] || [];
   if (!list.length) return empty('이 묶음에 아직 이름이 없습니다.');
-  return '<div class="opts">' + list.map(pill).join('') + '</div>';
+  return '<div class="opts">' + list.map(pill).join('') + '</div>' + (!L && msOn() ? ngActsHtml() : '');
 }
 function ngPaneEl() { return document.querySelector(topLayer() ? '#layers > .layer:last-child .ngpane' : '#app .ngpane'); }
 // 1206-3 ④ 고른 탭을 다시 누르면 판을 접고, 한 번 더 누르면 편다(높이 스르륵) · 접혀 있을 때 다른 탭을 누르면 펴면서 그 탭으로
@@ -5654,7 +5702,7 @@ function srMonGo(d, fromSwipe) {
 })();
 // 1108-C2 출석 탭 — 예전 '성도 탭 위 요약 칸 → 겹 화면 목록' 을 탭 하나로
 function vAttend() {
-  const all = AT(), n = S.attN || 60, list = all.slice(0, n);
+  const all = AT(), n = S.attN || 60, mixed = attMixed(all, AB()), list = mixed.slice(0, n);   // 1206-6 날짜 목록에만 결석 줄을 함께(옅게 · '결석' 표) — 위 셈(요즘 안 보이는 분 · 사람 수)은 출석만
   let h = head('출석', null, ['search', '사람 찾기', 'search']) + '<div class="ph-body">';   // 1129-5 E 붙여 넣기 단추 자리에 사람 찾기 — 메모 붙여 넣기는 HB 가 아예 뺌(12/6)
   if (S.searching) h += srchBox('이름 찾기');
   h += '<div id="results">';
@@ -5663,18 +5711,21 @@ function vAttend() {
     // 1129-4 F 이름 알약 묶음 — ★(바로 적을 분) · 셀 · 초성 넷. 누르면 그 이름이 든 출석 입력
   const quiet = attQuiet(all, today()).filter(o => !isGone(o.name));
   if (quiet.length) h += '<div class="acard"><div class="h-sec qhd" data-act="quietfold" role="button" tabindex="0" aria-expanded="' + !saved().quietFold + '">요즘 안 보이는 분<small>' + ATT_QUIET_DAYS / 7 + '주 넘게 · 늘 오던 분</small></div>' + (saved().quietFold ? '' : '<div class="qbody">') + quiet.map(o => '<div class="todo" style="grid-template-columns:1fr auto"><button class="lab" data-act="person" data-v="' + esc(o.name) + '">' + nm(o.name) + '<small>마지막 ' + md(o.last) + (o.svc ? ' ' + esc(o.svc) : '') + ' · ' + Math.floor(o.days / 7) + '주째 · 출석 ' + o.n + '번</small></button><button class="send" data-act="b7person" data-v="' + esc(o.name) + '">BLOCK7</button></div>').join('') + (saved().quietFold ? '' : '</div>') + '</div>';
-  if (!all.length) h += '<p class="empty">아직 출석 기록이 없습니다. 아래 "+" 로 한 분씩 적어 보세요.<br>예배 · 부서 모임 · 개인 기도에 온 분을 적습니다. 시트의 \'출석\' 탭에만 저장됩니다.</p>';
+  if (!mixed.length) h += '<p class="empty">아직 출석 기록이 없습니다. 아래 "+" 로 한 분씩 적어 보세요.<br>예배 · 부서 모임 · 개인 기도에 온 분을 적습니다. 시트의 \'출석\' 탭에만 저장됩니다.</p>';
   // 1115-4 ② 날짜는 머리줄에만 — 그 아래는 예배 · 모임마다 한 줄, 이름은 적은 차례대로 가로로(빈칸으로 가름). 이름을 누르면 정보 팝업
   const days = []; list.forEach(a => { const d = days[days.length - 1]; if (d && d.date === a.date) d.items.push(a); else days.push({ date: a.date, items: [a] }); });
   if (days.length) h += '<div class="acard">';
   days.forEach(d => {
-    h += '<div class="dhead"><b>' + dayLabel(d.date) + '</b><span>' + all.filter(x => x.date === d.date).length + '명</span></div><div class="asg">';
-    h += attSvcGroups(d.items).map(g => '<div class="asv" data-act="attnew" data-d="' + esc(d.date) + '" data-s="' + esc(g.svc) + '"><button class="asv-n" data-act="seatsee" data-v="' + esc(d.date + '|' + g.svc) + '" aria-label="' + esc(g.svc || '출석') + ' 자리 보기">' + esc(g.svc || '출석') + '<small>' + g.items.length + '</small></button><div class="asv-p">' +
-      g.items.map(a => '<button class="an" data-act="attinfo" data-v="' + esc(a.id) + '">' + nm(a.name) + '</button>').join(' ') + '</div></div>').join('');
+    const nb = d.items.filter(x => x.abs).length;
+    h += '<div class="dhead"><b>' + dayLabel(d.date) + '</b><span>' + all.filter(x => x.date === d.date).length + '명' + (nb ? ' · 결석 ' + nb : '') + '</span></div><div class="asg">';
+    h += attSvcGroups(d.items).map(g => { const pr = g.items.filter(a => !a.abs), ab = g.items.filter(a => a.abs);
+      return '<div class="asv" data-act="attnew" data-d="' + esc(d.date) + '" data-s="' + esc(g.svc) + '"><button class="asv-n" data-act="seatsee" data-v="' + esc(d.date + '|' + g.svc) + '" aria-label="' + esc(g.svc || '출석') + ' 자리 보기">' + esc(g.svc || (pr.length ? '출석' : '그날')) + '<small>' + pr.length + '</small></button><div class="asv-p">' +
+      pr.map(a => '<button class="an" data-act="attinfo" data-v="' + esc(a.id) + '">' + nm(a.name) + '</button>').join(' ') +
+      (ab.length ? (pr.length ? ' ' : '') + '<span class="abl">결석</span>' + ab.map(a => '<button class="an ab" data-act="attinfo" data-v="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 결석">' + esc(a.name) + '</button>').join(' ') : '') + '</div></div>'; }).join('');
     h += '</div>';
   });
   if (days.length) h += '</div>';
-  if (all.length > n) h += '<button class="send" data-act="attmore" style="margin-top:10px">더 보기 (' + (all.length - n) + ')</button>';
+  if (mixed.length > n) h += '<button class="send" data-act="attmore" style="margin-top:10px">더 보기 (' + (mixed.length - n) + ')</button>';
   return h + '</div>' + (S.layers.length ? '' : attPopHtml()) + '</div>' + nav();
 }
 // 하루치 출석 → 예배 · 모임 묶음. 묶음 차례 = 그 묶음을 처음 적은 차례, 묶음 안 = 적은 차례(시트 줄 차례)
@@ -5694,14 +5745,15 @@ function svcRank(svc) {
 }
 // 1115-4 ② 이름을 누르면 — 그 출석의 보조 정보를 정리한 팝업. 좌상단 연필 = 고치기, 우상단 × · 바깥 누르기 · ESC = 닫기
 function attPopHtml() {
-  const a = S.attPop && AT().find(x => x.id === S.attPop); if (!a) { S.attPop = null; return ''; }
+  const a = S.attPop && (AT().find(x => x.id === S.attPop) || AB().find(x => x.id === S.attPop)); if (!a) { S.attPop = null; return ''; }
   const how = [a.from, a.seen ? a.seen + ' 보임' : '', a.to].filter(Boolean).join(' → ');
-  const rows = [['어떻게', how], ['자리', a.seat], ['함께', attWithText(a.with)], ['섬김', a.serve], ['소속 · 역할', a.role]].filter(r => r[1]);
+  const rows = a.abs ? [['결석', a.why || '사유 없음'], ['소속 · 역할', a.role]].filter(r => r[1])   // 1206-6 결석 줄 — 사유만(감춘 칸은 보이지 않는다)
+    : [['어떻게', how], ['자리', a.seat], ['함께', attWithText(a.with)], ['섬김', a.serve], ['소속 · 역할', a.role]].filter(r => r[1]);
   return '<div class="omenu-bg" data-act="attpopx"></div><div class="apop" role="dialog" aria-label="출석 정보">' +
     '<div class="apop-h"><button class="ic" data-act="attpopedit" data-v="' + esc(a.id) + '" aria-label="고치기">' + IC.pen + '</button><b>' + nm(a.name) + '</b><button class="ic" data-act="attpopx" aria-label="닫기">' + IC.x + '</button></div>' +
-    '<div class="apop-s">' + esc(dayName(a.date)) + ' · ' + esc(a.svc || '출석') + '</div>' +
+    '<div class="apop-s">' + esc(dayName(a.date)) + ' · ' + esc(a.svc || (a.abs ? '그날' : '출석')) + (a.abs ? ' · 결석' : '') + '</div>' +
     (rows.length ? '<div class="apop-g">' + rows.map(r => '<span class="k">' + r[0] + '</span><span>' + esc(r[1]) + '</span>').join('') + '</div>' : (a.memo ? '' : '<p class="muted apop-e">더 적은 것이 없습니다.</p>')) +
-    (a.memo ? '<div class="apop-m">' + esc(a.memo) + '</div>' : '') +
+    (a.memo && !a.abs ? '<div class="apop-m">' + esc(a.memo) + '</div>' : '') +
     '<button class="srpf apop-pf" data-act="attpopperson" data-v="' + esc(a.name) + '" aria-label="' + esc(a.name) + ' 사람 화면">' + IC.person + '</button></div>';   // 1206-5 ⑦ 우하단 프로필 그림 — 찾기 큰 카드(srpf)와 같은 모양 · 같은 동작
 }
 // ── 1108-B3 출석 입력 — 칸마다 알약 + 직접 적기(접어 둠) · 알약은 여기서 더하고, 끌어 옮기고, 길게 눌러 고치고 지운다 ──
@@ -5994,20 +6046,24 @@ function attrPill(L, k) { return !!L && !!ATTR_KEY[k] && (L.type === 'edit' || (
 function lAttEdit(L) {
   roleSync(L);   // 1115-5 ④ 이름이 바뀌었으면 그분(들) 구분을 다시 불러온다
   const f = L.form, names = splitNames(f.name), known = names.length === 1 && attNames().some(n => nameKey(n) === nameKey(names[0]));
-  let h = lhead(L.id ? '출석 고치기' : '출석했어요', L) + '<div class="ph-body" style="padding-bottom:110px">' + earlyHtml(L);
+  const ab = !!f.abs;   // 1206-6 결석 — 켜면 '어떻게' 부터 아래(언제 왔나 · 자리 · 함께 · 섬김 · 메모)는 감추고 '사유' 칸. 감춘 값은 지우지 않는다(끄면 그대로)
+  const abPill = '<button class="abspill" data-act="absmode" aria-pressed="' + ab + '" aria-label="결석으로 적기">결석</button>';
+  let h = lhead(L.id ? (ab ? '결석 고치기' : '출석 고치기') : ab ? '결석했어요' : '출석했어요', L, abPill) + '<div class="ph-body" style="padding-bottom:110px">' + earlyHtml(L);
   h += '<div class="fsec">누가</div><div class="fld"><input class="inp" data-f="name" value="' + esc(f.name) + '" placeholder="' + (L.id ? '성도 이름' : '성도 이름 (여럿은 쉼표 · 빈칸)') + '" autocomplete="off" aria-label="성도 이름"><div class="sugg" id="nameSugg">' + attSuggHtml(L) + '</div>' +
     '<div class="hint" id="nameHint">' + attNameHint(L) + '</div>' + (L.id ? '' : ngHtml(L)) + '</div>';   // 1129-4 F 최근 이름 줄 · 셀 단추 → 이름 알약 묶음(셀은 묶음 안)
   const multi = attMulti(L), rolesF = multiHtml(L, 'roles', '소속 · 역할', attRoleBase(), 'rolesEtc', '직접 적기 (쉼표로 여럿)') + roleHint(L);   // 1115-4 구분 · 1115-5 ④ 사람 값 · 1113-D I 심방 입력과 같은 최근 이름 줄 · 셀
   if (multi) {   // 1122-K K3 — 탭 한 줄 아래 구분 · 함께 온 분 · 섬김
     const sel = L.rk.sel, nm = sel ? L.rk.nm[sel] : '', own = Object.keys(L.rk.pp || {}).filter(k => L.rk.per[k] && k !== sel).map(k => L.rk.nm[k]);
-    h += '<div class="fsec">사람마다</div>' + roleTabsHtml(L) + rolesF + attFieldHtml(L, 'with') + attFieldHtml(L, 'serve') +
-      '<p class="hint">' + (sel ? esc(nm) + ' 님 줄에만 적힙니다' : "같이 적은 분들은 서로 '함께 온 분' 으로 적힙니다(본인은 빼고) · 따로 왔으면 '혼자'") + (own.length ? '<br>' + esc(own.join(', ')) + ' 님은 함께 · 섬김을 따로 골랐습니다' : '') + '</p>';
+    h += '<div class="fsec">사람마다</div>' + roleTabsHtml(L) + rolesF + (ab ? '' : attFieldHtml(L, 'with') + attFieldHtml(L, 'serve') +
+      '<p class="hint">' + (sel ? esc(nm) + ' 님 줄에만 적힙니다' : "같이 적은 분들은 서로 '함께 온 분' 으로 적힙니다(본인은 빼고) · 따로 왔으면 '혼자'") + (own.length ? '<br>' + esc(own.join(', ')) + ' 님은 함께 · 섬김을 따로 골랐습니다' : '') + '</p>');
   } else h += rolesF;
   h += '<div class="fsec">언제 · 어디</div>' + attDateHtml(f) + attFieldHtml(L, 'svc');
-  h += '<div class="fsec">어떻게</div>' + attFieldHtml(L, 'from') + attFieldHtml(L, 'seen') + attFieldHtml(L, 'to') + attFieldHtml(L, 'seat') + (multi ? '' : attFieldHtml(L, 'with') + attFieldHtml(L, 'serve'));
-  h += '<div class="fsec">메모</div><div class="fld"><textarea class="inp" data-f="memo" rows="3" placeholder="본 것 · 들은 것" aria-label="메모">' + esc(f.memo) + '</textarea></div>';
+  if (ab) h += '<div class="absw" data-absw="on"><div class="fsec">사유</div><div class="fld"><textarea class="inp" data-f="why" rows="2" placeholder="예: 출장 · 아픔 · 가족 행사 (모르면 비워 두세요)" aria-label="결석 사유">' + esc(f.why || '') + '</textarea>' +
+    '<p class="absnote">' + (names.length > 1 ? names.length + '분 모두 결석으로 한 줄씩 적힙니다 · 사유도 같게' : '출석 숫자 · 요즘 안 보이는 분 셈에는 들지 않습니다') + '</p></div></div>';
+  else h += '<div class="absw" data-absw="off"><div class="fsec">어떻게</div>' + attFieldHtml(L, 'from') + attFieldHtml(L, 'seen') + attFieldHtml(L, 'to') + attFieldHtml(L, 'seat') + (multi ? '' : attFieldHtml(L, 'with') + attFieldHtml(L, 'serve')) +
+    '<div class="fsec">메모</div><div class="fld"><textarea class="inp" data-f="memo" rows="3" placeholder="본 것 · 들은 것" aria-label="메모">' + esc(f.memo) + '</textarea></div></div>';
   h += '<p class="hint">알약을 길게 누르면 이름 바꾸기 · 지우기, 길게 누른 채 끌면 순서를 바꿉니다(PC 는 오른쪽 단추 · 끌기).</p>';
-  if (L.id) h += '<div class="row" style="display:flex;gap:8px;margin-top:18px"><button class="btn danger" data-act="attdel" data-v="' + esc(L.id) + '">이 출석 지우기</button></div>';
+  if (L.id) h += '<div class="row" style="display:flex;gap:8px;margin-top:18px"><button class="btn danger" data-act="attdel" data-v="' + esc(L.id) + '">이 ' + (ab && L.wasAbs ? '결석' : '출석') + ' 지우기</button></div>';
   h += omenuHtml(L);
   return h + '</div><div class="ph-foot"><button class="btn pri" data-act="attsave">' + (L.id ? '고친 것 저장' : '완료') + '</button></div>';
 }
@@ -6054,7 +6110,7 @@ function omenuHtml(L) {
 function attNameHint(L) {
   const names = splitNames(L.form.name), stuck = L.id ? [] : nameStuck(L.form.name);
   if (stuck.length) return "'" + stuck[0] + "' — 빈칸으로는 명단에 있는 이름만 나눕니다. 처음 적는 분이 섞였으면 쉼표로 나눠 주세요.";
-  if (names.length > 1) return L.id ? '고칠 때는 한 분만 적습니다.' : names.length + '분 — 한 분씩 한 줄로 적힙니다. 소속 · 역할 · 함께 · 섬김은 아래 \'사람마다\' 에서 따로 고를 수 있습니다.';
+  if (names.length > 1) return L.id ? '고칠 때는 한 분만 적습니다.' : names.length + '분 — 한 분씩 한 줄로 적힙니다. 소속 · 역할' + (L.form.abs ? '' : ' · 함께 · 섬김') + '은 아래 \'사람마다\' 에서 따로 고를 수 있습니다.';   // 1206-6 결석이면 함께 · 섬김 칸이 없다
   if (DATA.state === 'ok' && names.length === 1 && !attNames().some(n => nameKey(n) === nameKey(names[0]))) return '처음 적는 이름입니다. 심방 기록이 없어도 그대로 적힙니다.';
   return '';
 }
@@ -6132,7 +6188,12 @@ function attOptMenu(k, v) { const L = optL(); if (!optCtx(L) || !dataOk(true)) r
 function msOn() { return S.ms.length > 0; }
 function msHas(n) { return S.ms.some(x => nameKey(x) === nameKey(n)); }
 function msAria(n) { return msOn() ? ' aria-pressed="' + msHas(n) + '"' : ''; }
-function msPaint() { document.querySelectorAll('#app .ngpane .opt[data-act="favgo"]').forEach(b => { if (msOn()) b.setAttribute('aria-pressed', String(msHas(b.dataset.v))); else b.removeAttribute('aria-pressed'); }); }
+function msPaint() {
+  document.querySelectorAll('#app .ngpane .opt[data-act="favgo"]').forEach(b => { if (msOn()) b.setAttribute('aria-pressed', String(msHas(b.dataset.v))); else b.removeAttribute('aria-pressed'); });
+  const p = document.querySelector('#app .ngpane'); if (!p) return;   // 1206-6 판 끝 '출석 ›' · '결석 ›' 의 수 — 알약은 다시 그리지 않는다(들린 알약을 갈아 끼우지 않게)
+  const old = p.querySelector('.ngacts'), want = p.dataset.ng === 'star' || msOn();
+  if (old && want) old.outerHTML = ngActsHtml(); else if (old) old.remove(); else if (want && !p.querySelector('.ngempty')) p.insertAdjacentHTML('beforeend', ngActsHtml());
+}
 function msSet(list) { S.ms = list; msPaint(); msSync(); }
 function msStart(n) {   // 길게 누름 · 우클릭 — 이미 골라졌으면 그대로(빼지 않는다)
   if (!norm(n) || msHas(n)) return;
@@ -6140,19 +6201,26 @@ function msStart(n) {   // 길게 누름 · 우클릭 — 이미 골라졌으면
   if (first) toast('복수 선택을 시작했습니다\n이어서 눌러 더하고 빼세요', 2600);
 }
 function msToggle(n) { msSet(msHas(n) ? S.ms.filter(x => nameKey(x) !== nameKey(n)) : S.ms.concat([norm(n)])); }
-function msGo() {
-  const names = S.ms.slice(); if (!names.length) return;
+function msGo(abs) {   // 1206-6 abs = '결석 ›' — 고른 분(없으면 빈 이름)으로 결석이 켜진 입력 창
+  const names = S.ms.slice();
+  if (!names.length && !abs) { openAttEdit(null, ''); return; }
   S.ms = []; msSync();
-  if (names.length === 1) { openAttEdit(null, names[0]); return; }
+  if (names.length <= 1) { openAttEdit(null, names[0] || ''); const L = topLayer(); if (abs && L && L.type === 'attedit') { L.form.abs = true; render(); } return; }
   openAttEdit(null, ''); const L = topLayer(); if (!L || L.type !== 'attedit') return;
+  if (abs) L.form.abs = true;
   attNameAdd(L, names); render();
+}
+// 1206-6 알약 판 끝 — '출석 ›' · '결석 ›'(오른쪽이 꺾쇠인 네모). ★ 에서는 늘(+ 오른쪽), 셀 · 초성 묶음은 고르는 중일 때만 목록 끝에
+function ngActsHtml() {
+  const n = S.ms.length, c = n ? '<small>' + n + '</small>' : '';
+  return '<div class="ngacts"><button class="ngact go" data-act="msgo" aria-label="' + (n ? '고른 ' + n + '분 ' : '') + '출석 입력">출석' + c + '</button><button class="ngact ab" data-act="msabs" aria-label="' + (n ? '고른 ' + n + '분 ' : '') + '결석 입력">결석' + c + '</button></div>';
 }
 function msSync() {
   let b = document.getElementById('msbar');
   if (!b) { b = document.createElement('div'); b.id = 'msbar'; b.className = 'msbar'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', '복수 선택'); document.body.appendChild(b); }
   const show = msOn() && !S.layers.length && ready();
   if (msOn()) {
-    b.innerHTML = '<button class="go" data-act="msgo">출석 적기 (' + S.ms.length + ')</button><button class="cx" data-act="mscancel">취소</button>';
+    b.innerHTML = '<span class="msn">' + S.ms.length + '분 골랐습니다</span><button class="cx" data-act="mscancel">취소</button>';   // 1206-6 '출석 적기' 는 알약 판 끝 '출석 ›' · '결석 ›' 로 옮김(교체)
   }
   b.classList.toggle('on', show);
 }
@@ -6406,13 +6474,26 @@ function attFoldToggle(L, k) {
   let n = out.length; out.forEach(x => { x.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = () => { if (--n === 0) go(); }; });
 }
 function openAttEdit(id, name, pre) {   // pre = { date, svc } — 출석 목록의 모임 줄 빈 곳을 눌러 열 때(1115-5 6): 그 날짜 · 그 모임이 골라진 채
-  if (id) { const a = AT().find(x => x.id === id); if (!a) return; openLayer('attedit', { id, form: { name: a.name, date: a.date, svc: a.svc, from: a.from, seen: a.seen || '', to: a.to, seat: a.seat, with: a.with, serve: a.serve || '', memo: a.memo, ...attRoleSplit(a.role) }, open: {} }); return; }
+  if (id) { const a = AT().find(x => x.id === id) || AB().find(x => x.id === id); if (!a) return; openLayer('attedit', { id, wasAbs: !!a.abs, form: { name: a.name, date: a.date, svc: a.svc, from: a.from, seen: a.seen || '', to: a.to, seat: a.seat, with: a.with, serve: a.serve || '', memo: a.memo, abs: !!a.abs, why: a.why || '', ...attRoleSplit(a.role) }, open: {} }); return; }
   const hb = name ? attHabit(AT(), name) : { svc: '', seat: '' };
   const at = new Date();
-  openLayer('attedit', { id: null, at, form: { name: name || '', date: today(), svc: optsWait() ? '' : svcPick(ATTO(), at), from: '', seen: '', to: '', seat: hb.seat, with: '', serve: '', memo: '', roles: [], rolesEtc: '' }, open: {} });
+  openLayer('attedit', { id: null, at, form: { name: name || '', date: today(), svc: optsWait() ? '' : svcPick(ATTO(), at), from: '', seen: '', to: '', seat: hb.seat, with: '', serve: '', memo: '', abs: false, why: '', roles: [], rolesEtc: '' }, open: {} });
   const L = topLayer(); if (pre) { if (pre.date) L.form.date = pre.date; if (pre.svc !== undefined) L.form.svc = pre.svc; }
   attPreApply(L); render();   // 1129-3 D
   attRoleFill(L);
+}
+// 1206-6 결석 켜고 끄기 — '어떻게 · 메모' 묶음과 '사유' 칸을 갈아 끼운다(높이가 스르륵 접히고 펴짐). 감춘 칸의 값은 L.form 에 그대로 남는다
+function absToggle(L) {
+  const sel = '#layers > .layer:last-child .absw', E = 'cubic-bezier(.22,.8,.24,1)';
+  const flip = () => {
+    L.form.abs = !L.form.abs; L.dirty = true; render();
+    const n = document.querySelector(sel); if (!n || RM.matches) return;
+    const h = n.getBoundingClientRect().height; n.style.overflow = 'hidden';
+    n.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 300, easing: E }).onfinish = () => { n.style.overflow = ''; };
+  };
+  const o = document.querySelector(sel); if (!o || RM.matches) { flip(); return; }
+  o.style.overflow = 'hidden';
+  o.animate([{ height: o.getBoundingClientRect().height + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = flip;
 }
 function attRoleSplit(role) { const all = attRoleList([], role), RO = attRoleBase(); return { roles: all.filter(r => RO.includes(r)), rolesEtc: all.filter(r => !RO.includes(r)).join(', ') }; }
 async function saveAttend(L) {
@@ -6425,16 +6506,47 @@ async function saveAttend(L) {
   roleSync(L); const rc = roleCommit(L);   // 1115-5 ④ 구분을 고쳤으면 그분(들) 값도
   L.form.role = attRoleList(L.form.roles, L.form.rolesEtc).join(', ');   // 1115-4 구분
   const f = Object.assign({}, L.form, { name: names[0] });
+  if (f.abs) { await saveAbsent(L, names, f, rc); return; }   // 1206-6 결석은 따로 — 이름 · 날짜 · 예배 · 구분 · 사유만
+  if (!L.id) {   // 1206-6 같은 분 · 같은 날 · 같은 예배에 결석이 적혀 있으면 그분은 막는다(덮지 않음 — 결석을 지운 뒤 적기)
+    const cp = attClashPlan(names, f.date, attSvcNorm(f.svc), false, AT(), AB());
+    if (cp.clash.length) { if (!cp.ok.length) { toast(cp.clash.map(x => x.name).join(', ') + ' 님은\n' + md(f.date) + ' 결석으로 적혀 있습니다\n결석을 지운 뒤 적어 주세요'); return; }
+      if (!confirm(cp.clash.map(x => x.name).join(', ') + ' 님은 ' + md(f.date) + ' 결석으로 적혀 있어 빼고 적습니다.\n\n나머지 ' + cp.ok.length + '분만 출석으로 적을까요?')) return;
+      names.splice(0, names.length, ...cp.ok); f.name = names[0]; }
+  }
   const per = attMulti(L) ? (attSlotTo(L, ''), attPerRows(names, { with: L.form.with, serve: L.form.serve }, L.rk.pp)) : null;   // 1122-K K3 줄마다 함께 · 섬김
   const pws = n => { const r = per && per.find(x => nameKey(x.name) === nameKey(n)); return r ? { with: r.with, serve: r.serve } : {}; };
   const prole = n => { const P = rolePer(L) ? L.rk.per : null, x = P && P[nameKey(n)]; return x ? roleUnion([x]).join(', ') : L.form.role; };   // 1122-K 출석은 한 분씩 한 줄 — 줄마다 그분 구분만
   if (!L.id) { await attWriteNew(names.map(n => Object.assign({}, L.form, { name: n, role: prole(n) }, pws(n)))); L.dirty = false; showTabAfter('attend'); closeLayer(true); if (rc.changes.length) await personRolesSave(rc.changes); toast('출석을 적었습니다\n' + names.join(', ') + '\n' + md(f.date) + (f.svc ? ' ' + attSvcNorm(f.svc) : '')); }
   else {
-    const old = AT().find(x => x.id === L.id); if (!old) throw new Error('이 출석 기록을 찾지 못했습니다');
-    if (rc.same) f.role = old.role;   // 구분을 안 고쳤으면 그 기록 칸은 예전 값 그대로
+    const old = AT().find(x => x.id === L.id) || AB().find(x => x.id === L.id); if (!old) throw new Error('이 출석 기록을 찾지 못했습니다');
+    if (rc.same) f.role = old.role;
+    if (old.abs) { const c = attClash(AT().filter(x => x.id !== old.id), f.name, f.date, attSvcNorm(f.svc)); if (c) { toast(f.name + ' 님은 ' + md(f.date) + ' ' + (c.svc || '') + ' 출석이 이미 있습니다\n이 결석을 지워 주세요'); return; } }   // 결석 → 출석으로 돌릴 때   // 구분을 안 고쳤으면 그 기록 칸은 예전 값 그대로
     const n = await attWriteEdit(old, f); L.dirty = false; closeLayer(true);
     const pr = rc.changes.length ? await personRolesSave(rc.changes) : false;
     toast(n ? '고쳤습니다\n' + n + '칸' + (pr ? '\n성도 탭 소속 · 역할도 고쳤습니다' : '') : pr ? '성도 탭의 소속 · 역할을 고쳤습니다' : '바뀐 것이 없습니다');
+  }
+  await loadData(true);
+}
+// 1206-6 결석 적기 · 고치기 — 사람마다 한 줄(출석과 같은 꼴), 겹치면(같은 분 · 같은 날 · 같은 예배에 출석이나 결석) 그분은 빼고 적는다
+async function saveAbsent(L, names, f, rc) {
+  const prole = n => { const P = rolePer(L) ? L.rk.per : null, x = P && P[nameKey(n)]; return x ? roleUnion([x]).join(', ') : L.form.role; };
+  if (!L.id) {
+    const cp = attClashPlan(names, f.date, attSvcNorm(f.svc), true, AT(), AB());
+    if (!cp.ok.length) { toast(cp.clash.map(x => x.name).join(', ') + ' 님은\n' + md(f.date) + ' ' + (cp.clash.every(x => x.abs) ? '이미 결석으로' : '출석으로') + ' 적혀 있습니다\n적지 않았습니다'); return; }
+    if (cp.clash.length && !confirm(cp.clash.map(x => x.name + (x.abs ? '(이미 결석)' : '(출석함)')).join(', ') + ' 님은 ' + md(f.date) + ' 에 적혀 있어 빼고 적습니다.\n\n나머지 ' + cp.ok.length + '분만 결석으로 적을까요?')) return;
+    await attWriteNew(cp.ok.map(n => absRowOf(Object.assign({}, f, { name: n, role: prole(n) }))));
+    L.dirty = false; showTabAfter('attend'); closeLayer(true); if (rc.changes.length) await personRolesSave(rc.changes);
+    toast('결석을 적었습니다\n' + cp.ok.join(', ') + '\n' + md(f.date) + (f.svc ? ' ' + attSvcNorm(f.svc) : '') + (cp.clash.length ? '\n' + cp.clash.length + '분은 빼고' : ''));
+  } else {
+    const old = AT().find(x => x.id === L.id) || AB().find(x => x.id === L.id); if (!old) throw new Error('이 출석 기록을 찾지 못했습니다');
+    const c = attClash(AT().concat(AB()).filter(x => x.id !== old.id), f.name, f.date, attSvcNorm(f.svc));
+    if (c) { toast(f.name + ' 님은 ' + md(f.date) + ' ' + (c.svc || '') + (c.abs ? ' 결석' : ' 출석') + '이 이미 있습니다\n고치지 않았습니다'); return; }
+    if (rc.same) f.role = old.role;
+    // 출석 → 결석으로 돌려도 그 줄의 언제 왔나 · 자리 · 메모 칸은 그대로 둔다(결석 줄에서는 읽지 않음 · 다시 출석으로 돌리면 살아난다)
+    const g = Object.assign({}, old, { name: f.name, date: f.date, svc: f.svc, role: f.role, abs: true, why: f.why });
+    const n = await attWriteEdit(old, g); L.dirty = false; closeLayer(true);
+    const pr = rc.changes.length ? await personRolesSave(rc.changes) : false;
+    toast(n ? (old.abs ? '고쳤습니다\n' + n + '칸' : '결석으로 바꿨습니다') + (pr ? '\n성도 탭 소속 · 역할도 고쳤습니다' : '') : pr ? '성도 탭의 소속 · 역할을 고쳤습니다' : '바뀐 것이 없습니다');
   }
   await loadData(true);
 }
@@ -8282,9 +8394,11 @@ document.addEventListener('click', e => {
   if (a === 'attpopx') { S.attPop = null; render(); return; }
   if (a === 'attpopperson') { S.attPop = null; render(); openLayer('person', { name: v }); return; }   // 1206-5 ⑦
   if (a === 'attpopedit') { S.attPop = null; render(); openAttEdit(v); return; }
+  if (a === 'absmode') { const L = topLayer(); if (L && L.type === 'attedit') absToggle(L); return; }   // 1206-6 결석 알약
   if (a === 'attsolo') { const L = topLayer(); if (L && L.type === 'attedit') { L.form.with = L.form.with === ATT_SOLO ? '' : ATT_SOLO; if (L.open) L.open.with = false; L.dirty = true; render(); } return; }
   if (a === 'favgo') { if (msOn()) { msToggle(v); return; } openAttEdit(null, v); return; }   // 복수 선택 중이면 눌러서 더하고 빼기(1206-5)
-  if (a === 'msgo') { msGo(); return; }
+  if (a === 'msgo') { msGo(false); return; }
+  if (a === 'msabs') { msGo(true); return; }   // 1206-6
   if (a === 'mscancel') { msSet([]); return; }
   if (a === 'ngpick') { const L = topLayer(); if (L && L.type === 'attedit') { const s0 = L.form.svc; attNameAdd(L, [v], true); if (!L.id && L.form.svc !== s0) attPreApply(L); render(); } return; }   // 버릇으로 모임이 골라지면 미리 고르기도(attpick 과 같게)
   if (a === 'ngcellall') { const L = topLayer(), g = (CELLS.groups || []).find(x => String(x.id) === v); if (L && L.type === 'attedit' && g) { const ppl = cellPeople(g); attNameAdd(L, ppl); render(); toast(cellLabel(g) + ' ' + ppl.length + '명을 넣었습니다\n안 오신 분은 다시 눌러 빼 주세요'); } return; }
@@ -8375,8 +8489,8 @@ document.addEventListener('click', e => {
   }
   if (a === 'attsave') { const L = topLayer(); if (L && L.type === 'attedit') busy(async () => { try { await saveAttend(L); } catch (e) { toast('출석을 저장하지 못했습니다\n' + e.message); } }); return; }
   if (a === 'attdel') {
-    const at = AT().find(x => x.id === v); if (!at) return;
-    if (!confirm('이 출석 기록을 지울까요?\n' + at.name + ' · ' + md(at.date) + ' ' + (at.svc || ''))) return;
+    const at = AT().find(x => x.id === v) || AB().find(x => x.id === v); if (!at) return;
+    if (!confirm('이 ' + (at.abs ? '결석' : '출석') + ' 기록을 지울까요?\n' + at.name + ' · ' + md(at.date) + ' ' + (at.svc || ''))) return;
     busy(async () => {
       try {
         const r = await attDelete(at); S.layers = S.layers.filter(L => L.id !== v); render();

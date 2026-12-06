@@ -7,7 +7,7 @@
 //  ⑤ 손가락 따라 넘기기 — 왼쪽으로 밀면 다음 묶음 · 짧게 밀면 제자리 · 맨 앞에서 오른쪽은 고무줄(그대로) · 왼쪽 가장자리는 건드리지 않음
 //  ⑦ 설정의 보관 기준 — 기준 앞 기록뿐인 분은 초성 묶음에서 뺌(1206-3)
 //  ⑧ 묶음 판 아래 손잡이로 판 높이 조정(1206-3)
-//  ⑪ 복수 선택(1206-5) — 길게 누름 · 우클릭 = 시작 · 그 뒤는 눌러 더하고 빼기 · 출석 적기 (n) · 끌어서 버리기 영역에 놓으면 ★ 에서 빠짐(셀 · 초성에는 영역이 없음)
+//  ⑪ 복수 선택(1206-5) — 길게 누름 · 우클릭 = 시작 · 그 뒤는 눌러 더하고 빼기 · 판 끝 '출석 ›'(1206-6) · 끌어서 버리기 영역에 놓으면 ★ 에서 빠짐(셀 · 초성에는 영역이 없음)
 //  ⑥ 오류 없음
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -197,10 +197,10 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   const st = () => page.evaluate(() => ({ ms: S.ms.slice(), layer: topLayer() ? topLayer().type : '', bar: document.getElementById('msbar') ? [document.getElementById('msbar').classList.contains('on'), document.getElementById('msbar').textContent.replace(/\s+/g, ' ').trim()] : null, menu: document.querySelectorAll('.omenu').length }));
   let c = await hold('나래'); await touch('touchEnd'); await page.waitForTimeout(350);
   let q = await st();
-  eq('⑪ ★ 알약을 길게 누르면 복수 선택 시작(그 알약이 골라진 채) · 입력 창도 하단 메뉴도 안 뜸', [q.ms, q.layer, q.menu, q.bar], [['나래'], '', 0, [true, '출석 적기 (1)취소']]);
+  eq('⑪ ★ 알약을 길게 누르면 복수 선택 시작(그 알약이 골라진 채) · 입력 창도 하단 메뉴도 안 뜸', [q.ms, q.layer, q.menu, q.bar], [['나래'], '', 0, [true, '1분 골랐습니다취소']]);
   eq('⑪ 골라진 알약은 aria-pressed · 다른 알약은 false', await page.$$eval('#app .ngpane [data-act="favgo"]', x => x.map(e => e.dataset.v + ':' + e.getAttribute('aria-pressed'))), ['하늘:false', '나래:true', '가온:false', '시온:false']);
   await tap('하늘'); q = await st();
-  eq('⑪ 그 뒤는 그냥 눌러 더함 · 입력 창은 안 열림 · 단추 숫자가 따라감', [q.ms, q.layer, q.bar[1]], [['나래', '하늘'], '', '출석 적기 (2)취소']);
+  eq('⑪ 그 뒤는 그냥 눌러 더함 · 입력 창은 안 열림 · 단추 숫자가 따라감', [q.ms, q.layer, q.bar[1]], [['나래', '하늘'], '', '2분 골랐습니다취소']);
   await tap('하늘'); q = await st();
   eq('⑪ 다시 누르면 해제', q.ms, ['나래']);
   await tap('하늘');
@@ -211,7 +211,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('⑪ 다른 묶음(ㅈ-ㅎ)의 알약도 같은 모음에 쌓임 · 그 알약은 눌린 모양', [q.ms, await page.$eval(PIL('자람'), e => e.getAttribute('aria-pressed'))], [['나래', '하늘', '자람'], 'true']);
   await page.click('#app [data-act="msgo"], #msbar [data-act="msgo"]'); await page.waitForTimeout(400);
   q = await st();
-  eq('⑪ 출석 적기 (3) → 입력 창 이름 칸에 쉼표로 · 선택은 비고 단추 사라짐', [q.layer, await name(), q.ms, q.bar[0]], ['attedit', '나래, 하늘, 자람', [], false]);
+  eq('⑪ 판 끝 \'출석 ›\'(1206-6 — 예전 \'출석 적기 (3)\') → 입력 창 이름 칸에 쉼표로 · 선택은 비고 단추 사라짐', [q.layer, await name(), q.ms, q.bar[0]], ['attedit', '나래, 하늘, 자람', [], false]);
   await page.evaluate(() => { S.layers = []; S.ngTab = 'g'; render(); }); await page.waitForTimeout(300);
   c = await hold('가온'); await touch('touchEnd'); await page.waitForTimeout(350);
   q = await st();

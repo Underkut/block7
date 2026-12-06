@@ -39,6 +39,7 @@
 //  (59) (1128-P3) 이야기 대상 — 응답 탭 끝 '이야기 대상' 열(쉼표) · 열이 없는 옛 시트도 읽힘 · v.names 에 넣지 않음(셀 inside · 기도노트 꼴 그대로) · 그 기록의 이름은 빼고 · 안 바꾸면 칸이 안 바뀜 · @이름 찾기 · 고르기 · B 쪽 모음(B 심방 셈 밖)
 //  (60) (1129-2) 이야기 대상을 AI 묶음(hb-care.v1)에 — records[].story_about(글 목록 · 없어도 됨) · 틀린 꼴은 오류 · 초안 → v.about 자리(이름 칸 · v.names 아님) · 확인 창에서 명단 이름으로 이음 · 갱신은 합침 · Markdown '이야기 대상' · ChatGPT 지시문
 //  (61) (1129-3 D) 예배 시작 · 커버 시간 — 탭 셋째 열 '… · 시작 HH:MM'(옛 글 · 옛 앱 그대로) · 갈래(주일 1 · 2 · 3부 · 라이프라인 · 금요 · 수요) · 지금 예배 · '언제 왔나 · 보였나' 미리 고르기(HB D2 분 규칙 경계값) · 접기
+//  (65) (1206-6) 결석 — '결석' · '결석 사유' 두 칸(옛 탭 그대로 읽힘) · parseAttend 는 결석 줄을 뺀다(셀 inside · 기도노트) · 출석 셈마다 섞인 목록도 거름 · 겹침은 막기 · 결석 줄은 AB() 로 정한 자리에서만
 //  ⑧ 열쇠 서버: 심방 노트는 '고른 파일만'(drive.file) 권한만 더 묻고, sweeter.my/care/ 로만 돌아간다
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -70,7 +71,8 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PROLE_NONE, PROLE_MAX, proleSplit, proleCell, parsePeopleTab, roleUnion, personRoleMap, applyPersonRoles, roleDiff, roleApply, roleCarry, personRoleChanges, peopleRolePlan, roleMerge, roleState, roleTogAll, roleTogOne, rolePerChanges, attrOrderPlan, attrOrderCells, attWithAuto, attPerRows,
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
-  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive };`, ctx);
+  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
+  ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1788,6 +1790,58 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(64) 보관 안 함(빈 기준) — 출석은 모두 · 심방은 archivedOnly 만 뺌', A.ngActive(people, at, ''), ['한새벽', '여울', '들녘', '마루']);
   sc.eq('(64) 없는 인자도 깨지지 않음', [A.ngActive(null, null, '2025-01-01').length, A.ngActive({}, [{ name: '' }], '').length], [0, 0]);
   sc.eq('(64) ★ · 셀은 nameGroups 가 따로 더해 기준과 무관', A.nameGroups(A.ngActive(people, at, '2026-01-01'), ['두메'], ['들녘']).star.concat(A.nameGroups([], [], ['들녘']).cell), ['두메', '들녘']);
+}
+
+// ── (65) 1206-6 결석 — 같은 '출석' 탭에 '결석' · '결석 사유' 두 칸(이름은 지어낸 것). 결석 줄은 어떤 출석 셈에도 들지 않는다 ──
+{
+  const T = '2026-12-06';
+  const HEADX = A.ATT_HEAD.concat(A.ATT_ABS_HEAD);
+  sc.eq('(65) 머리글 — 결석 두 칸은 맨 끝, 기본 머리글(ATT_HEAD)에는 없다(처음 결석을 적을 때만 더함)', [J(A.ATT_ABS_HEAD), A.ATT_HEAD.includes('결석'), A.ATT_KEYS['결석'], A.ATT_KEYS['결석 사유']], [['결석', '결석 사유'], false, 'abs', 'why']);
+  const row = (id, d, n, svc, abs, why) => { const r = A.attRow(HEADX, Object.assign({ id, date: d, name: n, svc }, abs ? { abs: true, why } : {})); return r; };
+  const vals = [HEADX,
+    row('T1', '2026-11-01', '한새벽', '주일 2부'), row('T2', '2026-11-08', '한새벽', '주일 2부'), row('T3', '2026-11-15', '한새벽', '주일 2부', true, '출장'),
+    row('T4', '2026-11-22', '한새벽', '주일 2부', true, ''), row('T5', '2026-11-29', '두메', '주일 1부', true, '아픔'), row('T6', '2026-11-29', '여울', '주일 1부')];
+  sc.eq('(65) 쓰기 꼴 — 결석 줄은 결석 칸에 \'결석\' · 사유, 출석 줄은 두 칸이 비어 있다', [vals[3].slice(-2), vals[1].slice(-2)], [['결석', '출장'], ['', '']]);
+  const P = A.parseAttend(vals), B = A.parseAbsent(vals);
+  sc.eq('(65) parseAttend 는 결석 줄을 뺀다(셀 inside · 기도노트도 이것을 부름)', P.map(a => a.id), ['T6', 'T2', 'T1']);
+  sc.eq('(65) parseAbsent 는 결석 줄만 — abs · why', J(B.map(a => [a.id, a.abs, a.why])), [['T5', true, '아픔'], ['T4', true, ''], ['T3', true, '출장']]);
+  sc.eq('(65) 출석 줄 모양은 예전 그대로(abs · why 칸이 붙지 않음)', ['abs' in P[0], 'why' in P[0]], [false, false]);
+  sc.eq('(65) 결석 칸이 없는 옛 탭도 그대로 — 모두 출석', A.parseAttend([['출석ID', '성도', '날짜'], ['T1', '가람', '2026-11-15']]).length + A.parseAbsent([['출석ID', '성도', '날짜'], ['T1', '가람', '2026-11-15']]).length, 1);
+  sc.eq("(65) 결석 칸 값 — 무엇이든 적혀 있으면 결석 · 'X' · '아니오' · '출석' · 빈칸은 아님", ['결석', 'O', '✓', 'x', '아니오', '출석', '', ' '].map(A.attAbsOn), [true, true, true, false, false, false, false, false]);
+  const MIX = P.concat(B);   // 일부러 섞은 목록 — 판단 함수가 스스로 걸러야 한다
+  sc.eq('(65) attendOf — 결석 줄은 그분 출석이 아니다', A.attendOf(MIX, '한새벽').map(a => a.id).sort(), ['T1', 'T2']);
+  sc.eq('(65) attOnly — 결석만 뺀다 · 빈 값도', [A.attOnly(MIX).length, A.attOnly(null).length], [3, 0]);
+  sc.eq('(65) 요즘 안 보이는 분(attQuiet) — 결석 두 번이 마지막 출석을 새로 만들지 않는다', J(A.attQuiet(MIX, T).map(o => [o.name, o.last, o.n])), [['한새벽', '2026-11-08', 2]]);
+  sc.eq('(65) 12주 점 줄 · 큰 카드(attSearchStats) — 결석은 출석 수 · 주 · 마지막에 안 듦', (st => [st.n, st.last.date, st.week.filter(w => w.length).length])(A.attSearchStats(MIX, '한새벽', T, [])), [2, '2026-11-08', 2]);
+  sc.eq('(65) 결석뿐인 분은 출석 셈이 0', A.attSearchStats(MIX, '두메', T, []).n, 0);
+  sc.eq('(65) 이름 알약 묶음(ngActive) — 결석뿐인 분은 묶음에 안 듦', A.ngActive({}, MIX, ''), ['여울', '한새벽']);
+  sc.eq('(65) 최근 이름 줄(recentNames) — 결석 날이 마지막 날로 안 듦', J(A.recentNames([], MIX).map(x => x.name || x)), J(A.recentNames([], P).map(x => x.name || x)));
+  sc.eq("(65) 성도 목록 '출석만 적은 분'(attendOnlyPeople) — 결석뿐인 분 ✗", A.attendOnlyPeople(MIX, []).map(x => x.name).sort(), ['여울', '한새벽']);
+  sc.eq('(65) 앉았던 자리 · 버릇(seatRecent · attHabit) — 결석 줄 ✗', [J(A.seatRecent(MIX.concat([{ name: '두메', abs: true, seat: '맨 앞', date: T }]), ['두메'])), A.attHabit(MIX, '두메').svc], [[], '']);
+  sc.eq('(65) 소속 · 역할(personRoleMap) — 결석 줄의 구분은 안 읽는다', J(A.personRoleMap([], [{ name: '두메', date: T, role: '청년부', abs: true }], {})), J(A.personRoleMap([], [], {})));
+  const gl = att => A.glanceModel({ model: { people: {} }, visits: [], attend: att, plans: [], qn: {}, roster: null, proles: {}, gone: {}, events: [], today: T, stale: 42 });
+  sc.eq('(65) 한눈에(glanceModel) — 섞인 목록도 출석만 넣은 것과 같다', J(gl(MIX)), J(gl(P)));
+  // 겹침 — 막는다(덮지 않음)
+  sc.eq('(65) 겹침 — 같은 분 · 같은 날 · 같은 예배(띄어쓰기 · \'예배\' 붙임 무시)', [!!A.attClash(P, '여 울', '2026-11-29', '주일1부 예배'), !!A.attClash(P, '여울', '2026-11-29', '주일 2부'), !!A.attClash(P, '여울', '2026-11-22', '주일 1부')], [true, false, false]);
+  sc.eq('(65) 겹침 — 결석의 예배가 비면 그날 하루 전체와 겹침', [!!A.attClash(P, '여울', '2026-11-29', ''), !!A.attClash([{ name: '여울', date: '2026-11-29', svc: '' }], '여울', '2026-11-29', '주일 1부')], [true, true]);
+  sc.eq('(65) 여럿 결석 — 출석한 분 · 이미 결석인 분은 빼고 적는다', J(A.attClashPlan(['여울', '두메', '마루'], '2026-11-29', '주일 1부', true, P, B)), { ok: ['마루'], clash: [{ name: '여울', abs: false }, { name: '두메', abs: true }] });
+  sc.eq('(65) 여럿 출석 — 결석으로 적힌 분만 막는다(출석 위 출석은 예전 그대로)', J(A.attClashPlan(['여울', '두메'], '2026-11-29', '주일 1부', false, P, B)), { ok: ['여울'], clash: [{ name: '두메', abs: true }] });
+  // 결석 한 줄 · 고치기
+  const ab = A.absRowOf({ name: ' 마루 ', date: T, svc: '주일 2부', role: '청년부', from: '처음부터', seat: '맨 앞', with: '여울', memo: '감춘 메모', why: ' 가족 행사 ' });
+  sc.eq('(65) 결석 한 줄 — 이름 · 날짜 · 예배 · 구분 · 사유만(감춘 칸 값은 싣지 않음)', J(ab), { name: '마루', date: T, svc: '주일 2부', role: '청년부', abs: true, why: '가족 행사' });
+  sc.eq('(65) 결석 줄 쓰기 — 자리 · 함께 · 메모 칸 빈칸', (r => [r[HEADX.indexOf('자리')], r[HEADX.indexOf('함께')], r[HEADX.indexOf('메모')], r[HEADX.indexOf('결석')]])(A.attRow(HEADX, ab)), ['', '', '', '결석']);
+  sc.eq('(65) 결석 칸이 없는 옛 탭에 쓰면 그 칸은 그냥 없다(앱이 먼저 칸을 더한 뒤 쓴다)', A.attRow(A.ATT_HEAD, ab).length, A.ATT_HEAD.length);
+  const o = B.find(a => a.id === 'T3');
+  sc.eq('(65) 고치기 — 사유만 바꿈', J(A.attPatch(o, Object.assign({}, o, { why: '해외 출장' }))), { '결석 사유': '해외 출장' });
+  sc.eq('(65) 고치기 — 결석 → 출석으로 돌리면 결석 칸 · 사유를 비운다', J(A.attPatch(o, Object.assign({}, o, { abs: false }))), { '결석': '', '결석 사유': '' });
+  sc.eq('(65) 고치기 — 출석 → 결석(다른 칸은 그대로)', J(A.attPatch(P[0], Object.assign({}, P[0], { abs: true, why: '아픔' }))), { '결석': '결석', '결석 사유': '아픔' });
+  sc.eq('(65) 고치기 — 출석 줄 예전 고치기는 결석 칸을 건드리지 않음', J(A.attPatch(P[0], Object.assign({}, P[0], { seat: '뒤' }))), { '자리': '뒤' });
+  sc.eq('(65) 출석 탭 날짜 목록(attMixed) — 출석 · 결석을 날짜 최근 순 한 목록으로', A.attMixed(P, B).map(a => a.id), ['T6', 'T5', 'T4', 'T3', 'T2', 'T1']);
+  // 앱 쪽 — 결석 줄은 DATA.absent(AB()) 로만, 출석 셈은 모두 AT()
+  sc.eq('(65) 앱 — DATA.attend = parseAttend · DATA.absent = parseAbsent', [/DATA\.attend = attAlias\(parseAttend\(V\(ATT_TAB\)\)/.test(HTML), /DATA\.absent = attAlias\(parseAbsent\(V\(ATT_TAB\)\)/.test(HTML)], [true, true]);
+  const fnOf = i => { const before = HTML.slice(0, i), mm = before.match(/(?:^|\n)(?:async )?function (\w+)\(|(?:^|\n)\s*if \(a === '(\w+)'\)/g); const last = mm ? mm[mm.length - 1] : ''; const f = last.match(/function (\w+)|a === '(\w+)'/); return f ? (f[1] || f[2]) : '?'; };
+  const uses = new Set(); let mi; const re = /\bAB\(\)/g; while ((mi = re.exec(HTML))) if (HTML.slice(mi.index - 9, mi.index) !== 'function ') uses.add(fnOf(mi.index));
+  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['attPopHtml', 'attdel', 'openAttEdit', 'peditTaken', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
 }
 
 sc.done();
