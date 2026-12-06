@@ -23,7 +23,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
 (async () => {
   const b = await chromium.launch();
   const H = ['출석ID', '날짜', '성도', '예배 · 모임', '언제 왔나', '언제 보였나', '언제 갔나', '자리', '함께', '섬김', '메모', '적은 시각', '구분', '결석', '결석 사유'];
-  const TD = new Date(), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const TD = new Date(Date.now() + 9 * 3600e3), ymd = d => d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');   // 화면은 한국 시각 — 서버 시계(UTC)로 오늘을 정하면 밤 9시 뒤에 하루 어긋난다
   const T0 = ymd(TD), wk = n => ymd(new Date(TD.getTime() - n * 7 * 864e5));
   const row = (id, n, d, svc, abs) => H.map(k => ({ '출석ID': id, '성도': n, '날짜': d, '예배 · 모임': svc || '주일 2부', '결석': abs ? '결석' : '' })[k] || '');
   SHEET.tabs.push({ id: 71, title: '출석 선택지', cols: 26, rows: [['칸', '값', '시간'], ['예배 · 모임', '주일 2부', ''], ['예배 · 모임', '주일 1부', ''], ['예배 · 모임', '라이프라인', ''], ['바로 적을 분', '하늘'], ['바로 적을 분', '아라']] });
@@ -148,7 +148,8 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('⑦-b 구글 한도 오류 글', await page.evaluate(() => gErrText(new Error("Quota exceeded for quota metric 'Read requests'"))), '구글 시트가 잠시 바쁩니다\n1분쯤 뒤 다시 해 주세요');
   // E4 이름 색 — 채운 알약 안 색 이름은 종이 바탕
   await page.evaluate(() => { const b = document.querySelector('#layers > .layer:last-child .bkp.done'); b.innerHTML = '<span class="hue-ic" style="--hc:var(--mk-blue)">시험</span>'; });
-  eq('⑦-b 채운 알약 안 색 이름 — 종이 바탕', await page.$eval(LY + ' .bkp.done .hue-ic', e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'), true);
+  eq('⑦-b 채운 알약 안 색 이름 — 네모 바탕 없이(1206-E5)', await page.$eval(LY + ' .bkp.done .hue-ic', e => getComputedStyle(e).backgroundColor), 'rgba(0, 0, 0, 0)');
+  eq('⑦-b 채운 알약 안 색 이름 — 알약 글자 쪽으로 밝힌 색', await page.$eval(LY + ' .bkp.done .hue-ic', e => { const t = document.createElement('i'); t.style.color = 'var(--mk-blue)'; e.parentNode.appendChild(t); const raw = getComputedStyle(t).color; t.remove(); return getComputedStyle(e).color !== raw; }), true);
   await page.evaluate(() => render()); await wait(200);
   // E3 출석 위로 — 이미 적힌 분(출석 · 결석)을 맨 위에 모음 · 이 기기에만
   eq('⑦-b 출석 위로 단추 차례 · 처음 꺼짐', [await page.$$eval(LY + ' .bkbt button', x => x.map(e => e.textContent)), await page.$$eval(LY + ' .bkgh.dn', x => x.length)], [['출석 위로', '자주 온 분 위로'], 0]);

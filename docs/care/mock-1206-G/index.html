@@ -46,7 +46,7 @@ h1{font-size:22px;font-weight:600;margin-bottom:6px}
 .grid{display:flex;flex-wrap:wrap;gap:6px}
 /* 알약 상태 */
 .p{min-width:62px;padding:7px 10px 6px;border-radius:999px;font-size:13.5px;text-align:center;line-height:1.15;border:1px solid var(--line2);color:var(--tx3);background:transparent;font-weight:400;position:relative;transition:background .15s,color .15s}
-.p .hue-ic{color:var(--hc)}.p.done .hue-ic,.p.ab .hue-ic,.p.me .hue-ic{background:var(--paper);padding:0 5px;border-radius:5px}
+.p .hue-ic{color:var(--hc)}.p.done .hue-ic,.p.ab .hue-ic{color:color-mix(in srgb,var(--hc) 58%,var(--on-done))}.p.me .hue-ic{color:color-mix(in srgb,var(--hc) 58%,var(--on-ac,var(--on-done)))}
 .p small{display:block;font-size:10px;opacity:.85;margin-top:1px}
 .p.pre{border:2px solid var(--ac);color:var(--ac);font-weight:600;padding:6px 9px 5px}
 .p.pre.f3{background:color-mix(in srgb,var(--ac) 30%,var(--paper))}
@@ -71,7 +71,7 @@ h1{font-size:22px;font-weight:600;margin-bottom:6px}
 .card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0;box-shadow:var(--shadow)}
 .card .top{display:flex;gap:8px;align-items:center}.card .nm{font-weight:600;font-family:var(--hfont);font-size:15px}.card .muted{color:var(--tx3);font-size:12px}
 .card .txt{font-size:13px;color:var(--tx2);margin-top:4px}
-.chip{font-size:11px;padding:2px 8px;border-radius:999px;color:var(--on-done)}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);font-weight:600}
 .dots{display:flex;gap:4px;margin-top:6px}.dots i{width:12px;height:12px;border-radius:3px;background:var(--line)}
 .warn{font-size:12.5px;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--paper));padding:7px 10px;border-radius:9px;margin-top:8px}
 .sec{font-size:12px;font-weight:600;color:var(--tx3);margin:14px 0 2px;letter-spacing:.02em}
@@ -81,7 +81,7 @@ h1{font-size:22px;font-weight:600;margin-bottom:6px}
 <h1>심방 노트 — 어둡게 시안 (1206-G)</h1>
 <p class="lead"><b>시안만</b>입니다. 밝게는 이미 바꾼 D′ 그대로이고, <b>어둡게만</b> 견줍니다. 이름은 지어낸 것입니다.<br>
 · <b>지금 어둡게</b> = 지금 앱(파스텔 채움) · <b>G1 깊은 채움</b>(추천) · <b>G2 먹 바탕 · 색 테</b>.<br>
-· 색 이름(기도노트에서 넘어온 이름 색 — 다솜 쪽빛 · 새롬 금빛 · 한빛 · 누리 다홍)은 채운 알약 안에서 작은 바탕을 깔아 늘 보이게 했습니다(앱에도 이번 판에 넣음).</p>
+· 색 이름(기도노트에서 넘어온 이름 색 — 다솜 쪽빛 · 새롬 금빛 · 한빛 · 누리 다홍)은 채운 알약 안에서는 네모 바탕 없이 그 색을 알약 글자색 쪽으로 밝혀 씁니다(1206-E5). 예배 칩은 흰 글자 대신 그 예배 색 글자 + 옅은 같은 색 바탕.</p>
 <div class="bar">
 <div class="g">안 <span id="pals"></span></div>
 <div class="g">이미 출석 모양 <button data-d="1" aria-pressed="false">1 잉크 테</button><button data-d="2" aria-pressed="true">2 진한 채움</button><button data-d="3" aria-pressed="false">3 종이 쪽지</button></div>
@@ -128,7 +128,7 @@ function phoneApp(p) {
     '<div class="sec">한눈에 · 챙길 것</div><div class="warn">윤슬 님 — 3주째 안 보이십니다</div>' +
     '<div class="card"><div class="top"><span class="nm">나래</span><span class="muted">청년 · 12/1 심방</span></div><div class="txt">직장 옮긴 이야기 · 다음에 가족 안부 묻기</div>' +
     '<div class="dots">' + [1,1,0,1,2,1,0,1,3,1,1,0].map(i => '<i style="background:' + (i ? 'var(--' + sv[i - 1][1] + ')' : '') + '"></i>').join('') + '</div></div>' +
-    '<div class="card"><div class="top"><span class="nm">하늘</span><span class="muted">장년 · 11/24 출석</span></div><div style="display:flex;gap:5px;margin-top:6px">' + sv.map(s => '<span class="chip" style="background:var(--' + s[1] + ')">' + s[0] + '</span>').join('') + '</div></div>' +
+    '<div class="card"><div class="top"><span class="nm">하늘</span><span class="muted">장년 · 11/24 출석</span></div><div style="display:flex;gap:5px;margin-top:6px">' + sv.map(s => '<span class="chip" style="--c:var(--' + s[1] + ')">' + s[0] + '</span>').join('') + '</div></div>' +
     '</div><div class="tabs">' + ['한눈에','심방','출석','성도','계획'].map((x, i) => '<span' + (i === 2 ? ' class="on"' : '') + '><i></i>' + x + '</span>').join('') + '</div></div>';
 }
 function sw(p) { const v = p[SV.m === 'dark' && p.d ? 'd' : 'l'];
