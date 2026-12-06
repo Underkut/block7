@@ -1841,7 +1841,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(65) 앱 — DATA.attend = parseAttend · DATA.absent = parseAbsent', [/DATA\.attend = attAlias\(parseAttend\(V\(ATT_TAB\)\)/.test(HTML), /DATA\.absent = attAlias\(parseAbsent\(V\(ATT_TAB\)\)/.test(HTML)], [true, true]);
   const fnOf = i => { const before = HTML.slice(0, i), mm = before.match(/(?:^|\n)(?:async )?function (\w+)\(|(?:^|\n)\s*if \(a === '(\w+)'\)/g); const last = mm ? mm[mm.length - 1] : ''; const f = last.match(/function (\w+)|a === '(\w+)'/); return f ? (f[1] || f[2]) : '?'; };
   const uses = new Set(); let mi; const re = /\bAB\(\)/g; while ((mi = re.exec(HTML))) if (HTML.slice(mi.index - 9, mi.index) !== 'function ') uses.add(fnOf(mi.index));
-  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['attPopHtml', 'attdel', 'openAttEdit', 'peditTaken', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
+  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['attPopHtml', 'attdel', 'openAttEdit', 'peditTaken', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
 }
 
 sc.done();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-13 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-14 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -173,6 +173,9 @@ svg.qb .ck2{stroke:var(--paper);stroke-width:1.7;stroke-linecap:round;fill:none}
 .srcal u{display:flex;gap:2px;height:5px}.srcal u i{width:5px;height:5px;border-radius:50%}
 .srins{font-size:13px;line-height:1.7;color:var(--tx2);margin:8px 0 4px}.srins p{margin:0}
 .srbt{display:flex;gap:8px;margin-top:10px}.srbt .btn{flex:1;padding:10px;border-radius:10px;text-align:center}
+.foldhd{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 0 2px;margin-top:10px;font-size:13px;color:var(--tx2);border-top:1px solid var(--line)}.foldhd i{font-style:normal;transition:transform .25s var(--ease);color:var(--tx3)}.foldhd[aria-expanded="true"] i{transform:rotate(90deg)}.foldbody{overflow:hidden}
+.pa .acard{margin:0 0 8px}.pa .srx{margin:0 0 8px}.srh2.srh2{display:block;text-align:left;width:100%}.abrow{opacity:.62}.abl{font-size:11px;padding:0 6px;border-radius:6px;background:var(--warn-soft);color:var(--warn);margin-left:6px}
+.srdots i.ab,.srcal u i.ab{background:transparent;box-shadow:inset 0 0 0 1.4px var(--mk-red)}
 .srmore{margin:0 2px 10px}.acard .asg:last-child>.asv:last-child{border-bottom:0}
 .ngbox{margin:4px 0 10px}.fld .ngbox{margin:10px 0 0}
 .ngtabs{display:flex;gap:2px;margin-bottom:8px}
@@ -1163,7 +1166,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-13';
+const APP_VERSION = 'v. 26-1206-14';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5174,7 +5177,7 @@ function lPerson(L) {
   h += personSigiHtml(n, t);   // 1128-P2 주요 시기
   const att = attendOf(AT(), n);
   h += '<div class="h-sec"><span class="hs-t">출석<button class="hs-add" data-act="attadd" data-v="' + esc(n) + '" aria-label="출석 추가">+</button></span><small>' + (att.length ? att.length + '번 · 마지막 ' + relDay(att[0].date, t) : '기록 없음') + '</small></div>';
-  if (att.length) h += '<div class="tl">' + att.slice(0, L.attAll ? 999 : 5).map(a => attRowHtml(a, false, true)).join('') + '</div>' + (att.length > 5 && !L.attAll ? '<button class="send" data-act="attall" style="margin-top:8px">출석 ' + att.length + '번 모두 보기</button>' : '');
+  h += personAttHtml(L, n, att);   // 1206-D 5-2 A
   const up = calItems().filter(e => e.ymd >= t && (e.planId ? e.title === n : e.title.includes(n)));
   h += '<div class="h-sec"><span class="hs-t">심방<button class="hs-add" data-act="addrecp" data-v="' + esc(n) + '" aria-label="심방 추가">+</button></span><small>' + vs.length + '번' + (all.length > vs.length ? ' · 보관 ' + (all.length - vs.length) : '') + '</small></div><div class="tl">';
   up.forEach(e => { h += e.planId ? '<button class="tlx" data-act="planopen" data-v="' + esc(e.planId) + '"><span class="d">' + md(e.ymd) + '</span><span><span class="t1"><span class="planbadge">계획' + (e.time ? ' ' + e.time : '') + '</span></span><span class="t2">' + esc(((DATA.plans || []).find(p => p.id === e.planId) || {}).why || '물어볼 것 없음').split('\n')[0] + '</span></span></button>' : '<a class="tlx" href="' + esc(e.link) + '" target="_blank" rel="noopener"><span class="d">' + md(e.ymd) + '</span><span><span class="t1"><span class="planbadge">\'심방\' 캘린더' + (e.time ? ' ' + e.time : '') + '</span></span><span class="t2">' + esc(e.title) + '</span></span></a>'; });
@@ -5595,7 +5598,7 @@ function srFromCol(i) { const p = SR_FROM[Math.min(i, SR_FROM.length - 1)]; retu
 function srShort(s) { const m = String(s || '').match(/^주일\s*(\d)부$/); return m ? m[1] + '부' : String(s || '').replace(/예배$/, '') || '출석'; }
 function srList() { return srchPeople(attNames(), S.q, DATA.alias, DATA.gone).slice(0, SR_MAX + 1); }
 function srOpenKey(R) { if (S.srOpen && R.some(r => nameKey(r.name) === S.srOpen)) return S.srOpen; return R.length === 1 && S.srOpen !== '-' ? nameKey(R[0].name) : ''; }
-function srDots(st, C) { return '<span class="srdots" aria-hidden="true">' + st.week.map(w => '<i' + (w.length ? ' style="background:' + C[w[0]] + '"' : '') + '></i>').join('') + '</span>'; }
+function srDots(st, C) { return '<span class="srdots" aria-hidden="true">' + st.week.map((w, i) => '<i' + (w.length ? ' style="background:' + C[w[0]] + '"' : st.abW && st.abW[i] ? ' class="ab"' : '') + '></i>').join('') + '</span>'; }
 function srPills(st) {
   return '<span class="srpills"><span><b>' + st.n + '번</b> 석 달</span>' + (st.top ? '<span>주로 <b>' + esc(srShort(st.top)) + '</b></span>' : '') +
     '<span class="tr-' + st.trend + '"><b>' + SR_TREND[st.trend] + '</b></span>' + (st.fromTop ? '<span>보통 <b>' + esc(st.fromTop) + '</b></span>' : '') + '</span>';
@@ -5612,25 +5615,27 @@ function srCardHead(r, st) {
     (st.gap >= 2 && st.n ? '<span class="srgap">' + st.gap + '주째</span>' : '') + '<span class="srsp"></span><button class="srlink" data-act="attadd" data-v="' + v + '">+ 출석</button></div>' +
     '<button class="srh2" data-act="srtog" data-v="' + v + '" tabindex="-1"><span class="srs">' + (st.last ? '마지막 ' + md(st.last.date) + (st.last.svc ? ' ' + esc(st.last.svc) : '') + ' · ' + relDay(st.last.date, today()) : '출석 기록 없음') + (r.via ? ' · 예전 이름 \'' + esc(r.via) + '\'' : '') + '</span></button>';
 }
-function srRow(r, st, C) {
-  return '<div class="srr">' + srHead(r, st, false) + '<button class="srlink" data-act="attadd" data-v="' + esc(r.name) + '">+ 출석</button>' +
-    '<button class="srsub" data-act="srtog" data-v="' + esc(r.name) + '" tabindex="-1" aria-hidden="true">' + srDots(st, C) + srPills(st) + '</button></div>';
+function srRow(r, st, C, o) {   // o = 1206-D 5-2 개인 페이지: { act(누르면 할 일), noAdd }
+  const act = (o && o.act) || 'srtog';
+  return '<div class="srr">' + srHead(r, st, false).replace('data-act="srtog"', 'data-act="' + act + '"') + (o && o.noAdd ? '' : '<button class="srlink" data-act="attadd" data-v="' + esc(r.name) + '">+ 출석</button>') +
+    '<button class="srsub" data-act="' + act + '" data-v="' + esc(r.name) + '" tabindex="-1" aria-hidden="true">' + srDots(st, C) + srPills(st) + '</button></div>';
 }
 function srBar(parts, total, unit) {
   return '<div class="srbar">' + parts.map(p => '<div style="flex:' + p.n + ';background:' + p.bg + ';color:' + p.fg + '">' + (p.n / total >= .07 ? p.n : '') + '</div>').join('') + '</div>' +
     '<div class="srleg">' + parts.map((p, i) => '<span><i style="background:' + p.bg + '"></i>' + esc(p.label) + (i < 2 ? ' ' + Math.round(p.n * 100 / total) + '%' : '') + '</span>').join('') + (unit ? '<span class="dim">' + unit + '</span>' : '') + '</div>';
 }
-function srCal(name, st, C) {
-  const t = today(), ym = S.srMon && S.srOpen === nameKey(name) ? S.srMon : (st.last ? st.last.date : t).slice(0, 7), p = ym.split('-');
+function srCal(name, st, C, o) {   // o = 1206-D 5-2 개인 페이지: { ym, ab(그분 결석 줄 — 달력에 속 빈 빨간 점) }
+  o = o || {};
+  const t = today(), ym = o.ym || (S.srMon && S.srOpen === nameKey(name) ? S.srMon : (st.last ? st.last.date : t).slice(0, 7)), p = ym.split('-'), abd = {}; (o.ab || []).forEach(a => { abd[a.date] = 1; });
   const by = {}; attendOf(AT(), name).forEach(a => { (by[a.date] || (by[a.date] = [])).push(norm(a.svc) || '출석'); });
   return '<div class="srmon"><button class="ic" data-act="srmon" data-v="-1" aria-label="지난 달">' + IC.l + '</button><b>' + p[0] + '년 ' + (+p[1]) + '월</b><button class="ic" data-act="srmon" data-v="1" aria-label="다음 달">' + IC.r + '</button></div>' +
     '<div class="srcal" data-noswipe data-ym="' + ym + '">' + ['일', '월', '화', '수', '목', '금', '토'].map(d => '<span class="dw">' + d + '</span>').join('') +
-    monthCells(ym).map(d => { const on = by[d], out = d.slice(0, 7) !== ym; return '<span class="' + (out ? 'out' : on ? 'on' : '') + (d === t ? ' t' : '') + '">' + (+d.slice(8)) +
-      '<u>' + (on && !out ? [...new Set(on)].slice(0, 3).map(s => '<i style="background:' + C[s] + '"></i>').join('') : '') + '</u></span>'; }).join('') + '</div>';
+    monthCells(ym).map(d => { const on = by[d], out = d.slice(0, 7) !== ym; return '<span class="' + (out ? 'out' : on || abd[d] ? 'on' : '') + (d === t ? ' t' : '') + '">' + (+d.slice(8)) +
+      '<u>' + (!out ? (on ? [...new Set(on)].slice(0, 3).map(s => '<i style="background:' + C[s] + '"></i>').join('') : '') + (abd[d] ? '<i class="ab"></i>' : '') : '') + '</u></span>'; }).join('') + '</div>';
 }
-function srCard(r, st, C) {
+function srCard(r, st, C, o) {   // o = 1206-D 5-2 개인 페이지: { ym, ab, tail(카드 맨 아래 덧붙임) } — 머리는 마지막 출석 줄 하나(눌러 접기)
   const hm = st.svc.slice(0, 6), W = st.weeks.length;
-  let h = '<div class="srx" data-srk="' + esc(nameKey(r.name)) + '"><div class="srhd">' + srCardHead(r, st) + '</div><div class="srx-b">';   // 1206-4 ③ 이름 · 소속 바로 오른쪽에 프로필 그림 + 머리 오른쪽 '+ 출석' 글자 단추
+  let h = '<div class="srx" data-srk="' + esc(nameKey(r.name)) + '"><div class="srhd">' + (o ? '<button class="srh2" data-act="patog"><span class="srs">' + (st.last ? '마지막 ' + md(st.last.date) + (st.last.svc ? ' ' + esc(st.last.svc) : '') + ' · ' + relDay(st.last.date, today()) : '출석 기록 없음') + '</span></button>' : srCardHead(r, st)) + '</div><div class="srx-b">';   // 1206-4 ③ 이름 · 소속 바로 오른쪽에 프로필 그림 + 머리 오른쪽 '+ 출석' 글자 단추
 
   if (st.n) {
     h += '<div class="srsec">' + W + '주 · 예배별</div><div class="srhm" style="grid-template-columns:34px repeat(' + W + ',1fr)">' + hm.map(x => '<span>' + esc(srShort(x.svc)) + '</span>' +
@@ -5642,9 +5647,32 @@ function srCard(r, st, C) {
     h += '<div class="srsec">어느 예배에 · 석 달 ' + st.n + '번</div>' + srBar(st.svc.map(x => ({ n: x.n, bg: C[x.svc], fg: 'var(--paper)', label: x.svc })), st.n);
     if (st.fromN) h += '<div class="srsec">언제 오나 · 적은 ' + st.fromN + '번</div>' + srBar(st.from.map((x, i) => Object.assign({ n: x.n, label: x.v }, srFromCol(i))), st.fromN, st.fromBlank ? '빈 ' + st.fromBlank + '번은 안 적음' : '');
   }
-  h += srCal(r.name, st, C) + '<div class="srins">' + attInsightLines(st).map(l => '<p>· ' + esc(l) + '</p>').join('') + '</div>' +
-    '';
+  h += srCal(r.name, st, C, o) + '<div class="srins">' + attInsightLines(st).map(l => '<p>· ' + esc(l) + '</p>').join('') + '</div>';
+  h += (o && o.tail) || '';
   return h + '</div></div>';
+}
+// ── 1206-D 5-2 A 한 사람 페이지 출석 (HB 2026-12-06 시안 고름) — 접힌 한 줄 카드(찾기 결과 그대로) → 누르면 큰 카드 → 맨 아래 '날짜별 출석 ▸' 접는 줄 → 지금 목록
+//    판단 · 그리기는 찾기 카드(srRow · srCard · attSearchStats)를 그대로 쓴다. 결석은 점 줄 · 달력의 속 빈 빨간 칸과 목록의 옅은 '결석' 줄로만 — 출석 숫자에는 안 센다. 펼침 · 접힘은 그 겹 화면(L)에만 — 저장 ✗
+function personAbs(n) { const k = nameKey(n); return k ? AB().filter(a => a.date && nameKey(a.name) === k) : []; }
+function personAttHtml(L, n, att) {
+  const ab = personAbs(n), t = today();
+  const rows = att.map(a => ({ d: a.date, h: attRowHtml(a, false, true) })).concat(ab.map(a => ({ d: a.date, h: '<button class="abrow" data-act="attopen" data-v="' + esc(a.id) + '"><span class="d">' + md(a.date) + '</span><span><span class="t1"><span class="planbadge att">' + esc(a.svc || '출석') + '</span><span class="abl">결석</span></span><span class="t2">' + (norm(a.why) ? '사유 · ' + esc(norm(a.why)) : '사유 안 적음') + '</span></span></button>' })))
+    .sort((x, y) => y.d.localeCompare(x.d));
+  const list = '<div class="tl">' + rows.slice(0, L.attAll ? 999 : 5).map(x => x.h).join('') + '</div>' + (rows.length > 5 && !L.attAll ? '<button class="send" data-act="attall" style="margin-top:8px">출석 ' + rows.length + '건 모두 보기</button>' : '');
+  if (!att.length) return rows.length ? list : '';
+  const r = { name: n }, st = attSearchStats(AT(), n, t, ATTO().from || []), C = srColors();
+  st.abW = st.weeks.map(w => ab.some(a => a.date >= w && a.date < ymdAdd(w, 7)));
+  const fold = '<button class="foldhd" data-act="palist" aria-expanded="' + !!L.attList + '"><span>날짜별 출석 ' + rows.length + '건</span><i>›</i></button>' + (L.attList ? '<div class="foldbody">' + list + '</div>' : '');
+  return '<div class="pa">' + (L.attOpen ? srCard(r, st, C, { ym: L.attMon, ab, tail: fold }) : '<div class="acard srlist">' + srRow(r, st, C, { act: 'patog', noAdd: true }) + '</div>') + '</div>';
+}
+function paToggle(kind) {   // 'card' = 큰 카드 · 'list' = 날짜별 목록 — 높이가 스르륵(접을 때 끝에서 덜컥 안 하게 먼저 접고 다시 그림)
+  const L = topLayer(); if (!L || L.type !== 'person') return;
+  const key = kind === 'list' ? 'attList' : 'attOpen', open = !L[key], sel = kind === 'list' ? '.pa .foldbody' : '.pa .srx-b';
+  const go = () => { L[key] = open; render(); if (!open || RM.matches) return; const b = document.querySelector(sel); if (!b) return; const hh = b.offsetHeight; b.animate([{ height: 0, opacity: 0 }, { height: hh + 'px', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
+  const ob = !open && document.querySelector(sel);
+  if (!ob || RM.matches) return go();
+  ob.style.overflow = 'hidden';
+  ob.animate([{ height: ob.offsetHeight + 'px', opacity: 1 }, { height: 0, opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
 }
 function srchHtml() {
   const R = srList(), more = R.length > SR_MAX, list = R.slice(0, SR_MAX), C = srColors(), ok = srOpenKey(list), t = today(), FO = ATTO().from || [];
@@ -5679,7 +5707,7 @@ function srToggle(name) {
 function srMonGo(d, fromSwipe) {
   const cal = document.querySelector('.srcal'); if (!cal) return;
   const ym = cal.dataset.ym, p = ym.split('-'), nd = new Date(+p[0], +p[1] - 1 + d, 1), nym = nd.getFullYear() + '-' + String(nd.getMonth() + 1).padStart(2, '0');
-  const swap = () => { S.srMon = nym; render(); const c = document.querySelector('.srcal'); if (c && !RM.matches) c.animate([{ opacity: 0, transform: 'translateX(' + (d * 28) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
+  const swap = () => { const L = topLayer(); if (cal.closest('.pa') && L && L.type === 'person') L.attMon = nym; else S.srMon = nym; render(); const c = document.querySelector('.srcal'); if (c && !RM.matches) c.animate([{ opacity: 0, transform: 'translateX(' + (d * 28) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
   if (RM.matches || fromSwipe) return swap();
   cal.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-d * 28) + 'px)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = swap;
 }
@@ -8411,6 +8439,8 @@ document.addEventListener('click', e => {
   if (a === 'quietfold') { quietToggle(); return; }
   if (a === 'srtog') { srToggle(v); return; }   // 1129-5 E
   if (a === 'srmon') { srMonGo(+v); return; }
+  if (a === 'patog') { paToggle('card'); return; }   // 1206-D 5-2 A
+  if (a === 'palist') { paToggle('list'); return; }
   if (a === 'attmore') { S.attN = (S.attN || 60) + 60; render(); return; }
   if (a === 'attall') { const L = topLayer(); if (L && L.type === 'person') { L.attAll = true; render(); } return; }
   if (a === 'aone' || a === 'attpick') {
