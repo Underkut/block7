@@ -5,6 +5,8 @@
 //  ③ 출석 입력 — 이름 칸 아래 같은 묶음(최근 이름 줄 · 셀 단추 대신) · 누르면 넣고 다시 누르면 뺌(여럿) · 이름 칸을 고치면 눌린 모양이 따라감
 //  ④ 셀 — 셀 명단(셀 단추와 같은 CELLS)을 셀마다 · 입력에선 '셀 전체' · 출석 탭 위에선 누르면 입력 창 · 로그인 없으면 한 줄 알림
 //  ⑤ 손가락 따라 넘기기 — 왼쪽으로 밀면 다음 묶음 · 짧게 밀면 제자리 · 맨 앞에서 오른쪽은 고무줄(그대로) · 왼쪽 가장자리는 건드리지 않음
+//  ⑦ 설정의 보관 기준 — 기준 앞 기록뿐인 분은 초성 묶음에서 뺌(1206-3)
+//  ⑧ 묶음 판 아래 손잡이로 판 높이 조정(1206-3)
 //  ⑥ 오류 없음
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -62,7 +64,15 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   // ③ 출석 입력
   await page.evaluate(() => { S.layers = []; S.ngTab = 'star'; render(); openAttEdit(null, ''); }); await page.waitForTimeout(300);
   eq('③ 이름 칸 아래 묶음 · 최근 이름 줄 · 셀 단추는 없음', [await page.$$eval(LY + ' .fld .ngbox', x => x.length), await page.$$eval(LY + ' .recent', x => x.length), await page.$$eval(LY + ' .cellbtn', x => x.length)], [1, 0, 0]);
-  eq('③ ★ = 바로 적을 분(누르는 알약 · + 없음)', [await pills(LY, 'ngpick'), await page.$$eval(LY + ' .ngpane [data-act="aoptadd"]', x => x.length)], [['하늘', '나래'], 0]);
+  eq('③ ★ = 바로 적을 분(누르는 알약 · + 하나)', [await pills(LY, 'ngpick'), await page.$$eval(LY + ' .ngpane [data-act="aoptadd"]', x => x.length)], [['하늘', '나래'], 1]);
+  // 1206-3 ③ 입력 창 ★ 에서 + 로 더하기(예전엔 + 가 없어 안 됐다)
+  await page.click(LY + ' .ngpane [data-act="aoptadd"]'); await page.waitForTimeout(200);
+  eq('③ + → 그 자리에 새 알약 칸 · 칸에 커서', await page.evaluate(() => { const i = document.querySelector('#layers > .layer:last-child .ngpane [data-optadd="fav"]'); return !!i && document.activeElement === i; }), true);
+  await page.keyboard.type('누리'); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  eq('③ 바로 적을 분 끝에 더해짐 · 이 기록 이름 칸에도 · form.fav 같은 엉뚱한 칸 없음 · 창은 그대로', [await page.evaluate(() => ATTO().fav), await name(), await page.evaluate(() => 'fav' in topLayer().form), await page.evaluate(() => topLayer().type)], [['하늘', '나래', '누리'], '누리', false, 'attedit']);
+  eq('③ 더한 알약은 눌린 모양', await pressed(LY), ['누리']);
+  eq('③ 시트 출석 선택지 탭에 한 줄', SHEET.tabs.find(t => t.title === '출석 선택지').rows.filter(r => r[0] === '바로 적을 분').map(r => r[1]), ['하늘', '나래', '누리']);
+  await page.click(LY + ' [data-act="ngpick"][data-v="누리"]'); await page.waitForTimeout(150);
   await page.click(LY + ' [data-act="ngpick"][data-v="나래"]'); await page.waitForTimeout(150);
   await page.click(LY + ' [data-act="ngpick"][data-v="하늘"]'); await page.waitForTimeout(150);
   eq('③ 여럿 고르기 — 차례대로 이름 칸에 · 눌린 모양', [await name(), await page.inputValue(LY + ' [data-f="name"]'), await pressed(LY)], ['나래, 하늘', '나래, 하늘', ['하늘', '나래']]);
@@ -110,6 +120,34 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('⑤ 왼쪽 가장자리에서 시작하면 건드리지 않음(겹 화면 닫기 손짓 자리)', await swipe(-170, 10), 'cell');
   eq('⑤ 넘긴 뒤 판이 제자리(옮김 · 옅음 없음)', await page.$eval('#app .ngpane', e => [e.style.transform, e.style.opacity]), ['', '']);
   eq('⑤ 넘긴 묶음이 탭 표시와 같다', (await tabs('#app')).find(x => x[1] === 'true')[0], '셀');
+
+  // ⑦ 1206-3 보관 기준 — 설정 '보관' 이 시험 출석(11/8)보다 뒤면 초성 묶음에서 빠짐 · ★(바로 적을 분)은 그대로
+  await page.evaluate(() => { saveCfg({ cutoff: '2026-12-01' }); rebuild(); S.layers = []; S.ngTab = 'g'; render(); }); await page.waitForTimeout(200);
+  const g7 = await pills('#app', 'favgo');
+  await page.evaluate(() => { S.ngTab = 'j'; render(); }); await page.waitForTimeout(200);
+  eq('⑦ 기준 앞 기록뿐인 분은 빠짐(ㄱ 에 까치 없음 · 셀 명단 가온은 그대로 · ㅈ-ㅎ 에 자람 없음) · ★ 이름(하늘)은 그대로', [g7.filter(n => ['가온', '까치'].includes(n)), (await pills('#app', 'favgo')).filter(n => ['자람', '하늘'].includes(n))], [['가온'], ['하늘']]);
+  await page.evaluate(() => { saveCfg({ cutoff: '' }); rebuild(); S.ngTab = 'g'; render(); }); await page.waitForTimeout(200);
+  eq('⑦ 보관 안 함으로 돌리면 다시 보임', (await pills('#app', 'favgo')).includes('까치'), true);
+
+  // ⑧ 1206-3 묶음 판 아래 손잡이 — 끌어 높이 조정 · 이 기기에만 · 다시 그려도 그대로 · 내용보다 크게는 안 감 · 두 번 누르면 처음
+  await page.evaluate(() => { window._ao0 = DATA.attOpts; DATA.attOpts = Object.assign({}, DATA.attOpts, { fav: ATTO().fav.concat(Array.from({ length: 40 }, (_, i) => '이름' + i)) }); S.layers = []; S.ngTab = 'star'; render(); }); await page.waitForTimeout(200);
+  const ph = () => page.$eval('#app .ngpane', e => Math.round(e.getBoundingClientRect().height));
+  const drag = async dy => { const r = await page.$eval('#app .nghandle', e => { const b = e.getBoundingClientRect(); return [b.x + b.width / 2, b.y + b.height / 2]; });
+    await page.mouse.move(r[0], r[1]); await page.mouse.down(); for (let i = 1; i <= 5; i++) await page.mouse.move(r[0], r[1] + dy * i / 5); await page.mouse.up(); await page.waitForTimeout(250); };
+  eq('⑧ 손잡이 하나 · 판 바로 아래', await page.$$eval('#app .ngbox > .nghandle', x => x.length), 1);
+  const h0 = await ph(); await drag(-(h0 - 40));
+  eq('⑧ 위로 끌면 판이 작아짐(맨 아래 56px 까지) · 이 기기에 저장 · 계정 칸 아님', [await ph(), await page.evaluate(() => saved().ngH), await page.evaluate(() => CFG_FIELDS.includes('ngH'))], [56, 56, false]);
+  await page.evaluate(() => render()); await page.waitForTimeout(150);
+  eq('⑧ 다시 그려도 그 높이 · 입력 창 묶음도 같은 높이', [await ph(), await page.evaluate(() => { openAttEdit(null, ''); return new Promise(r => setTimeout(() => r(Math.round(document.querySelector('#layers > .layer:last-child .ngpane').getBoundingClientRect().height)), 200)); })], [56, 56]);
+  await page.evaluate(() => { S.layers = []; render(); }); await page.waitForTimeout(150);
+  const full = await page.$eval('#app .ngpane', e => e.scrollHeight);
+  await drag(600);
+  eq('⑧ 아래로 많이 끌어도 내용 높이까지만', [await ph(), await page.evaluate(() => saved().ngH)], [full, full]);
+  eq('⑧ 끄는 동안 묶음이 넘어가지 않음', await page.evaluate(() => S.ngTab || 'star'), 'star');
+  await page.dblclick('#app .nghandle'); await page.waitForTimeout(200);
+  eq('⑧ 두 번 누르면 처음 높이(저장 지움)', [await page.evaluate(() => saved().ngH), await page.$eval('#app .ngpane', e => e.style.maxHeight)], [0, '']);
+  eq('⑧ 처음 높이 = 196px(예전 그대로)', await ph(), 196);
+  await page.evaluate(() => { DATA.attOpts = window._ao0; render(); });
 
   eq('⑥ 오류 없음', page.errs, []);
   await b.close();

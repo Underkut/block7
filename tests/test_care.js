@@ -70,7 +70,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PROLE_NONE, PROLE_MAX, proleSplit, proleCell, parsePeopleTab, roleUnion, personRoleMap, applyPersonRoles, roleDiff, roleApply, roleCarry, personRoleChanges, peopleRolePlan, roleMerge, roleState, roleTogAll, roleTogOne, rolePerChanges, attrOrderPlan, attrOrderCells, attWithAuto, attPerRows,
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
-  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines };`, ctx);
+  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1777,6 +1777,17 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(63) 빠진 주가 셋 넘으면 — n주 중 m주 + 요즘 내리', [many.missed.length, A.attInsightLines(many)[0]], [6, '12주 중 6주 오심 — 요즘 2주 내리']);
   sc.eq('(63) 앞뒤 차이 2번은 꾸준(작은 수의 오르내림)', A.attSearchStats(run(['2026-08-01', '2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22', '2026-10-04', '2026-10-11']), '두리', T, []).trend, 'flat');
   sc.eq('(63) 경향 글 — 다섯', J(A.SR_TREND), { flat: '꾸준 →', up: '늘어남 ↑', down: '줄어듦 ↓', new: '새로 오심', none: '석 달 없음' });
+}
+
+// ── (64) 1206-3 ⑦ 이름 알약 묶음에 보관 기준 — 기준 앞 기록뿐인 분은 뺀다 (이름은 지어낸 것) ──
+{
+  const people = { '한새벽': { archivedOnly: false }, '두메': { archivedOnly: true }, '(이름 없음)': { archivedOnly: false }, '여울': { archivedOnly: true } };
+  const at = [{ name: '여울', date: '2026-03-01' }, { name: '들녘', date: '2024-05-01' }, { name: '한 새벽', date: '2026-01-02' }, { name: '마루', date: '2025-06-01' }];
+  sc.eq('(64) 심방 = archivedOnly 아닌 분 · 출석 = 기준 뒤 날 · 띄어쓰기만 다른 이름은 하나 · (이름 없음) 뺌', A.ngActive(people, at, '2025-01-01'), ['한새벽', '여울', '마루']);
+  sc.eq('(64) 기준을 올리면 그 앞 출석뿐인 분도 빠짐', A.ngActive(people, at, '2026-01-01'), ['한새벽', '여울']);
+  sc.eq('(64) 보관 안 함(빈 기준) — 출석은 모두 · 심방은 archivedOnly 만 뺌', A.ngActive(people, at, ''), ['한새벽', '여울', '들녘', '마루']);
+  sc.eq('(64) 없는 인자도 깨지지 않음', [A.ngActive(null, null, '2025-01-01').length, A.ngActive({}, [{ name: '' }], '').length], [0, 0]);
+  sc.eq('(64) ★ · 셀은 nameGroups 가 따로 더해 기준과 무관', A.nameGroups(A.ngActive(people, at, '2026-01-01'), ['두메'], ['들녘']).star.concat(A.nameGroups([], [], ['들녘']).cell), ['두메', '들녘']);
 }
 
 sc.done();
