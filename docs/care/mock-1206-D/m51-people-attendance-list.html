@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>시안 5-1 · 성도 탭 출석 명단</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="mock.css"></head>
+<body>
+<div class="mk-top"><a href="./">← 시안 목록</a><span class="sp"></span><span class="demo">폭</span><div class="w"><button data-w="phone" aria-pressed="true">폰 390</button><button data-w="pad" aria-pressed="false">아이패드 820</button></div></div>
+<div class="mk-wrap">
+<h1>5-1 · 성도 탭에서 출석 위주 명단</h1>
+<p class="lead"><b>지금</b>: 성도 탭 = 심방 위주(막대 = 최근 10주 심방, 점 = 할 일). 출석은 심방 기록이 <b>없는</b> 분만 맨 아래 '출석만 적은 분'에 나오고, 정렬은 없습니다 — 심방 기록이 있는 분의 출석은 이 명단에서 볼 수 없습니다.<br>
+세 안 모두 한 줄에 <b>12주 점 줄</b>(찾기 카드와 같은 모양 · 예배 색 · 결석은 속 빈 빨간 칸)을 씁니다. 눌러 보세요 — 모두 지어낸 이름 · 출석입니다.</p>
+
+<section class="mk-opt" id="A"><h2><span>A</span>우상단 [심방 | 출석] 토글로 명단을 <b>교체</b> (HB 아이디어)</h2>
+<p class="one">머리 오른쪽의 두 칸 토글을 누르면 같은 자리에서 심방 명단이 접히고(높이 스르륵) 출석 명단이 폅니다. 출석 쪽은 정렬 알약이 출석 기준으로 바뀝니다.</p>
+<div class="mk-cols"><div class="frame" id="fA"></div><div class="mk-note">
+<h3>정렬</h3><ul><li>출석 쪽: <b>최근 출석 · 횟수 · 안 온 기간 · ㄱㄴㄷ</b> (심방 쪽 정렬은 그대로)</li></ul>
+<h3>스크롤 부담</h3><ul><li>한 줄 = 이름 + 점 줄 → 한 화면에 많이 들어옴. <b>맨 아래까지 내려갈 일이 없음</b></li></ul>
+<h3>기존 심방 화면</h3><ul><li><b>그대로 유지</b> — 토글을 안 누르면 지금과 같음. 고른 쪽은 이 기기에 기억(계정 ✗)</li></ul>
+<h3>아쉬운 점</h3><ul><li>머리에 토글이 하나 생김 · 심방과 출석을 한꺼번에는 못 봄</li></ul>
+<div class="rec">추천 ★ — 가장 가볍고 HB 생각과 같음. 정렬 알약은 B 의 것을 가져옴.</div></div></div></section>
+
+<section class="mk-opt" id="B"><h2><span>B</span>출석 명단을 <b>따로 연 겹 화면</b>으로 (정렬 · 예배 거름 붙임)</h2>
+<p class="one">성도 탭 머리 오른쪽 '출석 명단 ›' 을 누르면 위로 올라오는 판. 정렬 + 예배 거름 + 구간 머리('이번 주 · 1~3주 · 4주 넘게')가 붙습니다. 닫으면 성도 탭 그대로.</p>
+<div class="mk-cols"><div class="frame" id="fB"></div><div class="mk-note">
+<h3>정렬</h3><ul><li>최근 출석 · 횟수 · 안 온 기간 + <b>예배 거름</b>(주일 1부만 · 금요만 …) + 구간 머리</li></ul>
+<h3>스크롤 부담</h3><ul><li>작음 — 구간 머리로 '4주 넘게 안 오신 분' 이 바로 위에 모임</li></ul>
+<h3>기존 심방 화면</h3><ul><li><b>완전히 그대로</b>(성도 탭은 한 글자도 안 바뀜, 머리 글자 하나만 추가)</li></ul>
+<h3>아쉬운 점</h3><ul><li>화면이 하나 더 생김(겹 화면 · 닫기 · 손짓 닫기 코드) · 가장 큰 작업</li><li>'요즘 안 보이는 분'(출석 탭) · 한눈에와 역할이 겹침</li></ul>
+<div class="rec">한 줄: 가장 풍부하지만 가장 무겁다. 거름까지 필요할 때만.</div></div></div></section>
+
+<section class="mk-opt" id="C"><h2><span>C</span>심방 명단 그대로 두고 줄마다 <b>출석 점 줄을 한 줄 더</b></h2>
+<p class="one">토글 · 새 화면 없이, 모든 줄 아래에 12주 출석 점 줄을 더합니다. 정렬 알약에 '출석 최근순' 하나를 더합니다.</p>
+<div class="mk-cols"><div class="frame" id="fC"></div><div class="mk-note">
+<h3>정렬</h3><ul><li>기존 셋 + <b>'출석 최근순'</b> 한 알약(횟수 · 안 온 기간은 없음)</li></ul>
+<h3>스크롤 부담</h3><ul><li>줄이 한 줄 더 높아져 <b>목록이 길어짐</b>(지금보다 스크롤 늘어남)</li></ul>
+<h3>기존 심방 화면</h3><ul><li>유지 + 점 줄이 붙음 → 막대(심방) · 점(할 일)에 출석 점까지 <b>세 가지 점이 한 줄에 섞여 복잡</b></li></ul>
+<div class="rec">한 줄: 구현은 쉬우나 미니멀 원칙에 반함. 비추천.</div></div></div></section>
+
+<h2 style="margin-top:34px;font-size:16px">비교 한눈에</h2>
+<table class="cmp"><tr><th></th><th>A 토글 교체</th><th>B 겹 화면</th><th>C 점 줄 얹기</th></tr>
+<tr><td>정렬</td><td class="rec">최근 출석 · 횟수 · 안 온 기간 · ㄱㄴㄷ</td><td>같음 + 예배 거름 + 구간 머리</td><td>'출석 최근순' 하나</td></tr>
+<tr><td>스크롤 부담</td><td class="rec">작음</td><td>작음</td><td>지금보다 큼</td></tr>
+<tr><td>심방 화면</td><td>그대로(토글 안 누르면)</td><td>한 글자도 안 바뀜</td><td>복잡해짐</td></tr>
+<tr><td>작업 크기</td><td>중간(명단 한 벌 더)</td><td>큼(화면 한 벌 더)</td><td>작음</td></tr></table>
+<p class="demo" style="margin-top:12px"><b>세 안 공통</b>: 점 줄 · 숫자는 찾기 큰 카드와 같은 셈(12주 · 결석은 출석으로 안 셈). 새 저장 칸 · 시트 칸은 필요 없음 — 모두 읽은 출석 기록에서 그때그때 셈. 눌러서 사람 페이지로 가는 것도 지금 그대로.</p>
+</div>
+<script src="shared.js"></script>
+<script>
+M.setW();
+const hash = n => [...n].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+const strip = n => Array.from({ length: 10 }, (_, i) => (((hash(n) >> i) ^ (i * 3)) % 4)).map(v => '<i class="v' + (v === 3 ? 0 : v) + '"></i>').join('');
+const lastV = n => (hash(n) % 6) + 1;
+const ST = M.PEOPLE.map(p => Object.assign({ role: p.role }, M.stats(p.name)));
+const SORTS = { recent: ['최근 출석', (a, b) => (b.last ? b.last.date : '').localeCompare(a.last ? a.last.date : '')], count: ['횟수', (a, b) => b.n - a.n], gap: ['안 온 기간', (a, b) => (b.last ? M.diff(b.last.date, M.TODAY) : 999) - (a.last ? M.diff(a.last.date, M.TODAY) : 999)], name: ['ㄱㄴㄷ순', (a, b) => a.name.localeCompare(b.name, 'ko')] };
+const S = { A: { mode: 'vis', sort: 'recent' }, B: { open: false, sort: 'gap', svc: '' }, C: { sort: 'visit' } };
+const tabs = '<div class="tabs"><span>심방</span><span>출석</span><span class="on">성도</span><span>달력</span><span>계획</span><span>한눈에</span></div>';
+const roleTabs = '<div class="rtabs" style="margin:6px -16px 4px"><button aria-pressed="true">전체 <small>14</small></button><button>청년부 <small>7</small></button><button>장년부 <small>6</small></button><button>새가족 <small>1</small></button></div>';
+const visRow = p => '<div class="pl"><div><span class="nm">' + p.name + '</span><span class="roles">' + p.role + '</span></div><div class="rt">' + lastV(p.name) + '주 전</div><div class="r2"><span class="strip">' + strip(p.name) + '</span></div></div>';
+const attRow = (p, o) => { o = o || {}; const gap = p.last ? M.diff(p.last.date, M.TODAY) : 999;
+  return '<div class="pl"><div><span class="nm">' + p.name + '</span><span class="roles">' + p.role + '</span></div><div class="rt' + (gap >= 14 ? ' old' : '') + '">' + (p.last ? M.rel(p.last.date) : '기록 없음') + '</div><div class="r2">' + M.dots(p) + '<span class="cnt"><b>' + p.n + '번</b>' + (p.top ? ' · ' + M.esc(M.short(p.top)) : '') + '</span>' + (p.abW.some(Boolean) ? '<span class="chip-no">결석 기록 ' + p.abW.filter(Boolean).length + '</span>' : '') + '</div></div>'; };
+function rA() {
+  const s = S.A, tg = '<span class="tg"><button data-act="mode" data-v="vis" aria-pressed="' + (s.mode === 'vis') + '">심방</button><button data-act="mode" data-v="att" aria-pressed="' + (s.mode === 'att') + '">출석</button></span>';
+  let h = '<div class="bar"><span>성도</span>' + tg + '</div><div class="ph">';
+  if (s.mode === 'vis') h += '<div class="seg"><button aria-pressed="false">ㄱㄴㄷ순</button><button aria-pressed="true">오래 못 만난 순</button><button aria-pressed="false">최근 순</button></div>' + roleTabs + '<div class="muted" style="display:flex;justify-content:space-between;margin:6px 0 0"><span>막대: 최근 10주 심방</span><span>점: 최근 4주 할 일</span></div>' + ST.map(visRow).join('') + '<div class="h-sec">출석만 적은 분<small>맨 아래 · 정렬 없음 (지금)</small></div><div class="demo">… 심방 기록이 없는 분만 …</div>';
+  else { const L = ST.slice().sort(SORTS[s.sort][1]);
+    h += '<div class="sortrow"><span class="lbl">정렬</span>' + Object.keys(SORTS).map(k => '<button data-act="sort" data-v="' + k + '" aria-pressed="' + (s.sort === k) + '">' + SORTS[k][0] + '</button>').join('') + '</div>' + roleTabs +
+      '<div class="muted" style="display:flex;justify-content:space-between;margin:6px 0 0"><span>점: 12주 · 예배 색</span><span>속 빈 칸: 결석 기록</span></div>' + L.map(p => attRow(p)).join(''); }
+  document.getElementById('fA').innerHTML = h + '</div>' + tabs;
+}
+function rB() {
+  const s = S.B; let h = '<div class="bar"><span>성도</span><button class="send" data-act="open" style="font-size:13px;font-family:var(--sans)">출석 명단 ›</button></div><div class="ph"><div class="seg"><button aria-pressed="false">ㄱㄴㄷ순</button><button aria-pressed="true">오래 못 만난 순</button><button aria-pressed="false">최근 순</button></div>' + roleTabs + ST.slice(0, 5).map(visRow).join('') + '<div class="demo" style="margin-top:6px">… 지금 그대로 …</div></div>' + tabs;
+  if (s.open) {
+    let L = ST.slice(); if (s.svc) L = L.filter(p => p.svc.some(x => x.svc === s.svc)); L.sort(SORTS[s.sort][1]);
+    const svcs = ['', '주일 1부', '주일 2부', '주일 3부', '라이프라인', '금요예배', '수요예배'];
+    let body = '';
+    if (s.sort === 'gap') { const g = [['이번 주 오심', p => p.last && M.diff(p.last.date, M.TODAY) < 7], ['1~3주 안 오심', p => p.last && M.diff(p.last.date, M.TODAY) >= 7 && M.diff(p.last.date, M.TODAY) < 28], ['4주 넘게', p => !p.last || M.diff(p.last.date, M.TODAY) >= 28]];
+      g.slice().reverse().forEach(([t, f]) => { const x = L.filter(f); if (x.length) body += '<div class="h-sec"><span>' + t + '</span><small>' + x.length + '분</small></div>' + x.map(p => attRow(p)).join(''); }); }
+    else body = L.map(p => attRow(p)).join('');
+    const now = ST.filter(p => p.last && M.diff(p.last.date, M.TODAY) < 7).length;
+    h += '<div style="position:absolute;inset:0;background:rgba(0,0,0,.28)"></div><div class="layer" style="position:absolute;left:0;right:0;top:36px;bottom:0;overflow:auto;border-radius:20px 20px 0 0;margin:0"><div class="lh"><span></span><b>출석 명단</b><button data-act="open" aria-label="닫기"><svg class="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>' +
+      '<p class="gsum">12주 동안 <b>' + ST.filter(p => p.n).length + '분</b> · 이번 주 오신 분 <b>' + now + '분</b></p><div class="sortrow"><span class="lbl">정렬</span>' + ['gap', 'recent', 'count', 'name'].map(k => '<button data-act="sort" data-v="' + k + '" aria-pressed="' + (s.sort === k) + '">' + SORTS[k][0] + '</button>').join('') + '</div>' +
+      '<div class="sortrow"><span class="lbl">예배</span>' + svcs.map(v => '<button data-act="svc" data-v="' + v + '" aria-pressed="' + (s.svc === v) + '">' + (v ? M.esc(v) : '전체') + '</button>').join('') + '</div>' + body + '</div>';
+  }
+  const f = document.getElementById('fB'); f.style.position = 'relative'; f.style.minHeight = s.open ? '720px' : ''; f.innerHTML = h;
+}
+function rC() {
+  const s = S.C; let L = ST.slice(); if (s.sort === 'att') L.sort(SORTS.recent[1]);
+  document.getElementById('fC').innerHTML = '<div class="bar"><span>성도</span></div><div class="ph"><div class="seg" style="font-size:12px"><button data-act="sort" data-v="name" aria-pressed="false">ㄱㄴㄷ</button><button data-act="sort" data-v="visit" aria-pressed="' + (s.sort === 'visit') + '">오래 못 만난</button><button aria-pressed="false">최근 심방</button><button data-act="sort" data-v="att" aria-pressed="' + (s.sort === 'att') + '">출석 최근 <span class="tag-new">새</span></button></div>' + roleTabs + '<div class="muted" style="display:flex;justify-content:space-between;margin:6px 0 0"><span>막대: 10주 심방</span><span>점: 4주 할 일 · 아래 점 줄: 12주 출석</span></div>' +
+    L.map(p => '<div class="pl"><div><span class="nm">' + p.name + '</span><span class="roles">' + p.role + '</span></div><div class="rt">' + lastV(p.name) + '주 전</div><div class="r2"><span class="strip">' + strip(p.name) + '</span></div><div class="r2">' + M.dots(p) + '<span class="cnt"><b>' + p.n + '번</b></span></div></div>').join('') + '</div>' + tabs;
+}
+const R = { A: rA, B: rB, C: rC };
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-act]'), fr = e.target.closest('.frame'); if (!a || !fr) return; const k = fr.id.slice(1), s = S[k], v = a.dataset.v;
+  if (a.dataset.act === 'mode') s.mode = v; else if (a.dataset.act === 'sort') s.sort = v; else if (a.dataset.act === 'open') s.open = !s.open; else if (a.dataset.act === 'svc') s.svc = v;
+  const body = fr.querySelector('.ph'); R[k]();
+  if (k === 'A' && a.dataset.act === 'mode' && !matchMedia('(prefers-reduced-motion:reduce)').matches) { const b = document.querySelector('#fA .ph'); b.animate([{ opacity: 0, transform: 'translateX(' + (v === 'att' ? 24 : -24) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); }
+});
+rA(); rB(); rC();
+</script></body></html>

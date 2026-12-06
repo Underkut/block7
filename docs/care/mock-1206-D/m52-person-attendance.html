@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>시안 5-2 · 한 사람 페이지 출석</title><link rel="stylesheet" href="app.css"><link rel="stylesheet" href="mock.css"></head>
+<body>
+<div class="mk-top"><a href="./">← 시안 목록</a><span class="sp"></span><span class="demo">폭</span><div class="w"><button data-w="phone" aria-pressed="true">폰 390</button><button data-w="pad" aria-pressed="false">아이패드 820</button></div></div>
+<div class="mk-wrap">
+<h1>5-2 · 한 사람 페이지의 출석</h1>
+<p class="lead">HB 요청: 처음엔 <b>찾기 결과의 접힌 한 줄 카드</b>(12주 점 줄 + 알약 넷)로 보이고, 누르면 <b>큰 카드</b>로 펼쳐지고, 그래도 <b>날짜별 출석 목록</b>은 볼 수 있어야 함.<br>
+아래 세 안 모두 접힌 카드 · 큰 카드는 같고(찾기 결과 그대로, 예배 색 그대로), <b>날짜별 목록을 어디에 두느냐</b>만 다릅니다. 눌러 보세요. 이 화면의 이름 · 출석은 모두 지어낸 것입니다.</p>
+<div class="rtabs" id="who" style="margin:8px 0 0"></div>
+<p class="demo" style="margin:4px 0 0">위 이름을 눌러 사람을 바꿔 보세요 — 사랑(결석 기록 있음) · 가온(꾸준) · 라온(두 주 연속 결석) · 바다(새로 오심) · 다솜(안 보이심)</p>
+
+<section class="mk-opt" id="A"><h2><span>A</span>큰 카드 아래에 '날짜별 목록' 접는 줄</h2>
+<p class="one">접힌 카드 → 누르면 큰 카드 → 맨 아래 '날짜별 출석 ▸' 을 누르면 지금 쓰는 목록이 펴집니다.</p>
+<div class="mk-cols"><div class="frame" id="fA"></div><div class="mk-note">
+<h3>좋은 점</h3><ul><li>찾기 큰 카드를 <b>글자 하나 안 바꾸고</b> 그대로 가져옴 — 코드도 한 벌</li><li>지금 목록과 같은 모양이라 익숙함(고치기 · 지우기 그대로)</li><li>목록이 접혀 있어 페이지가 짧음</li></ul>
+<h3>아쉬운 점</h3><ul><li>'언제 갔는지 보려면' 카드를 펴고 → 또 목록을 펴는 두 번 누름</li><li>달력과 목록이 같은 정보를 두 번 보임</li></ul>
+<h3>이 안에서 정하는 것</h3><ul><li>목록 처음 5건 + '더 보기'(지금 그대로) 유지 여부</li></ul>
+<div class="rec">한 줄: 가장 쉽고 안전. 누름 두 번이 부담이면 B.</div></div></div></section>
+
+<section class="mk-opt" id="B"><h2><span>B</span>달력이 날짜별 보기를 겸함 (달력 ↔ 목록 교체)</h2>
+<p class="one">큰 카드의 달력에서 <b>날을 누르면 그날 출석 줄</b>이 달력 아래에 뜨고(고치기 가능), 훑어보려면 달력 머리의 '목록' 글자로 같은 자리에서 목록으로 <b>교체</b>합니다.</p>
+<div class="mk-cols"><div class="frame" id="fB"></div><div class="mk-note">
+<h3>좋은 점</h3><ul><li>요소를 늘어놓지 않고 <b>교체</b> — 미니멀 원칙에 가장 맞음</li><li>'그날 무슨 예배 · 언제 왔나 · 결석 사유' 를 날 하나로 바로 확인</li><li>결석은 달력에 속 빈 빨간 점으로 같이 보임</li></ul>
+<h3>아쉬운 점</h3><ul><li>점이 없는 날(안 오신 날)은 눌러도 볼 게 없음</li><li>한꺼번에 훑는 목록은 한 번 더 눌러야 나옴</li></ul>
+<div class="rec">한 줄: 화면은 제일 깔끔. 목록을 자주 쓰시면 C.</div></div></div></section>
+
+<section class="mk-opt" id="C"><h2><span>C</span>출석 머리에 [요약 | 날짜별] 두 칸 교체</h2>
+<p class="one">출석 섹션 머리 오른쪽의 두 칸 토글. <b>요약</b> = 접힌 카드(누르면 큰 카드), <b>날짜별</b> = 지금의 목록 그대로. 고른 칸은 그 기기에 기억.</p>
+<div class="mk-cols"><div class="frame" id="fC"></div><div class="mk-note">
+<h3>좋은 점</h3><ul><li>목록을 자주 보는 분은 한 번 골라 두면 늘 목록</li><li>목록과 큰 카드가 서로 안 밀어냄 — 길이 예측 쉬움</li></ul>
+<h3>아쉬운 점</h3><ul><li>머리에 토글이 하나 더 생김(요소 추가)</li><li>'요약에서 날짜 하나 확인' 은 달력만으로 부족</li></ul>
+<div class="rec">한 줄: 목록 중심 사용자에게 좋음. 처음 보는 사람이 헷갈릴 수 있음.</div></div></div></section>
+
+<h2 style="margin-top:34px;font-size:16px">비교 한눈에</h2>
+<table class="cmp"><tr><th></th><th>A 접는 목록</th><th>B 달력=날짜보기</th><th>C 요약|날짜별</th></tr>
+<tr><td>목록 보는 데 누름</td><td>카드 펴기 → 목록 펴기 (2)</td><td>카드 펴기 → '목록' (2) / 날 하나는 날 누름(1)</td><td>토글 한 번(1, 기억됨)</td></tr>
+<tr><td>화면에 늘어나는 것</td><td>접는 줄 하나</td><td>달력 머리 글자 하나</td><td>출석 머리 토글</td></tr>
+<tr><td>결석 보이는 곳</td><td>달력 속 빈 점 + 목록 옅은 줄</td><td>달력 속 빈 점 + 날 상세</td><td>달력 속 빈 점 + 목록 옅은 줄</td></tr>
+<tr><td>고치는 코드</td><td class="rec">가장 적음 (찾기 카드 재사용)</td><td>보통 (달력 날 눌러 보기 추가)</td><td>보통 (토글 + 기억)</td></tr></table>
+<p class="demo" style="margin-top:12px"><b>세 안 공통</b>: 결석은 출석 숫자(번 · 주 · 꾸준 판단)에 <b>안 셉니다</b> — 달력의 속 빈 빨간 점과 목록의 옅은 '결석' 줄로만 보입니다. 이름·출석은 읽기만 하고 새 저장 칸은 없습니다. 개인 페이지의 출석 '＋' 단추 · 고치기 · 지우기는 지금 그대로입니다.</p>
+</div>
+<script src="shared.js"></script>
+<script>
+M.setW();
+let who = '사랑';
+const S = { A: { open: false, list: false }, B: { open: false, mode: 'cal', day: '', ym: '' }, C: { tab: 'sum', open: false } };
+const ph = '<div class="gsum" style="margin:10px 0 0">최근 핵심 · 남은 할 일 · 다음 질문 · 주요 시기 <span class="demo">(지금 그대로)</span></div>';
+const tail = '<div class="h-sec" style="margin-top:20px"><span>심방</span><small>그대로</small></div><div class="demo">… 심방 기록 · 다른 앱으로 …</div>';
+function head(extra) { const p = M.PEOPLE.find(x => x.name === who); return '<div class="bar"><span>‹</span><small>사람 화면</small><span style="width:12px"></span></div><div class="ph"><div class="dt-name" style="font-family:var(--serif);font-size:22px;font-weight:600">' + M.esc(who) + '</div><div class="muted">' + M.esc(p.role) + '</div>' + ph + '<div class="h-sec"><span class="hs-t">출석<button class="hs-add" aria-label="출석 추가">+</button></span>' + (extra || '') + '</div>'; }
+const cardBox = (inner, openB) => '<div class="srx" style="margin:0 0 4px"><div class="srhd">' + M.cardHead(who) + '</div><div class="srx-b">' + inner + '</div></div>';
+const foldBox = () => '<div class="acard srlist" style="margin:0"><button class="srr" style="display:block;width:100%;text-align:left;padding:11px 0" data-act="open">' + M.foldRow(who) + '</button></div>';
+function rA() {
+  const s = S.A; let h = head();
+  h += s.open ? '<div class="srx" style="margin:0"><button class="srhd" data-act="open" style="display:block;width:100%;text-align:left">' + M.cardHead(who) + '</button><div class="srx-b">' + M.bigCard(who, { ym: s.ym }) +
+    '<button class="foldhd" data-act="list" aria-expanded="' + s.list + '"><span>날짜별 출석 ' + (M.attOf(who).length + M.absOf(who).length) + '건</span><i>›</i></button><div class="foldbody" id="lb" ' + (s.list ? '' : 'hidden') + '>' + M.rows(who, 5, true) + '</div></div></div>' : foldBox();
+  document.getElementById('fA').innerHTML = h + '</div>' + tail + '</div><div class="tabs"><span>심방</span><span>출석</span><span class="on">성도</span><span>달력</span><span>계획</span><span>한눈에</span></div>';
+}
+function rB() {
+  const s = S.B; let h = head();
+  if (!s.open) h += foldBox();
+  else {
+    const st = M.stats(who), ym = s.ym || (st.last ? st.last.date : M.TODAY).slice(0, 7);
+    const sw = '<div style="display:flex;justify-content:flex-end;margin:12px 0 -6px"><span class="tg"><button data-act="mode" data-v="cal" aria-pressed="' + (s.mode === 'cal') + '">달력</button><button data-act="mode" data-v="list" aria-pressed="' + (s.mode === 'list') + '">목록</button></span></div>';
+    let mid = '';
+    if (s.mode === 'list') mid = '<div class="srsec" style="margin-top:14px">날짜별 출석</div>' + M.rows(who, 0);
+    else {
+      mid = M.cal(who, ym, { pick: true, sel: s.day });
+      if (s.day) { const a = M.attOf(who).filter(x => x.date === s.day), b = M.absOf(who).filter(x => x.date === s.day);
+        mid += '<div class="acard" style="margin:8px 0 0;padding:8px 12px"><div style="font-size:13px;font-weight:600;margin-bottom:4px">' + M.md(s.day) + ' · ' + (a.length + b.length) + '건 <span class="demo">고치기 · 지우기 그대로</span></div>' +
+          a.map(x => '<div class="ab-row"><b>' + M.esc(x.svc) + '</b><span class="r">' + M.esc(x.from) + '</span><small>자리 · 함께 · 메모 (적은 것만)</small></div>').join('') +
+          b.map(x => '<div class="ab-row"><b>' + M.esc(x.svc) + ' <span class="chip-no">결석</span></b><span class="r">' + (x.why ? '사유 · ' + M.esc(x.why) : '사유 안 적음') + '</span></div>').join('') + '</div>'; }
+      else mid += '<p class="muted" style="margin:6px 0 0">점이 있는 날을 누르면 그날 내용이 뜹니다.</p>';
+    }
+    h += '<div class="srx" style="margin:0"><button class="srhd" data-act="open" style="display:block;width:100%;text-align:left">' + M.cardHead(who) + '</button><div class="srx-b">' + M.bigCard(who, { noCal: true }).replace('<div class="srins">', '@@INS@@<div class="srins">').split('@@INS@@')[0] + sw + mid + '<div class="srins">' + M.lines(st).map(l => '<p>· ' + M.esc(l) + '</p>').join('') + '</div></div></div>';
+  }
+  document.getElementById('fB').innerHTML = h + '</div>' + tail + '</div><div class="tabs"><span>심방</span><span>출석</span><span class="on">성도</span><span>달력</span><span>계획</span><span>한눈에</span></div>';
+}
+function rC() {
+  const s = S.C, tg = '<span class="tg"><button data-act="tab" data-v="sum" aria-pressed="' + (s.tab === 'sum') + '">요약</button><button data-act="tab" data-v="list" aria-pressed="' + (s.tab === 'list') + '">날짜별</button></span>';
+  let h = head(tg);
+  if (s.tab === 'list') h += '<div class="tl" style="margin-top:0"></div>' + M.rows(who, 5, true) + '<button class="send" data-act="all" style="margin-top:8px">출석 ' + (M.attOf(who).length + M.absOf(who).length) + '건 모두 보기</button>';
+  else if (!s.open) h += foldBox();
+  else h += '<div class="srx" style="margin:0"><button class="srhd" data-act="open" style="display:block;width:100%;text-align:left">' + M.cardHead(who) + '</button><div class="srx-b">' + M.bigCard(who, {}) + '</div></div>';
+  document.getElementById('fC').innerHTML = h + '</div>' + tail + '</div><div class="tabs"><span>심방</span><span>출석</span><span class="on">성도</span><span>달력</span><span>계획</span><span>한눈에</span></div>';
+}
+const R = { A: rA, B: rB, C: rC };
+function all() { rA(); rB(); rC(); }
+document.getElementById('who').innerHTML = ['사랑', '가온', '라온', '바다', '다솜'].map(n => '<button data-who="' + n + '" aria-pressed="' + (n === who) + '">' + n + '</button>').join('');
+document.addEventListener('click', e => {
+  const w = e.target.closest('[data-who]'); if (w) { who = w.dataset.who; document.querySelectorAll('#who button').forEach(b => b.setAttribute('aria-pressed', b === w)); Object.keys(S).forEach(k => { S[k].open = false; S[k].list = false; S[k].day = ''; S[k].ym = ''; }); all(); return; }
+  const m = e.target.closest('[data-mon]'); const fr = e.target.closest('.frame');
+  const k = fr && fr.id.slice(1);
+  if (m && k) { const cal = fr.querySelector('.srcal'), p = cal.dataset.ym.split('-'), d = new Date(+p[0], +p[1] - 1 + +m.dataset.mon, 1); S[k].ym = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); R[k](); return; }
+  const dy = e.target.closest('[data-day]'); if (dy && k) { S[k].day = S[k].day === dy.dataset.day ? '' : dy.dataset.day; R[k](); return; }
+  const a = e.target.closest('[data-act]'); if (!a || !k) return;
+  const act = a.dataset.act, s = S[k];
+  if (act === 'open') { const was = s.open; s.open = !was; R[k](); const b = document.querySelector('#f' + k + ' .srx-b'); if (b && s.open) b.animate([{ height: 0, opacity: 0 }, { height: b.offsetHeight + 'px', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); }
+  else if (act === 'list') { s.list = !s.list; const box = document.getElementById('lb'), b = fr.querySelector('.foldhd'); b.setAttribute('aria-expanded', s.list); M.slide(box, s.list); }
+  else if (act === 'mode') { s.mode = a.dataset.v; R[k](); }
+  else if (act === 'tab') { s.tab = a.dataset.v; R[k](); }
+});
+all();
+</script></body></html>
