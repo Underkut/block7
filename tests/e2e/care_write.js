@@ -1089,7 +1089,7 @@ eq('⑲-2 (1115-X) 읽는 중에 누른 입력 단추는 창을 바로 연다 �
     await page.evaluate(() => openLayer('settings')); await tidy();
     eq('㉙ 다시 열면 마지막에 본 탭(이 기기에만 기억)', [await page.$eval(LE + ' [data-act="stab"][aria-pressed="true"]', e => e.textContent), await page.evaluate(() => 'stab' in pickCfg(saved()))], ['연결', false]);
     await stab(page, '보기');
-    eq("㉙ '보기' 탭 — 대화 보기 · 이름 색 · 오래 못 만남 · 보관 기준 · 보관 기록", await page.$$eval(LE + ' #stPane .srow .t', x => x.map(e => e.textContent)), ['화면 색', '대화 보기', '이름 색', '오래 못 만남 기준', '보관 기준', '보관 기록 함께 보기']);   // 1115-5 맨 위에 화면 색
+    eq("㉙ '보기' 탭 — 대화 보기 · 이름 색 · 오래 못 만남 · 보관 기준 · 보관 기록", await page.$$eval(LE + ' #stPane .srow .t', x => x.map(e => e.textContent)), ['화면 색', '대화 보기', '이름 색', '오래 못 만남 기준', '보관 기준', '보관 기록 함께 보기', '출석 한꺼번에 · 미리 눌러 두기']);   // 1115-5 맨 위에 화면 색 · 1206-E 미리 눌러 두기 기간
     await page.click(LE + ' [data-act="talkmode"][data-v="a"]'); await page.waitForTimeout(300);
     eq('㉙ 말풍선을 고르면 미리 보기도 말풍선 · 계정에 맞출 값(talk)', [await page.$$eval(LE + ' #stPane .tv.a .bb', x => x.length), await page.evaluate(() => pickCfg(saved()).talk)], [3, 'a']);
     if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '/settings_view.png' });
