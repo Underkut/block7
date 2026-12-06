@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-4 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-5 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -151,7 +151,29 @@ svg.qb .ck2{stroke:var(--paper);stroke-width:1.7;stroke-linecap:round;fill:none}
 .rhead{display:flex;align-items:center;gap:8px;margin:20px 0 4px}.rhead b{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--ac-soft);color:var(--ac)}.rhead.none b{background:var(--s2);color:var(--tx2)}.rhead span{font-size:12px;color:var(--tx3)}.rhead i{flex:1;height:1px;background:var(--line)}
 .favs{margin:4px 0 10px}.favs .opts{gap:6px}
 .acard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 12px 8px;margin:0 0 12px}
-.acard>.ngbox{margin:8px 0 2px}.acard>.h-sec:first-child{margin-top:8px}.acard>.dhead:first-child{margin-top:8px}.acard .todo:last-child{border-bottom:0}.acard .asg:last-child>.asv:last-child{border-bottom:0}
+.acard>.ngbox{margin:8px 0 2px}.acard>.h-sec:first-child{margin-top:8px}.acard>.dhead:first-child{margin-top:8px}.acard .todo:last-child{border-bottom:0}
+/* 1129-5 E 출석 탭 사람 찾기 — 접힌 줄(12주 점 줄 + 알약 넷) · 펼친 카드(칸 그림 · 숫자 넷 · 막대 둘 · 달력) */
+.srlist{padding:2px 12px}.srr{display:grid;grid-template-columns:1fr auto;column-gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}.srr:last-child{border-bottom:0}
+.srh{display:block;text-align:left;width:100%;min-width:0}.srn{display:flex;align-items:baseline;gap:6px;font-size:16px;flex-wrap:wrap}.srn small{font-size:12px;color:var(--tx2)}
+.srgap{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--warn-soft);color:var(--warn);align-self:center}
+.srs{display:block;font-size:12.5px;color:var(--tx2);margin-top:3px}.srlink{color:var(--ac);font-size:13px;align-self:start;padding:2px 0 0}
+.srsub{grid-column:1/-1;display:block;text-align:left;width:100%}.srdots{display:flex;gap:3px;margin-top:7px}.srdots i{width:10px;height:10px;border-radius:3px;background:var(--s2)}
+.srpills{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.srpills span{font-size:11px;background:var(--s2);border-radius:7px;padding:3px 7px;color:var(--tx2)}.srpills b{color:var(--tx);font-weight:500}
+.tr-down,.srpills .tr-down b{color:var(--warn)!important}.tr-new,.srpills .tr-new b,.tr-up,.srpills .tr-up b{color:var(--ac)!important}
+.srx{background:var(--s1);border:1px solid var(--line2);border-radius:14px;padding:12px;margin:0 0 12px}.srx-b{overflow:hidden}
+.srsec{font-size:11.5px;color:var(--tx3);margin:12px 0 4px}
+.srhm{display:grid;gap:3px;font-size:10px;color:var(--tx3);align-items:center}.srhm i{height:11px;border-radius:3px;background:var(--s2)}.srhm span{white-space:nowrap;overflow:hidden}
+.srhm-x{display:flex;justify-content:space-between;font-size:10px;color:var(--tx3);margin:3px 0 0 37px}
+.srst{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}.srst div{background:var(--s2);border-radius:10px;padding:7px 9px}.srst b{display:block;font-size:15px;font-weight:600}.srst span{font-size:10.5px;color:var(--tx3)}
+.srbar{display:flex;height:24px;border-radius:7px;overflow:hidden;gap:2px}.srbar div{display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:600;min-width:4px}
+.srleg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:var(--tx2);margin-top:5px}.srleg i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px;vertical-align:-1px}.srleg .dim{color:var(--tx3)}
+.srmon{display:flex;align-items:center;justify-content:space-between;margin:14px 0 2px;font-size:13px}.srmon b{font-weight:500}.srmon .ic svg{width:16px;height:16px}
+.srcal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;font-size:11.5px;text-align:center;color:var(--tx3);touch-action:pan-y}
+.srcal span{height:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-radius:8px}.srcal .dw{height:22px}.srcal .on{color:var(--tx)}.srcal .out{opacity:.35}.srcal .t{outline:1px solid var(--line2)}
+.srcal u{display:flex;gap:2px;height:5px}.srcal u i{width:5px;height:5px;border-radius:50%}
+.srins{font-size:13px;line-height:1.7;color:var(--tx2);margin:8px 0 4px}.srins p{margin:0}
+.srbt{display:flex;gap:8px;margin-top:10px}.srbt .btn{flex:1;padding:10px;border-radius:10px;text-align:center}
+.srmore{margin:0 2px 10px}.acard .asg:last-child>.asv:last-child{border-bottom:0}
 .ngbox{margin:4px 0 10px}.fld .ngbox{margin:10px 0 0}
 .ngtabs{display:flex;gap:2px;margin-bottom:8px}
 .ngtabs button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;height:30px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--tx2);transition:background-color .2s var(--ease),color .2s var(--ease)}
@@ -1111,7 +1133,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-4';
+const APP_VERSION = 'v. 26-1206-5';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -2876,48 +2898,6 @@ function attSvcNorm(s) {
   const wk = nameKey(s).match(/^(수요|금요)(제자)?(예배)?$/); if (wk) return wk[1] + (wk[2] || '') + '예배';
   return t;
 }
-function isSvcLine(s, known) {
-  const t = attSvcNorm(s); if (!t) return false;
-  if (/^주일 \d부$/.test(t) || t === '라이프라인' || t === '개인 기도') return true;
-  if (/(모임|기도회|훈련|연습|리허설|성경공부|셀모임)$/.test(nameKey(s)) && nameKey(s).length <= 14) return true;
-  if ((known || []).some(k => nameKey(attSvcNorm(k)) === nameKey(t))) return true;
-  return /^(주일|수요|금요|화요|목요|토요|새벽|주중)\S{0,6}$/.test(nameKey(s)) && /예배|부$|기도회|워십/.test(nameKey(s));
-}
-// HB 가 메모장에 적던 꼴을 그대로 붙여 넣으면 칸으로 나눈다. 빈 줄로 사람을 가른다.
-//   이름 / 11/8 / 주일3부 / 처음부터 참석 / 맨 앞 자리 / 끝까지 참석 / 아내와 함께 / (그 밖은 메모)
-// 날짜도 예배도 없는 덩어리(머리말 '기록' 같은 것)는 사람으로 보지 않는다.
-function parseAttendText(text, today, known) {
-  const blocks = String(text || '').replace(/\r/g, '').split(/\n\s*\n/), out = []; let skipped = 0;
-  const yr = +String(today || '').slice(0, 4) || new Date().getFullYear();
-  for (const b of blocks) {
-    const lines = b.split('\n').map(x => x.trim()).filter(Boolean); if (!lines.length) continue;
-    const a = { name: '', date: '', svc: '', from: '', seen: '', to: '', seat: '', with: '', serve: '', memo: '' }, memo = [];
-    lines.forEach((raw, i) => {
-      const s = raw.replace(/^[(（]\s*/, '').replace(/\s*[)）]$/, '').trim(), k = nameKey(s);
-      let m;
-      if (!a.date && (m = k.match(/^(\d{1,2})[\/.월](\d{1,2})일?$/))) {
-        let d = ymd3(yr, +m[1], +m[2]);
-        if (today && d > ymdAdd(today, 31)) d = ymd3(yr - 1, +m[1], +m[2]);
-        a.date = d; return;
-      }
-      if (!a.svc && isSvcLine(s, known)) { a.svc = attSvcNorm(s); return; }
-      if (!a.from && /처음부터/.test(k)) { a.from = '처음부터'; return; }
-      if (!a.from && (m = s.match(/^(.{1,12}?)\s*부터(\s*참석)?$/))) { a.from = norm(m[1]) + '부터'; return; }
-      if (!a.seen && (m = s.match(/^(.{1,12}?)\s*(에)?\s*(보임|보였음|보였다|봤음)$/))) { a.seen = norm(m[1]); return; }   // '찬양 때 보임'
-      if (!a.to && /^끝까지(참석)?$/.test(k)) { a.to = '끝까지'; return; }
-      if (!a.to && /(나감|나가|먼저\s*감|일찍\s*감)/.test(s) && s.length <= 20) { a.to = s; return; }
-      if (!a.with && (m = s.match(/^(.{1,12}?)\s*(와|과|랑|이랑|하고)\s*함께$/))) { a.with = norm(m[1]); return; }
-      if (!a.seat && s.length <= 20 && /(자리|좌석|앞|뒤|뒷|옆|부스|라운지|발코니|2층|1층|로비|입구|창가|가운데|중앙)/.test(s)) { a.seat = s; return; }
-      if (i === 0 && !a.name && s.length <= 12 && !/\d/.test(s)) { a.name = s; return; }
-      memo.push(s);
-    });
-    a.memo = memo.join('\n');
-    if (!a.name || (!a.date && !a.svc)) { skipped++; continue; }
-    if (!a.date) a.date = today || '';
-    out.push(a);
-  }
-  return { items: out, skipped };
-}
 // 1108-A5 요즘 안 보이는 분 — 출석이 두 번 넘게 적힌 분(늘 오던 분) 가운데 마지막 출석이 기준(기본 14일) 넘게 지난 분. 오래된 순.
 const ATT_QUIET_DAYS = 14;
 function attQuiet(list, today, days) {
@@ -3099,6 +3079,68 @@ function nameGroups(all, fav, cell) {
   uniq((all || []).concat(fav || [], cell || [])).forEach(n => { const g = nameGroupOf(n); if (g) out[g].push(n); });
   const han = n => nameCho(n) >= 0 ? 0 : 1;
   ['g', 'n', 'o', 'j'].forEach(k => out[k].sort((a, b) => han(a) - han(b) || a.localeCompare(b, 'ko')));
+  return out;
+}
+// ── 1129-5 E 출석 탭 사람 찾기 (HB 2026-12-06) — 찾기 · 석 달(12주) 셈. 화면은 vAttend 의 srchHtml ──
+//    찾기는 띄어쓰기 무시 · 예전 이름('성도' 탭 '예전 이름' — peopleAliases)으로도 · 숨긴 분(peopleGone) 빼기. 이름으로 시작하는 것 먼저 → 가운데 든 것 → 예전 이름
+const SR_WEEKS = 12;
+function srchPeople(names, q, alias, gone) {
+  const qk = nameKey(q); if (!qk) return [];
+  const G = gone || {}, seen = new Map(), out = [];
+  const add = (n, via, sc) => { n = String(n == null ? '' : n).trim(); const k = nameKey(n); if (!k || G[k]) return; const o = seen.get(k); if (o) { if (sc < o.sc) o.sc = sc; return; } const x = { name: n, via: via || '', sc }; seen.set(k, x); out.push(x); };
+  (names || []).forEach(n => { const k = nameKey(n); if (k && k.includes(qk)) add(n, '', k.startsWith(qk) ? 0 : 1); });
+  Object.keys(alias || {}).forEach(ok => { if (ok.includes(qk)) add(alias[ok], ok, ok.startsWith(qk) ? 2 : 3); });
+  return out.sort((a, b) => a.sc - b.sc || nameKey(a.name).localeCompare(nameKey(b.name), 'ko')).map(x => ({ name: x.name, via: x.via }));
+}
+// 한 분의 출석 셈 — 이번 주까지 W 주(주일 시작). fromOrder = '언제 왔나' 알약 차례(밝음 → 어두움 차례로 쓴다)
+//  → { n, last, first, svc: [{svc, n}] 많은 순, top, weeks: 주 시작 날, week: 주마다 온 예배(많은 순), trend: flat · up · down · new · none, a, b(앞 · 뒤 절반 횟수),
+//      from: [{v, n}] (알약 차례 → 모르는 것은 많은 순), fromTop, fromN(적은 수), fromBlank(안 적은 수), streak(내리 온 주), gap(마지막 뒤 지난 주), missed(처음 온 뒤 빠진 주), with: [{name, n}], seat }
+function attSearchStats(list, name, today, fromOrder, weeks) {
+  const W = weeks || SR_WEEKS, mine = attendOf(list, name).filter(a => a.date && a.date <= today);
+  const cur = weekStartOf(today), wk0 = ymdAdd(cur, -7 * (W - 1)), wks = []; for (let i = 0; i < W; i++) wks.push(ymdAdd(wk0, 7 * i));
+  const win = mine.filter(a => a.date >= wk0), wi = d => Math.round(daysBetween(wk0, weekStartOf(d)) / 7);
+  const by = {}, first = {}, cells = {};
+  win.forEach((a, i) => { const s = norm(a.svc) || '출석'; if (!(s in by)) { by[s] = 0; first[s] = i; cells[s] = Array(W).fill(0); } by[s]++; cells[s][wi(a.date)]++; });
+  const svc = Object.keys(by).sort((x, y) => by[y] - by[x] || first[x] - first[y]).map(s => ({ svc: s, n: by[s] }));
+  const week = wks.map((w, i) => svc.filter(x => cells[x.svc][i]).map(x => x.svc));
+  const half = Math.floor(W / 2), a = win.filter(x => wi(x.date) < half).length, b = win.length - a;
+  const firstD = mine.reduce((m, x) => (!m || x.date < m ? x.date : m), ''), lastA = mine.reduce((m, x) => (!m || x.date > m.date ? x : m), null);
+  const trend = !win.length ? 'none' : firstD >= wk0 ? 'new' : (b - a >= 3 && b >= a * 1.5) ? 'up' : (a - b >= 3 && b <= a * .6) ? 'down' : 'flat';   // 작은 수의 오르내림은 꾸준으로(앞뒤 절반 차이 3번 넘게)
+  const FO = (fromOrder || []).map(norm), fc = {}, fs = {}; let fromBlank = 0;
+  win.forEach(x => { const v = norm(x.from), k = nameKey(v); if (!k) { fromBlank++; return; } if (!(k in fc)) { fc[k] = 0; fs[k] = v; } fc[k]++; });
+  const fi = k => { const j = FO.findIndex(o => nameKey(o) === k); return j < 0 ? 1e3 : j; };
+  const from = Object.keys(fc).sort((x, y) => fi(x) - fi(y) || fc[y] - fc[x]).map(k => ({ v: FO[fi(k)] || fs[k], n: fc[k] }));
+  const fromTop = from.reduce((m, x) => (!m || x.n > m.n ? x : m), null);
+  let streak = 0; for (let i = W - 1 - (week[W - 1].length ? 0 : 1); i >= 0 && week[i].length; i--) streak++;
+  const fw = firstD ? Math.max(0, Math.round(daysBetween(wk0, weekStartOf(firstD)) / 7)) : W, missed = [];
+  for (let i = fw; i < W - 1; i++) if (!week[i].length) missed.push(wks[i]);
+  const wc = {}, ws = {}, sc = {}, ss = {};
+  win.forEach(x => { attWithList(x.with).forEach(n => { const k = nameKey(n); if (!k || k === nameKey(name)) return; wc[k] = (wc[k] || 0) + 1; if (!ws[k]) ws[k] = n; });
+    const s = norm(x.seat), k = nameKey(s); if (k) { sc[k] = (sc[k] || 0) + 1; if (!ss[k]) ss[k] = s; } });
+  const withL = Object.keys(wc).filter(k => wc[k] >= 2).sort((x, y) => wc[y] - wc[x]).slice(0, 2).map(k => ({ name: ws[k], n: wc[k] }));
+  const sk = Object.keys(sc).filter(k => sc[k] >= 2).sort((x, y) => sc[y] - sc[x])[0];
+  return { n: win.length, last: lastA ? { date: lastA.date, svc: norm(lastA.svc) } : null, first: firstD, svc, top: svc[0] ? svc[0].svc : '', weeks: wks, week, trend, a, b,
+    from, fromTop: fromTop ? fromTop.v : '', fromTopN: fromTop ? fromTop.n : 0, fromN: win.length - fromBlank, fromBlank,
+    streak, gap: lastA ? Math.floor(daysBetween(lastA.date, today) / 7) : null, missed, with: withL, seat: sk ? ss[sk] : '' };
+}
+const SR_TREND = { flat: '꾸준 →', up: '늘어남 ↑', down: '줄어듦 ↓', new: '새로 오심', none: '석 달 없음' };
+// 펼친 카드 아래 문장 — 짐작 없이 셈에서 나온 것만
+function attInsightLines(st) {
+  const md = y => { const p = String(y).split('-'); return (+p[1]) + '/' + (+p[2]); }, out = [];
+  if (!st || !st.last) return ['출석 기록이 없습니다.'];
+  if (!st.n) out.push('석 달 동안 출석이 없습니다 — 마지막 ' + md(st.last.date));
+  else if (st.gap >= 2) out.push(st.gap + '주째 안 보이십니다 — 마지막 ' + md(st.last.date));
+  else {
+    if (st.missed.length === 1) out.push(md(st.missed[0]) + ' 주 한 번만 빠짐' + (st.streak >= 2 ? ' — 그 뒤 ' + st.streak + '주 내리 오심' : ''));
+    else if (st.missed.length === 2) out.push(st.missed.map(md).join(' · ') + ' 주 빠짐');
+    else if (!st.missed.length && st.streak >= 3) out.push(st.streak + '주 내리 오심');
+    else if (st.missed.length >= 3) out.push(st.weeks.length + '주 중 ' + st.week.filter(w => w.length).length + '주 오심' + (st.streak >= 2 ? ' — 요즘 ' + st.streak + '주 내리' : ''));
+  }
+  if (st.trend === 'new') out.push('처음 오신 날 ' + md(st.first));
+  const tail = [];
+  if (st.with.length) tail.push('자주 함께: ' + st.with.map(x => x.name).join(' · '));
+  if (st.seat) tail.push('자주 앉는 자리: ' + st.seat);
+  if (tail.length) out.push(tail.join(' · '));
   return out;
 }
 function attOptSetTime(o, v, t) {
@@ -5351,15 +5393,119 @@ function ngGo(k, fromSwipe) {
     }
   });
 })();
+// ── 1129-5 E 출석 탭 사람 찾기 (HB 2026-12-06 — 접힌 줄 = 12주 점 줄 + 알약 넷, 누르면 큰 카드: 12주 예배별 칸 · 숫자 넷 · 분포 막대 둘 · 달력 · 문장) ──
+//    판단(찾기 · 셈 · 문장)은 care-core 의 srchPeople · attSearchStats · attInsightLines. 여기는 그리기만 — 아무것도 저장하지 않는다
+const SR_PAL = ['var(--ac)', 'var(--mk-blue)', 'var(--mk-yellow)', 'var(--mk-purple)', 'var(--mk-orange)', 'var(--mk-pink)', 'var(--mk-red)', 'var(--mk-green)'];
+const SR_FROM = [88, 66, 48, 34, 24];   // 언제 오나 — 일찍 올수록 밝게(글자색 쪽 섞는 몫 %)
+const SR_MAX = 30;
+function srColors() {   // 예배 색 — 모든 출석에서 많이 쓴 예배부터 같은 차례(칸 그림 · 막대 · 달력 점이 같은 색)
+  const c = {}; AT().forEach(a => { const s = norm(a.svc) || '출석'; c[s] = (c[s] || 0) + 1; });
+  const m = {}; Object.keys(c).sort((x, y) => c[y] - c[x]).forEach((s, i) => { m[s] = SR_PAL[i] || 'var(--mk-gray)'; }); return m;
+}
+function srFromCol(i) { const p = SR_FROM[Math.min(i, SR_FROM.length - 1)]; return { bg: 'color-mix(in srgb,var(--tx) ' + p + '%,var(--paper))', fg: p >= 48 ? 'var(--paper)' : 'var(--tx)' }; }
+function srShort(s) { const m = String(s || '').match(/^주일\s*(\d)부$/); return m ? m[1] + '부' : String(s || '').replace(/예배$/, '') || '출석'; }
+function srList() { return srchPeople(attNames(), S.q, DATA.alias, DATA.gone).slice(0, SR_MAX + 1); }
+function srOpenKey(R) { if (S.srOpen && R.some(r => nameKey(r.name) === S.srOpen)) return S.srOpen; return R.length === 1 && S.srOpen !== '-' ? nameKey(R[0].name) : ''; }
+function srDots(st, C) { return '<span class="srdots" aria-hidden="true">' + st.week.map(w => '<i' + (w.length ? ' style="background:' + C[w[0]] + '"' : '') + '></i>').join('') + '</span>'; }
+function srPills(st) {
+  return '<span class="srpills"><span><b>' + st.n + '번</b> 석 달</span>' + (st.top ? '<span>주로 <b>' + esc(srShort(st.top)) + '</b></span>' : '') +
+    '<span class="tr-' + st.trend + '"><b>' + SR_TREND[st.trend] + '</b></span>' + (st.fromTop ? '<span>보통 <b>' + esc(st.fromTop) + '</b></span>' : '') + '</span>';
+}
+function srHead(r, st, open) {
+  const roles = rolesOf(r.name), last = st.last ? '마지막 ' + md(st.last.date) + (st.last.svc ? ' ' + esc(st.last.svc) : '') + ' · ' + relDay(st.last.date, today()) : '출석 기록 없음';
+  return '<button class="srh" data-act="srtog" data-v="' + esc(r.name) + '" aria-expanded="' + open + '"><span class="srn">' + nm(r.name) + (roles.length ? '<small>' + esc(roles.join(' · ')) + '</small>' : '') +
+    (st.gap >= 2 && st.n ? '<span class="srgap">' + st.gap + '주째</span>' : '') + '</span><span class="srs">' + last + (r.via ? ' · 예전 이름 \'' + esc(r.via) + '\'' : '') + '</span></button>';
+}
+function srRow(r, st, C) {
+  return '<div class="srr">' + srHead(r, st, false) + '<button class="srlink" data-act="attadd" data-v="' + esc(r.name) + '">+ 출석</button>' +
+    '<button class="srsub" data-act="srtog" data-v="' + esc(r.name) + '" tabindex="-1" aria-hidden="true">' + srDots(st, C) + srPills(st) + '</button></div>';
+}
+function srBar(parts, total, unit) {
+  return '<div class="srbar">' + parts.map(p => '<div style="flex:' + p.n + ';background:' + p.bg + ';color:' + p.fg + '">' + (p.n / total >= .07 ? p.n : '') + '</div>').join('') + '</div>' +
+    '<div class="srleg">' + parts.map((p, i) => '<span><i style="background:' + p.bg + '"></i>' + esc(p.label) + (i < 2 ? ' ' + Math.round(p.n * 100 / total) + '%' : '') + '</span>').join('') + (unit ? '<span class="dim">' + unit + '</span>' : '') + '</div>';
+}
+function srCal(name, st, C) {
+  const t = today(), ym = S.srMon && S.srOpen === nameKey(name) ? S.srMon : (st.last ? st.last.date : t).slice(0, 7), p = ym.split('-');
+  const by = {}; attendOf(AT(), name).forEach(a => { (by[a.date] || (by[a.date] = [])).push(norm(a.svc) || '출석'); });
+  return '<div class="srmon"><button class="ic" data-act="srmon" data-v="-1" aria-label="지난 달">' + IC.l + '</button><b>' + p[0] + '년 ' + (+p[1]) + '월</b><button class="ic" data-act="srmon" data-v="1" aria-label="다음 달">' + IC.r + '</button></div>' +
+    '<div class="srcal" data-noswipe data-ym="' + ym + '">' + ['일', '월', '화', '수', '목', '금', '토'].map(d => '<span class="dw">' + d + '</span>').join('') +
+    monthCells(ym).map(d => { const on = by[d], out = d.slice(0, 7) !== ym; return '<span class="' + (out ? 'out' : on ? 'on' : '') + (d === t ? ' t' : '') + '">' + (+d.slice(8)) +
+      '<u>' + (on && !out ? [...new Set(on)].slice(0, 3).map(s => '<i style="background:' + C[s] + '"></i>').join('') : '') + '</u></span>'; }).join('') + '</div>';
+}
+function srCard(r, st, C) {
+  const hm = st.svc.slice(0, 6), W = st.weeks.length;
+  let h = '<div class="srx" data-srk="' + esc(nameKey(r.name)) + '">' + srHead(r, st, true) + '<div class="srx-b">';
+  if (st.n) {
+    h += '<div class="srsec">' + W + '주 · 예배별</div><div class="srhm" style="grid-template-columns:34px repeat(' + W + ',1fr)">' + hm.map(x => '<span>' + esc(srShort(x.svc)) + '</span>' +
+      st.week.map(w => '<i' + (w.includes(x.svc) ? ' style="background:' + C[x.svc] + '"' : '') + '></i>').join('')).join('') + '</div>' +
+      '<div class="srhm-x"><span>' + md(st.weeks[0]) + '</span><span>이번 주</span></div>';
+    h += '<div class="srst"><div><b>' + st.n + '번</b><span>석 달</span></div><div><b>' + esc(st.top) + '</b><span>주로 (' + st.svc[0].n + '번)</span></div>' +
+      '<div><b class="tr-' + st.trend + '">' + SR_TREND[st.trend] + '</b><span>앞 ' + W / 2 + '주 ' + st.a + ' · 뒤 ' + W / 2 + '주 ' + st.b + '</span></div>' +
+      '<div><b>' + (st.fromTop ? esc(st.fromTop) : '—') + '</b><span>' + (st.fromTop ? '보통 이때 (' + st.fromN + '번 중 ' + st.fromTopN + ')' : '언제 왔나를 안 적음') + '</span></div></div>';
+    h += '<div class="srsec">어느 예배에 · 석 달 ' + st.n + '번</div>' + srBar(st.svc.map(x => ({ n: x.n, bg: C[x.svc], fg: 'var(--paper)', label: x.svc })), st.n);
+    if (st.fromN) h += '<div class="srsec">언제 오나 · 적은 ' + st.fromN + '번</div>' + srBar(st.from.map((x, i) => Object.assign({ n: x.n, label: x.v }, srFromCol(i))), st.fromN, st.fromBlank ? '빈 ' + st.fromBlank + '번은 안 적음' : '');
+  }
+  h += srCal(r.name, st, C) + '<div class="srins">' + attInsightLines(st).map(l => '<p>· ' + esc(l) + '</p>').join('') + '</div>' +
+    '<div class="srbt"><button class="btn" data-act="person" data-v="' + esc(r.name) + '">사람 화면</button><button class="btn pri" data-act="attadd" data-v="' + esc(r.name) + '">+ 출석 적기</button></div>';
+  return h + '</div></div>';
+}
+function srchHtml() {
+  const R = srList(), more = R.length > SR_MAX, list = R.slice(0, SR_MAX), C = srColors(), ok = srOpenKey(list), t = today(), FO = ATTO().from || [];
+  let h = '', run = '';
+  const flush = () => { if (run) h += '<div class="acard srlist">' + run + '</div>'; run = ''; };
+  list.forEach(r => { const st = attSearchStats(AT(), r.name, t, FO); if (nameKey(r.name) === ok) { flush(); h += srCard(r, st, C); } else run += srRow(r, st, C); });
+  flush();
+  if (!list.length) h += '<p class="empty">찾는 분이 없습니다.</p>';
+  if (more) h += '<p class="muted srmore">' + SR_MAX + '분까지 보입니다 — 더 적어 좁혀 주세요.</p>';
+  return h;
+}
+// 펼치기 · 접기 — 높이가 스르륵(접을 때 끝에서 덜컥 안 하게 padding · margin 도 함께)
+function srToggle(name) {
+  const k = nameKey(name), was = srOpenKey(srList().slice(0, SR_MAX)), open = was !== k;
+  const go = () => { S.srOpen = open ? k : '-'; S.srMon = ''; render(); if (!open || RM.matches) return; const b = document.querySelector('.srx[data-srk="' + CSS.escape(k) + '"] .srx-b'); if (!b) return;
+    const hh = b.offsetHeight; b.animate([{ height: 0, opacity: 0 }, { height: hh + 'px', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
+  const ob = was && document.querySelector('.srx[data-srk="' + CSS.escape(was) + '"] .srx-b');
+  if (!ob || RM.matches) return go();
+  ob.style.overflow = 'hidden';
+  ob.animate([{ height: ob.offsetHeight + 'px', opacity: 1 }, { height: 0, opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
+}
+// 달 넘기기 — 단추는 나가고(150ms) → 들어온다(300ms), 손가락은 따라간다(¼ 넘게 · 빠르면 40px)
+function srMonGo(d, fromSwipe) {
+  const cal = document.querySelector('.srcal'); if (!cal) return;
+  const ym = cal.dataset.ym, p = ym.split('-'), nd = new Date(+p[0], +p[1] - 1 + d, 1), nym = nd.getFullYear() + '-' + String(nd.getMonth() + 1).padStart(2, '0');
+  const swap = () => { S.srMon = nym; render(); const c = document.querySelector('.srcal'); if (c && !RM.matches) c.animate([{ opacity: 0, transform: 'translateX(' + (d * 28) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
+  if (RM.matches || fromSwipe) return swap();
+  cal.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-d * 28) + 'px)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = swap;
+}
+(function srCalSwipe() {
+  let x0 = 0, y0 = 0, t0 = 0, dx = 0, lock = null, el = null;
+  document.addEventListener('touchstart', e => { el = null; if (e.touches.length !== 1) return; const c = e.target.closest && e.target.closest('.srcal'); if (!c || e.touches[0].clientX < 28) return;
+    el = c; x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now(); dx = 0; lock = null; }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!el) return; const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+    if (lock === null && (Math.abs(mx) > 8 || Math.abs(my) > 8)) lock = Math.abs(mx) > Math.abs(my) ? 'x' : 'y';
+    if (lock !== 'x') return; e.preventDefault(); dx = mx;
+    el.style.transform = 'translateX(' + dx + 'px)'; el.style.opacity = String(1 - Math.min(.5, Math.abs(dx) / el.offsetWidth * .6));
+  }, { passive: false });
+  document.addEventListener('touchend', () => {
+    if (!el || lock !== 'x') { el = null; return; }
+    const c = el, w = c.offsetWidth, fast = Math.abs(dx) > 40 && Date.now() - t0 < 250; el = null;
+    if (Math.abs(dx) > w / 4 || fast) { const d = dx < 0 ? 1 : -1; c.animate([{ transform: 'translateX(' + dx + 'px)', opacity: c.style.opacity }, { transform: 'translateX(' + (-d * w) + 'px)', opacity: 0 }], { duration: 160, easing: 'ease-in', fill: 'forwards' }).onfinish = () => srMonGo(d, true); }
+    else c.animate([{ transform: 'translateX(' + dx + 'px)', opacity: c.style.opacity }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)' }).onfinish = () => { c.style.transform = ''; c.style.opacity = ''; };
+  });
+})();
 // 1108-C2 출석 탭 — 예전 '성도 탭 위 요약 칸 → 겹 화면 목록' 을 탭 하나로
 function vAttend() {
   const all = AT(), n = S.attN || 60, list = all.slice(0, n);
-  let h = head('출석', null, ['attpaste', '붙여 넣기', 'paste']) + '<div class="ph-body">';
+  let h = head('출석', null, ['search', '사람 찾기', 'search']) + '<div class="ph-body">';   // 1129-5 E 붙여 넣기 단추 자리에 사람 찾기 — 메모 붙여 넣기는 HB 가 아예 뺌(12/6)
+  if (S.searching) h += '<div class="srch"><span>' + IC.search + '</span><input id="q" placeholder="이름 찾기" value="' + esc(S.q) + '" autocomplete="off" enterkeyhint="search"></div>';
+  h += '<div id="results">';
+  if (S.searching && nameKey(S.q)) return h + srchHtml() + '</div>' + (S.layers.length ? '' : attPopHtml()) + '</div>' + nav();
   h += '<div class="acard">' + ngHtml(null) + '</div>' + omenuHtml(S.attTab);   // 1129-4c 시안 A — 구역마다 바탕 카드(HB 12/6)
     // 1129-4 F 이름 알약 묶음 — ★(바로 적을 분) · 셀 · 초성 넷. 누르면 그 이름이 든 출석 입력
   const quiet = attQuiet(all, today()).filter(o => !isGone(o.name));
   if (quiet.length) h += '<div class="acard"><div class="h-sec">요즘 안 보이는 분<small>' + ATT_QUIET_DAYS / 7 + '주 넘게 · 늘 오던 분</small></div>' + quiet.map(o => '<div class="todo" style="grid-template-columns:1fr auto"><button class="lab" data-act="person" data-v="' + esc(o.name) + '">' + nm(o.name) + '<small>마지막 ' + md(o.last) + (o.svc ? ' ' + esc(o.svc) : '') + ' · ' + Math.floor(o.days / 7) + '주째 · 출석 ' + o.n + '번</small></button><button class="send" data-act="b7person" data-v="' + esc(o.name) + '">BLOCK7</button></div>').join('') + '</div>';
-  if (!all.length) h += '<p class="empty">아직 출석 기록이 없습니다. 아래 "+" 로 한 분씩 적거나, 오른쪽 위 붙여 넣기로 메모를 그대로 넣어 보세요.<br>예배 · 부서 모임 · 개인 기도에 온 분을 적습니다. 시트의 \'출석\' 탭에만 저장됩니다.</p>';
+  if (!all.length) h += '<p class="empty">아직 출석 기록이 없습니다. 아래 "+" 로 한 분씩 적어 보세요.<br>예배 · 부서 모임 · 개인 기도에 온 분을 적습니다. 시트의 \'출석\' 탭에만 저장됩니다.</p>';
   // 1115-4 ② 날짜는 머리줄에만 — 그 아래는 예배 · 모임마다 한 줄, 이름은 적은 차례대로 가로로(빈칸으로 가름). 이름을 누르면 정보 팝업
   const days = []; list.forEach(a => { const d = days[days.length - 1]; if (d && d.date === a.date) d.items.push(a); else days.push({ date: a.date, items: [a] }); });
   if (days.length) h += '<div class="acard">';
@@ -5371,7 +5517,7 @@ function vAttend() {
   });
   if (days.length) h += '</div>';
   if (all.length > n) h += '<button class="send" data-act="attmore" style="margin-top:10px">더 보기 (' + (all.length - n) + ')</button>';
-  return h + (S.layers.length ? '' : attPopHtml()) + '</div>' + nav();
+  return h + '</div>' + (S.layers.length ? '' : attPopHtml()) + '</div>' + nav();
 }
 // 하루치 출석 → 예배 · 모임 묶음. 묶음 차례 = 그 묶음을 처음 적은 차례, 묶음 안 = 적은 차례(시트 줄 차례)
 function attSvcGroups(items) {
@@ -5894,11 +6040,6 @@ document.addEventListener('paste', e => {
   e.preventDefault(); talkPasteIn(L, t);
 });
 document.addEventListener('focusout', e => { if (e.target.dataset && e.target.dataset.optadd) setTimeout(() => { if (document.contains(e.target)) attOptCommit(e.target); }, 0); });
-function attPreviewHtml(L) {
-  const r = parseAttendText(L.form.paste, today(), attSvcOptions());
-  if (!r.items.length) return '<p class="hint">' + (norm(L.form.paste) ? '사람을 찾지 못했습니다. 이름 · 날짜(또는 예배) 를 줄마다 적고, 사람 사이는 빈 줄로 띄워 주세요.' : '') + '</p>';
-  return '<div class="h-sec">이렇게 적습니다<small>' + r.items.length + '명' + (r.skipped ? ' · 건너뜀 ' + r.skipped : '') + '</small></div><div class="tl">' + r.items.map(a => attRowHtml(Object.assign({ id: '' }, a), true)).join('') + '</div>';
-}
 // ── 1115-4 ③ 자리 배치(겹 화면 'seatmap') — 자리 알약을 가로 6칸 판에 놓는다. 판단은 care-core 의 seat* 가 한다 ──
 //   L.items = 고치는 중인 배치(사본) · L.base = 열 때 모양(바뀌었나 보려고) · L.sel = 고른 알약. '완료' 를 눌러야 저장한다(× 는 버림 — HB 11/15).
 //   ⚠️ 시트를 다 읽기 전에는 열지도 저장하지도 않는다 — 덜 읽은 알약 목록에 맞추면 놓아 둔 자리가 '없는 알약' 으로 빠진 채 저장된다(1115-X 와 같은 까닭).
@@ -6003,13 +6144,6 @@ document.addEventListener('keydown', e => {
   if (c.x >= 0 && c.y >= 0) { const why = seatWhyNot(L.items, it.n, c); if (why) toast(why, 2000); else { L.items = seatPut(L.items, it.n, c); seatDirty(L); } }
   render();
 });
-function lAttPaste(L) {
-  let h = lhead('출석 붙여 넣기', L) + '<div class="ph-body" style="padding-bottom:110px">';
-  h += '<p class="muted">메모장에 적던 꼴 그대로 붙여 넣으세요. 사람 사이는 빈 줄로 띄웁니다.<br>첫 줄 = 이름, 그다음 날짜(11/8) · 예배 · 모임 · 처음부터/헌금부터 · 끝까지/나감 · 자리 · ○○와 함께 — 나머지는 메모가 됩니다.</p>';
-  h += '<div class="fld"><textarea class="inp" data-f="paste" rows="9" placeholder="김하늘&#10;11/8&#10;주일 3부&#10;처음부터 참석&#10;맨 앞 자리&#10;끝까지 참석" aria-label="붙여 넣을 메모">' + esc(L.form.paste) + '</textarea></div>';
-  h += '<div id="attPrev">' + attPreviewHtml(L) + '</div>';
-  return h + '</div><div class="ph-foot"><button class="btn pri" data-act="attpastesave">완료</button></div>';
-}
 // ── 1129-3 D 지금 예배만 펼치기 · '언제 왔나 · 보였나' 미리 고르기 (판단은 care-core 의 svcPreFill · svcNowList · pillFold) ──
 // 새 출석 · 날짜가 오늘일 때만. '지금' 은 창을 연 때(L.at) — 쓰는 동안 시간이 지나도 접힘이 바뀌지 않게
 function attNowOk(L) { return !!L && L.type === 'attedit' && !L.id && L.form.date === today() && !optsWait(); }
@@ -6075,14 +6209,6 @@ async function saveAttend(L) {
     const pr = rc.changes.length ? await personRolesSave(rc.changes) : false;
     toast(n ? '고쳤습니다\n' + n + '칸' + (pr ? '\n성도 탭 소속 · 역할도 고쳤습니다' : '') : pr ? '성도 탭의 소속 · 역할을 고쳤습니다' : '바뀐 것이 없습니다');
   }
-  await loadData(true);
-}
-async function saveAttPaste(L) {
-  const r = parseAttendText(L.form.paste, today(), attSvcOptions());
-  if (!r.items.length) { toast('적을 사람을 찾지 못했습니다'); return; }
-  if (r.items.length > 30) { toast('한 번에 30명까지 적습니다\n나눠서 붙여 넣어 주세요'); return; }
-  const n = await attWriteNew(r.items); L.dirty = false; showTabAfter('attend'); closeLayer(true);
-  toast('출석 ' + n + '명을 적었습니다\n' + r.items.map(a => a.name).join(', '));
   await loadData(true);
 }
 
@@ -7595,7 +7721,7 @@ addEventListener('resize', () => { if (document.querySelector('.sk-c')) skFrame(
 
 // ───────────────────────────── 그리기 · 전환 ─────────────────────────────
 const VIEWS = { list: vList, attend: vAttend, people: vPeople, plan: vPlan, week: vWeek, month: vMonth, collect: vCollect };
-const LAYERS = { detail: lDetail, person: lPerson, pedit: lPEdit, evedit: lSigiEdit, settings: lSettings, c0: lC0, edit: lEdit, trash: lTrash, attrs: lAttrs, planedit: lPlanEdit, b7send: lB7Send, attedit: lAttEdit, attpaste: lAttPaste, cellpick: lCellPick, imp: lImp, glance: lGlance, inbox: lInbox, meet: lMeet, seatmap: lSeatMap, seatsee: lSeatSee };
+const LAYERS = { detail: lDetail, person: lPerson, pedit: lPEdit, evedit: lSigiEdit, settings: lSettings, c0: lC0, edit: lEdit, trash: lTrash, attrs: lAttrs, planedit: lPlanEdit, b7send: lB7Send, attedit: lAttEdit, cellpick: lCellPick, imp: lImp, glance: lGlance, inbox: lInbox, meet: lMeet, seatmap: lSeatMap, seatsee: lSeatSee };
 function ready() { return USER && G.connected && saved().sheet && DATA.state === 'ok' && DATA.model; }
 let animating = false;
 function render() {
@@ -7680,7 +7806,7 @@ function closeLayer(force) {
   const lay = $('layers'), el = lay.lastElementChild; if (!S.layers.length) return;
   const top = topLayer();
   if (top.type === 'imp' && top.running) { toast('저장하는 중입니다 — 끝날 때까지 기다려 주세요'); return; }
-  if (!force && ['edit', 'planedit', 'attedit', 'attpaste', 'imp', 'seatmap', 'pedit', 'evedit'].includes(top.type) && top.dirty && !confirm(top.type === 'seatmap' ? SEAT_DROP_ASK : top.type === 'imp' ? (top.failed ? '일부만 저장된 채로 닫을까요?\n✓ 표시된 것은 시트에 들어가 있습니다.' : '붙여 넣은 것을 저장하지 않고 닫을까요?') : '적던 내용을 버릴까요?')) return;
+  if (!force && ['edit', 'planedit', 'attedit', 'imp', 'seatmap', 'pedit', 'evedit'].includes(top.type) && top.dirty && !confirm(top.type === 'seatmap' ? SEAT_DROP_ASK : top.type === 'imp' ? (top.failed ? '일부만 저장된 채로 닫을까요?\n✓ 표시된 것은 시트에 들어가 있습니다.' : '붙여 넣은 것을 저장하지 않고 닫을까요?') : '적던 내용을 버릴까요?')) return;
   const done = () => { S.layers.pop(); S.menu = null; S.attPop = null; render(); };
   if (!el || RM.matches) return done();
   el.animate([{ transform: 'none' }, { transform: 'translateX(100%)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = done;
@@ -7755,7 +7881,7 @@ document.addEventListener('submit', async e => {
 });
 function searchInput(e) {
   if (e.target.id !== 'q' || e.isComposing) return;
-  S.q = e.target.value;
+  S.q = e.target.value; if (S.view === 'attend') { S.srOpen = ''; S.srMon = ''; }   // 1129-5 E 찾는 말이 바뀌면 펼침은 새로(한 분이면 저절로 펼침)
   const tmp = document.createElement('div'); tmp.innerHTML = VIEWS[S.view]();
   const nr = tmp.querySelector('#results'), or = $('results');
   if (nr && or) or.replaceWith(nr); else render();
@@ -7782,9 +7908,8 @@ document.addEventListener('change', e => {
 document.addEventListener('input', e => {
   const f = e.target.dataset && e.target.dataset.f, L = topLayer();
   if (f && L && L.type === 'imp') { if (f === 'ipaste') L.paste = e.target.value; if (f === 'lkq') { L.lkq = e.target.value; const sg = $('lkSugg'); if (sg) sg.innerHTML = lkSuggHtml(L); } return; }
-  if (!f || !L || (L.type !== 'edit' && L.type !== 'planedit' && L.type !== 'b7send' && L.type !== 'attedit' && L.type !== 'attpaste')) return;
+  if (!f || !L || (L.type !== 'edit' && L.type !== 'planedit' && L.type !== 'b7send' && L.type !== 'attedit')) return;
   if (f === 'roleAdd') { if (L.rk) { L.rk.typed = e.target.value; L.dirty = true; } return; }   // 1122-K 직접 적기 — Enter · 칸을 떠날 때 알약으로
-  if (L.type === 'attpaste') { L.form[f] = e.target.value; L.dirty = !!norm(e.target.value); const pv = $('attPrev'); if (pv) pv.innerHTML = attPreviewHtml(L); return; }
   if (L.type === 'attedit') {
     L.dirty = true;
     if (f === 'with' && e.target.dataset.etc) {   // 1115-5 3 직접 적은 이름들 + 알약으로 고른 이름들
@@ -7932,7 +8057,8 @@ document.addEventListener('click', e => {
   if (a === 'ngpick') { const L = topLayer(); if (L && L.type === 'attedit') { const s0 = L.form.svc; attNameAdd(L, [v], true); if (!L.id && L.form.svc !== s0) attPreApply(L); render(); } return; }   // 버릇으로 모임이 골라지면 미리 고르기도(attpick 과 같게)
   if (a === 'ngcellall') { const L = topLayer(), g = (CELLS.groups || []).find(x => String(x.id) === v); if (L && L.type === 'attedit' && g) { const ppl = cellPeople(g); attNameAdd(L, ppl); render(); toast(cellLabel(g) + ' ' + ppl.length + '명을 넣었습니다\n안 오신 분은 다시 눌러 빼 주세요'); } return; }
   if (a === 'attopen') { if (v) openAttEdit(v); return; }
-  if (a === 'attpaste') { openLayer('attpaste', { form: { paste: '' } }); return; }
+  if (a === 'srtog') { srToggle(v); return; }   // 1129-5 E
+  if (a === 'srmon') { srMonGo(+v); return; }
   if (a === 'attmore') { S.attN = (S.attN || 60) + 60; render(); return; }
   if (a === 'attall') { const L = topLayer(); if (L && L.type === 'person') { L.attAll = true; render(); } return; }
   if (a === 'aone' || a === 'attpick') {
@@ -8010,7 +8136,6 @@ document.addEventListener('click', e => {
     if (L.form[kk] === vv) L.form[kk] = norm(nv); render(); return;
   }
   if (a === 'attsave') { const L = topLayer(); if (L && L.type === 'attedit') busy(async () => { try { await saveAttend(L); } catch (e) { toast('출석을 저장하지 못했습니다\n' + e.message); } }); return; }
-  if (a === 'attpastesave') { const L = topLayer(); if (L && L.type === 'attpaste') busy(async () => { try { await saveAttPaste(L); } catch (e) { toast('출석을 적지 못했습니다\n' + e.message); } }); return; }
   if (a === 'attdel') {
     const at = AT().find(x => x.id === v); if (!at) return;
     if (!confirm('이 출석 기록을 지울까요?\n' + at.name + ' · ' + md(at.date) + ' ' + (at.svc || ''))) return;
@@ -8227,7 +8352,7 @@ function swEnd(el, close, mode) {
   const back = () => { el.style.transition = 'transform .26s cubic-bezier(.22,.8,.24,1)'; el.style.transform = ''; setTimeout(() => { el.style.transition = ''; }, 280); };
   if (!close) return back();
   const top = topLayer();
-  if (top && ['edit', 'planedit', 'attedit', 'attpaste', 'seatmap'].includes(top.type) && top.dirty && !confirm(top.type === 'seatmap' ? SEAT_DROP_ASK : '적던 내용을 버릴까요?')) return back();
+  if (top && ['edit', 'planedit', 'attedit', 'seatmap'].includes(top.type) && top.dirty && !confirm(top.type === 'seatmap' ? SEAT_DROP_ASK : '적던 내용을 버릴까요?')) return back();
   el.style.transition = 'transform .2s ease-in'; el.style.transform = mode === 'x' ? 'translateX(100%)' : 'translateY(100%)';
   setTimeout(() => { el.style.transition = ''; S.layers.pop(); S.menu = null; S.attPop = null; render(); }, 210);
 }
