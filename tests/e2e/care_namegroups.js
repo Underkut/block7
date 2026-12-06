@@ -7,6 +7,7 @@
 //  ⑤ 손가락 따라 넘기기 — 왼쪽으로 밀면 다음 묶음 · 짧게 밀면 제자리 · 맨 앞에서 오른쪽은 고무줄(그대로) · 왼쪽 가장자리는 건드리지 않음
 //  ⑦ 설정의 보관 기준 — 기준 앞 기록뿐인 분은 초성 묶음에서 뺌(1206-3)
 //  ⑧ 묶음 판 아래 손잡이로 판 높이 조정(1206-3)
+//  ⑪ 복수 선택(1206-5) — 길게 누름 · 우클릭 = 시작 · 그 뒤는 눌러 더하고 빼기 · 출석 적기 (n) · 끌어서 버리기 영역에 놓으면 ★ 에서 빠짐(셀 · 초성에는 영역이 없음)
 //  ⑥ 오류 없음
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -25,6 +26,8 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   SHEET.tabs.push({ id: 72, title: '출석', cols: 26, rows: [H].concat(['가온', '까치', '나래', '시온', '아라', '자람', '하늘', 'Kate'].map((n, i) => row('T' + i, n))) });
   const ctx = await b.newContext({ viewport: { width: 390, height: 860 }, hasTouch: true, timezoneId: 'Asia/Seoul' });
   const page = await ctx.newPage();
+  const cdp = await ctx.newCDPSession(page);
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
   page.errs = []; page.on('pageerror', e => page.errs.push(e.message));
   page.on('dialog', d => d.accept());
   await page.route(/.*/, r => (r.request().url().startsWith('file:') ? r.continue() : route(r)));
@@ -183,6 +186,74 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.click(LY + ' .ngtabs [data-v="star"]'); await page.waitForTimeout(250);
   eq('⑩ ④ 입력 창 ★ — 한 줄에 다섯', await five(LY), [5, true, true]);
   await page.evaluate(() => { S.layers = []; ATTO(); render(); }); await page.waitForTimeout(200);
+
+
+  // ⑪ 1206-5 복수 선택 · ★ 에서 끌어 빼기
+  await page.evaluate(() => { S.layers = []; S.view = 'attend'; S.ngTab = 'star'; S.ms = []; DATA.attOpts = Object.assign({}, DATA.attOpts, { fav: ['하늘', '나래', '가온', '시온'] }); render(); }); await page.waitForTimeout(300);
+  const PIL = (n, tab) => '#app .ngpane [data-act="favgo"][data-v="' + n + '"]';
+  const ctr = sel => page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, sel);
+  const tap = async n => { const c = await ctr(PIL(n)); await touch('touchStart', c.x, c.y); await page.waitForTimeout(60); await touch('touchEnd'); await page.waitForTimeout(250); };
+  const hold = async n => { const c = await ctr(PIL(n)); await touch('touchStart', c.x, c.y); await page.waitForTimeout(650); return c; };
+  const st = () => page.evaluate(() => ({ ms: S.ms.slice(), layer: topLayer() ? topLayer().type : '', bar: document.getElementById('msbar') ? [document.getElementById('msbar').classList.contains('on'), document.getElementById('msbar').textContent.replace(/\s+/g, ' ').trim()] : null, menu: document.querySelectorAll('.omenu').length }));
+  let c = await hold('나래'); await touch('touchEnd'); await page.waitForTimeout(350);
+  let q = await st();
+  eq('⑪ ★ 알약을 길게 누르면 복수 선택 시작(그 알약이 골라진 채) · 입력 창도 하단 메뉴도 안 뜸', [q.ms, q.layer, q.menu, q.bar], [['나래'], '', 0, [true, '출석 적기 (1)⋯취소']]);
+  eq('⑪ 골라진 알약은 aria-pressed · 다른 알약은 false', await page.$$eval('#app .ngpane [data-act="favgo"]', x => x.map(e => e.dataset.v + ':' + e.getAttribute('aria-pressed'))), ['하늘:false', '나래:true', '가온:false', '시온:false']);
+  await tap('하늘'); q = await st();
+  eq('⑪ 그 뒤는 그냥 눌러 더함 · 입력 창은 안 열림 · 단추 숫자가 따라감', [q.ms, q.layer, q.bar[1]], [['나래', '하늘'], '', '출석 적기 (2)취소']);
+  await tap('하늘'); q = await st();
+  eq('⑪ 다시 누르면 해제', q.ms, ['나래']);
+  await tap('하늘');
+  await page.click('#app .ngtabs [data-v="j"]'); await page.waitForTimeout(300);
+  q = await st();
+  eq('⑪ 탭(묶음)을 바꿔도 선택 · 단추 유지', [q.ms, q.bar[0]], [['나래', '하늘'], true]);
+  await tap('자람'); q = await st();
+  eq('⑪ 다른 묶음(ㅈ-ㅎ)의 알약도 같은 모음에 쌓임 · 그 알약은 눌린 모양', [q.ms, await page.$eval(PIL('자람'), e => e.getAttribute('aria-pressed'))], [['나래', '하늘', '자람'], 'true']);
+  await page.click('#app [data-act="msgo"], #msbar [data-act="msgo"]'); await page.waitForTimeout(400);
+  q = await st();
+  eq('⑪ 출석 적기 (3) → 입력 창 이름 칸에 쉼표로 · 선택은 비고 단추 사라짐', [q.layer, await name(), q.ms, q.bar[0]], ['attedit', '나래, 하늘, 자람', [], false]);
+  await page.evaluate(() => { S.layers = []; S.ngTab = 'g'; render(); }); await page.waitForTimeout(300);
+  c = await hold('가온'); await touch('touchEnd'); await page.waitForTimeout(350);
+  q = await st();
+  eq('⑪ 초성 묶음(ㄱ)의 알약도 길게 누르면 복수 선택 시작 · 취소로 끝', [q.ms, q.bar[0]], [['가온'], true]);
+  await page.click('#msbar [data-act="mscancel"]'); await page.waitForTimeout(300);
+  q = await st();
+  eq('⑪ 취소 → 선택 비움 · 단추 사라짐 · 알약 눌린 모양 해제', [q.ms, q.bar[0], await page.$$eval('#app .ngpane [aria-pressed]', x => x.length)], [[], false, 0]);
+  await page.click(PIL('가온'), { button: 'right' }); await page.waitForTimeout(250);
+  eq('⑪ 우클릭(마우스)도 복수 선택 시작', (await st()).ms, ['가온']);
+  await page.click(PIL('가온')); await page.waitForTimeout(250); q = await st();
+  eq('⑪ 선택 중 마우스 클릭 = 해제 · 0 이 되면 모드 끝(그냥 누르면 다시 바로 입력)', [q.ms, q.bar[0], q.layer], [[], false, '']);
+  await page.click(PIL('가온')); await page.waitForTimeout(350);
+  eq('⑪ 선택이 없을 때 그냥 누르면 예전처럼 바로 입력 창', [(await st()).layer, await name()], ['attedit', '가온']);
+  await page.evaluate(() => { S.layers = []; S.ngTab = 'star'; render(); }); await page.waitForTimeout(300);
+
+  // 끌어서 버리기 영역
+  const zone = () => page.evaluate(() => { const z = document.getElementById('msdrop'); if (!z) return null; const r = z.getBoundingClientRect(); return { on: z.classList.contains('on'), hot: z.classList.contains('hot'), x: r.x + r.width / 2, y: r.y + r.height / 2, w: Math.round(r.width), h: Math.round(r.height), vh: innerHeight }; });
+  eq('⑪ 아무것도 안 들었을 땐 버리기 영역이 없다(또는 꺼져 있음)', (await zone()) === null || !(await zone()).on, true);
+  c = await hold('시온');
+  let z = await zone();
+  eq('⑪ ★ 알약을 들면 화면 중앙 아래쪽(높이의 3분의 2 언저리)에 둥근 네모 영역이 나타남', [z.on, Math.abs(z.x - 195) < 3, z.y > z.vh * .6 && z.y < z.vh * .78, z.h < 120 && z.w < 300], [true, true, true, true]);
+  for (let i = 1; i <= 12; i++) { await touch('touchMove', c.x + (z.x - c.x) * i / 12, c.y + (z.y - c.y) * i / 12); await page.waitForTimeout(30); }
+  z = await zone();
+  eq('⑪ 영역 위로 가면 진해짐(hot) · 그림자가 손가락을 따라옴', [z.hot, await page.$$eval('.msghost', x => x.length)], [true, 1]);
+  await touch('touchEnd'); await page.waitForTimeout(600);
+  eq('⑪ 영역 위에서 놓으면 ★ 에서 빠짐 · 영역 · 그림자 사라짐 · 입력 창 안 열림', [await page.evaluate(() => ATTO().fav), (await zone()).on, await page.$$eval('.msghost', x => x.length), (await st()).layer], [['하늘', '나래', '가온'], false, 0, '']);
+  eq('⑪ 되돌리기 토스트(시온 · ★ 에서 뺐습니다 · 되돌리기)', (await page.$$eval('.toast', x => x.map(e => e.textContent.replace(/\s+/g, ' ')))), ['시온 ★ 에서 뺐습니다되돌리기']);
+  await page.click('.toast-act'); await page.waitForTimeout(500);
+  eq('⑪ 되돌리기 → 있던 자리(맨 끝)로 돌아옴', await page.evaluate(() => ATTO().fav), ['하늘', '나래', '가온', '시온']);
+  // 순서 바꾸기는 그대로 — 영역 밖에서 놓으면 영역 없이 순서만
+  c = await hold('시온');
+  const t1 = await ctr(PIL('하늘'));
+  for (let i = 1; i <= 8; i++) { await touch('touchMove', c.x + (t1.x - c.x) * i / 8, c.y + (t1.y - c.y) * i / 8); await page.waitForTimeout(40); }
+  await touch('touchEnd'); await page.waitForTimeout(600);
+  const f2 = await page.evaluate(() => ATTO().fav);
+  eq('⑪ 영역 밖에서 놓으면 예전처럼 순서만 바뀜(빠지지 않음)', [f2.length, f2.slice().sort().join(), f2[0] === '시온' || f2.indexOf('시온') < 3], [4, '가온,나래,시온,하늘', true]);
+  // 셀 · 초성 묶음은 영역이 안 뜬다
+  await page.evaluate(() => { S.ngTab = 'g'; S.ms = []; render(); }); await page.waitForTimeout(300);
+  c = await hold('가온');
+  eq('⑪ 초성 묶음 알약을 들어도 버리기 영역은 안 뜸', [(await zone()) === null || !(await zone()).on], [true]);
+  await touch('touchEnd'); await page.waitForTimeout(350);
+  await page.evaluate(() => { S.ms = []; msSync(); S.layers = []; S.ngTab = 'star'; render(); }); await page.waitForTimeout(200);
 
   eq('⑥ 오류 없음', page.errs, []);
   await b.close();
