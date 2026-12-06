@@ -149,6 +149,27 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('⑧ 처음 높이 = 196px(예전 그대로)', await ph(), 196);
   await page.evaluate(() => { DATA.attOpts = window._ao0; render(); });
 
+  // ⑨ 1206-3 ② 이미 있는 이름 토스트 · ④ 고른 탭 다시 누르면 접기/펴기 · ⑤ 요즘 안 보이는 분 접기
+  await page.evaluate(() => { S.layers = []; S.view = 'attend'; S.ngTab = 'star'; save({ ngFold: false, quietFold: false }); render(); }); await page.waitForTimeout(300);
+  await page.click('#app .ngtabs [data-v="star"]'); await page.waitForTimeout(400);
+  eq('⑨ 고른 탭을 다시 누르면 판 접힘(손잡이도 숨음) · 이 기기에 저장 · 계정 칸 아님', [await page.$$eval('#app .ngpane', x => x.length), await page.$$eval('#app .nghandle', x => x.length), await page.evaluate(() => [saved().ngFold, CFG_FIELDS.includes('ngFold')])], [0, 0, [true, false]]);
+  await page.click('#app .ngtabs [data-v="star"]'); await page.waitForTimeout(400);
+  eq('⑨ 한 번 더 누르면 펴짐', [await page.$$eval('#app .ngpane', x => x.length), await page.$$eval('#app .nghandle', x => x.length)], [1, 1]);
+  await page.click('#app .ngtabs [data-v="star"]'); await page.waitForTimeout(400);
+  await page.click('#app .ngtabs [data-v="g"]'); await page.waitForTimeout(500);
+  eq('⑨ 접혀 있을 때 다른 탭을 누르면 펴면서 그 탭으로', [await page.$$eval('#app .ngpane', x => x.length), await page.evaluate(() => [S.ngTab, saved().ngFold])], [1, ['g', false]]);
+  await page.evaluate(() => { S.ngTab = 'star'; render(); }); await page.waitForTimeout(200);
+  const nFav = await page.evaluate(() => (ATTO().fav || []).length);
+  await page.click('#app [data-act="aoptadd"]'); await page.waitForTimeout(200);
+  await page.fill('#app [data-optadd="fav"]', '하 늘'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  eq('⑨ ② 출석 탭 위 ★ — 이미 있는 이름(띄어쓰기만 달라도) 토스트 · 더해지지 않음', [await page.evaluate(() => (ATTO().fav || []).length), await page.evaluate(() => (document.querySelector('.toast') || {}).textContent || '')], [nFav, '이미 있는 이름입니다\n하늘']);
+  await page.evaluate(() => { openAttEdit(null, ''); }); await page.waitForTimeout(300);
+  await page.click(LY + ' .ngtabs [data-v="star"]'); await page.waitForTimeout(250);
+  await page.click(LY + ' .ngpane [data-act="aoptadd"]'); await page.waitForTimeout(200);
+  await page.fill(LY + ' [data-optadd="fav"]', '나래'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
+  eq('⑨ ② 입력 창 ★ — 이미 있는 이름이면 이름 칸에 넣어 줌 · 목록은 그대로', [await name(), await page.evaluate(() => (ATTO().fav || []).length)], ['나래', nFav]);
+  await page.evaluate(() => { S.layers = []; render(); }); await page.waitForTimeout(200);
+
   eq('⑥ 오류 없음', page.errs, []);
   await b.close();
   console.log('\n결과: 통과 ' + pass + ' / 실패 ' + fail);
