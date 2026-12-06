@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-8 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-9 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -325,6 +325,13 @@ svg.qb{width:14px;height:14px;stroke:var(--ac);fill:none;stroke-width:1.6;stroke
 .hue-leg div{display:flex;justify-content:space-between;gap:8px}
 .hue-leg small{color:var(--tx3);font-size:12px}
 .pills .opt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.msbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,28px);display:flex;gap:6px;align-items:center;padding:6px;background:var(--paper);border-radius:999px;box-shadow:var(--shadow);z-index:30;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.22,.8,.24,1),opacity .25s}
+.msbar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.msbar button{border:0;background:none;font:inherit;font-size:14px;padding:10px 16px;border-radius:999px;color:var(--tx2);cursor:pointer}.msbar .go{background:var(--ac);color:var(--on-ac);font-weight:600}.msbar .mo{padding:10px 12px}
+.msdrop{position:fixed;left:50%;top:68%;width:min(60vw,232px);height:78px;margin:-39px 0 0;transform:translateX(-50%) scale(.9);border-radius:24px;background:rgba(220,38,38,.2);border:1.5px dashed rgba(220,38,38,.65);color:#b91c1c;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;z-index:35;transition:opacity .25s,transform .3s cubic-bezier(.22,.8,.24,1),background .15s}
+.msdrop.on{opacity:1;transform:translateX(-50%) scale(1)}.msdrop.on.hot{background:rgba(220,38,38,.46);transform:translateX(-50%) scale(1.06);color:#7f1d1d}
+.opt.msghost{position:fixed;left:0;top:0;z-index:36;pointer-events:none;box-shadow:var(--shadow);background:var(--paper);border-color:var(--ac)}
+@media (prefers-reduced-motion:reduce){.msbar,.msdrop{transition:none}}
 .opt.lift{transform:scale(1.08);box-shadow:var(--shadow);background:var(--paper);border-color:var(--ac);position:relative;z-index:2;transition:transform .12s var(--ease)}
 body.dragging{cursor:grabbing}
 .pills .inp.optadd{width:auto;flex:0 1 150px;min-width:90px;padding:6px 12px;border-radius:999px;margin:0}
@@ -1143,7 +1150,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-8';
+const APP_VERSION = 'v. 26-1206-9';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -4662,7 +4669,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 // ───────────────────────────── 화면 상태 ─────────────────────────────
-const S = { keep: new Set(), attTab: { type: 'atttab', form: {}, omenu: null, adding: null }, show: [], tvShut: {}, detOpen: {}, view: (v => ['list', 'attend', 'people', 'week', 'month', 'plan', 'collect'].includes(v) ? v : 'list')(savedRaw().view), newBox: false, layers: [], filt: { act: [], tag: [], role: [], method: [], depth: [], src: [] }, quick: '', q: '', searching: false,
+const S = { ms: [], keep: new Set(), attTab: { type: 'atttab', form: {}, omenu: null, adding: null }, show: [], tvShut: {}, detOpen: {}, view: (v => ['list', 'attend', 'people', 'week', 'month', 'plan', 'collect'].includes(v) ? v : 'list')(savedRaw().view), newBox: false, layers: [], filt: { act: [], tag: [], role: [], method: [], depth: [], src: [] }, quick: '', q: '', searching: false,
   wk: 0, mo: today().slice(0, 7), mday: today(), gRole: '', attrK: 'tag', gopen: {}, sheet: false, acc: 'act', pSort: 'old', showArch: false, menu: null };
 const TABS_NAV = [['list', '심방', 'n_list'], ['attend', '출석', 'n_att'], ['people', '성도', 'n_people'], ['week', '달력', 'n_cal'], ['plan', '계획', 'n_plan'], ['collect', '한눈에', 'n_collect']];   // 1108-C2 출석은 제 탭
 // 1115-X 시트를 다 읽기 전에도 입력 창이 선다 — 그동안은 빈 모형(기록 0건)을 돌려준다. '다 읽었나' 는 ready() · DATA.state 로 본다
@@ -5432,11 +5439,11 @@ function ngH() { const h = +saved().ngH || 0; return h ? Math.max(NG_H.min, Math
   document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
   document.addEventListener('dblclick', e => { const h = e.target.closest && e.target.closest('.nghandle'); if (!h) return; save({ ngH: 0 }); const p = h.parentNode.querySelector('.ngpane'); if (p) p.style.maxHeight = ''; toast('묶음 판을\n처음 높이로 돌렸습니다'); });
 })();
-function ngPill(n, L, on) { return L ? '<button class="opt" data-act="ngpick" data-v="' + esc(n) + '" aria-pressed="' + !!on + '">' + nm(n) + '</button>' : '<button class="opt" data-act="favgo" data-v="' + esc(n) + '">' + nm(n) + '</button>'; }
+function ngPill(n, L, on) { return L ? '<button class="opt" data-act="ngpick" data-v="' + esc(n) + '" aria-pressed="' + !!on + '">' + nm(n) + '</button>' : '<button class="opt" data-act="favgo" data-v="' + esc(n) + '"' + msAria(n) + '>' + nm(n) + '</button>'; }
 function ngPaneHtml(k, L) {
   const fav = ATTO().fav || [], inL = new Set(L ? splitNames(L.form.name).map(nameKey) : []), pill = n => ngPill(n, L, inL.has(nameKey(n)));
   const empty = t => '<p class="ngempty">' + t + '</p>';
-  if (k === 'star' && !L) return '<div class="favs"><div class="opts pills" data-k="fav">' + fav.map(n => '<button class="opt" data-act="favgo" data-k="fav" data-v="' + esc(n) + '">' + nm(n) + '</button>').join('') + plusHtml(S.attTab, 'fav', '바로 적을 분', false, true) + '</div>' +
+  if (k === 'star' && !L) return '<div class="favs"><div class="opts pills" data-k="fav">' + fav.map(n => '<button class="opt" data-act="favgo" data-k="fav" data-v="' + esc(n) + '"' + msAria(n) + '>' + nm(n) + '</button>').join('') + plusHtml(S.attTab, 'fav', '바로 적을 분', false, true) + '</div>' +
     (fav.length ? '' : empty('+ 로 자주 적는 분을 더해 두면 눌러서 바로 출석을 적습니다.')) + '</div>';
   if (k === 'cell') {
     if (CELLS.state === 'idle') { setTimeout(() => { if (CELLS.state === 'idle') loadCells(); }, 0); return empty('셀 명단을 읽는 중…'); }
@@ -6093,14 +6100,15 @@ function attOptCommit(inp) {
 // 끌어 옮기기 · 길게 누르기 (손가락: 0.45초 누르면 들리며 **그 자리에서 메뉴**(HB 11/22 — 뗄 때 말고) → 이어서 끌면 메뉴를 닫고 옮기기 / 마우스: 바로 끌기, 오른쪽 단추 = 메뉴)
 // 구분 · 태그 · 할 일(ftog)도 옮긴다(1122-K K2) — 그 차례는 폼 선택지 차례(attrReorder)
 const DR = { t: 0, el: null, k: '', lifted: false, moved: false, mouse: false, x: 0, y: 0, eat: false, menu: null };
-function drReset() { clearTimeout(DR.t); if (DR.el) DR.el.classList.remove('lift'); if (DR.tg) DR.tg(); Object.assign(DR, { t: 0, el: null, k: '', lifted: false, moved: false, mouse: false, fixed: false, menu: null, tg: null }); document.body.classList.remove('dragging'); }
+function drReset() { clearTimeout(DR.t); if (DR.fav) msDragEnd(); if (DR.el) DR.el.classList.remove('lift'); if (DR.tg) DR.tg(); Object.assign(DR, { t: 0, el: null, k: '', lifted: false, moved: false, mouse: false, fixed: false, menu: null, tg: null, ms: false, fav: false }); document.body.classList.remove('dragging'); }
 // 1129 A 들린 동안 화면이 굴러가지 않게 — 손가락 움직임(touchmove)은 처음 누른 그 요소로만 간다.
 //   메뉴 · 다시 그리기로 그 요소가 화면에서 빠지면 문서까지 안 올라와 아래 막기가 안 들었다(주요 시기 알약에서 화면이 같이 굴렀다).
 //   그래서 누른 요소에 직접 막기를 단다.
 function drTouchGuard(t) { if (!t || !t.addEventListener) return; const h = ev => { if (DR.lifted && ev.cancelable) ev.preventDefault(); }; t.addEventListener('touchmove', h, { passive: false }); DR.tg = () => t.removeEventListener('touchmove', h); }
 function drLift() {
   if (!DR.el) return; DR.lifted = true; DR.el.classList.add('lift'); document.body.classList.add('dragging'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { }
-  if (!DR.mouse) { const el = DR.el; DR.menu = { k: el.dataset.k, v: el.dataset.v, act: el.dataset.act }; attOptMenu(DR.menu.k, DR.menu.v); }   // 손가락 — 누르고 있는 동안 메뉴
+  if (DR.fav) msDropShow(true);   // 1206-5 ★ 알약을 들면 버리기 영역이 스르륵 나타난다
+  if (!DR.mouse && !DR.ms) { const el = DR.el; DR.menu = { k: el.dataset.k, v: el.dataset.v, act: el.dataset.act }; attOptMenu(DR.menu.k, DR.menu.v); }   // 손가락 — 누르고 있는 동안 메뉴 (이름 알약은 메뉴 대신 복수 선택 — 뗄 때 시작)
 }
 // 메뉴를 띄운 뒤 손가락을 움직이면 — 메뉴를 닫고, 다시 그려진 같은 알약을 들어 끌기로 잇는다
 function drMenuToDrag() {
@@ -6110,21 +6118,76 @@ function drMenuToDrag() {
   DR.el = el; el.classList.add('lift'); return true;
 }
 function attOptMenu(k, v) { const L = optL(); if (!optCtx(L) || !dataOk(true)) return; L.omenu = { k, v }; render(); }
+// ── 1206-5 출석 탭 위 이름 알약 — 복수 선택 · ★ 에서 끌어 빼기 (HB 12/6) ──
+//   그냥 누르기 = 그 이름으로 바로 입력 창(예전 그대로) · 길게 누르기(0.45초) / 우클릭 = 복수 선택 시작(그 알약이 골라진 채) → 그 뒤는 그냥 눌러 더하고 빼기.
+//   선택이 있으면 화면 아래 '출석 적기 (n)' 단추 → 고른 이름들이 이름 칸에 쉼표로 든 입력 창. 선택은 화면 메모리(S.ms)에만 — 계정 · 이 기기 저장 ✗.
+//   ★ 알약은 길게 누른 채 끌면 예전처럼 순서 바꾸기 + 버리기 영역(빨간 반투명)에 놓으면 ★ 에서 뺀다. 셀 · 초성 묶음은 끌 수 없어 영역도 안 뜬다.
+//   ★ 의 이름 바꾸기 · 지우기 메뉴는 길게 누름이 복수 선택으로 바뀌어 단추 줄의 ⋯ (★ 알약 하나만 골랐을 때)로 옮겼다.
+function msOn() { return S.ms.length > 0; }
+function msHas(n) { return S.ms.some(x => nameKey(x) === nameKey(n)); }
+function msAria(n) { return msOn() ? ' aria-pressed="' + msHas(n) + '"' : ''; }
+function msPaint() { document.querySelectorAll('#app .ngpane .opt[data-act="favgo"]').forEach(b => { if (msOn()) b.setAttribute('aria-pressed', String(msHas(b.dataset.v))); else b.removeAttribute('aria-pressed'); }); }
+function msSet(list) { S.ms = list; msPaint(); msSync(); }
+function msStart(n) {   // 길게 누름 · 우클릭 — 이미 골라졌으면 그대로(빼지 않는다)
+  if (!norm(n) || msHas(n)) return;
+  const first = !msOn(); msSet(S.ms.concat([norm(n)]));
+  if (first) toast('복수 선택을 시작했습니다\n이어서 눌러 더하고 빼세요', 2600);
+}
+function msToggle(n) { msSet(msHas(n) ? S.ms.filter(x => nameKey(x) !== nameKey(n)) : S.ms.concat([norm(n)])); }
+function msGo() {
+  const names = S.ms.slice(); if (!names.length) return;
+  S.ms = []; msSync();
+  if (names.length === 1) { openAttEdit(null, names[0]); return; }
+  openAttEdit(null, ''); const L = topLayer(); if (!L || L.type !== 'attedit') return;
+  attNameAdd(L, names); render();
+}
+function msSync() {
+  let b = document.getElementById('msbar');
+  if (!b) { b = document.createElement('div'); b.id = 'msbar'; b.className = 'msbar'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', '복수 선택'); document.body.appendChild(b); }
+  const show = msOn() && !S.layers.length && ready();
+  if (msOn()) {
+    const one = S.ms.length === 1 && S.view === 'attend' && (ATTO().fav || []).some(x => nameKey(x) === nameKey(S.ms[0]));
+    b.innerHTML = '<button class="go" data-act="msgo">출석 적기 (' + S.ms.length + ')</button>' + (one ? '<button class="mo" data-act="msmenu" aria-label="알약 이름 바꾸기 · 지우기">⋯</button>' : '') + '<button class="cx" data-act="mscancel">취소</button>';
+  }
+  b.classList.toggle('on', show);
+}
+function msDropEl() { let z = document.getElementById('msdrop'); if (!z) { z = document.createElement('div'); z.id = 'msdrop'; z.className = 'msdrop'; z.setAttribute('aria-hidden', 'true'); z.innerHTML = '<span>여기에 놓으면<br>★ 에서 뺍니다</span>'; document.body.appendChild(z); } return z; }
+function msDropShow(on) { const z = msDropEl(); if (on) void z.offsetWidth; z.classList.toggle('on', on); if (!on) z.classList.remove('hot'); }
+function msDropHit(x, y) { const z = document.getElementById('msdrop'); if (!z || !z.classList.contains('on')) return false; const r = z.getBoundingClientRect(); return x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 10 && y <= r.bottom + 10; }
+function msDragMove(x, y) {   // 끄는 알약의 그림자가 손가락을 따라가고, 버리기 영역 위면 진해진다
+  if (!DR.el) return false;
+  let g = DR.ghost;
+  if (!g) { g = DR.ghost = DR.el.cloneNode(true); g.removeAttribute('data-act'); g.classList.remove('lift'); g.classList.add('msghost'); g.setAttribute('aria-hidden', 'true'); document.body.appendChild(g); DR.el.style.opacity = '.35'; }
+  g.style.transform = 'translate(' + Math.round(x - g.offsetWidth / 2) + 'px,' + Math.round(y - g.offsetHeight - 22) + 'px) scale(1.1)';
+  const hot = msDropHit(x, y), z = document.getElementById('msdrop'); if (z) z.classList.toggle('hot', hot);
+  return hot;
+}
+function msDragEnd() { if (DR.ghost) { DR.ghost.remove(); DR.ghost = null; } if (DR.el) DR.el.style.opacity = ''; const z = document.getElementById('msdrop'); if (z) { z.classList.remove('on', 'hot'); } }
+function msDropFav(v) {   // 버리기 영역에 놓았다 — ★(바로 적을 분)에서만 뺀다. 되돌리기는 있던 자리로
+  const C = optCtx(optL()), fav = ATTO().fav || [], i = fav.findIndex(x => nameKey(x) === nameKey(v));
+  if (!C || i < 0) { render(); return; }
+  const name = fav[i];
+  if (!C.change(o => attOptRemove(o, 'fav', name), '')) { render(); return; }
+  if (msHas(name)) msSet(S.ms.filter(x => nameKey(x) !== nameKey(name)));
+  toast(name + '\n★ 에서 뺐습니다', 0, { label: '되돌리기', fn: () => { attOptChange(o => { const l = o.fav || (o.fav = []); if (l.some(x => nameKey(x) === nameKey(name))) return false; l.splice(Math.min(i, l.length), 0, name); return true; }, name + '\n★ 에 되돌렸습니다'); } });
+}
 document.addEventListener('pointerdown', e => {
-  const el = e.target.closest && e.target.closest('.pills .opt[data-act="aone"], .pills .opt[data-act="ftog"], .pills .opt[data-act="favgo"]');
+  const el = e.target.closest && e.target.closest('.pills .opt[data-act="aone"], .pills .opt[data-act="ftog"], .ngpane .opt[data-act="favgo"]');
   if (!el) { if (DR.menu) drReset(); return; }   // 1122-K 메뉴가 뜬 뒤 다른 곳을 누르면 — 놓친 '뗌' 이 있어도 누르는 중은 끝
   if (e.button === 2) return;
-  drReset(); Object.assign(DR, { el, k: el.dataset.k, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', fixed: el.dataset.act === 'ftog', pid: e.pointerId });
+  drReset(); Object.assign(DR, { el, k: el.dataset.k, x: e.clientX, y: e.clientY, mouse: e.pointerType === 'mouse', fixed: el.dataset.act === 'ftog', pid: e.pointerId, ms: el.dataset.act === 'favgo', fav: el.dataset.act === 'favgo' && !!el.closest('.pills[data-k="fav"]') });
   if (DR.fixed && !attrPill(optL(), DR.k) && DR.mouse) { drReset(); return; }   // 옮길 수 없는 ftog(계획 등)는 마우스 끌기도 없음
   if (!DR.mouse) { DR.t = setTimeout(drLift, 450); drTouchGuard(e.target); }
 });
 document.addEventListener('pointermove', e => {
   if (!DR.el || e.pointerId !== DR.pid) return;   // 처음 누른 그 손가락(포인터)만 따른다
   const d = Math.hypot(e.clientX - DR.x, e.clientY - DR.y);
-  if (!DR.lifted) { if (DR.mouse && d > 6) drLift(); else if (!DR.mouse && d > 8) { drReset(); return; } if (!DR.lifted) return; }
+  if (!DR.lifted) { if (DR.mouse && d > 6) { if (!DR.ms || DR.fav) drLift(); } else if (!DR.mouse && d > 8) { drReset(); return; } if (!DR.lifted) return; }
   if (DR.menu) { if (d < 12 || !drMenuToDrag()) return; }   // 메뉴가 뜬 채 조금 흔들린 것은 그대로 · 더 움직이면 끌기로
   if (DR.fixed && !attrPill(optL(), DR.k)) return;   // 구분 · 태그 · 할 일 밖의 ftog 는 옮기지 않는다
   if (d > 6) DR.moved = true;
+  const hot = DR.fav && DR.moved ? msDragMove(e.clientX, e.clientY) : false;   // 1206-5 손가락을 따라가는 그림자 + 버리기 영역 위인지
+  if (hot) return;
   const t = document.elementFromPoint(e.clientX, e.clientY), over = t && t.closest && t.closest('.pills[data-k="' + DR.k + '"] .opt[data-act="' + DR.el.dataset.act + '"]');
   if (over && over !== DR.el && !over.getAnimations().length) {   // 밀려 움직이는 중인 알약 위에서는 기다린다(왔다 갔다 떨림 막기)
     const box = over.parentElement, kids = [...box.children], a = kids.indexOf(DR.el), b = kids.indexOf(over);
@@ -6145,20 +6208,25 @@ function flipMove(box, change) {
 }
 document.addEventListener('pointerup', e => {
   if (!DR.el || e.pointerId !== DR.pid) return;
-  const { el, k, lifted, moved, menu, fixed } = DR; drReset();
+  const { el, k, lifted, moved, menu, fixed, ms, fav } = DR, hit = lifted && fav && moved && msDropHit(e.clientX, e.clientY); drReset();
   if (!lifted) return;
   DR.eat = true; setTimeout(() => { DR.eat = false; }, 400);   // 뒤따르는 '누름' 은 먹는다
   if (menu) return;   // 메뉴는 누르고 있을 때 이미 떴다
+  if (ms) { if (hit) msDropFav(el.dataset.v); else if (!fav || !moved) msStart(el.dataset.v); else drCommitOrder(el, k); return; }   // 1206-5 이름 알약 — 놓은 곳이 버리기 영역이면 ★ 에서 빼고 · 끌지 않았으면 복수 선택 시작 · 끌었으면 순서만
   if (moved && fixed) { attrReorder(k, [...el.parentElement.querySelectorAll('.opt[data-act="ftog"]')].map(x => x.dataset.v)); return; }
-  if (moved) {
-    const order = [...el.parentElement.querySelectorAll('.opt[data-act="' + el.dataset.act + '"]')].map(x => x.dataset.v);
-    const C = optCtx(optL()); if (C) C.change(o => { if (JSON.stringify(o[k]) === JSON.stringify(order)) return false; o[k] = order; return true; }, '알약 순서를 바꿨습니다');
-  } else attOptMenu(k, el.dataset.v);
+  if (moved) drCommitOrder(el, k); else attOptMenu(k, el.dataset.v);
 });
+function drCommitOrder(el, k) {
+  const order = [...el.parentElement.querySelectorAll('.opt[data-act="' + el.dataset.act + '"]')].map(x => x.dataset.v);
+  const C = optCtx(optL()); if (C) C.change(o => { if (JSON.stringify(o[k]) === JSON.stringify(order)) return false; o[k] = order; return true; }, '알약 순서를 바꿨습니다');
+}
 document.addEventListener('pointercancel', drReset);
 document.addEventListener('touchmove', e => { if (DR.lifted) e.preventDefault(); }, { passive: false });   // 들린 동안엔 화면이 굴러가지 않게
-document.addEventListener('click', e => { if (DR.eat && e.target.closest && e.target.closest('.pills')) { DR.eat = false; e.preventDefault(); e.stopPropagation(); } }, true);   // 알약에 떨어진 누름만 먹는다 (메뉴 '취소' 를 바로 눌러도 되게)
-document.addEventListener('contextmenu', e => { const el = e.target.closest && e.target.closest('.pills .opt[data-act="aone"], .pills .opt[data-act="ftog"], .pills .opt[data-act="favgo"]'); if (!el) return; e.preventDefault(); drReset(); attOptMenu(el.dataset.k, el.dataset.v); });
+document.addEventListener('click', e => { if (DR.eat && e.target.closest && e.target.closest('.pills, .ngpane')) { DR.eat = false; e.preventDefault(); e.stopPropagation(); } }, true);   // 알약에 떨어진 누름만 먹는다 (메뉴 '취소' 를 바로 눌러도 되게)
+document.addEventListener('contextmenu', e => {
+  const nb = e.target.closest && e.target.closest('.ngpane .opt[data-act="favgo"]');   // 1206-5 이름 알약의 우클릭 · (안드로이드) 길게 누름 = 복수 선택 시작
+  if (nb) { e.preventDefault(); drReset(); if (e.pointerType !== 'mouse') { DR.eat = true; setTimeout(() => { DR.eat = false; }, 400); } msStart(nb.dataset.v); return; }
+  const el = e.target.closest && e.target.closest('.pills .opt[data-act="aone"], .pills .opt[data-act="ftog"]'); if (!el) return; e.preventDefault(); drReset(); attOptMenu(el.dataset.k, el.dataset.v); });
 function qnAddFrom(inp) {
   if (!inp) return; const vv = byKey(inp.dataset.qnadd), t = norm(inp.value).slice(0, QN_LEN); if (!vv || !t) return;
   const it = qnItems(vv); if (it.length >= QN_MAX) { toast('질문은 ' + QN_MAX + '개까지 적을 수 있습니다'); return; }
@@ -7919,6 +7987,7 @@ function render() {
   setTimeout(typingSync, 0);   // 1109-J 3-6 (다시 그린 바로 뒤 단추가 칸에 포커스를 주는 경우가 있어 한 박자 뒤에)
   recentFadeAll();
   seatFieldAfter();   // 1122-S
+  msSync();           // 1206-5 복수 선택 단추 줄
 }
 // 1109-J 3-5 겹 화면 다시 그리기 = 새 글(html)과 다른 곳만 고친다. 같은 자리 같은 꼴의 요소는 그대로 두므로
 //   스크롤 · 쓰던 칸(포커스 · 자판) · 옆으로 굴린 자리가 남는다. 움직이는 중인(animate) 요소는 통째로 바꾼다 — 'forwards' 로 멈춘 모양이 남지 않게.
@@ -8208,7 +8277,10 @@ document.addEventListener('click', e => {
   if (a === 'attpopx') { S.attPop = null; render(); return; }
   if (a === 'attpopedit') { S.attPop = null; render(); openAttEdit(v); return; }
   if (a === 'attsolo') { const L = topLayer(); if (L && L.type === 'attedit') { L.form.with = L.form.with === ATT_SOLO ? '' : ATT_SOLO; if (L.open) L.open.with = false; L.dirty = true; render(); } return; }
-  if (a === 'favgo') { openAttEdit(null, v); return; }
+  if (a === 'favgo') { if (msOn()) { msToggle(v); return; } openAttEdit(null, v); return; }   // 복수 선택 중이면 눌러서 더하고 빼기(1206-5)
+  if (a === 'msgo') { msGo(); return; }
+  if (a === 'mscancel') { msSet([]); return; }
+  if (a === 'msmenu') { const n = S.ms[0]; if (n) { msSet([]); attOptMenu('fav', n); } return; }
   if (a === 'ngpick') { const L = topLayer(); if (L && L.type === 'attedit') { const s0 = L.form.svc; attNameAdd(L, [v], true); if (!L.id && L.form.svc !== s0) attPreApply(L); render(); } return; }   // 버릇으로 모임이 골라지면 미리 고르기도(attpick 과 같게)
   if (a === 'ngcellall') { const L = topLayer(), g = (CELLS.groups || []).find(x => String(x.id) === v); if (L && L.type === 'attedit' && g) { const ppl = cellPeople(g); attNameAdd(L, ppl); render(); toast(cellLabel(g) + ' ' + ppl.length + '명을 넣었습니다\n안 오신 분은 다시 눌러 빼 주세요'); } return; }
   if (a === 'attopen') { if (v) openAttEdit(v); return; }
