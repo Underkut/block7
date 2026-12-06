@@ -19,7 +19,7 @@
 //  ㉞ (1110-Q) 다음 심방 질문 — 붙여넣기 · 한 줄 적기 · 체크 · 지우기 → '다음 질문' 탭 한 줄 · BLOCK7 로 '이름 심방' + 하위 항목
 //  ⑬ (C3b) 할 일 → BLOCK7 할일 — 쪽지함에 쪽지 한 줄(종류 · 이름 · 날짜만, 나눈 이야기 없음) · 액션 탭에 보낸 날 · 보낸 뒤 단추에 날짜 · 쪽지함 쓰기가 실패하면 시트에 아무것도 안 적는다
 //  ⑭ (C3c) 기록도 '심방' 캘린더에 — 2026-10-01 부터 기록마다 ✓ 하루 종일 하나 · 계획에서 온 기록은 건너뜀 · 기록 날짜를 고치면 일정도 · 캘린더에서 옮겨도 기록 날짜로 · 지운 기록의 일정은 지움 · 다시 맞춰도 그대로
-//  ⑮ (1108-A) 출석 — 처음 적을 때 출석 탭 · 한 줄 · 붙여 넣기로 여럿 · 사람 화면 출석 · 고치기는 바뀐 칸만 · 지우기는 그 한 줄 · 되돌리기 · 출석만 있는 새 이름도 성도 목록에
+//  ⑮ (1108-A) 출석 — 처음 적을 때 출석 탭 · 한 줄 · 여럿 적기 · 사람 화면 출석 · 고치기는 바뀐 칸만 · 지우기는 그 한 줄 · 되돌리기 · 출석만 있는 새 이름도 성도 목록에
 //  ⑯ (1108-A2) 기도노트 표시색 — 덩어리를 읽기만 · 기도노트가 붙인 색 이름 · 묶음에 이어 둔 색 · 성도 목록 · 사람 화면 · 사람 화면에서 BLOCK7 할일(쪽지만)
 //  ⑰ (1108-A5) 요즘 안 보이는 분 — 성도 탭 요약에 수 · 출석 목록 맨 위에 늘 오던 분만
 //  ⑱ (1108-B) 휴대폰 — 칸 글자 16(아이폰 확대 막기) · 날짜 칸 폭 · 알약은 다시 그리지 않음(스크롤 · 쓰던 칸 그대로) · 쓰는 동안 아래 단추 감춤 · 쓰는 칸을 보이는 자리로
@@ -546,14 +546,13 @@ eq('⑲-2 (1115-X) 읽는 중에 누른 입력 단추는 창을 바로 연다 �
   eq("⑮ 처음 적으면 '출석' 탭 + 머리글", tab('출석') ? tH() : null, ['출석ID', '날짜', '성도', '예배 · 모임', '언제 왔나', '언제 보였나', '언제 갔나', '자리', '함께', '섬김', '메모', '적은 시각', '구분']);
   eq('⑮ 한 줄 — 이름 · 예배 · 모임 · 자리 · 날짜(오늘) · 출석ID', AT_().slice(1).map(r => [tc(r, '성도'), tc(r, '예배 · 모임'), tc(r, '자리'), tc(r, '날짜') === todayK, /^T/.test(tc(r, '출석ID'))]), [['새손님', '개인 기도', '기도실', true, true]]);
   eq('⑮ (시험 준비) 머머머는 심방 기록이 있는 분', await page.evaluate(() => !!M().people['머머머']), true);
-  await page.click('.ph-head [data-act="attpaste"]'); await tidy();
-  await page.fill('.layer:last-child [data-f="paste"]', ['기록', '', '머머머', '11/8', '주일3부', '처음부터 참석', '맨 앞 자리', '끝까지 참석', '', '타파하', '11/8', '라이프라인', '헌금부터 참석', '음향부스 뒷자리', '(기도 때 일찍 나감?)', '남편과 함께', '다음 주도 오신다 함'].join('\n'));
+  // 1129-5 E HB 12/6: 메모 붙여 넣기는 아예 뺌 — 뒤 시험이 쓰는 두 분은 출석 입력과 같은 쓰기(attWriteNew)로 바로 적는다
+  await page.evaluate(async () => { await attWriteNew([{ name: '머머머', date: '2026-11-08', svc: '주일3부', from: '처음부터', to: '끝까지', seat: '맨 앞 자리' },
+    { name: '타파하', date: '2026-11-08', svc: '라이프라인', from: '헌금부터', to: '기도 때 일찍 나감?', seat: '음향부스 뒷자리', with: '남편', memo: '다음 주도 오신다 함' }]); await loadData(true); });
   await tidy();
-  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '/att_paste.png' });
-  eq('⑮ 붙여 넣기 미리 보기 — 두 분 · 머리말은 건너뜀', await page.$eval('#attPrev .h-sec small', e => e.textContent), '2명 · 건너뜀 1');
-  await page.click('[data-act="attpastesave"]'); await page.waitForTimeout(1500);
+  eq('⑮ (1129-5 E) 머리줄에 붙여 넣기 단추가 없다 · 붙여 넣기 창도 없다', await page.evaluate(() => [document.querySelectorAll('[data-act="attpaste"]').length, typeof LAYERS.attpaste]), [0, 'undefined']);
   const byN = n => AT_().slice(1).find(r => tc(r, '성도') === n) || [];
-  eq('⑮ 붙여 넣기 → 칸마다 나뉘어 적힌다', ['머머머', '타파하'].map(n => { const r = byN(n); return [tc(r, '날짜'), tc(r, '예배 · 모임'), tc(r, '언제 왔나'), tc(r, '언제 갔나'), tc(r, '자리'), tc(r, '함께'), tc(r, '메모')]; }),
+  eq('⑮ 여럿 적기 → 칸마다 나뉘어 적힌다(예배 이름 다듬기 주일3부 → 주일 3부)', ['머머머', '타파하'].map(n => { const r = byN(n); return [tc(r, '날짜'), tc(r, '예배 · 모임'), tc(r, '언제 왔나'), tc(r, '언제 갔나'), tc(r, '자리'), tc(r, '함께'), tc(r, '메모')]; }),
     [['2026-11-08', '주일 3부', '처음부터', '끝까지', '맨 앞 자리', '', ''], ['2026-11-08', '라이프라인', '헌금부터', '기도 때 일찍 나감?', '음향부스 뒷자리', '남편', '다음 주도 오신다 함']]);
   { const lays = await page.$$('.layer'); for (let i = 0; i < lays.length; i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); } }
   eq('⑮ 출석 탭에 적은 출석이 날짜별로 (1115-4 예배 · 모임 묶음 안에 이름)', await page.$$eval('#app .asv .an', x => x.length) >= 3, true);

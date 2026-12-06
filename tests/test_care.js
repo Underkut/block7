@@ -21,7 +21,7 @@
 //  ⑱ 할 일 → BLOCK7 할일 — 보낼 글은 종류 · 이름뿐 · 쪽지 모양(BLOCK7 받기와 같은 꼴, sec 비움) · 빈 글 · 틀린 날짜는 안 보냄 · 보낸 날은 'BLOCK7 할일' 칸에만
 //  ⑲ 기록도 '심방' 캘린더에 — 2026-10-01 부터 · ✓ 하루 종일 · 계획에서 온 기록은 건너뜀 · 날짜 · 이름은 시트가 이김 · 지운 기록의 일정은 지움(상한 · 우리 표식만 · 시트를 못 읽었으면 안 지움) · 여벌
 //  ⑰ 계획 · '심방' 캘린더 — 계획 줄 읽기 · 일정 모양(제목은 이름만 + 앞뒤 글자, 표식만) · 캘린더에서 옮김 → 계획 따라감 · 지움 → 취소됨 · 만들다 끊긴 일정 이어 붙이기 · 두 기기 여벌 지우기(상한) · 기록됨 → ✓
-//  ⑳ 출석 — 메모 꼴 붙여 넣기를 칸으로 · 예배 · 모임 · 개인 기도 · 탭은 머리글 이름으로 · 띄어쓰기 무시로 사람 맞춤 · 바뀐 칸만 고침
+//  ⑳ 출석 — 예배 · 모임 · 개인 기도 · 탭은 머리글 이름으로 · 띄어쓰기 무시로 사람 맞춤 · 바뀐 칸만 고침
 //  ㉑ 기도노트 표시색 — 기도노트 규칙대로(사람 색 · 묶음 · 분류에 이은 색, 앞 차례가 이김) · 색 이름은 기도노트 것 · 덩어리는 wid 가 같을 때만
 //  ㉓ 출석 입력 새로 — '언제 보였나' · 알약 목록(탭 · 기본값 · 더하기 · 옮기기 · 이름 바꾸기 · 지우기 · 상한) · 이름 쉼표로 여럿 · 날짜 단추
 //  ㊱ (1112-N) vNext 칸 — 오른쪽 끝에 더한 열만 · 열이 없는 시트는 예전과 같다 · 긴 글은 줄바꿈까지 · 5만 자 · 다음 질문은 탭 · 시험 시트는 이 기기에만 · 이름 후보 명단 넓힘
@@ -61,7 +61,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PLAN_NOCAL, PLAN_ST, CAL_DEL_MAX, REC_CAL_FROM, REC_CREATE_MAX, REC_DEL_MAX, recEventBody, recCalSync, evOurs, evRecId, parsePlans, calTitle, evWhen, calEventBody, evCareId, planCalSync, recordFromPlan, planRow, planWhyFor,
   ATTR_MANAGED, FORM_REMOVE_MAX, parseAttrRows, planAttrSync, formUpdateRequests, placeQuestionRequest, etcCandidates, rowHasId, trashHeadState, backupMatches,
   ymdAdd, daysBetween, weekStartOf, monthCells, relDay, buildModel, filterVisits, filterOptions, peopleList, strip10, weeklyDepth, roleHeat, splitPeriods, countBy, ARCHIVE_DEFAULT, glanceModel, attMark,
-  ATT_TAB, ATT_HEAD, ATT_SVC, parseAttendText, parseAttend, attendOf, attHabit, seatRecent, attRow, attPatch, validateAttend, attendOnlyPeople, prayMarkIndex, prayPeople, prayJoin, attQuiet, ATT_QUIET_DAYS,
+  ATT_TAB, ATT_HEAD, ATT_SVC, parseAttend, attendOf, attHabit, seatRecent, attRow, attPatch, validateAttend, attendOnlyPeople, prayMarkIndex, prayPeople, prayJoin, attQuiet, ATT_QUIET_DAYS,
   ATT_OPT_TAB, ATT_OPT_FIELDS, ATT_OPT_MAX, attOptDefaults, attWithText, attWithList, attWithJoin, attWithToggle, attRoleList, attOptsParse, attOptsUse, attOptsRows, attOptAdd, attOptRemove, attOptRename, attOptMove, svcTimeParse, svcTimeText, svcTimeHit, svcPick, attOptSetTime, SVC_PRE, svcKind, svcOffset, svcPreOf, svcPreFill, svcNowList, pillFold, NG_TABS, nameCho, nameGroupOf, nameGroups, splitNames, attDays, formQOf, PAY_DEFAULT, verNum, isNewer, isDevEmail, optsParse, optsRows, VIS_OPT_TAB, VIS_OPT_FIELDS, visOptDefaults, visOptsUse, recentNames, cellToken, cellGroups, CELL_SB_KEY, QN_TAB, QN_HEAD, QN_MAX, qnParse, qnEncode, qnDecode, parseQnTab, qnPlan, qnB7Text, qnSubs,
   groupCanon, parseWho, whoKeys, whoMerge, whoRemove, whoShort, splitNotes, joinNotes, visitPreview, personNote, cellFind, cellPeople, groupFromHistory,
   NX_COLS, NX_TABS, ACT_NX, NX_PRIO, NX_BASIS, CELL_MAX, NX_LIVE, nxReady, nxPlan, qnMerge, qnText, cfgView, nameCands, newRowValues, editPatch, recordCells, qnEncode,
@@ -70,7 +70,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PROLE_NONE, PROLE_MAX, proleSplit, proleCell, parsePeopleTab, roleUnion, personRoleMap, applyPersonRoles, roleDiff, roleApply, roleCarry, personRoleChanges, peopleRolePlan, roleMerge, roleState, roleTogAll, roleTogOne, rolePerChanges, attrOrderPlan, attrOrderCells, attWithAuto, attPerRows,
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
-  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate };`, ctx);
+  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -544,15 +544,6 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
 {
   sc.eq("⑳ 탭 이름 '출석' · 머리글 — '예배 · 모임' (예배 · 부서 모임 · 개인 기도)", [A.ATT_TAB, A.ATT_HEAD[3]], ['출석', '예배 · 모임']);
   sc.eq('⑳ 고르는 칩에 모임 · 개인 기도도', ['부서 모임', '개인 기도'].every(x => A.ATT_SVC.includes(x)), true);
-  const memo = ['기록', '', '가나다', '11/8 ', '주일3부 ', '처음부터 참석', '예배팀 ', '맨 앞 자리', '끝까지 참석', '', '', '라마바', '11/8 ', '라이프라인 ', '헌금부터 참석', '음향부스 뒷자리', '(기도 때 일찍 나감?)', '', '', '사아자', '11/8', '주일 2부', '라운지에서 ', '아내와 함께', '라이프라인도 오신다 했으나 안 오심'].join('\n');
-  const r = A.parseAttendText(memo, '2026-11-08', A.ATT_SVC);
-  sc.eq('⑳ 메모 꼴 붙여 넣기 — 세 분 · 머리말 한 덩어리 건너뜀', [r.items.length, r.skipped], [3, 1]);
-  sc.eq('⑳ 첫 분 — 주일3부 → 주일 3부 · 처음부터 · 끝까지 · 자리 · 나머지는 메모', J(r.items[0]), { name: '가나다', date: '2026-11-08', svc: '주일 3부', from: '처음부터', seen: '', to: '끝까지', seat: '맨 앞 자리', with: '', serve: '', memo: '예배팀' });
-  sc.eq('⑳ 둘째 — 헌금부터 · 괄호 속 나감 · 뒷자리', J([r.items[1].svc, r.items[1].from, r.items[1].to, r.items[1].seat]), ['라이프라인', '헌금부터', '기도 때 일찍 나감?', '음향부스 뒷자리']);
-  sc.eq("⑳ 셋째 — '아내와 함께' · '라이프라인도 …' 는 예배가 아니라 메모", J([r.items[2].svc, r.items[2].seat, r.items[2].with, r.items[2].memo]), ['주일 2부', '라운지에서', '아내', '라이프라인도 오신다 했으나 안 오심']);
-  const r2 = A.parseAttendText('차카타\n11/5\n개인 기도\n\n파하\n청년부 모임\n\n거너\n수요 예배\n\n12/30 혼자\n주일 1부', '2026-11-08', A.ATT_SVC);
-  sc.eq('⑳ 개인 기도 · ○○ 모임 · 수요 예배 → 수요예배 · 날짜 없으면 오늘', J(r2.items.map(a => [a.name, a.date, a.svc])), [['차카타', '2026-11-05', '개인 기도'], ['파하', '2026-11-08', '청년부 모임'], ['거너', '2026-11-08', '수요예배']]);
-  sc.eq('⑳ 한 달 넘게 앞 날짜는 지난해로 (1월에 12/28 을 적을 때)', A.parseAttendText('가나\n12/28\n주일 1부', '2027-01-03', A.ATT_SVC).items[0].date, '2026-12-28');
   const vals = [['출석ID', '날짜', '성도', '예배 · 모임', '언제 왔나', '언제 갔나', '자리', '함께', '메모', '적은 시각'],
     ['T1', '2026-11-01', '가나다', '주일 3부', '', '', '맨 앞', '', '', ''], ['T2', 46334, '가 나다', '주일 3부', '', '', '맨 앞', '', '두 줄\n메모', ''], ['T3', '2026-11-08', '라마바', '개인 기도', '', '', '', '', '', ''], ['', '', '', '', '', '', '', '', '', '']];
   const P = A.parseAttend(vals);
@@ -594,7 +585,6 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
 // ㉓ 출석 입력 새로 (1108-B3) — 알약 목록 · 이름 여럿 · 날짜 단추 · '언제 보였나'
 {
   sc.eq("㉓ 머리글에 '언제 보였나' — 왔나와 갔나 사이", A.ATT_HEAD.slice(4, 7), ['언제 왔나', '언제 보였나', '언제 갔나']);
-  sc.eq("㉓ 붙여 넣기 '찬양 때 보임' → 언제 보였나", A.parseAttendText('가나\n11/8\n주일 1부\n찬양 때 보임', '2026-11-08', A.ATT_SVC).items[0].seen, '찬양 때');
   const hist = [{ seat: '맨 앞' }, { seat: '맨 앞' }, { seat: '2층' }, { with: '아내' }];
   const d = A.attOptDefaults(hist);
   sc.eq('㉓ 탭이 없으면 기본 알약 · 자리 · 함께는 자주 쓴 것', J([d.svc.slice(0, 2), d.seen.length > 0, d.seat, d.with]), [['주일 1부', '주일 2부'], true, ['맨 앞', '2층'], ['아내']]);
@@ -1739,6 +1729,54 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     { star: ['아라', '하늘'], cell: ['시온', '가람'], g: ['가람'], n: ['나래', '다온', '빛나', '시온'], o: ['아라'], j: ['자람', '하늘', 'Kate'] });
   sc.eq('(62) 빈 목록 · 없는 인자도 깨지지 않음', J(A.nameGroups()), { star: [], cell: [], g: [], n: [], o: [], j: [] });
   sc.eq('(62) 같은 이름 둘(★ 안) — 하나만', J(A.nameGroups([], ['가온', '가 온', '가온'], []).star), ['가온']);
+}
+
+// ── (63) 1129-5 E 출석 탭 사람 찾기 — 띄어쓰기 무시 · 예전 이름 · 숨긴 분 빼기 · 12주 셈 (이름은 지어낸 것) ──
+{
+  const J = x => JSON.parse(JSON.stringify(x));
+  const names = ['한가온', '한가람', '김 한가', '나래', '한가 희', '두리'];
+  sc.eq('(63) 띄어쓰기 무시 — 이름으로 시작하는 것 먼저(가나다) → 가운데 든 것', J(A.srchPeople(names, '한 가')).map(o => o.name), ['한가람', '한가온', '한가 희', '김 한가']);
+  sc.eq('(63) 빈 찾기 · 빈칸만 → 없음 · 없는 인자도 깨지지 않음', [A.srchPeople(names, '').length, A.srchPeople(names, '  ').length, A.srchPeople(null, '가').length], [0, 0, 0]);
+  sc.eq('(63) 예전 이름으로도 — 지금 이름이 나오고 via 에 예전 이름 · 이미 찾은 분은 한 번만', J(A.srchPeople(names, '은', { '한가은': '한가희', '두은': '두리' })),
+    [{ name: '두리', via: '두은' }, { name: '한가희', via: '한가은' }]);
+  sc.eq('(63) 지금 이름으로 이미 찾았으면 예전 이름 줄은 안 더함(via 비움)', J(A.srchPeople(['한가희'], '한가', { '한가은': '한가희' })), [{ name: '한가희', via: '' }]);
+  sc.eq('(63) 숨긴 분(삭제됨)은 빠짐 — 지금 이름 · 예전 이름 길 모두', J(A.srchPeople(['한가온', '한가람'], '한가', { '한가솔': '한가람' }, { '한가람': true })).map(o => o.name), ['한가온']);
+  // 12주 셈 — 오늘 2026-12-06(주일) · 12주 = 2026-09-20 주부터
+  const T = '2026-12-06', mk = (date, svc, from, extra) => Object.assign({ name: '한가온', date, svc, from: from || '' }, extra || {});
+  const L = [
+    mk('2026-12-06', '주일 2부', '처음부터', { with: '한다솜', seat: '오른쪽 앞' }), mk('2026-11-29', '주일 2부', '처음부터', { with: '한다솜', seat: '오른쪽 앞' }),
+    mk('2026-11-15', '주일 1부', '찬양 중'), mk('2026-11-13', '금요예배', ''), mk('2026-11-08', '주일 2부', '처음부터'), mk('2026-11-01', '주일 2부', '처음부터'),
+    mk('2026-10-25', '주일 2부', '말씀 전'), mk('2026-10-18', '주일 2부', ''), mk('2026-10-11', '주일 2부', '처음부터'), mk('2026-10-04', '주일 2부', '찬양 중'),
+    mk('2026-09-27', '주일 2부', '처음부터'), mk('2026-09-20', '주일 2부', '처음부터'), mk('2026-08-30', '주일 2부', '처음부터'),
+    { name: '한 가온', date: '2026-12-13', svc: '주일 2부' }, { name: '다른분', date: '2026-12-06', svc: '주일 1부' }];
+  const S = A.attSearchStats(L, '한가온', T, ['처음부터', '찬양 중', '말씀 전', '말씀 중', '헌금부터']);
+  sc.eq('(63) 셈 — 12주 안 12번(앞날 · 남 · 12주 밖은 뺌) · 마지막 · 처음', [S.n, J(S.last), S.first, S.weeks[0], S.weeks[11], S.weeks.length], [12, { date: '2026-12-06', svc: '주일 2부' }, '2026-08-30', '2026-09-20', '2026-12-06', 12]);
+  sc.eq('(63) 예배 갈래 — 많은 순 · 주로', [J(S.svc), S.top], [[{ svc: '주일 2부', n: 10 }, { svc: '주일 1부', n: 1 }, { svc: '금요예배', n: 1 }], '주일 2부']);
+  sc.eq('(63) 주마다 온 예배 — 11/22 주는 빔 · 11/8 주는 2부 · 11/15 주는 1부 + 금요(11/13 은 11/8 주)', [J(S.week[9]), J(S.week[8]), J(S.week[7])], [[], ['주일 1부'], ['주일 2부', '금요예배']]);
+  sc.eq('(63) 경향 — 앞 6주 6 · 뒤 6주 6 → 꾸준', [S.trend, S.a, S.b], ['flat', 6, 6]);
+  sc.eq('(63) 언제 오나 — 알약 차례 · 안 적은 수 따로 · 가장 많은 것', [J(S.from), S.fromTop, S.fromTopN, S.fromN, S.fromBlank], [[{ v: '처음부터', n: 7 }, { v: '찬양 중', n: 2 }, { v: '말씀 전', n: 1 }], '처음부터', 7, 10, 2]);
+  sc.eq('(63) 내리 온 주 · 지난 주 · 빠진 주(처음 온 뒤 · 이번 주 빼고)', [S.streak, S.gap, J(S.missed)], [2, 0, ['2026-11-22']]);
+  sc.eq('(63) 자주 함께(두 번 넘게) · 자주 앉는 자리', [J(S.with), S.seat], [[{ name: '한다솜', n: 2 }], '오른쪽 앞']);
+  sc.eq('(63) 문장 — 한 번만 빠짐 + 그 뒤 내리 · 함께 · 자리', J(A.attInsightLines(S)), ['11/22 주 한 번만 빠짐 — 그 뒤 2주 내리 오심', '자주 함께: 한다솜 · 자주 앉는 자리: 오른쪽 앞']);
+  // 이번 주에 아직 안 왔으면 지난주부터 센다
+  const S2 = A.attSearchStats(L, '한가온', '2026-12-12', []);
+  sc.eq('(63) 이번 주가 아직 비었으면 지난주부터 내리 셈', [S2.streak, S2.gap], [2, 0]);
+  // 줄어듦 · 늘어남 · 새로 오심 · 없음
+  const run = (dates, svc) => dates.map(d => ({ name: '두리', date: d, svc: svc || '금요예배' }));
+  const down = A.attSearchStats(run(['2026-08-01', '2026-09-25', '2026-10-02', '2026-10-09', '2026-10-16', '2026-10-23', '2026-11-13']), '두리', T, []);
+  sc.eq('(63) 줄어듦 — 앞 5 · 뒤 1 · 3주째 안 보임', [down.trend, down.a, down.b, down.gap], ['down', 5, 1, 3]);
+  sc.eq('(63) 줄어듦 문장 — n주째 안 보이십니다', A.attInsightLines(down)[0], '3주째 안 보이십니다 — 마지막 11/13');
+  const up = A.attSearchStats(run(['2026-08-01', '2026-11-13', '2026-11-20', '2026-11-27', '2026-12-04']), '두리', T, []);
+  sc.eq('(63) 늘어남 — 앞 0 · 뒤 4', [up.trend, up.a, up.b], ['up', 0, 4]);
+  const nw = A.attSearchStats(run(['2026-11-22', '2026-11-29'], '주일 1부'), '두리', T, []);
+  sc.eq('(63) 새로 오심 — 처음 온 날이 12주 안 · 문장', [nw.trend, J(A.attInsightLines(nw))], ['new', ['처음 오신 날 11/22']]);
+  const old = A.attSearchStats(run(['2026-05-01']), '두리', T, []);
+  sc.eq('(63) 석 달 없음 — 문장 · 기록이 아예 없으면', [old.trend, old.n, A.attInsightLines(old)[0], A.attInsightLines(A.attSearchStats([], '두리', T, []))[0]], ['none', 0, '석 달 동안 출석이 없습니다 — 마지막 5/1', '출석 기록이 없습니다.']);
+  sc.eq('(63) 모르는 \'언제 왔나\' 글은 알약 뒤에 · 예배 이름 없으면 \'출석\'', J(A.attSearchStats([{ name: '두리', date: '2026-12-06', from: '늦게' }, { name: '두리', date: '2026-11-29', from: '처음부터' }], '두리', T, ['처음부터']).from).map(o => o.v).concat(A.attSearchStats([{ name: '두리', date: '2026-12-06' }], '두리', T, []).top), ['처음부터', '늦게', '출석']);
+  const many = A.attSearchStats(run(['2026-08-01', '2026-09-27', '2026-10-11', '2026-10-25', '2026-11-08', '2026-11-29', '2026-12-06'], '주일 2부'), '두리', T, []);
+  sc.eq('(63) 빠진 주가 셋 넘으면 — n주 중 m주 + 요즘 내리', [many.missed.length, A.attInsightLines(many)[0]], [6, '12주 중 6주 오심 — 요즘 2주 내리']);
+  sc.eq('(63) 앞뒤 차이 2번은 꾸준(작은 수의 오르내림)', A.attSearchStats(run(['2026-08-01', '2026-11-01', '2026-11-08', '2026-11-15', '2026-11-22', '2026-10-04', '2026-10-11']), '두리', T, []).trend, 'flat');
+  sc.eq('(63) 경향 글 — 다섯', J(A.SR_TREND), { flat: '꾸준 →', up: '늘어남 ↑', down: '줄어듦 ↓', new: '새로 오심', none: '석 달 없음' });
 }
 
 sc.done();
