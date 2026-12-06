@@ -150,6 +150,43 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.evaluate(() => { S.view = 'people'; render(); }); await page.waitForTimeout(250);
   eq('⑦ ① 성도 탭 찾기 칸도 같은 모양(커서 → 히스토리)', await page.evaluate(() => { const q = $('q'); q.focus(); return !!q; }) && (await page.waitForTimeout(300), await page.$$eval('#qh .qhg', x => x.length)) > 0, true);
 
+  // 1206-5 ⑧ 아이패드 '키보드 내리기' — 커서가 남은 채 자판만 내려가도 빈 찾기 칸은 접힌다(visualViewport 'resize' 로 앎)
+  await page.evaluate(() => { S.view = 'attend'; S.searching = false; S.q = ''; render(); }); await page.waitForTimeout(250);
+  await page.click('[data-act="search"]'); await page.waitForTimeout(300);
+  const kb = async open => { await page.evaluate(o => { const vv = window.visualViewport; Object.defineProperty(vv, 'height', { configurable: true, get: () => (o ? innerHeight - 300 : innerHeight) }); vv.dispatchEvent(new Event('resize')); }, open); await page.waitForTimeout(500); };
+  await page.evaluate(() => $('q').focus()); await kb(true);
+  eq('⑧ 자판이 올라와 있는 동안은 찾기 칸 그대로', await page.evaluate(() => [S.searching, !!$('q')]), [true, true]);
+  await kb(false);
+  eq('⑧ 자판만 내려가면(빈 칸) 찾기 칸이 사라짐', await page.evaluate(() => [S.searching, !!$('q')]), [false, false]);
+  await page.click('[data-act="search"]'); await page.waitForTimeout(300); await page.fill('#q', '한가'); await kb(true); await kb(false);
+  eq('⑧ 글자가 있으면 자판이 내려가도 찾기 칸은 그대로', await page.evaluate(() => [S.searching, !!$('q'), S.q]), [true, true, '한가']);
+  // 1206-5 ⑦ 출석 정보 팝업 우하단 프로필 그림 → 그 사람 페이지
+  await page.evaluate(() => { S.searching = false; S.q = ''; S.view = 'attend'; render(); }); await page.waitForTimeout(300);
+  await page.click('#app .an'); await page.waitForTimeout(250);
+  eq('⑦ 팝업 우하단에 프로필 그림 하나', await page.$$eval('.apop .srpf', x => x.length), 1);
+  const nmPop = await page.$eval('.apop-h b', e => e.textContent);
+  await page.click('.apop .srpf'); await page.waitForTimeout(400);
+  eq('⑦ 누르면 팝업이 닫히고 그 사람 페이지가 열림', await page.evaluate(() => [!!document.querySelector('.apop'), S.layers.length && S.layers[S.layers.length - 1].type, S.layers.length && S.layers[S.layers.length - 1].name]), [false, 'person', nmPop]);
+  await page.evaluate(() => { S.layers.length = 0; render(); });
+  // 1206-5 ④ 성도 탭 구분 알약 복수 선택 = 교집합
+  await page.evaluate(() => { S.view = 'people'; S.pRole = []; S.pSort = 'name'; S.searching = false; S.q = ''; render(); }); await page.waitForTimeout(250);
+  const rtab = () => page.$$eval('.rtabs button', b => b.map(x => x.firstChild.textContent.trim()));
+  const pnames = () => page.$$eval('.prow .nm', b => b.map(x => x.textContent.trim()));
+  const roleOf = await page.evaluate(() => { const m = {}; peopleList(M(), V(), today(), prefs().stale).forEach(p => { m[p.name] = p.roles; }); return m; });
+  eq('④ (준비) 시험 자료에 구분을 가진 분이 있다', Object.values(roleOf).some(r => r.length >= 1), true);
+  await page.evaluate(() => { const P = peopleList(M(), V(), today(), prefs().stale); const a = P[0], b = P[1]; DATA.proles = DATA.proles || {}; [[a, ['시험부', '시험셀']], [b, ['시험부']]].forEach(([p, r]) => { DATA.proles[nameKey(p.name)] = { roles: r }; }); applyPersonRoles(M(), DATA.proles); render(); }); await page.waitForTimeout(250);
+  const both = await page.evaluate(() => { const P = peopleList(M(), V(), today(), prefs().stale); return [P[0].name, P[1].name]; });
+  await page.click('.rtabs [data-v="시험부"]'); await page.waitForTimeout(200);
+  const n1 = await pnames();
+  await page.click('.rtabs [data-v="시험셀"]'); await page.waitForTimeout(200);
+  const n2 = await pnames();
+  eq('④ 시험부 → 둘 다 · 시험부 + 시험셀 → 둘 다 가진 분만(교집합)', [n1.length - n2.length, n1.includes(both[0]) && n1.includes(both[1]), n2.includes(both[0]) && !n2.includes(both[1])], [1, true, true]);
+  await page.click('.rtabs [data-v=""]'); await page.waitForTimeout(200);
+  eq('④ 전체를 누르면 고름이 풀림', await page.evaluate(() => S.pRole), []);
+  // 1206-5 ③ 이름은 한 줄 고정(좁은 폭에서도 줄바꿈 없음)
+  await page.evaluate(() => { S.view = 'list'; S.q = ''; render(); }); await page.waitForTimeout(250);
+  eq('③ 목록 카드 이름 — 줄바꿈 없음(nowrap · 줄 높이 한 줄)', await page.$$eval('.c-top .nm', x => x.length > 0 && x.every(e => getComputedStyle(e).whiteSpace === 'nowrap' && e.getBoundingClientRect().height < 30)), true);
+
   eq('⑤ 오류 없음', page.errs, []);
   await b.close();
   console.log('\n결과: 통과 ' + pass + ' / 실패 ' + fail);

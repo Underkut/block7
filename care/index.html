@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-11 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-12 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -230,7 +230,8 @@ svg.qb{width:14px;height:14px;stroke:var(--ac);fill:none;stroke-width:1.6;stroke
 .dhead span{font-size:12px;color:var(--tx3)}
 .card{display:block;width:100%;padding:14px 0 15px;border-bottom:1px solid var(--line)}
 .c-top{display:flex;align-items:center;gap:8px;min-width:0}
-.c-top .nm{font-family:var(--serif);font-weight:600;font-size:17px}
+.c-top .nm{font-family:var(--serif);font-weight:600;font-size:17px;white-space:nowrap;flex:none}
+.c-top .roles{min-width:0;flex:0 1 auto}   /* 1206-5 ③ 이름은 한 줄 고정 · 줄바꿈은 소속 · 역할 쪽에서 */
 .c-top .sp{flex:1}
 .c-txt{font-size:14px;color:var(--tx2);margin:5px 0 9px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .c-bot{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -273,7 +274,7 @@ svg.qb{width:14px;height:14px;stroke:var(--ac);fill:none;stroke-width:1.6;stroke
 .srch{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:11px;background:var(--s2);color:var(--tx3);font-size:14px;margin-bottom:10px}
 .srch svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.7;fill:none}
 .prow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;width:100%;padding:13px 0;border-bottom:1px solid var(--line);align-items:center}
-.prow .nm{font-family:var(--serif);font-weight:600;font-size:16px}
+.prow .nm{font-family:var(--serif);font-weight:600;font-size:16px;white-space:nowrap}
 .prow .roles{margin-left:6px}
 .prow .ago{font-size:13px;color:var(--tx2);text-align:right;font-variant-numeric:tabular-nums}
 .prow .ago.old{color:var(--warn);font-weight:500}
@@ -306,7 +307,7 @@ svg.qb{width:14px;height:14px;stroke:var(--ac);fill:none;stroke-width:1.6;stroke
 .wl{display:block;width:100%;padding:6px 0 7px}
 .wl+.wl{border-top:1px dashed var(--line)}
 .wl .r1{display:flex;align-items:center;gap:8px}
-.wl .r1 .nm{font-weight:600;font-size:15px}
+.wl .r1 .nm{font-weight:600;font-size:15px;white-space:nowrap;flex:none}
 .wl .r1 .sp{flex:1}
 .wl .r2{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px}
 .wl.plan .r1 .nm{font-weight:500}
@@ -452,6 +453,7 @@ button.asv-n{text-align:left}button.asv-n:active{opacity:.55}
 .apop-s{text-align:center;font-size:12.5px;color:var(--tx3);margin:0 0 12px}
 .apop-g{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;padding:0 12px;font-size:14px}
 .apop-g .k{color:var(--tx3);font-size:12.5px;padding-top:1px}
+.apop-pf{display:flex;margin:10px 4px 0 auto;color:var(--tx2);padding:4px}.apop-pf svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.4;fill:none;display:block}
 .apop-m{margin:12px 12px 0;padding-top:10px;border-top:1px solid var(--line);font-size:13.5px;color:var(--tx2);white-space:pre-wrap}
 .apop-e{text-align:center;margin:4px 0 0}
 .planbadge{font-size:11px;color:var(--tx2);border:1px dashed var(--tx3);border-radius:999px;padding:1px 7px;white-space:nowrap}
@@ -1150,7 +1152,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-11';
+const APP_VERSION = 'v. 26-1206-12';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5082,10 +5084,13 @@ function vPeople() {
   else P.sort((a, b) => (a.last || '').localeCompare(b.last || ''));
   const rk = p => p.roles[0] || '소속 · 역할 없음';
   { const RO = (DATA.opts && DATA.opts.roles) || [], rank = r => (r === '소속 · 역할 없음' ? 1e4 : RO.indexOf(r) >= 0 ? RO.indexOf(r) : 500);
-    const cnt = {}; P.forEach(p => { cnt[rk(p)] = (cnt[rk(p)] || 0) + 1; }); const ks = Object.keys(cnt).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'ko'));
-    const sel = [].concat(S.pRole || []).filter(k => cnt[k]); S.pRole = sel;   // 구분 알약 복수 선택 — 배열 · 비면 전체
-    h += '<div class="rtabs">' + [['', '전체', P.length]].concat(ks.map(k => [k, k, cnt[k]])).map(x => '<button data-act="prole" data-v="' + esc(x[0]) + '" aria-pressed="' + (x[0] === '' ? !sel.length : sel.indexOf(x[0]) >= 0) + '">' + esc(x[1]) + ' <small>' + x[2] + '</small></button>').join('') + '</div>';
-    if (sel.length) P = P.filter(p => sel.indexOf(rk(p)) >= 0); }
+    // 1206-5 ④ 구분 알약 복수 선택 = 교집합(고른 것을 모두 가진 분). 알약은 모든 소속 · 역할을 보이고, 숫자는 '지금 고른 것에 이것까지 더하면' 몇 분인지
+    const rs = p => (p.roles.length ? p.roles : ['소속 · 역할 없음']);
+    const all = {}; P.forEach(p => rs(p).forEach(r => { all[r] = 1; })); const ks = Object.keys(all).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'ko'));
+    const sel = [].concat(S.pRole || []).filter(k => all[k]); S.pRole = sel;   // 비면 전체
+    const has = (p, a) => a.every(k => rs(p).indexOf(k) >= 0), cnt = {}; ks.forEach(k => { cnt[k] = P.filter(p => has(p, sel.concat(sel.indexOf(k) >= 0 ? [] : [k]))).length; });
+    h += '<div class="rtabs">' + [['', '전체', P.length]].concat(ks.filter(k => sel.indexOf(k) >= 0 || cnt[k]).map(k => [k, k, cnt[k]])).map(x => '<button data-act="prole" data-v="' + esc(x[0]) + '" aria-pressed="' + (x[0] === '' ? !sel.length : sel.indexOf(x[0]) >= 0) + '">' + esc(x[1]) + ' <small>' + x[2] + '</small></button>').join('') + '</div>';
+    if (sel.length) P = P.filter(p => has(p, sel)); }
   h += '<div class="muted" style="display:flex;justify-content:space-between;gap:8px;margin:6px 0 0"><span>막대: 최근 10주 (진할수록 깊은 대화)</span><span>점: 최근 4주 할 일</span></div>';
   if (!P.length) h += '<p class="empty">이 조건에 맞는 분이 없습니다.</p>';
   const c4 = ymdAdd(weekStartOf(t), -21);
@@ -5696,7 +5701,8 @@ function attPopHtml() {
     '<div class="apop-h"><button class="ic" data-act="attpopedit" data-v="' + esc(a.id) + '" aria-label="고치기">' + IC.pen + '</button><b>' + nm(a.name) + '</b><button class="ic" data-act="attpopx" aria-label="닫기">' + IC.x + '</button></div>' +
     '<div class="apop-s">' + esc(dayName(a.date)) + ' · ' + esc(a.svc || '출석') + '</div>' +
     (rows.length ? '<div class="apop-g">' + rows.map(r => '<span class="k">' + r[0] + '</span><span>' + esc(r[1]) + '</span>').join('') + '</div>' : (a.memo ? '' : '<p class="muted apop-e">더 적은 것이 없습니다.</p>')) +
-    (a.memo ? '<div class="apop-m">' + esc(a.memo) + '</div>' : '') + '</div>';
+    (a.memo ? '<div class="apop-m">' + esc(a.memo) + '</div>' : '') +
+    '<button class="srpf apop-pf" data-act="attpopperson" data-v="' + esc(a.name) + '" aria-label="' + esc(a.name) + ' 사람 화면">' + IC.person + '</button></div>';   // 1206-5 ⑦ 우하단 프로필 그림 — 찾기 큰 카드(srpf)와 같은 모양 · 같은 동작
 }
 // ── 1108-B3 출석 입력 — 칸마다 알약 + 직접 적기(접어 둠) · 알약은 여기서 더하고, 끌어 옮기고, 길게 눌러 고치고 지운다 ──
 function ATTO() { return attOptsUse(DATA.attOpts, AT()); }
@@ -8274,6 +8280,7 @@ document.addEventListener('click', e => {
   }
   if (a === 'attinfo') { S.attPop = v; render(); return; }
   if (a === 'attpopx') { S.attPop = null; render(); return; }
+  if (a === 'attpopperson') { S.attPop = null; render(); openLayer('person', { name: v }); return; }   // 1206-5 ⑦
   if (a === 'attpopedit') { S.attPop = null; render(); openAttEdit(v); return; }
   if (a === 'attsolo') { const L = topLayer(); if (L && L.type === 'attedit') { L.form.with = L.form.with === ATT_SOLO ? '' : ATT_SOLO; if (L.open) L.open.with = false; L.dirty = true; render(); } return; }
   if (a === 'favgo') { if (msOn()) { msToggle(v); return; } openAttEdit(null, v); return; }   // 복수 선택 중이면 눌러서 더하고 빼기(1206-5)
@@ -8570,6 +8577,8 @@ addEventListener('resize', () => { if (S.view === 'collect' && S.glm && S.glm !=
 addEventListener('resize', () => { const L = topLayer(); if (L && L.type === 'edit' && L.wide !== undefined && L.wide !== editWide()) render(); });
 if (window.visualViewport) visualViewport.addEventListener('resize', () => {
   const ae = document.activeElement, open = kbOpen(), was = kbWas; kbWas = open;
+  // 1206-5 ⑧ 아이패드 '키보드 내리기' 는 찾기 칸의 커서를 안 뺀다 → 자판만 내려가도 칸을 풀어 빈 찾기 칸이 접히게(글자가 있으면 qhBlurCheck 가 그대로 둠)
+  if (was && !open && ae && ae.id === 'q') { try { ae.blur(); } catch (_) {} setTimeout(qhBlurCheck, 0); return; }
   if (!isField(ae)) { typingSync(); return; }
   // 1129 B 아이패드 '키보드 내리기' · 아이폰 자판 접기는 칸에서 커서를 안 뺄 때가 있다 → 자판이 내려갔으면 쓰는 중이 아닌 것으로(저장 단추가 다시 보이게)
   if (was && !open && ae.closest('.layer')) { typingOff(); return; }
