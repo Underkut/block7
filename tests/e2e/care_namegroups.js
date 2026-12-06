@@ -47,7 +47,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.click('#app .ngtabs [data-v="g"]'); await page.waitForTimeout(250);
   const g = await pills('#app', 'favgo');
   eq('② ㄱ — 가온 · 까치(쌍자음은 앞 자음) · 모두 ㄱ 묶음 · 가나다', [g.includes('가온') && g.includes('까치'), await page.evaluate(l => l.every(n => nameGroupOf(n) === 'g'), g), JSON.stringify(g) === JSON.stringify(g.slice().sort((a, b) => a.localeCompare(b, 'ko')))], [true, true, true]);
-  eq('② 묶음 이름이 앱의 판단과 같다(nameGroups)', JSON.stringify(g) === JSON.stringify(await page.evaluate(() => nameGroups(attNames(), ATTO().fav, []).g)), true);
+  eq('② 묶음 이름이 앱의 판단과 같다(nameGroups)', JSON.stringify(g) === JSON.stringify(await page.evaluate(() => nameGroups(ngNames(), ATTO().fav, []).g)), true);
   await page.click('#app .ngtabs [data-v="j"]'); await page.waitForTimeout(250);
   const j = await pills('#app', 'favgo');
   eq('② ㅈ-ㅎ — 자람 · 하늘 · 영문은 끝', [j.includes('자람'), j.includes('하늘'), j[j.length - 1]], [true, true, 'Kate']);
@@ -55,6 +55,10 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.click('#app .ngpane [data-act="favgo"][data-v="자람"]'); await page.waitForTimeout(300);
   eq('② 누르면 그 이름으로 출석 입력 창', [await page.evaluate(() => topLayer() && topLayer().type), await name()], ['attedit', '자람']);
 
+  await page.evaluate(() => { DATA.pray = { people: ['기도만'] }; S.ngTab = 'g'; render(); }); await page.waitForTimeout(200);
+  eq('② 기도노트 명단에만 있는 이름은 묶음에 없음 · 이름 후보에는 그대로', [(await pills('#app', 'favgo')).includes('기도만'), await page.evaluate(() => attNames().includes('기도만'))], [false, true]);
+  eq('② 4c 시안 A — 이름 묶음 · 출석 기록이 각자 바탕 카드', await page.$$eval('#app .acard', x => x.map(e => e.firstElementChild.className)), ['ngbox', 'dhead']);
+  eq('② 탭 글자 가운데', await page.$eval('#app .ngtabs button', e => getComputedStyle(e).justifyContent), 'center');
   // ③ 출석 입력
   await page.evaluate(() => { S.layers = []; S.ngTab = 'star'; render(); openAttEdit(null, ''); }); await page.waitForTimeout(300);
   eq('③ 이름 칸 아래 묶음 · 최근 이름 줄 · 셀 단추는 없음', [await page.$$eval(LY + ' .fld .ngbox', x => x.length), await page.$$eval(LY + ' .recent', x => x.length), await page.$$eval(LY + ' .cellbtn', x => x.length)], [1, 0, 0]);
@@ -81,7 +85,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.click(LY + ' [data-act="ngpick"][data-v="라온"]'); await page.waitForTimeout(150);
   await page.click(LY + ' [data-act="ngcellall"][data-v="c1"]'); await page.waitForTimeout(250);
   eq('④ 셀 전체 — 있는 이름은 두 번 안 넣음 · 창은 그대로', [await name(), await page.evaluate(() => topLayer().type)], ['라온, 가온, 다온', 'attedit']);
-  eq('④ 셀 이름도 초성 묶음에(ㄴ-ㅅ 에 다온 · 보미)', await page.evaluate(() => nameGroups(attNames(), ATTO().fav, ngCellNames()).n.filter(n => ['다온', '보미'].includes(n))), ['다온', '보미']);
+  eq('④ 셀 이름도 초성 묶음에(ㄴ-ㅅ 에 다온 · 보미)', await page.evaluate(() => nameGroups(ngNames(), ATTO().fav, ngCellNames()).n.filter(n => ['다온', '보미'].includes(n))), ['다온', '보미']);
   await page.evaluate(() => { S.layers = []; render(); }); await page.waitForTimeout(200);
   eq('④ 출석 탭 위에서도 같은 셀 묶음(셀 전체 없음)', [await pills('#app', 'favgo'), await page.$$eval('#app [data-act="ngcellall"]', x => x.length)], [['가온', '다온', '라온', '보미'], 0]);
   await page.click('#app .ngpane [data-act="favgo"][data-v="보미"]'); await page.waitForTimeout(300);
