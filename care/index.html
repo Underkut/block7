@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-5 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-6 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -180,6 +180,7 @@ svg.qb .ck2{stroke:var(--paper);stroke-width:1.7;stroke-linecap:round;fill:none}
 .ngtabs button[aria-selected="true"]{background:var(--s2);color:var(--tx)}
 .ngpane{max-height:196px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}.ngpane::-webkit-scrollbar{display:none}
 .ngpane .favs{margin:0}.ngpane .opts{gap:6px}
+.nghandle{display:flex;justify-content:center;align-items:center;height:16px;margin:2px auto -4px;width:72px;cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none}.nghandle::before{content:'';width:32px;height:4px;border-radius:2px;background:var(--line);transition:background .15s}.nghandle.on::before,.nghandle:hover::before{background:var(--tx3)}
 .ngcell{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font-size:12px;color:var(--tx3)}.ngcell:first-child{margin-top:0}.ngcell .send{margin-left:auto;padding:0}
 .ngempty{margin:4px 0;font-size:12px;color:var(--tx3)}.ngempty a{color:var(--ac)}
 @media (prefers-reduced-motion:reduce){.ngtabs button{transition:none}}
@@ -1133,7 +1134,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-5';
+const APP_VERSION = 'v. 26-1206-6';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3073,6 +3074,14 @@ function nameCho(name) {   // → 첫 글자의 초성 번호 0 ~ 18(NG_CHO 차�
 }
 function nameGroupOf(name) { const c = nameCho(name); return c == null ? '' : c < 0 ? 'j' : c <= 1 ? 'g' : c <= 10 ? 'n' : c === 11 ? 'o' : 'j'; }
 // all = 이름 후보 · fav = 바로 적을 분(차례 그대로) · cell = 셀 명단 이름(차례 그대로) → { star, cell, g, n, o, j } (띄어쓰기 무시로 하나씩)
+// 1206-3 ⑦ 묶음에 넣을 이름 — 보관 기준(cutoff) 앞 기록뿐인 분은 뺀다. 심방은 모형의 archivedOnly(보관 표시 · 기준 앞 모두), 출석은 날짜로.
+//   ★ · 셀은 손으로 고른 명단이라 그대로(nameGroups 가 따로 더함) — 기준 앞 분이라도 이름 칸에 직접 치면 그대로 찾아진다(recentNames 와 같은 결)
+function ngActive(people, attends, cutoff) {
+  const seen = new Set(), out = [], add = n => { n = String(n == null ? '' : n).trim(); const k = nameKey(n); if (k && n !== '(이름 없음)' && !seen.has(k)) { seen.add(k); out.push(n); } };
+  Object.keys(people || {}).forEach(n => { if (!people[n].archivedOnly) add(n); });
+  (attends || []).forEach(a => { if (!(cutoff && a.date && a.date < cutoff)) add(a.name); });
+  return out;
+}
 function nameGroups(all, fav, cell) {
   const uniq = list => { const seen = new Set(); return (list || []).map(n => String(n == null ? '' : n).trim()).filter(n => { const k = nameKey(n); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
   const out = { star: uniq(fav), cell: uniq(cell), g: [], n: [], o: [], j: [] };
@@ -5316,16 +5325,45 @@ function attSuggHtml(L) {
 //   ★ = 바로 적을 분(출석 탭 위에서는 예전처럼 + · 길게 눌러 끌기 · 이름 바꾸기 · 지우기) · 셀 = 셀 명단(셀 단추와 같은 길, 읽기만 · 새 저장 칸 없음)
 function ngCur() { return NG_TABS.some(t => t[0] === S.ngTab) ? S.ngTab : 'star'; }
 function ngNames() {   // 1206 HB: 묶음은 심방 · 출석 기록이 있는 분만(기도노트 명단 ✗ — 이름 후보 attNames 는 그대로)
-  const seen = new Set(), out = [];
-  Object.keys((M() && M().people) || {}).concat(AT().map(a => a.name)).forEach(n => { const k = nameKey(n); if (k && n !== '(이름 없음)' && !seen.has(k) && !isGone(n)) { seen.add(k); out.push(n); } });
-  return out;
+  return ngActive((M() && M().people) || {}, AT(), prefs().cutoff).filter(n => !isGone(n));   // 1206-3 ⑦ 보관 기준도(설정 '보관')
 }
 function ngCellNames() { return CELLS.state === 'ok' ? (CELLS.groups || []).flatMap(cellPeople) : []; }
 function ngHtml(L) {
   const k = ngCur();
   return '<div class="ngbox"><div class="ngtabs" role="tablist" aria-label="이름 묶음">' + NG_TABS.map(t => '<button role="tab" data-act="ngtab" data-v="' + t[0] + '" aria-selected="' + (t[0] === k) + '">' + t[1] + '</button>').join('') + '</div>' +
-    '<div class="ngpane" data-noswipe data-ng="' + k + '">' + ngPaneHtml(k, L) + '</div></div>';
+    '<div class="ngpane" data-noswipe data-ng="' + k + '"' + (ngH() ? ' style="max-height:' + ngH() + 'px"' : '') + '>' + ngPaneHtml(k, L) + '</div>' +
+    '<div class="nghandle" role="separator" aria-orientation="horizontal" aria-label="묶음 판 높이 — 끌어서 조정 · 두 번 누르면 처음 높이"></div></div>';
 }
+// 1206-3 ⑧ 묶음 판 높이 — 아래 손잡이를 끌어 정한다(손가락을 따라). 이 기기에만(save — 계정 CFG_FIELDS 밖) · 두 번 누르면 처음(196px)
+const NG_H = { min: 56, def: 196 };
+function ngH() { const h = +saved().ngH || 0; return h ? Math.max(NG_H.min, Math.min(h, Math.round(innerHeight * .7))) : 0; }
+(function ngResize() {
+  let G = null;
+  document.addEventListener('pointerdown', e => {
+    const h = e.target.closest && e.target.closest('.nghandle'); if (!h || e.button > 0) return;
+    const p = h.parentNode.querySelector('.ngpane'); if (!p) return;
+    e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (x) { }
+    G = { h, p, id: e.pointerId, y0: e.clientY, h0: p.getBoundingClientRect().height, full: p.scrollHeight, cur: 0 }; h.classList.add('on');
+  });
+  document.addEventListener('pointermove', e => {
+    if (!G || e.pointerId !== G.id) return;
+    const max = Math.round(innerHeight * .7);
+    let v = G.h0 + e.clientY - G.y0;
+    if (v < NG_H.min) v = NG_H.min - (NG_H.min - v) / 3;   // 끝에서는 고무줄처럼 뻑뻑하게
+    if (v > max) v = max + (v - max) / 3;
+    G.cur = Math.round(Math.max(NG_H.min, Math.min(v, max))); G.p.style.maxHeight = Math.round(v) + 'px';
+  });
+  const end = e => {
+    if (!G || e.pointerId !== G.id) return;
+    const g = G; G = null; g.h.classList.remove('on');
+    if (!g.cur) return;   // 끌지 않고 누르기만
+    const v = Math.min(g.cur, Math.max(NG_H.min, g.full));   // 내용보다 크게 끌었으면 내용 높이까지만
+    if (!RM.matches) g.p.animate([{ maxHeight: g.p.style.maxHeight }, { maxHeight: v + 'px' }], { duration: 200, easing: 'cubic-bezier(.22,.8,.24,1)' });
+    g.p.style.maxHeight = v + 'px'; save({ ngH: v });
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('dblclick', e => { const h = e.target.closest && e.target.closest('.nghandle'); if (!h) return; save({ ngH: 0 }); const p = h.parentNode.querySelector('.ngpane'); if (p) p.style.maxHeight = ''; toast('묶음 판을\n처음 높이로 돌렸습니다'); });
+})();
 function ngPill(n, L, on) { return L ? '<button class="opt" data-act="ngpick" data-v="' + esc(n) + '" aria-pressed="' + !!on + '">' + nm(n) + '</button>' : '<button class="opt" data-act="favgo" data-v="' + esc(n) + '">' + nm(n) + '</button>'; }
 function ngPaneHtml(k, L) {
   const fav = ATTO().fav || [], inL = new Set(L ? splitNames(L.form.name).map(nameKey) : []), pill = n => ngPill(n, L, inL.has(nameKey(n)));
@@ -5343,8 +5381,10 @@ function ngPaneHtml(k, L) {
     const G = (CELLS.groups || []).filter(g => cellPeople(g).length); if (!G.length) return empty('이번 주 내 분파셀이 없습니다.');
     return G.map(g => '<div class="ngcell"><span>' + esc(cellLabel(g)) + '</span>' + (L ? '<button class="send" data-act="ngcellall" data-v="' + esc(g.id) + '">셀 전체</button>' : '') + '</div><div class="opts">' + cellPeople(g).map(pill).join('') + '</div>').join('');
   }
+  if (k === 'star') return '<div class="opts">' + nameGroups([], fav, []).star.map(pill).join('') + plusHtml(L, 'fav', '바로 적을 분', false, true) + '</div>' +   // 1206-3 ③ 입력 창 ★ 에도 + (예전엔 없어 더할 수 없었다)
+    (fav.length ? '' : empty('+ 로 자주 적는 분을 더해 두면 눌러서 바로 넣습니다.'));
   const list = nameGroups(ngNames(), fav, ngCellNames())[k] || [];
-  if (!list.length) return empty(k === 'star' ? '출석 탭 위 ★ 에서 + 로 자주 적는 분을 더해 두면 여기에도 나옵니다.' : '이 묶음에 아직 이름이 없습니다.');
+  if (!list.length) return empty('이 묶음에 아직 이름이 없습니다.');
   return '<div class="opts">' + list.map(pill).join('') + '</div>';
 }
 function ngPaneEl() { return document.querySelector(topLayer() ? '#layers > .layer:last-child .ngpane' : '#app .ngpane'); }
@@ -5932,6 +5972,10 @@ function attOptCommit(inp) {
     render();
     if (v && !((DATA.opts || {})[k] || []).includes(v)) attrAdd(ATTR_KEY[k], v).catch(e => toast('선택지를 더하지 못했습니다\n' + e.message));
     return;
+  }
+  if (k === 'fav' && L.type === 'attedit') {   // 1206-3 ③ 입력 창 ★ — 바로 적을 분에 더하고 이 기록 이름 칸에도 넣는다(form.fav 는 없는 칸)
+    if (v && C.change(o => attOptAdd(o, k, v), '알약을 더했습니다\n' + v)) { attNameAdd(L, [v]); L.dirty = true; }
+    render(); return;
   }
   if (v && C.change(o => attOptAdd(o, k, v), '알약을 더했습니다\n' + v)) { L.form[k] = v; if (L.open) L.open[k] = false; L.dirty = true; render(); }
   else render();
