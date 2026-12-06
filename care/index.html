@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-3 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-4 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -152,7 +152,7 @@ svg.qb .ck2{stroke:var(--paper);stroke-width:1.7;stroke-linecap:round;fill:none}
 .favs{margin:4px 0 10px}.favs .opts{gap:6px}
 .ngbox{margin:4px 0 10px}.fld .ngbox{margin:10px 0 0}
 .ngtabs{display:flex;gap:2px;margin-bottom:8px}
-.ngtabs button{flex:1;min-width:0;height:30px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--tx2);transition:background-color .2s var(--ease),color .2s var(--ease)}
+.ngtabs button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;height:30px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--tx2);transition:background-color .2s var(--ease),color .2s var(--ease)}
 .ngtabs button[aria-selected="true"]{background:var(--s2);color:var(--tx)}
 .ngpane{max-height:196px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}.ngpane::-webkit-scrollbar{display:none}
 .ngpane .favs{margin:0}.ngpane .opts{gap:6px}
@@ -1109,7 +1109,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-3';
+const APP_VERSION = 'v. 26-1206-4';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5271,6 +5271,11 @@ function attSuggHtml(L) {
 //   두 자리: 출석 탭 위(L 없음 — 누르면 그 이름으로 출석 입력) · 출석 입력 이름 칸 아래(L — 누르면 넣고 다시 누르면 뺌, 여럿).
 //   ★ = 바로 적을 분(출석 탭 위에서는 예전처럼 + · 길게 눌러 끌기 · 이름 바꾸기 · 지우기) · 셀 = 셀 명단(셀 단추와 같은 길, 읽기만 · 새 저장 칸 없음)
 function ngCur() { return NG_TABS.some(t => t[0] === S.ngTab) ? S.ngTab : 'star'; }
+function ngNames() {   // 1206 HB: 묶음은 심방 · 출석 기록이 있는 분만(기도노트 명단 ✗ — 이름 후보 attNames 는 그대로)
+  const seen = new Set(), out = [];
+  Object.keys((M() && M().people) || {}).concat(AT().map(a => a.name)).forEach(n => { const k = nameKey(n); if (k && n !== '(이름 없음)' && !seen.has(k) && !isGone(n)) { seen.add(k); out.push(n); } });
+  return out;
+}
 function ngCellNames() { return CELLS.state === 'ok' ? (CELLS.groups || []).flatMap(cellPeople) : []; }
 function ngHtml(L) {
   const k = ngCur();
@@ -5294,7 +5299,7 @@ function ngPaneHtml(k, L) {
     const G = (CELLS.groups || []).filter(g => cellPeople(g).length); if (!G.length) return empty('이번 주 내 분파셀이 없습니다.');
     return G.map(g => '<div class="ngcell"><span>' + esc(cellLabel(g)) + '</span>' + (L ? '<button class="send" data-act="ngcellall" data-v="' + esc(g.id) + '">셀 전체</button>' : '') + '</div><div class="opts">' + cellPeople(g).map(pill).join('') + '</div>').join('');
   }
-  const list = nameGroups(attNames(), fav, ngCellNames())[k] || [];
+  const list = nameGroups(ngNames(), fav, ngCellNames())[k] || [];
   if (!list.length) return empty(k === 'star' ? '출석 탭 위 ★ 에서 + 로 자주 적는 분을 더해 두면 여기에도 나옵니다.' : '이 묶음에 아직 이름이 없습니다.');
   return '<div class="opts">' + list.map(pill).join('') + '</div>';
 }
