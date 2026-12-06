@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-14 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-15 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -173,6 +173,9 @@ svg.qb .ck2{stroke:var(--paper);stroke-width:1.7;stroke-linecap:round;fill:none}
 .srcal u{display:flex;gap:2px;height:5px}.srcal u i{width:5px;height:5px;border-radius:50%}
 .srins{font-size:13px;line-height:1.7;color:var(--tx2);margin:8px 0 4px}.srins p{margin:0}
 .srbt{display:flex;gap:8px;margin-top:10px}.srbt .btn{flex:1;padding:10px;border-radius:10px;text-align:center}
+.ptg{display:flex;justify-content:flex-end;margin:2px 0 8px}.ptgl{display:inline-flex;gap:2px;background:var(--s2);border-radius:9px;padding:2px}.ptgl button{padding:4px 12px;border-radius:7px;font-size:12.5px;color:var(--tx2)}.ptgl button[aria-pressed="true"]{background:var(--paper);color:var(--tx);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.pastx{display:flex;gap:13px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding:2px 0}.pastx::-webkit-scrollbar{display:none}.pastx button{flex:none;font-size:12.5px;color:var(--tx3);white-space:nowrap;padding:3px 0;border-bottom:1.5px solid transparent}.pastx button[aria-pressed="true"]{color:var(--tx);font-weight:600;border-bottom-color:var(--tx)}
+.pacnt{font-size:12px;color:var(--tx3)}.pacnt b{color:var(--tx);font-weight:600}.pawhy{font-size:11.5px;color:var(--tx3)}.prow .abl{margin-left:0}
 .foldhd{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 0 2px;margin-top:10px;font-size:13px;color:var(--tx2);border-top:1px solid var(--line)}.foldhd i{font-style:normal;transition:transform .25s var(--ease);color:var(--tx3)}.foldhd[aria-expanded="true"] i{transform:rotate(90deg)}.foldbody{overflow:hidden}
 .pa .acard{margin:0 0 8px}.pa .srx{margin:0 0 8px}.srh2.srh2{display:block;text-align:left;width:100%}.abrow{opacity:.62}.abl{font-size:11px;padding:0 6px;border-radius:6px;background:var(--warn-soft);color:var(--warn);margin-left:6px}
 .srdots i.ab,.srcal u i.ab{background:transparent;box-shadow:inset 0 0 0 1.4px var(--mk-red)}
@@ -1166,7 +1169,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-14';
+const APP_VERSION = 'v. 26-1206-15';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5122,14 +5125,47 @@ function lhead(title, L, left) {
 }
 
 // ───────────────────────────── 성도 ─────────────────────────────
+// ── 1206-D 5-1 A 성도 탭 [심방 | 출석] 교체 (HB 2026-12-06 시안 고름) — 출석 쪽 명단: 한 줄 = 이름 · 마지막 출석 · 12주 점 줄(찾기 카드와 같은 셈) · 횟수 · 결석 기록 표
+//    정렬은 글자 버튼(알약 ✗ · '정렬' 제목 글자 ✗): 최근 출석순 · 최근 결석순(결석 기록이 있는 분만) · 횟수순 · 안 온 기간순 · ㄱㄴㄷ순. 고른 쪽(pMode)은 이 기기에만(계정 ✗)
+const PA_SORTS = [['recent', '최근 출석순'], ['absent', '최근 결석순'], ['count', '횟수순'], ['gap', '안 온 기간순'], ['name', 'ㄱㄴㄷ순']];
+function peopleAttList(t) {   // 출석 기록이 한 번이라도 있는 분(숨긴 분 빼고) — 결석 줄은 AB() 로만(출석 셈에 안 섞음)
+  const fo = ATTO().from || [], seen = new Set(), ab = {}; AB().forEach(a => { const k = nameKey(a.name); if (k && a.date) (ab[k] || (ab[k] = [])).push(a); });
+  const out = [];
+  AT().forEach(a => { const k = nameKey(a.name); if (!k || seen.has(k) || isGone(a.name)) return; seen.add(k);
+    const st = attSearchStats(AT(), a.name, t, fo), mine = (ab[k] || []).slice().sort((x, y) => y.date.localeCompare(x.date));
+    st.abW = st.weeks.map(w => mine.some(x => x.date >= w && x.date < ymdAdd(w, 7)));
+    out.push({ name: a.name, roles: rolesOf(a.name), st, abs: mine, lastAbs: mine[0] || null, last: st.last ? st.last.date : '' }); });
+  return out;
+}
+function paSort(P, key) {
+  if (key === 'absent') P = P.filter(p => p.lastAbs);   // 결석 기록이 없는 분은 보이지 않는다
+  const nmc = (a, b) => a.name.localeCompare(b.name, 'ko');
+  return P.slice().sort(key === 'name' ? nmc : key === 'absent' ? (a, b) => b.lastAbs.date.localeCompare(a.lastAbs.date) || nmc(a, b) : key === 'count' ? (a, b) => b.st.n - a.st.n || b.last.localeCompare(a.last) || nmc(a, b) : key === 'gap' ? (a, b) => a.last.localeCompare(b.last) || nmc(a, b) : (a, b) => b.last.localeCompare(a.last) || nmc(a, b));
+}
+function paRow(p, key, C, t) {
+  const st = p.st, gap = p.last ? daysBetween(p.last, t) : 0, absMode = key === 'absent';
+  const right = absMode ? '결석 ' + md(p.lastAbs.date) : p.last ? relDay(p.last, t) : '기록 없음';
+  const nAb = st.abW.filter(Boolean).length;
+  return '<button class="prow" data-act="person" data-v="' + esc(p.name) + '"><div><span class="nm">' + nm(p.name) + '</span><span class="roles">' + esc(p.roles.join(' · ')) + '</span></div><div class="ago' + (!absMode && gap >= ATT_QUIET_DAYS ? ' old' : '') + '">' + right + '</div>' +
+    '<div class="r2">' + srDots(st, C) + '<span class="pacnt"><b>' + st.n + '번</b>' + (st.top ? ' · ' + esc(srShort(st.top)) : '') + '</span>' + (absMode ? '<span class="pawhy">' + (norm(p.lastAbs.why) ? '사유 · ' + esc(norm(p.lastAbs.why)) : '사유 안 적음') + '</span>' : nAb ? '<span class="abl">결석 ' + nAb + '</span>' : '') + '</div></button>';
+}
+function pModeSet(v) {   // 심방 ↔ 출석 — 명단이 옆으로 나가고 새 명단이 들어온다(손가락 없는 단추 길: 150ms ease-in → 300ms)
+  if (saved().pMode === v || (v === 'vis' && !saved().pMode)) return;
+  const go = () => { save({ pMode: v }); render(); const b = document.querySelector('#results'); if (!b || RM.matches) return; b.animate([{ opacity: 0, transform: 'translateX(' + (v === 'att' ? 28 : -28) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
+  const ob = document.querySelector('#results'); if (!ob || RM.matches) return go();
+  ob.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (v === 'att' ? -28 : 28) + 'px)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
+}
 function vPeople() {
-  const t = today(), pf = prefs();
-  let P = peopleList(M(), V(), t, pf.stale).filter(p => !isGone(p.name));   // 1128-P1 숨긴 분은 목록에서 뺀다(기록은 그대로)
+  const t = today(), pf = prefs(), attMode = saved().pMode === 'att';
+  let P = attMode ? peopleAttList(t) : peopleList(M(), V(), t, pf.stale).filter(p => !isGone(p.name));   // 1128-P1 숨긴 분은 목록에서 뺀다(기록은 그대로)
+  if (attMode && S.q.trim()) { const qk = nameKey(S.q); P = P.filter(p => nameKey(p.name).includes(qk)); }
   let h = head('성도', ['layer', '설정', 'gear', 'settings'], ['search', '찾기', 'search']) + '<div class="ph-body">';
   if (S.searching) h += srchBox('이름 찾기');
+  h += '<div class="ptg"><span class="ptgl" role="group">' + [['vis', '심방'], ['att', '출석']].map(x => '<button data-act="pmode" data-v="' + x[0] + '" aria-pressed="' + ((x[0] === 'att') === attMode) + '">' + x[1] + '</button>').join('') + '</span></div>';
   // 1122-L D · H — 정렬 탭 = ㄱㄴㄷ순 · 오래 못 만난 순 · 최근 순(기본 '오래 못 만난 순' · 이 기기에 저장하지 않으니 정해 둔 기기는 그대로) · 구분 알약은 세 탭 공통
-  h += '<div id="results"><div class="seg" role="group">' + [['name', 'ㄱㄴㄷ순'], ['old', '오래 못 만난 순'], ['recent', '최근 순']].map(x => '<button data-act="psort" data-v="' + x[0] + '" aria-pressed="' + (S.pSort === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' + fline();
-  if (S.pSort === 'name') P.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  h += '<div id="results">' + (attMode ? '<div class="pastx" role="group">' + PA_SORTS.map(x => '<button data-act="pasort" data-v="' + x[0] + '" aria-pressed="' + ((S.pASort || 'recent') === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' : '<div class="seg" role="group">' + [['name', 'ㄱㄴㄷ순'], ['old', '오래 못 만난 순'], ['recent', '최근 순']].map(x => '<button data-act="psort" data-v="' + x[0] + '" aria-pressed="' + (S.pSort === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' + fline());
+  if (attMode) P = paSort(P, S.pASort || 'recent');
+  else if (S.pSort === 'name') P.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   else if (S.pSort === 'recent') P.sort((a, b) => (b.last || '').localeCompare(a.last || ''));
   else P.sort((a, b) => (a.last || '').localeCompare(b.last || ''));
   const rk = p => p.roles[0] || '소속 · 역할 없음';
@@ -5141,6 +5177,11 @@ function vPeople() {
     const has = (p, a) => a.every(k => rs(p).indexOf(k) >= 0), cnt = {}; ks.forEach(k => { cnt[k] = P.filter(p => has(p, sel.concat(sel.indexOf(k) >= 0 ? [] : [k]))).length; });
     h += '<div class="rtabs">' + [['', '전체', P.length]].concat(ks.filter(k => sel.indexOf(k) >= 0 || cnt[k]).map(k => [k, k, cnt[k]])).map(x => '<button data-act="prole" data-v="' + esc(x[0]) + '" aria-pressed="' + (x[0] === '' ? !sel.length : sel.indexOf(x[0]) >= 0) + '">' + esc(x[1]) + ' <small>' + x[2] + '</small></button>').join('') + '</div>';
     if (sel.length) P = P.filter(p => has(p, sel)); }
+  if (attMode) {
+    if (!P.length) h += '<p class="empty">' + ((S.pASort || 'recent') === 'absent' && !S.pRole.length && !S.q.trim() ? '결석 기록이 있는 분이 없습니다.' : '이 조건에 맞는 분이 없습니다.') + '</p>';
+    const C = srColors(); h += '<div class="muted" style="margin:6px 0 0">점: 최근 12주 · 예배 색 · 속 빈 칸은 결석 기록</div>' + P.map(p => paRow(p, S.pASort || 'recent', C, t)).join('');
+    return h + '</div></div>' + nav();
+  }
   h += '<div class="muted" style="display:flex;justify-content:space-between;gap:8px;margin:6px 0 0"><span>막대: 최근 10주 (진할수록 깊은 대화)</span><span>점: 최근 4주 할 일</span></div>';
   if (!P.length) h += '<p class="empty">이 조건에 맞는 분이 없습니다.</p>';
   const c4 = ymdAdd(weekStartOf(t), -21);
@@ -8638,6 +8679,8 @@ document.addEventListener('click', e => {
   else if (a === 'showdone') S.showDone = !S.showDone;
   else if (a === 'showdoneplan') S.showDonePlan = !S.showDonePlan;
   else if (a === 'psort') S.pSort = v;
+  else if (a === 'pasort') S.pASort = v;
+  else if (a === 'pmode') { pModeSet(v); return; }   // 1206-D 5-1 A
   else if (a === 'cutoff') { saveCfg({ cutoff: v }); rebuild(); }
   else if (a === 'stale') saveCfg({ stale: +v });
   else return;
