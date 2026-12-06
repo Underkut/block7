@@ -73,7 +73,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
-  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll };`, ctx);
+  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1952,6 +1952,23 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(69) 한꺼번에 — 한 분씩 판단 · 안 되는 분만 건너뜀 · 같은 분 한 번', [all.rows.map(r => r.name + r.id), all.skip.map(x => x.name + ':' + x.why), all.detail, all.over],
     [['마루a1', '가온a2'], ['하늘:noid', '다솜:over', '없는분:none'], ['가온'], false]);
   sc.eq('(69) 합쳐서 상한 넘으면 over', A.bulkDelAll(L, ['마루', '가온'], T, 'sun', 1).over, true);
+
+  // (70) 1206-E6 없는 이름 추가 → 성도 탭 줄 · 부산 제외
+  const PV = [['성도ID', '이름', '부르는 이름', '구분', '메모', '기도노트', 'BLOCK7 연락처', '상태', '예전 이름'], ['P1', '마루', '', '청년', '', '', '', '', ''], ['P2', '새봄', '', '', '', '', '', '삭제됨', '옛봄']];
+  const kn = ['가온', '나래'];
+  sc.eq('(70) 새 이름 판단 — 빈 글 · 아는 이름(띄어쓰기 무시) · 예전 이름 · 성도 탭에 있는 이름(숨긴 분도)은 새 이름이 아님',
+    [A.bulkNewOk('  ', kn, {}, PV), A.bulkNewOk('가 온', kn, {}, PV), A.bulkNewOk('옛봄', kn, { 옛봄: '새봄' }, PV), A.bulkNewOk('새봄', kn, {}, PV), A.bulkNewOk('마 루', kn, {}, PV)], [null, null, null, null, null]);
+  sc.eq('(70) 새 이름 — 다듬어 돌려줌 · 쉼표는 까닭', [A.bulkNewOk('  다 솜 ', kn, {}, PV), A.bulkNewOk('가,나', kn, {}, PV, n => (/[,，、]/.test(n) ? '한 분 이름만 적어 주세요(쉼표 없이)' : ''))], [{ name: '다 솜' }, { bad: '한 분 이름만 적어 주세요(쉼표 없이)' }]);
+  const pp = A.bulkPeoplePlan(PV, ['가온', '다솜', '다 솜', '마루', '옛봄'], ['다솜', '마루', '옛봄'], 1000, 0.5);
+  sc.eq('(70) 성도 탭 줄 — 새로 더한 분만 한 줄 · 이미 있는 이름(예전 이름 포함) · 같은 분 둘은 더하지 않음 · 열은 머리글 자리', [pp.names, pp.add.length, pp.add[0].slice(0, 3), pp.add[0].length, pp.head], [['다솜'], 1, [pp.add[0][0], '다솜', ''], 9, null]);
+  sc.eq('(70) 성도 ID 는 P 로 시작', /^P/.test(pp.add[0][0]), true);
+  sc.eq('(70) 더한 분이 아니면(미리 눌린 분 · 누른 분) 성도 탭을 건드리지 않음', A.bulkPeoplePlan(PV, ['가온', '나래'], [], 1, 0.1).add, []);
+  const fp = A.bulkPeoplePlan([], ['다솜'], ['다솜'], 1, 0.1);
+  sc.eq('(70) 빈 성도 탭 — 머리글부터', [fp.head && fp.head.cells.slice(0, 2), fp.add.length], [['성도ID', '이름'], 1]);
+  let thr = ''; try { A.bulkPeoplePlan([['엉뚱']], ['다솜'], ['다솜'], 1, 0.1); } catch (e) { thr = e.message; }
+  sc.eq('(70) 이름 머리글이 없으면 쓰지 않고 던짐', /머리글/.test(thr), true);
+  const RL = { 가온: ['부산'], 나래: ['청년', '부산 '], 다솜: [], 마루: ['청년'] };
+  sc.eq('(70) 부산 제외 — 구분에 부산이 든 분만 빠짐 · 비면 그대로', [A.bulkExcl(['가온', '나래', '다솜', '마루'], n => RL[n], '부산'), A.bulkExcl(['가온', '다솜'], n => RL[n], '')], [['다솜', '마루'], ['가온', '다솜']]);
 }
 
 sc.done();

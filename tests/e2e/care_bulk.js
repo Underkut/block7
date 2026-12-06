@@ -11,6 +11,7 @@
 //  ⑧ 날짜만 — 예배 칸 비움 · 미리 눌러 두지 않음
 //  ⑨ 설정 '미리 눌러 두기' 안 함 → 미리 눌린 분 없음
 //  ⑩ 기존 출석 셈 그대로(다른 분 찾기 셈) · 오류 없음
+//  ⑪ (1206-E6) 찾기 → 없는 이름 '+ ○○ 추가' → 저장 = 출석 줄 + 성도 탭 줄 하나 · 아는 이름엔 추가 단추 ✗ · 찾기 칸 × · 되돌리기는 출석 줄만 · 다시 해도 성도 줄 하나 · '부산 제외' 필터
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), vm = require('vm');
 const FILE = 'file://' + path.join(__dirname, '..', '..', 'care', 'index.html');
@@ -28,6 +29,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   const row = (id, n, d, svc, abs) => H.map(k => ({ '출석ID': id, '성도': n, '날짜': d, '예배 · 모임': svc || '주일 2부', '결석': abs ? '결석' : '' })[k] || '');
   SHEET.tabs.push({ id: 71, title: '출석 선택지', cols: 26, rows: [['칸', '값', '시간'], ['예배 · 모임', '주일 2부', ''], ['예배 · 모임', '주일 1부', ''], ['예배 · 모임', '라이프라인', ''], ['바로 적을 분', '하늘'], ['바로 적을 분', '아라']] });
   const base = [row('T1', '가온', wk(1)), row('T2', '가온', wk(2)), row('T3', '가온', wk(3)), row('T4', '나래', wk(3)), row('T5', '다솜', T0, '주일 1부'), row('T6', '보람', T0, '주일 2부', true), row('T7', '자람', wk(2), '라이프라인'), row('T8', '다솜', wk(1))];
+  SHEET.tabs.push({ id: 73, title: '성도', cols: 9, rows: [['성도ID', '이름', '부르는 이름', '구분', '메모', '기도노트', 'BLOCK7 연락처', '상태', '예전 이름'], ['P1', '가온', '', '부산', '', '', '', '', ''], ['P2', '나래', '', '청년', '', '', '', '', '']] });
   SHEET.tabs.push({ id: 72, title: '출석', cols: 15, rows: [H.slice()].concat(base) });
   const ctx = await b.newContext({ viewport: { width: 390, height: 860 }, hasTouch: true, timezoneId: 'Asia/Seoul' });
   const page = await ctx.newPage();
@@ -152,7 +154,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('⑦-b 채운 알약 안 색 이름 — 알약 글자 쪽으로 밝힌 색', await page.$eval(LY + ' .bkp.done .hue-ic', e => { const t = document.createElement('i'); t.style.color = 'var(--mk-blue)'; e.parentNode.appendChild(t); const raw = getComputedStyle(t).color; t.remove(); return getComputedStyle(e).color !== raw; }), true);
   await page.evaluate(() => render()); await wait(200);
   // E3 출석 위로 — 이미 적힌 분(출석 · 결석)을 맨 위에 모음 · 이 기기에만
-  eq('⑦-b 출석 위로 단추 차례 · 처음 꺼짐', [await page.$$eval(LY + ' .bkbt button', x => x.map(e => e.textContent)), await page.$$eval(LY + ' .bkgh.dn', x => x.length)], [['출석 위로', '자주 온 분 위로'], 0]);
+  eq('⑦-b 출석 위로 단추 차례 · 처음 꺼짐', [await page.$$eval(LY + ' .bkbt button', x => x.map(e => e.textContent)), await page.$$eval(LY + ' .bkgh.dn', x => x.length)], [['부산 제외', '출석 위로', '자주 온 분 위로'], 0]);
   await page.click(LY + ' [data-act="bkdtop"]'); await wait();
   eq('⑦-b 출석 위로 켬 — 맨 위 모음 · 저장', [await page.$$eval(LY + ' .bkgh.dn + .bkgrid .bkp', x => x.map(e => e.dataset.v).sort()), await page.$eval(LY + ' .bkgh', e => e.className), await page.evaluate(() => saved().bulkDoneTop)],
     [['가온', '다솜', '보람', '아라', '자람', '하늘'], 'bkgh dn', true]);
@@ -177,6 +179,40 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   const after = await page.evaluate(() => ({ n: AT().length, sr: attSearchStats(AT(), '나래', today(), []).n }));
   eq('⑩ 출석 수 = 처음 + 주일 오전 넷 + 날짜만 하나', after.n, before.n + 5);
   eq('⑩ 오류 없음', page.errs, []);
+
+  // ⑪ 1206-E6 없는 이름 추가 · 찾기 × · 부산 제외
+  await page.evaluate(() => { const L = topLayer(); L.d = today(); L.k = 'sun'; L.st = {}; L.q = ''; L.dirty = false; render(); }); await wait();
+  const sg = () => tab('성도').rows.filter(r => r[1] === '새싹');
+  await page.fill(LY + ' [data-f="bkq"]', '새싹'); await wait(200);
+  eq('⑪ 없는 이름 — 찾는 이름이 없습니다 + 추가 단추', [await page.$$eval(LY + ' .empty', x => x.map(e => e.textContent)), await page.$eval(LY + ' .bkadd', e => e.textContent)], [['찾는 이름이 없습니다'], '+ 새싹 추가']);
+  eq('⑪ 찾기 칸 × 가 보임 · 누르면 지움', [await page.$$eval(LY + ' .bkx', x => x.length), (await page.click(LY + ' .bkx'), await wait(200), await page.$eval(LY + ' [data-f="bkq"]', e => e.value)), await page.$$eval(LY + ' .bkx', x => x.length)], [1, '', 0]);
+  await page.fill(LY + ' [data-f="bkq"]', '가 온'); await wait(200);
+  eq('⑪ 아는 이름(띄어쓰기 무시)에는 추가 단추 없음', await page.$$eval(LY + ' .bkadd', x => x.length), 0);
+  await page.fill(LY + ' [data-f="bkq"]', '새싹'); await wait(200);
+  const nA = tab('출석').rows.length, nP = tab('성도').rows.length;
+  await page.click(LY + ' .bkadd'); await wait(200);
+  eq('⑪ 추가 = 내가 누름으로 체크 · 저장 단추', [(await pills())['새싹'], await foot()], ['me', '1분 출석 저장']);
+  eq('⑪ 저장 전에는 시트가 그대로', [tab('출석').rows.length, tab('성도').rows.length], [nA, nP]);
+  await page.click(LY + ' [data-act="bksave"]'); await wait(1500);
+  eq('⑪ 저장 — 출석 줄 하나(이름 · 날짜 · 주일 오전) + 성도 탭 줄 하나(성도ID P · 이름)', [tab('출석').rows.slice(nA).map(r => [r[h.indexOf('성도')], r[h.indexOf('날짜')], r[h.indexOf('예배 · 모임')]]), tab('성도').rows.length - nP, sg().length, /^P/.test((sg()[0] || [])[0] || '')], [[['새싹', T0, '주일 오전']], 1, 1, true]);
+  eq('⑪ 토스트 — 성도 탭에도 더했음', (await toasts()).some(t => t.includes('새싹 님을 성도 탭에도 더했습니다') && t.includes('되돌리기')), true);
+  await page.click('.toast .toast-act'); await wait(1500);
+  eq('⑪ 되돌리기 — 출석 줄만 지우고 성도 줄은 남김 · 토스트로 알림', [tab('출석').rows.length, sg().length, (await toasts()).some(t => t.includes('새싹 님의 성도 탭 줄은 그대로 남습니다'))], [nA, 1, true]);
+  await page.evaluate(() => { const L = topLayer(); L.add = ['새싹']; L.st = {}; L.st[nameKey('새싹')] = 'me'; L.dirty = true; render(); }); await wait(300);
+  await page.click(LY + ' [data-act="bksave"]'); await wait(1500);
+  eq('⑪ 다시 적어도 성도 줄은 하나 · 출석 줄은 다시 하나', [sg().length, tab('출석').rows.length - nA], [1, 1]);
+
+  // ⑪-b 부산 제외 — 이 기기에만 · 구분에 부산이 든 분을 명단에서 빼고 저장에서도 뺌
+  await page.evaluate(() => { save({ bulkWin: '' }); const L = topLayer(); L.add = []; L.q = ''; L.k = 'sun'; L.d = ymdAdd(today(), -7); L.st = {}; L.dirty = false; render(); }); await wait();
+  const have = async n => (await pills())[n] !== undefined;
+  eq('⑪-b 처음 — 부산 분도 보임 · 미리 눌림', [await have('가온'), await have('나래')], [true, true]);
+  await page.click(LY + ' [data-act="bknb"]'); await wait(300);
+  eq('⑪-b 켬 — 부산 분은 명단 · 저장에서 빠짐 · 저장됨(이 기기)', [await have('가온'), await have('나래'), await page.evaluate(() => topLayer()._c.picked.includes('가온')), await page.evaluate(() => saved().bulkNoBusan), await page.$eval(LY + ' [data-act="bknb"]', e => e.getAttribute('aria-pressed'))], [false, true, false, true, 'true']);
+  await page.fill(LY + ' [data-f="bkq"]', '가온'); await wait(200);
+  eq('⑪-b 켠 채 찾아도 안 나옴', await have('가온'), false);
+  await page.click(LY + ' .bkx'); await page.click(LY + ' [data-act="bknb"]'); await wait(300);
+  eq('⑪-b 끔 — 다시 보임', [await have('가온'), await page.evaluate(() => saved().bulkNoBusan)], [true, false]);
+  eq('⑪ 오류 없음', page.errs, []);
   await b.close();
   console.log(`\n결과: 통과 ${pass} / 실패 ${fail}`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
