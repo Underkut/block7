@@ -7,7 +7,7 @@
 //  ⑤ 문지르기 — 0.3초 누른 뒤 쓸면 지나간 알약이 첫 알약과 같은 상태 · 뗀 뒤 누름이 한 번 더 먹지 않음
 //  ⑥ 저장 — 시트에 이름 · 날짜 · '주일 오전' 만(구분 · 어떻게 비움) · 저장한 분은 회색으로 · 다시 저장해도 두 줄이 안 생김
 //  ⑦ 되돌리기 — 방금 적은 줄만 한꺼번에 지움
-//  ⑦-b 출석 빼기(1206-E2) — 이 화면 꼴 줄은 바로 빼고 되돌리기 · 다른 길로 자세히 적은 줄은 묻고(아니오면 그대로) · 결석은 안 뺌
+//  ⑦-b 출석 빼기(1206-E2 · E3) — 이 화면 꼴 줄은 조용히 바로 뺌(토스트 · 되돌리기 ✗) · 다른 길로 자세히 적은 줄은 묻고(아니오면 그대로) · 결석은 안 뺌
 //  ⑧ 날짜만 — 예배 칸 비움 · 미리 눌러 두지 않음
 //  ⑨ 설정 '미리 눌러 두기' 안 함 → 미리 눌린 분 없음
 //  ⑩ 기존 출석 셈 그대로(다른 분 찾기 셈) · 오류 없음
@@ -122,10 +122,18 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.$eval(LY + ' .bkp[data-v="다솜"]', e => e.click()); await wait(1200);
   P = await pills();
   eq('⑦-b 이 화면 꼴(다솜 1부) — 묻지 않고 바로 뺌 · 미리 눌림으로 되살아나지 않음', [page.dlg.length, has('T5'), tab('출석').rows.length, P['다솜'].split(':')[0]], [0, false, nB - 1, 'no']);
-  eq('⑦-b 토스트 + 되돌리기', (await toasts()).some(t => t.includes('다솜 님 출석을 뺐습니다') && t.includes('되돌리기')), true);
-  await page.click('.toast .toast-act'); await wait(1500);
-  P = await pills();
-  eq('⑦-b 되돌리기 — 같은 줄(출석ID) 그대로 돌아옴 · 회색', [has('T5'), tab('출석').rows.length, P['다솜']], [true, nB, 'done:1부']);
+  eq('⑦-b 토스트 · 되돌리기 없음', (await toasts()).some(t => t.includes('뺐습니다')), false);
+  await page.$eval(LY + ' .bkp[data-v="다솜"]', e => e.click()); await wait(200);
+  eq('⑦-b 다시 누르면 다시 체크(내가 누름)', (await pills())['다솜'], 'me:1/3');
+  tab('출석').rows.push(base[4]); await page.evaluate(() => { topLayer().st = {}; return loadData(true); }); await wait(800);
+  eq('⑦-b (시험용으로 줄을 다시 넣음) 회색', [tab('출석').rows.length, (await pills())['다솜']], [nB, 'done:1부']);
+  // E3 출석 위로 — 이미 적힌 분(출석 · 결석)을 맨 위에 모음 · 이 기기에만
+  eq('⑦-b 출석 위로 단추 차례 · 처음 꺼짐', [await page.$$eval(LY + ' .bkbt button', x => x.map(e => e.textContent)), await page.$$eval(LY + ' .bkgh.dn', x => x.length)], [['출석 위로', '자주 온 분 위로'], 0]);
+  await page.click(LY + ' [data-act="bkdtop"]'); await wait();
+  eq('⑦-b 출석 위로 켬 — 맨 위 모음 · 저장', [await page.$$eval(LY + ' .bkgh.dn + .bkgrid .bkp', x => x.map(e => e.dataset.v).sort()), await page.$eval(LY + ' .bkgh', e => e.className), await page.evaluate(() => saved().bulkDoneTop)],
+    [['가온', '다솜', '보람', '아라', '자람', '하늘'], 'bkgh dn', true]);
+  await page.click(LY + ' [data-act="bkdtop"]'); await wait();
+  eq('⑦-b 출석 위로 끔', await page.$$eval(LY + ' .bkgh.dn', x => x.length), 0);
   const det = row('D1', '나래', T0, '주일 2부'); det[H.indexOf('언제 왔나')] = '설교 중'; det[H.indexOf('메모')] = '뒷자리';
   tab('출석').rows.push(det); await page.evaluate(() => loadData(true)); await wait(800);
   page.dlgOk = false; await page.$eval(LY + ' .bkp[data-v="나래"]', e => e.click()); await wait(1200);

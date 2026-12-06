@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-18 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-19 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1172,7 +1172,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
 .bksrch input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;color:var(--tx)}
 .bkjump{display:flex;margin-top:6px}.bkjump button{flex:1;font-size:12.5px;color:var(--tx2);padding:4px 0;text-align:center}.bkjump button:disabled{color:var(--line);opacity:.6}
 .bkgh{font-size:12px;color:var(--tx3);font-weight:600;margin:12px 0 5px;display:flex;justify-content:space-between}.bkgh small{font-weight:400}
-.bkgh.top{color:var(--ac)}.bkgh.rest{margin-top:20px;padding-top:10px;border-top:1px dashed var(--line)}
+.bkgh.top{color:var(--ac)}.bkgh.top.sep,.bkgh.dn+.bkgrid+.bkgh.rest{margin-top:20px;padding-top:10px;border-top:1px dashed var(--line)}.bkbt{display:flex;gap:12px}.bkgh.rest{margin-top:20px;padding-top:10px;border-top:1px dashed var(--line)}
 .bkgrid{display:flex;flex-wrap:wrap;gap:6px}
 .bkp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:6px 10px;border-radius:12px;font-size:14px;line-height:1.15;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation;transition:background .12s,border-color .12s,color .12s}
 .bkp small{font-size:10px;margin-top:2px;font-variant-numeric:tabular-nums;opacity:.8}
@@ -1198,7 +1198,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-18';
+const APP_VERSION = 'v. 26-1206-19';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -6773,6 +6773,7 @@ const BK = { t: 0, brush: null, start: null, x: 0, y: 0, eat: 0 };
 const BK_JUMP = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ';
 function bulkWin() { const w = saved().bulkWin; return w === 'off' || BULK_WIN.includes(+w) ? String(w) : ''; }
 function bulkTopOn() { return saved().bulkTop !== false; }
+function bulkDoneTopOn() { return saved().bulkDoneTop === true; }   // 1206-E3 '출석 위로' — 이 기기에만(계정 CFG_FIELDS ✗) · 처음엔 꺼짐
 function bkCho(n) { const c = nameCho(n); if (c == null || c < 0) return '#'; return 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ'[c]; }
 function openBulk() { const d = today(); openLayer('bulk', { d, k: bulkKindOf(d), st: {}, q: '' }); }
 function bulkCalc(L) {
@@ -6796,16 +6797,19 @@ function bkGroups(L, list, jump) {
 }
 function lBulk(L) {
   const c = bulkCalc(L), t = today(), topOn = bulkTopOn() && !nameKey(L.q) && L.k !== 'date';
-  const top = topOn ? bulkTop(c.names, c.pre, c.done) : [], rest = topOn ? c.shown.filter(n => !top.includes(n)) : c.shown;
+  const dnOn = bulkDoneTopOn() && !nameKey(L.q), dn = dnOn ? c.shown.filter(n => c.done[nameKey(n)]) : [];   // 1206-E3 '출석 위로' — 이미 적힌 분(출석 · 결석)을 맨 위에 모음
+  const top = topOn ? bulkTop(c.names, c.pre, c.done) : [], rest = c.shown.filter(n => !top.includes(n) && !dn.includes(n));
   const have = new Set(rest.map(bkCho)), nDone = Object.keys(c.done).length;
   let h = lhead('출석 한꺼번에', L) + '<div class="ph-body bk"><div class="bktop">' +
     '<div class="bkdt"><button class="ic" data-act="bkday" data-v="-1" aria-label="앞 날">' + IC.l + '</button><b>' + esc(dayLabel(L.d)) + '</b><button class="ic" data-act="bkday" data-v="1" aria-label="다음 날"' + (L.d >= t ? ' disabled' : '') + '>' + IC.r + '</button></div>' +
     '<div class="bksvc" role="group" aria-label="예배">' + BULK_KINDS.map(x => '<button data-act="bkkind" data-v="' + x[0] + '" aria-pressed="' + (L.k === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
-    '<div class="bkcnt"><span>새로 <b>' + c.picked.length + '</b> · 이미 <b>' + nDone + '</b> / ' + c.names.length + '분</span>' + (L.k === 'date' ? '' : '<button data-act="bktop" aria-pressed="' + bulkTopOn() + '">자주 온 분 위로</button>') + '</div>' +
+    '<div class="bkcnt"><span>새로 <b>' + c.picked.length + '</b> · 이미 <b>' + nDone + '</b> / ' + c.names.length + '분</span><span class="bkbt"><button data-act="bkdtop" aria-pressed="' + bulkDoneTopOn() + '">출석 위로</button>' + (L.k === 'date' ? '' : '<button data-act="bktop" aria-pressed="' + bulkTopOn() + '">자주 온 분 위로</button>') + '</span></div>' +
     '<div class="bksrch"><input data-f="bkq" type="search" placeholder="이름 찾기" value="' + esc(L.q) + '" autocomplete="off"></div>' +
     '<div class="bkjump">' + BK_JUMP.split('').map(x => '<button data-act="bkjump" data-v="' + x + '"' + (have.has(x) ? '' : ' disabled') + '>' + x + '</button>').join('') + '</div></div>';
-  if (top.length) h += '<div class="bkgh top">지난번 · 자주 온 순<small>' + top.length + '분</small></div><div class="bkgrid">' + top.map(n => bkPill(L, n)).join('') + '</div>' + (rest.length ? '<div class="bkgh rest">그 밖의 분<small>' + rest.length + '분</small></div>' : '');
-  h += rest.length ? bkGroups(L, rest, true) : top.length ? '' : '<p class="empty" style="text-align:center">' + (nameKey(L.q) ? '찾는 이름이 없습니다' : '아직 명단이 없습니다') + '</p>';
+  if (dn.length) h += '<div class="bkgh dn">이미 적힌 분<small>' + dn.length + '분</small></div><div class="bkgrid">' + dn.map(n => bkPill(L, n)).join('') + '</div>';
+  if (top.length) h += '<div class="bkgh top' + (dn.length ? ' sep' : '') + '">지난번 · 자주 온 순<small>' + top.length + '분</small></div><div class="bkgrid">' + top.map(n => bkPill(L, n)).join('') + '</div>';
+  if ((top.length || dn.length) && rest.length) h += '<div class="bkgh rest">그 밖의 분<small>' + rest.length + '분</small></div>';
+  h += rest.length ? bkGroups(L, rest, true) : top.length || dn.length ? '' : '<p class="empty" style="text-align:center">' + (nameKey(L.q) ? '찾는 이름이 없습니다' : '아직 명단이 없습니다') + '</p>';
   if (L.k === 'date') h += '<p class="muted bkhint">날짜만 — 예배 칸을 비워 적습니다. 미리 눌러 두지 않습니다.</p>';
   else if (!Object.keys(c.pre).length && bulkWin() !== 'off') h += '<p class="muted bkhint">지난 기간 이 예배 기록이 없어 미리 눌러 둔 분이 없습니다.</p>';
   const n = c.picked.length;
@@ -6835,6 +6839,7 @@ function bulkAct(a, v, b) {
     if (a === 'bkkind') L.k = v; else { const d = ymdAdd(L.d, +v); if (d > today()) return; L.d = d; L.k = bulkKindOf(d); }
     fresh(); render(); const el = $('layers').lastElementChild; if (el) el.scrollTop = 0; return;
   }
+  if (a === 'bkdtop') { const on = !bulkDoneTopOn(); save({ bulkDoneTop: on }); render(); toast(on ? '이미 적힌 분을\n위에 모아 보여 줍니다' : '이미 적힌 분도\n가나다 차례로 보여 줍니다', 2500); return; }
   if (a === 'bktop') { const on = !bulkTopOn(); save({ bulkTop: on }); render(); toast(on ? '자주 온 분을\n위에 모아 보여 줍니다' : '모두 가나다 차례로\n보여 줍니다', 2500); return; }
   if (a === 'bkjump') {
     const el = $('layers').lastElementChild, g = el && el.querySelector('.bkgh[data-g="' + v + '"]'), tp = el && el.querySelector('.bktop'), hd = el && el.querySelector('.ph-head');
@@ -6869,6 +6874,7 @@ async function bulkRemove(L, name) {
   await attDelRows(s, u.rows);
   const k = nameKey(name), c = L._c; if (c && c.pre[k]) L.st[k] = 'off'; else delete L.st[k];   // 지운 분이 '미리 눌림' 으로 되살아나 다시 저장되지 않게
   await loadData(true);
+  if (!pl.detail) return;   // 1206-E3 이 화면 꼴(대량 체크로 넣은 줄)은 조용히 뺀다 — 토스트 · 되돌리기 ✗(HB 12/6). 다시 누르면 다시 체크
   toast(name + ' 님 출석을 뺐습니다\n' + what, 0, { label: '되돌리기', fn: () => busy(async () => { try { await ensureAttTab(s); await gapi(SH + s.id + '/values/' + rng(ATT_TAB, 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: cur } }); if (L.st[k] === 'off') delete L.st[k]; await loadData(true); toast('되돌렸습니다\n' + name + ' 님 출석'); } catch (e) { toast('되돌리지 못했습니다\n' + e.message); } }) });
 }
 async function attDelRows(s, rows) {   // rows = 줄 번호 내림차순 — 한 번에
