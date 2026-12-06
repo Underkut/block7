@@ -630,6 +630,12 @@ eq('⑲-2 (1115-X) 읽는 중에 누른 입력 단추는 창을 바로 연다 �
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '/att_quiet.png' });
   eq('⑰ 출석 목록 맨 위에 — 늘 오던 분만(한 번 온 분은 아님)', await page.$$eval('#app .todo .lab', x => x.map(e => e.childNodes[0].textContent)), ['뜸한분']);
 
+  // ⑰-b 1206-3 ⑤ 머리를 누르면 목록 접기 · 다시 누르면 펴기 · 이 기기에만
+  await page.click('#app .qhd'); await page.waitForTimeout(500);
+  eq('⑰-b 머리 누르면 목록 접힘 · 머리는 남음 · 이 기기에 저장', [await page.$$eval('#app .qbody', x => x.length), await page.$$eval('#app .qhd', x => x.length), await page.evaluate(() => [saved().quietFold, CFG_FIELDS.includes('quietFold')])], [0, 1, [true, false]]);
+  await page.click('#app .qhd'); await page.waitForTimeout(500);
+  eq('⑰-b 다시 누르면 펴짐', await page.$$eval('#app .qbody .todo', x => x.length), 1);
+
   // ⑱ (1108-B) 휴대폰 — 확대 · 밀림 · 튐 · 자판 가림
   {
     const { devices } = require('playwright');

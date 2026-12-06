@@ -97,6 +97,16 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.evaluate(() => { S.layers = []; render(); }); await page.waitForTimeout(200);
   eq('④ 찾기는 저장하지 않는다 — 계정 · 시트에 쓴 것 없음', await page.evaluate(() => S.q), '한가');
 
+  // ⑥ 1206-3 ① 칸 오른쪽 끝 × · ⑥ 큰 카드 — 사람 화면 · + 출석 적기 단추 없음 · 이름 옆 프로필 그림 → 개인 페이지
+  eq('⑥ × — 글이 있으면 보임', await page.$eval('.srch-x', e => getComputedStyle(e).display !== 'none'), true);
+  await page.click('.srch-x'); await page.waitForTimeout(250);
+  eq('⑥ × 를 누르면 글을 비우고 칸에 커서 · ×는 숨음', await page.evaluate(() => [S.q, document.activeElement && document.activeElement.id, getComputedStyle(document.querySelector('.srch-x')).display]), ['', 'q', 'none']);
+  await page.fill('#q', '한가온'); await page.waitForTimeout(250);
+  eq('⑥ 큰 카드 — 아래 단추 둘 없음 · 머리 + 출석 남음 · 프로필 그림 하나', [await page.$$eval('#results .srx .srbt', x => x.length), await page.$$eval('#results .srx [data-act="attadd"]', x => x.length), await page.$$eval('#results .srx .srpf', x => x.length)], [0, 0, 1]);
+  await page.click('#results .srx .srpf'); await page.waitForTimeout(300);
+  eq('⑥ 프로필 그림 → 개인 페이지', await page.evaluate(() => [topLayer().type, topLayer().name]), ['person', '한가온']);
+  await page.evaluate(() => { S.layers = []; render(); }); await page.waitForTimeout(200);
+
   eq('⑤ 오류 없음', page.errs, []);
   await b.close();
   console.log('\n결과: 통과 ' + pass + ' / 실패 ' + fail);
