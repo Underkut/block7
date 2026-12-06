@@ -197,7 +197,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   const st = () => page.evaluate(() => ({ ms: S.ms.slice(), layer: topLayer() ? topLayer().type : '', bar: document.getElementById('msbar') ? [document.getElementById('msbar').classList.contains('on'), document.getElementById('msbar').textContent.replace(/\s+/g, ' ').trim()] : null, menu: document.querySelectorAll('.omenu').length }));
   let c = await hold('나래'); await touch('touchEnd'); await page.waitForTimeout(350);
   let q = await st();
-  eq('⑪ ★ 알약을 길게 누르면 복수 선택 시작(그 알약이 골라진 채) · 입력 창도 하단 메뉴도 안 뜸', [q.ms, q.layer, q.menu, q.bar], [['나래'], '', 0, [true, '출석 적기 (1)⋯취소']]);
+  eq('⑪ ★ 알약을 길게 누르면 복수 선택 시작(그 알약이 골라진 채) · 입력 창도 하단 메뉴도 안 뜸', [q.ms, q.layer, q.menu, q.bar], [['나래'], '', 0, [true, '출석 적기 (1)취소']]);
   eq('⑪ 골라진 알약은 aria-pressed · 다른 알약은 false', await page.$$eval('#app .ngpane [data-act="favgo"]', x => x.map(e => e.dataset.v + ':' + e.getAttribute('aria-pressed'))), ['하늘:false', '나래:true', '가온:false', '시온:false']);
   await tap('하늘'); q = await st();
   eq('⑪ 그 뒤는 그냥 눌러 더함 · 입력 창은 안 열림 · 단추 숫자가 따라감', [q.ms, q.layer, q.bar[1]], [['나래', '하늘'], '', '출석 적기 (2)취소']);
