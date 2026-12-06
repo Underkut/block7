@@ -170,6 +170,20 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('⑨ ② 입력 창 ★ — 이미 있는 이름이면 이름 칸에 넣어 줌 · 목록은 그대로', [await name(), await page.evaluate(() => (ATTO().fav || []).length)], ['나래', nFav]);
   await page.evaluate(() => { S.layers = []; render(); }); await page.waitForTimeout(200);
 
+  // ⑩ 1206-4 ④ 폭 390px 폰 — 묶음 판 알약이 한 줄에 다섯 개 · 잘리지도 겹치지도 않음 (출석 탭 위 · 입력 창 둘 다)
+  const five = async root => page.evaluate(root => {
+    const p = document.querySelector(root + ' .ngpane'), pr = p.getBoundingClientRect(), bs = [...p.querySelectorAll('.opts > .opt')].filter(b => b.dataset.act !== 'aoptadd');
+    const rows = {}; bs.forEach(b => { const r = b.getBoundingClientRect(); (rows[Math.round(r.top)] = rows[Math.round(r.top)] || []).push(r); });
+    const first = Object.values(rows)[0] || [], ok = Object.values(rows).every(r => r.every((x, i) => (!i || x.left >= r[i - 1].right) && x.right <= pr.right + 0.5 && x.left >= pr.left - 0.5));
+    return [first.length, ok, Math.round(pr.right - first[first.length - 1].right) < 60];
+  }, root);
+  await page.evaluate(() => { S.layers = []; S.view = 'attend'; S.ngTab = 'star'; window._f0 = ATTO().fav; DATA.attOpts = Object.assign({}, DATA.attOpts, { fav: ['가가가', '나나나', '다다다', '라라라', '마마마', '바바바', '사사사', '아아아', '자자자', '차차차', '카카카', '타타타'] }); save({ ngFold: false }); render(); }); await page.waitForTimeout(300);
+  eq('⑩ ④ 출석 탭 위 ★ — 한 줄에 다섯 · 겹치지 않음 · 오른쪽 빈 공간이 한 알약보다 작음', await five('#app'), [5, true, true]);
+  await page.evaluate(() => { openAttEdit(null, ''); }); await page.waitForTimeout(300);
+  await page.click(LY + ' .ngtabs [data-v="star"]'); await page.waitForTimeout(250);
+  eq('⑩ ④ 입력 창 ★ — 한 줄에 다섯', await five(LY), [5, true, true]);
+  await page.evaluate(() => { S.layers = []; ATTO(); render(); }); await page.waitForTimeout(200);
+
   eq('⑥ 오류 없음', page.errs, []);
   await b.close();
   console.log('\n결과: 통과 ' + pass + ' / 실패 ' + fail);

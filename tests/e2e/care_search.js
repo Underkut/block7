@@ -102,10 +102,53 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.click('.srch-x'); await page.waitForTimeout(250);
   eq('⑥ × 를 누르면 글을 비우고 칸에 커서 · ×는 숨음', await page.evaluate(() => [S.q, document.activeElement && document.activeElement.id, getComputedStyle(document.querySelector('.srch-x')).display]), ['', 'q', 'none']);
   await page.fill('#q', '한가온'); await page.waitForTimeout(250);
-  eq('⑥ 큰 카드 — 아래 단추 둘 없음 · 머리 + 출석 남음 · 프로필 그림 하나', [await page.$$eval('#results .srx .srbt', x => x.length), await page.$$eval('#results .srx [data-act="attadd"]', x => x.length), await page.$$eval('#results .srx .srpf', x => x.length)], [0, 0, 1]);
+  eq('⑥ 큰 카드 — 아래 단추 둘 없음 · 머리 + 출석 남음 · 프로필 그림 하나', [await page.$$eval('#results .srx .srbt', x => x.length), await page.$$eval('#results .srx [data-act="attadd"]', x => x.length), await page.$$eval('#results .srx .srpf', x => x.length)], [0, 1, 1]);
   await page.click('#results .srx .srpf'); await page.waitForTimeout(300);
   eq('⑥ 프로필 그림 → 개인 페이지', await page.evaluate(() => [topLayer().type, topLayer().name]), ['person', '한가온']);
   await page.evaluate(() => { S.layers = []; render(); }); await page.waitForTimeout(200);
+
+  // ⑦ 1206-4 ③ 머리 — 프로필 그림이 소속 바로 오른쪽 · '+ 출석' 은 머리 오른쪽 끝 · ① 검색 히스토리(시안 B) · ② 빈 채 커서가 빠지면 접힘
+  const box = sel => page.$eval(sel, e => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, t: r.top, b: r.bottom }; });
+  const sm = await box('#results .srx .srn small'), pf = await box('#results .srx .srpf'), ad = await box('#results .srx [data-act="attadd"]'), srx = await box('#results .srx');
+  eq('⑦ ③ 프로필 그림은 소속 바로 오른쪽(좁은 여백) · 같은 줄', [pf.l >= sm.r && pf.l - sm.r < 14, Math.abs((pf.t + pf.b) / 2 - (sm.t + sm.b) / 2) < 14], [true, true]);
+  eq('⑦ ③ + 출석 글자 단추는 머리 오른쪽 끝 · 프로필 그림보다 오른쪽', [ad.l > pf.r, srx.r - ad.r < 20], [true, true]);
+  await page.evaluate(() => { S.layers = []; S.q = ''; S.searching = false; S.qhMore = false; QH.on = false; save({ qhist: ['가온이', '나래야', '다솜이', '라온이', '마루야', '바다야', '사랑이', '아름이', '자두야', '차오름', '카라야', '하늘이'] }); render(); }); await page.waitForTimeout(200);
+  await page.click('[data-act="search"]'); await page.waitForTimeout(500);
+  eq('⑦ ① 커서가 들어가면 히스토리가 펼쳐짐 · 최근 8개 + 더 보기', await page.evaluate(() => [document.activeElement.id, document.querySelectorAll('#qh .qhg').length, !!document.querySelector('#qh .qhmore')]), ['q', 8, true]);
+  eq('⑦ ① 맨 위가 가장 최근', await page.$eval('#qh .qhg span', e => e.textContent), '가온이');
+  await page.click('#qh .qhmore'); await page.waitForTimeout(250);
+  eq('⑦ ① 더 보기 → 전부(20개 안) · 더 보기 단추 사라짐', await page.evaluate(() => [document.querySelectorAll('#qh .qhg').length, !!document.querySelector('#qh .qhmore'), document.activeElement.id]), [12, false, 'q']);
+  await page.click('#qh [data-act="qhdel"][data-v="나래야"]'); await page.waitForTimeout(250);
+  eq('⑦ ① 줄의 × — 그 줄만 지움 · 검색창은 그대로', await page.evaluate(() => [document.querySelectorAll('#qh .qhg').length, qhList().includes('나래야'), S.searching]), [11, false, true]);
+  await page.keyboard.type('한'); await page.waitForTimeout(300);
+  eq('⑦ ① 글자를 치기 시작하면 접힘', await page.$$eval('#qh', x => x.length), 0);
+  await page.fill('#q', ''); await page.waitForTimeout(300);
+  eq('⑦ ① 다시 비우면 또 펼쳐짐', await page.$$eval('#qh', x => x.length), 1);
+  await page.click('#qh .qhg >> nth=2'); await page.waitForTimeout(300);
+  eq('⑦ ① 줄을 누르면 그 말로 찾음 · 맨 위로 올림 · 중복 없음', await page.evaluate(() => [S.q, qhList()[0], qhList().filter(x => nameKey(x) === nameKey(S.q)).length]), ['라온이', '라온이', 1]);
+  await page.fill('#q', '한가'); await page.waitForTimeout(250);
+  await page.keyboard.press('Enter'); await page.waitForTimeout(150);
+  eq('⑦ ① 엔터 = 기록(두 글자 이상) · 한 글자는 안 함', await page.evaluate(() => [qhList()[0], CFG_FIELDS.includes('qhist')]), ['한가', false]);
+  await page.fill('#q', '가'); await page.keyboard.press('Enter'); await page.waitForTimeout(150);
+  eq('⑦ ① 한 글자 엔터는 기록 안 함', await page.evaluate(() => qhList()[0]), '한가');
+  await page.evaluate(() => { for (let i = 0; i < 25; i++) qhAdd('시험' + i + '번'); });
+  eq('⑦ ① 20개를 넘으면 가장 오래된 것부터 지움', await page.evaluate(() => [qhList().length, qhList()[0], qhList()[19]]), [20, '시험24번', '시험5번']);
+  await page.fill('#q', '한가온'); await page.waitForTimeout(300);
+  await page.evaluate(() => { qhList(); }); await page.click('#results .srx .srh'); await page.waitForTimeout(250); await page.evaluate(() => save({ qhist: [] })); await page.click('#results .srr .srh'); await page.waitForTimeout(300);
+  eq('⑦ ① 큰 카드를 열면 그 말을 기록', await page.evaluate(() => qhList()[0]), '한가온');
+  // ② 커서가 빠졌는데 검색창이 남는 오류
+  await page.evaluate(() => { document.activeElement.blur(); }); await page.waitForTimeout(400);
+  eq('⑦ ② 글자가 있으면 커서가 빠져도 검색창은 그대로', await page.evaluate(() => [S.searching, !!$('q')]), [true, true]);
+  await page.fill('#q', ''); await page.waitForTimeout(250);
+  await page.evaluate(() => { document.activeElement.blur(); }); await page.waitForTimeout(400);
+  eq('⑦ ② 비어 있으면 커서가 빠질 때 검색창이 사라짐(S.searching 꺼짐)', await page.evaluate(() => [S.searching, !!$('q'), S.q]), [false, false, '']);
+  await page.click('[data-act="search"]'); await page.waitForTimeout(300);
+  await page.evaluate(() => { document.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.querySelector('.srch-x').dispatchEvent(new PointerEvent('pointerdown', { bubbles: true })); document.activeElement.blur(); }); await page.waitForTimeout(150);
+  eq('⑦ ② 누르는 중(× · 검색 단추)에 빠진 커서로는 닫히지 않음', await page.evaluate(() => [S.searching, QH.pending]), [true, true]);
+  await page.evaluate(() => { $('q').focus(); document.dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); QH.press = true; document.querySelector('.srch-x').dispatchEvent(new PointerEvent('pointerup', { bubbles: true })); }); await page.waitForTimeout(300);
+  eq('⑦ ② 누름이 끝났을 때 커서가 돌아와 있으면 그대로', await page.evaluate(() => [S.searching, !!$('q')]), [true, true]);
+  await page.evaluate(() => { S.view = 'people'; render(); }); await page.waitForTimeout(250);
+  eq('⑦ ① 성도 탭 찾기 칸도 같은 모양(커서 → 히스토리)', await page.evaluate(() => { const q = $('q'); q.focus(); return !!q; }) && (await page.waitForTimeout(300), await page.$$eval('#qh .qhg', x => x.length)) > 0, true);
 
   eq('⑤ 오류 없음', page.errs, []);
   await b.close();

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-7 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-8 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -179,12 +179,17 @@ svg.qb .ck2{stroke:var(--paper);stroke-width:1.7;stroke-linecap:round;fill:none}
 .ngtabs button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;height:30px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--tx2);transition:background-color .2s var(--ease),color .2s var(--ease)}
 .ngtabs button[aria-selected="true"]{background:var(--s2);color:var(--tx)}
 .ngpane{max-height:196px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}.ngpane::-webkit-scrollbar{display:none}
-.ngpane .favs{margin:0}.ngpane .opts{gap:6px}
+.ngpane .favs{margin:0}.ngpane .opts{gap:6px 4px}.ngpane .opt{padding:7px 9px;font-size:13px;gap:3px}
 .nghandle{display:flex;justify-content:center;align-items:center;height:16px;margin:2px auto -4px;width:72px;cursor:ns-resize;touch-action:none;-webkit-user-select:none;user-select:none}.nghandle::before{content:'';width:32px;height:4px;border-radius:2px;background:var(--line);transition:background .15s}.nghandle.on::before,.nghandle:hover::before{background:var(--tx3)}
 .ngpane.fold{overflow:hidden}.ngtabs button[aria-expanded="false"]{color:var(--tx3)}
 .qhd{cursor:pointer;-webkit-user-select:none;user-select:none}.qhd::after{content:'';width:7px;height:7px;border-right:1.6px solid var(--tx3);border-bottom:1.6px solid var(--tx3);transform:rotate(45deg);margin:0 2px 3px 8px;transition:transform .2s var(--ease)}.qhd[aria-expanded="false"]::after{transform:rotate(-45deg);margin-bottom:0}.qhd{justify-content:flex-start}.qhd small{margin-left:auto}.qbody{overflow:hidden}
 .srq{flex:none;width:22px;height:22px;stroke:currentColor;stroke-width:1.6;fill:none;stroke-linecap:round}
-.srhd{display:flex;align-items:flex-start;gap:8px}.srhd .srh{flex:1}.srhd .srpf{flex:none;color:var(--tx2);padding:2px}
+.srhd .srl{display:flex;align-items:center;gap:6px}.srhd .srh{width:auto;flex:0 1 auto}.srhd .srpf{flex:none;color:var(--tx2);padding:2px 2px 2px 4px;margin-left:2px}.srhd .srpf svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.4;fill:none;display:block}.srhd .srsp{flex:1}.srhd .srh2{display:block;text-align:left;width:100%}.srhd .srlink{flex:none;align-self:center;padding:2px 0}.srhd .srs{margin-top:1px}
+/* 1206-4 ① 검색 히스토리 · ② 빈 찾기 칸 접기 */
+.srbox{overflow:hidden}.qh{overflow:hidden;margin:-4px 0 10px;border:1px solid var(--line);border-radius:11px;background:var(--paper);padding:2px 4px}
+.qhr{display:flex;align-items:center}.qhr .qhg{flex:1;min-width:0;text-align:left;padding:9px 8px;font-size:14px;color:var(--tx);display:flex;gap:8px;align-items:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qhr .qhg svg{width:14px;height:14px;flex:none;stroke:var(--tx3);stroke-width:1.6;fill:none}
+.qhr .qhd{flex:none;width:34px;height:34px;display:grid;place-items:center;color:var(--tx3)}.qhr .qhd svg{width:13px;height:13px}
+.qhmore{display:block;width:100%;text-align:center;font-size:12.5px;color:var(--ac);padding:8px 0}
 .ngcell{display:flex;align-items:center;gap:8px;margin:10px 0 6px;font-size:12px;color:var(--tx3)}.ngcell:first-child{margin-top:0}.ngcell .send{margin-left:auto;padding:0}
 .ngempty{margin:4px 0;font-size:12px;color:var(--tx3)}.ngempty a{color:var(--ac)}
 @media (prefers-reduced-motion:reduce){.ngtabs button{transition:none}}
@@ -1138,7 +1143,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-7';
+const APP_VERSION = 'v. 26-1206-8';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -4685,6 +4690,61 @@ function fcount() { let n = 0; for (const k in S.filt) n += S.filt[k].length; re
 
 // ── 그림 ──
 function qClearBtn() { return '<button class="srch-x" data-act="qclear" aria-label="지우기" style="flex:none;display:' + (S.q ? 'flex' : 'none') + ';color:var(--tx3);padding:0 0 0 4px"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button>'; }   // 1206-3 ① 찾기 칸 × — 글이 있을 때만
+
+// ── 1206-4 ①② 찾기 칸 한 곳(출석 · 성도 · 심방 목록 같은 모양) — 검색 히스토리(시안 B) · 빈 채 커서가 빠지면 접힘 ──
+//    히스토리는 이 기기에만(save({ qhist }) — 계정 CFG_FIELDS ✗, 성도 이름이 든다). 최근 8개 · 더 보기로 20개 · 넘으면 오래된 것부터 지움 · 같은 말은 맨 위로
+const QH_SHOW = 8, QH_MAX = 20, QH = { on: false, press: false, pending: false };
+function qhList() { const a = saved().qhist; return Array.isArray(a) ? a.filter(x => typeof x === 'string' && x.trim()).slice(0, QH_MAX) : []; }
+function qhAdd(q) { q = String(q || '').trim(); if (!q) return; const nk = nameKey(q); save({ qhist: [q].concat(qhList().filter(x => nameKey(x) !== nk)).slice(0, QH_MAX) }); }
+function qhDel(q) { const nk = nameKey(q); save({ qhist: qhList().filter(x => nameKey(x) !== nk) }); }
+const QH_CLOCK = '<svg viewBox="0 0 20 20" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l2.5 2"/></svg>';
+function qhHtml() {
+  const L = qhList(); if (!L.length) return '';
+  const more = !S.qhMore && L.length > QH_SHOW, rows = S.qhMore ? L : L.slice(0, QH_SHOW);
+  return '<div class="qh" id="qh" data-noswipe>' + rows.map(x => '<div class="qhr"><button class="qhg" data-act="qhgo" data-v="' + esc(x) + '">' + QH_CLOCK + '<span>' + esc(x) + '</span></button>' +
+    '<button class="qhd" data-act="qhdel" data-v="' + esc(x) + '" aria-label="' + esc(x) + ' 지우기"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M5 5l10 10M15 5L5 15"/></svg></button></div>').join('') +
+    (more ? '<button class="qhmore" data-act="qhmore">더 보기 (' + L.length + ')</button>' : '') + '</div>';
+}
+function srchBox(ph) {
+  return '<div class="srbox"><div class="srch"><span>' + IC.search + '</span><input id="q" placeholder="' + ph + '" value="' + esc(S.q) + '" autocomplete="off" enterkeyhint="search">' + qClearBtn() + '</div>' +
+    (QH.on && !S.q ? qhHtml() : '') + '</div>';
+}
+// 높이가 스르륵 펴지고 접힘 — 시험은 전환 없는 길(RM)
+function qhSlide(el, open, done) {
+  if (RM.matches) { done && done(); return; }
+  const h = el.offsetHeight, kf = open ? [{ height: 0, opacity: 0 }, { height: h + 'px', opacity: 1 }] : [{ height: h + 'px', opacity: 1 }, { height: 0, opacity: 0 }];
+  el.style.overflow = 'hidden';
+  const a = el.animate(kf, { duration: open ? 260 : 170, easing: open ? 'cubic-bezier(.22,.8,.24,1)' : 'ease-in', fill: open ? 'none' : 'forwards' });
+  a.onfinish = () => { el.style.overflow = ''; done && done(); };
+}
+function qhSync() {   // 칸에 커서가 있고 비어 있을 때만 히스토리를 편다 — 글자를 치기 시작하면 접힌다
+  const box = document.querySelector('.srbox'); if (!box) return;
+  const want = S.searching && QH.on && !S.q, has = document.getElementById('qh');
+  if (want && !has) { const t = document.createElement('div'); t.innerHTML = qhHtml(); const el = t.firstChild; if (!el) return; box.appendChild(el); qhSlide(el, true); }
+  else if (!want && has) { has.removeAttribute('id'); qhSlide(has, false, () => has.remove()); }
+}
+function qhRefresh() { const has = document.getElementById('qh'); if (!has) return qhSync(); const t = document.createElement('div'); t.innerHTML = qhHtml(); if (t.firstChild) has.replaceWith(t.firstChild); else { has.removeAttribute('id'); qhSlide(has, false, () => has.remove()); } }
+// ② 칸이 비었는데 커서가 다른 데로 가면 찾기 칸이 위로 접히며 사라진다(글자가 있으면 닫지 않음)
+function qhClose() {
+  const box = document.querySelector('.srbox'), fin = () => { S.searching = false; S.q = ''; render(); };
+  if (!box || RM.matches) return fin();
+  box.style.overflow = 'hidden'; const h = box.offsetHeight;
+  box.animate([{ height: h + 'px', opacity: 1 }, { height: 0, opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = fin;
+}
+function qhBlurCheck() {
+  if (!S.searching) return;
+  if (QH.press) { QH.pending = true; return; }   // 검색 단추 · × · 히스토리 줄을 누르는 중 — 누름이 끝난 뒤 판단
+  const q = $('q'); if (q && document.activeElement === q) return;
+  QH.on = false; if (S.q) return qhSync();
+  qhClose();
+}
+document.addEventListener('focusin', e => { if (e.target.id === 'q') { QH.on = true; qhSync(); } });
+document.addEventListener('focusout', e => { if (e.target.id === 'q') setTimeout(qhBlurCheck, 0); });
+document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.srbox, [data-act="search"]')) QH.press = true; }, true);
+const qhUp = () => { if (!QH.press) return; setTimeout(() => { QH.press = false; if (QH.pending) { QH.pending = false; qhBlurCheck(); } }, 60); };
+document.addEventListener('pointerup', qhUp, true); document.addEventListener('pointercancel', qhUp, true);
+document.addEventListener('mousedown', e => { const t = e.target.closest && e.target.closest('#qh, .srch'); if (t && !/^(INPUT|BUTTON)$/.test(e.target.tagName) && !e.target.closest('button')) e.preventDefault(); if (e.target.closest && e.target.closest('#qh') && e.target.closest('button')) e.preventDefault(); });   // 줄을 눌러도 칸의 커서는 그대로
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.target.id === 'q' && S.q.trim().length >= 2) qhAdd(S.q); });   // 엔터 = 기록(두 글자 이상)
 const IC = {
   person: '<svg class="srq" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4.2"/><path d="M3.5 21.5c.6-4.6 4-7.2 8.5-7.2s7.9 2.6 8.5 7.2"/></svg>',
   people: '<svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><path d="M16 5.2a3 3 0 0 1 0 5.6M18 14.3c1.6.7 2.7 2.4 3 4.7"/></svg>',
@@ -4818,7 +4878,7 @@ function listBrief(L) {
 function vList() {
   const L = V(), t = today(), all = M().visits.filter(v => !v.archived), pf = prefs();
   let h = head('심방 노트', ['layer', '설정', 'gear', 'settings'], ['search', '찾기', 'search']) + '<div class="ph-body">';
-  if (S.searching) h += '<div class="srch"><span>' + IC.search + '</span><input id="q" placeholder="이름 · 내용 찾기" value="' + esc(S.q) + '" autocomplete="off" enterkeyhint="search">' + qClearBtn() + '</div>';
+  if (S.searching) h += srchBox('이름 · 내용 찾기');
   h += '<div id="results">' + inboxBar();
   const wk = weekStartOf(t), nWeek = all.filter(v => v.ymd >= wk && v.ymd <= t).length;
   const nAct = [].concat(...all.map(v => v.actions)).filter(a => !a.done).length;
@@ -5007,7 +5067,7 @@ function vPeople() {
   const t = today(), pf = prefs();
   let P = peopleList(M(), V(), t, pf.stale).filter(p => !isGone(p.name));   // 1128-P1 숨긴 분은 목록에서 뺀다(기록은 그대로)
   let h = head('성도', ['layer', '설정', 'gear', 'settings'], ['search', '찾기', 'search']) + '<div class="ph-body">';
-  if (S.searching) h += '<div class="srch"><span>' + IC.search + '</span><input id="q" placeholder="이름 찾기" value="' + esc(S.q) + '" autocomplete="off">' + qClearBtn() + '</div>';
+  if (S.searching) h += srchBox('이름 찾기');
   // 1122-L D · H — 정렬 탭 = ㄱㄴㄷ순 · 오래 못 만난 순 · 최근 순(기본 '오래 못 만난 순' · 이 기기에 저장하지 않으니 정해 둔 기기는 그대로) · 구분 알약은 세 탭 공통
   h += '<div id="results"><div class="seg" role="group">' + [['name', 'ㄱㄴㄷ순'], ['old', '오래 못 만난 순'], ['recent', '최근 순']].map(x => '<button data-act="psort" data-v="' + x[0] + '" aria-pressed="' + (S.pSort === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' + fline();
   if (S.pSort === 'name') P.sort((a, b) => a.name.localeCompare(b.name, 'ko'));
@@ -5485,6 +5545,13 @@ function srHead(r, st, open) {
   return '<button class="srh" data-act="srtog" data-v="' + esc(r.name) + '" aria-expanded="' + open + '"><span class="srn">' + nm(r.name) + (roles.length ? '<small>' + esc(roles.join(' · ')) + '</small>' : '') +
     (st.gap >= 2 && st.n ? '<span class="srgap">' + st.gap + '주째</span>' : '') + '</span><span class="srs">' + last + (r.via ? ' · 예전 이름 \'' + esc(r.via) + '\'' : '') + '</span></button>';
 }
+function srCardHead(r, st) {
+  const roles = rolesOf(r.name), v = esc(r.name);
+  return '<div class="srl"><button class="srh" data-act="srtog" data-v="' + v + '" aria-expanded="true"><span class="srn">' + nm(r.name) + (roles.length ? '<small>' + esc(roles.join(' · ')) + '</small>' : '') + '</span></button>' +
+    '<button class="srpf" data-act="person" data-v="' + v + '" aria-label="' + v + ' 사람 화면">' + IC.person + '</button>' +
+    (st.gap >= 2 && st.n ? '<span class="srgap">' + st.gap + '주째</span>' : '') + '<span class="srsp"></span><button class="srlink" data-act="attadd" data-v="' + v + '">+ 출석</button></div>' +
+    '<button class="srh2" data-act="srtog" data-v="' + v + '" tabindex="-1"><span class="srs">' + (st.last ? '마지막 ' + md(st.last.date) + (st.last.svc ? ' ' + esc(st.last.svc) : '') + ' · ' + relDay(st.last.date, today()) : '출석 기록 없음') + (r.via ? ' · 예전 이름 \'' + esc(r.via) + '\'' : '') + '</span></button>';
+}
 function srRow(r, st, C) {
   return '<div class="srr">' + srHead(r, st, false) + '<button class="srlink" data-act="attadd" data-v="' + esc(r.name) + '">+ 출석</button>' +
     '<button class="srsub" data-act="srtog" data-v="' + esc(r.name) + '" tabindex="-1" aria-hidden="true">' + srDots(st, C) + srPills(st) + '</button></div>';
@@ -5503,7 +5570,7 @@ function srCal(name, st, C) {
 }
 function srCard(r, st, C) {
   const hm = st.svc.slice(0, 6), W = st.weeks.length;
-  let h = '<div class="srx" data-srk="' + esc(nameKey(r.name)) + '"><div class="srhd">' + srHead(r, st, true) + '<button class="srpf" data-act="person" data-v="' + esc(r.name) + '" aria-label="' + esc(r.name) + ' 사람 화면">' + IC.person + '</button></div><div class="srx-b">';   // 1206-3 ⑥ 사람 화면 단추 대신 프로필 그림
+  let h = '<div class="srx" data-srk="' + esc(nameKey(r.name)) + '"><div class="srhd">' + srCardHead(r, st) + '</div><div class="srx-b">';   // 1206-4 ③ 이름 · 소속 바로 오른쪽에 프로필 그림 + 머리 오른쪽 '+ 출석' 글자 단추
 
   if (st.n) {
     h += '<div class="srsec">' + W + '주 · 예배별</div><div class="srhm" style="grid-template-columns:34px repeat(' + W + ',1fr)">' + hm.map(x => '<span>' + esc(srShort(x.svc)) + '</span>' +
@@ -5540,6 +5607,7 @@ function quietToggle() {
 }
 function srToggle(name) {
   const k = nameKey(name), was = srOpenKey(srList().slice(0, SR_MAX)), open = was !== k;
+  if (open && S.q.trim()) qhAdd(S.q);   // 1206-4 ① 찾은 결과로 큰 카드를 열면 기록
   const go = () => { S.srOpen = open ? k : '-'; S.srMon = ''; render(); if (!open || RM.matches) return; const b = document.querySelector('.srx[data-srk="' + CSS.escape(k) + '"] .srx-b'); if (!b) return;
     const hh = b.offsetHeight; b.animate([{ height: 0, opacity: 0 }, { height: hh + 'px', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
   const ob = was && document.querySelector('.srx[data-srk="' + CSS.escape(was) + '"] .srx-b');
@@ -5576,7 +5644,7 @@ function srMonGo(d, fromSwipe) {
 function vAttend() {
   const all = AT(), n = S.attN || 60, list = all.slice(0, n);
   let h = head('출석', null, ['search', '사람 찾기', 'search']) + '<div class="ph-body">';   // 1129-5 E 붙여 넣기 단추 자리에 사람 찾기 — 메모 붙여 넣기는 HB 가 아예 뺌(12/6)
-  if (S.searching) h += '<div class="srch"><span>' + IC.search + '</span><input id="q" placeholder="이름 찾기" value="' + esc(S.q) + '" autocomplete="off" enterkeyhint="search">' + qClearBtn() + '</div>';
+  if (S.searching) h += srchBox('이름 찾기');
   h += '<div id="results">';
   if (S.searching && nameKey(S.q)) return h + srchHtml() + '</div>' + (S.layers.length ? '' : attPopHtml()) + '</div>' + nav();
   h += '<div class="acard">' + ngHtml(null) + '</div>' + omenuHtml(S.attTab);   // 1129-4c 시안 A — 구역마다 바탕 카드(HB 12/6)
@@ -7969,6 +8037,7 @@ function searchInput(e) {
   if (e.target.id !== 'q' || e.isComposing) return;
   S.q = e.target.value; const qx = document.querySelector('.srch-x'); if (qx) qx.style.display = S.q ? 'flex' : 'none';
   if (S.view === 'attend') { S.srOpen = ''; S.srMon = ''; }   // 1129-5 E 찾는 말이 바뀌면 펼침은 새로(한 분이면 저절로 펼침)
+  qhSync();
   const tmp = document.createElement('div'); tmp.innerHTML = VIEWS[S.view]();
   const nr = tmp.querySelector('#results'), or = $('results');
   if (nr && or) or.replaceWith(nr); else render();
@@ -8143,6 +8212,9 @@ document.addEventListener('click', e => {
   if (a === 'ngpick') { const L = topLayer(); if (L && L.type === 'attedit') { const s0 = L.form.svc; attNameAdd(L, [v], true); if (!L.id && L.form.svc !== s0) attPreApply(L); render(); } return; }   // 버릇으로 모임이 골라지면 미리 고르기도(attpick 과 같게)
   if (a === 'ngcellall') { const L = topLayer(), g = (CELLS.groups || []).find(x => String(x.id) === v); if (L && L.type === 'attedit' && g) { const ppl = cellPeople(g); attNameAdd(L, ppl); render(); toast(cellLabel(g) + ' ' + ppl.length + '명을 넣었습니다\n안 오신 분은 다시 눌러 빼 주세요'); } return; }
   if (a === 'attopen') { if (v) openAttEdit(v); return; }
+  if (a === 'qhmore') { S.qhMore = true; qhRefresh(); return; }
+  if (a === 'qhdel') { qhDel(v); qhRefresh(); return; }
+  if (a === 'qhgo') { S.q = v; qhAdd(v); if (S.view === 'attend') { S.srOpen = ''; S.srMon = ''; } render(); const qi = $('q'); if (qi) { qi.focus(); qi.setSelectionRange(v.length, v.length); } return; }
   if (a === 'qclear') { S.q = ''; if (S.view === 'attend') { S.srOpen = ''; S.srMon = ''; } render(); const qi = $('q'); if (qi) qi.focus(); return; }   // 1206-3 ① 비우고 칸에 커서
   if (a === 'ngtab') { ngTab(v); return; }
   if (a === 'quietfold') { quietToggle(); return; }
@@ -8313,7 +8385,7 @@ document.addEventListener('click', e => {
     return;
   }
   if (a === 'menu') S.menu = S.menu === v ? null : v;
-  else if (a === 'search') { S.searching = !S.searching; if (!S.searching) S.q = ''; render(); const q = $('q'); if (q) q.focus(); return; }
+  else if (a === 'search') { S.searching = !S.searching; if (!S.searching) { S.q = ''; QH.on = false; } render(); const q = $('q'); if (q) q.focus(); return; }
   else if (a === 'sheet') S.sheet = true;
   else if (a === 'unsheet') S.sheet = false;
   else if (a === 'acc') S.acc = S.acc === v ? '' : v;
