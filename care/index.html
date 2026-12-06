@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-15 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-16 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -176,6 +176,7 @@ svg.qb .ck2{stroke:var(--paper);stroke-width:1.7;stroke-linecap:round;fill:none}
 .ptg{display:flex;justify-content:flex-end;margin:2px 0 8px}.ptgl{display:inline-flex;gap:2px;background:var(--s2);border-radius:9px;padding:2px}.ptgl button{padding:4px 12px;border-radius:7px;font-size:12.5px;color:var(--tx2)}.ptgl button[aria-pressed="true"]{background:var(--paper);color:var(--tx);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .pastx{display:flex;gap:13px;overflow-x:auto;scrollbar-width:none;margin:0 0 8px;padding:2px 0}.pastx::-webkit-scrollbar{display:none}.pastx button{flex:none;font-size:12.5px;color:var(--tx3);white-space:nowrap;padding:3px 0;border-bottom:1.5px solid transparent}.pastx button[aria-pressed="true"]{color:var(--tx);font-weight:600;border-bottom-color:var(--tx)}
 .pacnt{font-size:12px;color:var(--tx3)}.pacnt b{color:var(--tx);font-weight:600}.pawhy{font-size:11.5px;color:var(--tx3)}.prow .abl{margin-left:0}
+.gx-reach{display:block;margin-top:6px;font-size:12.5px;color:var(--tx2)}.gx-reach b{font-weight:500;color:var(--tx)}.rchip{font-style:normal;font-size:11px;padding:1px 7px;border-radius:9px;margin-left:4px;vertical-align:1px}.rchip.ku{background:rgba(214,90,60,.12);color:var(--warn)}.rchip.kk{background:var(--line);color:var(--tx2)}
 .foldhd{display:flex;justify-content:space-between;align-items:center;width:100%;padding:10px 0 2px;margin-top:10px;font-size:13px;color:var(--tx2);border-top:1px solid var(--line)}.foldhd i{font-style:normal;transition:transform .25s var(--ease);color:var(--tx3)}.foldhd[aria-expanded="true"] i{transform:rotate(90deg)}.foldbody{overflow:hidden}
 .pa .acard{margin:0 0 8px}.pa .srx{margin:0 0 8px}.srh2.srh2{display:block;text-align:left;width:100%}.abrow{opacity:.62}.abl{font-size:11px;padding:0 6px;border-radius:6px;background:var(--warn-soft);color:var(--warn);margin-left:6px}
 .srdots i.ab,.srcal u i.ab{background:transparent;box-shadow:inset 0 0 0 1.4px var(--mk-red)}
@@ -1169,7 +1170,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-15';
+const APP_VERSION = 'v. 26-1206-16';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3637,6 +3638,48 @@ const ATT_LATE = ['말씀 중', '헌금부터'], ATT_EARLY = ['기도 때 나감
 function attMark(a) { return ATT_LATE.includes(norm(a.from)) ? 'l' : ATT_EARLY.includes(norm(a.to)) ? 'h' : 'o'; }
 // o: { model, visits(전부), attend, plans, qn, roster(이름들), today, stale(날), role('' = 전체), roles(구분 차례), showArch(보관 기록도) }
 //   ⚠️ 보관 기록은 설정 '보관 기록 함께 보기'(S.showArch)를 따른다 — 꺼져 있으면 사람 · 칸 · 셈 어디에도 안 들어간다(HB 11/15: 꺼 뒀는데 보관 기록이 섞여 보였다)
+// ── 1206-D 2-3 C 연락해 볼 분 — 결석 기록 + 안 보이는 분을 한 목록으로(사유 모름이 위) · 통계(사유 분포 · 돌아오기까지 · 예배별)
+//   출석 숫자에는 결석을 섞지 않는다 — 결석 줄(o.absent)은 이 함수 안에서만 따로 읽고, 출석은 attOnly 로 거른다. 저장 없음(읽기만).
+//   종류 k: 0 사유 안 적은 최근 결석(14일 안) · 1 안 보이는데 사유 모름(결석 기록 없음 · 사유 없는 옛 결석) · 2 사유 앎(결석 뒤 아직 안 오심) · 3 결석이 2주 이상 이어짐(사유 앎)
+const REACH_RECENT = 14, REACH_WEEKS = 12;
+function absInsight(o) {
+  const t = o.today, names = o.names || null, att = attOnly(o.attend), by = {};
+  const from = ymdAdd(t, -7 * REACH_WEEKS);
+  const get = (n) => { const k = nameKey(n); return k ? (by[k] || (by[k] = { name: n, ab: [], at: [] })) : null; };
+  (o.absent || []).filter(a => a && a.abs && a.date && a.date <= t).forEach(a => { const p = get(a.name); if (p) p.ab.push(a); });
+  att.forEach(a => { if (!a.date) return; const p = get(a.name); if (p) p.at.push(a); });
+  const quiet = attQuiet(att, t).filter(q => !names || names.has(nameKey(q.name))), qk = new Set(quiet.map(q => nameKey(q.name)));
+  const rows = [], reasons = {}, ret = [], svc = {};
+  Object.keys(by).forEach(k => {
+    const p = by[k]; if (names && !names.has(k)) return;
+    p.ab.sort((a, b) => b.date.localeCompare(a.date)); p.at.sort((a, b) => b.date.localeCompare(a.date));
+    const la = p.ab[0] || null, lt = p.at[0] || null, open = !!la && (!lt || lt.date < la.date), q = qk.has(k);
+    // 통계(12주) — 사유 분포 · 돌아오기까지 · 예배별
+    p.ab.filter(a => a.date >= from).forEach(a => {
+      const w = norm(a.why) || '(사유 안 적음)'; reasons[w] = (reasons[w] || 0) + 1;
+      const nx = p.at.slice().reverse().find(x => x.date > a.date); if (nx) ret.push(Math.max(1, Math.floor(daysBetween(a.date, nx.date) / 7)));
+      const sv = norm(a.svc) || '기타'; (svc[sv] = svc[sv] || { ab: 0, at: 0 }).ab++;
+    });
+    if (!open && !q) return;
+    let r = null;
+    if (open) {
+      const days = daysBetween(la.date, t), weeks = new Set(p.ab.filter(a => !lt || a.date > lt.date).map(a => weekStartOf(a.date))).size, why = norm(la.why);
+      if (!why && days <= REACH_RECENT) r = { k: 0, tag: '사유 모름', right: '', sub: '사유를 안 적은 결석', date: la.date };
+      else if (!why) r = { k: 1, tag: '사유 모름', right: '', sub: '결석 뒤 사유 없이 안 오심', date: la.date };
+      else if (weeks >= 2) r = { k: 3, tag: '사유 앎', right: weeks + '주 연속', sub: '결석 ' + weeks + '번 · 마지막 사유: ' + why, date: la.date };
+      else r = { k: 2, tag: '사유 앎', right: '', sub: '결석(' + why + ') 뒤 아직 안 오심', date: la.date };
+    } else r = { k: 1, tag: '사유 모름', right: '', sub: '결석 기록 없이 안 보이심', date: lt ? lt.date : '' };
+    r.name = p.name; r.last = lt ? lt.date : ''; r.days = lt ? daysBetween(lt.date, t) : null; r.quiet = q;
+    rows.push(r);
+  });
+  att.filter(a => a.date >= from).forEach(a => { const sv = norm(a.svc) || '기타'; if (svc[sv]) svc[sv].at++; });
+  rows.sort((a, b) => a.k - b.k || (b.date || '').localeCompare(a.date || '') || a.name.localeCompare(b.name));
+  const kq = rows.filter(r => r.quiet && r.k >= 2).length, uq = rows.filter(r => r.quiet && r.k < 2).length;
+  const rs = Object.keys(reasons).map(w => ({ why: w, n: reasons[w] })).sort((a, b) => b.n - a.n || a.why.localeCompare(b.why));
+  const rb = { w1: ret.filter(x => x <= 1).length, w2: ret.filter(x => x === 2).length, w3: ret.filter(x => x >= 3).length };
+  const sv = Object.keys(svc).map(k => ({ svc: k, ab: svc[k].ab, at: svc[k].at, pct: Math.round(100 * svc[k].ab / (svc[k].ab + svc[k].at)) })).sort((a, b) => b.pct - a.pct || a.svc.localeCompare(b.svc));
+  return { rows, unknown: rows.filter(r => r.k < 2).length, quietKnown: kq, quietUnknown: uq, stats: { reasons: rs, ret: rb, retN: ret.length, svc: sv, n: rs.reduce((s, x) => s + x.n, 0) } };
+}
 function glanceModel(o) {
   const t = o.today, role = o.role || '', stale = o.stale || STALE_DAYS_DEFAULT, P = (o.model && o.model.people) || {};
   const live = (o.visits || []).filter(v => v.ymd && (o.showArch || !v.archived)), all = live;
@@ -3713,7 +3756,8 @@ function glanceModel(o) {
     .sort((a, b) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
   const evs = sigiSoon(o.events, t, SIGI_SOON_DAYS, n => names.has(nameKey(n)));   // 1128-P2 앞으로 2주 안의 주요 시기(HB — 챙길 것에도)
   const todo = { urgent, acts, qs, plans, evs, oldest: acts.length ? acts[0].days : 0 };
-  return { role, people, map: { cnt, total: people.length, met: cnt.ok + cnt.mid, groups }, flow, roles, grid, soon, far: grid.filter(p => p.band === 'old').length, att, both: q4, todo, visits: vs };
+  const reach = absInsight({ attend: o.attend, absent: o.absent, today: t, names });   // 1206-D 2-3 C
+  return { reach, role, people, map: { cnt, total: people.length, met: cnt.ok + cnt.mid, groups }, flow, roles, grid, soon, far: grid.filter(p => p.band === 'old').length, att, both: q4, todo, visits: vs };
 }
 </script>
 
@@ -6767,7 +6811,7 @@ const GL_CARDS = [['both', '심방+출석'], ['map', '돌봄 지도'], ['flow', 
 function glRoles() { return filterOptions(M().visits, DATA.opts).role; }
 function GM() {
   if (!GLC) { const roles = glRoles(); if (S.gRole && !roles.includes(S.gRole)) S.gRole = '';
-    GLC = glanceModel({ model: M(), visits: M().visits, attend: AT(), plans: DATA.plans, qn: DATA.qn, roster: DATA.roster, proles: DATA.proles, gone: DATA.gone, events: DATA.events, today: today(), stale: prefs().stale, role: S.gRole, roles, showArch: S.showArch }); }
+    GLC = glanceModel({ model: M(), visits: M().visits, attend: AT(), absent: AB(), plans: DATA.plans, qn: DATA.qn, roster: DATA.roster, proles: DATA.proles, gone: DATA.gone, events: DATA.events, today: today(), stale: prefs().stale, role: S.gRole, roles, showArch: S.showArch }); }
   return GLC;
 }
 function glChips() { return '<div class="gl-chips" data-noswipe>' + [''].concat(glRoles()).map(r => '<button data-act="grole" data-v="' + esc(r) + '" aria-pressed="' + (S.gRole === r) + '">' + esc(r || '전체') + '</button>').join('') + '</div>'; }
@@ -6839,7 +6883,7 @@ function vCollect() {
     att: '이번 주 <em>' + at.now + '명</em> 적음 · 지난주 ' + at.prev + '명',
     todo: '남은 할 일 <em>' + td.acts.length + '</em>' + (td.acts.length ? ' · 가장 오래된 ' + td.oldest + '일' : ''),
   };
-  const todoBar = glTodoBar(G);
+  const todoBar = glTodoBar(G) + gxReach(G);
   let h = head('한눈에', ['layer', '설정', 'gear', 'settings'], null) + '<div class="ph-body gl-' + m + '">' + '<div class="gl-top">' + glChips() + (m[0] === 'p' ? glLayBtn(m) : '') + '</div>';
   const sec = (t, s) => '<div class="gl-sec">' + t + (s ? '<small>' + s + '</small>' : '') + '</div>';
   if (m === 'pa') {
@@ -6950,7 +6994,7 @@ const GL_BODY = {
       '<p class="muted" style="margin-top:12px">출석 탭에 적힌 것만 보입니다. 빈 칸은 \'안 적힘\' 이지 결석이 아닐 수 있습니다.</p>';
   },
   todo(G) {
-    const t = G.todo; let h = glTodoBar(G);
+    const t = G.todo; let h = glTodoBar(G) + reachHtml(G);
     if (t.urgent.length) h += glSec('급히', "우선순위 '긴급' · " + t.urgent.length, 'r') + t.urgent.map(u => '<button class="gl-row" data-act="open" data-v="' + esc(u.v.key) + '"><span><b>' + nm(u.p.name) + '</b> <small>' + esc(u.p.roles.join(' · ')) + '</small><span class="why">' + esc(u.v.core || visitPreview(u.v) || '') + '</span></span><span class="r">' + relDay(u.v.ymd, today()) + '</span></button>').join('');
     h += glSec('약속한 일', '남은 ' + t.acts.length + ' · 사람별 · 오래된 순', 'w');
     if (!t.acts.length) h += '<p class="empty">남은 할 일이 없습니다.</p>';
@@ -6964,6 +7008,25 @@ const GL_BODY = {
     return h;
   },
 };
+// ── 1206-D 2-3 C 연락해 볼 분 — 챙길 것 카드의 한 줄 + 펼친 화면의 목록 · 접는 통계
+function gxReach(G) { const R = G.reach; if (!R.rows.length) return '';
+  return '<span class="gx-reach"><b>연락해 볼 분 ' + R.rows.length + '</b>' + (R.unknown ? ' · 사유 모름 ' + R.unknown : '') + '</span>'; }
+function reachRow(r) {
+  return '<button class="gl-row rr" data-act="person" data-v="' + esc(r.name) + '"><span><b>' + nm(r.name) + '</b> <i class="rchip k' + (r.k < 2 ? 'u' : 'k') + '">' + r.tag + '</i><span class="why">' + esc(r.sub) + (r.last ? ' · 마지막 출석 ' + relDay(r.last, today()) : '') + '</span></span><span class="r ' + (r.k < 2 ? 'w' : '') + '">' + esc(r.right || (r.k === 0 ? md(r.date) + ' 결석' : r.days != null ? glWk(r.days) + '째' : '')) + '</span></button>';
+}
+function reachHtml(G) {
+  const R = G.reach; if (!R.rows.length) return glSec('연락해 볼 분', '', 'w') + '<p class="empty">지금 연락해 볼 분이 없습니다.</p>';
+  const S2 = R.stats, op = !!S.gopen.reachstats;
+  let h = glSec('연락해 볼 분', R.rows.length + '분 · 사유 모름이 위', 'w') + R.rows.map(reachRow).join('');
+  if (R.quietKnown + R.quietUnknown) h += '<p class="empty" style="margin:6px 0 0">요즘 안 보이는 분 ' + (R.quietKnown + R.quietUnknown) + '명 중 사유를 아는 분 ' + R.quietKnown + ' · 모르는 분 ' + R.quietUnknown + '</p>';
+  h += '<button class="foldhd" data-act="gopen" data-v="reachstats" aria-expanded="' + op + '"><span>결석 통계 — 사유 분포 · 돌아오기까지 · 예배별</span><i>›</i></button>';
+  if (!op) return h;
+  const mx = Math.max(1, ...S2.reasons.map(x => x.n));
+  h += '<div class="foldbody"><p class="empty" style="margin:6px 0">최근 12주 결석 ' + S2.n + '건</p>' + (S2.reasons.length ? S2.reasons.map(x => '<div class="gx-nr"><span>' + esc(x.why) + '</span><span class="gx-t"><i style="width:' + (x.n / mx * 100) + '%"></i></span><span class="n">' + x.n + '</span></div>').join('') : '<p class="empty">결석 기록이 없습니다.</p>');
+  h += '<p class="empty" style="margin:10px 0 4px">결석 뒤 다시 오기까지 (' + S2.retN + '번)</p><div class="gx-nr"><span>1주 안</span><span></span><span class="n">' + S2.ret.w1 + '</span><span>2주</span><span></span><span class="n">' + S2.ret.w2 + '</span><span>3주 넘게</span><span></span><span class="n">' + S2.ret.w3 + '</span></div>';
+  if (S2.svc.length) h += '<p class="empty" style="margin:10px 0 4px">결석을 적은 예배에서만 · 결석 ÷ (출석 + 결석)</p>' + S2.svc.map(x => '<div class="gx-nr"><span>' + esc(srShort(x.svc)) + '</span><span class="gx-t"><i style="width:' + x.pct + '%"></i></span><span class="n">' + x.pct + '%</span></div>').join('');
+  return h + '</div>';
+}
 function glNeighbors(k) { const i = GL_CARDS.findIndex(c => c[0] === k); return { prev: i > 0 ? GL_CARDS[i - 1][0] : '', next: i >= 0 && i < GL_CARDS.length - 1 ? GL_CARDS[i + 1][0] : '' }; }
 function lGlance(L) {
   const c = GL_CARDS.find(x => x[0] === L.key) || GL_CARDS[0], nb = glNeighbors(c[0]), ti = k => GL_CARDS.find(x => x[0] === k)[1];
