@@ -1662,9 +1662,8 @@ eq('⑲-2 (1115-X) 읽는 중에 누른 입력 단추는 창을 바로 연다 �
     eq('㊷ 1 누르면 그 이름이 든 출석 입력', [await page.evaluate(() => topLayer().type), await page.inputValue(LN + ' [data-f="name"]')], ['attedit', '거거거']);
     await page.evaluate(() => { topLayer().dirty = false; S.layers.length = 0; render(); }); await page.waitForTimeout(200);
     await page.click('.favs [data-act="favgo"][data-v="머머머"]', { button: 'right' }); await page.waitForTimeout(200);
-    eq('㊷ 1 오른쪽 단추(폰은 길게) → 복수 선택 시작(1206-5 — 예전엔 바로 메뉴) · ★ 알약 하나면 단추 줄의 ⋯ 로 메뉴', [await page.evaluate(() => S.ms.slice()), await page.$$eval('.omenu', x => x.length)], [['머머머'], 0]);
-    await page.click('#msbar [data-act="msmenu"]'); await page.waitForTimeout(200);
-    eq('㊷ 1 ⋯ → 이름 바꾸기 · 지우기 메뉴(선택은 비움)', [await page.$$eval('.omenu button', x => x.map(e => e.textContent)), await page.evaluate(() => S.ms.length)], [['이름 바꾸기', '지우기', '취소'], 0]);
+    eq('㊷ 1 오른쪽 단추(폰은 길게) → 복수 선택 시작(1206-5) · 메뉴 없음', [await page.evaluate(() => S.ms.slice()), await page.$$eval('.omenu', x => x.length), await page.$$eval('#msbar [data-act="msmenu"]', x => x.length)], [['머머머'], 0, 0]);
+    await page.evaluate(() => { msSet([]); attOptMenu('fav', '머머머'); }); await page.waitForTimeout(200);
     await page.click('.omenu [data-act="aoptdel"]'); await page.waitForTimeout(600);
     eq('㊷ 1 지우기 → 알약 · 시트에서 빠짐', [await page.$$eval('.favs [data-act="favgo"]', x => x.map(e => e.dataset.v)), tab('출석 선택지').rows.filter(r => r[0] === '바로 적을 분').map(r => r[1])], [['거거거'], ['거거거']]);
     if (process.env.SHOT) { await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT + '/favs.png' }); await page.setViewportSize({ width: 760, height: 900 }); await page.waitForTimeout(300); }

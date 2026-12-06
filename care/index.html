@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-9 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-10 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -327,9 +327,9 @@ svg.qb{width:14px;height:14px;stroke:var(--ac);fill:none;stroke-width:1.6;stroke
 .pills .opt{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 .msbar{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translate(-50%,28px);display:flex;gap:6px;align-items:center;padding:6px;background:var(--paper);border-radius:999px;box-shadow:var(--shadow);z-index:30;opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.22,.8,.24,1),opacity .25s}
 .msbar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
-.msbar button{border:0;background:none;font:inherit;font-size:14px;padding:10px 16px;border-radius:999px;color:var(--tx2);cursor:pointer}.msbar .go{background:var(--ac);color:var(--on-ac);font-weight:600}.msbar .mo{padding:10px 12px}
-.msdrop{position:fixed;left:50%;top:68%;width:min(60vw,232px);height:78px;margin:-39px 0 0;transform:translateX(-50%) scale(.9);border-radius:24px;background:rgba(220,38,38,.2);border:1.5px dashed rgba(220,38,38,.65);color:#b91c1c;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;z-index:35;transition:opacity .25s,transform .3s cubic-bezier(.22,.8,.24,1),background .15s}
-.msdrop.on{opacity:1;transform:translateX(-50%) scale(1)}.msdrop.on.hot{background:rgba(220,38,38,.46);transform:translateX(-50%) scale(1.06);color:#7f1d1d}
+.msbar button{border:0;background:none;font:inherit;font-size:14px;padding:10px 16px;border-radius:999px;color:var(--tx2);cursor:pointer}.msbar .go{background:var(--ac);color:var(--on-ac);font-weight:600}
+.msdrop{position:fixed;left:50%;top:68%;width:min(60vw,232px);height:78px;margin:-39px 0 0;transform:translateX(-50%) scale(.9);border-radius:24px;background:rgba(220,38,38,.2);border:1.5px dashed rgba(220,38,38,.65);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;line-height:1.4;opacity:0;pointer-events:none;z-index:35;transition:opacity .25s,transform .3s cubic-bezier(.22,.8,.24,1),background .15s}
+.msdrop.on{opacity:1;transform:translateX(-50%) scale(1)}.msdrop.on.hot{background:rgba(220,38,38,.46);transform:translateX(-50%) scale(1.06)}
 .opt.msghost{position:fixed;left:0;top:0;z-index:36;pointer-events:none;box-shadow:var(--shadow);background:var(--paper);border-color:var(--ac)}
 @media (prefers-reduced-motion:reduce){.msbar,.msdrop{transition:none}}
 .opt.lift{transform:scale(1.08);box-shadow:var(--shadow);background:var(--paper);border-color:var(--ac);position:relative;z-index:2;transition:transform .12s var(--ease)}
@@ -1150,7 +1150,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-9';
+const APP_VERSION = 'v. 26-1206-10';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -6146,12 +6146,11 @@ function msSync() {
   if (!b) { b = document.createElement('div'); b.id = 'msbar'; b.className = 'msbar'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', '복수 선택'); document.body.appendChild(b); }
   const show = msOn() && !S.layers.length && ready();
   if (msOn()) {
-    const one = S.ms.length === 1 && S.view === 'attend' && (ATTO().fav || []).some(x => nameKey(x) === nameKey(S.ms[0]));
-    b.innerHTML = '<button class="go" data-act="msgo">출석 적기 (' + S.ms.length + ')</button>' + (one ? '<button class="mo" data-act="msmenu" aria-label="알약 이름 바꾸기 · 지우기">⋯</button>' : '') + '<button class="cx" data-act="mscancel">취소</button>';
+    b.innerHTML = '<button class="go" data-act="msgo">출석 적기 (' + S.ms.length + ')</button><button class="cx" data-act="mscancel">취소</button>';
   }
   b.classList.toggle('on', show);
 }
-function msDropEl() { let z = document.getElementById('msdrop'); if (!z) { z = document.createElement('div'); z.id = 'msdrop'; z.className = 'msdrop'; z.setAttribute('aria-hidden', 'true'); z.innerHTML = '<span>여기에 놓으면<br>★ 에서 뺍니다</span>'; document.body.appendChild(z); } return z; }
+function msDropEl() { let z = document.getElementById('msdrop'); if (!z) { z = document.createElement('div'); z.id = 'msdrop'; z.className = 'msdrop'; z.setAttribute('aria-hidden', 'true'); z.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>'; document.body.appendChild(z); } return z; }
 function msDropShow(on) { const z = msDropEl(); if (on) void z.offsetWidth; z.classList.toggle('on', on); if (!on) z.classList.remove('hot'); }
 function msDropHit(x, y) { const z = document.getElementById('msdrop'); if (!z || !z.classList.contains('on')) return false; const r = z.getBoundingClientRect(); return x >= r.left - 10 && x <= r.right + 10 && y >= r.top - 10 && y <= r.bottom + 10; }
 function msDragMove(x, y) {   // 끄는 알약의 그림자가 손가락을 따라가고, 버리기 영역 위면 진해진다
@@ -8280,7 +8279,6 @@ document.addEventListener('click', e => {
   if (a === 'favgo') { if (msOn()) { msToggle(v); return; } openAttEdit(null, v); return; }   // 복수 선택 중이면 눌러서 더하고 빼기(1206-5)
   if (a === 'msgo') { msGo(); return; }
   if (a === 'mscancel') { msSet([]); return; }
-  if (a === 'msmenu') { const n = S.ms[0]; if (n) { msSet([]); attOptMenu('fav', n); } return; }
   if (a === 'ngpick') { const L = topLayer(); if (L && L.type === 'attedit') { const s0 = L.form.svc; attNameAdd(L, [v], true); if (!L.id && L.form.svc !== s0) attPreApply(L); render(); } return; }   // 버릇으로 모임이 골라지면 미리 고르기도(attpick 과 같게)
   if (a === 'ngcellall') { const L = topLayer(), g = (CELLS.groups || []).find(x => String(x.id) === v); if (L && L.type === 'attedit' && g) { const ppl = cellPeople(g); attNameAdd(L, ppl); render(); toast(cellLabel(g) + ' ' + ppl.length + '명을 넣었습니다\n안 오신 분은 다시 눌러 빼 주세요'); } return; }
   if (a === 'attopen') { if (v) openAttEdit(v); return; }
