@@ -7,6 +7,7 @@
 //  ⑤ 문지르기 — 0.3초 누른 뒤 쓸면 지나간 알약이 첫 알약과 같은 상태 · 뗀 뒤 누름이 한 번 더 먹지 않음
 //  ⑥ 저장 — 시트에 이름 · 날짜 · '주일 오전' 만(구분 · 어떻게 비움) · 저장한 분은 회색으로 · 다시 저장해도 두 줄이 안 생김
 //  ⑦ 되돌리기 — 방금 적은 줄만 한꺼번에 지움
+//  ⑦-b 출석 빼기(1206-E2) — 이 화면 꼴 줄은 바로 빼고 되돌리기 · 다른 길로 자세히 적은 줄은 묻고(아니오면 그대로) · 결석은 안 뺌
 //  ⑧ 날짜만 — 예배 칸 비움 · 미리 눌러 두지 않음
 //  ⑨ 설정 '미리 눌러 두기' 안 함 → 미리 눌린 분 없음
 //  ⑩ 기존 출석 셈 그대로(다른 분 찾기 셈) · 오류 없음
@@ -31,7 +32,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   const ctx = await b.newContext({ viewport: { width: 390, height: 860 }, hasTouch: true, timezoneId: 'Asia/Seoul' });
   const page = await ctx.newPage();
   page.errs = []; page.on('pageerror', e => page.errs.push(e.message));
-  page.on('dialog', d => d.accept());
+  page.dlg = []; page.dlgOk = true; page.on('dialog', d => { page.dlg.push(d.message()); page.dlgOk ? d.accept() : d.dismiss(); });
   await page.route(/.*/, r => (r.request().url().startsWith('file:') ? r.continue() : route(r)));
   await page.addInitScript(() => { matchMedia = q => ({ matches: q.includes('reduce'), addEventListener() {}, addListener() {} }); });
   await page.goto(FILE); await page.waitForTimeout(400);
@@ -66,11 +67,11 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   // ③ 누름
   await page.click(LY + ' .bkp[data-v="나래"]'); await wait(200);
   await page.click(LY + ' .bkp[data-v="하늘"]'); await wait(200);
-  await page.$eval(LY + ' .bkp[data-v="다솜"]', e => e.click()); await wait(200);   // 위 고정 칸 밑에 가려질 수 있어 알약을 바로 누른다
+  await page.$eval(LY + ' .bkp[data-v="보람"]', e => e.click()); await wait(200);   // 위 고정 칸 밑에 가려질 수 있어 알약을 바로 누른다
   const tDone = await toasts();
   P = await pills();
-  eq('③ 나래 빠짐 · 하늘 내가 누름 · 다솜 그대로', [P['나래'], P['하늘'], P['다솜']], ['no:1/3', 'me', 'done:1부']);
-  eq('③ 이미 적힌 분 토스트', tDone.some(t => t.includes('다솜 님은') && t.includes('1부')), true);
+  eq('③ 나래 빠짐 · 하늘 내가 누름 · 결석 보람 그대로', [P['나래'], P['하늘'], P['보람']], ['no:1/3', 'me', 'done ab:결석']);
+  eq('③ 결석은 빼지 않고 토스트', [tDone.some(t => t.includes('보람 님은') && t.includes('결석')), tab('출석').rows.some(r => r[0] === 'T6')], [true, true]);
   eq('③ 저장 단추 — 내가 · 미리 나눠', await page.$eval(LY + ' [data-act="bksave"]', e => e.textContent), '2분 출석 저장내가 1 · 미리 1');
 
   // ④ 위 모음 끄기 · 켜기
@@ -114,6 +115,24 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('⑦ 라이프라인 — 고른 셋(미리 자람 + 둘)', tab('출석').rows.slice(n1).map(r => r[h.indexOf('성도')] + '|' + r[h.indexOf('예배 · 모임')]).sort(), ['아라|라이프라인', '자람|라이프라인', '하늘|라이프라인']);
   await page.click('.toast .toast-act'); await wait(1500);
   eq('⑦ 되돌리기 — 방금 세 줄만 지움', [tab('출석').rows.length, (await toasts()).some(t => t.includes('방금 적은 3줄을 지웠습니다'))], [n1, true]);
+
+  // ⑦-b 출석 빼기
+  await page.evaluate(() => { const L = topLayer(); L.k = 'sun'; L.st = {}; render(); }); await wait();
+  const nB = tab('출석').rows.length, has = id => tab('출석').rows.some(r => r[0] === id);
+  await page.$eval(LY + ' .bkp[data-v="다솜"]', e => e.click()); await wait(1200);
+  P = await pills();
+  eq('⑦-b 이 화면 꼴(다솜 1부) — 묻지 않고 바로 뺌 · 미리 눌림으로 되살아나지 않음', [page.dlg.length, has('T5'), tab('출석').rows.length, P['다솜'].split(':')[0]], [0, false, nB - 1, 'no']);
+  eq('⑦-b 토스트 + 되돌리기', (await toasts()).some(t => t.includes('다솜 님 출석을 뺐습니다') && t.includes('되돌리기')), true);
+  await page.click('.toast .toast-act'); await wait(1500);
+  P = await pills();
+  eq('⑦-b 되돌리기 — 같은 줄(출석ID) 그대로 돌아옴 · 회색', [has('T5'), tab('출석').rows.length, P['다솜']], [true, nB, 'done:1부']);
+  const det = row('D1', '나래', T0, '주일 2부'); det[H.indexOf('언제 왔나')] = '설교 중'; det[H.indexOf('메모')] = '뒷자리';
+  tab('출석').rows.push(det); await page.evaluate(() => loadData(true)); await wait(800);
+  page.dlgOk = false; await page.$eval(LY + ' .bkp[data-v="나래"]', e => e.click()); await wait(1200);
+  eq('⑦-b 자세히 적은 줄 — 묻고 · 아니오면 그대로', [page.dlg.length, (page.dlg[0] || '').includes('자세히 적은 기록'), has('D1')], [1, true, true]);
+  page.dlgOk = true; await page.$eval(LY + ' .bkp[data-v="나래"]', e => e.click()); await wait(1200);
+  eq('⑦-b 예 — 그 줄만 지움', [page.dlg.length, has('D1'), tab('출석').rows.length], [2, false, nB]);
+  page.dlg = [];
 
   // ⑧ 날짜만
   await page.click(LY + ' [data-act="bkkind"][data-v="date"]'); await wait();

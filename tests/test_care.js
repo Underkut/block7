@@ -73,7 +73,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
-  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows };`, ctx);
+  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1925,6 +1925,25 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const U = A.bulkUndoRows(V, ['T1', 'T2', 'T3', 'T4', 'T9']);
   sc.eq('(67) 되돌리기 — 아래 줄부터 · 같은 ID 둘(T3) · 없는 ID 는 건드리지 않음', [U.rows, U.miss, U.over], [[7, 3, 2], 2, false]);
   sc.eq('(67) 되돌리기 상한 · 출석ID 칸 없음', [A.bulkUndoRows(V, Array.from({ length: 81 }, (_, i) => 'Z' + i)).over, A.bulkUndoRows([['날짜']], ['T1']).rows.length], [true, 0]);
+}
+
+// (68) 1206-E2 출석 빼기 — 회색 알약을 누르면 그 날 · 그 예배 출석 줄을 뺀다. 이 화면 꼴은 바로, 다른 길로 적은 줄은 묻고
+{
+  const T = '2026-12-06', L = [
+    { id: 'a1', row: 2, date: T, name: '마루', svc: '주일 오전' },
+    { id: 'a2', row: 3, date: T, name: '가 온', svc: '주일 2부', from: '설교 중', memo: '' },
+    { id: 'a3', row: 4, date: T, name: '보람', svc: '주일 1부', role: '청년' },
+    { id: 'a4', row: 5, date: T, name: '보람', svc: '수요예배' },
+    { id: 'a5', row: 6, date: '2026-11-29', name: '마루', svc: '주일 오전' },
+    { id: 'a6', row: 7, date: T, name: '마루', svc: '', abs: true },
+    { id: '', row: 8, date: T, name: '하늘', svc: '' },
+    { id: 'b1', row: 9, date: T, name: '다솜', svc: '주일 1부' }, { id: 'b2', row: 10, date: T, name: '다솜', svc: '주일 2부' }, { id: 'b3', row: 11, date: T, name: '다솜', svc: '주일 3부' }, { id: 'b4', row: 12, date: T, name: '다솜', svc: '주일 오전' }];
+  const P = (n, k) => J(A.bulkDelPlan(L, n, T, k));
+  sc.eq('(68) 이 화면 꼴(이름 · 날짜 · 예배만) — 바로 · 결석 줄 · 다른 날은 안 건드림', P('마루', 'sun'), { rows: [{ id: 'a1', row: 2, simple: true }], noid: false, detail: false, over: false });
+  sc.eq('(68) 다른 길로 적은 줄(언제 왔나 · 구분) — 묻기 · 띄어쓰기 무시', [P('가온', 'sun').detail, P('보람', 'sun').detail, P('보람', 'sun').rows.map(r => r.id)], [true, true, ['a3']]);
+  sc.eq('(68) 날짜만 = 그날 모든 예배 줄 · 예배 갈래가 다르면 안 건드림', [P('보람', 'date').rows.map(r => r.id), P('보람', 'wed').rows.map(r => r.id), P('보람', 'fri').rows.length], [['a3', 'a4'], ['a4'], 0]);
+  sc.eq('(68) 출석ID 없는 줄 — noid(지우지 않음) · 한 분 4줄 — over', [P('하늘', 'date').noid, P('다솜', 'sun').over, P('다솜', 'sun').rows.length], [true, true, 4]);
+  sc.eq('(68) 간단 판정 — 빈칸만인 칸은 간단', [A.bulkSimple({ name: '가', from: ' ', memo: '' }), A.bulkSimple({ name: '가', serve: '안내' }), A.BULK_DEL_MAX], [true, false, 3]);
 }
 
 sc.done();

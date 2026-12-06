@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1206-17 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1206-18 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1198,7 +1198,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1206-17';
+const APP_VERSION = 'v. 26-1206-18';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3219,6 +3219,15 @@ function bulkUndoRows(values, ids, max) {
   const at = {}; for (let i = 1; i < values.length; i++) { const id = norm((values[i] || [])[c]); if (want.has(id)) (at[id] = at[id] || []).push(i + 1); }
   const rows = []; let miss = 0; want.forEach(id => { if (at[id] && at[id].length === 1) rows.push(at[id][0]); else miss++; });
   return { rows: rows.sort((a, b) => b - a), miss, over: false };
+}
+// 1206-E2 출석 빼기(HB 12/6) — 회색(이미 출석) 알약을 누르면 그분의 그 날 · 그 예배 출석 줄을 뺀다. list = 출석 줄(결석 ✗ · 이름은 예전 이름 이은 뒤)
+//   → { rows: [{ id, row, simple }], noid, detail, over } — 이 화면에서 적은 꼴(이름 · 날짜 · 예배만)은 simple, 다른 길로 적은 줄(언제 왔나 · 자리 · 함께 · 섬김 · 메모 · 구분)은 detail → 한 번 묻는다
+//   출석ID 없는 줄이 하나라도 있으면 noid(지우지 않음 · 줄을 못 믿음) · 한 분에 BULK_DEL_MAX 줄 넘으면 over(지우지 않음)
+const BULK_DEL_MAX = 3;
+function bulkSimple(a) { return !['from', 'seen', 'to', 'seat', 'with', 'serve', 'memo', 'role'].some(k => norm(a[k])); }
+function bulkDelPlan(list, name, date, k, max) {
+  const key = nameKey(name), rows = attOnly(list).filter(a => key && nameKey(a.name) === key && a.date === date && bulkHit(a.svc, k)).map(a => ({ id: norm(a.id), row: a.row, simple: bulkSimple(a) }));
+  return { rows, noid: rows.some(r => !r.id), detail: rows.some(r => !r.simple), over: rows.length > (max || BULK_DEL_MAX) };
 }
 // ── 1129-4 F 이름 알약 묶음 — ★(바로 적을 분) · 셀(셀 명단) · 초성 넷. 쌍자음은 앞 자음 묶음(ㄲ → ㄱ · ㄸ ㅃ ㅆ → ㄴ-ㅅ · ㅉ → ㅈ-ㅎ) ──
 //    한글로 시작하지 않는 이름(영문 · 숫자)은 ㅈ-ㅎ 끝에 · 빈 이름은 어디에도 안 넣는다. 묶음 안은 가나다(영문은 뒤)
@@ -6779,7 +6788,7 @@ function bkPill(L, n) {
   const c = L._c, k = nameKey(n), d = c.done[k], p = c.pre[k], on = !d && bulkOn(k, p ? c.pre : {}, L.st);
   const cls = d ? 'done' + (d.abs ? ' ab' : '') : L.st[k] === 'me' ? 'me' : on ? 'pre f' + p.f : 'no';
   const sm = d ? d.label : p ? p.n + '/' + p.of : '';
-  return '<button class="bkp ' + cls + '" data-act="bktap" data-v="' + esc(n) + '" aria-pressed="' + on + '"' + (d ? ' aria-disabled="true"' : '') + '>' + nm(n) + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</button>';
+  return '<button class="bkp ' + cls + '" data-act="bktap" data-v="' + esc(n) + '" aria-pressed="' + on + '"' + (d && d.abs ? ' aria-disabled="true"' : '') + '>' + nm(n) + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</button>';
 }
 function bkGroups(L, list, jump) {
   const g = {}; list.forEach(n => (g[bkCho(n)] = g[bkCho(n)] || []).push(n));
@@ -6817,7 +6826,8 @@ function bulkAct(a, v, b) {
   if (a === 'bktap') {
     if (Date.now() - BK.eat < 600) return;   // 문지르기 · 길게 누름 끝의 누름
     const k = nameKey(v), c = L._c || bulkCalc(L), d = c.done[k];
-    if (d) { toast(v + ' 님은\n' + (d.abs ? '이 날 결석으로' : '이미 ' + d.label + ' 출석으로') + ' 적혀 있습니다', 2500); return; }
+    if (d && d.abs) { toast(v + ' 님은\n이 날 결석으로 적혀 있습니다\n결석은 출석 탭에서 고쳐 주세요', 3000); return; }
+    if (d) { busy(async () => { try { await bulkRemove(L, v); } catch (e) { toast('빼지 못했습니다\n' + e.message); } }); return; }   // 1206-E2 이미 출석 → 빼기
     L.st[k] = bulkTap(k, c.pre, L.st); bkDirty(L); render(); return;
   }
   if (a === 'bkkind' || a === 'bkday') {
@@ -6844,11 +6854,31 @@ async function bulkSave(L) {
   L.st = {}; L.dirty = false; await loadData(true);
   toast(what + '\n' + pl.rows.length + '분 출석을 적었습니다' + (pl.skip.length ? '\n' + pl.skip.length + '분은 그사이 적혀 있어 뺐습니다' : ''), 0, { label: '되돌리기', fn: () => busy(async () => { try { await bulkUndo(ids); } catch (e) { toast('되돌리지 못했습니다\n' + e.message); } }) });
 }
+// 1206-E2 출석 빼기 — 시트를 다시 읽어 그분의 그 날 · 그 예배 줄을 찾고(bulkDelPlan), 출석ID 로 한 번 더 확인한 뒤 아래 줄부터 지운다. 되돌리기 = 지운 줄 그대로 다시 붙임
+async function bulkRemove(L, name) {
+  if (!(await waitData())) return;
+  const s = saved().sheet, { v } = await attTab(s), pl = bulkDelPlan(attAlias(attParseAll(v), DATA.alias), name, L.d, L.k);
+  const what = (BULK_KINDS.find(x => x[0] === L.k) || [])[1] + ' · ' + md(L.d);
+  if (!pl.rows.length) { await loadData(true); toast('지울 출석 줄을 찾지 못했습니다\n시트에서 이미 지웠을 수 있습니다'); return; }
+  if (pl.noid) { toast(name + ' 님 줄에 출석ID 가 없어\n여기서는 빼지 않습니다\n시트에서 지워 주세요'); return; }
+  if (pl.over) { toast(name + ' 님 ' + what + ' 출석이 ' + pl.rows.length + '줄이라\n여기서는 빼지 않습니다\n출석 탭에서 하나씩 지워 주세요'); return; }
+  if (pl.detail && !confirm(name + ' 님 ' + what + ' 출석은\n다른 곳에서 자세히 적은 기록입니다\n(언제 왔나 · 자리 · 메모 · 구분 등)\n\n이 기록을 지울까요?')) return;
+  const u = bulkUndoRows(v, pl.rows.map(r => r.id), BULK_DEL_MAX);
+  if (u.over || u.miss || !u.rows.length) { await loadData(true); toast('시트 줄을 확실히 찾지 못해\n지우지 않았습니다'); return; }
+  const cur = u.rows.slice().reverse().map(r => v[r - 1] || []);
+  await attDelRows(s, u.rows);
+  const k = nameKey(name), c = L._c; if (c && c.pre[k]) L.st[k] = 'off'; else delete L.st[k];   // 지운 분이 '미리 눌림' 으로 되살아나 다시 저장되지 않게
+  await loadData(true);
+  toast(name + ' 님 출석을 뺐습니다\n' + what, 0, { label: '되돌리기', fn: () => busy(async () => { try { await ensureAttTab(s); await gapi(SH + s.id + '/values/' + rng(ATT_TAB, 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: cur } }); if (L.st[k] === 'off') delete L.st[k]; await loadData(true); toast('되돌렸습니다\n' + name + ' 님 출석'); } catch (e) { toast('되돌리지 못했습니다\n' + e.message); } }) });
+}
+async function attDelRows(s, rows) {   // rows = 줄 번호 내림차순 — 한 번에
+  const m = await sheetMeta(s.id), t = (m.sheets || []).find(x => x.properties.title === ATT_TAB); if (!t) throw new Error("'출석' 탭이 없습니다");
+  await gapi(SH + s.id + ':batchUpdate', { method: 'POST', body: { requests: rows.map(r => ({ deleteDimension: { range: { sheetId: t.properties.sheetId, dimension: 'ROWS', startIndex: r - 1, endIndex: r } } })) } });
+}
 async function bulkUndo(ids) {   // 방금 적은 줄만 — 출석ID 로 다시 찾아 아래 줄부터 한 번에 지운다(상한 BULK_MAX · 같은 ID 둘이면 그 줄은 그대로)
   const s = saved().sheet, { v } = await attTab(s), u = bulkUndoRows(v, ids);
   if (u.over || !u.rows.length) { toast(u.over ? '줄이 너무 많아 되돌리지 않았습니다' : '지울 줄을 찾지 못했습니다\n시트에서 이미 지웠을 수 있습니다'); return; }
-  const m = await sheetMeta(s.id), t = (m.sheets || []).find(x => x.properties.title === ATT_TAB); if (!t) throw new Error("'출석' 탭이 없습니다");
-  await gapi(SH + s.id + ':batchUpdate', { method: 'POST', body: { requests: u.rows.map(r => ({ deleteDimension: { range: { sheetId: t.properties.sheetId, dimension: 'ROWS', startIndex: r - 1, endIndex: r } } })) } });
+  await attDelRows(s, u.rows);
   await loadData(true);
   toast('방금 적은 ' + u.rows.length + '줄을 지웠습니다' + (u.miss ? '\n' + u.miss + '줄은 찾지 못해 그대로 둡니다' : ''));
 }
