@@ -21,7 +21,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
 (async () => {
   const b = await chromium.launch();
   const H = ['출석ID', '날짜', '성도', '예배 · 모임', '언제 왔나', '언제 보였나', '언제 갔나', '자리', '함께', '섬김', '메모', '적은 시각', '구분'];
-  const TD = new Date(), ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  const TD = new Date(Date.now() + 9 * 3600e3), ymd = d => d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');   // 한국 시각 오늘
   const T0 = ymd(TD), wk = n => ymd(new Date(TD.getTime() - n * 7 * 864e5));
   const row = (id, n, d) => H.map(k => ({ '출석ID': id, '성도': n, '날짜': d, '예배 · 모임': '주일 2부', '자리': '맨 앞' })[k] || '');
   SHEET.tabs.push({ id: 71, title: '출석 선택지', cols: 26, rows: [['칸', '값', '시간'], ['예배 · 모임', '주일 2부', ''], ['예배 · 모임', '주일 1부', ''], ['언제 왔나', '처음부터', ''], ['바로 적을 분', '하늘'], ['바로 적을 분', '나래']] });
