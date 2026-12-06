@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>심방 노트 시안 1206-F · 나무와 종이 색</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 /* 시안 페이지 자체(바깥 틀) — 앱 색과 상관없음 */
 *{box-sizing:border-box;margin:0}
@@ -75,7 +77,11 @@ h1{font-size:22px;font-weight:600;margin-bottom:6px}
 </style></head>
 <body>
 <div class="wrap">
-<h1>심방 노트 — '나무와 종이' 색 시안 넷</h1>
+<h1>심방 노트 — '나무와 종이' 색 시안 (2차: D 중후 · 명조 글꼴 셋)</h1>
+<p class="lead" style="background:#f6f3ee;padding:10px 12px;border-radius:10px"><b>2차에서 바뀐 것</b> — HB 님 고름 <b>D · 2(진한 채움)</b>를 기본으로 띄웁니다. 맨 앞 <b>'D′ 중후'</b> = D 를 전체적으로 살짝 낮춘 안(바탕 · 나무 · 뜻 색 모두 한 단계 차분하게). 바로 옆 D(1차 그대로)와 번갈아 눌러 견주어 보세요.<br>
+예배 색은 D 의 색 그대로 자리만 바꿨습니다: <b>주일 = 초록 · 라이프라인 = 주황 · 금요 = 자주 · 수요 = 쪽빛</b>.<br>
+제목 글꼴은 글꼴 파일을 함께 불러와 어느 기기에서나 보입니다 — <b>본명조(Noto Serif) · 고운바탕 · 나눔명조</b> 셋 + 고딕.</p>
+<h2 style="font-size:16px;margin:6px 0 10px;font-weight:600">아래는 1차 설명 그대로</h2>
 <p class="lead"><b>시안만</b>입니다. 앱은 아직 안 바꿨습니다. 이름은 모두 지어낸 것입니다.<br>
 지금 앱은 한 가지 초록 하나로 모든 뜻을 나타내서 '내가 누름 · 미리 눌림 · 이미 출석 · 결석' 이 서로 비슷해 보였습니다. 네 안 모두 <b>종이 바탕 + 나무 결의 진한 색</b>을 뼈대로 하고, 그 안에서 <b>뜻마다 다른 색</b>을 둡니다:<br>
 · <b>나무색</b> = 앱의 뼈대(위 · 아래 단추, 고른 탭) · <b>초록 계열</b> = 이제 적을 것(내가 누름 · 미리 눌림) · <b>쪽빛 · 먹 계열</b> = 이미 시트에 적힌 출석 · <b>인주(붉은 흙)색</b> = 결석 · <b>황토</b> = 챙길 것 · 알림.<br>
@@ -83,9 +89,9 @@ h1{font-size:22px;font-weight:600;margin-bottom:6px}
 
 <div class="bar">
 <div class="g">안 <span id="pals"></span></div>
-<div class="g">이미 출석 모양 <button data-d="1" aria-pressed="true">1 잉크 테</button><button data-d="2" aria-pressed="false">2 진한 채움</button><button data-d="3" aria-pressed="false">3 종이 쪽지</button></div>
+<div class="g">이미 출석 모양 <button data-d="1" aria-pressed="false">1 잉크 테</button><button data-d="2" aria-pressed="true">2 진한 채움</button><button data-d="3" aria-pressed="false">3 종이 쪽지</button></div>
 <div class="g">화면 <button data-m="light" aria-pressed="true">밝게</button><button data-m="dark" aria-pressed="false">어둡게</button></div>
-<div class="g">제목 글꼴 <button data-f="sans" aria-pressed="false">고딕</button><button data-f="serif" aria-pressed="true">명조</button></div>
+<div class="g">제목 글꼴 <button data-f="sans" aria-pressed="false">고딕</button><button data-f="serif" aria-pressed="true">본명조</button><button data-f="gowun" aria-pressed="false">고운바탕</button><button data-f="nanum" aria-pressed="false">나눔명조</button></div>
 </div>
 
 <div class="opt"><div id="phones"></div>
@@ -103,6 +109,10 @@ h1{font-size:22px;font-weight:600;margin-bottom:6px}
 
 <script>
 const PAL = {
+  E: { name: 'D′ 중후 (D 를 살짝 낮춤)', one: 'D 의 뼈대 그대로 — 바탕 종이를 한 톤 짙게, 가죽 · 초록 · 쪽빛 · 자주를 조금씩 깊고 차분하게. 형광 느낌을 더 걷어 낸 안.',
+    rec: 'HB 님 말씀(조금만 더 중후하게)대로 D 에서 한 단계만 내렸습니다. 글 대비는 그대로 지켰습니다.',
+    l: { bg:'#e3d8c3', paper:'#f2eadb', line:'#d5c6ab', line2:'#bda98a', tx:'#261b14', tx2:'#5e4839', tx3:'#8f7866', wood:'#6a3621', 'on-wood':'#f6ecdc', ac:'#365c44', 'on-ac':'#f4eddf', done:'#29425f', 'on-done':'#f2ebde', abs:'#7c2e4b', warn:'#977429', s1:'#29425f', s2:'#5a6433', s3:'#a65e2e', s4:'#7c2e4b' },
+    d: { bg:'#160f0c', paper:'#1f1611', line:'#33251d', line2:'#47352a', tx:'#e8d9c5', tx2:'#b59b85', tx3:'#856d5c', wood:'#c9845f', 'on-wood':'#1a100b', ac:'#7fb08f', 'on-ac':'#11190f', done:'#7f98c0', 'on-done':'#10151f', abs:'#c87b9c', warn:'#cfa756', s1:'#7f98c0', s2:'#adb46e', s3:'#d69263', s4:'#c87b9c' } },
   A: { name: '한지 · 소나무', one: '누런 한지 바탕에 소나무 초록 · 쪽빛 · 인주. 가장 차분하고 \'노트\' 다운 안.',
     rec: '추천 ★ — 따뜻하지만 글이 잘 읽히고, 뜻 색 다섯이 서로 또렷이 갈립니다.',
     l: { bg:'#efe8da', paper:'#faf6ec', line:'#e1d6c3', line2:'#cbbda6', tx:'#2d261e', tx2:'#665a4b', tx3:'#9a8b76', wood:'#6e4b2e', 'on-wood':'#fbf5ea', ac:'#4a7550', 'on-ac':'#fbf7ee', done:'#3f5e86', 'on-done':'#f7f4ec', abs:'#b14a32', warn:'#b47e25', s1:'#3f5e86', s2:'#7d8243', s3:'#c06d3c', s4:'#86506c' },
@@ -121,10 +131,11 @@ const PAL = {
     d: { bg:'#1b1310', paper:'#251a15', line:'#3b2a22', line2:'#513b2f', tx:'#f0e2d0', tx2:'#c3a892', tx3:'#8f7665', wood:'#d9926c', 'on-wood':'#1e130d', ac:'#8fc0a0', 'on-ac':'#132017', done:'#8ea9d4', 'on-done':'#121825', abs:'#d98aac', warn:'#dfb764', s1:'#8ea9d4', s2:'#bec57c', s3:'#e6a271', s4:'#d98aac' } },
 };
 const NOW = { name: '지금 앱', l: { bg:'#f2f3f1', paper:'#ffffff', line:'#e3e6e2', line2:'#ccd1cb', tx:'#1b2120', tx2:'#5a6460', tx3:'#8b938f', wood:'#2b6a5c', 'on-wood':'#fff', ac:'#2b6a5c', 'on-ac':'#fff', done:'#8b938f', 'on-done':'#fff', abs:'#b0611f', warn:'#b0611f', s1:'#2b6a5c', s2:'#2d6ad1', s3:'#a88406', s4:'#7a4fd4' } };
-const SV = { pal: 'A', d: '1', m: 'light', f: 'serif' };
+const SV = { pal: 'E', d: '2', m: 'light', f: 'serif' };
+const FONT = { sans: 'inherit', serif: "'Noto Serif KR',serif", gowun: "'Gowun Batang',serif", nanum: "'Nanum Myeongjo',serif" };
 const NM = { done: [['가온','1부'],['다솜','2부'],['보람','결석',1],['새롬','오전']], top: [['나래','11/12',3],['하늘','8/12',3],['아라','6/12',2],['초롱','3/12',1],['한결','2/12',1]], rest: [['겨레'],['누리','me'],['단비'],['라온'],['미르'],['바다','me'],['솔빛'],['여울'],['윤슬'],['지음']] };
 function pill(n, cls, sm) { return '<span class="p ' + cls + '">' + n + (sm ? '<small>' + sm + '</small>' : '') + '</span>'; }
-function vars(p) { const v = p[SV.m === 'dark' && p.d ? 'd' : 'l']; return Object.keys(v).map(k => '--' + k + ':' + v[k]).join(';') + ';--hfont:' + (SV.f === 'serif' ? "'Noto Serif KR','AppleMyungjo',serif" : 'inherit') + ';--shadow:0 1px 2px #0000000d,0 6px 18px #0000000f;--grain:' + (p === NOW ? 'none' : 'radial-gradient(#00000008 1px,transparent 1px)') + ';background-size:3px 3px'; }
+function vars(p) { const v = p[SV.m === 'dark' && p.d ? 'd' : 'l']; return Object.keys(v).map(k => '--' + k + ':' + v[k]).join(';') + ';--hfont:' + FONT[SV.f] + ';--shadow:0 1px 2px #0000000d,0 6px 18px #0000000f;--grain:' + (p === NOW ? 'none' : 'radial-gradient(#00000008 1px,transparent 1px)') + ';background-size:3px 3px'; }
 function phoneBulk(p) {
   const d = NM.done.map(x => pill(x[0], x[2] ? 'ab' : 'done', x[1])).join('');
   const t = NM.top.map(x => pill(x[0], 'pre f' + x[2], x[1])).join('');
@@ -138,7 +149,7 @@ function phoneBulk(p) {
     '<div class="ft"><button>7분 출석 저장<small>내가 2 · 미리 5</small></button></div></div>';
 }
 function phoneApp(p) {
-  const sv = [['주일 1부','s1'],['라이프라인','s2'],['금요','s3'],['수요','s4']];
+  const sv = [['주일 1부','s2'],['라이프라인','s3'],['금요','s4'],['수요','s1']];   // 2차: 주일 초록 · LL 주황 · 금요 자주 · 수요 쪽빛
   return '<div class="phone" style="margin-top:18px;' + vars(p) + '"><div class="hd"><span style="width:22px"></span><h3>성도</h3><span style="width:22px"></span></div><div class="body">' +
     '<div class="sec">한눈에 · 챙길 것</div><div class="warn">윤슬 님 — 3주째 안 보이십니다</div>' +
     '<div class="card"><div class="top"><span class="nm">나래</span><span class="muted">청년 · 12/1 심방</span></div><div class="txt">직장 옮긴 이야기 · 다음에 가족 안부 묻기</div>' +
@@ -147,7 +158,7 @@ function phoneApp(p) {
     '</div><div class="tabs">' + ['한눈에','심방','출석','성도','계획'].map((x, i) => '<span' + (i === 2 ? ' class="on"' : '') + '><i></i>' + x + '</span>').join('') + '</div></div>';
 }
 function sw(p) { const v = p[SV.m === 'dark' && p.d ? 'd' : 'l'];
-  return '<div class="sw">' + [['bg','바탕(종이)'],['paper','카드(밝은 종이)'],['wood','뼈대(나무)'],['ac','이제 적을 것'],['done','이미 출석'],['abs','결석'],['warn','챙길 것'],['s1','예배 색 1'],['s2','예배 색 2'],['s3','예배 색 3'],['s4','예배 색 4'],['tx','글자(먹)']].map(x => '<div><i style="background:' + v[x[0]] + '"></i><b>' + x[1] + '</b>' + v[x[0]] + '</div>').join('') + '</div>'; }
+  return '<div class="sw">' + [['bg','바탕(종이)'],['paper','카드(밝은 종이)'],['wood','뼈대(나무)'],['ac','이제 적을 것'],['done','이미 출석'],['abs','결석'],['warn','챙길 것'],['s2','주일'],['s3','라이프라인'],['s4','금요'],['s1','수요'],['tx','글자(먹)']].map(x => '<div><i style="background:' + v[x[0]] + '"></i><b>' + x[1] + '</b>' + v[x[0]] + '</div>').join('') + '</div>'; }
 function draw() {
   const p = SV.pal === 'NOW' ? NOW : PAL[SV.pal];
   document.getElementById('pals').innerHTML = Object.keys(PAL).map(k => '<button data-p="' + k + '" aria-pressed="' + (SV.pal === k) + '">' + k + ' ' + PAL[k].name + '</button>').join('') + '<button data-p="NOW" aria-pressed="' + (SV.pal === 'NOW') + '">지금</button>';
@@ -155,6 +166,7 @@ function draw() {
   document.getElementById('note').innerHTML = p === NOW ? '<h2>지금 앱</h2><p>견주어 보시라고 둔 지금 색입니다. 초록 하나가 뼈대 · 내가 누름 · 미리 눌림을 모두 맡고, 이미 출석은 회색이라 안 누른 알약과 닮았습니다. (어둡게는 생략)</p><h3>색</h3>' + sw(p)
     : '<h2><span>' + SV.pal + '</span>' + p.name + '</h2><p>' + p.one + '</p><h3>색 — 뜻마다 한 색</h3>' + sw(p) +
       '<h3>알약 뜻</h3><p>' + ['안 누름: 테두리만','미리 눌림: 초록 테 + 옅은 초록 바탕(자주 · 가끔 · 드물게 세 진하기)','내가 누름: 초록 채움','이미 출석: 쪽빛(모양은 위 1 ~ 3)','결석: 인주색'].join('<br>') + '</p>' +
+      '<h3>제목 글꼴 견주기</h3><p style="font-family:' + FONT[SV.f === 'sans' ? 'serif' : SV.f] + ';font-size:19px;line-height:1.5;color:#2a2622">나래 · 12월 6일 (일)<br><span style="font-size:15px">직장 옮긴 이야기 · 다음에 가족 안부 묻기</span></p>' +
       '<h3>함께 바뀌는 것</h3><p>바탕에 아주 옅은 종이 결(점) · 위아래 단추와 고른 탭은 나무색 · 카드는 밝은 종이 + 부드러운 그림자 · 예배 색 넷(점 줄 · 칸 그림 · 달력)도 같은 결로 · 어둡게는 \'밤의 서재\'(짙은 나무 바탕 + 크림 글자).</p>' +
       '<div class="rec">' + p.rec + '</div>';
 }
