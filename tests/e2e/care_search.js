@@ -65,6 +65,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('③ 알약 넷 — 석 달 · 주로 · 경향 · 보통 언제', on.pills, ['10번 석 달', '주로 2부', '꾸준 →', '보통 처음부터']);
   eq('③ 줄어든 분 — 경향 · n주째 표시 · 언제 안 적었으면 알약 셋', [ram.pills, await page.$$eval('#results .srr .srgap', x => x.map(e => e.textContent))], [['5번 석 달', '주로 금요', '줄어듦 ↓'], ['3주째']]);
   const C = await page.evaluate(() => srColors());
+  eq('③ (1206-F) 예배 색은 갈래로 — 주일 = 초록(--sv-sun 진하기)', String(C['주일 2부']).includes('--sv-sun'), true);
   eq('③ 점 색 = 그 주 예배 색(많이 쓴 예배부터 같은 차례)', await page.$eval('#results .srr:has(.srh[data-v="한가온"]) .srdots i:last-child', e => e.style.background), C['주일 2부']);
   await page.click('#results .srr [data-act="attadd"][data-v="한가람"]'); await page.waitForTimeout(250);
   eq('③ + 출석 — 그 이름으로 출석 입력 창', await page.evaluate(() => [topLayer().type, topLayer().form.name]), ['attedit', '한가람']);
