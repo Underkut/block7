@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>심방 노트 시안 1206-G · 어둡게</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@700;800&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 시안 페이지 자체(바깥 틀) — 앱 색과 상관없음 */
+*{box-sizing:border-box;margin:0}
+body{font-family:'IBM Plex Sans KR','Pretendard',-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;background:#e9e6e0;color:#2a2622;line-height:1.55;padding-bottom:60px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:22px 16px}
+h1{font-size:22px;font-weight:600;margin-bottom:6px}
+.lead{font-size:14px;color:#5b544c;margin-bottom:16px}
+.bar{position:sticky;top:0;z-index:9;background:#e9e6e0ee;backdrop-filter:blur(6px);padding:10px 0;display:flex;flex-wrap:wrap;gap:14px;align-items:center;border-bottom:1px solid #d7d1c7;margin-bottom:18px}
+.bar .g{display:flex;gap:4px;align-items:center;font-size:12.5px;color:#6b645b}
+.bar .g button{padding:5px 11px;border-radius:999px;border:1px solid #cfc7ba;font-size:13px;background:#f6f3ee}
+.bar .g button[aria-pressed="true"]{background:#2a2622;color:#f6f3ee;border-color:#2a2622}
+.opt{display:grid;grid-template-columns:400px 1fr;gap:26px;margin:10px 0 40px;align-items:start}
+@media (max-width:860px){.opt{grid-template-columns:1fr}}
+.note h2{font-size:19px;font-weight:600;margin-bottom:4px}.note h2 span{display:inline-block;min-width:26px;height:26px;border-radius:7px;background:#2a2622;color:#f6f3ee;text-align:center;line-height:26px;font-size:14px;margin-right:8px}
+.note p{font-size:14px;color:#4b453e;margin:6px 0}
+.note h3{font-size:13px;margin:14px 0 4px;color:#6b645b;font-weight:600}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw div{width:96px;font-size:11.5px;color:#5b544c}.sw i{display:block;height:34px;border-radius:7px;border:1px solid #0001;margin-bottom:3px}
+.sw b{display:block;color:#2a2622;font-weight:600}
+.rec{margin-top:12px;padding:10px 12px;border-left:3px solid #2a2622;background:#f6f3ee;font-size:13.5px}
+.doneopt{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:8px}
+.doneopt>div{background:#f6f3ee;border-radius:10px;padding:10px 12px;font-size:13px}
+.doneopt b{display:block;margin-bottom:4px}
+
+/* ── 폰 화면(앱 색은 여기 변수로만) ── */
+.phone{width:390px;max-width:100%;border-radius:28px;overflow:hidden;box-shadow:0 18px 40px #0003;border:8px solid #1f1c19;background:var(--bg);color:var(--tx);font-size:14px;position:relative}
+.phone .hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px;background:var(--paper);border-bottom:1px solid var(--line)}
+.phone .hd h3{font-size:16px;font-weight:600;font-family:var(--hfont)}
+.phone .hd .x{width:22px;height:22px;color:var(--tx2)}
+.phone .body{padding:10px 14px 14px;background:var(--bg);background-image:var(--grain)}
+.dt{display:flex;justify-content:center;align-items:center;gap:18px;font-size:15px;font-weight:600;margin:2px 0 8px;font-family:var(--hfont)}.dt span{color:var(--tx3);font-weight:400}
+.svc{display:flex;gap:5px;overflow:auto;margin-bottom:8px}
+.svc button{padding:6px 11px;border-radius:999px;font-size:12.5px;color:var(--tx2);border:1px solid var(--line2);white-space:nowrap;background:var(--paper)}
+.svc button[aria-pressed="true"]{background:var(--woodf,var(--wood));color:var(--on-wood);border-color:var(--woodf,var(--wood))}
+.cnt{display:flex;justify-content:space-between;font-size:12px;color:var(--tx2);margin:6px 0}.cnt b{color:var(--tx)}
+.cnt .t{display:flex;gap:10px}.cnt .t span{color:var(--tx3)}.cnt .t span.on{color:var(--wood);font-weight:600}
+.srch{border:1px solid var(--line2);border-radius:10px;padding:7px 10px;color:var(--tx3);font-size:13px;background:var(--paper);margin-bottom:6px}
+.gh{font-size:12px;font-weight:600;color:var(--tx3);margin:12px 0 6px;display:flex;justify-content:space-between}.gh small{font-weight:400}
+.gh.dn{color:var(--done)}.gh.top{color:var(--ac)}
+.grid{display:flex;flex-wrap:wrap;gap:6px}
+/* 알약 상태 */
+.p{min-width:62px;padding:7px 10px 6px;border-radius:999px;font-size:13.5px;text-align:center;line-height:1.15;border:1px solid var(--line2);color:var(--tx3);background:transparent;font-weight:400;position:relative;transition:background .15s,color .15s}
+.p .hue-ic{color:var(--hc)}.p.done .hue-ic,.p.ab .hue-ic,.p.me .hue-ic{background:var(--paper);padding:0 5px;border-radius:5px}
+.p small{display:block;font-size:10px;opacity:.85;margin-top:1px}
+.p.pre{border:2px solid var(--ac);color:var(--ac);font-weight:600;padding:6px 9px 5px}
+.p.pre.f3{background:color-mix(in srgb,var(--ac) 30%,var(--paper))}
+.p.pre.f2{background:color-mix(in srgb,var(--ac) 18%,var(--paper))}
+.p.pre.f1{background:color-mix(in srgb,var(--ac) 9%,var(--paper))}
+.p.me{background:var(--acf,var(--ac));border-color:var(--acf,var(--ac));color:var(--on-ac);font-weight:600}
+/* 이미 적힌 분 — 모양 셋 */
+.d1 .p.done{border:1.5px solid var(--done);color:var(--done);background:color-mix(in srgb,var(--done) 12%,var(--paper));font-weight:600}
+.d1 .p.ab{border:1.5px dashed var(--abs);color:var(--abs);background:color-mix(in srgb,var(--abs) 9%,var(--paper));font-weight:600}
+.d2 .p.done{background:var(--donef,var(--done));border-color:var(--doneb,var(--done));color:var(--on-done);font-weight:600}
+.d2 .p.ab{background:var(--absf,var(--abs));border-color:var(--absb,var(--abs));color:var(--on-abs,var(--on-done));font-weight:600}
+.d3 .p.done,.d3 .p.ab{border-radius:7px;background:var(--paper);border:1px solid var(--line);color:var(--tx);font-weight:600;box-shadow:inset 4px 0 0 var(--done),0 1px 2px #0000001a;padding-left:12px}
+.d3 .p.ab{box-shadow:inset 4px 0 0 var(--abs),0 1px 2px #0000001a}
+.d3 .p.done small{color:var(--done)}.d3 .p.ab small{color:var(--abs)}
+.ft{padding:10px 14px 16px;background:var(--paper);border-top:1px solid var(--line)}
+.ft button{width:100%;padding:12px;border-radius:12px;background:var(--woodf,var(--wood));color:var(--on-wood);font-weight:600;font-size:15px}
+.ft small{display:block;font-size:11px;font-weight:400;opacity:.85}
+/* 앱 다른 화면 조각 */
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);background:var(--paper);border-top:1px solid var(--line);padding:8px 0 10px}
+.tabs span{text-align:center;font-size:10.5px;color:var(--tx3)}.tabs span i{display:block;width:20px;height:20px;margin:0 auto 2px;border-radius:6px;border:1.6px solid currentColor}
+.tabs span.on{color:var(--wood);font-weight:600}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin:8px 0;box-shadow:var(--shadow)}
+.card .top{display:flex;gap:8px;align-items:center}.card .nm{font-weight:600;font-family:var(--hfont);font-size:15px}.card .muted{color:var(--tx3);font-size:12px}
+.card .txt{font-size:13px;color:var(--tx2);margin-top:4px}
+.chip{font-size:11px;padding:2px 8px;border-radius:999px;color:var(--on-done)}
+.dots{display:flex;gap:4px;margin-top:6px}.dots i{width:12px;height:12px;border-radius:3px;background:var(--line)}
+.warn{font-size:12.5px;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--paper));padding:7px 10px;border-radius:9px;margin-top:8px}
+.sec{font-size:12px;font-weight:600;color:var(--tx3);margin:14px 0 2px;letter-spacing:.02em}
+</style></head>
+<body>
+<div class="wrap">
+<h1>심방 노트 — 어둡게 시안 (1206-G)</h1>
+<p class="lead"><b>시안만</b>입니다. 밝게는 이미 바꾼 D′ 그대로이고, <b>어둡게만</b> 견줍니다. 이름은 지어낸 것입니다.<br>
+· <b>지금 어둡게</b> = 지금 앱(파스텔 채움) · <b>G1 깊은 채움</b>(추천) · <b>G2 먹 바탕 · 색 테</b>.<br>
+· 색 이름(기도노트에서 넘어온 이름 색 — 다솜 쪽빛 · 새롬 금빛 · 한빛 · 누리 다홍)은 채운 알약 안에서 작은 바탕을 깔아 늘 보이게 했습니다(앱에도 이번 판에 넣음).</p>
+<div class="bar">
+<div class="g">안 <span id="pals"></span></div>
+<div class="g">이미 출석 모양 <button data-d="1" aria-pressed="false">1 잉크 테</button><button data-d="2" aria-pressed="true">2 진한 채움</button><button data-d="3" aria-pressed="false">3 종이 쪽지</button></div>
+<div class="g">제목 글꼴 <button data-f="sans" aria-pressed="false">고딕</button><button data-f="serif" aria-pressed="true">본명조</button><button data-f="gowun" aria-pressed="false">고운바탕</button><button data-f="nanum" aria-pressed="false">나눔명조</button></div>
+</div>
+
+<div class="opt"><div id="phones"></div>
+<div class="note" id="note"></div></div>
+
+</div>
+
+<script>
+const PAL = {
+  N: { name: '지금 어둡게', one: '지금 앱 그대로 — 밝은 파스텔(하늘 · 연두 · 살구)로 꽉 채워 \'유치하다\' 는 말씀을 들은 모양.', rec: '견주기용.',
+    l: { bg:'#160f0c', paper:'#1f1611', line:'#33251d', line2:'#47352a', tx:'#e8d9c5', tx2:'#b59b85', tx3:'#856d5c', warn:'#c9a25a', s1:'#7f98c0', s2:'#a3aa6a', s3:'#cf8d5f', s4:'#b97b96', 'mk-blue':'#7f98c0','mk-red':'#e07a62','mk-yellow':'#cfa756','mk-green':'#7fb08f', wood:'#c9845f', 'on-wood':'#1a100b', ac:'#7fb08f', 'on-ac':'#11190f', done:'#7f98c0', 'on-done':'#10151f', abs:'#e07a62' } },
+  G1: { name: '깊은 채움', one: '채움은 짙고 낮게(짙은 남색 · 짙은 초록 · 짙은 다홍 · 짙은 가죽), 글자는 크림. 가장자리에 가는 밝은 테로 \'잉크\' 느낌. 밤의 서재.',
+    rec: '추천 ★ — 밝게 모드와 같은 뜻 색을 그대로 깊게만 내려, 두 모드가 한 앱처럼 보입니다.',
+    l: { bg:'#160f0c', paper:'#1f1611', line:'#33251d', line2:'#47352a', tx:'#e8d9c5', tx2:'#b59b85', tx3:'#856d5c', warn:'#c9a25a', s1:'#7f98c0', s2:'#a3aa6a', s3:'#cf8d5f', s4:'#b97b96', 'mk-blue':'#7f98c0','mk-red':'#e07a62','mk-yellow':'#cfa756','mk-green':'#7fb08f', wood:'#c08a66', woodf:'#7a3f25', 'on-wood':'#f3e5d2', ac:'#8fb59a', acf:'#3e624a', 'on-ac':'#eef0e2', done:'#8fa6c6', donef:'#2f4261', doneb:'#4a6288', 'on-done':'#ece3d3', abs:'#d98670', absf:'#8a3426', absb:'#a9503d' } },
+  G2: { name: '먹 바탕 · 색 테', one: '채움을 거의 바탕색에 가깝게(먹빛)만 물들이고, 뜻 색은 테두리와 글자로. 가장 조용하고 눈이 편한 안.',
+    rec: '가장 차분하지만, 이미 출석과 안 누른 분의 차이가 G1 보다 작습니다.',
+    l: { bg:'#160f0c', paper:'#1f1611', line:'#33251d', line2:'#47352a', tx:'#e8d9c5', tx2:'#b59b85', tx3:'#856d5c', warn:'#c9a25a', s1:'#7f98c0', s2:'#a3aa6a', s3:'#cf8d5f', s4:'#b97b96', 'mk-blue':'#7f98c0','mk-red':'#e07a62','mk-yellow':'#cfa756','mk-green':'#7fb08f', wood:'#c08a66', woodf:'#5e3320', 'on-wood':'#f0dcc6', ac:'#9cc2a6', acf:'#26392b', 'on-ac':'#c9e2cf', done:'#9cb3d4', donef:'#212d3e', doneb:'#5d77a0', 'on-done':'#c4d3ea', abs:'#e39a85', absf:'#3a1f19', absb:'#b0604c', 'on-abs':'#f0b8a8' } },
+};
+const NOW = { name: '', l: {} };
+const SV = { pal: 'G1', d: '2', m: 'light', f: 'serif' };
+const FONT = { sans: 'inherit', serif: "'Noto Serif KR',serif", gowun: "'Gowun Batang',serif", nanum: "'Nanum Myeongjo',serif" };
+const NM = { done: [['가온','1부'],['<span class="hue-ic" style="--hc:var(--mk-blue)">다솜</span>','2부'],['보람','결석',1],['<span class="hue-ic" style="--hc:var(--mk-yellow)">새롬</span>','오전'],['<span class="hue-ic" style="--hc:var(--mk-red)">한빛</span>','LL']], top: [['나래','11/12',3],['하늘','8/12',3],['아라','6/12',2],['초롱','3/12',1],['한결','2/12',1]], rest: [['겨레'],['<span class="hue-ic" style="--hc:var(--mk-red)">누리</span>','me'],['단비'],['라온'],['미르'],['바다','me'],['솔빛'],['여울'],['윤슬'],['지음']] };
+function pill(n, cls, sm) { return '<span class="p ' + cls + '">' + n + (sm ? '<small>' + sm + '</small>' : '') + '</span>'; }
+function vars(p) { const v = p[SV.m === 'dark' && p.d ? 'd' : 'l']; return Object.keys(v).map(k => '--' + k + ':' + v[k]).join(';') + ';--hfont:' + FONT[SV.f] + ';--shadow:0 1px 2px #0000000d,0 6px 18px #0000000f;--grain:' + (p === NOW ? 'none' : 'radial-gradient(#00000008 1px,transparent 1px)') + ';background-size:3px 3px'; }
+function phoneBulk(p) {
+  const d = NM.done.map(x => pill(x[0], x[2] ? 'ab' : 'done', x[1])).join('');
+  const t = NM.top.map(x => pill(x[0], 'pre f' + x[2], x[1])).join('');
+  const r = NM.rest.map(x => pill(x[0], x[1] || '')).join('');
+  return '<div class="phone d' + SV.d + '" style="' + vars(p) + '"><div class="hd"><span style="width:22px"></span><h3>출석 한꺼번에</h3><svg class="x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg></div>' +
+    '<div class="body"><div class="dt"><span>‹</span>12월 6일 (일)<span>›</span></div><div class="svc"><button aria-pressed="true">주일 오전</button><button>라이프라인</button><button>금요</button><button>수요</button><button>날짜만</button></div>' +
+    '<div class="cnt"><span>새로 <b>7</b> · 이미 <b>4</b> / 19분</span><span class="t"><span class="on">출석 위로</span><span class="on">자주 온 분 위로</span></span></div><div class="srch">이름 찾기</div>' +
+    '<div class="gh dn">이미 적힌 분<small>4분</small></div><div class="grid">' + d + '</div>' +
+    '<div class="gh top">지난번 · 자주 온 순<small>5분</small></div><div class="grid">' + t + '</div>' +
+    '<div class="gh">그 밖의 분<small>10분</small></div><div class="grid">' + r + '</div></div>' +
+    '<div class="ft"><button>7분 출석 저장<small>내가 2 · 미리 5</small></button></div></div>';
+}
+function phoneApp(p) {
+  const sv = [['주일 1부','s2'],['라이프라인','s3'],['금요','s4'],['수요','s1']];   // 2차: 주일 초록 · LL 주황 · 금요 자주 · 수요 쪽빛
+  return '<div class="phone" style="margin-top:18px;' + vars(p) + '"><div class="hd"><span style="width:22px"></span><h3>성도</h3><span style="width:22px"></span></div><div class="body">' +
+    '<div class="sec">한눈에 · 챙길 것</div><div class="warn">윤슬 님 — 3주째 안 보이십니다</div>' +
+    '<div class="card"><div class="top"><span class="nm">나래</span><span class="muted">청년 · 12/1 심방</span></div><div class="txt">직장 옮긴 이야기 · 다음에 가족 안부 묻기</div>' +
+    '<div class="dots">' + [1,1,0,1,2,1,0,1,3,1,1,0].map(i => '<i style="background:' + (i ? 'var(--' + sv[i - 1][1] + ')' : '') + '"></i>').join('') + '</div></div>' +
+    '<div class="card"><div class="top"><span class="nm">하늘</span><span class="muted">장년 · 11/24 출석</span></div><div style="display:flex;gap:5px;margin-top:6px">' + sv.map(s => '<span class="chip" style="background:var(--' + s[1] + ')">' + s[0] + '</span>').join('') + '</div></div>' +
+    '</div><div class="tabs">' + ['한눈에','심방','출석','성도','계획'].map((x, i) => '<span' + (i === 2 ? ' class="on"' : '') + '><i></i>' + x + '</span>').join('') + '</div></div>';
+}
+function sw(p) { const v = p[SV.m === 'dark' && p.d ? 'd' : 'l'];
+  return '<div class="sw">' + [['bg','바탕(종이)'],['paper','카드(밝은 종이)'],['wood','뼈대(나무)'],['ac','이제 적을 것'],['done','이미 출석'],['abs','결석'],['warn','챙길 것'],['s2','주일'],['s3','라이프라인'],['s4','금요'],['s1','수요'],['tx','글자(먹)']].map(x => '<div><i style="background:' + v[x[0]] + '"></i><b>' + x[1] + '</b>' + v[x[0]] + '</div>').join('') + '</div>'; }
+function draw() {
+  const p = SV.pal === 'NOW' ? NOW : PAL[SV.pal];
+  document.getElementById('pals').innerHTML = Object.keys(PAL).map(k => '<button data-p="' + k + '" aria-pressed="' + (SV.pal === k) + '">' + k + ' ' + PAL[k].name + '</button>').join('') ;
+  document.getElementById('phones').innerHTML = phoneBulk(p) + phoneApp(p);
+  document.getElementById('note').innerHTML = p === NOW ? '<h2>지금 앱</h2><p>견주어 보시라고 둔 지금 색입니다. 초록 하나가 뼈대 · 내가 누름 · 미리 눌림을 모두 맡고, 이미 출석은 회색이라 안 누른 알약과 닮았습니다. (어둡게는 생략)</p><h3>색</h3>' + sw(p)
+    : '<h2><span>' + SV.pal + '</span>' + p.name + '</h2><p>' + p.one + '</p><h3>색 — 뜻마다 한 색</h3>' + sw(p) +
+      '<h3>알약 뜻</h3><p>' + ['안 누름: 테두리만','미리 눌림: 초록 테 + 옅은 초록 바탕(자주 · 가끔 · 드물게 세 진하기)','내가 누름: 초록 채움','이미 출석: 쪽빛(모양은 위 1 ~ 3)','결석: 인주색'].join('<br>') + '</p>' +
+      '<h3>제목 글꼴 견주기</h3><p style="font-family:' + FONT[SV.f === 'sans' ? 'serif' : SV.f] + ';font-size:19px;line-height:1.5;color:#2a2622">나래 · 12월 6일 (일)<br><span style="font-size:15px">직장 옮긴 이야기 · 다음에 가족 안부 묻기</span></p>' +
+      '<h3>함께 바뀌는 것</h3><p>바탕에 아주 옅은 종이 결(점) · 위아래 단추와 고른 탭은 나무색 · 카드는 밝은 종이 + 부드러운 그림자 · 예배 색 넷(점 줄 · 칸 그림 · 달력)도 같은 결로 · 어둡게는 \'밤의 서재\'(짙은 나무 바탕 + 크림 글자).</p>' +
+      '<div class="rec">' + p.rec + '</div>';
+}
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.p) SV.pal = b.dataset.p; else if (b.dataset.d) SV.d = b.dataset.d; else if (b.dataset.m) SV.m = b.dataset.m; else if (b.dataset.f) SV.f = b.dataset.f; else return;
+  ['d','m','f'].forEach(k => document.querySelectorAll('[data-' + k + ']').forEach(x => x.setAttribute('aria-pressed', x.dataset[k] === SV[k])));
+  draw(); });
+draw();
+</script>
+</body></html>

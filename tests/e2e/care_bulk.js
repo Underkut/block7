@@ -114,19 +114,42 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.click(LY + ' [data-act="bksave"]'); await wait(1500);
   eq('⑦ 라이프라인 — 고른 셋(미리 자람 + 둘)', tab('출석').rows.slice(n1).map(r => r[h.indexOf('성도')] + '|' + r[h.indexOf('예배 · 모임')]).sort(), ['아라|라이프라인', '자람|라이프라인', '하늘|라이프라인']);
   await page.click('.toast .toast-act'); await wait(1500);
-  eq('⑦ 되돌리기 — 방금 세 줄만 지움', [tab('출석').rows.length, (await toasts()).some(t => t.includes('방금 적은 3줄을 지웠습니다'))], [n1, true]);
+  eq('⑦ 되돌리기 — 방금 세 줄만 지움', [tab('출석').rows.length, (await toasts()).some(t => t.includes('되돌렸습니다'))], [n1, true]);
 
   // ⑦-b 출석 빼기
-  await page.evaluate(() => { const L = topLayer(); L.k = 'sun'; L.st = {}; render(); }); await wait();
-  const nB = tab('출석').rows.length, has = id => tab('출석').rows.some(r => r[0] === id);
-  await page.$eval(LY + ' .bkp[data-v="다솜"]', e => e.click()); await wait(1200);
-  P = await pills();
-  eq('⑦-b 이 화면 꼴(다솜 1부) — 묻지 않고 바로 뺌 · 미리 눌림으로 되살아나지 않음', [page.dlg.length, has('T5'), tab('출석').rows.length, P['다솜'].split(':')[0]], [0, false, nB - 1, 'no']);
-  eq('⑦-b 토스트 · 되돌리기 없음', (await toasts()).some(t => t.includes('뺐습니다')), false);
+  await page.evaluate(() => { const L = topLayer(); L.k = 'sun'; L.st = {}; render(); Object.keys(L._c.pre).forEach(k => { if (!L._c.done[k]) L.st[k] = 'off'; }); render(); }); await wait();   // 미리 눌린 분은 꺼 두고 빼기만 본다
+  const nB = tab('출석').rows.length, has = id => tab('출석').rows.some(r => r[0] === id), foot = () => page.$eval(LY + ' [data-act="bksave"]', e => e.textContent);
+  await page.$eval(LY + ' .bkp[data-v="다솜"]', e => e.click()); await wait(300);
+  eq('⑦-b (E4) 회색 누름 = 뺄 예정만 — 시트는 그대로 · 저장 단추 \'1분 빼기\'', [(await pills())['다솜'], has('T5'), await foot()], ['done del:뺄 예정', true, '1분 빼기']);
+  await page.$eval(LY + ' .bkp[data-v="다솜"]', e => e.click()); await wait(300);
+  eq('⑦-b 다시 누르면 취소', [(await pills())['다솜'], await page.$eval(LY + ' [data-act="bksave"]', e => e.disabled)], ['done:1부', true]);
   await page.$eval(LY + ' .bkp[data-v="다솜"]', e => e.click()); await wait(200);
-  eq('⑦-b 다시 누르면 다시 체크(내가 누름)', (await pills())['다솜'], 'me:1/3');
+  await page.click(LY + ' [data-act="bksave"]'); await wait(1500);
+  P = await pills();
+  eq('⑦-b 저장 — 이 화면 꼴은 묻지 않고 뺌 · 토스트 없음 · 미리 눌림으로 되살아나지 않음', [page.dlg.length, has('T5'), tab('출석').rows.length, (await toasts()).length, P['다솜'].split(':')[0], await page.$eval(LY + ' [data-act="bksave"]', e => e.disabled)], [0, false, nB - 1, 0, 'no', true]);
   tab('출석').rows.push(base[4]); await page.evaluate(() => { topLayer().st = {}; return loadData(true); }); await wait(800);
   eq('⑦-b (시험용으로 줄을 다시 넣음) 회색', [tab('출석').rows.length, (await pills())['다솜']], [nB, 'done:1부']);
+  // × 로 버리면 아무것도 안 바뀜
+  await page.$eval(LY + ' .bkp[data-v="다솜"]', e => e.click()); await wait(200);
+  await page.evaluate(() => { const L = topLayer(); L.st = {}; L.dirty = false; render(); }); await wait(200);
+  eq('⑦-b 버리면 시트 그대로', has('T5'), true);
+  const det = row('D1', '나래', T0, '주일 2부'); det[H.indexOf('언제 왔나')] = '설교 중'; det[H.indexOf('메모')] = '뒷자리';
+  tab('출석').rows.push(det); await page.evaluate(() => loadData(true)); await wait(800);
+  await page.$eval(LY + ' .bkp[data-v="나래"]', e => e.click()); await wait(200);
+  page.dlgOk = false; await page.click(LY + ' [data-act="bksave"]'); await wait(1200);
+  eq('⑦-b 자세히 적은 줄 — 저장 때 묻고 · 아니오면 그대로(뺄 예정도 남음)', [page.dlg.length, (page.dlg[0] || '').includes('자세히 적은 기록'), has('D1'), (await pills())['나래']], [1, true, true, 'done del:뺄 예정']);
+  page.dlgOk = true; await page.click(LY + ' [data-act="bksave"]'); await wait(1500);
+  eq('⑦-b 예 — 그 줄만 지움 · 토스트 + 되돌리기', [has('D1'), tab('출석').rows.length, (await toasts()).some(t => t.includes('1분 출석을 뺐습니다') && t.includes('되돌리기'))], [false, nB, true]);
+  await page.click('.toast .toast-act'); await wait(1500);
+  eq('⑦-b 되돌리기 — 뺀 줄이 그대로 돌아옴', [has('D1'), tab('출석').rows.length], [true, nB + 1]);
+  tab('출석').rows = tab('출석').rows.filter(r => r[0] !== 'D1'); await page.evaluate(() => loadData(true)); await wait(800);
+  page.dlg = [];
+  // 한도 오류는 쉬운 말로
+  eq('⑦-b 구글 한도 오류 글', await page.evaluate(() => gErrText(new Error("Quota exceeded for quota metric 'Read requests'"))), '구글 시트가 잠시 바쁩니다\n1분쯤 뒤 다시 해 주세요');
+  // E4 이름 색 — 채운 알약 안 색 이름은 종이 바탕
+  await page.evaluate(() => { const b = document.querySelector('#layers > .layer:last-child .bkp.done'); b.innerHTML = '<span class="hue-ic" style="--hc:var(--mk-blue)">시험</span>'; });
+  eq('⑦-b 채운 알약 안 색 이름 — 종이 바탕', await page.$eval(LY + ' .bkp.done .hue-ic', e => getComputedStyle(e).backgroundColor !== 'rgba(0, 0, 0, 0)'), true);
+  await page.evaluate(() => render()); await wait(200);
   // E3 출석 위로 — 이미 적힌 분(출석 · 결석)을 맨 위에 모음 · 이 기기에만
   eq('⑦-b 출석 위로 단추 차례 · 처음 꺼짐', [await page.$$eval(LY + ' .bkbt button', x => x.map(e => e.textContent)), await page.$$eval(LY + ' .bkgh.dn', x => x.length)], [['출석 위로', '자주 온 분 위로'], 0]);
   await page.click(LY + ' [data-act="bkdtop"]'); await wait();
@@ -134,13 +157,6 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
     [['가온', '다솜', '보람', '아라', '자람', '하늘'], 'bkgh dn', true]);
   await page.click(LY + ' [data-act="bkdtop"]'); await wait();
   eq('⑦-b 출석 위로 끔', await page.$$eval(LY + ' .bkgh.dn', x => x.length), 0);
-  const det = row('D1', '나래', T0, '주일 2부'); det[H.indexOf('언제 왔나')] = '설교 중'; det[H.indexOf('메모')] = '뒷자리';
-  tab('출석').rows.push(det); await page.evaluate(() => loadData(true)); await wait(800);
-  page.dlgOk = false; await page.$eval(LY + ' .bkp[data-v="나래"]', e => e.click()); await wait(1200);
-  eq('⑦-b 자세히 적은 줄 — 묻고 · 아니오면 그대로', [page.dlg.length, (page.dlg[0] || '').includes('자세히 적은 기록'), has('D1')], [1, true, true]);
-  page.dlgOk = true; await page.$eval(LY + ' .bkp[data-v="나래"]', e => e.click()); await wait(1200);
-  eq('⑦-b 예 — 그 줄만 지움', [page.dlg.length, has('D1'), tab('출석').rows.length], [2, false, nB]);
-  page.dlg = [];
 
   // ⑧ 날짜만
   await page.click(LY + ' [data-act="bkkind"][data-v="date"]'); await wait();
