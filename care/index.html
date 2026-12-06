@@ -150,6 +150,8 @@ svg.qb .ck2{stroke:var(--paper);stroke-width:1.7;stroke-linecap:round;fill:none}
 .rtabs{display:flex;gap:6px;overflow-x:auto;margin:10px -16px 2px;padding:0 16px;scrollbar-width:none}.rtabs::-webkit-scrollbar{display:none}.rtabs button{flex:none;padding:6px 12px;border-radius:999px;background:var(--s2);font-size:12.5px;color:var(--tx2);white-space:nowrap}.rtabs button small{color:var(--tx3);margin-left:2px}.rtabs button[aria-pressed="true"]{background:var(--ac);color:var(--on-ac);font-weight:600}.rtabs button[aria-pressed="true"] small{color:inherit;opacity:.7}
 .rhead{display:flex;align-items:center;gap:8px;margin:20px 0 4px}.rhead b{font-size:13px;font-weight:600;padding:4px 11px;border-radius:999px;background:var(--ac-soft);color:var(--ac)}.rhead.none b{background:var(--s2);color:var(--tx2)}.rhead span{font-size:12px;color:var(--tx3)}.rhead i{flex:1;height:1px;background:var(--line)}
 .favs{margin:4px 0 10px}.favs .opts{gap:6px}
+.acard{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:4px 12px 8px;margin:0 0 12px}
+.acard>.ngbox{margin:8px 0 2px}.acard>.h-sec:first-child{margin-top:8px}.acard>.dhead:first-child{margin-top:8px}.acard .todo:last-child{border-bottom:0}.acard .asg:last-child>.asv:last-child{border-bottom:0}
 .ngbox{margin:4px 0 10px}.fld .ngbox{margin:10px 0 0}
 .ngtabs{display:flex;gap:2px;margin-bottom:8px}
 .ngtabs button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;height:30px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--tx2);transition:background-color .2s var(--ease),color .2s var(--ease)}
@@ -5353,18 +5355,21 @@ function ngGo(k, fromSwipe) {
 function vAttend() {
   const all = AT(), n = S.attN || 60, list = all.slice(0, n);
   let h = head('출석', null, ['attpaste', '붙여 넣기', 'paste']) + '<div class="ph-body">';
-  h += ngHtml(null) + omenuHtml(S.attTab);   // 1129-4 F 이름 알약 묶음 — ★(바로 적을 분) · 셀 · 초성 넷. 누르면 그 이름이 든 출석 입력
+  h += '<div class="acard">' + ngHtml(null) + '</div>' + omenuHtml(S.attTab);   // 1129-4c 시안 A — 구역마다 바탕 카드(HB 12/6)
+    // 1129-4 F 이름 알약 묶음 — ★(바로 적을 분) · 셀 · 초성 넷. 누르면 그 이름이 든 출석 입력
   const quiet = attQuiet(all, today()).filter(o => !isGone(o.name));
-  if (quiet.length) h += '<div class="h-sec" style="margin-top:6px">요즘 안 보이는 분<small>' + ATT_QUIET_DAYS / 7 + '주 넘게 · 늘 오던 분</small></div>' + quiet.map(o => '<div class="todo" style="grid-template-columns:1fr auto"><button class="lab" data-act="person" data-v="' + esc(o.name) + '">' + nm(o.name) + '<small>마지막 ' + md(o.last) + (o.svc ? ' ' + esc(o.svc) : '') + ' · ' + Math.floor(o.days / 7) + '주째 · 출석 ' + o.n + '번</small></button><button class="send" data-act="b7person" data-v="' + esc(o.name) + '">BLOCK7</button></div>').join('');
+  if (quiet.length) h += '<div class="acard"><div class="h-sec">요즘 안 보이는 분<small>' + ATT_QUIET_DAYS / 7 + '주 넘게 · 늘 오던 분</small></div>' + quiet.map(o => '<div class="todo" style="grid-template-columns:1fr auto"><button class="lab" data-act="person" data-v="' + esc(o.name) + '">' + nm(o.name) + '<small>마지막 ' + md(o.last) + (o.svc ? ' ' + esc(o.svc) : '') + ' · ' + Math.floor(o.days / 7) + '주째 · 출석 ' + o.n + '번</small></button><button class="send" data-act="b7person" data-v="' + esc(o.name) + '">BLOCK7</button></div>').join('') + '</div>';
   if (!all.length) h += '<p class="empty">아직 출석 기록이 없습니다. 아래 "+" 로 한 분씩 적거나, 오른쪽 위 붙여 넣기로 메모를 그대로 넣어 보세요.<br>예배 · 부서 모임 · 개인 기도에 온 분을 적습니다. 시트의 \'출석\' 탭에만 저장됩니다.</p>';
   // 1115-4 ② 날짜는 머리줄에만 — 그 아래는 예배 · 모임마다 한 줄, 이름은 적은 차례대로 가로로(빈칸으로 가름). 이름을 누르면 정보 팝업
   const days = []; list.forEach(a => { const d = days[days.length - 1]; if (d && d.date === a.date) d.items.push(a); else days.push({ date: a.date, items: [a] }); });
+  if (days.length) h += '<div class="acard">';
   days.forEach(d => {
     h += '<div class="dhead"><b>' + dayLabel(d.date) + '</b><span>' + all.filter(x => x.date === d.date).length + '명</span></div><div class="asg">';
     h += attSvcGroups(d.items).map(g => '<div class="asv" data-act="attnew" data-d="' + esc(d.date) + '" data-s="' + esc(g.svc) + '"><button class="asv-n" data-act="seatsee" data-v="' + esc(d.date + '|' + g.svc) + '" aria-label="' + esc(g.svc || '출석') + ' 자리 보기">' + esc(g.svc || '출석') + '<small>' + g.items.length + '</small></button><div class="asv-p">' +
       g.items.map(a => '<button class="an" data-act="attinfo" data-v="' + esc(a.id) + '">' + nm(a.name) + '</button>').join(' ') + '</div></div>').join('');
     h += '</div>';
   });
+  if (days.length) h += '</div>';
   if (all.length > n) h += '<button class="send" data-act="attmore" style="margin-top:10px">더 보기 (' + (all.length - n) + ')</button>';
   return h + (S.layers.length ? '' : attPopHtml()) + '</div>' + nav();
 }
