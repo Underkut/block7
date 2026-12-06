@@ -568,6 +568,7 @@ eq('⑲-2 (1115-X) 읽는 중에 누른 입력 단추는 창을 바로 연다 �
     eq('⑮ (1108-C) 심방 기록이 모두 보관된 분도 출석이 있으면 성도 탭에 — 한 번만 · 보관됨 표시', r, ['지난 심방은 보관됨']); }
   await page.click('.prow:has-text("머머머")'); await tidy();
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '/att_person.png', fullPage: true });
+  await page.click('.layer:last-child [data-act="patog"]'); await tidy(); await page.click('.layer:last-child [data-act="palist"]'); await tidy();   // 1206-D 5-2: 날짜별 목록은 접혀 있다 — 펴고 본다
   eq('⑮ 사람 화면에 출석', await page.$$eval('.layer:last-child .tl .planbadge.att', x => x.map(e => e.textContent)), ['주일 3부']);
   await page.click('.layer:last-child [data-act="attopen"]'); await tidy();
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT + '/att_edit.png', fullPage: true });

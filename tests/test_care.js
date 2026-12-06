@@ -61,7 +61,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   TRASH_TAB, TRASH_HEAD, trashRow, restoreRow, parseTrash,
   PLAN_NOCAL, PLAN_ST, CAL_DEL_MAX, REC_CAL_FROM, REC_CREATE_MAX, REC_DEL_MAX, recEventBody, recCalSync, evOurs, evRecId, parsePlans, calTitle, evWhen, calEventBody, evCareId, planCalSync, recordFromPlan, planRow, planWhyFor,
   ATTR_MANAGED, FORM_REMOVE_MAX, parseAttrRows, planAttrSync, formUpdateRequests, placeQuestionRequest, etcCandidates, rowHasId, trashHeadState, backupMatches,
-  ymdAdd, daysBetween, weekStartOf, monthCells, relDay, buildModel, filterVisits, filterOptions, peopleList, strip10, weeklyDepth, roleHeat, splitPeriods, countBy, ARCHIVE_DEFAULT, glanceModel, attMark,
+  ymdAdd, daysBetween, weekStartOf, monthCells, relDay, buildModel, filterVisits, filterOptions, peopleList, strip10, weeklyDepth, roleHeat, splitPeriods, countBy, ARCHIVE_DEFAULT, glanceModel, absInsight, attMark,
   ATT_TAB, ATT_HEAD, ATT_SVC, parseAttend, attendOf, attHabit, seatRecent, attRow, attPatch, validateAttend, attendOnlyPeople, prayMarkIndex, prayPeople, prayJoin, attQuiet, ATT_QUIET_DAYS,
   ATT_OPT_TAB, ATT_OPT_FIELDS, ATT_OPT_MAX, attOptDefaults, attWithText, attWithList, attWithJoin, attWithToggle, attRoleList, attOptsParse, attOptsUse, attOptsRows, attOptAdd, attOptRemove, attOptRename, attOptMove, svcTimeParse, svcTimeText, svcTimeHit, svcPick, attOptSetTime, SVC_PRE, svcKind, svcOffset, svcPreOf, svcPreFill, svcNowList, pillFold, NG_TABS, nameCho, nameGroupOf, nameGroups, splitNames, attDays, formQOf, PAY_DEFAULT, verNum, isNewer, isDevEmail, optsParse, optsRows, VIS_OPT_TAB, VIS_OPT_FIELDS, visOptDefaults, visOptsUse, recentNames, cellToken, cellGroups, CELL_SB_KEY, QN_TAB, QN_HEAD, QN_MAX, qnParse, qnEncode, qnDecode, parseQnTab, qnPlan, qnB7Text, qnSubs,
   groupCanon, parseWho, whoKeys, whoMerge, whoRemove, whoShort, splitNotes, joinNotes, visitPreview, personNote, cellFind, cellPeople, groupFromHistory,
@@ -1841,7 +1841,32 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(65) 앱 — DATA.attend = parseAttend · DATA.absent = parseAbsent', [/DATA\.attend = attAlias\(parseAttend\(V\(ATT_TAB\)\)/.test(HTML), /DATA\.absent = attAlias\(parseAbsent\(V\(ATT_TAB\)\)/.test(HTML)], [true, true]);
   const fnOf = i => { const before = HTML.slice(0, i), mm = before.match(/(?:^|\n)(?:async )?function (\w+)\(|(?:^|\n)\s*if \(a === '(\w+)'\)/g); const last = mm ? mm[mm.length - 1] : ''; const f = last.match(/function (\w+)|a === '(\w+)'/); return f ? (f[1] || f[2]) : '?'; };
   const uses = new Set(); let mi; const re = /\bAB\(\)/g; while ((mi = re.exec(HTML))) if (HTML.slice(mi.index - 9, mi.index) !== 'function ') uses.add(fnOf(mi.index));
-  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['attPopHtml', 'attdel', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
+  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'attPopHtml', 'attdel', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
+}
+
+// ── (66) 1206-D 2-3 C 연락해 볼 분 — 결석 기록 + 안 보이는 분 한 목록(사유 모름이 위) · 통계. 출석 셈에는 결석을 섞지 않는다(이름은 지어낸 것) ──
+{
+  const T = '2026-12-06';
+  const at = (d, n, svc) => ({ id: 'a' + d + n, date: d, name: n, svc: svc || '주일 2부' });
+  const ab = (d, n, why, svc) => ({ id: 'b' + d + n, date: d, name: n, svc: svc || '주일 2부', abs: true, why: why || '' });
+  const attend = [
+    at('2026-11-01', '가나'), at('2026-11-15', '가나'),                      // 가나: 안 보임(결석 기록 없음)
+    at('2026-11-08', '다라'), at('2026-11-22', '다라'),                      // 다라: 11/29 결석(사유 없음) — 최근
+    at('2026-10-04', '마바'), at('2026-10-11', '마바'),                      // 마바: 결석(사유) 뒤 안 옴
+    at('2026-10-04', '사아'), at('2026-10-11', '사아'),                      // 사아: 결석 둘 연속(사유)
+    at('2026-11-29', '자차'), at('2026-11-22', '자차'), at('2026-11-01', '자차'), at('2026-11-08', '자차'),   // 자차: 결석했다가 돌아옴
+    at('2026-11-29', '카타'), at('2026-11-22', '카타'),
+  ];
+  const absent = [ab('2026-11-29', '다라'), ab('2026-10-25', '마바', '출장'), ab('2026-10-25', '사아', '아픔'), ab('2026-11-01', '사아', '아픔'), ab('2026-11-15', '자차', '여행', '주일 3부')];
+  const R = A.absInsight({ attend, absent, today: T });
+  sc.eq('(66) 연락해 볼 분 — 사유 모름이 위, 돌아온 분 · 잘 오시는 분은 목록에 없음', R.rows.map(r => r.name + ':' + r.k), ['다라:0', '가나:1', '마바:2', '사아:3']);
+  sc.eq('(66) 사유 모름 수 · 안 보이는 분 중 사유 아는 분 / 모르는 분', [R.unknown, R.quietKnown, R.quietUnknown], [2, 2, 2]);
+  sc.eq('(66) 사유 분포 — 12주 결석 5건(사유 안 적음 1)', R.stats.reasons.map(x => x.why + x.n), ['아픔2', '(사유 안 적음)1', '여행1', '출장1']);
+  sc.eq('(66) 돌아오기까지 — 자차는 11/15 결석 뒤 11/22 에 옴(1주 안)', [R.stats.ret.w1, R.stats.retN], [1, 1]);
+  sc.eq('(66) 예배별 — 결석을 적은 예배만(주일 2부 · 주일 3부)', R.stats.svc.map(x => x.svc).sort(), ['주일 2부', '주일 3부']);
+  sc.eq('(66) 결석을 넣어도 안 보이는 분(출석 셈)은 그대로 — attQuiet 는 출석만', A.attQuiet(attend.concat(absent), T).map(q => q.name).sort(), A.attQuiet(attend, T).map(q => q.name).sort());
+  sc.eq('(66) 결석 기록이 없으면 안 보이는 분만 사유 모름으로', A.absInsight({ attend, absent: [], today: T }).rows.every(r => r.k === 1), true);
+  sc.eq('(66) 명단 밖(숨긴 분 · 구분 걸림)은 뺀다', A.absInsight({ attend, absent, today: T, names: new Set(['가나']) }).rows.map(r => r.name), ['가나']);
 }
 
 sc.done();
