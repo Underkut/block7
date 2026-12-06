@@ -73,7 +73,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
-  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan };`, ctx);
+  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1944,6 +1944,14 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(68) 날짜만 = 그날 모든 예배 줄 · 예배 갈래가 다르면 안 건드림', [P('보람', 'date').rows.map(r => r.id), P('보람', 'wed').rows.map(r => r.id), P('보람', 'fri').rows.length], [['a3', 'a4'], ['a4'], 0]);
   sc.eq('(68) 출석ID 없는 줄 — noid(지우지 않음) · 한 분 4줄 — over', [P('하늘', 'date').noid, P('다솜', 'sun').over, P('다솜', 'sun').rows.length], [true, true, 4]);
   sc.eq('(68) 간단 판정 — 빈칸만인 칸은 간단', [A.bulkSimple({ name: '가', from: ' ', memo: '' }), A.bulkSimple({ name: '가', serve: '안내' }), A.BULK_DEL_MAX], [true, false, 3]);
+  // (69) 1206-E4 빼기도 저장 때 한꺼번에
+  const D = { 마루: { name: '마루', abs: false }, 보람: { name: '보람', abs: true } };
+  sc.eq('(69) 이미 출석 누름 = 뺄 예정 · 다시 누르면 취소 · 결석은 그대로 · 안 적힌 분은 예전 그대로',
+    [A.bulkTap('마루', {}, {}, D), A.bulkTap('마루', {}, { 마루: 'del' }, D), A.bulkTap('보람', {}, {}, D), A.bulkTap('가온', {}, {}, D), A.bulkTap('가온', { 가온: {} }, {}, D)], ['del', undefined, undefined, 'me', 'off']);
+  const all = A.bulkDelAll(L, ['마루', '가온', '하늘', '다솜', '없는분', '마루'], T, 'sun');
+  sc.eq('(69) 한꺼번에 — 한 분씩 판단 · 안 되는 분만 건너뜀 · 같은 분 한 번', [all.rows.map(r => r.name + r.id), all.skip.map(x => x.name + ':' + x.why), all.detail, all.over],
+    [['마루a1', '가온a2'], ['하늘:noid', '다솜:over', '없는분:none'], ['가온'], false]);
+  sc.eq('(69) 합쳐서 상한 넘으면 over', A.bulkDelAll(L, ['마루', '가온'], T, 'sun', 1).over, true);
 }
 
 sc.done();
