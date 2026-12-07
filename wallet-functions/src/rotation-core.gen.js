@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-6';
+const APP_VERSION = 'v. 26-1207-7';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3127,23 +3127,50 @@ function rpSummary(a) {
   const what = a.shape === 'kt' ? '카톡 글' : a.roles.length ? a.roles.join(' · ') : '고른 정보 없음';
   return sv + ' — ' + what + ' — ' + a.when.map(rpWhenText).join(' / ');
 }
-/* ---- 내 자리 변경 알림 (1128 F1, HB 11/28) ----
-   HB 가 교역자 본인의 분당 자리(slots — 설교 · 헌금 · 예배인도 · WN 광고 · 특별예배 자리)나 그분이 든 부산 일정(visits — 생김 · 빠짐 · 머무는 날)을 바꾸면,
+/* ---- 내 자리 변경 알림 (1128 F1, HB 11/28) → 내 섬김 일정 변경 알림 (1207-R R6, HB 12/7) ----
+   HB 가 교역자 본인의 분당 자리(slots — 설교 · 헌금 · 예배인도 · WN 광고 · 특별예배 자리)나 그분이 든 부산 일정(visits — 배정 · 빠짐 · 머무는 날)을 바꾸면,
    마지막 변경 뒤 CHG_QUIET(1시간) 동안 더 안 바뀌었을 때 그분께 한 통. 넣었다 뺀 것(되돌린 것) · 남의 자리 · 지난 날은 안 보낸다. HB 자신에게는 안 보낸다(서버).
-   기록 = 책 문서 맨 위 chg = { '사람 id|줄 id': { o: 처음 모양, t: 고친 때 } } + chgAt(마지막 변경 때) — HB 앱 cloudSave 가 책과 같은 쓰기로(이름 · 글 없음).
-   모양(chgSig) = 자리 '1' 듦 · 부산 일정 'v' + 머무는 날 · '' 안 듦. o 가 없으면(서버가 막 비운 틈에 쓴 것) 처음 모양을 몰라 지금 모양대로 알린다.
+   R6: 그분이 (전에도 지금도) 든 부산 일정의 갈래 일곱(CHG_ASP)도 — 숙소 · 교통편 · 예배 인도 · 모임 · 동행 · 중요 메모 + 특이사항 · 토요 모임 대처.
+   분당 특별예배 자리는 그 예배 이름 · 시각이 바뀌어도(자리 모양 '1' + 예배 지문).
+   ⛔ 숙소 금액 · 취소 기한 · 환불 불가(STAY_PRIV)는 지문에도 글에도 넣지 않는다. 일반 메모(note) · 부산 상영 · 전달 글 · 분당 자리 글 칸도 안 센다(HB 12/7).
+   ⛔ 교역자 칸에서 받아들인 것(absorb)은 안 센다 — HB 앱이 기준 책에도 같이 받아들인다(chgBaseAbsorb).
+   기록 = 책 문서 맨 위 chg = { '사람 id|줄 id[|갈래]': { o: 처음 모양, t: 고친 때 } } + chgAt(마지막 변경 때) — HB 앱 cloudSave 가 책과 같은 쓰기로(이름 · 글 없음, 모양은 지문 · 개수만).
+   모양(chgSig) = 자리 '1'(+ 특별예배 지문) 듦 · 부산 일정 'v' + 머무는 날 · 갈래 = 글자 하나 + 개수 · 지문 · '' 안 듦. o 가 없으면(서버가 막 비운 틈에 쓴 것) 처음 모양을 몰라 지금 모양대로 알린다.
    ⚠️ 서버(rotapush.js)와 한 벌 — 서버는 rotation-core.gen.js 로 이것을 쓴다. 책의 쓰는 칸(WRITE_FIELD)과 상관없다. */
 const CHG_QUIET = 60 * 60000, CHG_MAX = 400, CHG_SHOW = 3;
 const CHG_PID = /^[A-Za-z0-9_-]{1,40}$/;
-function chgSig(row, pid) {
-  if (!row || row.del || !Array.isArray(row.who) || !row.who.includes(pid)) return '';
-  return /^v\|/.test(row.id) ? 'v' + (row.days || defaultDays(row.date)) : '1';
+const CHG_ASP = { s: '숙소', t: '교통편', l: '예배 인도', m: '모임', c: '동행', n: '중요 메모 · 특이사항', w: '토요 모임 대처' };
+const CHG_LISTS = ['slots', 'visits', 'specs', 'sbk', 'sats'];   // 기준 책(chgBase)에 두는 목록 — 모양을 셀 때 보는 것만
+function chgH(x, n) { return hashStr(JSON.stringify(x === undefined ? null : x)).padStart(7, '0').slice(-n); }
+function chgCnt(n) { return String(Math.min(9, n)); }
+// 갈래 모양 — 그 부산 일정의 그 갈래만 (사람과 상관없음 — 들었는지는 chgSig 가 먼저 봄)
+function chgAspSig(book, v, a) {
+  if (a === 's') {
+    const st = v.stay || [], bk = stayBks(book, v), ok = st.filter(s => s.status !== 'cancel');
+    return 's' + chgCnt(ok.length) + chgH(ok.map(s => [s.kind, s.name, s.for]), 4)
+      + chgH(st.map((s, i) => [s.status, s.nights, s.for, s.ref || '', bk[i]]), 3) + chgCnt(st.reduce((n, s) => n + ((s.imgs || []).length), 0));
+  }
+  if (a === 't') return 't' + chgCnt((v.travel || []).length) + chgH(v.travel || [], 6);
+  if (a === 'l') return 'l' + chgH([v.lead || {}, v.evs || [], v.title || ''], 6);
+  if (a === 'm') return 'm' + (v.meet ? 1 : 0) + chgH(v.meet ? [v.meet.k, v.meet.g, v.meet.n, v.meet.who, v.meet.memo] : null, 6);
+  if (a === 'c') return 'c' + chgCnt((v.mates || []).length) + chgH(v.mates || [], 6);
+  if (a === 'n') return 'n' + chgH([v.hot || '', v.issues || []], 6);
+  if (a === 'w') return 'w' + chgH(live((book && book.sats) || []).filter(x => x.date === v.date).sort((x, y) => (x.id < y.id ? -1 : 1)).map(x => [x.m, x.c, x.names, x.memo]), 6);
+  return '';
 }
-// 열쇠 '사람 id|줄 id' → { pid, id, list } | null (줄 id = 자리 '날짜|예배|역할' · 부산 일정 'v|날짜')
+function chgSig(row, pid, book, asp) {
+  if (!row || row.del || !Array.isArray(row.who) || !row.who.includes(pid)) return '';
+  if (/^v\|/.test(row.id)) return asp ? chgAspSig(book || {}, row, asp) : 'v' + (row.days || defaultDays(row.date));
+  const sp = book && specOf(book, row.date, row.id.split('|')[1]);
+  return sp ? '1' + chgH([sp.n, sp.t || ''], 5) : '1';
+}
+// 열쇠 '사람 id|줄 id[|갈래]' → { pid, id, list, date, asp? } | null (줄 id = 자리 '날짜|예배|역할' · 부산 일정 'v|날짜', 갈래 = CHG_ASP 글자)
 function chgKey(k) {
   k = String(k == null ? '' : k); const i = k.indexOf('|'); if (i < 1) return null;
   const pid = k.slice(0, i), id = k.slice(i + 1); if (!CHG_PID.test(pid)) return null;
   if (/^v\|\d{4}-\d{2}-\d{2}$/.test(id) && isYmd(id.slice(2))) return { pid, id, list: 'visits', date: id.slice(2) };
+  const va = /^(v\|(\d{4}-\d{2}-\d{2}))\|([a-z])$/.exec(id);
+  if (va) return isYmd(va[2]) && CHG_ASP[va[3]] ? { pid, id: va[1], list: 'visits', date: va[2], asp: va[3] } : null;
   const [date, svc, role] = id.split('|'); if (id.split('|').length !== 3 || !isYmd(date) || !(SVC[svc] || isSpec(svc)) || !ROLE[role]) return null;
   return { pid, id, list: 'slots', date };
 }
@@ -3154,20 +3181,27 @@ function chgNorm(o) {
     const x = { t: num(e.t) }; if (typeof e.o === 'string' && e.o.length <= 12) x.o = e.o; out[k] = x; if (++n >= CHG_MAX) break; }
   return out;
 }
-// 옛 책 → 새 책에서 사람마다 바뀐 모양 — [{ k, o, n }] (오늘 앞 날짜는 안 셈). 두 책은 normBook 한 것
+// 옛 책 → 새 책에서 사람마다 바뀐 모양 — [{ k, o, n }] (오늘 앞 날짜는 안 셈). 두 책은 normBook 한 것(또는 chgBase)
 function chgOf(a, b, today) {
-  const out = [];
+  const out = [], asps = Object.keys(CHG_ASP);
   for (const list of ['slots', 'visits']) {
     const A = new Map(((a && a[list]) || []).map(x => [x.id, x])), B = new Map(((b && b[list]) || []).map(x => [x.id, x]));
     for (const id of new Set([...A.keys(), ...B.keys()])) {
-      const x = A.get(id), y = B.get(id); if (x === y) continue;
+      const x = A.get(id), y = B.get(id);
       const row = y || x; if (!row || !isYmd(row.date) || (today && row.date < today)) continue;
       const ps = new Set([...((x && !x.del && x.who) || []), ...((y && !y.del && y.who) || [])]);
-      for (const p of ps) { if (!CHG_PID.test(p)) continue; const o = chgSig(x, p), n = chgSig(y, p); if (o !== n && chgKey(p + '|' + id)) out.push({ k: p + '|' + id, o, n }); }
+      for (const p of ps) { if (!CHG_PID.test(p)) continue; const o = chgSig(x, p, a), n = chgSig(y, p, b); if (o !== n && chgKey(p + '|' + id)) out.push({ k: p + '|' + id, o, n });
+        if (list === 'visits' && o && n) for (const s of asps) { const ao = chgSig(x, p, a, s), an = chgSig(y, p, b, s); if (ao !== an) out.push({ k: p + '|' + id + '|' + s, o: ao, n: an }); } }   // 갈래는 전에도 지금도 든 분만 — 새로 배정된 분은 '배정' 한 줄로
     }
   }
   return out.sort((x, y) => (x.k < y.k ? -1 : x.k > y.k ? 1 : 0));
 }
+// 기준 책에 교역자 칸을 받아들인 모양 — HB 앱이 받아들인 것(교역자가 적은 숙소 · 교통 · 모임)을 변경으로 세지 않게. base = chgBase, book = 지금 책(사람 · 이메일)
+function chgBaseAbsorb(base, book, staffs) {
+  if (!base) return base; const mix = Object.assign({}, book); for (const l of CHG_LISTS) mix[l] = base[l] || [];
+  const r = absorb(mix, staffs); return r.changed.length ? chgBase(r.book) : base;
+}
+function chgBase(book) { const o = {}; for (const l of CHG_LISTS) o[l] = (book && book[l]) || []; return JSON.parse(JSON.stringify(o)); }
 // 이번 바뀐 것 → 계정에 합쳐 쓸 조각(set merge). 이미 기다리는 줄은 처음 모양(o)을 그대로 두고 때만 — 그래야 되돌린 것을 알아본다
 function chgPut(pend, list, now) {
   pend = chgNorm(pend); const patch = {}; let n = Object.keys(pend).length;
@@ -3176,27 +3210,58 @@ function chgPut(pend, list, now) {
     else if (n < CHG_MAX) { patch[c.k] = { o: String(c.o || ''), t: now }; n++; } }
   return patch;
 }
-// 한 사람 몫 알림 줄 — 지금 책과 처음 모양을 다시 맞춰 되돌린 것은 뺌 → [{ date, k, text }] (날짜 차례)
+// 글에 쓰는 날짜 — '12/19(토)'
+function chgDay(d) { return mdOf(d) + '(' + DOWS[dowOf(d)] + ')'; }
+// 머무는 날 → '12/19(토) ~ 12/20(주일)' (하루면 하나)
+function chgSpan(date, days) { const ds = stayDates({ date, days }); return ds.length > 1 ? chgDay(ds[0]) + ' ~ ' + chgDay(ds[ds.length - 1]) : chgDay(ds[0] || date); }
+// 숙소 이름 — 호텔은 이름, 성도님 댁은 '성도님 댁'만(잠금 화면에 집 주인 이름이 뜨지 않게, HB 12/7)
+function chgStayNames(v) { return (v.stay || []).filter(s => s.status !== 'cancel').map(s => (s.for ? s.for + ' ' : '') + (s.kind === 'home' ? '성도님 댁' : s.name || '호텔')).join(' · '); }
+function chgTravel(v) { return (v.travel || []).map(t => [t.dir === 'up' ? '↑' : '↓', t.time, t.mode].filter(Boolean).join(' ')).join(' · '); }
+function chgMeet(m) { return !m ? '' : m.k === 'dept' ? m.g || MEET_K.dept : MEET_K[m.k] + (m.n ? ' ' + m.n + '차' : ''); }   // 새가족 이름 · 메모는 안 씀
+const chgP = (t) => (t ? '(' + t + ')' : '');
+// 갈래 한 줄 — o · n 은 그 갈래 모양
+function chgAspText(v, a, o, n) {
+  const oc = o ? +o[1] : -1, nc = +n[1];
+  if (a === 's') { const nm = chgStayNames(v);
+    if (!nc) return '부산 숙소가 비었습니다';
+    if (oc === 0) return '부산 숙소가 정해졌습니다' + chgP(nm);
+    if (o && o.slice(2, 6) !== n.slice(2, 6)) return '부산 숙소가 바뀌었습니다' + chgP(nm);
+    if (o && o.slice(6, 9) === n.slice(6, 9) && +n[9] > +o[9]) return '부산 숙소 예약 사진이 올라왔습니다' + chgP(nm);
+    return '부산 숙소 정보가 바뀌었습니다' + chgP(nm); }
+  if (a === 't') { if (!nc) return '부산 교통편이 비었습니다'; return (oc === 0 ? '부산 교통편이 정해졌습니다' : '부산 교통편이 바뀌었습니다') + chgP(chgTravel(v)); }
+  if (a === 'm') { if (!nc) return '부산 모임이 빠졌습니다'; return (oc === 0 ? '부산 모임이 정해졌습니다' : '부산 모임이 바뀌었습니다') + chgP(chgMeet(v.meet)); }
+  if (a === 'l') return '부산 예배 인도가 바뀌었습니다';
+  if (a === 'c') return '부산 동행이 바뀌었습니다';
+  if (a === 'n') return '부산 일정 중요 메모 · 특이사항이 바뀌었습니다';
+  return '토요 모임 대처가 바뀌었습니다';
+}
+// 한 사람 몫 알림 줄 — 지금 책과 처음 모양을 다시 맞춰 되돌린 것은 뺌 → [{ date, k, text }] (날짜 차례 · 같은 날은 열쇠 차례)
 function chgLines(book, chg, pid, today) {
-  book = normBook(book); const out = [], c = chgNorm(chg);
+  book = normBook(book); const out = [], c = chgNorm(chg), asps = Object.keys(CHG_ASP);
   for (const k of Object.keys(c)) { const K = chgKey(k); if (!K || K.pid !== pid || (today && K.date < today)) continue;
-    const row = book[K.list].find(x => x.id === K.id), n = chgSig(row, pid), o = c[k].o;
-    if (o !== undefined && o === n) continue;   // 넣었다 뺀 것 · 머무는 날을 되돌린 것
-    const d = mdOf(K.date) + '(' + DOWS[dowOf(K.date)] + ') ';
+    const row = book[K.list].find(x => x.id === K.id), o = c[k].o;
+    if (K.asp) {   // 갈래 — 지금 든 일정만 · 이번에 새로 배정된 일정은 '배정' 한 줄로(갈래 줄은 안 붙임)
+      if (!chgSig(row, pid)) continue; const m = c[pid + '|' + K.id]; if (m && m.o === '') continue;
+      const n = chgSig(row, pid, book, K.asp); if (o !== undefined && o === n) continue;
+      out.push({ date: K.date, k, text: chgDay(K.date) + ' ' + chgAspText(row, K.asp, o, n), r: 2 + asps.indexOf(K.asp) }); continue; }
+    const n = chgSig(row, pid, book);
+    if (o !== undefined && (o === n || (o === '1' && n[0] === '1'))) continue;   // 넣었다 뺀 것 · 머무는 날을 되돌린 것 (옛 '1' 은 특별예배 지문 없이 적은 것 — 같은 자리)
+    const d = chgDay(K.date) + ' ';
     let text;
-    if (K.list === 'slots') { const [, svc, role] = K.id.split('|'); text = d + slotLabelB(book, K.date, svc, role) + (n ? '에 들어가셨습니다' : '에서 빠지셨습니다'); }
+    if (K.list === 'slots') { const [, svc, role] = K.id.split('|'), lb = slotLabelB(book, K.date, svc, role);
+      text = !n ? d + lb + '에서 빠지셨습니다' : o && o[0] === '1' ? d + lb + ' 예배 이름 · 시각이 바뀌었습니다' : d + lb + '에 배정되었습니다'; }
     else if (!n) text = d + '부산 일정에서 빠지셨습니다';
-    else if (o && o[0] === 'v') text = d + '부산 일정 머무는 날이 바뀌었습니다(' + dayS(n.slice(1)) + ')';
-    else text = d + '부산 일정(' + dayS(n.slice(1)) + ')에 드셨습니다';
-    out.push({ date: K.date, k, text });
+    else if (o && o[0] === 'v') text = '부산 일정 머무는 날이 ' + chgSpan(K.date, n.slice(1)) + '로 바뀌었습니다';
+    else text = chgSpan(K.date, n.slice(1)) + ' 부산 일정에 배정되었습니다';
+    out.push({ date: K.date, k, text, r: K.list === 'slots' ? 0 : 1 });
   }
-  return out.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.k < y.k ? -1 : 1));
+  return out.sort((x, y) => (x.date < y.date ? -1 : x.date > y.date ? 1 : x.r !== y.r ? x.r - y.r : x.k < y.k ? -1 : 1)).map(x => ({ date: x.date, k: x.k, text: x.text }));
 }
 // 알림 글 — 세 건까지는 다 · 넘으면 두 줄 + '외 n건'. 누르면 내 일정
 function chgMsg(lines) {
   if (!lines || !lines.length) return null;
   const body = lines.length <= CHG_SHOW ? lines.map(x => x.text) : lines.slice(0, 2).map(x => x.text).concat('외 ' + (lines.length - 2) + '건');
-  return { title: '내 섬김 자리가 바뀌었습니다', body: body.join('\n'), link: RP_APP + '?rp=mine&d=' + lines[0].date, tag: 'rota-chg' };
+  return { title: '내 섬김 일정이 바뀌었습니다', body: body.join('\n'), link: RP_APP + '?rp=mine&d=' + lines[0].date, tag: 'rota-chg' };
 }
 /* ---------- 사역 자료 (1130 ⑨-1, HB 12/1 확정 'A 자리 + D 타일') ----------
    부산 탭 [부산 일정 | 사역 자료] 의 둘째 판 — 다섯 묶음(차례 고정) · 묶음 안 타일. 화면 없이 도는 판단만 여기(test_rotation (1130-9)).
