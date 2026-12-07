@@ -11,6 +11,7 @@
 //   ⑦ 서버가 쓰는 곳은 rotapush/{uid} + 책 문서의 chg · chgAt 비우기뿐 · BLOCK7 알림(users · pushTokens · b7plan)과 안 섞임 · 1분 틱에 얹음 · 책 · 시트 표는 읽기만
 //   ⑨ 내 자리 변경 알림(1128 F1): 1시간 묶기 · 한 분께 한 통 · 주인 · 팀 밖 · 스위치 끔 · 기기 없음은 안 보냄 · 보내기 전 되돌림 다시 봄 · 먼저 비우고 보냄 · core 한 벌
 //   ⑩ 부산 불가한 날 알림(1130 ⑨-2): 셋째 월요일 · 마감 전날 10시 창 · 아직인 분께만 · 같은 달 같은 때 한 번 · 창 밖은 아무것도 안 읽음 · HB 현황 /team(주인만 · 이메일 · 켜짐만)
+//   ⑪ 종 알림 기록(1207-R R6b): 보낼 사람 = 푸시 켠 분 + 교역자 칸 이메일 · HB 몫 없음 · 남의 변경 안 섞임 · 기록은 bell/{uid} 에 bellAdd 로만
 //   ⑧ 앱: 메뉴 → 계정 → 내 알림 · 워커 /rotation/sw.js(누르기 처리가 먼저) · 누르면 그 판(?rp=) · 교역자도 씀 · 설정은 서버에만(책 · ui · staff 안 씀)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -127,8 +128,8 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
   console.log('\n⑦ 서버가 하는 일');
   const writes = SRV.split('\n').filter(l => /\.(set|update)\(/.test(l));
   const CHG_CLEAR = 'tx.update(tref, { chg: FieldValue.delete(), chgAt: FieldValue.delete() });';   // 내 자리 변경 알림(1128 F1) — 책 문서에서는 기록 두 칸을 비우기만
-  sc.eq('⑦ 쓰는 곳은 rotapush/{uid}(ref(…)) + 책 문서의 chg · chgAt 비우기 한 줄뿐 — 책 · 시트 표 · 프리셋 · users 에 안 씀 · 문서 지우기 없음',
-    [writes.length >= 7, writes.every(l => /ref\((uid|who\.uid|s\.uid)\)\.(set|update)\(|tx\.update\(ref\(uid\)/.test(l) || l.trim().startsWith(CHG_CLEAR)), writes.filter(l => l.includes('tref')).length, /\)\.delete\(\)/.test(SRV.replace(/FieldValue\.delete\(\)/g, ''))], [true, true, 1, false]);
+  sc.eq('⑦ 쓰는 곳은 rotapush/{uid}(ref(…)) + 책 문서의 chg · chgAt 비우기 한 줄 + 종 기록 bell/{uid}(R6b) 뿐 — 책 · 시트 표 · 프리셋 · users 에 안 씀 · 문서 지우기 없음',
+    [writes.length >= 7, writes.every(l => /ref\((uid|who\.uid|s\.uid)\)\.(set|update)\(|tx\.update\(ref\(uid\)|tx\.set\(bref, R\.bellAdd\(/.test(l) || l.trim().startsWith(CHG_CLEAR)), writes.filter(l => l.includes('tref')).length, /\)\.delete\(\)/.test(SRV.replace(/FieldValue\.delete\(\)/g, ''))], [true, true, 1, false]);
   const code = x => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   sc.eq('⑦ BLOCK7 알림과 안 섞임(users · pushTokens · b7plan 없음 — 주석 빼고 코드에서) · rota 는 읽기만', [/users\/|pushTokens|b7plan/.test(code(SRV + CORE)), /doc\(`rota\/[^`]*`\)\.(set|update|delete)/.test(SRV)], [false, false]);
   sc.eq('⑦ 1분 틱(studyTick)에 얹음 · 함수 rotapush 내보냄 · 1분마다 at <= 지금 만 물음', [/require\("\.\/rotapush"\)\.rotaDue\(\)/.test(TICK), /exports\.rotapush = require\("\.\/rotapush"\)\.rotapush/.test(IDX), /where\("at", "<=", now\)/.test(SRV)], [true, true, true]);
@@ -161,6 +162,27 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
       /await rotaChg\(now\)/.test(SRV), /where\("chgAt", "<=", now - R\.CHG_QUIET\)\.select\("chgAt"\)/.test(SRV),
       SRV.indexOf(CHG_CLEAR) > 0 && SRV.indexOf(CHG_CLEAR) < SRV.indexOf('C.chgRun(top, subs, team, now)'), /collection\("rotapush"\)\.where\("team", "==", team\)/.test(SRV)], [true, true, true, true]);
     sc.eq('⑨ 판단은 core 한 벌(chgLines · chgMsg 는 서버에 따로 없음)', [/function chg(Lines|Msg|Of|Put)\b/.test(SRV + CORE), /R\.chgLines\(/.test(CORE), /R\.chgMsg\(/.test(CORE)], [false, true, true]);
+  }
+
+  console.log('\n⑪ 종 알림 기록 (1207-R R6b)');
+  { const NOW = ms('2026-12-01T10:00'), TEAM = 'HBUID000001';
+    const bk = { people: [{ id: 'p1', name: '가목사', email: 'ga@ex.com', at: 1 }, { id: 'p2', name: '나목사', email: 'na@ex.com', at: 1 }, { id: 'p0', name: '주인', email: 'hb@ex.com', at: 1 }],
+      slots: [{ id: '2026-12-06|sun2|preach', who: ['p2'], at: 9 }, { id: '2026-12-20|sun1|preach', who: ['p0'], at: 9 }], visits: [{ id: 'v|2026-12-06', who: ['p1'], days: '금토일', at: 9 }] };
+    const chg = { 'p2|2026-12-06|sun2|preach': { o: '', t: 1 }, 'p1|v|2026-12-06': { o: 'v토일', t: 1 }, 'p0|2026-12-20|sun1|preach': { o: '', t: 1 } };
+    const top = { team: ['ga@ex.com', 'na@ex.com', 'zz@ex.com'], b18: bk, chg, chgAt: NOW - R.CHG_QUIET };
+    const who = [{ uid: 'u1', email: 'ga@ex.com', ok: true }, { uid: 'u2', email: 'NA@ex.com', ok: false }, { uid: 'u2', email: 'na@ex.com', ok: true }, { uid: TEAM, email: 'hb@ex.com', ok: true },
+      { uid: 'u4', email: 'zz@ex.com', ok: true }, { uid: 'u5', email: 'out@ex.com', ok: true }];
+    const b = C.bellRun(top, who, TEAM, NOW);
+    sc.eq('⑪ 남길 분 = 팀 · 책에 이메일이 있는 분 · 그분 몫 줄이 있을 때 — 푸시 기기 · 스위치와 상관없이(교역자 칸 이메일로도) · HB · 팀 밖 · 사람 없음 · 확인 안 된 이메일 ✗ · 같은 uid 한 번',
+      b.map(x => [x.uid, x.pid, x.lines.map(l => l.text)]), [['u1', 'p1', ['부산 일정 머무는 날이 12/4(금) ~ 12/6(주일)로 바뀌었습니다']], ['u2', 'p2', ['12/6(주일) 2부 설교에 배정되었습니다']]]);
+    const doc = R.bellAdd(null, b[0].lines, b[0].pid, NOW);
+    sc.eq('⑪ 기록 모양 = { ls: [{ k(사람 id 뗌) · x · t }], rd: {}, at } — 이름 · 금액 칸 없음', [J(doc), /가목사|ga@ex/.test(JSON.stringify(doc))],
+      [{ ls: [{ k: 'v|2026-12-06', x: '부산 일정 머무는 날이 12/4(금) ~ 12/6(주일)로 바뀌었습니다', t: NOW }], rd: {}, at: NOW }, false]);
+    sc.eq('⑪ 서버: 보내기 전에 남김 · 팀 교역자 칸은 email 만 물음(select) · 사람마다 bell 한 장 트랜잭션 · 실패해도 푸시는 감', [
+      SRV.indexOf('await bellWrite(team, top, subs, now)') > 0 && SRV.indexOf('await bellWrite(team, top, subs, now)') < SRV.indexOf('C.chgRun(top, subs, team, now)'),
+      /collection\(`rota\/\$\{team\}\/staff`\)\.select\("email"\)/.test(SRV), /db\(\)\.doc\(`rota\/\$\{team\}\/bell\/\$\{b\.uid\}`\)/.test(SRV), /try \{ await bellWrite/.test(SRV),
+      /function bell(Add|Norm|Cards)\b/.test(SRV + CORE), /R\.chgLines\(/.test(CORE)], [true, true, true, true, false, true]);
+    sc.eq('⑪ 기록이 없는 책 → 아무에게도 · 빈 who', [C.bellRun(Object.assign({}, top, { chg: undefined }), who, TEAM, NOW).length, C.bellRun(top, [], TEAM, NOW).length, C.bellRun(null, who, TEAM, NOW).length], [0, 0, 0]);
   }
 
   console.log('\n⑩ 부산 불가한 날 알림 (1130 ⑨-2)');

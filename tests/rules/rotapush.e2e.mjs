@@ -1,6 +1,6 @@
 // 교역자 로테이션 알림 서버(wallet-functions/src/rotapush.js, 1123-B B4)를 Firestore 에뮬레이터에 붙여 실제로 돌린다.
 // 로그인 토큰 확인 · 푸시 보내기(FCM)만 가짜로 바꾼다 — 데이터베이스 읽기 · 쓰기 · 트랜잭션 · 질문은 진짜.
-// 이름 · 이메일은 지어낸 것. 시계는 서버의 시험 고리(_clock)로 2026-12-05(토) 저녁에. ⑤ 는 내 자리 변경 알림(1128 F1) · ⑥ 은 부산 불가한 날 알림(1130 ⑨-2).
+// 이름 · 이메일은 지어낸 것. 시계는 서버의 시험 고리(_clock)로 2026-12-05(토) 저녁에. ⑤ 는 내 자리 변경 알림(1128 F1) + 종 기록(1207-R R6b) · ⑥ 은 부산 불가한 날 알림(1130 ⑨-2).
 //   cd tests/rules && npx firebase emulators:exec --only firestore --project demo-rota "node rotapush.e2e.mjs"
 //   (먼저 wallet-functions/src 에서 npm install)
 import { createRequire } from 'module';
@@ -131,6 +131,10 @@ eq('⑤ 1시간 뒤: 교역자에게 한 통(틱이 겹쳐도) · HB 자신에�
   [[['tokA'], '내 섬김 일정이 바뀌었습니다', '12/6(주일) 2부 설교에 배정되었습니다', 'https://sweeter.my/rotation/?rp=mine&d=2026-12-06', 'rota-chg']]);
 top = await doc(`rota/${HB}`);
 eq('⑤ 보낸 뒤: 책 문서의 chg · chgAt 만 지움 · 책(b18) · 팀 그대로 · 보낸 때 적음', [top.chg, top.chgAt, JSON.stringify(top.b18) === bookBefore, top.team, (await doc(`rotapush/${ST}`)).chgSent === NOW], [undefined, undefined, true, ['staff@ex.com'], true]);
+const SENT1 = NOW;
+eq('⑤ 종 기록(R6b): 교역자 칸 bell/{uid} 에 일정 열쇠(사람 id 뗌) · 글 · 때만 · 읽음 비움 · HB 자신 몫은 안 생김',
+  [await doc(`rota/${HB}/bell/${ST}`), await doc(`rota/${HB}/bell/${HB}`)],
+  [{ ls: [{ k: '2026-12-06|sun2|preach', x: '12/6(주일) 2부 설교에 배정되었습니다', t: SENT1 }], rd: {}, at: SENT1 }, null]);
 n2 = sent.length; NOW += 60e3; await P.rotaDue();
 eq('⑤ 다음 틱 → 두 번 안 보냄', sent.length - n2, 0);
 r = await call(STK, '/chg', { team: HB, token: 'tokA', chg: false });
@@ -139,6 +143,19 @@ eq('⑤ 스위치 끄기(/chg): 상태 · 다른 설정(알림 · 기기) 그대
 await db.doc(`rota/${HB}`).set({ chg: { 'p1|2026-12-06|sun2|preach': { o: '', t: NOW } }, chgAt: NOW }, { merge: true });
 n2 = sent.length; NOW += R.CHG_QUIET + 60e3; await P.rotaDue();
 eq('⑤ 끈 분께는 안 보냄 · 기록은 비움', [sent.length - n2, (await doc(`rota/${HB}`)).chgAt], [0, undefined]);
+let bl = await doc(`rota/${HB}/bell/${ST}`);
+eq('⑤ 종 기록은 푸시 스위치와 무관 — 끈 분 종에도 한 줄 더 쌓임(같은 일정 열쇠)', [bl.ls.length, bl.ls[1].k, bl.ls[1].t], [2, '2026-12-06|sun2|preach', NOW]);
+// 푸시를 안 켠 교역자(교역자 칸 staff/{uid} 의 이메일로만 앎) · 다른 교역자가 읽음 표시한 것은 그대로
+const ST2 = 'STuid0000005';
+await db.doc(`rota/${HB}`).set({ team: ['staff@ex.com', 'two@ex.com'], b18: { ...book2, people: book2.people.concat([{ id: 'p2', name: '나목사', email: 'two@ex.com', at: 1 }]), slots: [book2.slots[0], { id: '2026-12-13|sun1|offer', who: ['p2'], at: 6 }] } }, { merge: true });
+await db.doc(`rota/${HB}/staff/${ST2}`).set({ email: 'two@ex.com', at: 1 });
+const RD = NOW; await db.doc(`rota/${HB}/bell/${ST}`).update({ rd: { 'b|2026-12-06': RD } });
+await db.doc(`rota/${HB}`).set({ chg: { 'p2|2026-12-13|sun1|offer': { o: '', t: NOW } }, chgAt: NOW }, { merge: true });
+n2 = sent.length; NOW += R.CHG_QUIET + 60e3; await P.rotaDue();
+bl = await doc(`rota/${HB}/bell/${ST}`);
+eq('⑤ 푸시 안 켠 교역자 → 보내지는 않고 종에만 · 남의 변경은 내 종에 안 쌓임 · 내 읽음 그대로',
+  [sent.length - n2, (await doc(`rota/${HB}/bell/${ST2}`)).ls.map(l => [l.k, l.x]), bl.ls.length, bl.rd],
+  [0, [['2026-12-13|sun1|offer', '12/13(주일) 1부 헌금인도에 배정되었습니다']], 2, { 'b|2026-12-06': RD }]);
 r = await call(STK, '/chg', { team: HB, token: 'tokA', chg: true });
 await db.doc(`rota/${HB}`).set({ chg: { 'p1|2026-12-06|sun2|preach': { o: '1', t: NOW } }, chgAt: NOW }, { merge: true });   // 넣었다 뺀 줄(지금 그대로 듦)
 n2 = sent.length; NOW += R.CHG_QUIET + 60e3; await P.rotaDue();

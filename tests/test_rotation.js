@@ -97,7 +97,8 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobOpen, nobDue, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
-  STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay };`, ctx);
+  STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay,
+  BELL_DAYS, BELL_MAX, BELL_NEW, bellCard, bellNorm, bellAdd, bellShort, bellCards, bellUnread, bellBadge, bellTabs, bellNewOf, bellRead };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -1710,7 +1711,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const pn = HTML.slice(HTML.indexOf('function openPane('), HTML.indexOf('const xBtn = '));
   const pg = pn.slice(pn.indexOf('function paneGest('));
   sc.eq('(56) A 제목줄 끌어내리기 · 왼쪽 가장자리 24px 밀기 · 4분의 1 또는 빠른 튕김 40px · 반대쪽 고무줄 · 그늘 옅어짐', [/const PG_EDGE = 24;/.test(pn), /tg\.closest\('\.phead'\)/.test(pg), /g\.d > big \/ 4 \|\| fast/.test(pg), /g\.d > 40/.test(pg), /Math\.max\(v \* 0\.2, -16\)/.test(pg), /bg\.style\.opacity = String\(1 - /.test(pg)], [true, true, true, true, true, true]);
-  sc.eq('(56) A 닫기는 × 와 같은 길 — 편집 중이면 요약으로(paneStays), 표에서 바로 연 항목은 놓은 자리에서 이어 나감(closeVEdit → closePane(o))', [/if \(!paneStays\(\)\) return closePane\(\{ from, to:/.test(pg), /return closeVEdit\(false, o\)/.test(pn), /if \(S\.pane\.direct\) return closePane\(o\);/.test(HTML), /function paneStays\(\) \{ const P = S\.pane; return !!\(P && \(\(P\.kind === 'visit' && P\.edit && \(P\.edit\.manage \|\| !P\.direct\)\) \|\| \(P\.kind === 'mat' && \(P\.who \|\| P\.whyEd\)\)\)\); \}/.test(pn)], [true, true, true, true]);
+  sc.eq('(56) A 닫기는 × 와 같은 길 — 편집 중이면 요약으로(paneStays), 표에서 바로 연 항목은 놓은 자리에서 이어 나감(closeVEdit → closePane(o))', [/if \(!paneStays\(\)\) return closePane\(\{ from, to:/.test(pg), /return closeVEdit\(false, o\)/.test(pn), /if \(S\.pane\.direct\) return closePane\(o\);/.test(HTML), /function paneStays\(\) \{ const P = S\.pane; return !!\(P && \(\(P\.kind === 'visit' && P\.edit && \(P\.edit\.manage \|\| !P\.direct\)\) \|\| \(P\.kind === 'mat' && \(P\.who \|\| P\.whyEd\)\)( \|\| \(P\.bback && [^\n]*\))?\)\); \}/.test(pn)], [true, true, true, true]);
   sc.eq('(56) A 목록 끌기(MG) · 알약 끌기(SP) · 사진 보기 · 글자 칸과 안 엉킴 · 손짓 끝 누름은 버림 · 제목줄 touch-action:none', [/MG\.el \|\| MG\.pend \|\| \(SP\.el && \(SP\.lift \|\| SP\.drag\)\) \|\| \$\('#lightbox'\)/.test(pg), /tg\.closest\('input,textarea,select'\)/.test(pg), /PG\.eat = Date\.now\(\)/.test(pg), /\.phead\{touch-action:none/.test(HTML)], [true, true, true, true]);
   sc.eq('(56) C 판을 붙이기 전에 뒤 화면 잠금 · 닫힌 뒤(다른 판 없으면) 풀고 보던 자리로 · body fixed · 붙은 것(제목줄 · 기둥)은 제자리', [pn.indexOf('pageLock(true)') < pn.indexOf("el.id = 'pane'"), /if \(!\$\('#pane'\)\) pageLock\(false\)/.test(pn), /window\.scrollTo\(0, PL\.y\)/.test(pn), /html\.plock body\{position:fixed/.test(HTML), /header\.top, #side/.test(pn)], [true, true, true, true, true]);
   sc.eq('(56) 닫히는 중에 다시 열면 닫기 움직임을 멈추고 그 판을 다시 올림', /if \(el && el\.dataset\.closing\) \{ delete el\.dataset\.closing;/.test(pn), true);
@@ -4255,6 +4256,57 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1207-R R5) 받아들이기: 사진은 HB 책의 같은 숙소 것 그대로(교역자가 보낸 사진 id 는 안 받음)', ab.map(s => s.imgs), [['img0001', 'img0002'], ['img0002', 'img0003']]);
   sc.eq('(1207-R R5) 화면: 부산 카드 사진 아이콘을 교역자에게도(isStaff 로 가리지 않음 · 누름 vpics · 넘기기 · 받기는 교역자 누름 목록에, 빼기는 아님) · 사진 칸 규칙은 이미 팀 읽기(isMember)',
     [/const pics = visitPics\(v\);/.test(HTML) && ['vpics', 'pvprev', 'pvnext', 'pvsave'].every(a => new RegExp(`const STAFF_ACTS = new Set\\([^\\n]*'${a}'`).test(HTML)) && !/const STAFF_ACTS = new Set\([^\n]*'pvdel'/.test(HTML), /isStaff\(\) \? \[\] : visitPics/.test(HTML), /match \/img\/\{id\} \{\s*allow read: if isOwner\(\) \|\| isMember\(\);/.test(fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8'))], [true, false, true]);
+}
+
+// (1207-R R6b) 종 알림 목록 — 서버가 보낸 줄을 rota/{HB}/bell/{교역자 uid} 에 남기고, 앱은 일정마다 카드 · 안 읽은 수 · NEW 칸을 셈 (HB 12/7 시안 C 목록 + A 누름) — 지어낸 이름만
+{
+  const TODAY = '2026-12-07', V = 'v|2026-12-20', DAY = 864e5, T1 = Date.parse('2026-12-07T15:12:00+09:00');
+  const bk = A.normBook({ people: [{ id: 'p1', name: '가나다', roles: ['preach', 'busan'], email: 'ga@example.com', at: 1 }, { id: 'p2', name: '라마바', roles: ['busan'], email: 'ra@example.com', at: 1 }],
+    visits: [{ id: V, who: ['p1'], days: '토일', at: 1, stay: [{ kind: 'hotel', name: '호텔 나', status: 'done', cost: 90000, cancelBy: '2026-12-15' }] }, { id: 'v|2026-12-06', who: ['p1'], days: '금토일', at: 1 }] });
+  const L = (k, text) => ({ date: k.split('|')[k.startsWith('v|') ? 1 : 0], k: 'p1|' + k, text });
+  const first = [L('2026-12-13|sun2|preach', '12/13(주일) 2부 설교에 배정되었습니다'), L(V + '|s', '12/20(주일) 부산 숙소가 바뀌었습니다(호텔 나)'), L(V + '|t', '12/20(주일) 부산 교통편이 바뀌었습니다(↓ 토 13:00 KTX)'),
+    L('v|2026-12-06', '부산 일정 머무는 날이 12/4(금) ~ 12/6(주일)로 바뀌었습니다'), { k: 'p2|' + V + '|s', text: '남의 줄' }, { k: 'p1|v|2026-13-01|s', text: '틀린 날' }];
+  let d = A.bellAdd(null, first, 'p1', T1);
+  sc.eq('(1207-R R6b) 서버 기록: 그분 몫 줄만 · 열쇠에서 사람 id 뗌 · 글 · 보낸 때만(금액 · 기한 칸 없음) · 틀린 열쇠 버림', [d.ls.map(l => l.k), Object.keys(d.ls[0]).join(), d.at, JSON.stringify(d).includes('90000')],
+    [['2026-12-13|sun2|preach', V + '|s', V + '|t', 'v|2026-12-06'], 'k,x,t', T1, false]);
+  sc.eq('(1207-R R6b) 카드 열쇠: 부산 일정 = v|날짜(갈래 줄도 같은 카드) · 분당 자리 = b|그 날 · 틀린 것 \'\'', ['2026-12-13|sun2|preach', V, V + '|s', 'v|2026-13-01|s', 'x'].map(A.bellCard), ['b|2026-12-13', V, V, '', '']);
+  let C = A.bellCards(d, bk, TODAY);
+  sc.eq('(1207-R R6b) 목록(C): 일정 하나 = 카드 하나 · 다가오는 것 날짜 차례 → 지난 것 · 머리 = 날짜 범위 + 부산 / 분당 · 같은 일정 변경은 한 카드에 줄로',
+    C.map(c => [c.key, c.title, c.past, c.lines.length, c.un]), [['b|2026-12-13', '12/13(주일) 분당', false, 1, 1], [V, '12/19(토) ~ 12/20(주일) 부산', false, 2, 2], ['v|2026-12-06', '12/4(금) ~ 12/6(주일) 부산', true, 1, 1]]);
+  sc.eq('(1207-R R6b) 종 숫자 = 안 읽은 줄 수 · 한 자리 · 10부터 \'9+\' · 0 이면 글 없음(옅은 종) · 탭 셈 = 카드 수', [A.bellUnread(d), [0, 1, 9, 10, 37].map(A.bellBadge), JSON.stringify(A.bellTabs(C))],
+    [4, ['', '1', '9', '9+', '9+'], '{"all":3,"bs":2,"bd":1}']);
+  sc.eq('(1207-R R6b) 카드 줄 글: 머리와 겹치는 날짜 · \'부산\' 을 뗌(\'부산 일정 …\' 은 그대로)', ['12/20(주일) 부산 숙소가 바뀌었습니다(호텔 나)', '12/19(토) ~ 12/20(주일) 부산 일정에 배정되었습니다', '12/13(주일) 2부 설교에 배정되었습니다', '부산 일정 머무는 날이 12/4(금) ~ 12/6(주일)로 바뀌었습니다'].map(A.bellShort),
+    ['숙소가 바뀌었습니다(호텔 나)', '부산 일정에 배정되었습니다', '2부 설교에 배정되었습니다', '부산 일정 머무는 날이 12/4(금) ~ 12/6(주일)로 바뀌었습니다']);
+  sc.eq('(1207-R R6b) 누름(A): NEW 칸 = 안 읽은 줄의 갈래(숙소 → stay · 교통 → travel · 머무는 날 → who) · 분당은 그 자리 id', [J(A.bellNewOf(C[1])), J(A.bellNewOf(C[0])), J(A.bellNewOf(C[2])),
+    J(Object.keys(A.BELL_NEW).map(k => A.BELL_NEW[k].join('+')))],
+    [{ vsec: ['stay', 'travel'], slots: [] }, { vsec: [], slots: ['2026-12-13|sun2|preach'] }, { vsec: ['who'], slots: [] }, ['stay', 'travel', 'ev', 'meet', 'mate', 'issue+note', 'sat']]);
+  // 카드를 누름 → 그 카드만 읽음(rd = 그 카드 줄의 가장 늦은 때 — 기기 시계와 상관없음)
+  d.rd = A.bellRead(d, V);
+  C = A.bellCards(d, bk, TODAY);
+  sc.eq('(1207-R R6b) 누르면 그 카드만 읽음 · 종 숫자 줄어듦 · 읽은 카드를 다시 누르면 마지막 알림 한 통의 칸이 NEW', [J(d.rd), C.map(c => c.un), A.bellUnread(d), J(A.bellNewOf(C[1]).vsec)],
+    [{ [V]: T1 }, [1, 0, 1], 2, ['stay', 'travel']]);
+  // 한 시간 뒤 같은 일정에 또 변경 → 그 카드에 쌓이고 다시 안 읽음(새 줄만)
+  const T2 = T1 + 3600e3; d = A.bellAdd(d, [L(V + '|m', '12/20(주일) 부산 모임이 정해졌습니다(청년셀)')], 'p1', T2); C = A.bellCards(d, bk, TODAY);
+  sc.eq('(1207-R R6b) 같은 일정의 다음 변경은 그 카드에 쌓임(새 것 먼저) · 새 줄만 안 읽음 · NEW = 새 줄 칸만 · 읽음 표시 남음', [C[1].lines.map(l => [A.bellShort(l.x), l.un]), C[1].un, J(A.bellNewOf(C[1]).vsec), d.rd[V]],
+    [[['모임이 정해졌습니다(청년셀)', true], ['숙소가 바뀌었습니다(호텔 나)', false], ['교통편이 바뀌었습니다(↓ 토 13:00 KTX)', false]], 1, ['meet'], T1]);
+  sc.eq('(1207-R R6b) 지운 부산 일정(책에 없음) 카드는 그 날만 머리에 · 틀린 문서 · 빈 문서는 빈 목록', [A.bellCards(d, A.normBook(null), TODAY)[1].title, A.bellCards({ ls: 'x', rd: [] }, bk, TODAY).length, A.bellUnread(null), A.bellCards(null, bk, TODAY).length],
+    ['12/20(주일) 부산', 0, 0, 0]);
+  // 90일 · 상한 · 사라진 카드의 읽음 표시
+  const T3 = T1 + 91 * DAY, d3 = A.bellAdd(d, [L('2027-03-14|sun1|offer', '3/14(주일) 1부 헌금에 배정되었습니다')], 'p1', T3);
+  sc.eq('(1207-R R6b) 90일 지난 줄은 지움 · 그 카드의 읽음 표시도 뺌', [d3.ls.map(l => l.k), J(d3.rd)], [['2027-03-14|sun1|offer'], {}]);
+  let big = null; for (let i = 0; i < A.BELL_MAX + 30; i++) big = A.bellAdd(big, [L('2026-12-27|sun2|preach', '줄 ' + i)], 'p1', T1 + i);
+  sc.eq('(1207-R R6b) 줄 상한 BELL_MAX — 오래된 것부터 버림 · 글은 BELL_X 자까지', [big.ls.length, big.ls[0].x, A.bellAdd(null, [L(V + '|n', 'ㄱ'.repeat(500))], 'p1', T1).ls[0].x.length, A.BELL_DAYS],
+    [A.BELL_MAX, '줄 30', 200, 90]);
+  sc.eq('(1207-R R6b) 다듬기: 모르는 카드 읽음 표시 · 글 없는 줄 · 때 없는 줄 버림', J(A.bellNorm({ ls: [{ k: V + '|s', x: '가', t: 5 }, { k: V + '|s', x: '', t: 6 }, { k: V + '|s', x: '나' }], rd: { [V]: 5, 'b|2026-01-01': 3, x: 1 } })),
+    { ls: [{ k: V + '|s', x: '가', t: 5 }], rd: { [V]: 5 } });
+  // 화면 · 규칙 자리
+  const RULES = fs.readFileSync(path.join(__dirname, 'rules', 'rota.rules'), 'utf8'), bellR = (RULES.match(/match \/bell\/\{sid\} \{[\s\S]*?\n      \}/) || [''])[0];
+  sc.eq('(1207-R R6b) 보안 규칙: bell 은 그 uid 본인만 읽음(팀일 때) · 본인은 rd 칸만 고침 · 만들기 · 지우기는 서버만(규칙 없음)', [/allow read: if signedIn\(\) && request\.auth\.uid == sid && \(isOwner\(\) \|\| isMember\(\)\)/.test(bellR),
+    /affectedKeys\(\)\.hasOnly\(\['rd'\]\)/.test(bellR), /allow (create|delete|write)/.test(bellR)], [true, true, false]);
+  const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+  sc.eq('(1207-R R6b) 화면: 종은 이름 알약(Aa) 왼쪽 · 숫자는 왼쪽 기준 자리(left) · 판 kind bell · 교역자 누름 목록에 bell · 읽음은 rd 칸만 update', [
+    HTML.indexOf('data-act="bell"') > 0 && HTML.indexOf('data-act="bell"') < HTML.indexOf('data-act="namefmt"'), /\.bellbtn \.bcnt\{[^}]*left:/.test(HTML) && !/\.bellbtn \.bcnt\{[^}]*right:/.test(HTML),
+    /bell: paneBell/.test(ui), /const STAFF_ACTS = new Set\([^\n]*'bell'/.test(HTML), /collection\('bell'\)\.doc\(FB\.user\.uid\)\.update\(\{ rd \}\)/.test(ui), /touch-action:\s*pan-y/.test(ui)], [true, true, true, true, true, false]);
 }
 
 sc.done();

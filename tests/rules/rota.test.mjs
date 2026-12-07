@@ -217,6 +217,17 @@ await t('4 정한 칸 밖 · 모르는 갈래 · 글이 아닌 j · at 없음 ·
   ga.doc('rota/hb/cc/uga/d/c_a').set({ j: 5, week: 'w', k: 'c', at: 1 }), ga.doc('rota/hb/cc/uga/d/c_a').set({ j: '[]', week: 'w', k: 'c' }), ga.doc('rota/hb/cc/uga/d/c_a').set(Object.assign(CC('w'), { j: 'x'.repeat(260001) }))), true);
 await t('4 교역자는 자기 사본을 지운다(12주 지남 · 셀 케어가 부산 담당 밖이라 답함)', ga.doc('rota/hb/cc/uga/d/n_2026-11-23').delete(), true);
 await t('4 chr 고른 명단(chm)과 상관없다 — 안 고른 교역자도 자기 셀 케어 사본은 쓴다', ra.doc('rota/hb/cc/ugb/d/c_2026-11-23').set(CC('2026-11-23')), true);
+// ── 1207-R R6b 종 알림 기록(bell) — 서버가 쓰고(규칙 없음) · 그 uid 본인만 읽고 · 본인은 읽음 표시(rd)만 고침. 지어낸 글 ──
+const BL = (rd) => ({ ls: [{ k: 'v|2026-12-20|s', x: '12/20(주일) 부산 숙소가 바뀌었습니다(호텔 가)', t: 100 }], rd: rd || {}, at: 100 });
+await env.withSecurityRulesDisabled(async (c) => { const db = c.firestore(); await db.doc('rota/hb/bell/uga').set(BL()); await db.doc('rota/hb/bell/hb').set(BL()); });
+await t('R6b 교역자는 자기 종 기록을 읽는다 · HB 는 자기 것을 읽는다', allOk(ga.doc('rota/hb/bell/uga').get(), hb.doc('rota/hb/bell/hb').get()), true);
+await t('R6b 아직 기록이 없는 자기 칸도 읽기는 된다(빈 기기 · 처음 연 교역자)', ra.doc('rota/hb/bell/ugb').get(), true);
+await t('R6b 본인은 읽음 표시(rd)만 고친다(update)', ga.doc('rota/hb/bell/uga').update({ rd: { 'v|2026-12-20': 100 } }), true);
+await t('R6b 본인도 줄(ls) · 때(at) · 새 칸은 못 고친다 · 통째로 못 씀 · 못 만들고 못 지운다', allFail(ga.doc('rota/hb/bell/uga').update({ ls: [] }), ga.doc('rota/hb/bell/uga').update({ at: 5 }),
+  ga.doc('rota/hb/bell/uga').update({ rd: {}, x: 1 }), ga.doc('rota/hb/bell/uga').set({ rd: {} }), ra.doc('rota/hb/bell/ugb').set(BL()), ga.doc('rota/hb/bell/uga').delete()), true);
+await t('R6b 읽음 표시는 표(map) · 300개까지만', allFail(ga.doc('rota/hb/bell/uga').update({ rd: 'x' }), ga.doc('rota/hb/bell/uga').update({ rd: Object.fromEntries(Array.from({ length: 301 }, (_, i) => ['v|k' + i, 1])) })), true);
+await t('R6b HB 도 교역자 종 기록을 못 읽고 못 고친다 · 다른 교역자도', allFail(hb.doc('rota/hb/bell/uga').get(), hb.doc('rota/hb/bell/uga').update({ rd: {} }), ra.doc('rota/hb/bell/uga').get(), ra.doc('rota/hb/bell/uga').update({ rd: {} }), ga.doc('rota/hb/bell/hb').get(), ga.collection('rota/hb/bell').get()), true);
+await t('R6b 팀 밖 · 이메일 확인 안 됨 · 로그인 안 함 · 부산 성도는 자기 uid 칸이라도 못 읽는다', allFail(out.doc('rota/hb/bell/uzz').get(), gaUnver.doc('rota/hb/bell/uga2').get(), anon.doc('rota/hb/bell/uga').get(), sd.doc('rota/hb/bell/usd').get()), true);
 // ── 1202-U ⑤ B 셀리더 임시 이름(ccl) — rota/{HB} 맨 위 칸: HB 만 씀 · 팀 교역자 읽음. 규칙은 그대로(지어낸 이름) ──
 await t('B ccl HB 는 셀리더 임시 이름을 맨 위 칸에 쓴다(mergeFields — 책은 그대로)', hb.doc('rota/hb').set({ ccl: { '청년1': '한가상', '여장년1': '두가상' } }, { mergeFields: ['ccl'] })
   .then(() => hb.doc('rota/hb').get()).then(d => { if (!d.data().b7 || d.data().ccl['청년1'] !== '한가상') throw new Error('책이 지워졌거나 이름이 안 들어감'); }), true);
@@ -233,6 +244,7 @@ await t('… 예배위원 월 판도 못 읽는다', ga.doc('rota/hb/svm/2026-11
 await t('… 함께 쓰는 프리셋도 못 읽는다', ga.doc('rota/hb/kt/share').get(), false);
 await t('… 자기 프리셋에도 못 쓴다', ga.doc('rota/hb/kt/uga').set(KI('가', false, 9)), false);
 await t('… 자기 칸에도 못 쓴다', ga.doc('rota/hb/staff/uga').set({ email: 'ga@example.com', at: 9 }), false);
+await t('… 종 기록도 못 읽고 읽음 표시도 못 고친다(R6b)', allFail(ga.doc('rota/hb/bell/uga').get(), ga.doc('rota/hb/bell/uga').update({ rd: {} })), true);
 await t('… 셀 케어 사본도 못 읽고 못 쓴다(지우기만 — 본인 사본 정리)', allOk(allFail(ga.doc('rota/hb/cc/uga/d/c_2026-11-23').get(), ga.doc('rota/hb/cc/uga/d/c_z').set(CC('w'))), ga.doc('rota/hb/cc/uga/d/c_2026-11-23').delete()), true);
 console.log(`결과: 통과 ${n - bad} / 실패 ${bad}`);
 await env.cleanup(); process.exit(bad ? 1 : 0);

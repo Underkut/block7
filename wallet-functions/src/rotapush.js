@@ -14,6 +14,8 @@
  * rotaChg()  rotaDue 끝에 함께 — 내 자리 변경 알림(1128 F1). rota 에서 chgAt <= 지금 − 1시간 인 책만 chgAt 칸만 물어(없으면 끝),
  *   걸린 책은 트랜잭션으로 한 번 읽고 chg · chgAt 을 지운 뒤(두 번 안 보냄) 그 팀의 rotapush 를 묻고 한 분께 한 통. 책은 읽기만 · chg 두 칸만 지운다.
  *
+ *   (1207-R R6b) 보내기 전에 같은 줄을 rota/{team}/bell/{교역자 uid} 에 남긴다(앱의 종) — 그 팀 staff 칸의 email 만 묻고(select), 사람마다 bell 문서 한 장을 트랜잭션으로.
+ *   푸시 · 스위치와 상관없이 남긴다. 90일 · 200줄 상한(R.bellAdd). 책은 여전히 읽기만.
  * rotaNob()  rotaDue 끝에 함께 — 부산 불가한 날 알림(1130 ⑨-2). 셋째 월요일 · 마감 전날 10시 창(10분)에서만 rotapush where on == true 를 묻고,
  *   팀 책 · 그분 staff 칸을 읽어 아직인 분께만 한 통(같은 달 같은 때 한 번 — rotapush 문서 nob). 창 밖 틱은 아무것도 읽지 않는다.
  * /team     HB(주인)만 — 그 팀 rotapush 의 이메일 · 켜짐(현황판 '알림 안 켠 분').
@@ -128,10 +130,21 @@ async function chgOne(team, now) {
   });
   if (!top) return;
   const subs = (await db().collection("rotapush").where("team", "==", team).get()).docs.map((x) => ({ uid: x.id, d: x.data() }));
+  // 종 알림 기록(1207-R R6b) — 푸시를 안 켠 교역자도 앱의 종에 쌓이게, 교역자 칸(staff/{uid})의 이메일까지 본다. 보내기보다 먼저(알림을 누르고 들어오면 이미 있게)
+  try { await bellWrite(team, top, subs, now); } catch (e) { console.warn("rotaChg bell", team.slice(0, 6), e.message); }
   const r = C.chgRun(top, subs, team, now);
   for (const s of r.sends) {
     try { const out = await sendTo(s.uid, s.toks, s.msg); if (out.success) await ref(s.uid).set({ chgSent: now }, { merge: true }); }
     catch (e) { console.warn("rotaChg send", s.uid.slice(0, 6), e.message); }
+  }
+}
+async function bellWrite(team, top, subs, now) {
+  const st = (await db().collection(`rota/${team}/staff`).select("email").get()).docs.map((x) => ({ uid: x.id, email: String(x.get("email") || "").toLowerCase(), ok: true }));
+  const who = st.concat((subs || []).map((s) => ({ uid: s.uid, email: (s.d || {}).email, ok: (s.d || {}).ok === true })));
+  for (const b of C.bellRun(top, who, team, now)) {
+    const bref = db().doc(`rota/${team}/bell/${b.uid}`);
+    try { await db().runTransaction(async (tx) => { const s = await tx.get(bref); tx.set(bref, R.bellAdd(s.exists ? s.data() : null, b.lines, b.pid, now)); }); }
+    catch (e) { console.warn("rotaChg bell", b.uid.slice(0, 6), e.message); }
   }
 }
 async function rotaChg(now) {
