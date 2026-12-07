@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 1204 ⑤ — 출석부 알림 현황판</title>
+<style>
+:root{--bg:#F6F5F1;--paper:#fff;--s1:#EFEEE9;--s2:#E9E8E2;--line:#E5E3DD;--line2:#D2D0C9;--tx:#252B36;--tx2:#5D6470;--tx3:#656B77;
+--bs:#44536E;--bs-soft:rgba(68,83,110,.10);--bad:#8A4A3E;--bad-soft:#F5ECE8;--ok:#44536E;--warn:#5B6984;--on:#fff;
+--sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans KR",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:#dcdad3;font-family:var(--sans);color:var(--tx);-webkit-font-smoothing:antialiased}
+.intro{max-width:1680px;margin:0 auto;padding:22px 18px 6px;font-size:14px;line-height:1.6;color:#3b4250}
+.intro h1{font-size:19px;margin:0 0 6px;font-weight:600}.intro b{font-weight:600}
+.intro .push{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 4px}
+.nt{background:rgba(255,255,255,.82);border-radius:16px;padding:10px 13px;width:360px;box-shadow:0 1px 6px rgba(0,0,0,.08);font-size:13px}
+.nt .ap{display:flex;justify-content:space-between;color:#777;font-size:11.5px;margin-bottom:3px}.nt .t{font-weight:600}.nt .who{font-size:11px;color:#8a5a2b;margin-bottom:4px}
+.row{display:flex;gap:26px;flex-wrap:wrap;justify-content:center;padding:14px 10px 40px}
+.col{display:flex;flex-direction:column;align-items:center;gap:8px}
+.col>h2{font-size:15px;margin:0;font-weight:600}.col>p{margin:0;font-size:12.5px;color:#4d5461;max-width:380px;text-align:center;line-height:1.5}
+.ph{width:390px;height:800px;background:var(--bg);border-radius:34px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;position:relative;border:8px solid #1b1d22}
+.hd{display:flex;align-items:center;justify-content:space-between;padding:14px 14px 10px;background:var(--paper);border-bottom:1px solid var(--line)}
+.hd .tt{font-size:15.5px;font-weight:600;text-align:center;flex:1}.hd .x,.hd .gap{width:26px;height:26px;display:grid;place-items:center;color:var(--tx2)}
+.bd{flex:1;overflow:auto;padding:12px 14px 20px}
+.sub{font-size:12px;color:var(--tx3);margin:2px 0 10px;text-align:center}
+.who{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin-bottom:12px}
+.av{width:34px;height:34px;border-radius:50%;background:var(--bs-soft);color:var(--bs);display:grid;place-items:center;font-weight:600;font-size:14px}
+.who .n{flex:1}.who .n b{font-size:14.5px;font-weight:600;display:block}.who .n span{font-size:11.5px;color:var(--tx3)}
+.ic{width:32px;height:32px;display:grid;place-items:center;color:var(--bs)}
+.sec{font-size:11.5px;color:var(--tx3);letter-spacing:.02em;margin:14px 2px 6px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.sv{display:flex;align-items:center;gap:10px;padding:11px 12px;border-top:1px solid var(--line)}.sv:first-child{border-top:0}
+.sv .nm{flex:1;font-size:14px}.sv .nm small{display:block;font-size:11.5px;color:var(--tx3);margin-top:1px}
+.st{font-size:12px;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.st.ok{background:var(--bs-soft);color:var(--bs)}.st.no{background:var(--bad-soft);color:var(--bad);font-weight:600}.st.wait{color:var(--tx3);border:1px dashed var(--line2)}
+.btn{display:block;width:100%;margin-top:12px;padding:12px;border-radius:12px;border:0;background:var(--bs);color:#fff;font-size:14.5px;font-weight:600;font-family:inherit}
+.btn.ghost{background:transparent;color:var(--bs);border:1px solid var(--line2);font-weight:500}
+.tl{position:relative;padding-left:24px}.tl:before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.ev{position:relative;padding:6px 0 10px}.ev:before{content:"";position:absolute;left:-22px;top:11px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--line2)}
+.ev.s:before{border-color:var(--bs)}.ev.w:before{background:var(--bs);border-color:var(--bs)}.ev.nx:before{border-style:dashed}.ev.now:before{background:var(--bad);border-color:var(--bad)}
+.ev .tm{font-size:11.5px;color:var(--tx3)}.ev .tx{font-size:13.5px;margin-top:1px;line-height:1.45}.ev .tx b{font-weight:600}
+.ev .dl{font-size:11.5px;color:var(--tx3);margin-top:2px}
+.ev.nx .tx{color:var(--tx2)}
+.day{font-size:12px;font-weight:600;color:var(--tx2);margin:10px 0 2px -24px;background:var(--bg);position:relative;padding:2px 0}
+.big{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px 14px;text-align:center}
+.big .q{font-size:13px;color:var(--tx3)}.big .a{font-size:22px;font-weight:650;margin:6px 0 4px;color:var(--bad)}.big .a.okc{color:var(--bs)}
+.big .m{font-size:12.5px;color:var(--tx2);line-height:1.5}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
+.chip{font-size:12.5px;padding:5px 10px;border-radius:99px;border:1px solid var(--line2);color:var(--tx2)}
+.chip.no{border-color:transparent;background:var(--bad-soft);color:var(--bad);font-weight:600}.chip.ok{border-color:transparent;background:var(--bs-soft);color:var(--bs)}
+.mx{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mx th{font-weight:500;color:var(--tx3);font-size:11px;padding:8px 4px;border-bottom:1px solid var(--line);background:var(--s1)}
+.mx td{text-align:center;padding:9px 3px;border-top:1px solid var(--line)}.mx tr:first-child td{border-top:0}
+.mx td.l{text-align:left;padding-left:10px;font-size:13px;white-space:nowrap}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bs)}.dot.o{background:transparent;border:1.5px dashed var(--line2)}.dot.r{background:var(--bad)}
+.ck{color:var(--bs);font-weight:700}.mxk{display:flex;gap:12px;justify-content:center;font-size:11.5px;color:var(--tx3);margin-top:8px}
+.mxk span{display:flex;align-items:center;gap:4px}
+.mini{font-size:12px;color:var(--tx2);background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;line-height:1.6}
+.mini b{font-weight:600}
+.nxt{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--tx2);background:var(--s1);border-radius:12px;padding:10px 12px;margin-top:12px}
+.lg{font-size:12.5px}.lg .r{display:flex;gap:8px;padding:8px 12px;border-top:1px solid var(--line)}.lg .r:first-child{border-top:0}
+.lg .r .t{width:74px;color:var(--tx3);flex:none}.lg .r .b{flex:1}
+.bubble{background:var(--paper);border:1px solid var(--line);border-radius:4px 14px 14px 14px;padding:9px 11px;font-size:13px;line-height:1.45;max-width:88%}
+.bubble .h{font-weight:600;font-size:12.5px;margin-bottom:2px}
+.msg{margin:8px 0}.msg .tm{font-size:11px;color:var(--tx3);margin:0 0 3px 2px}
+.sysl{text-align:center;font-size:11.5px;color:var(--bs);margin:10px 0;font-weight:500}
+.sysl span{background:var(--bs-soft);padding:4px 10px;border-radius:99px}
+.note{max-width:1680px;margin:0 auto;padding:0 18px 30px;font-size:13px;color:#3b4250;line-height:1.6}
+</style></head><body>
+<div class="intro">
+<h1>시안 1204 ⑤ — 출석부 알림 '현황판' (HB 에게 간 알림을 누르면 열리는 판)</h1>
+지금 시각을 <b>12/13(주일) 오후 3시</b>로 두고 그렸습니다. 부산 일정 12/11(금) ~ 12/13(주일), 담당 '김하늘 교역자'(지어낸 이름).
+금요는 토요일 아침 알림 뒤에 적었고, 주일 1부 · 2부는 아직 안 적은 상태입니다.<br>
+⚠️ 예배 시작 시각은 <b>가정한 값</b>입니다(금요 19:30 · 1부 9:00 · 2부 11:00 · 라이프라인 18:00) — 아래 물음 ②에서 실제 시각을 알려 주세요.
+<div class="push">
+ <div class="nt"><div class="ap"><span>섬김 로테이션</span><span>오후 3:00</span></div><div class="who">교역자 폰</div><div class="t">출석부 미작성 2건</div>주일 1부 · 주일 2부 출석을 아직 적지 않았습니다.<br>누르면 바로 적을 수 있습니다.</div>
+ <div class="nt"><div class="ap"><span>섬김 로테이션</span><span>오후 3:00</span></div><div class="who">HB 폰 — 2-3-1 (누르면 아래 현황판)</div><div class="t">김하늘 교역자에게 알림을 보냈습니다</div>'출석부 미작성 2건 — 주일 1부 · 주일 2부'</div>
+ <div class="nt"><div class="ap"><span>섬김 로테이션</span><span>오전 10:24 (토)</span></div><div class="who">HB 폰 — 2-3-2 (누르면 3-3 출석 현황)</div><div class="t">출석을 작성했습니다</div>김하늘 교역자 · 금요 AWAKE 예배 출석을 작성했습니다.</div>
+</div>
+</div>
+
+<div class="row">
+
+<!-- A -->
+<div class="col"><h2>A · 예배 줄 + 보낸 알림</h2><p>위는 '지금 무엇이 비었나'(예배마다 한 줄), 아래는 '언제 무엇을 보냈나'. 가장 무난합니다.</p>
+<div class="ph"><div class="hd"><span class="gap"></span><span class="tt">출석부 알림</span><span class="x">✕</span></div><div class="bd">
+<div class="sub">부산 일정 12/11(금) ~ 12/13(주일)</div>
+<div class="who"><div class="av">김</div><div class="n"><b>김하늘 교역자</b><span>알림 켬 · 기기 2</span></div><span class="ic">☎</span><span class="ic">✉</span></div>
+<div class="sec">예배</div>
+<div class="card">
+ <div class="sv"><div class="nm">금요 AWAKE<small>12/11(금) 19:30</small></div><span class="st ok">작성 · 토 10:24</span></div>
+ <div class="sv"><div class="nm">주일 1부<small>12/13(주일) 9:00</small></div><span class="st no">미작성</span></div>
+ <div class="sv"><div class="nm">주일 2부<small>12/13(주일) 11:00</small></div><span class="st no">미작성</span></div>
+ <div class="sv"><div class="nm">라이프라인<small>12/13(주일) 18:00</small></div><span class="st wait">예배 전</span></div>
+</div>
+<div class="nxt"><span>다음 알림</span><b>오늘 17:00 · 예배 후</b></div>
+<div class="sec">보낸 알림 · 8번</div>
+<div class="card lg">
+ <div class="r"><span class="t">주일 15:00</span><span class="b">주일 1부 · 2부 미작성 <span style="color:var(--tx3)">· 예배 후</span></span></div>
+ <div class="r"><span class="t">주일 12:30</span><span class="b">주일 1부 · 2부 <span style="color:var(--tx3)">· 2부 2차</span></span></div>
+ <div class="r"><span class="t">주일 12:00</span><span class="b">주일 1부 · 2부 <span style="color:var(--tx3)">· 2부 1차</span></span></div>
+ <div class="r"><span class="t">주일 10:30</span><span class="b">주일 1부 <span style="color:var(--tx3)">· 1부 2차</span></span></div>
+ <div class="r"><span class="t">주일 10:00</span><span class="b">주일 1부 <span style="color:var(--tx3)">· 1부 1차</span></span></div>
+ <div class="r"><span class="t">토 10:00</span><span class="b">금요 <span style="color:var(--tx3)">· 예배 후</span> → 10:24 작성</span></div>
+ <div class="r"><span class="t" style="color:var(--tx3)">금 22:00</span><span class="b" style="color:var(--tx3)">금요 · 2차 … 외 1번</span></div>
+</div>
+<button class="btn">주일 1부 대신 적기</button>
+</div></div></div>
+
+<!-- B -->
+<div class="col"><h2>B · 한 줄 시간표</h2><p>예배 · 알림 · 작성을 시간 순서로 한 줄에. '흐름' 이 한눈에 보이고, 맨 아래가 다음 알림.</p>
+<div class="ph"><div class="hd"><span class="gap"></span><span class="tt">출석부 알림</span><span class="x">✕</span></div><div class="bd">
+<div class="who"><div class="av">김</div><div class="n"><b>김하늘 교역자</b><span>부산 12/11(금) ~ 12/13(주일)</span></div><span class="ic">☎</span><span class="ic">✉</span></div>
+<div class="chips" style="justify-content:flex-start;margin:0 0 6px"><span class="chip ok">금요 ✓</span><span class="chip no">1부</span><span class="chip no">2부</span><span class="chip">LL 예배 전</span></div>
+<div class="tl">
+ <div class="day">12/11 금</div>
+ <div class="ev"><div class="tm">19:30</div><div class="tx">금요 AWAKE 예배</div></div>
+ <div class="ev s"><div class="tm">21:00 · 22:00</div><div class="tx">알림 2번 — <b>금요</b> 미작성</div></div>
+ <div class="day">12/12 토</div>
+ <div class="ev s"><div class="tm">10:00</div><div class="tx">알림 — <b>금요</b> 미작성 (예배 후)</div></div>
+ <div class="ev w"><div class="tm">10:24</div><div class="tx">금요 출석 작성 ✓ <span style="color:var(--tx3)">— 32명</span></div></div>
+ <div class="day">12/13 주일</div>
+ <div class="ev"><div class="tm">9:00 · 11:00</div><div class="tx">주일 1부 · 2부 예배</div></div>
+ <div class="ev s"><div class="tm">10:00 · 10:30</div><div class="tx">알림 2번 — <b>1부</b></div></div>
+ <div class="ev s"><div class="tm">12:00 · 12:30</div><div class="tx">알림 2번 — <b>1부 · 2부</b></div></div>
+ <div class="ev now"><div class="tm">15:00 · 지금</div><div class="tx">알림 — <b>1부 · 2부</b> 미작성 (예배 후)</div></div>
+ <div class="ev nx"><div class="tm">17:00 예정</div><div class="tx">아직 비어 있으면 한 번 더</div></div>
+ <div class="ev nx"><div class="tm">18:00 · 19:30</div><div class="tx">라이프라인 · 그 1차 알림부터 넷을 함께</div></div>
+</div>
+<button class="btn">주일 1부 대신 적기</button>
+</div></div></div>
+
+<!-- C -->
+<div class="col"><h2>C · 예배 × 알림 표</h2><p>줄 = 예배, 칸 = 1차 · 2차 · 예배 후. 몇 번째 알림에서 적었는지가 칸으로 보입니다. 숫자 보기 좋아하시면.</p>
+<div class="ph"><div class="hd"><span class="gap"></span><span class="tt">출석부 알림</span><span class="x">✕</span></div><div class="bd">
+<div class="who"><div class="av">김</div><div class="n"><b>김하늘 교역자</b><span>부산 12/11(금) ~ 12/13(주일)</span></div><span class="ic">☎</span><span class="ic">✉</span></div>
+<table class="mx"><tr><th style="text-align:left;padding-left:10px">예배</th><th>1차</th><th>2차</th><th>예배 후</th><th>작성</th></tr>
+<tr><td class="l">금요</td><td><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot"></span><span style="font-size:10px;color:var(--tx3)"> 1</span></td><td class="ck">토 10:24</td></tr>
+<tr><td class="l">주일 1부</td><td><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot r"></span><span style="font-size:10px;color:var(--tx3)"> 3</span></td><td style="color:var(--bad);font-weight:600">아직</td></tr>
+<tr><td class="l">주일 2부</td><td><span class="dot"></span></td><td><span class="dot"></span></td><td><span class="dot r"></span><span style="font-size:10px;color:var(--tx3)"> 1</span></td><td style="color:var(--bad);font-weight:600">아직</td></tr>
+<tr><td class="l">라이프라인</td><td><span class="dot o"></span></td><td><span class="dot o"></span></td><td><span class="dot o"></span></td><td style="color:var(--tx3)">—</td></tr>
+</table>
+<div class="mxk"><span><span class="dot"></span>보냄</span><span><span class="dot r"></span>보냄 · 아직 안 적음</span><span><span class="dot o"></span>예정</span></div>
+<div class="mini">주일 1부 '예배 후' 3 = 2부 1차 · 2차 · 15:00 알림에 함께 실려 간 수<br>한 번 알림에 여러 예배가 실리면 그 예배 줄마다 점이 찍힙니다.</div>
+<div class="nxt"><span>다음 알림</span><b>오늘 17:00</b></div>
+<button class="btn">주일 1부 대신 적기</button>
+<button class="btn ghost">보낸 알림 글 모두 보기</button>
+</div></div></div>
+
+<!-- D -->
+<div class="col"><h2>D · 한 문장 요약 + 받은 글</h2><p>맨 위 큰 글 하나로 상황, 아래는 교역자 폰에 실제로 간 글을 말풍선으로. '무슨 말을 보냈나' 가 가장 잘 보입니다.</p>
+<div class="ph"><div class="hd"><span class="gap"></span><span class="tt">출석부 알림</span><span class="x">✕</span></div><div class="bd">
+<div class="big"><div class="q">김하늘 교역자 · 부산 12/11 ~ 12/13</div><div class="a">2건 미작성</div>
+<div class="m">알림 8번 보냄 · 마지막 오후 3:00<br>다음 알림 오늘 17:00</div>
+<div class="chips"><span class="chip ok">금요 ✓</span><span class="chip no">주일 1부</span><span class="chip no">주일 2부</span><span class="chip">라이프라인 · 예배 전</span></div></div>
+<div class="sec" style="text-align:center">교역자 폰에 간 글</div>
+<div class="msg"><div class="tm">주일 15:00</div><div class="bubble"><div class="h">출석부 미작성 2건</div>주일 1부 · 주일 2부 출석을 아직 적지 않았습니다.</div></div>
+<div class="msg"><div class="tm">주일 12:30</div><div class="bubble"><div class="h">출석부 미작성 2건</div>주일 2부(진행 중) · 앞서 주일 1부</div></div>
+<div class="msg"><div class="tm">주일 12:00</div><div class="bubble"><div class="h">출석부 미작성 2건</div>주일 2부(진행 중) · 앞서 주일 1부</div></div>
+<div class="sysl"><span>토 10:24 금요 출석 작성 ✓</span></div>
+<div class="msg"><div class="tm">토 10:00</div><div class="bubble"><div class="h">출석부 미작성 1건</div>금요 AWAKE 출석을 아직 적지 않았습니다.</div></div>
+<div class="sec" style="text-align:center;color:var(--tx3)">더 보기 · 4번</div>
+</div><div style="padding:10px 14px 14px;background:var(--bg)"><button class="btn" style="margin:0">주일 1부 대신 적기</button></div></div></div>
+
+</div>
+<div class="note">
+<b>네 시안 공통</b> — ✕ · 끌어내리기 · 왼쪽 가장자리 밀기로 닫힘. ☎ ✉ = 그 교역자께 전화 · 문자(연락처가 있을 때). '대신 적기' = 가장 앞의 빈 예배로 '부산 캠퍼스 출석' 판을 엽니다(HB 도 적을 수 있어서).
+'다음 알림' 은 아직 비어 있을 때만 갑니다 — 적으면 그 뒤 알림은 저절로 멈춥니다. 알림 기록은 서버만 쓰는 칸에 두고 HB 앱만 서버에 물어 읽습니다(교역자에게는 이 판이 없습니다).
+</div>
+</body></html>
