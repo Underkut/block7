@@ -3857,7 +3857,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const strip = x => x.replace(/\/\/[^\n]*|\/\*[\s\S]*?\*\//g, '');
   const ui = HTML.slice(HTML.indexOf('/* ---- 셀 케어 연결 화면 (1130 ⑨-4'), HTML.indexOf('/* ---- 출석 현황 전체 페이지'));
   sc.eq('(⑨-4) 부르기는 chRpc 한 곳(셀 케어 두 함수 · 범위 ccRange) · 표 · 테이블 직접 읽기 없음 · 셀 케어에 쓰는 함수 없음 · 로그인은 교회 연결 것(chClient — 새 createClient 없음)',
-    [/chRpc\('busan_cell_reports', rg\), chRpc\('busan_pastoral_notes', rg\)/.test(ui), /\.from\(|createClient|signInWithOtp|storageKey/.test(strip(ui)), (strip(HTML).match(/createClient\(/g) || []).length, /await chClient\(\)/.test(ui)], [true, false, 1, true]);
+    [/chRpc\('busan_cell_reports', rg\), chRpc\('busan_pastoral_notes', rg\)/.test(ui), /\.from\(|createClient|signInWithOtp|storageKey/.test(strip(ui)), (strip(HTML).match(/createClient\(/g) || []).length, /await (chWait\()?chClient\(\)/.test(ui)], [true, false, 1, true]);
   sc.eq('(⑨-4) 사본은 내 칸에만(rota/{팀}/cc/{내 uid}/d — ccCol 한 곳) · set 은 ccCol().doc 로만 · update 없음 · 이 기기 저장 없음 · 지우기 통째는 forbidden 일 때만',
     [(strip(ui).match(/FB\.db\.collection\(/g) || []).length, /function ccCol\(\) \{ return FB\.db\.collection\('rota'\)\.doc\(FB\.team\)\.collection\('cc'\)\.doc\(FB\.user\.uid\)\.collection\('d'\); \}/.test(ui),
       (strip(ui).match(/\.set\(/g) || []).length === (strip(ui).match(/b\.set\(ccCol\(\)\.doc\(/g) || []).length, /\.update\(|localStorage|lsSet\(/.test(strip(ui)), (strip(ui).match(/ccCopyWipe\(\);/g) || []).length, /if \(x\.k === 'forbidden'\) \{ Object\.assign\(CC, \{ rep: null, notes: null \}\); ccCopyWipe\(\); \}/.test(ui)],
@@ -4532,6 +4532,27 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1204 ⑤) 앱 — 계정 저장에 다음 알림 때(attAt) · 누른 주소 처리 · 현황판 판 atw · 3-3 여는 함수 한 곳(attOpen)',
     [/data\.attAt = /.test(ui) && /baNextAlarm\(S\.book, /.test(ui), /\nbaBack\(\);/.test(ui), /atw: paneAtw/.test(ui), (ui.match(/function attOpen\(/g) || []).length, /attOpen\(\)/.test(ui.slice(ui.indexOf('function baBack('), ui.indexOf('function baBack(') + 1500))],
     [true, true, true, 1, true]);
+}
+
+// (1208 교회 보고 멈춤, HB 12/8 '부산 보고서가 업데이트 되지 않음') — 켜 둔 아이패드 앱에서 교회 로그인 확인이 안 끝나 CH.busy 가 남고,
+//   새로 읽지 못하면 사본(지난 주까지)을 말없이 보여 줬다. ① 사본 타일은 아래 줄 '사본 · 까닭' + 주황 ② 25초 넘게 안 끝나면 끊음(chWait) · 쉬운 말
+//   ③ 이 창 안 자물쇠(chLock — navigator.locks 대신) ④ 주간 보고 판에도 사본 띠 ⑤ 앱으로 돌아오면 다시 읽기 ⑥ 제출(확인 대기) 보고도 그대로 들어옴
+{
+  const c9 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN }; vm.createContext(c9);
+  vm.runInContext(m[1] + ';this.T = { chCpMark, chFace, chWeeks, chErr, mtTile, CH_CP_WHY };', c9);
+  const T = c9.T, FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'church-busan-sample.json'), 'utf8'));
+  const sub = Object.assign(JSON.parse(JSON.stringify(FX.busan_reports.result[0])), { id: 'x-1208', week: '2026-12-06', meeting_date: '2026-12-06', status: 'submitted', reviewed_at: null });
+  const W = T.chWeeks(FX.busan_reports.result.concat([sub])), f = T.chFace(T.mtTile('wrep'), { st: 'ok', weeks: W }, null, '2026-12-08');
+  const cp = T.chCpMark(f, { cp: true, why: 'login' }), ce = T.chCpMark(f, { cp: true, why: 'err' }), cb = T.chCpMark(f, { cp: true, why: 'busy' }), live = T.chCpMark(f, { st: 'ok' });
+  sc.eq('(1208) 제출(확인 대기) 12/6 보고가 맨 앞 주 · 사본 타일 = 사본 · 까닭 + 주황(읽는 중은 주황 없음) · 새로 읽은 것은 그대로',
+    [W[0].week, f.chip, cp.foot, cp.warn, ce.foot, cb.warn, live === f, T.chCpMark(null, { cp: true }) === null],
+    ['2026-12-06', '12/6', '사본 · 교회 로그인이 필요합니다', true, '사본 · 새로 읽지 못했습니다', false, true, true]);
+  sc.eq('(1208) 응답 없음은 쉬운 말', [T.chErr(new Error('응답이 없습니다'), 'call').k], ['slow']);
+  const ui = HTML;
+  sc.eq('(1208) 화면 — chWait 로 getSession · 읽기 넷을 감쌈 · chLock 자물쇠 · 주간 보고 판 사본 띠 · 돌아오면 다시 읽기 · 타일은 chCpMark',
+    [(ui.match(/chWait\(sb\.auth\.getSession\(\)\)/g) || []).length, (ui.match(/await chWait\(Promise\.all\(\[chRpc/g) || []).length, /lock: chLock/.test(ui),
+     /body = \(cp \? cpBar : ''\) \+ `<div class="chwrep"/.test(ui), /PREF\.bview === 'mat'\) \{ chLoad\(false\); ccLoad\(false\); \}/.test(ui), (ui.match(/return chCpMark\(/g) || []).length],
+    [2, 2, true, true, true, 2]);
 }
 
 sc.done();
