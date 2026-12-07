@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1208-3';
+const APP_VERSION = 'v. 26-1208-4';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3704,8 +3704,8 @@ function mtWait(t, o) {
 }
 function mtFace(t, o) {
   o = o || {}; const p = (o.data || {})[t.id];
-  if (t.st === 'ch') return chFace(t, o.ch, t.id === 'hand' && o.attv ? attHand(o.attv) : null, o.today);   // ⑨-3a 교회 보고 — 이어받을 내용엔 출석 현황 자동 한 줄(A3)도 함께
-  if (t.st === 'cc') return ccFace(t, o.cc, o.today);   // ⑨-4 셀 케어 — 셀 보고 · 성도 동정
+  if (t.st === 'ch') return chCpMark(chFace(t, o.ch, t.id === 'hand' && o.attv ? attHand(o.attv) : null, o.today), o.ch);   // ⑨-3a 교회 보고 — 이어받을 내용엔 출석 현황 자동 한 줄(A3)도 함께
+  if (t.st === 'cc') return chCpMark(ccFace(t, o.cc, o.today), o.cc);   // ⑨-4 셀 케어 — 셀 보고 · 성도 동정
   if (t.st === 'soon') return { state: 'soon', chip: '준비 중', head: '', title: t.what || '', sub: '', foot: '교회 연결 뒤', pill: '준비 중' };
   if (t.st === 'slot') return { state: 'slot', chip: '자리만', head: '', title: t.what || '', sub: '', foot: '', pill: '자리만' };
   if (t.st === 'rot') {
@@ -4413,6 +4413,7 @@ const CH_INFO = [['companion', '동행'], ['depart_pangyo', '분당 출발'], ['
 function chErr(e, ph) {
   const m = String((e && (e.message || e.error_description || e.msg || e.code)) || e || ''), code = String((e && e.code) || ''), mc = m + ' ' + code;
   if (/Failed to fetch|NetworkError|Load failed|network/i.test(m)) return { k: 'net', msg: '인터넷 연결을 확인해 주세요' };
+  if (/응답이 없습니다/.test(m)) return { k: 'slow', msg: '교회 보고서가 응답하지 않습니다\n잠시 뒤 다시 읽기를 눌러 주세요' };   // chWait(1208)
   if (ph === 'send') {
     if (/rate|security purposes|seconds|too many/i.test(m)) return { k: 'rate', msg: '메일을 너무 자주 요청했습니다\n잠시 후 다시 시도해 주세요' };
     if (/signup|not allowed|not found|Signups|NOT_APPROVED|Database error|user/i.test(m)) return { k: 'email', msg: '교회 보고서에 등록된 이메일이 아닙니다\n교회 보고서에서 쓰시는 이메일인지 확인해 주세요' };
@@ -4532,6 +4533,10 @@ function chFace(t, ch, h, today) {
     sub: chDirLine(r), foot: r.sAt ? mdOf(r.sAt) + ' 제출' : '', dots: Math.min(W.length, 6), pill: mdOf(w.week) + (r.who ? ' ' + r.who : '') };   // 1202-U ③ 11: 사역 방향 글만 한 줄(넘치면 … 은 .ts) · 제출일
 }
 // 주간 보고 카드 셋째 줄(1202-U ③ 11-1) — '사역 방향' 글만, 줄바꿈은 빈칸(한 줄). 없으면 비움(다른 칸으로 채우지 않음)
+// 사본으로 그린 타일(1208 교회 보고 멈춤, HB 12/8) — 교회에서 새로 읽지 못해 저장된 사본을 보일 때 아래 줄을 '사본 · 까닭' 으로 바꾸고 주황 테.
+//   예전엔 사본을 말없이 보여 줘 새 보고(12/6 주)가 안 들어온 줄 몰랐다. why = 'login' | 'err' | 'busy'
+const CH_CP_WHY = { login: '교회 로그인이 필요합니다', err: '새로 읽지 못했습니다', busy: '새로 읽는 중입니다' };
+function chCpMark(f, src) { if (!f || !src || !src.cp) return f; return Object.assign({}, f, { foot: '사본 · ' + (CH_CP_WHY[src.why] || CH_CP_WHY.err), warn: src.why !== 'busy' }); }
 function chDirLine(r) { const d = ((r && r.rows) || []).find(x => x.k === 'direction'); return d ? mtShort(d.x, 160) : '';
 }
 // 미리보기(?demo=1) · 시험용 — 교회 시험 자료와 같은 꼴(칸 이름 · UTC 시각 · texts 키). 이름은 모두 지어낸 것
