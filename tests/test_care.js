@@ -74,7 +74,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
-  BS_SVC, bsSvcName, bsAttParse };`, ctx);
+  BS_SVC, bsSvcName, bsAttParse, bulkDayOk };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1997,6 +1997,17 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(71) 화면: 시트 id 는 계정 rota/{uid}/gs/src 의 att(코드에 박지 않음) · 쓰기 없음 · 사람 페이지 · 한눈에만 합침 · 부산 줄은 누를 수 없는 줄',
     [/DB\.doc\('rota\/' \+ USER\.uid \+ '\/gs\/src'\)\.get\(\)/.test(UI), /function bsLoad[\s\S]{0,1500}?(\.set\(|\.update\(|method: 'POST'|method: 'PUT')/.test(UI), /const att = attendOf\(ATB\(\), n\)/.test(UI), /attend: ATBK\(\)/.test(UI), /a\.bs \? '<div class="tlx bsrow/.test(UI), /['"`][\w-]{40,46}['"`]/.test(UI.slice(UI.indexOf('function bsLoad'), UI.indexOf('function bsLoad') + 2000))],
     [true, false, true, true, true, false]);
+}
+
+// (72) 1207-3 ⑥ 출석 한꺼번에 — 예배 알약은 요일에 맞을 때만 · 머리 아이콘은 섬김 로테이션과 같은 그림
+{
+  const K = ['sun', 'll', 'fri', 'wed', 'date'];
+  sc.eq('(72) 주일 오전 · 라이프라인 = 주일 · 금요 = 금 · 수요 = 수 · 날짜만 = 아무 날', [K.map(k => A.bulkDayOk('2026-12-06', k)), K.map(k => A.bulkDayOk('2026-12-04', k)), K.map(k => A.bulkDayOk('2026-12-09', k)), K.map(k => A.bulkDayOk('2026-12-08', k))],
+    [[true, true, false, false, true], [false, false, true, false, true], [false, false, false, true, true], [false, false, false, false, true]]);
+  sc.eq('(72) 처음 고르는 예배는 늘 요일에 맞음', ['2026-12-06', '2026-12-04', '2026-12-09', '2026-12-08'].every(d => A.bulkDayOk(d, A.bulkKindOf(d))), true);
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
+  sc.eq('(72) 화면: 안 맞는 알약 흐림 · 누르면 막고 토스트 · 아이콘 = 체크 + 가로줄 두 벌',
+    [/bulkDayOk\(L\.d, x\[0\]\) \? '' : ' class="off"'/.test(UI), /a === 'bkkind' && v !== L\.k && !bulkDayOk\(L\.d, v\)\) \{[^\n]*toast\(/.test(UI), /bulk: '<svg viewBox="0 0 24 24"><path d="M3\.6 7\.3l2\.3 2\.3 4\.3-4\.5"\/><path d="M13\.8 7\.6h6\.6"\/>/.test(UI)], [true, true, true]);
 }
 
 sc.done();

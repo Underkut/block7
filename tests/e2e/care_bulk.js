@@ -55,7 +55,11 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('① 겹 화면 제목 · 예배 다섯', [await page.$eval(LY + ' .ph-head h3', e => e.textContent), await page.$$eval(LY + ' .bksvc button', x => x.map(e => e.textContent))], ['출석 한꺼번에', ['주일 오전', '라이프라인', '금요', '수요', '날짜만']]);
 
   // ② 주일 오전
-  await page.click(LY + ' [data-act="bkkind"][data-v="sun"]'); await wait();
+  // 1207-3 ⑥ 요일에 안 맞는 예배 알약은 막고 토스트 — 오늘 요일에 안 맞는 것 하나를 눌러 봄
+  { const bad = await page.evaluate(() => BULK_KINDS.map(x => x[0]).find(k => !bulkDayOk(today(), k)));
+    if (bad) { const k0 = await page.evaluate(() => topLayer().k); await page.click(LY + ' [data-act="bkkind"][data-v="' + bad + '"]'); await wait();
+      eq('⑥ 요일에 안 맞는 예배 — 흐림 · 안 바뀜 · 토스트', [await page.$eval(LY + ' [data-act="bkkind"][data-v="' + bad + '"]', e => e.classList.contains('off')), await page.evaluate(() => topLayer().k), /에만 고를 수 있습니다/.test(await page.$eval('.toast', e => e.textContent))], [true, k0, true]); } }
+  await page.evaluate(() => { const L = topLayer(); L.k = 'sun'; render(); }); await wait();   // 시험 자료는 오늘 날짜라, 요일과 상관없이 주일 오전으로
   let P = await pills();
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   eq('② 이미 출석 · 결석은 회색 + 작은 글', [P['다솜'], P['보람']], ['done:1부', 'done ab:결석']);
