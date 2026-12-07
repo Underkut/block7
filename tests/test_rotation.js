@@ -99,7 +99,8 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   NOB_H, nthDow, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
   NOB_LEAD_D, NOB_TRAIN_M, PNO_WIN, ymEnd, pnoId, bnokId, normPno, normBnok, normPnw, pnoRec, pnoOn, pnoTargets, nobHorizon, nobThru, nobAhead, nobThruPut, pnoWin, pnoOpen, pnoDue, pnoState, pnoStatus, pnoBand, pnoWinPut, nobDowAll,
   STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay,
-  BELL_DAYS, BELL_MAX, BELL_NEW, bellCard, bellNorm, bellAdd, bellShort, bellCards, bellUnread, bellBadge, bellTabs, bellNewOf, bellRead };`, ctx);
+  BELL_DAYS, BELL_MAX, BELL_NEW, bellCard, bellNorm, bellAdd, bellShort, bellCards, bellUnread, bellBadge, bellTabs, bellNewOf, bellRead,
+  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baPre, baOn, baTap, baSet, baNames, baTop, baPlan, baSvcs, baHave, baMissing, attReadResp, attModel, attDemo, stayDates };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -1895,7 +1896,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // (60) G2: 계정에 쓰는 곳은 gs 칸 둘(고른 파일 · 읽은 표)뿐 — 책 · 교역자 칸 · update 없음
   const sets = gs.match(/\.(set|update|delete)\(/g) || [];
   sc.eq('(60) 계정에 쓰는 곳: gsRef(…).set 셋(src · 표 · 읽은 때)뿐 · collection(\'gs\') 밖으로 안 씀 · update/delete 없음', [sets.length, (gs.match(/gsRef\([^)]*\)\.set\(/g) || []).length, /\.update\(|\.delete\(/.test(gs.replace(/delete GS\.res\[[^\]]+\]/g, '')), /collection\('(staff|img|ext)'\)/.test(gs), /FB\.db\.collection\('rota'\)\.doc\([^)]*\)\.set\(/.test(gs)], [3, 3, false, false, false]);
-  sc.eq('(60) HB 만 계정에 씀(owner) · 교역자는 표 둘 + 연락처(1123-T)만 듣고 src 는 안 들음', [/function gsCloudSrc\(o\) \{ if \(DEMO \|\| !FB\.user \|\| FB\.role !== 'owner'\) return;/.test(gs), /if \(!FB\.user \|\| FB\.role !== 'owner'\) \{ r\.saved = \{ state: 'off' \}; return; \}/.test(gs), /GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], MT_SRC\.map\(x => x\.k\), \['attwhy'\], own \? \['src'\] : \[\]\)/.test(gs), /listenGs\(u\.uid, true\)/.test(HTML), /listenGs\(team, false\)/.test(HTML)], [true, true, true, true, true]);
+  sc.eq('(60) HB 만 계정에 씀(owner) · 교역자는 표 둘 + 연락처(1123-T)만 듣고 src 는 안 들음', [/function gsCloudSrc\(o\) \{ if \(DEMO \|\| !FB\.user \|\| FB\.role !== 'owner'\) return;/.test(gs), /if \(!FB\.user \|\| FB\.role !== 'owner'\) \{ r\.saved = \{ state: 'off' \}; return; \}/.test(gs), /GS_SRC\.map\(x => x\.k\)\.concat\(\['phones'\], MT_SRC\.map\(x => x\.k\), \['attwhy'(?:, 'attnames')?\], own \? \['src'\] : \[\]\)/.test(gs), /listenGs\(u\.uid, true\)/.test(HTML), /listenGs\(team, false\)/.test(HTML)], [true, true, true, true, true]);
   sc.eq('(60) 미리보기 시트 채우기는 시트 칸(bteam · bserve)으로 판단 — 고른 파일에 at 칸이 생겨도', /if \(DEMO && !GS_SRC\.some\(x => gsFiles\(\)\[x\.k\]\)\) lsSet\(GS_KEY/.test(gs) && !/Object\.keys\(gsFiles\(\)\)/.test(gs), true);
   sc.eq('(60) 견주기는 지문(h)끼리 — 계정 문서를 JSON.stringify 로 견주지 않음(1117-F)', /JSON\.stringify\(S\.gs|JSON\.stringify\(d\.data\(\)/.test(gs), false);
   sc.eq('(60) 로그아웃 · 계정 바뀜이면 표 · 읽은 것 · 자동 시각을 비움(남의 표를 들고 있지 않게)', /function stopListen\(\) \{[^\n]*'unsubG'[^\n]*S\.gs = \{\}; GS\.res = \{\}; GS\.autoAt = 0; ktReset\(\); \}/.test(HTML), true);   // ktReset = 카톡 글 프리셋도(1123-B B3)
@@ -3616,7 +3617,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const pa4 = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre(')), ws4 = HTML.slice(HTML.indexOf('function whyCan('), HTML.indexOf('/* 안 오심 사유 끝 */'));
   sc.eq("(1202-2 ④) 화면 — '3 오래' 줄마다 N주 아래 사유 메뉴(HB 만 · whyCan) · 사유 알약 줄(④-b — 옛 사유별 명단 대신) · 항목 관리 · 저장은 gs/attwhy 한 칸(whyRef)뿐 — 책 · gs/att · 시트에 쓰지 않음 · HB 만 듣기(listenGs own)",
     [/whyBtn\(x\)/.test(pa4) && /whyCan\(\)/.test(pa4), /whyChips\(v\)/.test(pa4) && !/whyList\(/.test(HTML), /P\.whyEd/.test(pa4), /gsRef\('attwhy'\)/.test(ws4), /gsRef\('att'\)|saveBook|cloudSave|values:batchUpdate|:append/.test(ws4),
-      /\['attwhy'\], own \? \['src'\]/.test(HTML), /function whyCan\(\) \{ return DEMO \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(HTML)],
+      /\['attwhy'(?:, 'attnames')?\], own \? \['src'\]/.test(HTML), /function whyCan\(\) \{ return DEMO \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(HTML)],
     [true, true, true, true, false, true, true]);
 
   // ── (1202-2 ④-b) 사유 차례 끌기 · '3 오래' 사유 알약 줄(HB 12/3) — 차례 = kinds 배열 차례(whyKindMove) · 알약 = [미정 n] + 사람이 있는 사유만 차례대로 · 켠 묶음의 분이 카드 · 점 그림에 ──
@@ -4024,7 +4025,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
       /\(whyCan\(\) \|\| d\.act === 'attws'\) && whyClick\(t, d\)/.test(HTML), /!t\.dataset\.whyk \|\| !t\.closest\('#pane'\) \|\| !whyCan\(\)/.test(HTML)],
     [true, true, true, true, true, true, true]);
   sc.eq('(1204 ②-3) 교역자도 gs/attwhy 를 듣는다(읽기만) · src 는 HB 만 · 알약 켜고 끄기는 이 기기(PREF.attws · savePref) · 쓰기는 whySave 한 곳(gsRef) — whyCan 으로만 닿음',
-    [/\['attwhy'\], own \? \['src'\] : \[\]/.test(HTML), /PREF\.attws = on \?[^\n]*savePref\(\)/.test(ws), (HTML.match(/gsRef\('attwhy'\)/g) || []).length], [true, true, 1]);
+    [/\['attwhy'(?:, 'attnames')?\], own \? \['src'\] : \[\]/.test(HTML), /PREF\.attws = on \?[^\n]*savePref\(\)/.test(ws), (HTML.match(/gsRef\('attwhy'\)/g) || []).length], [true, true, 1]);
   const rules = fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8');
   sc.eq("(1204 ②-3) 보안 규칙: gs 읽기에서 attwhy 를 막던 한 마디를 뺌(팀 교역자 읽기) · src 는 그대로 HB 만 · 쓰기는 HB 만",
     [/match \/gs\/\{k\} \{\n\s+allow read:[^\n]*attwhy/.test(rules), /allow read: if isOwner\(\) \|\| \(k != 'src' && isMember\(\)\)/.test(rules), /match \/gs\/\{k\} \{\n\s+allow read:[^\n]*\n\s+allow write: if isOwner\(\);/.test(rules)], [false, true, true]);
@@ -4369,6 +4370,50 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1207-R R6b) 화면: 종은 이름 알약(Aa) 왼쪽 · 숫자는 왼쪽 기준 자리(left) · 판 kind bell · 교역자 누름 목록에 bell · 읽음은 rd 칸만 update', [
     HTML.indexOf('data-act="bell"') > 0 && HTML.indexOf('data-act="bell"') < HTML.indexOf('data-act="namefmt"'), /\.bellbtn \.bcnt\{[^}]*left:/.test(HTML) && !/\.bellbtn \.bcnt\{[^}]*right:/.test(HTML),
     /bell: paneBell/.test(ui), /const STAFF_ACTS = new Set\([^\n]*'bell'/.test(HTML), /collection\('bell'\)\.doc\(FB\.user\.uid\)\.update\(\{ rd \}\)/.test(ui), /touch-action:\s*pan-y/.test(ui)], [true, true, true, true, true, false]);
+}
+
+console.log('\n(1207-3) 부산 캠퍼스 출석 입력 — 이미 적힌 분 · 미리 눌러 두기 · 누름 · 저장 계획 · 부산 일정 안 예배 · 출석 미입력');
+{
+  const H = ['타임스탬프', '예배 날짜', '작성자', '예배 이름', '출석\n인원', '가온', '나래', '다솜', '특이 사항', '라온'];
+  const row = (d, svc, ...o) => { const [y, m, dd] = d.split('-'); return [`${y}. ${+m}. ${+dd} 오후 1:00:00`, `${+m}. ${+dd}`, '김교역', svc, o.filter(Boolean).length, ...o]; };
+  const resp = A.attReadResp([H, row('2026-11-29', '주일 1부 대예배', 'O', 'O', ''), row('2026-11-22', '주일 1부 대예배', 'O', '', ''), row('2026-11-15', '주일 1부 대예배', 'O', '', 'O'),
+    row('2026-11-15', '주일 2부 대예배', '', 'O', 'O'), row('2026-11-13', '금요 예배', '', '', 'O')]);
+  const copy = A.attModel(resp, {}, [], '출석부');
+  sc.eq('(1207-3) 처음 고를 예배 · 이름 · 차례(금요 · 주일 1부 · 주일 2부 · 라이프라인 · 특별)', [A.baKindOf('2026-12-04'), A.baKindOf('2026-12-06'), A.baKindOf('2026-12-09'), A.BA_SVC.map(x => x.l)],
+    ['F', '1', 'X', ['금요', '주일 1부', '주일 2부', '라이프라인', '특별']]);
+  const recs = [{ d: '2026-12-06', k: '1', n: ['가온'], ts: 10 }, { d: '2026-12-06', k: '1', n: ['가온', ' 나래 '], ts: 20 }, { d: '2026-12-06', k: '2', n: ['다솜'], ts: 30 }];
+  sc.eq('(1207-3) 이미 적힌 분 = 그 날 · 그 예배의 가장 늦은 줄', [J(A.baDone(recs, '2026-12-06', '1')), A.baDone(recs, '2026-12-06', 'L').has], [{ m: { 가온: '가온', 나래: '나래' }, has: true }, false]);
+  const pre = A.baPre(copy, '2026-12-06', '1');
+  sc.eq('(1207-3) 미리 눌러 두기 = 앞 12주 같은 예배(사본) · 온 주 / 열린 주 · 진하기', J(pre), { 가온: { name: '가온', n: 3, of: 3, f: 3 }, 나래: { name: '나래', n: 1, of: 3, f: 1 }, 다솜: { name: '다솜', n: 1, of: 3, f: 1 } });
+  sc.eq('(1207-3) 특별 · 사본 없음 · 그 주 뒤는 안 셈', [J(A.baPre(copy, '2026-12-06', 'X')), J(A.baPre(null, '2026-12-06', '1')), Object.keys(A.baPre(copy, '2026-11-22', '1')).length], [{}, {}, 2]);
+  const done = { 다솜: '다솜' };
+  sc.eq('(1207-3) 누름 — 미리 눌림 ↔ 뺌 · 새로 ↔ 없음 · 이미 적힌 분 = 뺄 예정', [A.baTap('가온', pre, {}, done), A.baTap('가온', pre, { 가온: 'off' }, done), A.baTap('라온', pre, {}, done), A.baTap('라온', pre, { 라온: 'me' }, done), A.baTap('다솜', pre, {}, done), A.baTap('다솜', pre, { 다솜: 'del' }, done)],
+    ['off', 'me', 'me', undefined, 'del', undefined]);
+  sc.eq('(1207-3) 문지르기 = 첫 알약과 같은 상태', [A.baSet('가온', pre, false), A.baSet('라온', pre, false), A.baSet('라온', pre, true)], ['off', undefined, 'me']);
+  sc.eq('(1207-3) 명단 = 바탕 + 미리 + 이미 · 가나다 · 띄어쓰기 무시 하나', A.baNames(['라온', '가 온'], pre, done), ['가 온', '나래', '다솜', '라온']);
+  sc.eq('(1207-3) 위 모음 = 미리 눌린 분(이미 적힌 분 빼고) 많은 순', A.baTop(['가온', '나래', '다솜'], pre, done), ['가온', '나래']);
+  sc.eq('(1207-3) 저장 계획 = 그 예배 전체 명단(이미 적힌 분 − 뺄 예정 + 새로)', [J(A.baPlan({ 다솜: '다솜', 나래: '나래' }, ['가온', '나래'], { 나래: 'del' })), A.baPlan({ 다솜: '다솜' }, [], {}).same],
+    [{ names: ['다솜', '가온', '나래'], add: 2, del: 1, same: false, over: false }, true]);
+  const bk = A.normBook({ people: [{ id: 'p1', name: '가온', at: 1 }, { id: 'p2', name: '나래', at: 1 }], visits: [{ id: 'v|2026-12-06', who: ['p1'], days: '금토일', at: 1 },
+    { id: 'v|2026-11-22', who: ['p2'], days: '토일', evs: [{ d: '2026-11-21', n: '청년 집회', m: 'staff' }], at: 1 }] });
+  const v1 = bk.visits.find(v => v.date === '2026-12-06'), v2 = bk.visits.find(v => v.date === '2026-11-22');
+  sc.eq('(1207-3) 부산 일정 안 예배 — 금요(그 주 이름) · 주일 셋 · 더한 예배(특별)', [A.baSvcs(bk, v1).map(x => x.d.slice(5) + ' ' + x.n), A.baSvcs(bk, v2).map(x => x.k + ' ' + x.n)],
+    [['12-04 금요' + (A.friName('2026-12-06') ? ' ' + A.friName('2026-12-06') : ''), '12-06 주일 1부', '12-06 주일 2부', '12-06 라이프라인'], ['X 청년 집회', '1 주일 1부', '2 주일 2부', 'L 라이프라인']]);
+  const st = { cov: [['2026-11-10', '2026-12-07']], recs: [{ d: '2026-12-04', k: 'F', n: ['가온'], ts: 1 }, { d: '2026-12-06', k: '1', n: ['가온'], ts: 2 }] };
+  const have = A.baHave(copy, st), haveC = A.baHave(copy, null);
+  sc.eq('(1207-3) 적혔나 — 서버 창 먼저 · 없으면 사본(특별 · 사본 뒤는 모름)', [have('2026-12-06', '1'), have('2026-12-06', '2'), haveC('2026-11-15', '2'), haveC('2026-11-22', '2'), haveC('2026-11-21', 'X'), haveC('2026-12-06', '1')], [1, 0, 1, 0, -1, -1]);
+  const m1 = A.baMissing(bk, v1, '2026-12-07', have);
+  sc.eq('(1207-3) 미입력 = 일정 하나에 한 줄 · 날짜 = 처음 빠진 예배', [m1.d, m1.list.map(x => x.n)], ['2026-12-06', ['주일 2부', '라이프라인']]);
+  sc.eq('(1207-3) 예배 날 전에는 안 뜸 · 다 적히면 없음 · 모르면 짐작 안 함', [A.baMissing(bk, v1, '2026-12-03', have), A.baMissing(bk, v1, '2026-12-07', () => 1), A.baMissing(bk, v1, '2026-12-07', () => -1)], [null, null, null]);
+  const al = A.alertsOf(bk, '2026-12-08', { att: have }).items.filter(x => x.kind === 'batt');
+  sc.eq('(1207-3) 챙길 것 급함 — 출석 미입력 · 예배 이름 · 출석 판 · D+n(지난 일정도)', al.map(x => [x.cat, x.main, x.sub, x.go, x.date, A.ddText(x.dd), J(x.to)]),
+    [['urgent', '출석 미입력', '청년 집회 · 주일 1부 · 주일 2부 · 라이프라인', '출석 판', '2026-11-21', 'D+17', { batt: { d: '2026-11-21', k: 'X' } }], ['urgent', '출석 미입력', '주일 2부 · 라이프라인', '출석 판', '2026-12-06', 'D+2', { batt: { d: '2026-12-06', k: '2' } }]]);
+  sc.eq('(1207-3) 교역자 판은 자기 부산 일정만 · att 없으면 줄 없음', [A.alertsOf(bk, '2026-12-08', { att: have, staff: 'p2' }).items.filter(x => x.kind === 'batt').map(x => x.date), A.alertsOf(bk, '2026-12-08', {}).items.some(x => x.kind === 'batt')], [['2026-11-21'], false]);
+  const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+  sc.eq('(1207-3) 화면 자리: 종 왼쪽 아이콘 · 3-3 좌상단 · 판 kind batt · 교역자 누름 · 서버 rotaAtt · 명단 gs/attnames · 실제 시트 id 없음', [
+    HTML.indexOf('data-act="batt"') > 0 && HTML.indexOf('data-act="batt"') < HTML.indexOf('data-act="bell"'), /data-act="batt"[^`]*?\$\{BA_ICON\}/.test(ui.slice(ui.indexOf('function paneAtt'), ui.indexOf('function paneAtt') + 600)),
+    /batt: paneBatt/.test(ui), /const STAFF_ACTS = new Set\([^\n]*'batt'/.test(HTML), /cloudfunctions\.net\/rotaAtt'/.test(ui), /'attnames'/.test(ui), /['"`][\w-]{40,46}['"`]/.test(ui.slice(ui.indexOf('const BA_FN'), ui.indexOf('function openPane(p)')))], [true, true, true, true, true, true, false]);
+  sc.eq('(1207-3) 이름 찾기 · 더하기는 관리자만(isOwner 안에서만 그림)', /const adm = isOwner\(\) \|\| DEMO/.test(ui) && /adm \? `<div class="bksrch/.test(ui), true);
 }
 
 sc.done();
