@@ -37,7 +37,7 @@ async function device(net, opt = {}) {
   await ctx.route('https://www.gstatic.com/firebasejs/**', r => { const f = r.request().url().split('/').pop(); r.fulfill({ path: path.join(NM, f), contentType: 'text/javascript' }); });
   await ctx.route('https://asia-northeast3-block7-8f24e.cloudfunctions.net/**', r => r.abort());
   await ctx.route('https://fonts.googleapis.com/**', r => r.abort()); await ctx.route('https://fonts.gstatic.com/**', r => r.abort());
-  await ctx.addInitScript(() => {
+  await ctx.addInitScript((qd) => { window.__QDELAY = qd;   // 팀 찾기 답을 일부러 늦춤(1207-P — HB 아이패드 '팀 34초' 흉내, ROTA_QDELAY ms)
     const T = window.__T = []; const mark = (ev, x) => T.push(Object.assign({ t: Math.round(performance.now()), ev }, x || {}));
     let fb; Object.defineProperty(window, 'firebase', { configurable: true, get() { return fb; }, set(v) { fb = v;
       if (v && v.initializeApp && !v.__emu) { v.__emu = 1; mark('firebase-app 스크립트'); const orig = v.initializeApp.bind(v);
@@ -51,11 +51,11 @@ async function device(net, opt = {}) {
               const j = a.findIndex((x, k) => k > i && typeof x === 'function'); if (j > 0) { const g = a[j]; a[j] = (e) => { mark('듣기 실패', { p, e: e && e.code }); return g(e); }; } }
             return os.apply(this, a); }; };
           wrap(DR, 'doc'); if (QR && QR.onSnapshot) wrap(QR, 'query'); else wrap(CR, 'col');
-          const og = QR.get; QR.get = function (...a) { mark('팀 찾기 시작'); return og.apply(this, a).then(r => { mark('팀 찾기 끝', { n: r.size }); return r; }, e => { mark('팀 찾기 실패', { e: e.code }); throw e; }); };
+          const og = QR.get; QR.get = function (...a) { mark('팀 찾기 시작'); const qd = +(window.__QDELAY || 0); return new Promise(r => setTimeout(r, qd)).then(() => og.apply(this, a)).then(r => { mark('팀 찾기 끝', { n: r.size }); return r; }, e => { mark('팀 찾기 실패', { e: e.code }); throw e; }); };
           return app; }; } } });
     // '맞추는 중…' 글자가 메뉴에서 사라진 때
     new MutationObserver(() => { const m = document.querySelector('#menu'); const on = !!(m && m.textContent.includes('맞추는 중')); if (on !== window.__wait) { window.__wait = on; mark(on ? "메뉴 '맞추는 중…' 보임" : "메뉴 '맞추는 중…' 사라짐"); } }).observe(document, { subtree: true, childList: true, characterData: true });
-  });
+  }, +(process.env.ROTA_QDELAY || 0));
   const pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message));
   if (net) { const c = await ctx.newCDPSession(pg); await c.send('Network.enable'); await c.send('Network.emulateNetworkConditions', { offline: false, latency: net.lat, downloadThroughput: net.down, uploadThroughput: net.up }); if (net.cpu) await c.send('Emulation.setCPUThrottlingRate', { rate: net.cpu }); }
   return { ctx, pg };
