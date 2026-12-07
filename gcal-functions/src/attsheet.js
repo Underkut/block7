@@ -6,6 +6,8 @@
  *   POST /add   {owner, d, k, names, who, add, note}  줄 하나 더하기(폼이 만드는 꼴 그대로) — add(새 이름 칸 만들기)는 주인(HB)만
  *                note = '특이 사항' 글(1207-3 ⑨) — 머리 글자 칸이 있을 때만 그 줄에 · 없으면 안 적고 noNote 로 알림
  *   POST /undo  {owner, id}                방금 /add 로 더한 그 줄 하나만 지움(같은 사람 · 24시간 · 맞는 줄이 꼭 하나일 때)
+ * /add 가 교역자 것이면 그 자리에서 HB 기기로 '작성했습니다'(1204 ⑤ 2-3-2 — hbDone · 같은 분 · 날 · 예배 6시간 안 한 번 · rotapush/{HB}.attw).
+ * 시트 열기는 attread.js 한 벌 — 출석부 알림 서버(wallet rotapush.js)가 그 사본으로 같은 길을 쓴다.
  * 누가: owner 본인(HB) 또는 rota/{owner}.team 에 든 확인된 이메일.
  * 시트: rota/{owner}/gs/src 의 att.id (HB 가 사역 자료 3-3 에서 고른 파일) — 코드에 시트 id 를 박지 않는다. 그 파일의 첫 탭만.
  * 기록: attlog/{id} = 되돌리기 표(서버만 · 보안 규칙에 없음 · 이름 없이 날짜 · 예배 · 작성자 · 타임스탬프만).
@@ -14,12 +16,12 @@
 const { onRequest } = require("firebase-functions/v2/https");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
+const { getMessaging } = require("firebase-admin/messaging");
 const crypto = require("crypto");
 const C = require("./attsheet-core");
 const { CLIENT_ID, CLIENT_SECRET } = require("./gkey");
 
 const REGION = "asia-northeast3";
-const SH = "https://sheets.googleapis.com/v4/spreadsheets/";
 const db = () => getFirestore();
 
 async function who(req) {
@@ -27,8 +29,6 @@ async function who(req) {
   if (!h.startsWith("Bearer ")) return null;
   try { return await getAuth().verifyIdToken(h.slice(7)); } catch (e) { return null; }
 }
-const err = (code, msg) => Object.assign(new Error(msg || code), { code });
-
 // 부를 수 있는가 — 주인 본인 · 팀 교역자(확인된 이메일)
 async function allowed(owner, t) {
   if (t.uid === owner) return true;
@@ -38,40 +38,20 @@ async function allowed(owner, t) {
   return Array.isArray(team) && team.includes(t.email);
 }
 
-// HB 열쇠 → 한 시간짜리 열쇠
-async function access(owner) {
-  const s = await db().doc(`gcalTokens/${owner}`).get();
-  if (!s.exists) throw err("nogoogle");
-  const r = await fetch("https://oauth2.googleapis.com/token", {
-    method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" },
-    body: new URLSearchParams({ refresh_token: s.data().rt, client_id: String(CLIENT_ID.value() || "").trim(), client_secret: String(CLIENT_SECRET.value() || "").trim(), grant_type: "refresh_token" }).toString(),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok || !j.access_token) { console.error("rotaAtt token", r.status, j.error || ""); throw err("nogoogle"); }
-  return j.access_token;
-}
-async function g(tok, url, body) {
-  const r = await fetch(url, { method: body ? "POST" : "GET", headers: Object.assign({ Authorization: "Bearer " + tok }, body ? { "Content-Type": "application/json" } : {}), body: body ? JSON.stringify(body) : undefined });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) {
-    console.error("rotaAtt sheets", r.status, (j.error && j.error.status) || "");
-    throw err(r.status === 429 ? "busy" : r.status === 403 || r.status === 404 ? "nofile" : "sheets");
-  }
-  return j;
-}
+// 열쇠 받기 · 시트 부르기 · 첫 탭 읽기는 attread.js 한 벌(출석부 알림 서버도 같은 코드 — 1204 ⑤)
+const RD = require("./attread")({ db, core: C, cid: () => CLIENT_ID.value(), csec: () => CLIENT_SECRET.value() });
+const { SH, access, g, sheet } = RD;
 
-// 고른 시트 → 첫 탭 { id, sheetId, title, cols } + 값(날짜는 숫자로)
-async function sheet(owner, tok) {
-  const s = await db().doc(`rota/${owner}/gs/src`).get();
-  const f = s.exists && s.data().att;
-  if (!f || typeof f.id !== "string" || !/^[\w-]{10,120}$/.test(f.id)) throw err("nosheet");
-  const m = await g(tok, SH + f.id + "?fields=sheets.properties(sheetId,title,index,gridProperties.columnCount)");
-  const p = (m.sheets || []).map((x) => x.properties).sort((a, b) => a.index - b.index)[0];
-  if (!p) throw err("nosheet");
-  const v = await g(tok, SH + f.id + "/values/" + encodeURIComponent("'" + p.title.replace(/'/g, "''") + "'") + "?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER");
-  const rows = v.values || [], hi = C.headInfo(rows[0]);
-  if (!hi.ok) throw err("shape");
-  return { id: f.id, sheetId: p.sheetId, cols: (p.gridProperties && p.gridProperties.columnCount) || 26, rows, hi };
+// 2-3-2 (1204 ⑤) — 교역자가 적으면 HB 기기로 '○○ 교역자 · 예배 출석을 작성했습니다'. 같은 분 · 날 · 예배 6시간 안 다시는 ✗ · HB 가 알림을 안 켰으면 조용히
+async function hbDone(owner, uid, b) {
+  const ref = db().doc(`rotapush/${owner}`), now = Date.now();
+  const d = await db().runTransaction(async (tx) => {
+    const s = await tx.get(ref); if (!s.exists) return null;
+    const x = s.data(), r = C.doneSkip(x.attw, C.doneKey(b.d, b.k, uid), now);
+    tx.update(ref, { attw: r.attw }); return r.skip ? null : x;
+  });
+  const toks = d && d.on !== false ? Object.keys(d.tokens || {}) : [];
+  if (toks.length) await getMessaging().sendEachForMulticast(C.pushOf(toks, C.doneMsg(b.who, b.d, b.k)));
 }
 
 const MSG = {
@@ -124,6 +104,7 @@ exports.rotaAtt = onRequest({ region: REGION, cors: true, secrets: [CLIENT_ID, C
       await g(tok, SH + s.id + ":batchUpdate", { requests: reqs });
       const id = crypto.randomBytes(12).toString("hex");
       await db().doc(`attlog/${id}`).set({ owner, uid: t.uid, sheet: s.id, ts, d: b.d, k: b.k, who: String(b.who || "").slice(0, C.MAX.who), at: Date.now() });
+      if (!isOwner) await hbDone(owner, t.uid, b).catch((e) => console.warn("rotaAtt done", String(e.message || e).slice(0, 120)));   // 알림이 안 가도 적은 것은 그대로
       res.json({ ok: true, id, n: plan.count, made: plan.newCols.map((c) => c.n), dup: plan.dup, noNote: !!note && s.hi.fix.note < 0 });
       return;
     }

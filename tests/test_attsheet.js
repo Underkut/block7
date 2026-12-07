@@ -8,13 +8,14 @@
 //   ⑤ 서버: 로그인 · 주인 또는 팀(확인된 이메일)만 · 시트 id 는 계정 gs/src 에서 · 맨 아래 붙이고 최신이 위면 정렬 · 남의 줄은 안 건드림
 //   ⑥ 되돌리기: 이 서버가 방금 더한 그 줄 하나만 · 다른 사람 ✗ · 찾는 줄이 둘이면 안 지움
 //   ⑧ 특이 사항(1207-3 ⑨, HB 피드백 R 8) — 머리 글자 칸에만 · 칸이 없으면 안 적고 알림 · 읽을 때 줄마다 글 · 빈 글은 빈 칸
+//   ⑨ 2-3-2 '작성했습니다'(1204 ⑤): 교역자가 적으면 그 자리에서 HB 기기로 한 통 · 같은 분 · 날 · 예배 6시간 안 다시 ✗ · HB 자신 ✗ · 알림 꺼짐 ✗ · 글에 성도 이름 ✗
 //   ⑦ 서버가 부르는 것은 sheets 값 읽기 · batchUpdate(appendDimension · updateCells(머리줄) · appendCells · sortRange · deleteDimension(되돌리기)) 뿐
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
 const sc = makeScorer();
 const DIR = path.join(__dirname, '..', 'gcal-functions', 'src');
 const C = require(path.join(DIR, 'attsheet-core.js'));
-const SRV = fs.readFileSync(path.join(DIR, 'attsheet.js'), 'utf8');
+const SRV = fs.readFileSync(path.join(DIR, 'attsheet.js'), 'utf8'), RDS = fs.readFileSync(path.join(DIR, 'attread.js'), 'utf8');
 const IDX = fs.readFileSync(path.join(DIR, 'index.js'), 'utf8');
 const J = (v) => JSON.parse(JSON.stringify(v));
 
@@ -88,16 +89,19 @@ console.log('\n⑤ ⑥ ⑦ 서버');
   const store = {}, calls = [];
   const SHEET = 'sheetFAKE0000001';
   let grid;
-  const docRef = (p) => ({ get: async () => ({ exists: p in store, data: () => store[p] }), set: async (v) => { store[p] = v; }, delete: async () => { delete store[p]; } });
+  const docRef = (p) => ({ __p: p, get: async () => ({ exists: p in store, data: () => store[p] }), set: async (v) => { store[p] = v; }, delete: async () => { delete store[p]; } });
   const users = { tokHB: { uid: 'hbUID0001', email: 'hb@example.com', email_verified: true },
     tokST: { uid: 'stUID0001', email: 'staff@example.com', email_verified: true },
     tokST2: { uid: 'st2UID001', email: 'staff2@example.com', email_verified: true },
     tokNV: { uid: 'nvUID0001', email: 'staff@example.com', email_verified: false },
     tokXX: { uid: 'xxUID0001', email: 'x@example.com', email_verified: true } };
-  let handler = null;
+  let handler = null; const pushes = [];
+  const loadRead = (o) => { const c = { module: {}, fetch: (u, x) => fakeFetch(u, x), console: { error() {} }, URLSearchParams, encodeURIComponent, Object, Error, String, JSON }; vm.createContext(c); vm.runInContext(RDS, c); return c.module.exports(o); };
   const fakeRequire = (m) => ({
     'firebase-functions/v2/https': { onRequest: (opt, fn) => { handler = fn; return fn; } },
-    'firebase-admin/firestore': { getFirestore: () => ({ doc: docRef }) },
+    'firebase-admin/firestore': { getFirestore: () => ({ doc: docRef, runTransaction: async (f) => f({ get: (r) => r.get(), update: (r, v) => { Object.assign(store[r.__p], v); }, set() {} }) }) },
+    'firebase-admin/messaging': { getMessaging: () => ({ sendEachForMulticast: async (m) => { pushes.push(J(m)); return { successCount: m.tokens.length, responses: [] }; } }) },
+    './attread': loadRead,
     'firebase-admin/auth': { getAuth: () => ({ verifyIdToken: async (t) => { if (!users[t]) throw new Error('bad'); return users[t]; } }) },
     'crypto': require('crypto'),
     './attsheet-core': C,
@@ -123,7 +127,7 @@ console.log('\n⑤ ⑥ ⑦ 서버');
     }
     calls.push('OTHER ' + rest); return { ok: false, status: 400, json: async () => ({}) };
   };
-  const ctx = { require: fakeRequire, exports: {}, module: {}, fetch: fakeFetch, console: { error() {} }, Date, JSON, Object, String, Array, Error, Promise, URLSearchParams, encodeURIComponent, Math };
+  const ctx = { require: fakeRequire, exports: {}, module: {}, fetch: fakeFetch, console: { error() {}, warn() {} }, Date, JSON, Object, String, Array, Error, Promise, URLSearchParams, encodeURIComponent, Math };
   vm.createContext(ctx); vm.runInContext(SRV, ctx);
   const call = async (p, tok, body) => {
     const out = { code: 200, body: null };
@@ -184,10 +188,31 @@ console.log('\n⑤ ⑥ ⑦ 서버');
     grid = [['타임스탬프', '예배 날짜', '작성자', '예배 이름', '가온'], [ts0, '12. 6', 'x', '주일 1부 대예배', 'O']];
     const nn = await call('/add', 'tokST', Object.assign({ d: today, k: '2', names: ['가온'], who: 'y', note: '방문자 1명' }, O));
     sc.eq('⑧ 서버 — 특이 사항 칸이 없으면 이름만 적고 noNote 알림 · 칸을 만들지 않음', [nn.code, nn.body.noNote, grid[0].length, grid[2].includes('방문자 1명'), (await call('/state', 'tokST', Object.assign({ from: today, to: today }, O))).body.note], [200, true, 5, false, false]);
+    // ⑨ 2-3-2
+    pushes.length = 0; delete store['rotapush/hbUID0001'];
+    await call('/add', 'tokST', Object.assign({ d: today, k: 'L', names: ['가온'], who: '이교역' }, O));
+    sc.eq('⑨ HB 알림 문서가 없으면(알림을 안 켬) 조용히 · 적은 것은 그대로', pushes.length, 0);
+    store['rotapush/hbUID0001'] = { team: 'hbUID0001', on: true, tokens: { tkHB: { at: 1 } } };
+    const p1 = await call('/add', 'tokST', Object.assign({ d: today, k: '1', names: ['가온'], who: '이교역' }, O));
+    await call('/add', 'tokST', Object.assign({ d: today, k: '1', names: ['가온', '다솜'], who: '이교역' }, O));
+    await call('/add', 'tokHB', Object.assign({ d: today, k: '2', names: ['가온'], who: 'HB' }, O));
+    await call('/add', 'tokST2', Object.assign({ d: today, k: '1', names: ['가온'], who: '박교역' }, O));
+    const md = +today.slice(5, 7) + '/' + +today.slice(8, 10);
+    sc.eq('⑨ 교역자가 적으면 HB 기기로 한 통 · 같은 분 같은 예배 다시는 ✗ · HB 자신 ✗ · 다른 분은 따로', [p1.code, pushes.length, pushes.map(m => m.tokens.join() + '|' + m.notification.title + '|' + m.notification.body)],
+      [200, 2, ['tkHB|출석을 작성했습니다|이교역 교역자 · ' + md + ' 주일 1부 대예배 출석을 작성했습니다.', 'tkHB|출석을 작성했습니다|박교역 교역자 · ' + md + ' 주일 1부 대예배 출석을 작성했습니다.']]);
+    sc.eq('⑨ 누르면 3-3 출석 현황(?attv=1) · 기록 열쇠는 날 · 예배 · uid(이름 ✗)', [pushes[0].webpush.fcmOptions.link, Object.keys(store['rotapush/hbUID0001'].attw).sort()],
+      ['https://sweeter.my/rotation/?attv=1', [today + '|1|st2UID001', today + '|1|stUID0001']]);
+    store['rotapush/hbUID0001'].on = false; pushes.length = 0;
+    await call('/add', 'tokST', Object.assign({ d: today, k: 'F', names: ['가온'], who: '이교역' }, O));
+    sc.eq('⑨ HB 가 알림을 껐으면 ✗', pushes.length, 0);
+    const n0 = Date.parse('2026-12-13T12:00:00+09:00');
+    sc.eq('⑨ core — 6시간 지나면 다시 · 오래된 열쇠 걷음 · 글 (교역자 붙임 한 번)', [C.doneSkip({ 'a|1|u': n0 - 7 * 3600e3 }, 'a|1|u', n0).skip, J(C.doneSkip({ x: n0 - 7 * 3600e3, y: n0 - 60e3 }, 'z', n0).attw), C.doneMsg('김교역자', '2026-12-11', 'F').body],
+      [false, { y: n0 - 60e3, z: n0 }, '김교역자 · 12/11 금요 예배 출석을 작성했습니다.']);
     sc.eq('⑦ 다른 주소 · 다른 시트는 부르지 않음', calls.some(c => c.startsWith('OTHER')), false);
     sc.eq('⑦ 서버 글에 쓰는 요청은 정해 둔 다섯뿐', [...new Set([...SRV.matchAll(/\{ (\w+): \{/g)].map(m => m[1]).filter(k => /Dimension|Cells|Range/.test(k)))].sort(), ['appendCells', 'appendDimension', 'deleteDimension', 'sortRange', 'updateCells']);
     sc.eq('⑦ values 쓰기 길(update · append · clear)이 없다', /values[^\n]*:(append|clear|batchUpdate)|insertDimension|deleteRange/.test(SRV), false);
-    sc.eq('⑦ 시트 id 를 코드에 박지 않음', /spreadsheets\/[\w-]{20,}/.test(SRV + fs.readFileSync(path.join(DIR, 'attsheet-core.js'), 'utf8')), false);
+    sc.eq('⑦ 시트 id 를 코드에 박지 않음', /spreadsheets\/[\w-]{20,}/.test(SRV + RDS + fs.readFileSync(path.join(DIR, 'attsheet-core.js'), 'utf8')), false);
+    sc.eq('⑦ 시트 열기는 attread.js 한 벌(rotaAtt · 출석부 알림 서버 같은 코드) — attsheet.js 에 열쇠 받기 · 첫 탭 읽기를 따로 두지 않음', [/require\("\.\/attread"\)/.test(SRV), /oauth2\.googleapis|valueRenderOption/.test(SRV)], [true, false]);
     sc.eq('⑦ gcal 묶음이 rotaAtt 를 함께 내보냄', /exports\.rotaAtt = require\("\.\/attsheet"\)\.rotaAtt/.test(IDX), true);
     sc.done();
   })().catch(e => { console.error(e); process.exit(1); });

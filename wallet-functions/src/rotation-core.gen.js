@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1208-2';
+const APP_VERSION = 'v. 26-1208-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -4054,7 +4054,7 @@ function baSvcs(book, v) {
   if (!v) return []; const sun = visitSun(v.date), ds = stayDates(v), out = [], f = addDays(sun, -2);
   if (busanFri(sun) && ds.includes(f)) out.push({ d: f, k: 'F', n: '금요' + (friName(sun) ? ' ' + friName(sun) : '') });
   if (ds.includes(sun)) out.push({ d: sun, k: '1', n: '주일 1부' }, { d: sun, k: '2', n: '주일 2부' }, { d: sun, k: 'L', n: '라이프라인' });
-  (v.evs || []).forEach(e => { if (e && isYmd(e.d)) out.push({ d: e.d, k: 'X', n: e.n || '특별예배' }); });
+  (v.evs || []).forEach(e => { if (e && isYmd(e.d)) out.push(Object.assign({ d: e.d, k: 'X', n: e.n || '특별예배' }, /^\d\d:\d\d$/.test(e.t || '') ? { t: e.t } : {})); });   // t = 그 예배 시작(1204 ⑤ 알림 — 시각 글 'HH:MM' 만, '저녁' 같은 말은 짐작 ✗)
   return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : BA_SVC.findIndex(x => x.k === a.k) - BA_SVC.findIndex(x => x.k === b.k)));
 }
 // 적혔나 — 1 있음 · 0 없음 · -1 모름. 서버에서 읽은 날짜 창(st = { cov:[[from, to]], recs })이 먼저, 없으면 사본(금 · 1부 · 2부 · LL 만 — 사본 마지막 주까지)
@@ -4068,8 +4068,66 @@ function baHave(copy, st) {
 }
 // '출석 미입력' 줄 — 부산 일정 하나에 한 줄. 예배 날부터(D-Day) 적힐 때까지(D+n). 모르는 예배(-1)는 짐작하지 않는다
 function baMissing(book, v, today, have) {
-  const xs = baSvcs(book, v).filter(x => x.d <= today && x.d >= addDays(today, -BA_BACK)); if (!xs.length || typeof have !== 'function') return null;
-  const miss = xs.filter(x => have(x.d, x.k) === 0); return miss.length ? { d: miss[0].d, k: miss[0].k, list: miss } : null;
+  const xs = baStarted(book, v, rpMs(addDays(today, 1), '00:00') - 1).filter(x => x.d >= addDays(today, -BA_BACK)); if (!xs.length || typeof have !== 'function') return null;
+  const miss = baGap(xs, have); return miss.length ? { d: miss[0].d, k: miss[0].k, list: miss } : null;
+}
+/* ---- 출석부 입력 알림 (1204 ⑤, HB 12/8 — ROADMAP 1204 '⑤ 정한 것') — 앱 챙길 것(baMissing)과 서버 알림(rotapush.js rotaAttAlarm)이 같은 '안 적힘'(baStarted · baGap)을 쓴다.
+   알림 때 = 그 부산 일정에서 **가장 늦게 시작한 예배의 시각표 하나만**(다음 예배가 시작하면 앞 예배의 남은 때는 버림) → 여러 예배가 비어도 한 때에 한 통, 글은 그때까지 시작한 예배 중 안 적힌 것 모두.
+   ⛔ 알림 글에 성도 이름 · 출석 내용을 싣지 않는다(예배 이름 · 건수만). 특별예배는 시작 시각('HH:MM')이 적힌 것만 제 1 · 2차를 둔다(없으면 그 날이 끝난 뒤 알림에 함께). */
+const BA_START = { F: '20:00', 1: '08:20', 2: '10:40', L: '18:00' };   // 부산 예배 시작(HB 12/8) — 특별예배는 부산 일정 예배 칸의 때
+const BA_REM = { F: [90, 150], 1: [60, 90], 2: [60, 90], L: [90, 150], X: [90, 150] };   // 1차 · 2차 = 시작 + 분(HB 2-1 · 특별 = 금요 · 라이프라인과 같게 12/8)
+const BA_AFTER = { F: [[1, '10:00'], [1, '14:00'], [1, '22:00']], 1: [], 2: [[0, '15:00'], [0, '17:00']],   // 예배 후(HB 2-2-1 ~ 2-2-4) — [그 예배 날부터 며칠 뒤, 시각]
+  L: [[0, '23:05'], [1, '00:05'], [1, '10:00'], [1, '14:00'], [1, '17:00'], [2, '10:00']], X: [[1, '10:00'], [1, '14:00'], [1, '22:00']] };   // 1부 뒤는 2부 1 · 2차가 잇는다 · 라이프라인은 화 10시가 마지막
+const BA_ALATE = 30 * 60e3;   // 서버 틱이 늦어도 30분 안이면 보낸다(그보다 늦은 때는 버림 — 다음 때가 잇는다)
+const BA_TICK = 5;   // 서버는 5분마다만 묻는다(알림 때가 모두 5분 단위)
+function baStartMs(x) { const t = x.k === 'X' ? x.t : BA_START[x.k]; return /^\d\d:\d\d$/.test(t || '') ? rpMs(x.d, t) : rpMs(addDays(x.d, 1), '00:00') - 60000; }   // 시각 모르는 특별예배 = 그 날 끝
+function baStarted(book, v, until) { return baSvcs(book, v).filter(x => baStartMs(x) <= until); }
+function baGap(xs, have) { return typeof have === 'function' ? (xs || []).filter(x => have(x.d, x.k) === 0) : []; }   // 안 적힘 = 0 만(모름 -1 은 짐작 ✗)
+function baKindTxt(n) { return n === 1 ? '1차' : n === 2 ? '2차' : '예배 후'; }
+// 그 부산 일정의 알림 때 → [{ at, id, d, k, n(1 | 2 | 'a1'…) }] 때 순. 담당(who)이 없으면 없음
+function baSlots(book, v) {
+  if (!v || v.del || !(v.who || []).length) return [];
+  const xs = baSvcs(book, v).filter(x => x.k !== 'X' || x.t).map(x => Object.assign({ s: baStartMs(x) }, x)).sort((a, b) => a.s - b.s), out = [];
+  xs.forEach((x, i) => {
+    const end = i + 1 < xs.length ? xs[i + 1].s : Infinity, id = x.d + '|' + x.k + (x.k === 'X' ? x.t : '');
+    const all = BA_REM[x.k].map((m, j) => ({ at: x.s + m * 60000, n: j + 1 })).concat(BA_AFTER[x.k].map((a, j) => ({ at: rpMs(addDays(x.d, a[0]), a[1]), n: 'a' + (j + 1) })));
+    all.forEach(o => { if (o.at > x.s && o.at < end) out.push({ at: o.at, id: id + '|' + o.n, d: x.d, k: x.k, n: o.n }); });
+  });
+  return out.sort((a, b) => a.at - b.at);
+}
+// 지금 보낼 때 — 부산 일정마다 (now − BA_ALATE, now] 안의 가장 늦은 때 하나 → [{ v, slot }]
+function baAlarm(book, now) {
+  book = normBook(book); const out = [];
+  for (const v of live(book.visits)) { const due = baSlots(book, v).filter(o => o.at <= now && o.at > now - BA_ALATE); if (due.length) out.push({ v, slot: due[due.length - 1] }); }
+  return out;
+}
+// 다음 알림 때(지금 뒤 가장 이른 때) — 서버가 그때 깨어나게 책 문서 맨 위 attAt 에 둔다(없으면 null)
+function baNextAlarm(book, now) {
+  book = normBook(book); let best = null;
+  for (const v of live(book.visits)) { if (v.date < addDays(rpYmd(now), -5)) continue; for (const o of baSlots(book, v)) if (o.at > now && (best === null || o.at < best)) { best = o.at; break; } }
+  return best;
+}
+// 그 때 안 적힌 예배(그때까지 시작한 것 · 지난 BA_BACK 일) — have(d, k) 는 서버가 그 부산 일정 날짜 창을 읽은 것
+function baAlarmMiss(book, v, at, have) { return baGap(baStarted(book, v, at).filter(x => x.d >= addDays(rpYmd(at), -BA_BACK)), have); }
+function baWhenTxt(at, now) { const d = rpYmd(at), hm = new Date(at + 9 * 3600e3).toISOString().slice(11, 16); return (d === rpYmd(now) ? '오늘' : mdOf(d) + '(' + DOWS[dowOf(d)] + ')') + ' ' + (+hm.slice(0, 2)) + ':' + hm.slice(3); }
+// 교역자께 가는 글 — 예배 이름 · 건수만. 누르면 가장 앞의 빈 예배로 출석 판
+function baAlarmMsg(v, miss) {
+  if (!miss || !miss.length) return null; const f = miss[0];
+  return { title: '출석부 미작성 ' + miss.length + '건', body: miss.map(x => x.n).join(' · ') + ' 출석을 아직 적지 않았습니다.\n누르면 바로 적을 수 있습니다.',
+    link: RP_APP + '?ba=' + f.d + '.' + f.k, tag: 'rota-att-' + v.date };
+}
+// HB 께 가는 글(2-3-1) — who = [{ name, ok }] (ok = 그분 기기에 보냄 · 아니면 알림을 안 켬). 누르면 그 부산 일정 현황판
+function baHbMsg(v, who, m) {
+  if (!m || !(who || []).length) return null;
+  const ok = who.filter(w => w.ok).map(w => w.name + ' 교역자'), no = who.filter(w => !w.ok).map(w => w.name + ' 교역자'), q = "'" + m.title + ' — ' + m.body.split('\n')[0].replace(/ 출석을 아직 적지 않았습니다\.$/, '') + "'";
+  return { title: ok.length ? ok.join(' · ') + '에게 알림을 보냈습니다' : no.join(' · ') + '는 알림을 켜지 않았습니다',
+    body: (ok.length ? q : '보내지 못한 글: ' + q) + (ok.length && no.length ? '\n' + no.join(' · ') + '는 알림을 켜지 않아 보내지 못했습니다' : ''),
+    link: RP_APP + '?atw=' + v.date, tag: 'rota-atw-' + v.date };
+}
+// 알림을 누르고 들어온 주소 — ?ba=날짜.예배(교역자 → 출석 판) · ?atw=부산 일정 날짜(HB → 현황판) · ?attv=1(HB → 3-3 출석 현황)
+function baLinkRead(search) {
+  const q = String(search || ''), a = /[?&]ba=(\d{4}-\d\d-\d\d)\.([F12LX])\b/.exec(q), w = /[?&]atw=(\d{4}-\d\d-\d\d)\b/.exec(q);
+  return a && isYmd(a[1]) ? { ba: { d: a[1], k: a[2] } } : w && isYmd(w[1]) ? { atw: w[1] } : /[?&]attv=1\b/.test(q) ? { attv: true } : null;
 }
 function attFreq(n26) { if (!n26) return '26주 동안 없음'; const f = Math.round(ATT_C.view / n26); return f <= 1 ? '거의 매주' : f <= 2 ? '격주쯤' : f <= 5 ? '한 달에 한 번쯤' : Math.round(f / 4.3) + '달에 한 번쯤'; }
 function attNames(list, n) { const a = (list || []).map(x => (typeof x === 'string' ? x : x.n)); n = n || 3; return a.slice(0, n).join(' · ') + (a.length > n ? ' 외 ' + (a.length - n) : ''); }
@@ -4708,5 +4766,5 @@ function ccDemo(today) {
   return { reports, notes };
 }
 
-return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail, bellAdd, nobRemind, nobNeed, nobMsg, nobHorizon, pnoDue };
+return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail, bellAdd, nobRemind, nobNeed, nobMsg, nobHorizon, pnoDue, BA_ALATE, BA_TICK, baSlots, baAlarm, baNextAlarm, baAlarmMiss, baAlarmMsg, baHbMsg, baHave, baSvcs };
 })();

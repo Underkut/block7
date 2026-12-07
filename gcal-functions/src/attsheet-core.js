@@ -159,4 +159,26 @@ function checkAdd(b, today) {
   return "";
 }
 
-module.exports = { SVC, SVC_KEYS, MAX, key, noteOf, svcKey, headInfo, serialOfKst, ymdOfSerial, serialOfYmd, okYmd, mdOf, dateOf, planAdd, rowCells, isDesc, statePick, findUndo, checkAdd };
+/* 2-3-2 '작성했습니다' 알림 (1204 ⑤, HB 12/8) — 교역자가 앱에서 적으면 rotaAtt /add 가 적은 그 자리에서 HB 기기로(시트를 지켜보는 서버 ✗).
+ * 같은 분 · 같은 날 · 같은 예배를 6시간 안에 다시 적으면(고쳐 적기 · 되돌린 뒤 다시) 다시 알리지 않는다 — 기록은 서버만 쓰는 rotapush/{HB}.attw.
+ * HB 자신이 적으면 · 되돌리기는 알리지 않는다. 글에 성도 이름 · 출석 내용 ✗(작성한 교역자 · 날 · 예배만). */
+const DONE_MS = 6 * 3600e3, DONE_MAX = 60, APP = "https://sweeter.my/rotation/";
+const doneKey = (d, k, uid) => d + "|" + k + "|" + uid;
+function doneSkip(attw, k, now) {
+  const o = {};
+  Object.keys(attw || {}).filter((x) => typeof attw[x] === "number" && now - attw[x] < DONE_MS).sort((a, b) => attw[b] - attw[a]).slice(0, DONE_MAX).forEach((x) => { o[x] = attw[x]; });
+  const skip = k in o; if (!skip) o[k] = now;
+  return { skip, attw: o };
+}
+function doneMsg(who, d, k) {
+  const w = cell(who).slice(0, MAX.who) || "교역자", md = +d.slice(5, 7) + "/" + +d.slice(8, 10);
+  return { title: "출석을 작성했습니다", body: w + (/교역자$/.test(w) ? "" : " 교역자") + " · " + md + " " + (SVC[k] || "예배") + " 출석을 작성했습니다.", link: APP + "?attv=1", tag: "rota-attv-" + d + k };
+}
+// FCM 메시지 — 섬김 로테이션 알림(rotapush-core fcmOf)과 같은 꼴 · 같은 등록 번호(rotapush/{HB}.tokens)
+function pushOf(tokens, s) {
+  return { tokens, notification: { title: s.title, body: s.body }, data: { type: "rota", url: s.link },
+    webpush: { headers: { Urgency: "high", TTL: "43200" }, fcmOptions: { link: s.link }, notification: { tag: s.tag, icon: APP + "icon-192.png" } },
+    android: { priority: "high", ttl: 43200e3 } };
+}
+
+module.exports = { DONE_MS, doneKey, doneSkip, doneMsg, pushOf, SVC, SVC_KEYS, MAX, key, noteOf, svcKey, headInfo, serialOfKst, ymdOfSerial, serialOfYmd, okYmd, mdOf, dateOf, planAdd, rowCells, isDesc, statePick, findUndo, checkAdd };

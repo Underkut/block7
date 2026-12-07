@@ -24,6 +24,8 @@ cd ~/block7 && git pull && cd gcal-functions && firebase deploy --only functions
 - ⚠️ 배포 중에 **삭제(deletion)를 묻는 화면이 나오면 반드시 N** 을 누릅니다.
 - `block7` 폴더가 없다고 나오면: `git clone https://github.com/Underkut/block7.git && cd block7/gcal-functions/src && npm install && cd .. && firebase deploy --only functions:gcal`
 - 비밀(GCAL_CLIENT_ID · GCAL_CLIENT_SECRET)은 이미 있는 것을 함께 씁니다. 새로 넣을 것은 없습니다.
+- **1204 ⑤(2026-12-08)** 부터 이 서버가 교역자가 출석을 적었을 때 HB 님 폰에 '○○ 교역자 · 12/13 주일 1부 대예배 출석을 작성했습니다' 알림도 보냅니다(HB 님이 섬김 로테이션 '내 알림' 에서 이 기기를 켠 경우만).
+  그때는 위 한 줄을 다시 붙여 넣으면 됩니다 — 성공 표시는 `rotaAtt(asia-northeast3)` 옆 **update … Successful**. 출석부 미작성 알림 쪽은 `docs/rotation/push-setup.md` 3-3(`wallet` 묶음).
 
 ## 2. 앱에서 한 번 확인 (HB 계정)
 
