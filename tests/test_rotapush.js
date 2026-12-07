@@ -185,24 +185,34 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
     sc.eq('⑪ 기록이 없는 책 → 아무에게도 · 빈 who', [C.bellRun(Object.assign({}, top, { chg: undefined }), who, TEAM, NOW).length, C.bellRun(top, [], TEAM, NOW).length, C.bellRun(null, who, TEAM, NOW).length], [0, 0, 0]);
   }
 
-  console.log('\n⑩ 부산 불가한 날 알림 (1130 ⑨-2)');
+  console.log('\n⑩ 불가한 날 알림 (1130 ⑨-2 · 1207-R R7)');
   {
-    const TEAM = 'hbTeam001', P = [{ id: 'pa', name: '가교역', roles: ['busan'], email: 'ga@ex.com' }, { id: 'pb', name: '나교역', roles: ['busan'], email: 'na@ex.com' }, { id: 'pc', name: '다교역', roles: ['preach'], email: 'da@ex.com' }];
-    const top = { team: ['ga@ex.com', 'na@ex.com', 'da@ex.com'], b18: { people: P, bnos: [{ id: 'n|2027-01|pb', d: ['2027-01-09'], ok: 3, at: 3 }] } };
+    const TEAM = 'hbTeam001', P = [{ id: 'pa', name: '가교역', roles: ['busan'], email: 'ga@ex.com' }, { id: 'pb', name: '나교역', roles: ['busan'], email: 'na@ex.com' }, { id: 'pc', name: '다교역', roles: ['preach'], email: 'da@ex.com' }, { id: 'pd', name: '라교역', roles: ['busan', 'offer'], email: 'ra@ex.com' }];
+    const top = { team: ['ga@ex.com', 'na@ex.com', 'da@ex.com', 'ra@ex.com'], b18: { people: P, bnok: [{ id: 'k|pb', t: '2027-02-21', at: 3 }] } };
     const sub = (email, o) => Object.assign({ team: TEAM, email, ok: true, on: true, tokens: { t1: { at: 1 } } }, o || {});
-    const NOW = ms('2026-12-21T10:01:00'), rem = R.nobRemind(NOW);
-    sc.eq('⑩ 때: 셋째 월요일 10시 창 · 열쇠 = 달|때 · 창 밖 null(읽지 않음)', [J(rem), R.nobRemind(ms('2026-12-21T11:00:00')), R.nobRemind(ms('2026-12-23T10:00:00'))], [{ ym: '2027-01', k: 'open', key: '2027-01|open' }, null, null]);
-    const D = (email, o, staff) => C.nobDecide(sub(email, o), 'u-' + email[0], top, staff || null, rem, NOW);
-    sc.eq('⑩ 보냄: 아직인 대상만 — 체크 완료(책) · 대상 밖(부산 안 맡음) · 팀 밖 · 확인 안 된 이메일 · 꺼짐 · 기기 없음 · 이미 보냄은 안 보냄',
-      [D('ga@ex.com').why, D('na@ex.com').why, D('da@ex.com').why, D('zz@ex.com').why, D('ga@ex.com', { ok: false }).why, D('ga@ex.com', { on: false }).why, D('ga@ex.com', { tokens: {} }).why, D('ga@ex.com', { nob: ['2027-01|open'] }).why],
+    const NOW = ms('2026-12-07T10:01:00'), rem = R.nobRemind(NOW);
+    sc.eq('⑩ 때: 날마다 10시 창 · 열쇠 = 그 날 · 창 밖 null(읽지 않음)', [J(rem), R.nobRemind(ms('2026-12-07T11:00:00')), R.nobRemind(ms('2026-12-08T09:59:00')), J(R.nobRemind(ms('2026-12-08T10:00:00')))],
+      [{ day: '2026-12-07', key: '2026-12-07' }, null, null, { day: '2026-12-08', key: '2026-12-08' }]);
+    const D = (email, o, staff, now, tp) => C.nobDecide(sub(email, o), 'u-' + email[0], tp || top, staff || null, now ? R.nobRemind(now) : rem, now || NOW);
+    sc.eq('⑩ 월요일 부산: 아직인 대상만 — 끝 날까지 봄(책 bnok) · 분당만 맡음(여는 날 아님) · 팀 밖 · 확인 안 된 이메일 · 꺼짐 · 기기 없음 · 오늘 이미 봄은 안 보냄',
+      [D('ga@ex.com').why, D('na@ex.com').why, D('da@ex.com').why, D('zz@ex.com').why, D('ga@ex.com', { ok: false }).why, D('ga@ex.com', { on: false }).why, D('ga@ex.com', { tokens: {} }).why, D('ga@ex.com', { nob: ['2026-12-07'] }).why],
       ['send', 'none', 'none', 'team', 'team', 'off', 'off', 'done']);
-    sc.eq('⑩ 교역자 칸에서 체크 완료(책에 아직 안 옮겨도) → 안 보냄 · 마감 전날 글', [D('ga@ex.com', {}, { email: 'ga@ex.com', nob: { '2027-01': { d: [], ok: 9, at: 9 } } }).why,
-      C.nobDecide(sub('ga@ex.com'), 'u-g', top, null, R.nobRemind(ms('2026-12-24T10:00:00')), ms('2026-12-24T10:00:00')).msg.body.split('\n')[0]], ['none', '내일(12/25(금))이 마감입니다.']);
     const msg = D('ga@ex.com').msg;
-    sc.eq('⑩ 글 · 누르면 그 판 · HB 주인도 대상이면 받음(책에 바로 적은 것으로 봄)', [msg.title, msg.link, C.nobDecide(Object.assign(sub('na@ex.com'), { team: 'hbOwner01' }), 'hbOwner01', top, null, rem, NOW).why, C.nobDecide(Object.assign(sub('ga@ex.com'), { team: 'hbOwner01' }), 'hbOwner01', top, null, rem, NOW).why],
-      ['1월 부산 불가한 날 체크', 'https://sweeter.my/rotation/?nob=2027-01', 'none', 'send']);
-    sc.eq('⑩ 본 열쇠는 12개까지 · 같은 열쇠 한 번', [C.nobKeys({ nob: ['2026-12|open', 'x'] }, '2027-01|open'), C.nobKeys({ nob: Array.from({ length: 15 }, (_, i) => 'k' + i) }, '2027-01|open').length, C.nobKeys({ nob: ['2027-01|open'] }, '2027-01|open')],
-      [['2026-12|open', 'x', '2027-01|open'], 12, ['2027-01|open']]);
+    sc.eq('⑩ 부산 글(HB 원문) · 누르면 부산 판', [msg.title, msg.body, msg.link], ['부산 불가한 날 체크', '2월 21일까지의 부산 일정 중 불가한 날짜를 오늘까지 체크해주세요.', 'https://sweeter.my/rotation/?nob=bs']);
+    sc.eq('⑩ 교역자 칸에서 끝 날까지 봄(책에 아직 안 옮겨도) → 안 보냄 · 화요일은 부산 안 보냄', [D('ga@ex.com', {}, { email: 'ga@ex.com', nob: { thru: { t: '2027-02-21', at: 9 } } }).why, D('ga@ex.com', {}, null, ms('2026-12-08T10:00:00')).why], ['none', 'none']);
+    const T10 = ms('2026-12-10T10:00:00'), T19 = ms('2026-12-19T10:00:00');
+    sc.eq('⑩ 분당: 여는 날(12/10) · 마감 전날(12/19)에 분당 맡는 아직인 분만 · 교역자 칸 완료면 안 보냄 · 그 사이 날은 안 보냄',
+      [D('da@ex.com', {}, null, T10).msg.body, D('da@ex.com', {}, null, T19).msg.body, D('ga@ex.com', {}, null, T10).why,
+       D('da@ex.com', {}, { email: 'da@ex.com', nob: { '2027-01': { p: [], pk: 9, pat: 9 } } }, T10).why, D('da@ex.com', {}, null, ms('2026-12-15T10:00:00')).why, D('da@ex.com', {}, null, T10).msg.link],
+      ['1월 분당 자리를 못 맡는 날을 12/20(주일)까지 체크해주세요.', '내일(12/20(주일))이 1월 분당 불가한 날 마감입니다.', 'none', 'none', 'none', 'https://sweeter.my/rotation/?nob=pg']);
+    const top2 = { team: top.team, b18: Object.assign({}, top.b18, { pnw: [{ id: 'w', o: 14, c: 18, at: 1 }] }) }, T14 = ms('2026-12-14T10:00:00');
+    const both = D('ra@ex.com', {}, null, T14, top2);
+    sc.eq('⑩ 팀마다 기간(책 pnw) · 둘 다 걸리면 한 통 두 줄 · HB 주인도 대상이면 받음(책에 바로 적은 것으로 봄)',
+      [D('da@ex.com', {}, null, T10, top2).why, D('da@ex.com', {}, null, T14, top2).why, both.msg.title, both.msg.body.split('\n').length, both.msg.link,
+       C.nobDecide(Object.assign(sub('na@ex.com'), { team: 'hbOwner01' }), 'hbOwner01', top, null, rem, NOW).why, C.nobDecide(Object.assign(sub('ga@ex.com'), { team: 'hbOwner01' }), 'hbOwner01', top, null, rem, NOW).why],
+      ['none', 'send', '불가한 날 체크', 2, 'https://sweeter.my/rotation/?nob=bs', 'none', 'send']);
+    sc.eq('⑩ 본 열쇠는 14개까지 · 같은 열쇠 한 번 · 옛 열쇠는 밀려 사라짐', [C.nobKeys({ nob: ['2027-01|open', 'x'] }, '2026-12-07'), C.nobKeys({ nob: Array.from({ length: 20 }, (_, i) => 'k' + i) }, '2026-12-07').length, C.nobKeys({ nob: ['2026-12-07'] }, '2026-12-07')],
+      [['2027-01|open', 'x', '2026-12-07'], 14, ['2026-12-07']]);
     sc.eq('⑩ HB 현황 /team: 이메일 · 켜짐만(주인 빼고 · 등록 번호 · 설정 안 내보냄)', J(C.teamList([{ uid: TEAM, d: sub('hb@ex.com') }, { uid: 'u1', d: sub('Na@ex.com') }, { uid: 'u2', d: sub('ga@ex.com', { on: false }) }, { uid: 'u3', d: sub('da@ex.com', { tokens: {} }) }], TEAM)),
       [{ email: 'da@ex.com', on: false }, { email: 'ga@ex.com', on: false }, { email: 'na@ex.com', on: true }]);
     const nb = SRV.slice(SRV.indexOf('async function nobOne'), SRV.indexOf('exports.rotaNob'));
@@ -212,7 +222,7 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
        (nb.match(/\.(set|update)\(/g) || []).length === 1 && /tx\.update\(ref\(uid\)/.test(nb)], [true, true, true, true, true, true, true]);
     const tm = SRV.slice(SRV.indexOf('p.endsWith("/team")'), SRV.indexOf('p.endsWith("/test")'));
     sc.eq('⑩ /team 은 팀 확인 뒤 · 주인만 · 판단은 core 한 벌(nob… 서버에 따로 없음) · gen 에 nob…', [SRV.indexOf('p.endsWith("/team")') > SRV.indexOf('teamCheck(who, team)'), /who\.uid !== team/.test(tm),
-      /function nob(Remind|Need|Msg)\b/.test(SRV + CORE), ['nobRemind', 'nobNeed', 'nobMsg', 'nobDue'].every(k => typeof R[k] === 'function')], [true, true, false, true]);
+      /function nob(Remind|Need|Msg)\b/.test(SRV + CORE), ['nobRemind', 'nobNeed', 'nobMsg', 'nobHorizon', 'pnoDue'].every(k => typeof R[k] === 'function')], [true, true, false, true]);
   }
 
   console.log('\n⑧ 앱');

@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-10';
+const APP_VERSION = 'v. 26-1207-11';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -630,76 +630,174 @@ function sexStayMiss(book, v) {
     if (bad.length) out.push({ pid, s: sx, bad }); }
   return out;
 }
-/* ---- 부산 불가한 날 (1130 ⑨-2, HB 12/1) ----
-   부산에 내려가는 교역자가 다음 달 '부산 불가한 날' 을 체크한다. 기한(앞 달 넷째 금요일) 안에 체크 안 하면 모두 가능으로 본다 — HB 는 그것으로 로테이션을 짠다.
-   부재(away)와 따로다: 부재는 분당 자리까지 막지만, 이것은 부산 일정만 본다.
-   자료: 책의 새 목록 bnos(한 줄 = 한 사람 × 한 달, id 'n|YYYY-MM|사람 id', d = 불가한 날들, ok = '체크 완료' 누른 때 — 불가 0개여도 누른다, 체크한 분 / 아직인 분을 가르는 유일한 근거).
-   사람 줄(people)에 칸을 더하지 않은 까닭은 토요 모임 · 성별과 같다(낡은 앱이 떨군다) → WRITE_FIELD 그대로(b18).
-   교역자는 자기 칸 staff/{uid} 의 nob = { 'YYYY-MM': { d, ok, at } } 에 적고 absorb 가 책으로 옮긴다(나중 것이 이김). HB 본인은 책에 바로.
-   날짜: 대상 달 = 셋째 월요일이 든 달의 다음 달 · 열림 = 앞 달 셋째 월요일 · 마감 = 앞 달 넷째 금요일(그 날까지). n째 요일은 그 달의 n번째 그 요일(nthOf 와 같은 셈).
+/* ---- 불가한 날 — 부산(매주) · 분당(한 달에 한 번) (1130 ⑨-2 → 1207-R R7, HB 12/7) ----
+   교역자가 못 맡는 날을 달력에서 누른다. 안 적으면 모두 가능으로 본다 — HB 는 그것으로 로테이션을 짠다.
+   부재(away)와 따로다: 부재는 부산 · 분당을 다 막지만, 부산 불가는 부산 일정만 · 분당 불가는 분당 자리만 본다.
+   ⚠️ 사람 줄(people) · 이미 있는 bnos 줄에 칸을 더하지 않는다(낡은 앱이 떨군다) → 새 목록만 · WRITE_FIELD 그대로(b18).
+
+   부산 (R7 바뀜 — KTX 표가 두 달 전에 열려 그 2주 전까지 받는다, HB 12/7):
+     날 = 책 bnos(한 줄 = 한 사람 × 한 달, id 'n|YYYY-MM|사람 id', d = 불가한 날들, ok = 예전 '그 달 체크 완료' 때 — 이제는 읽기만).
+     매주 월요일 m 에 '물을 끝 날' = nobHorizon(m) — m + 14일의 두 달 뒤 날, 그 날이거나 다음 주일(12/7 → 2/21).
+     체크 완료 = '그 날까지 봤음' → 책 새 목록 bnok(한 줄 = 한 사람, id 'k|사람 id', t = 날짜). 예전 ok 가 있는 달은 그 달 끝까지 본 것으로 읽는다(nobThru).
+   분당 (R7 새로 — 한 달에 한 번, HB 12/7):
+     날 = 책 새 목록 pnos(id 'q|YYYY-MM|사람 id', d · ok = 그 달 체크 완료 때). 대상 달 = 다음 달 · 기간 = 앞 달 o일 ~ c일
+     (책 새 목록 pnw 한 줄 'w' — HB 가 설정 창에서, 없으면 PNO_WIN 10 ~ 20).
+   교역자는 자기 칸 staff/{uid} 의 nob 에 적고 absorb 가 책으로 옮긴다: nob[YYYY-MM] = { d, ok, at(부산 날), p, pk, pat(분당 날 · 완료 · 고친 때) } · nob.thru = { t, at }.
+   보안 규칙은 staff 칸 맨 위 이름(nob)만 보므로 안의 칸이 늘어도 규칙은 그대로. HB 본인은 책에 바로.
    ⚠️ 서버(rotapush.js)와 한 벌 — 알림 때 · 대상 · 글은 rotation-core.gen.js 로 쓴다. */
-const NOB_H = '10:00';   // 알림 시각(한국) — 셋째 월요일 · 마감 전날(넷째 목요일)
+const NOB_H = '10:00';   // 알림 시각(한국) — 부산 = 매주 월요일 · 분당 = 여는 날 · 마감 전날
+const NOB_LEAD_D = 14, NOB_TRAIN_M = 2;   // KTX 표가 두 달 전에 열린다 · 그 2주 전까지 받는다
+const PNO_WIN = { o: 10, c: 20 };          // 분당 받는 기간 처음 값 — 앞 달 10일 ~ 20일
+const PNO_ROLES = ['preach', 'offer', 'lead', 'notice'];
 function nthDow(ym, dow, n) { const f = ym + '-01'; return addDays(f, ((dow - dowOf(f) + 7) % 7) + (n - 1) * 7); }
-function nobOpen(ym) { return nthDow(addMonths(ym, -1), 1, 3); }
-function nobDue(ym) { return nthDow(addMonths(ym, -1), 5, 4); }
-// 지금 체크할 달 — 오늘이 든 달의 다음 달(열리기 전에 미리 적어도 된다)
+function ymEnd(ym) { return addDays(addMonths(ym, 1) + '-01', -1); }
+// 지금 체크할 달(분당) — 오늘이 든 달의 다음 달(열리기 전에 미리 적어도 된다)
 function nobTarget(today) { return addMonths(String(today).slice(0, 7), 1); }
 function bnoId(ym, pid) { return 'n|' + ym + '|' + String(pid || ''); }
+function pnoId(ym, pid) { return 'q|' + ym + '|' + String(pid || ''); }
+function bnokId(pid) { return 'k|' + String(pid || ''); }
 function nobDays(a, ym) { return [...new Set((Array.isArray(a) ? a : []).filter(x => isYmd(x) && (!ym || x.slice(0, 7) === ym)))].sort().slice(0, 31); }
-function normBno(o) {
+function normNoRow(o, pre) {
   if (!o || typeof o !== 'object') return null;
-  const m = /^n\|(\d{4}-\d\d)\|([A-Za-z0-9_-]{1,40})$/.exec(String(o.id || '')); if (!m || !YM_RE.test(m[1])) return null;
+  const m = new RegExp('^' + pre + '\\|(\\d{4}-\\d\\d)\\|([A-Za-z0-9_-]{1,40})$').exec(String(o.id || '')); if (!m || !YM_RE.test(m[1])) return null;
   const b = base(o); b.ym = m[1]; b.p = m[2]; if (b.del) return b;
   b.d = nobDays(o.d, m[1]); b.ok = num(o.ok);
   return b.d.length || b.ok ? b : null;
 }
+function normBno(o) { return normNoRow(o, 'n'); }
+function normPno(o) { return normNoRow(o, 'q'); }
+function normBnok(o) {
+  if (!o || typeof o !== 'object') return null;
+  const m = /^k\|([A-Za-z0-9_-]{1,40})$/.exec(String(o.id || '')); if (!m) return null;
+  const b = base(o); b.p = m[1]; if (b.del) return b;
+  return isYmd(o.t) ? Object.assign(b, { t: o.t }) : null;
+}
+function normPnw(o) {
+  if (!o || typeof o !== 'object' || o.id !== 'w') return null;
+  const b = base(o); if (b.del) return b;
+  const d = (x, f) => { x = Math.round(Number(x)); return x >= 1 && x <= 28 ? x : f; };
+  b.o = d(o.o, PNO_WIN.o); b.c = d(o.c, PNO_WIN.c); if (b.c < b.o) b.c = b.o;
+  return b;
+}
 function nobRec(book, pid, ym) { return ((book && book.bnos) || []).find(x => x.id === bnoId(ym, pid) && !x.del) || null; }
-// 그 날 그 사람이 부산 불가인가 — 적은 날이면(체크 완료 전이어도) 그 줄
+function pnoRec(book, pid, ym) { return ((book && book.pnos) || []).find(x => x.id === pnoId(ym, pid) && !x.del) || null; }
+// 그 날 그 사람이 부산 · 분당 불가인가 — 적은 날이면(체크 완료 전이어도) 그 줄
 function nobOn(book, pid, date) { const r = isYmd(date) ? nobRec(book, pid, date.slice(0, 7)) : null; return r && r.d.includes(date) ? r : null; }
-// 체크 대상 — 부산을 맡는 교역자(성도 인도자 · 담임 · 초청 빼고), 이름순
-function nobTargets(book) { return live(book && book.people).filter(p => !p.kind && (p.roles || []).includes('busan')).sort((a, b) => a.name.localeCompare(b.name, 'ko')); }
-// 상태 셋 — done 체크 완료 · wait 아직(마감 전) · late 기한 지남(= 모두 가능으로 봄)
-function nobState(book, pid, ym, today) { const r = nobRec(book, pid, ym); return r && r.ok ? 'done' : today > nobDue(ym) ? 'late' : 'wait'; }
-// 한 달 현황 — HB 판 · 띠. rows = [{ p, st, n(불가 날 수), mail(계정 이메일 있음) }]
-function nobStatus(book, ym, today) {
-  const rows = nobTargets(book).map(p => { const r = nobRec(book, p.id, ym); return { p, st: nobState(book, p.id, ym, today), n: r ? r.d.length : 0, mail: !!p.email }; });
-  return { ym, open: nobOpen(ym), due: nobDue(ym), rows, done: rows.filter(r => r.st === 'done').length, total: rows.length };
+function pnoOn(book, pid, date) { const r = isYmd(date) ? pnoRec(book, pid, date.slice(0, 7)) : null; return r && r.d.includes(date) ? r : null; }
+// 대상 — 부산: 부산 맡는 교역자 · 분당: 분당 자리(설교 · 헌금 · 예배인도 · 광고) 하나라도 맡는 교역자. 성도 인도자 · 담임 · 초청은 뺌, 이름순
+const byName = (a, b) => a.name.localeCompare(b.name, 'ko');
+function nobTargets(book) { return live(book && book.people).filter(p => !p.kind && (p.roles || []).includes('busan')).sort(byName); }
+function pnoTargets(book) { return live(book && book.people).filter(p => !p.kind && (p.roles || []).some(r => PNO_ROLES.includes(r))).sort(byName); }
+
+// ── 부산(매주) ──
+// 그 주 월요일에 물을 끝 날 — 월요일 + 14일의 두 달 뒤 날(그 달에 없으면 달 끝), 그 날이거나 다음 주일
+function nobHorizon(today) {
+  const t = addDays(monOf(today), NOB_LEAD_D), ym = addMonths(t.slice(0, 7), NOB_TRAIN_M), end = ymEnd(ym);
+  const d = ym + '-' + t.slice(8) > end ? end : ym + '-' + t.slice(8);
+  return addDays(d, (7 - dowOf(d)) % 7);
 }
-// 띠를 보일까 — 열림 ~ 마감(그 날까지)이고 아직이면
-function nobBand(book, pid, today) { const ym = nobTarget(today); if (!pid || !nobTargets(book).some(p => p.id === pid)) return null;
-  return today >= nobOpen(ym) && today <= nobDue(ym) && nobState(book, pid, ym, today) === 'wait' ? { ym, due: nobDue(ym) } : null; }
-// 하루 누르기 — 있으면 빼고 없으면 더함. 주말 한 번에(sat · sun 둘 다 있으면 둘 다 뺌)
+// 어디까지 봤나 — bnok 의 t 와 예전 '그 달 체크 완료'(ok) 의 달 끝 중 늦은 것. 없으면 ''
+function nobThru(book, pid) {
+  let t = ''; const k = ((book && book.bnok) || []).find(x => x.id === bnokId(pid) && !x.del); if (k && k.t > t) t = k.t;
+  for (const r of (book && book.bnos) || []) if (!r.del && r.ok && r.p === pid) { const e = ymEnd(r.ym); if (e > t) t = e; }
+  return t;
+}
+// 상태 셋 — done(물을 끝 날까지 봤음) · wait(월요일 — 오늘이 마감) · late(화 ~ 주일 — 이번 주 마감이 지남, 안 적은 주말은 모두 가능)
+function nobState(book, pid, today) { return nobThru(book, pid) >= nobHorizon(today) ? 'done' : dowOf(today) === 1 ? 'wait' : 'late'; }
+// 이 사람이 적은 부산 불가한 날 — 오늘부터 끝 날까지
+function nobAhead(book, pid, today, to) { return ((book && book.bnos) || []).filter(r => !r.del && r.p === pid).flatMap(r => r.d).filter(d => d >= today && (!to || d <= to)).sort(); }
+// 현황 — HB 판 · 띠. rows = [{ p, st, n(오늘 ~ 끝 날 불가 수), mail }]
+function nobStatus(book, today) {
+  const to = nobHorizon(today);
+  const rows = nobTargets(book).map(p => ({ p, st: nobState(book, p.id, today), n: nobAhead(book, p.id, today, to).length, mail: !!p.email }));
+  return { to, mon: monOf(today), rows, done: rows.filter(r => r.st === 'done').length, total: rows.length };
+}
+// 띠를 보일까 — 대상이고 아직이면(월요일이 지나도 — '지금이라도')
+function nobBand(book, pid, today) { if (!pid || !nobTargets(book).some(p => p.id === pid) || nobState(book, pid, today) === 'done') return null;
+  return { to: nobHorizon(today), mon: monOf(today), late: dowOf(today) !== 1 }; }
+// HB 책에 바로 — 체크 완료(그 날까지 봤음). 같은 값이면 false
+function nobThruPut(book, pid, t, by, now) {
+  if (!book.bnok) book.bnok = []; if (!isYmd(t)) return false;
+  const cur = book.bnok.find(x => x.id === bnokId(pid) && !x.del); if (cur && cur.t === t) return false;
+  return put(book, 'bnok', { id: bnokId(pid), t }, by, now);
+}
+
+// ── 분당(한 달에 한 번) ──
+function pnoWin(book) { const w = ((book && book.pnw) || []).find(x => x.id === 'w' && !x.del); return w ? { o: w.o, c: w.c } : { o: PNO_WIN.o, c: PNO_WIN.c }; }
+function pnoDay(book, ym, k) { return addMonths(ym, -1) + '-' + String(pnoWin(book)[k]).padStart(2, '0'); }
+function pnoOpen(book, ym) { return pnoDay(book, ym, 'o'); }
+function pnoDue(book, ym) { return pnoDay(book, ym, 'c'); }
+function pnoState(book, pid, ym, today) { const r = pnoRec(book, pid, ym); return r && r.ok ? 'done' : today > pnoDue(book, ym) ? 'late' : 'wait'; }
+function pnoStatus(book, ym, today) {
+  const rows = pnoTargets(book).map(p => { const r = pnoRec(book, p.id, ym); return { p, st: pnoState(book, p.id, ym, today), n: r ? r.d.length : 0, mail: !!p.email }; });
+  return { ym, open: pnoOpen(book, ym), due: pnoDue(book, ym), rows, done: rows.filter(r => r.st === 'done').length, total: rows.length };
+}
+// 띠 — 여는 날 ~ 마감(그 날까지)이고 아직이면
+function pnoBand(book, pid, today) { const ym = nobTarget(today); if (!pid || !pnoTargets(book).some(p => p.id === pid)) return null;
+  return today >= pnoOpen(book, ym) && today <= pnoDue(book, ym) && pnoState(book, pid, ym, today) === 'wait' ? { ym, due: pnoDue(book, ym) } : null; }
+// 받는 기간 바꾸기(HB 설정 창) — 1 ~ 28일, 마감이 여는 날보다 앞이면 같은 날로
+function pnoWinPut(book, o, c, by, now) {
+  if (!book.pnw) book.pnw = []; const n = normPnw({ id: 'w', o, c }), cur = pnoWin(book);
+  if (n.o === cur.o && n.c === cur.c) return false;
+  return put(book, 'pnw', { id: 'w', o: n.o, c: n.c }, by, now);
+}
+
+// ── 둘 다 ──
+// 하루 누르기 — 있으면 빼고 없으면 더함. 여럿(주말 · 그 요일 모두) 한 번에: 모두 있으면 모두 뺌
 function nobToggle(days, dates) { const s = new Set(days || []), all = dates.every(d => s.has(d)); for (const d of dates) { if (all) s.delete(d); else s.add(d); } return [...s].sort(); }
-// 그 달의 주말(토 · 주일 짝) — 달 경계에서 잘린 짝은 한 날만
-function nobWeekends(ym) { const out = []; for (let d = ym + '-01'; d.slice(0, 7) === ym; d = addDays(d, 1)) {
-  if (dowOf(d) === 0 && d === ym + '-01') out.push([d]); else if (dowOf(d) === 6) out.push([d, addDays(d, 1)].filter(x => x.slice(0, 7) === ym)); } return out; }
-// HB 책에 바로 적기(HB 본인) — 같은 값이면 false
-function nobPut(book, pid, ym, d, ok, by, now) {
-  if (!book.bnos) book.bnos = []; const cur = nobRec(book, pid, ym), dd = nobDays(d, ym), o = num(ok);
+// 그 달의 주말 — 토 · 주일 짝(달 경계에서 잘린 짝은 한 날만). 그 주말에 든 부산 일정이 금토일이면 금토일(그 달 안의 날만, R7 HB 12/7)
+function nobWeekends(ym, book) { const out = [], vs = live(book && book.visits);
+  for (let d = ym + '-01'; d.slice(0, 7) === ym; d = addDays(d, 1)) {
+    if (dowOf(d) === 0 && d === ym + '-01') { out.push([d]); continue; }
+    if (dowOf(d) !== 6) continue;
+    let w = [d, addDays(d, 1)];
+    const v = vs.find(x => stayDates(x).includes(d) && stayDates(x).includes(addDays(d, -1)));
+    if (v) w = [...new Set(stayDates(v).filter(x => x >= addDays(d, -1) && x <= addDays(d, 1)).concat(w))].sort();
+    out.push(w.filter(x => x.slice(0, 7) === ym)); }
+  return out; }
+// 그 달의 그 요일 모두(분당 '주일 모두 · 수요 모두 · 금요 모두')
+function nobDowAll(ym, dow) { const out = []; for (let d = ym + '-01'; d.slice(0, 7) === ym; d = addDays(d, 1)) if (dowOf(d) === dow) out.push(d); return out; }
+// HB 책에 바로 적기(HB 본인) — list 'bnos'(부산 날 — ok 는 예전 값 그대로) · 'pnos'(분당 날 · 완료). 같은 값이면 false
+function nobPut(book, pid, ym, d, ok, by, now, list) {
+  list = list === 'pnos' ? 'pnos' : 'bnos'; if (!book[list]) book[list] = [];
+  const idf = list === 'pnos' ? pnoId : bnoId, cur = (list === 'pnos' ? pnoRec : nobRec)(book, pid, ym), dd = nobDays(d, ym), o = num(ok);
   if (cur && JSON.stringify(cur.d) === JSON.stringify(dd) && !!cur.ok === !!o) return false;
-  if (!dd.length && !o) return cur ? drop(book, 'bnos', bnoId(ym, pid), by, now) : false;
-  return put(book, 'bnos', { id: bnoId(ym, pid), d: dd, ok: o }, by, now);
+  if (!dd.length && !o) return cur ? drop(book, list, idf(ym, pid), by, now) : false;
+  return put(book, list, { id: idf(ym, pid), d: dd, ok: o }, by, now);
 }
-// 알림 때 — 그 달(지금 체크할 달 ym)의 두 번: open = 셋째 월요일 10시 · eve = 마감 전날(넷째 목요일) 10시. 틱이 늦어도 RP_LATE 안이면.
-//   → { ym, k, key } | null (key = 같은 달 한 번씩 — rotapush 문서 nobSent 에 둔다)
+// 알림 때 — 날마다 10시(틱이 늦어도 RP_LATE 안이면). 무엇을 보낼지는 그 팀 책을 읽은 뒤 nobNeed 가 정한다(분당 기간이 팀마다 달라서)
+//   → { day, key } | null (key = 그 날 — rotapush 문서 nob 에 둬 같은 날 한 번)
 function nobRemind(now) {
-  const today = rpYmd(now), ym = nobTarget(today);
-  for (const [k, d] of [['open', nobOpen(ym)], ['eve', addDays(nobDue(ym), -1)]]) { const at = rpMs(d, NOB_H); if (now >= at && now < at + RP_LATE) return { ym, k, key: ym + '|' + k }; }
-  return null;
+  const today = rpYmd(now), at = rpMs(today, NOB_H);
+  return now >= at && now < at + RP_LATE ? { day: today, key: today } : null;
 }
-// 그분께 보낼까 — 대상(부산 맡는 교역자)이고 아직이면. staff = 그분의 staff 칸(HB 는 null — 책에 바로 적음). 책 줄과 칸 중 나중 것
-function nobNeed(book, email, staff, ym, today) {
-  book = normBook(book); const p = personByEmail(book, email); if (!p || !nobTargets(book).some(x => x.id === p.id)) return false;
-  const s = normStaff(staff), e = s && s.nob && s.nob[ym], r = nobRec(book, p.id, ym);
-  const ok = e && (!r || e.at > r.at) ? e.ok : r ? r.ok : 0;
-  return !ok && today <= nobDue(ym);
+// 그분께 보낼 것 — staff = 그분의 staff 칸(HB 는 null — 책에 바로 적음). 책 줄과 칸 중 나중 것(부산 끝 날은 늦은 것)
+//   → { bs: 물을 끝 날 | '', pg: 대상 달 | '', k: 'open' | 'eve' | '', due } — 둘 다 비면 안 보냄
+function nobNeed(book, email, staff, today) {
+  book = normBook(book); const p = personByEmail(book, email), out = { bs: '', pg: '', k: '', due: '' }; if (!p) return out;
+  const s = normStaff(staff), sn = (s && s.nob) || {};
+  if (dowOf(today) === 1 && nobTargets(book).some(x => x.id === p.id)) {
+    const to = nobHorizon(today), st = sn.thru && sn.thru.t > nobThru(book, p.id) ? sn.thru.t : nobThru(book, p.id);
+    if (st < to) out.bs = to;
+  }
+  const ym = nobTarget(today), o = pnoOpen(book, ym), due = pnoDue(book, ym), k = today === o ? 'open' : today === addDays(due, -1) ? 'eve' : '';
+  if (k && pnoTargets(book).some(x => x.id === p.id)) {
+    const e = sn[ym], r = pnoRec(book, p.id, ym), ok = e && e.pat && (!r || e.pat > r.at) ? e.pk : r ? r.ok : 0;
+    if (!ok) { out.pg = ym; out.k = k; out.due = due; }
+  }
+  return out;
 }
-function nobMsg(ym, k) {
-  const m = +ym.slice(5, 7), due = nobDue(ym), dl = mdOf(due) + '(' + DOWS[dowOf(due)] + ')';
-  return { title: m + '월 부산 불가한 날 체크', body: (k === 'eve' ? '내일(' + dl + ')이 마감입니다.\n' : '') + m + '월에 부산에 못 내려가는 날을 눌러 주세요.\n없으면 [체크 완료] 만 눌러 주세요.' + (k === 'eve' ? '' : '\n마감 ' + dl + ' — 지나면 모두 가능으로 봅니다.'),
-    link: RP_APP + '?nob=' + ym, tag: 'rota-nob-' + ym };
+const dmd = (d) => +d.slice(5, 7) + '월 ' + +d.slice(8) + '일';
+function nobMsg(need) {
+  const bs = need.bs ? dmd(need.bs) + '까지의 부산 일정 중 불가한 날짜를 오늘까지 체크해주세요.' : '';
+  let pg = '';
+  if (need.pg) { const m = +need.pg.slice(5, 7), dl = mdOf(need.due) + '(' + DOWS[dowOf(need.due)] + ')';
+    pg = need.k === 'eve' ? '내일(' + dl + ')이 ' + m + '월 분당 불가한 날 마감입니다.' : m + '월 분당 자리를 못 맡는 날을 ' + dl + '까지 체크해주세요.'; }
+  if (!bs && !pg) return null;
+  return { title: bs && pg ? '불가한 날 체크' : bs ? '부산 불가한 날 체크' : +need.pg.slice(5, 7) + '월 분당 불가한 날 체크', body: [bs, pg].filter(Boolean).join('\n'),
+    link: RP_APP + '?nob=' + (bs ? 'bs' : 'pg'), tag: 'rota-nob-' + (bs ? 'bs' : 'pg') };   // 부산 · 분당 알림이 서로 덮지 않게(같은 갈래는 새 것이 옛 것을 덮음)
 }
-function nobLinkRead(search) { const q = /[?&]nob=(\d{4}-\d{2})\b/.exec(String(search || '')); return q && YM_RE.test(q[1]) ? q[1] : ''; }
+function nobLinkRead(search) { const q = /[?&]nob=(bs|pg)\b/.exec(String(search || '')); return q ? q[1] : ''; }
 // 모임 목록 — 저장된 것이 하나도 없으면(지운 표지도 없으면) 처음 셋
 function satList(book) {
   const own = book.satm || [];
@@ -838,7 +936,7 @@ function bulOf(book, ym) {
   if (at < 0) { const a = live(book.people).find(p => p.id === set.p); if (!a) return ''; at = ord.filter(p => p.name.localeCompare(a.name, 'ko') < 0).length - 1; }   // 순번에서 빠진 분이면 그 이름 다음 분부터
   return ord[(((at + monthDiff(set.ym, ym)) % ord.length) + ord.length) % ord.length].id;
 }
-const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend, bnos: normBno, bkm: normBkm, sbk: normSbk };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②) · bnos = 부산 불가한 날(1130 ⑨-2) · bkm · sbk = 숙소 예약처 목록 · 고른 값(1207-R R4)
+const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend, bnos: normBno, bkm: normBkm, sbk: normSbk, pnos: normPno, bnok: normBnok, pnw: normPnw };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②) · bnos = 부산 불가한 날(1130 ⑨-2) · bkm · sbk = 숙소 예약처 목록 · 고른 값(1207-R R4) · pnos · bnok · pnw = 분당 불가한 날 · 부산 '어디까지 봤나' · 분당 받는 기간(1207-R R7)
 function normBook(o) {
   const b = { v: 1, at: num(o && o.at) };
   for (const [k, fn] of Object.entries(LISTS)) {
@@ -917,10 +1015,12 @@ function normStaff(o) {
     if (Object.keys(n).length) s.visits[k] = n;
   }
   for (const f of ['away', 'can']) if (Array.isArray(o[f]) && num(o[f + 'At'])) { s[f] = ranges(o[f]); s[f + 'At'] = num(o[f + 'At']); }
-  // 부산 불가한 날 (1130 ⑨-2) — nob = { 'YYYY-MM': { d, ok, at } }, 최근 여섯 달까지
+  // 불가한 날 (1130 ⑨-2 · 1207-R R7) — nob = { 'YYYY-MM': { d, ok, at(부산) · p, pk, pat(분당) }, thru: { t, at }(부산 어디까지 봤나) }, 달은 최근 여섯
   const nb = o.nob && typeof o.nob === 'object' && !Array.isArray(o.nob) ? o.nob : null;
-  if (nb) for (const ym of Object.keys(nb).filter(k => YM_RE.test(k)).sort().slice(-6)) { const e = nb[ym]; if (!e || typeof e !== 'object' || !num(e.at)) continue;
-    (s.nob = s.nob || {})[ym] = { d: nobDays(e.d, ym), ok: num(e.ok), at: num(e.at) }; }
+  if (nb) for (const ym of Object.keys(nb).filter(k => YM_RE.test(k)).sort().slice(-6)) { const e = nb[ym]; if (!e || typeof e !== 'object' || !(num(e.at) || num(e.pat))) continue;
+    const n = { d: nobDays(e.d, ym), ok: num(e.ok), at: num(e.at) }; if (num(e.pat)) Object.assign(n, { p: nobDays(e.p, ym), pk: num(e.pk), pat: num(e.pat) });
+    (s.nob = s.nob || {})[ym] = n; }
+  if (nb && nb.thru && typeof nb.thru === 'object' && isYmd(nb.thru.t) && num(nb.thru.at)) (s.nob = s.nob || {}).thru = { t: nb.thru.t, at: num(nb.thru.at) };
   return s;
 }
 // 교역자 칸들 → 책. 바뀐 줄 id 를 함께 돌려준다(바뀐 게 없으면 같은 책). 넣는 책은 고치지 않는다.
@@ -930,7 +1030,7 @@ function absorb(book, staffs) {
   const best = {};   // '목록|줄 id' → { 칸: { val, at, by } } — 모두 모은 뒤 한 번에 넣는다(교역자 순서와 상관없이 같은 결과)
   const shows = {};  // 부산 상영(C4b): 주일 줄 id → { bs, at, by } — 줄 하나에 칸 하나라 줄의 고친 때(at)로 겨룬다
   const txs = {};    // 전달용 텍스트(1117-Z 4): 주일 줄 id → { tx, at, by } — 상영과 같은 사람 · 같은 겨룸
-  const nobs = {};   // 부산 불가한 날(1130 ⑨-2): 줄 id 'n|달|사람' → { d, ok, at, by } — 그 이메일의 사람 줄만 · 줄의 고친 때(at)로 겨룬다
+  const nobs = {};   // 불가한 날(1130 ⑨-2 · R7): 줄 id 'n|달|사람'(부산) · 'q|달|사람'(분당) · 'k|사람'(부산 어디까지) → { …, at, by } — 그 이메일의 사람 줄만 · 줄의 고친 때(at)로 겨룬다
   const offer = (list, row, f, val, at, by) => {
     if (!(at > (row[f + 'At'] || 0))) return;
     const k = list + '|' + row.id, b = best[k] || (best[k] = {});
@@ -940,8 +1040,12 @@ function absorb(book, staffs) {
     const s = normStaff(raw); if (!s) continue;
     const p = byEmail[s.email]; if (!p) continue;   // 사람 탭에 그 이메일이 없으면 받지 않는다
     for (const f of ['away', 'can']) if (s[f + 'At']) offer('people', p, f, s[f], s[f + 'At'], p.id);
-    for (const ym of Object.keys(s.nob || {})) { const e = s.nob[ym], id = bnoId(ym, p.id), cur = book.bnos.find(x => x.id === id), b = nobs[id];
-      if (e.at > ((cur && cur.at) || 0) && (!b || e.at > b.at)) nobs[id] = { d: e.d, ok: e.ok, at: e.at, by: p.id }; }
+    const nobOffer = (list, id, row) => { const cur = book[list].find(x => x.id === id), b = nobs[id];
+      if (row.at > ((cur && cur.at) || 0) && (!b || row.at > b.at)) nobs[id] = Object.assign({ list, by: p.id }, row); };
+    for (const ym of Object.keys(s.nob || {})) { if (!YM_RE.test(ym)) continue; const e = s.nob[ym];
+      if (e.at) nobOffer('bnos', bnoId(ym, p.id), { d: e.d, ok: e.ok, at: e.at });
+      if (e.pat) nobOffer('pnos', pnoId(ym, p.id), { d: e.p, ok: e.pk, at: e.pat }); }
+    if (s.nob && s.nob.thru) nobOffer('bnok', bnokId(p.id), { t: s.nob.thru.t, at: s.nob.thru.at });
     for (const vid of Object.keys(s.visits)) {
       const v = book.visits.find(x => x.id === vid); if (!v || v.del) continue;
       const mine = v.who.includes(p.id), bulMe = !!vSun(v) && bulOf(book, vSun(v).slice(0, 7)) === p.id;   // 그 달 주보 담당은 상영만 (1117-Z 2c)
@@ -972,10 +1076,11 @@ function absorb(book, staffs) {
     const n = b.tx.trim() ? normAdtx({ id, at: b.at, by: 'staff:' + b.by, tx: b.tx }) : { id, at: b.at, by: 'staff:' + b.by, del: true, sun: id.slice(2) };
     if (!n || (n.del && (!cur || cur.del))) continue;   // 없는 글을 되돌리기는 할 일이 없다
     book.adtx = book.adtx.filter(x => x.id !== id).concat(n).sort((a, c) => (a.id < c.id ? -1 : 1)); book.at = Math.max(book.at || 0, n.at); changed.push(id); }
-  for (const id of Object.keys(nobs).sort()) { const b = nobs[id], cur = book.bnos.find(x => x.id === id);
-    const n = normBno({ id, at: b.at, by: 'staff:' + b.by, d: b.d, ok: b.ok }) || { id, at: b.at, by: 'staff:' + b.by, del: true, ym: id.slice(2, 9), p: id.slice(10) };   // 모두 비우면 지우기 표지
+  for (const id of Object.keys(nobs).sort()) { const b = nobs[id], L = b.list, cur = book[L].find(x => x.id === id);
+    const tomb = L === 'bnok' ? { p: id.slice(2) } : { ym: id.slice(2, 9), p: id.slice(10) };
+    const n = LISTS[L]({ id, at: b.at, by: 'staff:' + b.by, d: b.d, ok: b.ok, t: b.t }) || Object.assign({ id, at: b.at, by: 'staff:' + b.by, del: true }, tomb);   // 모두 비우면 지우기 표지
     if (n.del && (!cur || cur.del)) continue;
-    book.bnos = book.bnos.filter(x => x.id !== id).concat(n).sort((a, c) => (a.id < c.id ? -1 : 1)); book.at = Math.max(book.at || 0, n.at); changed.push(id); }
+    book[L] = book[L].filter(x => x.id !== id).concat(n).sort((a, c) => (a.id < c.id ? -1 : 1)); book.at = Math.max(book.at || 0, n.at); changed.push(id); }
   return { book, changed };
 }
 /* ---- 숙소 금액 · 취소 기한은 HB 전용 (1117-Z 1, HB 11/17) ----
@@ -1017,6 +1122,8 @@ function staffPatch(email, kind, key, val, now) {
   if (kind === 'tx') { const t = adtxClean(val); return { email, at: now, visits: { [key]: { tx: t.trim() ? t : '', txAt: now } } }; }   // 전달용 텍스트 — '' = 원래 글로 (1117-Z 4)
   if (kind === 'away' || kind === 'can') return { email, at: now, [kind]: val, [kind + 'At']: now };
   if (kind === 'nob') return YM_RE.test(key) ? { email, at: now, nob: { [key]: { d: nobDays(val && val.d, key), ok: num(val && val.ok), at: now } } } : null;   // 부산 불가한 날 (1130 ⑨-2) — 그 달 한 칸
+  if (kind === 'pno') return YM_RE.test(key) ? { email, at: now, nob: { [key]: { p: nobDays(val && val.d, key), pk: num(val && val.ok), pat: now } } } : null;   // 분당 불가한 날 (R7) — 같은 달 칸 안 p · pk · pat(합치기가 부산 칸을 남긴다)
+  if (kind === 'nobt') return isYmd(val) ? { email, at: now, nob: { thru: { t: val, at: now } } } : null;   // 부산 체크 완료 = 그 날까지 봤음 (R7)
   if (kind === 'ui') return { email, at: now, ui: normUi(Object.assign({}, val, { at: now }), true) };   // 내 화면 취향 — 책에는 안 들어간다 (R8b)
   return null;
 }
@@ -1057,7 +1164,8 @@ function drop(book, list, id, by, now) {
   if (list === 'buls') t.ym = id.slice(2);
   if (list === 'opts') t.type = id.split('|')[1];
   if (list === 'sats') t.date = id.split('|')[1];
-  if (list === 'bnos') { t.ym = id.slice(2, 9); t.p = id.slice(10); }
+  if (list === 'bnos' || list === 'pnos') { t.ym = id.slice(2, 9); t.p = id.slice(10); }
+  if (list === 'bnok') t.p = id.slice(2);
   book[list] = book[list].map(x => (x.id === id ? t : x)); book.at = Math.max(book.at || 0, now);
   return true;
 }
@@ -1227,6 +1335,8 @@ function conflicts(book, from, to, today, ext) {
   for (const v of vs) for (const pid of v.who) { const d = stayDates(v).find(x => inR(x) && awayOn(book, pid, x)); if (d) out.push({ level: 'bad', kind: 'away', date: d, pid, visit: v.id, note: awayOn(book, pid, d).note || '' }); }
   // 부산 불가한 날(빨강, 1130 ⑨-2) — 본인이 적은 날이 머무는 날에 들면. 부재와 따로(분당 자리는 안 봄)
   for (const v of vs) for (const pid of v.who) { const ds = stayDates(v).filter(x => inR(x) && nobOn(book, pid, x)); if (ds.length) out.push({ level: 'bad', kind: 'bno', date: ds[0], pid, visit: v.id, days: ds }); }
+  // 분당 불가한 날(빨강, 1207-R R7) — 본인이 적은 날에 분당 자리를 맡음. 부산 일정은 안 봄
+  for (const s of ss) if (inR(s.date)) for (const pid of s.who) if (pnoOn(book, pid, s.date)) out.push({ level: 'bad', kind: 'pno', date: s.date, pid, slot: s.id });
   for (const s of ss) if (inW(s.date)) for (const pid of s.who) {
     const p = pm[pid];
     if (!p || p.del) out.push({ level: 'warn', kind: 'gone', date: s.date, pid, slot: s.id });
@@ -1262,6 +1372,7 @@ function conflictText(book, c, pm) {
     case 'twice': return `${nm} — 두 주 연속 부산 (${mdOf(c.prev)} · ${mdOf(c.date)})`;
     case 'stay': return `${mdOf(c.date)} 부산 숙소가 아직 정해지지 않았습니다`;
     case 'bno': return `${nm} — ${c.days.map(mdOf).join(' · ')} 부산 불가로 적었는데 부산 일정`;
+    case 'pno': return `${nm} — ${mdOf(c.date)}(${DOWS[dowOf(c.date)]}) 분당 불가로 적었는데 분당 ${lab}`;
     case 'away': return `${nm} — ${mdOf(c.date)} 부재${c.note ? '(' + c.note + ')' : ''}인데 ${c.slot ? '분당 ' + lab : '부산 일정'}`;
     case 'pin': return `${nm} — ${c.tag} 주에는 분당에 있어야 하는데 부산 일정 (${mdOf(c.date)})`;
     case 'staff': return `${mdOf(c.date)} 극동방송 주인데 동행 스텝이 비어 있습니다`;
@@ -1373,6 +1484,7 @@ function levelMap(list) {
 // 고르기 판: 그 사람을 이 자리(들)에 넣으면 무엇이 걸리나 (부산에 있음 / 맡지 않는 일 · 예배)
 function pickNote(book, pid, date, role, svcs, ext) {
   const a = awayOn(book, pid, date); if (a) return { level: 'bad', text: '부재' + (a.note ? ' · ' + a.note : '') };
+  if (pnoOn(book, pid, date)) return { level: 'bad', text: '분당 불가 ' + mdOf(date) };   // 1207-R R7 — 막지 않고 보이기만
   const v = busyOn(book, pid, date); if (v) return { level: 'bad', text: mdOf(v.date) + ' 부산' };
   for (const sv of (svcs || []).filter(x => x === 'sun2' || x === 'll')) {   // 같은 예배 예배인도 ↔ 헌금인도 (1129 D)
     if (role === 'lead') { const o = (book.slots || []).find(x => x.id === slotId(date, sv, 'offer') && !x.del); if (o && (o.who || []).includes(pid)) return { level: 'bad', text: svcI(sv).short + ' 헌금인도' }; }
@@ -1431,7 +1543,7 @@ function propose(book, ym, force) {
   const used = (role) => { const m = {}; for (const s of live(work.slots)) if (s.role === role && s.date.slice(0, 7) === ym) for (const pid of s.who) { m[pid] = m[pid] || { n: new Set(), last: '' }; m[pid].n.add(s.date); if (s.date > m[pid].last) m[pid].last = s.date; } return m; };
   const pick = (svcs, role, date, not) => {
     const u = used(role);
-    const c = everyone.filter(p => svcs.every(sv => canDo(p, sv, role, date)) && !(not || []).includes(p.id) && !busyOn(work, p.id, date) && !awayOn(work, p.id, date));
+    const c = everyone.filter(p => svcs.every(sv => canDo(p, sv, role, date)) && !(not || []).includes(p.id) && !busyOn(work, p.id, date) && !awayOn(work, p.id, date) && !pnoOn(work, p.id, date));   // 분당 불가한 날(R7)도 뺀다
     c.sort((a, b) => (!!canOn(work, b.id, date) - !!canOn(work, a.id, date)) || ((u[a.id] ? u[a.id].n.size : 0) - (u[b.id] ? u[b.id].n.size : 0)) || ((u[a.id] ? u[a.id].last : '') < (u[b.id] ? u[b.id].last : '') ? -1 : (u[a.id] ? u[a.id].last : '') > (u[b.id] ? u[b.id].last : '') ? 1 : 0) || a.name.localeCompare(b.name, 'ko'));
     return c;
   };
@@ -1541,8 +1653,8 @@ function ddText(n) { return n === 0 ? '오늘' : n > 0 ? 'D-' + n : 'D+' + -n; }
 function weekWindow(mode, today, sun) { const from = mode === 'up' ? today : sun, to = addDays(from, 6), a = sunOf(from), b = sunOf(to); return { from, to, suns: a === b ? [a] : [a, b] }; }
 // 카드 오른쪽 위 알약 — 오늘 · 내일 · N일 뒤(두 주 안). 지난 날 · 먼 날은 비움
 function soonText(today, date) { const n = dDay(today, date); return n === 0 ? '오늘' : n === 1 ? '내일' : n > 1 && n < 14 ? n + '일 뒤' : ''; }
-const AL_SUB = { overlap: '겹침', away: '부재', role: '맡지 않는 일', gone: '지운 사람', twice: '두 주 연속', pin: '고정 조건', staff: '극동방송 동행', leadoffer: '인도 · 헌금', sex: '숙소 · 성별', bno: '부산 불가' };
-const AL_COL = { bno: 'who', away: 'who', role: 'who', gone: 'who', twice: 'who', pin: 'who', staff: 'mate', worship: 'who', sex: 'stay' };
+const AL_SUB = { overlap: '겹침', away: '부재', role: '맡지 않는 일', gone: '지운 사람', twice: '두 주 연속', pin: '고정 조건', staff: '극동방송 동행', leadoffer: '인도 · 헌금', sex: '숙소 · 성별', bno: '부산 불가', pno: '분당 불가' };
+const AL_COL = { bno: 'who', pno: 'who', away: 'who', role: 'who', gone: 'who', twice: 'who', pin: 'who', staff: 'mate', worship: 'who', sex: 'stay' };
 function alertsOf(book, today, o) {
   o = o || {}; const e0 = alertEnd(today), endB = isYmd(o.endB) ? o.endB : e0, endD = isYmd(o.endD) ? o.endD : e0;   // 갈래마다 끝날(2b) — 없으면 두 달
   const end = endB > endD ? endB : endD, pm = peopleMap(book), out = [], inR = (d) => isYmd(d) && d >= today && d <= end;   // 겹침 · 확인은 긴 쪽
@@ -4498,5 +4610,5 @@ function ccDemo(today) {
   return { reports, notes };
 }
 
-return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail, bellAdd, nobRemind, nobNeed, nobMsg, nobDue };
+return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail, bellAdd, nobRemind, nobNeed, nobMsg, nobHorizon, pnoDue };
 })();

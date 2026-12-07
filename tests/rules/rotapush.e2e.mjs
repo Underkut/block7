@@ -164,9 +164,9 @@ r = await call(tok(OUT, 'out@ex.com'), '/chg', { team: HB, chg: false });
 eq('⑤ 팀 밖 사람의 /chg → 403', [r.code, await doc(`rotapush/${OUT}`)], [403, null]);
 eq('⑤ users · pushTokens · b7plan 그대로 없음', [(await db.collection('users').get()).size, (await db.collection('b7plan').get()).size], [0, 0]);
 
-console.log('\n⑥ 부산 불가한 날 알림 (1130 ⑨-2) — 셋째 월요일 · 마감 전날 10시, 아직인 분께만, 같은 달 같은 때 한 번');
-const book3 = { people: [{ id: 'p1', name: '가목사', email: 'staff@ex.com', roles: ['busan'], at: 1 }, { id: 'p0', name: '주인', email: 'hb@ex.com', roles: ['busan'], at: 1 }],
-  bnos: [{ id: 'n|2027-01|p0', d: ['2027-01-09'], ok: 7, at: 7 }] };   // HB 본인은 책에 바로 체크 완료
+console.log('\n⑥ 불가한 날 알림 (1130 ⑨-2 · 1207-R R7) — 날마다 10시 창: 부산 = 월요일 · 분당 = 여는 날 · 마감 전날, 아직인 분께만, 같은 날 한 번');
+const book3 = { people: [{ id: 'p1', name: '가목사', email: 'staff@ex.com', roles: ['busan', 'preach'], at: 1 }, { id: 'p0', name: '주인', email: 'hb@ex.com', roles: ['busan'], at: 1 }],
+  bnok: [{ id: 'k|p0', t: '2027-03-07', at: 7 }] };   // HB 본인은 책에 바로 '3/7 까지 봤음'
 await db.doc(`rota/${HB}`).set({ b18: book3 }, { merge: true });
 const nobSent = () => sent.filter(m => /^rota-nob-/.test(m.webpush.notification.tag));
 const before6 = JSON.stringify(await doc(`rota/${HB}`));
@@ -174,20 +174,22 @@ NOW = Date.parse('2026-12-21T09:59:00+09:00'); let n3 = nobSent().length; await 
 eq('⑥ 10시 전 → 안 보냄', nobSent().length - n3, 0);
 NOW = Date.parse('2026-12-21T10:00:30+09:00'); await Promise.all([P.rotaDue(), P.rotaNob()]);   // 틱이 겹쳐도
 let g6 = nobSent().slice(n3);
-eq('⑥ 셋째 월요일 10시: 아직인 교역자에게만 한 통(틱이 겹쳐도) · 체크 완료한 HB 는 안 감 · 누르면 그 판',
-  g6.map(m => [m.tokens, m.notification.title, m.webpush.fcmOptions.link]), [[['tokA'], '1월 부산 불가한 날 체크', 'https://sweeter.my/rotation/?nob=2027-01']]);
-eq('⑥ 본 때를 rotapush 에 남김(안 보낸 HB 도 — 창 안에서 다시 안 읽게) · 책은 그대로', [(await doc(`rotapush/${ST}`)).nob, (await doc(`rotapush/${HB}`)).nob, JSON.stringify(await doc(`rota/${HB}`)) === before6],
-  [['2027-01|open'], ['2027-01|open'], true]);
+eq('⑥ 월요일 10시: 아직인 교역자에게만 한 통(틱이 겹쳐도) · 끝 날까지 본 HB 는 안 감 · HB 원문 글 · 누르면 부산 판',
+  g6.map(m => [m.tokens, m.notification.title, m.notification.body, m.webpush.fcmOptions.link]), [[['tokA'], '부산 불가한 날 체크', '3월 7일까지의 부산 일정 중 불가한 날짜를 오늘까지 체크해주세요.', 'https://sweeter.my/rotation/?nob=bs']]);
+eq('⑥ 본 날을 rotapush 에 남김(안 보낸 HB 도 — 창 안에서 다시 안 읽게) · 책은 그대로', [(await doc(`rotapush/${ST}`)).nob, (await doc(`rotapush/${HB}`)).nob, JSON.stringify(await doc(`rota/${HB}`)) === before6],
+  [['2026-12-21'], ['2026-12-21'], true]);
 n3 = nobSent().length; NOW += 120e3; await P.rotaDue();
 eq('⑥ 다음 틱 → 두 번 안 보냄', nobSent().length - n3, 0);
-// 교역자가 자기 칸에 체크 완료(앱 staffWrite 와 같은 모양) — HB 앱이 아직 받아들이지 않았어도 서버는 그 칸을 본다
-await db.doc(`rota/${HB}/staff/${ST}`).set({ email: 'staff@ex.com', at: 9, nob: { '2027-01': { d: [], ok: Date.parse('2026-12-22T08:00:00+09:00'), at: Date.parse('2026-12-22T08:00:00+09:00') } } }, { merge: true });
-NOW = Date.parse('2026-12-24T10:00:20+09:00'); n3 = nobSent().length; await P.rotaDue();
-eq('⑥ 마감 전날 10시: 체크 완료한 교역자 → 안 보냄 · 본 때만 남김', [nobSent().length - n3, (await doc(`rotapush/${ST}`)).nob], [0, ['2027-01|open', '2027-01|eve']]);
+// 교역자가 자기 칸에 '3/14 까지 봤음'(앱 staffWrite('nobt') 와 같은 모양) — HB 앱이 아직 받아들이지 않았어도 서버는 그 칸을 본다
+await db.doc(`rota/${HB}/staff/${ST}`).set({ email: 'staff@ex.com', at: 9, nob: { thru: { t: '2027-03-14', at: Date.parse('2026-12-22T08:00:00+09:00') } } }, { merge: true });
+NOW = Date.parse('2026-12-28T10:00:20+09:00'); n3 = nobSent().length; await P.rotaDue();
+eq('⑥ 다음 월요일(끝 날 3/14): 그 날까지 본 교역자 → 안 보냄 · 본 날만 남김 · 3/7 까지만 본 HB 에게는 감(한 주 늘어남)', [nobSent().slice(n3).map(m => [m.tokens.includes('tokA'), m.notification.body]), (await doc(`rotapush/${ST}`)).nob],
+  [[[false, '3월 14일까지의 부산 일정 중 불가한 날짜를 오늘까지 체크해주세요.']], ['2026-12-21', '2026-12-28']]);
+NOW = Date.parse('2026-12-29T10:01:00+09:00'); n3 = nobSent().length; await P.rotaDue();
+eq('⑥ 화요일(분당 여는 날 · 마감 전날도 아님) → 안 보냄', nobSent().length - n3, 0);
+NOW = Date.parse('2027-01-19T10:03:00+09:00'); n3 = nobSent().length; await P.rotaDue();
+eq('⑥ 분당 마감 전날 · 아직이면 그 글(내일이 마감) · 누르면 분당 판', nobSent().slice(n3).map(m => [m.notification.body, m.webpush.fcmOptions.link]), [['내일(1/20(수))이 2월 분당 불가한 날 마감입니다.', 'https://sweeter.my/rotation/?nob=pg']]);
 await db.doc(`rota/${HB}/staff/${ST}`).delete();
-await db.doc(`rotapush/${ST}`).update({ nob: ['2027-01|open'] });
-NOW = Date.parse('2026-12-24T10:03:00+09:00'); n3 = nobSent().length; await P.rotaDue();
-eq('⑥ 아직이면 마감 전날 글(내일이 마감)', nobSent().slice(n3).map(m => m.notification.body.split('\n')[0]), ['내일(12/25(금))이 마감입니다.']);
 r = await call(tok(HB, 'hb@ex.com'), '/team', { team: HB });
 eq('⑥ HB 현황 /team: 이메일 · 켜짐만(주인 빼고)', [r.code, r.body.list], [200, [{ email: 'staff@ex.com', on: true }]]);
 r = await call(STK, '/team', { team: HB });
