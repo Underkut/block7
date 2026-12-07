@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-1';
+const APP_VERSION = 'v. 26-1207-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3371,12 +3371,17 @@ function mtFace(t, o) {
     : mtWait(t, o);
   if (p.type === 'doc') { const d = mtDocDeck(p.m, o.today, o.hm); return d ? d.slides[d.start] : { state: 'ok', chip: '', head: '', title: '비어 있는 문서', sub: '', foot: '', pill: '' }; }
   if (p.type === 'att') return attFace(attView(p.m, o.attc));   // 띄엄띄엄 기준 = 이 기기 설정(1202-2 ③ — 출석 현황 판과 같은 수)
-  const c = p.m.cards[0]; if (!c) return { state: 'ok', chip: '', head: '', title: '아직 보고가 없습니다', sub: '', foot: '0편', pill: '' };
+  if (!p.m.cards[0]) return { state: 'ok', chip: '', head: '', title: '아직 보고가 없습니다', sub: '', foot: '0편', pill: '' };
+  return mtSheetSlide(t, p, 0);
+}
+// 시트 보고 한 편 → 타일 한 장(1207-R R3 — 4-2 · 4-3 카드 넘기기의 장 · mtFace 는 맨 앞 편). ci = 보고 자리(판의 msc-ci 로 굴러감)
+function mtSheetSlide(t, p, ci) {
+  const c = p.m.cards[ci];
   // 1202-U ③(HB 12/2): 중고등부 = 셋째 줄 출석 학생 수 · 이름(교사 ✗) · 넷째 줄 공과 본문(암송 구절 칸의 성경 자리) / 새가족 교육 = 작성 성도 · 인도 교역자 · 진도
   const fv = k => (c.f.find(x => x.k === k) || {}).v || '', youth = t.id === 'myouth', newf = t.id === 'mnewf';
-  return { state: 'ok', chip: '최근', head: (c.d ? mdOf(c.d) + ' ' : '') + (p.m.unit || ''), title: c.title || (c.f[0] ? c.f[0].v : ''),
+  return { state: 'ok', chip: ci ? (c.d ? mdOf(c.d) : '') : '최근', head: (c.d ? mdOf(c.d) + ' ' : '') + (p.m.unit || ''), title: c.title || (c.f[0] ? c.f[0].v : ''),
     sub: youth ? (c.kids.length ? c.kids.length + '명 · ' + c.kids.join(', ') : '') : newf ? [c.who, fv('교역자')].filter(Boolean).join(' · ') : [c.kids.length ? c.kids.length + '명' : '', c.who].filter(Boolean).join(' · '),
-    foot: youth ? mtVerseRef(c.quote) : newf ? mtShort(fv('진도'), 30) : p.m.cards.length + '편', dots: Math.min(p.m.cards.length, 5), pill: c.d ? mdOf(c.d) : '' };
+    foot: youth ? mtVerseRef(c.quote) : newf ? mtShort(fv('진도'), 30) : p.m.cards.length + '편', dots: Math.min(p.m.cards.length, 5), pill: c.d ? mdOf(c.d) : '', ci, jump: 'msc-' + ci };
 }
 
 /* ---- 카드 넘기기 (1207-R R2, HB 12/7) — Sweeter 홈 카드처럼 타일 안에서 좌우로 여러 장 ----
@@ -3417,8 +3422,56 @@ function mtDocDeck(m, ymd, hm) {
 function mtDeck(t, o) {
   o = o || {}; const p = (o.data || {})[t.id];
   if (t.st === 'rot' && gsJ(t.id === 'bteam' ? o.team : o.serve)) return mtRotDeck(t, o);
-  if (t.st !== 'rot' && p && p.type === 'doc') { const d = mtDocDeck(p.m, o.today, o.hm); if (d) return d; }
-  return { start: 0, slides: [mtFace(t, o)] };
+  let d = null;
+  if (t.st === 'ch') d = t.id === 'wrep' ? mtRepDeck(o.ch, o.today) : null;   // 이어받을 내용(hand)은 한 장 그대로
+  else if (t.st === 'cc') d = t.id === 'news' ? mtNewsDeck(o.cc, o.today) : mtCellDeck(o.cc, o.today);
+  else if (t.st !== 'rot' && p && p.type === 'doc') d = mtDocDeck(p.m, o.today, o.hm);
+  else if (p && p.type === 'att') d = mtAttDeck(o.attv || attView(p.m, o.attc));
+  else if (p && p.type === 'sheet' && p.m.cards.length) d = { start: 0, slides: p.m.cards.map((c, i) => mtSheetSlide(t, p, i)) };
+  return d && d.slides.length ? d : { start: 0, slides: [mtFace(t, o)] };
+}
+/* ---- 카드 넘기기 R3 (1207-R R3, HB 12/7 원문 + 시안 답) — 보고 · 출석 타일. 첫 장은 모두 맨 앞(start 0) — 가장 최근 것 · 판의 첫 섹션
+   3-1 주간 보고 = **가장 최근 주** 보고 안의 섹션 하나씩(사역 방향 → 장년부 → 청년부 → 중고등부 … = chView 차례 · 적은 것 없는 칸은 뺌, 주마다 한 장 ✗) ·
+   3-2 성도 동정 = 한 건씩 최근 차례 · 4-1 셀 보고 = 셀 하나의 보고씩(최근 주 먼저 · 그 주 안은 늦게 낸 것 먼저) ·
+   3-3 출석 현황 = 판의 섹션 여섯(갑자기 빠진 분 · 새가족(마지막 오신 때) · 오랜만에 오신 분 · 오래 안 오시는 분(판에서 켠 사유 알약 그대로 '이름 n주') · 띄엄띄엄 · 최근 예배 달라진 분) — '지금 카드' 첫 장 ✗(HB 12/7) ·
+   4-2 · 4-3 시트 보고 = 한 편씩(mtSheetSlide). 장마다 jump = 판을 열 때 굴러갈 자리(판의 id) · wk = 판의 주 알약 자리 */
+const mtJid = s => String(s == null ? '' : s).replace(/[^\w-]/g, '_').slice(0, 80);   // 판 id 로 쓰는 글(교회 · 셀 케어 id · 칸 이름)
+function mtRepDeck(ch, today) {
+  if (!ch || ch.st !== 'ok') return null; const w = (ch.weeks || [])[0]; if (!w) return null;
+  const wl = today && w.week === sunOf(today) ? '이번 주' : mdOf(w.week) + ' 주', slides = [];
+  w.reps.forEach((r, ri) => { const V = chView(r);
+    V.dir.concat(...V.groups.map(g => g.rows)).forEach(x => { const L = chLines(x.x).lines;
+      slides.push({ state: 'ok', chip: mdOf(w.week), head: x.l, title: L[0] || '', sub: L.slice(1).join(' · '), foot: [wl, r.who].filter(Boolean).join(' · '), wk: 0, jump: 'wr-' + ri + '-' + mtJid(x.k), pill: mdOf(w.week) + ' ' + x.l }); }); });
+  return slides.length ? { start: 0, slides } : null;
+}
+function mtNewsDeck(cc, today) {
+  if (!cc || cc.st !== 'ok') return null; const all = (cc.notes || []).reduce((a, w) => a.concat(w.notes), []); if (!all.length) return null;
+  return { start: 0, slides: all.map(a => ({ state: 'ok', chip: ccNeed(a) ? '확인 필요' : agoLabel(a.date, today), warn: ccNeed(a), head: [mdOf(a.date), a.how].filter(Boolean).join(' · '),
+    title: [a.who, a.cat].filter(Boolean).join(' · ') || '성도 동정', sub: mtShort(a.x, 60), foot: a.by ? a.by + ' 씀' : '', wk: 0, jump: 'nw-' + mtJid(a.id), pill: mdOf(a.date) + (a.who ? ' ' + a.who : '') })) };
+}
+function mtCellDeck(cc, today) {
+  if (!cc || cc.st !== 'ok') return null; const slides = [];
+  (cc.rep || []).forEach((w, wi) => { const wl = today && w.week === monOf(today) ? '이번 주' : mdOf(w.week) + ' 주';
+    w.reps.slice().sort((a, b) => (b.sAt || '').localeCompare(a.sAt || '') || chT(b.uAt) - chT(a.uAt) || ccCellRank(a.cell) - ccCellRank(b.cell)).forEach(r => {
+      const tag = ccCellTag(r.cell, '', cc.ccl), nm = ccCellName(r.cell);
+      slides.push({ state: 'ok', chip: r.hot ? '관심 ' + r.hot : mdOf(w.week), warn: !!r.hot, head: wl + (tag !== nm ? ' · ' + nm : ''), title: tag,
+        sub: (r.held === false ? ['모이지 못함', r.cancel] : ['참석 ' + r.nP, r.nA ? '결석 ' + r.nA : '', r.notes.length ? '셀원 소식 ' + r.notes.length : '']).filter(Boolean).join(' · '),
+        foot: r.sAt ? mdOf(r.sAt) + ' 제출' : '', wk: wi, jump: 'cc-' + mtJid(r.id), pill: mdOf(w.week) + ' ' + nm }); }); });
+  return slides.length ? { start: 0, slides } : null;
+}
+function mtAttDeck(v) {
+  if (!v) return null;
+  const C = v.C, f1 = n => n.toFixed(1), foot = mdOf(v.lastD || v.last) + ' 기록까지', ls = (a, f) => a.map(x => x.n + (f ? ' ' + f(x) : '')).join(', ');
+  const on = v.whyTabs ? v.whyTabs.filter(x => x.on).map(x => x.n) : [];
+  const S = [
+    ['at-s1', '갑자기 빠진 분', v.drop, x => x.gap + '주째', '꾸준하다가 ' + ATT_C.dMin + '~' + ATT_C.dMax + '주 안 보이심', '요즘 갑자기 빠진 분이 없습니다', true],
+    ['at-s2', '새가족', v.newf, x => (x.last >= 0 ? attAgo(x.gap) : ''), '마지막으로 오신 때 · 최근 ' + ATT_C.newW + '주에 처음 오신 분', '최근 ' + ATT_C.newW + '주에 처음 오신 분이 없습니다'],
+    ['at-s3', '오랜만에 오신 분', v.ret, x => attSpan(x.bk.away + 1) + (x.bk.far ? '+' : '') + ' 만에', '오래 빠지셨다가 다시 오신 분', '이 기준에 맞는 분이 없습니다'],
+    ['at-s4', '오래 안 오시는 분', v.longShow, x => (x.last >= 0 ? x.gap + '주' : '1년 넘게'), v.whyTabs ? (on.length ? on.join(' · ') + ' 알약' : '켠 알약 없음') : '', v.whyTabs && !on.length ? '판에서 보일 알약을 켜 주세요' : '오래 안 오시는 분이 없습니다'],
+    ['at-s5sp', '띄엄띄엄 꾸준히', v.sparse, x => x.spEvery + '주마다', '1년 ' + C.sparse + '~' + C.sparseHi + '번 · 간격 차이 ' + f1(C.rlo) + '~' + f1(C.rhi) + '배', '띄엄띄엄 꾸준히 오시는 분이 없습니다'],
+    ['at-s5mv', '최근 예배 달라진 분', v.up.concat(v.down), x => (v.up.includes(x) ? '→ 저녁까지' : '→ 주일만'), '저녁 예배(금요 · LL) 앞 8주 → 최근 8주', '최근 예배가 달라진 분이 없습니다']];
+  return { start: 0, slides: S.map(([jump, name, a, f, sub, none, warn]) => ({ state: 'ok', chip: a.length ? a.length + '명' : '', warn: !!(warn && a.length), head: name,
+    title: a.length ? ls(a, f) : none, sub, foot, jump, pill: name + ' ' + a.length })) };
 }
 
 // 알림 켜기 띠(최종 확정 ⑥) — '' 없음 · 'off' 알림 꺼짐([알림 켜기]) · 'inst' 아이폰 · 아이패드인데 홈 화면 앱이 아님('홈 화면에 추가' 안내)
@@ -3466,8 +3519,8 @@ const ATT_SUN = 6, ATT_EVE = 9, ATT_W = 52;   // 주일(1부 · 2부) · 저녁(
 //   띄엄띄엄 꾸준히(1202-2 ③, HB 12/2) = 52주 중 sparse ~ sparseHi 번 오심 · 온 주끼리 간격(기록 있는 주로 셈)의 가운데 값이 spMed(2)주+ ·
 //   간격 차이(③-c, HB 12/3) = 그 간격 중 rtMiss(2)주 이상 빠진 것(간격 3+)들의 가장 긴 것 ÷ 가장 짧은 것(배, 소수 한 자리)이 rlo ~ rhi — 그런 간격이 둘 이상일 때만 셈(격주로 오시는 분은 셈 없음 = 아님) ·
 //   지금 빈 기간이 평소 간격 × spWait 안 → '갑자기' · '오래' · 챙길 분에서 빼고 '4 꾸준' 안에 따로. 횟수 · 간격 차이 범위는 HB 가 화면 슬라이더로 바꿈(이 기기 PREF.attc → attCfg), 나머지는 고정
-const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7, sparse: 4, spLo: 3, spHi: 52, spMed: 2, rtMiss: 2, rlo: 1, rhi: 2, rMin: 1, rMax: 5, spWait: 1.5, rank: 12, rankEve: 2, bkLo: 0, bkHi: 2, bkMin: 0, bkMax: 12, awLo: 4, awHi: 52, awMin: 2, awMax: 52 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
-// 화면에서 바꾸는 기준(이 기기 설정) 다듬기 — 없거나 글자면 기본값. 횟수 sparse ~ sparseHi = 정수 · spLo ~ spHi(기본 sparse ~ spHi) · 간격 차이 rlo ~ rhi = 0.1 배 단위 · rMin ~ rMax · 아래 > 위면 맞바꿈(옛 cv 칸은 무시)
+const ATT_C = { s8: 8, sNeed: 6, eNeed: 4, pre: 12, preNeed: 6, dMin: 2, dMax: 6, newW: 12, view: 26, rare: 5, chart: 7, sparse: 3, spLo: 3, spHi: 52, spMed: 2, rtMiss: 2, rlo: 1, rhi: 5, rMin: 1, rMax: 5, spWait: 1.5, rank: 12, rankEve: 2, bkLo: 0, bkHi: 2, bkMin: 0, bkMax: 12, awLo: 4, awHi: 52, awMin: 2, awMax: 52 };   // chart = '언제 빠졌나' 주 수(갑자기는 6주까지라 7주면 다 보임)
+// 화면에서 바꾸는 기준(이 기기 설정) 다듬기 — 없거나 글자면 기본값(1207-R R3, HB 12/7 '처음 사용자' = 띄엄띄엄 두 슬라이더 모두 끝까지: 3 ~ 52번 · 1.0 ~ 5.0배). 횟수 sparse ~ sparseHi = 정수 · spLo ~ spHi(기본 sparse ~ spHi) · 간격 차이 rlo ~ rhi = 0.1 배 단위 · rMin ~ rMax · 아래 > 위면 맞바꿈(옛 cv 칸은 무시)
 //   오랜만에 오신 분(1204 ③, HB 12/4) — 오신 때 bkLo ~ bkHi 주 전(0 ~ 12, 기본 0 ~ 2) · 그 전 연속 빠진 주 awLo ~ awHi(2 ~ 52, 기본 4 ~ 52) · 정수
 function attCfg(o) {
   const num = k => (o && o[k] != null && o[k] !== '' && isFinite(+o[k]) ? +o[k] : null), cl = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
@@ -3686,7 +3739,7 @@ function attView(m, cfg, why, show) {
   const whyL = WY ? WY.kinds.map(k => ({ id: k.id, n: k.n, list: P.filter(x => x.why && x.why.id === k.id).sort((a, b) => (a.last < 0) - (b.last < 0) || (b.gap || 0) - (a.gap || 0) || a.n.localeCompare(b.n, 'ko')) })).filter(g => g.list.length) : [];
   for (const g of whyL) for (const x of g.list) x.back = x.last >= 0 && x.gap <= 1;
   // 알약 줄(④-b) — 미정(= 지금 '오래') 맨 앞 · 사람이 있는 사유만(0명은 숨김 — 폰에서 줄이 넘치지 않게, 차례 확인은 항목 관리 판). 켠 묶음의 분을 오래된 차례로 섞음(다시 오신 분 · 1년 넘게 기록 없는 분은 뒤)
-  const SH = whyShow(show), whyTabs = WY ? [{ id: '', n: '미정', c: long.length, on: SH.includes('') }].concat(whyL.map(g => ({ id: g.id, n: g.n, c: g.list.length, on: SH.includes(g.id) }))) : null;
+  const SH = whyShow(show, WY && WY.kinds), whyTabs = WY ? [{ id: '', n: '미정', c: long.length, on: SH.includes('') }].concat(whyL.map(g => ({ id: g.id, n: g.n, c: g.list.length, on: SH.includes(g.id) }))) : null;
   const longShow = !whyTabs ? long : (whyTabs[0].on ? long : []).concat(...whyL.filter(g => SH.includes(g.id)).map(g => g.list))
     .sort((a, b) => (a.last < 0) - (b.last < 0) || !!a.back - !!b.back || (b.gap || 0) - (a.gap || 0) || a.n.localeCompare(b.n, 'ko'));
   return { W, E, H, wk, last: m.last, lastD: m.lastD, lastSvc: m.lastSvc, C, P, drop, newf, ret, long, old, steady, sparse, eveC, sunC, up, down, care, rank, whyL, whyN: whyL.reduce((a, g) => a + g.list.length, 0), whyK: WY ? WY.kinds : null,
@@ -3771,8 +3824,11 @@ function whyKindMove(w, id, to, now) {
   const ks = w.kinds.slice(), [k] = ks.splice(i, 1); ks.splice(j, 0, k);
   return { ok: true, doc: whyNorm({ kinds: ks, who: w.who, at: now }) };
 }
-// '3 오래' 알약 줄에서 켠 묶음(④-b) — '' = 미정 · 나머지 = 사유 id. 이 기기 PREF.attws(계정 ✗). 값이 없으면 미정만(예전 화면 그대로)
-function whyShow(s) { return Array.isArray(s) ? [...new Set(s.filter(x => typeof x === 'string' && x.length <= 16))] : ['']; }
+// '3 오래' 알약 줄에서 켠 묶음(④-b) — '' = 미정 · 나머지 = 사유 id. 이 기기 PREF.attws(계정 ✗).
+//   값이 없으면(처음 사용자 — 1207-R R3, HB 12/7) 미정 + 이름이 '군대' · '장거리' 인 사유(HB 가 만든 이름과 꼭 같을 때만 — 없으면 미정만). kinds = 사유 항목(whyNorm 의 kinds)
+const ATT_WHY_FIRST = ['군대', '장거리'];
+function whyShow(s, kinds) { return Array.isArray(s) ? [...new Set(s.filter(x => typeof x === 'string' && x.length <= 16))]
+  : [''].concat((Array.isArray(kinds) ? kinds : []).filter(k => k && ATT_WHY_FIRST.includes(k.n)).map(k => k.id)); }
 // 미리보기(?demo=1) · 시험용 출석부 — 실제 시트와 같은 꼴(첫 탭 · '명단' · '가정'). 이름은 모두 지어낸 것. end = 마지막 주일
 function attDemo(end) {
   const W = 26, wkS = i => addDays(end, -7 * (W - 1 - i)), held = (w, s) => (s === 1 ? w >= 19 : !(s === 0 && (w === 9 || w === 17)));
