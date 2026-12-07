@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-12';
+const APP_VERSION = 'v. 26-1207-13';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3984,7 +3984,7 @@ function attModel(resp, roster, fams, name) {
    ⛔ 시트 · 서버에 이름을 짐작해 합치지 않는다 · 실제 이름은 저장소에 두지 않는다(명단은 계정 gs/attnames). */
 const BA_SVC = [{ k: 'F', l: '금요' }, { k: '1', l: '주일 1부' }, { k: '2', l: '주일 2부' }, { k: 'L', l: '라이프라인' }, { k: 'X', l: '특별' }];   // 차례 = HB 4-4
 const BA_BIT = { F: 1, 1: 2, 2: 4, L: 8 };   // 사본(attModel) 비트 — 특별은 사본에 없다
-const BA_MAX = 150, BA_WIN = 12, BA_BACK = 56;   // 한 번에 적는 사람 · 미리 눌러 두기 주 수 · '출석 미입력' 을 돌아보는 날 수
+const BA_MAX = 150, BA_WIN = 12, BA_WIN_DEF = 4, BA_BACK = 56;   // 한 번에 적는 사람 · 미리 눌러 두기 주 수 · '출석 미입력' 을 돌아보는 날 수
 function baKindOf(d) { const w = dowOf(d); return w === 5 ? 'F' : w === 0 ? '1' : 'X'; }   // 처음 고를 예배 — 금 · 주일, 그 밖은 특별
 function baLabel(k) { return (BA_SVC.find(x => x.k === k) || {}).l || ''; }
 // 이미 적힌 분 — recs(/state 의 줄들 { d, k, n, ts })에서 그 날짜 · 예배의 가장 늦은 줄 → { m: { 열쇠: 이름 }, has }
@@ -4003,20 +4003,26 @@ function baPre(copy, d, k, win) {
     const q = c / js.length; out[attKey(p.n)] = { name: p.n, n: c, of: js.length, f: q > 2 / 3 ? 3 : q > 1 / 3 ? 2 : 1 }; }
   return out;
 }
-function baOn(key, pre, st) { const s = (st || {})[key]; return s === 'me' || (!!(pre || {})[key] && s !== 'off'); }
-function baTap(key, pre, st, done) {   // 이미 적힌 분 = '뺄 예정' 켜고 끔 · 미리 눌린 분 = 뺌 ↔ 내가 누름 · 그 밖 = 내가 누름 ↔ 없음
-  const s = (st || {})[key];
-  if ((done || {})[key]) return s === 'del' ? undefined : 'del';
-  return (pre || {})[key] ? (s === 'off' ? 'me' : 'off') : (s === 'me' ? undefined : 'me');
+// 1207-3 ⑤ (HB 피드백 P) — 미리 눌러 두지 않는다. 알약은 켜짐(강조색) · 꺼짐 둘뿐: 처음 = 이미 적힌 분만 켜짐, 누르면 뒤집힘(sel 에 남김).
+//   저장 뒤에도 적힌 분은 켜진 채(회색 ✗). 고친 것 = 켜졌는데 안 적힌 분(더함) · 꺼졌는데 적힌 분(뺌) — baDelta.
+function baOn(key, done, sel) { const v = (sel || {})[key]; return v === undefined ? !!(done || {})[key] : !!v; }
+function baTap(key, done, sel) { const v = !baOn(key, done, sel); return v === !!(done || {})[key] ? undefined : v; }   // 처음 모양으로 돌아오면 지움
+function baSet(key, done, v) { return !!v === !!(done || {})[key] ? undefined : !!v; }   // 문지르기 — 첫 알약과 같은 상태로
+function baDelta(done, sel, names) {   // → { add:[이름], del:[열쇠] } — names = 화면 명단(찾아서 누른 분 포함)
+  const add = [], del = [], seen = new Set();
+  (names || []).forEach(n => { const k = attKey(n); if (!k || seen.has(k)) return; seen.add(k); if (!(done || {})[k] && baOn(k, done, sel)) add.push(String(n).trim()); });
+  Object.keys(done || {}).forEach(k => { if (!baOn(k, done, sel)) del.push(k); });
+  return { add, del };
 }
-function baSet(key, pre, v) { return v ? 'me' : (pre || {})[key] ? 'off' : undefined; }   // 문지르기 — 첫 알약과 같은 상태로
+// 예배 알약은 그 날 요일에 맞을 때만 — 금요 = 금 · 주일 1부 · 2부 · 라이프라인 = 주일 · 특별 = 아무 날
+function baDayOk(d, k) { const w = dowOf(d); return k === 'F' ? w === 5 : k === '1' || k === '2' || k === 'L' ? w === 0 : k === 'X'; }
 function baNames(base, pre, done) {   // 화면 명단 = 바탕 명단 + 미리 눌린 분 + 이미 적힌 분, 띄어쓰기 무시로 하나씩 · 가나다
   const seen = new Set(), out = [], add = n => { n = String(n == null ? '' : n).trim(); const k = attKey(n); if (k && !seen.has(k)) { seen.add(k); out.push(n.slice(0, ATT_MAX.name)); } };
   (base || []).forEach(add); Object.keys(pre || {}).forEach(k => add(pre[k].name)); Object.keys(done || {}).forEach(k => add(done[k]));
   return out.sort((a, b) => a.localeCompare(b, 'ko'));
 }
-function baTop(names, pre, done) {   // 위 모음 — 미리 눌린 분(이미 적힌 분 빼고) 온 주 많은 순 · 같으면 가나다
-  return (names || []).filter(n => { const k = attKey(n); return pre[k] && !(done || {})[k]; }).sort((a, b) => pre[attKey(b)].n - pre[attKey(a)].n || a.localeCompare(b, 'ko'));
+function baTop(names, pre, skip, abc) {   // 위 모음 — 기간 안에 이 예배에 온 분(skip 빼고) · 자주 온 순(같으면 가나다) 또는 가나다
+  return (names || []).filter(n => { const k = attKey(n); return pre[k] && !(skip || {})[k]; }).sort((a, b) => (abc ? 0 : pre[attKey(b)].n - pre[attKey(a)].n) || a.localeCompare(b, 'ko'));
 }
 // 저장 계획 — 적을 전체 명단 = 이미 적힌 분(뺄 예정 빼고) + 새로 고른 분. → { names, add, del, same, over }
 function baPlan(done, picked, st) {

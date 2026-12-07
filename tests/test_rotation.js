@@ -100,7 +100,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   NOB_LEAD_D, NOB_TRAIN_M, PNO_WIN, ymEnd, pnoId, bnokId, normPno, normBnok, normPnw, pnoRec, pnoOn, pnoTargets, nobHorizon, nobThru, nobAhead, nobThruPut, pnoWin, pnoOpen, pnoDue, pnoState, pnoStatus, pnoBand, pnoWinPut, nobDowAll,
   STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay,
   BELL_DAYS, BELL_MAX, BELL_NEW, bellCard, bellNorm, bellAdd, bellShort, bellCards, bellUnread, bellBadge, bellTabs, bellNewOf, bellRead,
-  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baPre, baOn, baTap, baSet, baNames, baTop, baPlan, baSvcs, baHave, baMissing, attReadResp, attModel, attDemo, stayDates };`, ctx);
+  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baPre, baOn, baTap, baSet, baDelta, baDayOk, BA_WIN_DEF, baNames, baTop, baPlan, baSvcs, baHave, baMissing, attReadResp, attModel, attDemo, stayDates };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -4387,9 +4387,15 @@ console.log('\n(1207-3) 부산 캠퍼스 출석 입력 — 이미 적힌 분 · 
   sc.eq('(1207-3) 미리 눌러 두기 = 앞 12주 같은 예배(사본) · 온 주 / 열린 주 · 진하기', J(pre), { 가온: { name: '가온', n: 3, of: 3, f: 3 }, 나래: { name: '나래', n: 1, of: 3, f: 1 }, 다솜: { name: '다솜', n: 1, of: 3, f: 1 } });
   sc.eq('(1207-3) 특별 · 사본 없음 · 그 주 뒤는 안 셈', [J(A.baPre(copy, '2026-12-06', 'X')), J(A.baPre(null, '2026-12-06', '1')), Object.keys(A.baPre(copy, '2026-11-22', '1')).length], [{}, {}, 2]);
   const done = { 다솜: '다솜' };
-  sc.eq('(1207-3) 누름 — 미리 눌림 ↔ 뺌 · 새로 ↔ 없음 · 이미 적힌 분 = 뺄 예정', [A.baTap('가온', pre, {}, done), A.baTap('가온', pre, { 가온: 'off' }, done), A.baTap('라온', pre, {}, done), A.baTap('라온', pre, { 라온: 'me' }, done), A.baTap('다솜', pre, {}, done), A.baTap('다솜', pre, { 다솜: 'del' }, done)],
-    ['off', 'me', 'me', undefined, 'del', undefined]);
-  sc.eq('(1207-3) 문지르기 = 첫 알약과 같은 상태', [A.baSet('가온', pre, false), A.baSet('라온', pre, false), A.baSet('라온', pre, true)], ['off', undefined, 'me']);
+  sc.eq('(1207-3 ⑤) 누름 — 미리 눌림 없음 · 처음 = 적힌 분만 켜짐 · 누르면 뒤집힘 · 처음 모양으로 돌아오면 지움', [A.baOn('가온', done, {}), A.baOn('다솜', done, {}), A.baTap('가온', done, {}), A.baTap('가온', done, { 가온: true }), A.baTap('다솜', done, {}), A.baTap('다솜', done, { 다솜: false })],
+    [false, true, true, undefined, false, undefined]);
+  sc.eq('(1207-3 ⑤) 문지르기 = 첫 알약과 같은 상태(적힌 분도)', [A.baSet('가온', done, true), A.baSet('가온', done, false), A.baSet('다솜', done, false), A.baSet('다솜', done, true)], [true, undefined, false, undefined]);
+  sc.eq('(1207-3 ⑤) 고친 것 = 켜졌는데 안 적힌 분(더함) · 꺼졌는데 적힌 분(뺌) — 저장 뒤 sel 을 비우면 적힌 분은 켜진 채', [J(A.baDelta({ 다솜: '다솜', 나래: '나래' }, { 가온: true, 나래: false }, ['가온', '나래', '다솜', '라온'])), J(A.baDelta({ 다솜: '다솜' }, {}, ['다솜', '가온']))],
+    [{ add: ['가온'], del: ['나래'] }, { add: [], del: [] }]);
+  sc.eq('(1207-3 ⑤) 요일 — 금요 = 금 · 주일 셋 = 주일 · 특별 = 아무 날', [['F', '1', '2', 'L', 'X'].map(k => A.baDayOk('2026-12-04', k)), ['F', '1', '2', 'L', 'X'].map(k => A.baDayOk('2026-12-06', k)), ['F', '1', 'X'].map(k => A.baDayOk('2026-12-09', k))],
+    [[true, false, false, false, true], [false, true, true, true, true], [false, false, true]]);
+  sc.eq('(1207-3 ⑤) 처음 고르는 예배는 늘 요일에 맞음 · 기간 처음 값 4주(1 ~ 12)', [['2026-12-04', '2026-12-06', '2026-12-09'].every(d => A.baDayOk(d, A.baKindOf(d))), A.BA_WIN_DEF, A.BA_WIN], [true, 4, 12]);
+  sc.eq('(1207-3 ⑤) 위 모음 ㄱㄴㄷ순 = 가나다(자주 온 순과 같은 사람)', [A.baTop(['나래', '가온', '다솜'], pre, {}, true), A.baTop(['나래', '가온', '다솜'], pre, {}, false)], [['가온', '나래', '다솜'], ['가온', '나래', '다솜']]);
   sc.eq('(1207-3) 명단 = 바탕 + 미리 + 이미 · 가나다 · 띄어쓰기 무시 하나', A.baNames(['라온', '가 온'], pre, done), ['가 온', '나래', '다솜', '라온']);
   sc.eq('(1207-3) 위 모음 = 미리 눌린 분(이미 적힌 분 빼고) 많은 순', A.baTop(['가온', '나래', '다솜'], pre, done), ['가온', '나래']);
   sc.eq('(1207-3) 저장 계획 = 그 예배 전체 명단(이미 적힌 분 − 뺄 예정 + 새로)', [J(A.baPlan({ 다솜: '다솜', 나래: '나래' }, ['가온', '나래'], { 나래: 'del' })), A.baPlan({ 다솜: '다솜' }, [], {}).same],
@@ -4413,6 +4419,12 @@ console.log('\n(1207-3) 부산 캠퍼스 출석 입력 — 이미 적힌 분 · 
   sc.eq('(1207-3) 화면 자리: 종 왼쪽 아이콘 · 3-3 좌상단 · 판 kind batt · 교역자 누름 · 서버 rotaAtt · 명단 gs/attnames · 실제 시트 id 없음', [
     HTML.indexOf('data-act="batt"') > 0 && HTML.indexOf('data-act="batt"') < HTML.indexOf('data-act="bell"'), /data-act="batt"[^`]*?\$\{BA_ICON\}/.test(ui.slice(ui.indexOf('function paneAtt'), ui.indexOf('function paneAtt') + 600)),
     /batt: paneBatt/.test(ui), /const STAFF_ACTS = new Set\([^\n]*'batt'/.test(HTML), /cloudfunctions\.net\/rotaAtt'/.test(ui), /'attnames'/.test(ui), /['"`][\w-]{40,46}['"`]/.test(ui.slice(ui.indexOf('const BA_FN'), ui.indexOf('function openPane(p)')))], [true, true, true, true, true, true, false]);
+  const bp = ui.slice(ui.indexOf('function paneBatt'), ui.indexOf('function baPaint'));
+  sc.eq('(1207-3 ⑤) 판: 알약 = 켜짐(me) · 꺼짐(no) 둘뿐(done · pre · del 회색 ✗) · 정렬 [자주 온 순 | ㄱㄴㄷ순](처음 ㄱㄴㄷ) · 기간 슬라이더 1 ~ 12 · n주 동안 · 전체 선택 · 요일 안 맞는 알약 흐림 · 막고 토스트 · 저장 전 다시 읽어 고친 것만 얹음', [
+    /class="bkp \$\{on \? 'me' : 'no'\}"/.test(ui), !/bkp \$\{cls\}|'done' \+ \(/.test(ui), /자주 온 순<\/button><button data-act="basort" data-v="abc"[^>]*>ㄱㄴㄷ순/.test(bp), /abc = PREF\.baSort !== 'freq'/.test(bp),
+    /type="range" data-bawin min="1" max="\$\{BA_WIN\}"/.test(bp), /주 동안<\/span>/.test(bp), /data-baall/.test(bp) && />전체 선택</.test(bp), /baDayOk\(P\.d, x\.k\) \? '' : ' class="off"'/.test(bp),
+    /a === 'bakind' && d\.v !== P\.k && !baDayOk\(P\.d, d\.v\)\) \{ toast\(/.test(ui), /if \(!DEMO\) await baLoad\(P\.d, P\.d\);\s*const fresh = baDone\(BA\.st\.recs, P\.d, P\.k\)\.m, pl = baPlan\(fresh, c\.add, delSt\)/.test(ui)],
+    [true, true, true, true, true, true, true, true, true, true]);
   sc.eq('(1207-3) 이름 찾기 · 더하기는 관리자만(isOwner 안에서만 그림)', /const adm = isOwner\(\) \|\| DEMO/.test(ui) && /adm \? `<div class="bksrch/.test(ui), true);
 }
 
