@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-4';
+const APP_VERSION = 'v. 26-1207-5';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1514,7 +1514,9 @@ function staySoon(v, today) { return !!v && soonIn(v.date, today, STAY_URGENT_D)
 const ALERT_SOON = { 'busan:who': 14, 'busan:stay': STAY_URGENT_D, 'busan:travel': 14, 'busan:lead': 14, 'busan:novisit': 14, 'busan:show': 7, 'bd:*': 7, 'chk:role': 7, 'chk:staff': 14 };
 function soonIn(date, today, n) { return isYmd(date) && isYmd(today) && date >= today && date <= addDays(today, n); }
 function alertSoonDays(cat, kind) { const n = ALERT_SOON[cat + ':' + kind]; return n !== undefined ? n : ALERT_SOON[cat + ':*'] || 0; }
-function alertCatOf(cat, kind, date, today) { const n = alertSoonDays(cat, kind); return n && soonIn(date, today, n) ? 'urgent' : cat; }
+// 기간 없이 늘 급함(HB 12/7 2차): 지운 사람이 자리에 남음(C2) · 고정 조건(그 주는 분당) 어김(C4) — 미정이 아니라 잘못이라 올린 미정(up)이 아니고 겹침과 같은 급함
+const ALERT_NOW = ['chk:gone', 'chk:pin'];
+function alertCatOf(cat, kind, date, today) { if (ALERT_NOW.includes(cat + ':' + kind)) return 'urgent'; const n = alertSoonDays(cat, kind); return n && soonIn(date, today, n) ? 'urgent' : cat; }
 // '시트와 다름' 줄 글 (HB 12/7 '좀 더 이해하기 쉽게') — 무엇이 · 앱은 · 시트는 · 누르면 무엇이 되는지
 function gsAlertText(x) {
   const why = x.why ? String(x.why).replace(/\n/g, ' — ') : '';
@@ -1539,7 +1541,7 @@ function alertsOf(book, today, o) {
   o = o || {}; const e0 = alertEnd(today), endB = isYmd(o.endB) ? o.endB : e0, endD = isYmd(o.endD) ? o.endD : e0;   // 갈래마다 끝날(2b) — 없으면 두 달
   const end = endB > endD ? endB : endD, pm = peopleMap(book), out = [], inR = (d) => isYmd(d) && d >= today && d <= end;   // 겹침 · 확인은 긴 쪽
   const st = typeof o.staff === 'string' && o.staff ? o.staff : null;   // 교역자 판(1117-Z 2c · 1204 ②): 자기 겹침 · 확인 + 자기 부산 일정 교통편 · 상영만 — 금액 · 취소 기한 · 숙소 · 분당 빈 자리 · 인도 · 일정 없는 주일은 HB 만
-  const add = (cat, kind, date, main, sub, go, to, t) => { const c = alertCatOf(cat, kind, date, today), x = { cat: c, kind, date, t: t || '', main, sub: sub || '', go, to, dd: dDay(today, date) }; if (c !== cat) { x.up = true; x.from = cat; } out.push(x); };   // 다가온 미정 → 급함(R4b)
+  const add = (cat, kind, date, main, sub, go, to, t) => { const c = alertCatOf(cat, kind, date, today), x = { cat: c, kind, date, t: t || '', main, sub: sub || '', go, to, dd: dDay(today, date) }; if (c !== cat && !ALERT_NOW.includes(cat + ':' + kind)) { x.up = true; x.from = cat; } out.push(x); };   // 다가온 미정 → 급함(R4b)
   const vs = live(book.visits), who = (v) => whoText(book, v.who, '', pm), vsub = (v) => [mdOf(v.date) + ' 부산', who(v), v.title].filter(Boolean).join(' · ');
   // 급함 — 취소 기한 (숙소마다)
   if (!st) for (const v of vs) v.stay.forEach((s, i) => { if (cancelSoon(s, today)) add('urgent', 'cancel', s.cancelBy, (s.name || '숙소') + ' 취소 기한' + (s.cancelAt ? ' ' + s.cancelAt : ''), vsub(v), '숙소 판', { visit: v.id, col: 'cancel', i }, s.cancelAt); });
