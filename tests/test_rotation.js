@@ -100,7 +100,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   NOB_LEAD_D, NOB_TRAIN_M, PNO_WIN, ymEnd, pnoId, bnokId, normPno, normBnok, normPnw, pnoRec, pnoOn, pnoTargets, nobHorizon, nobThru, nobAhead, nobThruPut, pnoWin, pnoOpen, pnoDue, pnoState, pnoStatus, pnoBand, pnoWinPut, nobDowAll,
   STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay,
   BELL_DAYS, BELL_MAX, BELL_NEW, bellCard, bellNorm, bellAdd, bellShort, bellCards, bellUnread, bellBadge, bellTabs, bellNewOf, bellRead,
-  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baPre, baOn, baTap, baSet, baDelta, baDayOk, baLast, BA_WIN_DEF, baNames, baTop, baPlan, baSvcs, baHave, baMissing, attReadResp, attModel, attDemo, stayDates };`, ctx);
+  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baNote, baNoteSend, BA_NOTE_MAX, baPre, baOn, baTap, baSet, baDelta, baDayOk, baLast, BA_WIN_DEF, baNames, baTop, baPlan, baSvcs, baHave, baMissing, attReadResp, attModel, attDemo, stayDates };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -503,7 +503,7 @@ sc.eq('⑧ 가져오기 파일 칸은 메뉴 밖에 한 번만 (메뉴가 다시
 // 판 종류마다 그리는 함수가 다 있어야 한다 (11/14: 다시 쓰다 내보내기 함수를 빠뜨려 모든 판이 안 열렸다)
 { const m2 = HTML.match(/\{ (pick: panePick[^}]*)\}\[S\.pane\.kind\]/); const fns = m2 ? m2[1].split(',').map(x => x.split(':')[1].trim()) : ['?'];
   sc.eq('⑧ 판 그리는 함수가 모두 있다', fns.filter(f => !new RegExp('function ' + f + '\\(').test(HTML)), []); }
-sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘림 11/14) · 표 가로 스크롤은 막지 않는다(touch-action 없음)', /html\{overflow-x:hidden/.test(HTML) && /\.stage\{overflow:hidden/.test(HTML) && !/touch-action:pan-y/.test(HTML), true);
+sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘림 11/14) · 표 가로 스크롤은 막지 않는다(touch-action 없음)', /html\{overflow-x:hidden/.test(HTML) && /\.stage\{overflow:hidden/.test(HTML) && !/touch-action:pan-y/.test(HTML.replace(/\n\.bkp\{[^}]*\}/, '')), true);   // 예외 하나: 부산 캠퍼스 출석 알약(1207-3 ⑩ — 옆으로 끌어 고르기, 페이지가 아니라 알약만)
 
 // ㉓ 함께 쓰기 (R6) — 지어낸 이름 · 이메일
 {
@@ -4432,6 +4432,20 @@ console.log('\n(1207-3) 부산 캠퍼스 출석 입력 — 이미 적힌 분 · 
   sc.eq('(1207-3 ⑨) 묶음 켜기 · 끄기 애니메이션 — 묶음 판 #bktopsec 높이 · 투명도로 접고 폄(ease 곡선) · 움직임 줄이기면 바로 · 도는 동안 다시 누름 무시 · 끄기는 다 접힌 뒤에 저장 · 다시 그림', [
     /id="bktopsec"/.test(ui), /function baTopToggle\(\) \{\s*if \(BA\.topAnim\) return/.test(ui), /if \(!sec \|\| quiet\(\)\) return done\(\)/.test(ui), /sec\.style\.height = '0px'; sec\.style\.opacity = '0'/.test(ui), /BA_TOP_EASE = 'cubic-bezier\(\.22,\.8,\.24,1\)'/.test(ui)],
     [true, true, true, true, true]);
+  {   // (1207-3 ⑩) HB 피드백 R 8 · 9 — 특이 사항 글 칸 · 옆으로 끌어 여럿 고르기
+    const recs = [{ d: '2026-12-06', k: '2', n: ['가온'], ts: 1, t: '스텝 1명' }, { d: '2026-12-06', k: '2', n: ['가온', '나래'], ts: 2, t: '방문자 1명' }, { d: '2026-12-06', k: '1', n: ['다솜'], ts: 3 }];
+    sc.eq('(1207-3 ⑩) 특이 사항 지금 값 = 그 날 · 그 예배 가장 늦은 줄 글 · 없으면 빈 글', [A.baNote(recs, '2026-12-06', '2'), A.baNote(recs, '2026-12-06', '1'), A.baNote(recs, '2026-12-04', 'F')], ['방문자 1명', '', '']);
+    sc.eq('(1207-3 ⑩) 보낼 글 — 손대지 않음(undefined) = 다시 읽은 글을 이어 적음 · 고쳤으면 내 글(지움 = 빈 글) · 앞뒤 빈칸 · 상한', [A.baNoteSend('다른 분 글', undefined), A.baNoteSend('다른 분 글', '  내 글 '), A.baNoteSend('다른 분 글', ''), A.baNoteSend('', 'x'.repeat(900)).length],
+      ['다른 분 글', '내 글', '', A.BA_NOTE_MAX]);
+    const bp = ui.slice(ui.indexOf('function paneBatt'), ui.indexOf('function baPaint'));
+    sc.eq('(1207-3 ⑩) 글 칸 = 판 맨 아래(저장 단추 위) · 이름 그대로 · 치는 동안 다시 그리지 않고 단추만 · 저장 = 다시 읽은 뒤 baNoteSend · 서버에 note · 칸 없음 알림 · 바꾸면 지움', [
+      bp.indexOf('class="bknote"') > bp.indexOf('baGroups(P, rest)') && bp.indexOf('class="bknote"') < bp.indexOf('class="bkfoot"'), /특이 사항 <small>\(스텝, 방문자, 결석 사유, 온라인 참석 등\)<\/small>/.test(bp),
+      /matches\('\[data-banote\]'\)[\s\S]{0,400}b\.outerHTML = baSaveBtn\(P, c\)/.test(ui) && !/matches\('\[data-banote\]'\)[^\n]*renderPane/.test(ui),
+      /const fresh = baDone\(BA\.st\.recs, P\.d, P\.k\)\.m, pl = baPlan\(fresh, c\.add, delSt\);\s*const fn = baNoteSend\(baNote\(BA\.st\.recs, P\.d, P\.k\)\), note = baNoteSend\(fn, P\.note\)/.test(ui),
+      /bafn\('\/add', \{[^}]*note \}\)/.test(ui), /noNote = !!j\.noNote/.test(ui), /P\.add = \[\]; P\.undo = ''; P\.note = undefined;/.test(ui)], [true, true, true, true, true, true, true]);
+    sc.eq('(1207-3 ⑩) 끌어 고르기 — 길게 누름 없음(setTimeout ✗) · 옆으로 먼저 = 문지르기(baTap 다음 baSet) · 위아래 먼저 = 스크롤 · 알약 pan-y · 끝의 누름 버림', [
+      !/BA\.t = setTimeout/.test(ui), /if \(Math\.abs\(dy\) >= Math\.abs\(dx\) \|\| S\.pane !== Q\.P\) return;/.test(ui), /B\.P\.sel\[k\] = baSet\(k, c\.done, B\.v\)/.test(ui), /\.bkp\{[^}]*touch-action:pan-y/.test(HTML), /BA\.eat = Date\.now\(\)/.test(ui)], [true, true, true, true, true]);
+  }
   {   // (1207-3 ⑦) 알약 아래 = 마지막 온 날(예배 갈래 무관 · 그 날짜 앞) — 사본 지문 + 읽은 시트 줄
     const copy = { wk0: '2026-11-01', held: 'ffff00', ppl: [{ n: '가온', a: '0200' }, { n: '나래', a: '1000' }, { n: '다솜', a: '0001' }, { n: '라온', a: '0040' }] };
     const recs = [{ d: '2026-11-20', k: 'F', n: ['나래'], ts: 1 }, { d: '2026-11-29', k: '2', n: ['다솜'], ts: 1 }, { d: '2026-11-29', k: '2', n: ['가온'], ts: 2 }, { d: '2026-12-06', k: '1', n: ['가온'], ts: 1 }];

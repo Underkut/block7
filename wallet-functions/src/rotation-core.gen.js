@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1208-1';
+const APP_VERSION = 'v. 26-1208-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3993,6 +3993,11 @@ function baDone(recs, d, k) {
   const m = {}; if (best) (best.n || []).forEach(n => { const x = attKey(n); if (x && !m[x]) m[x] = String(n).trim(); });
   return { m, has: !!best };
 }
+// 1207-3 ⑨ (HB 피드백 R 8) — 특이 사항 글. 그 날 · 그 예배의 가장 늦은 줄 글이 지금 값(줄 하나 = 그 예배 전체 — 늦은 줄이 이긴다)
+const BA_NOTE_MAX = 500;
+function baNote(recs, d, k) { let best = null; for (const r of recs || []) if (r && r.d === d && r.k === k && (!best || (+r.ts || 0) > (+best.ts || 0))) best = r; return best ? String(best.t || '') : ''; }
+// 보낼 글 — 손대지 않았으면(mine === undefined) 저장 직전 다시 읽은 글을 그대로 이어 적는다(다른 분이 그사이 적은 글을 지우지 않게) · 고쳤으면 내 글
+function baNoteSend(fresh, mine) { return (mine === undefined ? String(fresh || '') : String(mine)).replace(/\r\n?/g, '\n').trim().slice(0, BA_NOTE_MAX); }
 // 미리 눌러 두기 — 사본의 주 지문(52글자 16진)에서 그 날 앞 win 주 같은 예배. → { 열쇠: { name, n, of, f } }
 function baPre(copy, d, k, win) {
   const out = {}, b = BA_BIT[k]; if (!copy || !b || !isYmd(copy.wk0) || typeof copy.held !== 'string' || !isYmd(d)) return out;

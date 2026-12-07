@@ -7,6 +7,7 @@
 //   ④ 한 줄 꼴 = 폼과 같음 — 타임스탬프 값 · 날짜(앞 줄 꼴 따라) · 작성자 · 예배 이름 글자 · 인원(O 수) · O
 //   ⑤ 서버: 로그인 · 주인 또는 팀(확인된 이메일)만 · 시트 id 는 계정 gs/src 에서 · 맨 아래 붙이고 최신이 위면 정렬 · 남의 줄은 안 건드림
 //   ⑥ 되돌리기: 이 서버가 방금 더한 그 줄 하나만 · 다른 사람 ✗ · 찾는 줄이 둘이면 안 지움
+//   ⑧ 특이 사항(1207-3 ⑨, HB 피드백 R 8) — 머리 글자 칸에만 · 칸이 없으면 안 적고 알림 · 읽을 때 줄마다 글 · 빈 글은 빈 칸
 //   ⑦ 서버가 부르는 것은 sheets 값 읽기 · batchUpdate(appendDimension · updateCells(머리줄) · appendCells · sortRange · deleteDimension(되돌리기)) 뿐
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -66,6 +67,20 @@ console.log('\n④ 한 줄 꼴');
   const rn = C.rowCells(hi, p, { ts: 1, d: '2026-12-06', k: 'X', who: 'x', dateNum: true });
   sc.eq('④ 앞 줄이 날짜 값이면 날짜 값 · M. d', [rn[1].userEnteredValue.numberValue === C.serialOfYmd('2026-12-06'), rn[1].userEnteredFormat.numberFormat.pattern, rn[3].userEnteredValue.stringValue], [true, 'M. d', '특별예배']);
   sc.eq('④ 예배 이름 글자 = 폼 선택지', C.SVC, { 1: '주일 1부 대예배', 2: '주일 2부 대예배', F: '금요 예배', L: '라이프라인 예배', X: '특별예배' });
+}
+
+console.log('\n⑧ 특이 사항');
+{
+  const hi = C.headInfo(HEAD), p = C.planAdd(hi, ['가온'], [], false);
+  const r = C.rowCells(hi, p, { ts: 1, d: '2026-12-06', k: '2', who: 'x', note: '  스텝 2명\r\n온라인 1명 ' });
+  sc.eq('⑧ 머리 글자 칸(특이 사항)에 · 줄바꿈 살림 · 앞뒤 빈칸 걷음', [r[8].userEnteredValue.stringValue, r[5].userEnteredValue.stringValue], ['스텝 2명\n온라인 1명', 'O']);
+  sc.eq('⑧ 빈 글 = 빈 칸 · 길이 상한', [J(C.rowCells(hi, p, { ts: 1, d: '2026-12-06', k: '2', who: 'x', note: '   ' })[8]), C.noteOf('가'.repeat(900)).length], [{}, C.MAX.note]);
+  const h2 = C.headInfo(['타임스탬프', '예배 날짜', '예배 이름', '가온']), r2 = C.rowCells(h2, C.planAdd(h2, ['가온'], [], false), { ts: 1, d: '2026-12-06', k: '2', note: '방문자 1명' });
+  sc.eq('⑧ 특이 사항 칸이 없으면 아무 칸에도 안 적음', [r2.length, r2.filter(c => c.userEnteredValue && c.userEnteredValue.stringValue === '방문자 1명').length], [4, 0]);
+  const ts = C.serialOfKst(Date.parse('2026-12-07T05:00:00Z'));
+  const recs = C.statePick([HEAD, [ts, '12. 6', 'x', '주일 2부 대예배', 1, 'O', '', '', ' 결석 사유: 출장 ']], hi, '2026-12-01', '2026-12-07');
+  sc.eq('⑧ 읽을 때 줄마다 특이 사항 글(t)', recs.map(x => x.t), ['결석 사유: 출장']);
+  sc.eq('⑧ 칸이 없는 시트는 빈 글', C.statePick([['타임스탬프', '예배 날짜', '예배 이름', '가온'], [ts, '12. 6', '주일 1부 대예배', 'O']], h2, '2026-12-01', '2026-12-07').map(x => x.t), ['']);
 }
 
 console.log('\n⑤ ⑥ ⑦ 서버');
@@ -160,6 +175,15 @@ console.log('\n⑤ ⑥ ⑦ 서버');
     const asc = [HEAD.slice(), [ts0 - 3, '12. 4', 'x', '금요 예배', 1, 'O'], [ts0, '12. 6', 'x', '주일 1부 대예배', 1, 'O']]; grid = asc; calls.length = 0;
     await call('/add', 'tokST', Object.assign({ d: today, k: 'L', names: ['가온'], who: 'y' }, O));
     sc.eq('⑤ 오래된 것이 위인 시트면 정렬하지 않음(맨 아래에만)', [calls.find(c => c.startsWith('batch')), grid[3][3]], ['batch appendCells', '라이프라인 예배']);
+    grid = [HEAD.slice(), [ts0, '12. 6', 'x', '주일 1부 대예배', 1, 'O']];
+    const wn = await call('/add', 'tokST', Object.assign({ d: today, k: '2', names: ['가온', '다솜'], who: '이교역', note: '스텝 1명 · 온라인 참석 2명' }, O));
+    const wr = grid.find(r => r[3] === '주일 2부 대예배');
+    sc.eq('⑧ 서버 — 그 줄 특이 사항 칸에 함께 · 알림 없음', [wn.code, wr[8], wn.body.noNote, wr[5], wr[7]], [200, '스텝 1명 · 온라인 참석 2명', false, 'O', 'O']);
+    const sn = await call('/state', 'tokST', Object.assign({ from: today, to: today }, O));
+    sc.eq('⑧ 서버 — 읽기에 글 · 칸 있음 표시', [sn.body.note, sn.body.recs.filter(r => r.k === '2').map(r => r.t)], [true, ['스텝 1명 · 온라인 참석 2명']]);
+    grid = [['타임스탬프', '예배 날짜', '작성자', '예배 이름', '가온'], [ts0, '12. 6', 'x', '주일 1부 대예배', 'O']];
+    const nn = await call('/add', 'tokST', Object.assign({ d: today, k: '2', names: ['가온'], who: 'y', note: '방문자 1명' }, O));
+    sc.eq('⑧ 서버 — 특이 사항 칸이 없으면 이름만 적고 noNote 알림 · 칸을 만들지 않음', [nn.code, nn.body.noNote, grid[0].length, grid[2].includes('방문자 1명'), (await call('/state', 'tokST', Object.assign({ from: today, to: today }, O))).body.note], [200, true, 5, false, false]);
     sc.eq('⑦ 다른 주소 · 다른 시트는 부르지 않음', calls.some(c => c.startsWith('OTHER')), false);
     sc.eq('⑦ 서버 글에 쓰는 요청은 정해 둔 다섯뿐', [...new Set([...SRV.matchAll(/\{ (\w+): \{/g)].map(m => m[1]).filter(k => /Dimension|Cells|Range/.test(k)))].sort(), ['appendCells', 'appendDimension', 'deleteDimension', 'sortRange', 'updateCells']);
     sc.eq('⑦ values 쓰기 길(update · append · clear)이 없다', /values[^\n]*:(append|clear|batchUpdate)|insertDimension|deleteRange/.test(SRV), false);
