@@ -97,7 +97,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobOpen, nobDue, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
-  STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay };`, ctx);
+  STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -4154,6 +4154,22 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     '앱: 부산 일정 없음 · 예배팀 시트: 가가 · 아직 반영 못 함 — 두 시트의 교역자가 서로 다릅니다 — 시트를 먼저 맞춰 주세요');
   sc.eq('(1207-R R4b) 화면: 급함 줄 앞 작은 글(alTag — 원래 갈래 · 관리자와 같이) · 아이콘 · 기간 판 점은 원래 갈래(from) · 시트와 다름은 gsAlertText 한 곳',
     [/<small>\$\{esc\(alTag\(x\)\)\}/.test(HTML), /\(x\.from \|\| x\.cat\) === 'bd' \? \(\/설교/.test(HTML), /filter\(x => \(x\.from \|\| x\.cat\) === tab\)/.test(HTML), /const g = gsAlertText\(x\); add\('chk', 'gs'/.test(HTML)], [true, true, true, true]);
+}
+
+// (1207-R R4c) 지운 사람 · 고정 조건은 기간 없이 늘 급함 (HB 12/7 2차) — 지어낸 이름. 오늘 = 2026-12-07
+{
+  const TD = '2026-12-07';
+  const bk = A.normBook({ people: [{ id: 'pa', name: '가가', roles: ['busan'], pin: ['성찬주'] }, { id: 'pz', name: '지운이', del: true }],
+    marks: [{ id: A.markId('2027-01-03'), tags: ['성찬주'] }],
+    slots: [{ id: A.slotId('2027-01-10', 'sun1', 'preach'), who: ['pz'] }],
+    visits: [{ id: 'v|2027-01-03', who: ['pa'], days: '토일' }] });
+  const R = A.alertsOf(bk, TD), of = (k) => R.items.filter(x => x.kind === k).map(x => [x.cat, x.date, !!x.up, x.from || '']);
+  sc.eq('(1207-R R4c) 한 달 넘게 남아도 급함 · 올린 미정(up)이 아님 — 지운 사람(C2) · 고정 조건(C4)', [J(of('gone')), J(of('pin'))],
+    [[['urgent', '2027-01-10', false, '']], [['urgent', '2027-01-03', false, '']]]);
+  sc.eq('(1207-R R4c) 표: ALERT_NOW 둘 · 다른 확인(두 주 연속 · 예배팀 미정 · 시트와 다름)은 그대로',
+    [J(A.ALERT_NOW), ['twice', 'worship', 'gs'].map(k => A.alertCatOf('chk', k, '2027-01-03', TD))], [['chk:gone', 'chk:pin'], ['chk', 'chk', 'chk']]);
+  const U = R.items.filter(x => x.cat === 'urgent');
+  sc.eq('(1207-R R4c) 급함 차례: 늘 급함 줄은 올린 미정보다 위', U.findIndex(x => x.up) === -1 || U.findIndex(x => x.kind === 'gone') < U.findIndex(x => x.up), true);
 }
 
 sc.done();
