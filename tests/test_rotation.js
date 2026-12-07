@@ -97,7 +97,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobOpen, nobDue, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
-  STAY_URGENT_D, staySoon, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay };`, ctx);
+  STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -1388,29 +1388,29 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
       { id: 'v|2027-01-17', who: ['pa'], days: '토일', stay: [{ kind: 'hotel', name: '끝 호텔', status: 'done' }], travel: [{ dir: 'down', mode: 'KTX' }, { dir: 'up', mode: 'KTX' }], lead: { fri: { m: 'lay' }, sun: { m: 'staff' }, ll: { m: 'staff' } } },
       { id: 'v|2027-01-24', who: [], days: '토일' }] });   // 두 달 밖
   const ext = { services: [{ date: '2026-11-21', service: '토요 기도', status: 'tentative', leaders: [], members: [{ pid: 'pa', part: '건반' }] }] };
-  const R = A.alertsOf(bk, TD, { ext, bs: '2026-11-22' }), of = (c) => R.items.filter(x => x.cat === c);
+  // of = 원래 갈래(올리기 전, 날짜순) · ofr = 실제 판의 갈래(1207-R R4b 다가온 미정 → 급함)
+  const R = A.alertsOf(bk, TD, { ext, bs: '2026-11-22' }), of = (c) => R.items.filter(x => (x.from || x.cat) === c).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0)), ofr = (c) => R.items.filter(x => x.cat === c);
   sc.eq('㊶ 범위 = 오늘 ~ 두 달 · 갈래 넷 · 개수', [R.from, R.to, A.ALERT_CATS.map(c => c[0]), Object.keys(R.n), R.n.urgent + R.n.busan + R.n.bd + R.n.chk === R.items.length], [TD, '2027-01-18', ['urgent', 'busan', 'bd', 'chk'], ['urgent', 'busan', 'bd', 'chk'], true]);
-  sc.eq('㊶ 급함: 7일 안 취소 기한(예약 완료 호텔만, 숙소마다) + 겹침 + 3주 안 숙소 미정(1207-R R4) — 날짜순 · 갈 곳',
+  sc.eq('㊶ 급함(원래): 7일 안 취소 기한(예약 완료 호텔만, 숙소마다) + 겹침 — 날짜순 · 갈 곳',
     J(of('urgent').map(x => [x.kind, x.date, x.main, x.dd, x.to])),
     [['cancel', TD, '오늘 호텔 취소 기한', 0, { visit: 'v|2026-11-22', col: 'cancel', i: 4 }],
      ['overlap', '2026-11-22', '가가 — 11/22(주일) 부산에 있는데 분당 1부 설교', 4, { pick: '2026-11-22|sun1|preach' }],
-     ['cancel', '2026-11-24', '바다 호텔 취소 기한 18:00', 6, { visit: 'v|2026-11-22', col: 'cancel', i: 0 }],
-     ['stay', '2026-11-29', '숙소 미정', 11, { visit: 'v|2026-11-29', col: 'stay', i: -1 }]]);
+     ['cancel', '2026-11-24', '바다 호텔 취소 기한 18:00', 6, { visit: 'v|2026-11-22', col: 'cancel', i: 0 }]]);
   sc.eq('㊶ 급함 줄의 덧글: 그 부산 일정 · 교역자 / 겹침', [of('urgent')[0].sub, of('urgent')[1].sub, of('urgent')[1].go, of('urgent')[0].go], ['11/22 부산 · 가가', '겹침', '고르기 판', '숙소 판']);
   sc.eq('㊶ 확인: 노랑(맡지 않는 일 · 예배팀 미정) — 숙소 미정(옛 2주 노랑)은 여기 없다',
     J(of('chk').map(x => [x.kind, x.date, x.sub])), [['worship', '2026-11-21', '예배팀 미정'], ['role', '2026-11-25', '맡지 않는 일']]);
   const bz = of('busan');
-  sc.eq('㊶ 부산: 상영(받은 주일) · 교역자 · 숙소(3주 뒤 — 3주 안은 급함, 1207-R R4 · 하루 일정은 안 물음) · 교통(빠진 쪽) · 예배 인도 · 일정 없는 주일 — 지난 것 · 두 달 밖은 없음',
+  sc.eq('㊶ 부산(원래): 상영(받은 주일) · 교역자 · 숙소(하루 일정은 안 물음) · 교통(빠진 쪽) · 예배 인도 · 일정 없는 주일 — 지난 것 · 두 달 밖은 없음',
     J(bz.map(x => [x.date, x.kind, x.main])),
-    [['2026-11-22', 'show', '부산 상영 미정'], ['2026-11-29', 'who', '교역자 미정'], ['2026-11-29', 'travel', '교통 미정'], ['2026-11-29', 'lead', '예배 인도 미정'],
+    [['2026-11-22', 'show', '부산 상영 미정'], ['2026-11-29', 'who', '교역자 미정'], ['2026-11-29', 'stay', '숙소 미정'], ['2026-11-29', 'travel', '교통 미정'], ['2026-11-29', 'lead', '예배 인도 미정'],
      ['2026-12-06', 'novisit', '부산 일정이 아직 없습니다'], ['2026-12-13', 'novisit', '부산 일정이 아직 없습니다'], ['2026-12-20', 'novisit', '부산 일정이 아직 없습니다'],
      ['2026-12-24', 'travel', '교통 미정 · 올라옴'], ['2026-12-24', 'lead', '예배 인도 미정'],
      ['2026-12-27', 'novisit', '부산 일정이 아직 없습니다'], ['2027-01-03', 'novisit', '부산 일정이 아직 없습니다'], ['2027-01-10', 'novisit', '부산 일정이 아직 없습니다']]);
   sc.eq('㊶ 부산 줄의 갈 곳: 상영 = 광고 · 숙소 = 숙소 판 · 교통 = 교통 판 · 인도 = 예배 판 · 일정 없음 = 그 날짜로 더하기',
-    J([bz[0].to, of('urgent').find(x => x.kind === 'stay').to, bz[2].to, bz[3].to, bz[4].to, bz[1].to]),
+    J([bz[0].to, bz[2].to, bz[3].to, bz[4].to, bz[5].to, bz[1].to]),
     [{ ads: '2026-11-22', vid: 'v|2026-11-22' }, { visit: 'v|2026-11-29', col: 'stay', i: -1 }, { visit: 'v|2026-11-29', col: 'travel' }, { visit: 'v|2026-11-29', col: 'lead' }, { newvisit: '2026-12-06' }, { visit: 'v|2026-11-29', col: 'who' }]);
-  sc.eq('㊶ 예배 인도 미정: 정해진 예배(주일 · LL — 금요예배가 없는 넷째 주) · 더한 예배 이름', [bz[3].sub, bz[8].sub], ['주일예배 · LL', '성탄 전야 예배 — 가가 · 성탄']);
-  sc.eq('㊶ 금1~3 주(11/20 ENCOUNTER)의 금요 인도를 비우면 미정', A.alertsOf(A.normBook({ visits: [{ id: 'v|2026-11-22', who: [], days: '토일', lead: { sun: { m: 'staff' }, ll: { m: 'staff' } } }] }), TD).items.find(x => x.kind === 'lead').sub, 'ENCOUNTER');
+  sc.eq('㊶ 예배 인도 미정: 정해진 예배(주일 · LL — 금요예배가 없는 넷째 주) · 더한 예배 이름', [bz[4].sub, bz[9].sub], ['주일예배 · LL', '성탄 전야 예배 — 가가 · 성탄']);
+  sc.eq('㊶ 금1~3 주(11/20 ENCOUNTER)의 금요 인도를 비우면 미정', A.alertsOf(A.normBook({ visits: [{ id: 'v|2026-11-22', who: [], days: '토일', lead: { sun: { m: 'staff' }, ll: { m: 'staff' } } }] }), TD).items.find(x => x.kind === 'lead' && (x.from || x.cat) === 'busan').sub, 'ENCOUNTER');
   sc.eq('㊶ 11/22 은 인도(ENCOUNTER · 주일 · LL) · 숙소 · 교통을 다 정함(교통 시각만 적어도 정함) — 상영만 남음', bz.filter(x => x.date === '2026-11-22').map(x => x.kind), ['show']);
   const bd = of('bd'), bd1 = bd.filter(x => x.date <= '2026-11-29');
   sc.eq('㊶ 분당: 오늘(수) 자리부터 · 주일 설교 · 헌금은 묶고 빈 예배만 · 2부 / LL 인도 · 마지막 금요일 WN 광고',
@@ -1464,9 +1464,10 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
       { id: 'v|2026-11-29', who: ['pa'], days: '토일', travel: [{ dir: 'down', mode: 'KTX' }] }, { id: 'v|2026-12-06', who: [], days: '토일' }] });
   const H = A.alertsOf(sb, TD), G = A.alertsOf(sb, TD, { staff: 'pa', bs: '2026-11-22' });
   sc.eq('㊷ HB 판에는 취소 기한 · 숙소 · 분당 · 일정 없는 주일이 있다', [H.items.some(x => x.kind === 'cancel'), H.items.some(x => x.kind === 'stay'), H.n.bd > 0, H.items.some(x => x.kind === 'novisit')], [true, true, true, true]);
-  sc.eq('㊷ 교역자 판: 내 겹침 · 확인 · 내 일정 교통편 · 상영 — 남의 겹침(나나 11/22) · 남의 확인(마마 11/25)은 없다(1204 ②)', J(G.items.map(x => [x.cat, x.kind, x.date])),
-    [['busan', 'show', '2026-11-22'], ['busan', 'travel', '2026-11-29']]);
-  sc.eq('㊷ 교역자 판 개수: 분당 0', [G.n.urgent, G.n.busan, G.n.bd, G.n.chk], [0, 2, 0, 0]);
+  sc.eq('㊷ 교역자 판: 내 일정 교통편 · 상영 + 내 부산 주(11/23 ~ 29)의 HB 급함 모두(1207-R R4b) — 남의 겹침(나나 11/22, 다른 주)은 없다', J(G.items.map(x => [x.cat, x.kind, x.date, !!x.hb])),
+    [['urgent', 'show', '2026-11-22', false], ['urgent', 'role', '2026-11-25', true], ['urgent', 'offer', '2026-11-25', true], ['urgent', 'travel', '2026-11-29', false], ['urgent', 'stay', '2026-11-29', true], ['urgent', 'lead', '2026-11-29', true]]);
+  sc.eq('㊷ 교역자 판 개수: 분당 0', [G.n.urgent, G.n.busan, G.n.bd, G.n.chk], [6, 0, 0, 0]);
+  sc.eq('㊷ 부산 일정이 없는 교역자(마마)에게는 HB 급함을 나누지 않는다 · 2주 밖 내 주는 나눌 급함이 없다', [A.alertsOf(sb, TD, { staff: 'pe' }).items.some(x => x.hb), A.alertsOf(sb, '2026-11-01', { staff: 'pa' }).items.some(x => x.hb)], [false, false]);
   const Gb = A.alertsOf(sb, TD, { staff: 'pb' });
   sc.eq('㊷ 그 겹침의 본인(나나) 판에는 있다', Gb.items.filter(x => x.kind === 'overlap').map(x => x.date), ['2026-11-22']);
   sc.eq('㊷ 사람 탭에 이름이 없는 교역자(빈 id)는 판이 HB 처럼 되지 않는다', A.alertsOf(sb, TD, { staff: '?' }).items.some(x => x.kind === 'cancel' || x.cat === 'bd'), false);
@@ -2061,7 +2062,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const al = (o) => A.alertsOf(b0, TD, o).items.filter(x => x.kind === 'gs');
   sc.eq('(62) 알림 판: 확인 갈래에 한 줄씩 · 넘긴 줄은 빠짐 · 표가 없으면 없음',
     [al({ gs: { team, serve } }).length, J(al({ gs: { team, serve } })[0]), al({ gs: { team, serve, skip: [k1] } }).map(x => x.to.gs).includes('who|2026-12-13'), al({ gs: { team: null, serve: null } }).length, al({}).length],
-    [6, { cat: 'chk', kind: 'gs', date: '2026-11-22', t: '', main: '시트와 다름 · 라이프라인 중계', sub: '앱 중계 · 시트 중계 아님', go: '시트와 맞춰 보기', to: { gs: 'lead|ll|2026-11-22' }, dd: 6 }, false, 0, 0]);
+    [6, { cat: 'chk', kind: 'gs', date: '2026-11-22', t: '', main: '라이프라인 중계 — 앱과 구글 시트가 다릅니다', sub: "앱: 중계 · 예배팀 라이프라인 시트: 중계 아님 · '앱에 반영' 을 누르면 앱 값이 바뀝니다: 비움 (시트가 중계가 아니어서 인도를 비워 둡니다)", go: '시트와 맞춰 보기', to: { gs: 'lead|ll|2026-11-22' }, dd: 6 }, false, 0, 0]);
   sc.eq('(62) 알림 판: 교역자 화면에는 없음 · 부산 기간(endB) 밖은 없음', [al({ gs: { team, serve }, staff: 'pA' }).length, al({ gs: { team, serve }, endB: '2026-11-30' }).length], [0, 3]);
   sc.eq('(62) 넘긴 줄(ui.gsk): HB 만 · 꼴이 맞는 것만 · 겹치면 한 번 · 없으면 칸도 없음 · 나중 것 60개',
     [J(A.normUi({ gsk: ['who|2026-12-13|0a1b2c3d-1x', 'bad key!', 'who|2026-12-13|0a1b2c3d-1x'] }).gsk), 'gsk' in A.normUi({ gsk: ['a|b'] }, true), 'gsk' in A.normUi({}), A.gsSkipNorm(Array.from({ length: 70 }, (_, i) => 'k' + i)).length, A.gsSkipNorm(Array.from({ length: 70 }, (_, i) => 'k' + i))[0]],
@@ -2828,7 +2829,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 {
   const SUN = '2026-12-06', b = A.normBook({ people: [{ id: 'pa', name: '가교역' }] });
   const ext = { services: [{ date: SUN, service: '주일 2부', status: 'confirmed', leaders: [{ w: 'w', name: '가교역', pid: 'pa' }] }, { date: SUN, service: 'LL', status: 'confirmed', leaders: [{ w: 'x', name: '모르는이' }] }] };
-  const bd = (e) => A.alertsOf(b, '2026-12-01', { ext: e }).items.filter(x => x.cat === 'bd' && x.kind === 'lead' && x.date === SUN).map(x => x.main);
+  const bd = (e) => A.alertsOf(b, '2026-12-01', { ext: e }).items.filter(x => (x.from || x.cat) === 'bd' && x.kind === 'lead' && x.date === SUN).map(x => x.main);   // 올라간 급함(R4b)도 원래 분당
   sc.eq('(93) 2부는 예배팀 인도자 있음 → 빠짐 · LL 은 이름이 안 맞아 비어 있음 → 남음 · 받은 것 없으면 둘 다', [bd(ext), bd(null)], [['LL 예배인도'], ['2부 예배인도', 'LL 예배인도']]);
 }
 
@@ -2864,7 +2865,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const ov = (e) => A.conflicts(bv, '2026-11-01', '2026-12-31', '2026-11-01', e).filter(x => x.kind === 'overlap' && x.date === SUN).map(x => x.slot);
   sc.eq('(1202-U ②) 부산 겹침: 밀린 옛 시트 자리는 안 봄 · 예배팀 없으면 그대로', [J(ov(ext)), J(ov(null)), J(ov(undefined))], [[], [A.slotId(SUN, 'll', 'lead'), slot], [A.slotId(SUN, 'll', 'lead'), slot]]);
   // 챙길 것 '빈 자리': 예배팀 인도자 있음 → 빠짐 · 이름 안 맞음(옛 값이 있어도) → 남음 · 옛 값만 → 빠짐
-  const bd = (bk, e) => A.alertsOf(bk, '2026-11-23', { ext: e }).items.filter(x => x.cat === 'bd' && x.kind === 'lead' && (x.date === SUN || x.date === '2026-12-06')).map(x => x.date + ' ' + x.main);
+  const bd = (bk, e) => A.alertsOf(bk, '2026-11-23', { ext: e }).items.filter(x => (x.from || x.cat) === 'bd' && x.kind === 'lead' && (x.date === SUN || x.date === '2026-12-06')).map(x => x.date + ' ' + x.main).sort();
   sc.eq('(1202-U ②) 챙길 것 빈 인도 자리도 같은 우선순위', [J(bd(b, ext)), J(bd(b, null))], [[SUN + ' LL 예배인도', '2026-12-06 LL 예배인도'], ['2026-12-06 LL 예배인도']]);
   sc.eq('(1202-U ②) 책은 그대로(옛 값을 지우거나 예배팀 값을 저장하지 않음)', (() => { const x = J(b); A.leadEff(x, ext, SUN, 'sun2'); A.leadShadow(x, ext, '2026-11-01', '2026-12-31'); A.conflicts(x, '2026-11-01', '2026-12-31', '2026-11-01', ext); return JSON.stringify(x) === JSON.stringify(b); })(), true);
   const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
@@ -4067,13 +4068,13 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const TD = '2026-12-07', vis = (date, extra) => Object.assign({ id: 'v|' + date, who: ['pa'], days: '토일', travel: [{ dir: 'down', mode: 'KTX' }, { dir: 'up', mode: 'KTX' }], lead: { fri: { m: 'staff' }, sun: { m: 'staff' }, ll: { m: 'staff' } } }, extra || {});
   const bk = A.normBook({ people: [{ id: 'pa', name: '가가', roles: ['busan'] }], visits: [vis('2026-12-13'), vis('2026-12-27'), vis('2026-12-28', { days: '월' }), vis('2027-01-03'), vis('2026-12-20', { stay: [{ kind: 'hotel', name: '바다', status: 'done' }] }),
     vis('2027-01-10', { stay: [{ kind: 'hotel', name: '언덕', status: '' }] }), vis('2026-12-26', { days: '토', stay: [] })] });
-  const st = A.alertsOf(bk, TD).items.filter(x => x.kind === 'stay');
+  const st = A.alertsOf(bk, TD).items.filter(x => x.kind === 'stay').sort((a, b) => (a.date < b.date ? -1 : 1));   // 급함 안 차례는 R4b
   sc.eq('(1207-R R4) 2-4 숙소 미정: 부산 일정 날짜가 오늘부터 21일 안(12/28 까지)이면 급함 · 그 뒤(1/3 · 1/10 예약 전)는 부산 · 정한 숙소 · 하루 일정은 안 물음 · 줄 모양 · 갈 곳 그대로',
     J(st.map(x => [x.date, x.cat, x.main, x.go, x.to.col])), [['2026-12-13', 'urgent', '숙소 미정', '숙소 판', 'stay'], ['2026-12-27', 'urgent', '숙소 미정', '숙소 판', 'stay'], ['2027-01-03', 'busan', '숙소 미정', '숙소 판', 'stay'], ['2027-01-10', 'busan', '숙소 미정', '숙소 판', 'stay']]);
   sc.eq('(1207-R R4) 2-4 경계: 오늘 = 급함 · 21일 뒤 = 급함 · 22일 뒤 · 어제 · 날짜 아님 = 아님 · 기준 21',
     [A.staySoon({ date: TD }, TD), A.staySoon({ date: '2026-12-28' }, TD), A.staySoon({ date: '2026-12-29' }, TD), A.staySoon({ date: '2026-12-06' }, TD), A.staySoon({ date: 'x' }, TD), A.STAY_URGENT_D], [true, true, false, false, false, 21]);
-  sc.eq('(1207-R R4) 2-4 교역자 판에는 숙소 줄이 없다(예전처럼 HB 만)', A.alertsOf(bk, TD, { staff: 'pa' }).items.some(x => x.kind === 'stay'), false);
-  sc.eq('(1207-R R4) 2-4 판단은 core 한 곳 — 급함 갈래를 staySoon 으로', /add\(staySoon\(v, today\) \? 'urgent' : 'busan', 'stay'/.test(HTML), true);
+  sc.eq('(1207-R R4) 2-4 교역자 판에는 자기 숙소 줄이 없다(예전처럼 HB 만) — R4b 부터 내 부산 주의 HB 급함만 나눠 받음(hb)', A.alertsOf(bk, TD, { staff: 'pa' }).items.filter(x => x.kind === 'stay').every(x => x.hb && x.cat === 'urgent'), true);
+  sc.eq('(1207-R R4 → R4b) 2-4 판단은 core 한 곳 — 숙소 줄은 부산 갈래로 넣고 ALERT_SOON(21일)이 급함으로 올린다', [/add\('busan', 'stay', v\.date,/.test(HTML), A.ALERT_SOON['busan:stay']], [true, 21]);
 
   // 2-5 예약처 목록 — 처음 둘 · 정해진 id(두 기기가 따로 처음 적어도 같은 줄) · 더하기 · 같은 이름(대소문자) · 차례 · 이름 고치기 · 지우기
   const b = A.normBook(null), b2 = A.normBook(null);
@@ -4123,4 +4124,36 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
       /if \(!isStaff\(\)\) \{ const v2 = curVisit\(\); if \(v2 && setStayBk\(/.test(HTML), /delete s\.bk; delete s\._bkNew; delete s\.bkName;/.test(HTML), /'dbknew'\]\.includes\(d\.act\) \|\| d\.delimg \|\| d\.dbk\)\) return false/.test(HTML), /stayBkName\(S\.book, v, i\)\]\.filter\(Boolean\)/.test(HTML)],
     [true, true, true, true, true, true, true]);
 }
+// (1207-R R4b) 다가온 미정 → 급함 (HB 12/7) — 지어낸 이름. 오늘 = 2026-12-07(월)
+{
+  const TD = '2026-12-07';
+  sc.eq('(1207-R R4b) 기준 표: 부산 미정 2주 · 숙소 3주 · 상영 1주 · 분당 빈 자리 1주(모두) · 맡지 않는 일 1주 · 극동방송 동행 2주',
+    ['busan:who', 'busan:travel', 'busan:lead', 'busan:novisit', 'busan:stay', 'busan:show', 'bd:preach', 'bd:offer', 'bd:lead', 'bd:notice', 'chk:role', 'chk:staff'].map(k => A.alertSoonDays(...k.split(':'))),
+    [14, 14, 14, 14, 21, 7, 7, 7, 7, 7, 7, 14]);
+  sc.eq('(1207-R R4b) 그대로 두는 것(HB 12/7): 두 주 연속 · 예배팀 미정 · 시트와 다름 · 지운 사람 · 고정 조건 · 원래 급함 · 확인 기타',
+    ['chk:twice', 'chk:worship', 'chk:gs', 'chk:gone', 'chk:pin', 'urgent:cancel', 'urgent:overlap'].map(k => A.alertSoonDays(...k.split(':'))), [0, 0, 0, 0, 0, 0, 0]);
+  sc.eq('(1207-R R4b) 경계(HB Q1 — 오늘부터 그 날까지 둘 다 넣음): 14일 기준 = 오늘 · 12/21 급함 · 12/22 · 어제 아님',
+    ['2026-12-07', '2026-12-21', '2026-12-22', '2026-12-06'].map(d => A.alertCatOf('busan', 'who', d, TD)), ['urgent', 'urgent', 'busan', 'busan']);
+  sc.eq('(1207-R R4b) 7일 기준: 12/14 급함 · 12/15 분당 · 상영 12/14 급함 · 맡지 않는 일 12/15 확인',
+    [A.alertCatOf('bd', 'offer', '2026-12-14', TD), A.alertCatOf('bd', 'offer', '2026-12-15', TD), A.alertCatOf('busan', 'show', '2026-12-14', TD), A.alertCatOf('chk', 'role', '2026-12-15', TD)], ['urgent', 'bd', 'urgent', 'chk']);
+  const bk = A.normBook({ people: [{ id: 'pa', name: '가가', roles: ['busan', 'preach', 'offer'] }, { id: 'pb', name: '나나', roles: ['offer'] }],
+    slots: [{ id: '2026-12-13|sun1|preach', who: ['pa'] }],
+    visits: [{ id: 'v|2026-12-13', who: ['pa'], days: '토일', stay: [{ kind: 'hotel', name: '바다', status: 'done', cancelBy: '2026-12-10' }] }, { id: 'v|2026-12-20', who: [], days: '토일' }] });
+  const R = A.alertsOf(bk, TD), U = R.items.filter(x => x.cat === 'urgent');
+  sc.eq('(1207-R R4b) 급함 차례(HB 나): 겹침 · 취소 기한이 먼저, 올린 미정은 그 아래 날짜순 · 올린 줄은 원래 갈래(from)를 지님',
+    J(U.map(x => [x.kind, x.date, x.up || false, x.from || ''])).slice(0, 3), [['cancel', '2026-12-10', false, ''], ['overlap', '2026-12-13', false, ''], ['preach', '2026-12-09', true, 'bd']]);
+  sc.eq('(1207-R R4b) 12/20 부산 일정의 교역자 · 숙소 · 교통 · 인도 미정이 급함(2주 · 3주 안) · 12/27 일정 없음은 부산(2주 밖)',
+    [['who', 'stay', 'travel', 'lead'].every(k => U.some(x => x.kind === k && x.date === '2026-12-20')), R.items.find(x => x.kind === 'novisit' && x.date === '2026-12-27').cat], [true, 'busan']);
+  sc.eq('(1207-R R4b) 개수는 실제 판 갈래로 센다', [R.n.urgent, R.n.urgent === U.length], [U.length, true]);
+  // '시트와 다름' 글(HB 12/7 '좀 더 이해하기 쉽게')
+  sc.eq('(1207-R R4b) 시트와 다름 글: 무엇이 · 앱 값 · 시트마다 값 · 반영하면 무엇이 되는지',
+    J(A.gsAlertText({ label: '부산 교역자', app: '가가', sheet: [{ label: '예배팀', text: '나나' }, { label: '예배위원', text: '' }], want: '나나', why: '' })),
+    { main: '부산 교역자 — 앱과 구글 시트가 다릅니다', sub: "앱: 가가 · 예배팀 시트: 나나 · 예배위원 시트: 비움 · '앱에 반영' 을 누르면 앱 값이 바뀝니다: 나나" });
+  sc.eq('(1207-R R4b) 반영할 수 없으면 까닭을 한 줄로',
+    A.gsAlertText({ label: '부산 교역자', app: '부산 일정 없음', sheet: [{ label: '예배팀', text: '가가' }], want: '', why: '두 시트의 교역자가 서로 다릅니다\n시트를 먼저 맞춰 주세요' }).sub,
+    '앱: 부산 일정 없음 · 예배팀 시트: 가가 · 아직 반영 못 함 — 두 시트의 교역자가 서로 다릅니다 — 시트를 먼저 맞춰 주세요');
+  sc.eq('(1207-R R4b) 화면: 급함 줄 앞 작은 글(alTag — 원래 갈래 · 관리자와 같이) · 아이콘 · 기간 판 점은 원래 갈래(from) · 시트와 다름은 gsAlertText 한 곳',
+    [/<small>\$\{esc\(alTag\(x\)\)\}/.test(HTML), /\(x\.from \|\| x\.cat\) === 'bd' \? \(\/설교/.test(HTML), /filter\(x => \(x\.from \|\| x\.cat\) === tab\)/.test(HTML), /const g = gsAlertText\(x\); add\('chk', 'gs'/.test(HTML)], [true, true, true, true]);
+}
+
 sc.done();

@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-3';
+const APP_VERSION = 'v. 26-1207-4';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1507,7 +1507,21 @@ function alLabel(c) { return c.m === 'weeks' ? c.w + '주' : c.m === 'month' ? '
 const ALERT_CATS = [['urgent', '급함'], ['busan', '부산'], ['bd', '분당'], ['chk', '확인']];
 // 숙소 미정이 급함이 되는 때 (1207-R R4 2-4, HB 12/7 '3주 안') — 부산 일정 날짜가 오늘부터 21일 안(오늘 포함, 그 날 포함). 그 밖은 예전처럼 '부산' 갈래
 const STAY_URGENT_D = 21;
-function staySoon(v, today) { return !!v && isYmd(v.date) && isYmd(today) && v.date >= today && v.date <= addDays(today, STAY_URGENT_D); }
+function staySoon(v, today) { return !!v && soonIn(v.date, today, STAY_URGENT_D); }
+// 다가온 미정 → 급함 (1207-R R4b, HB 12/7) — '갈래:종류' 마다 며칠 안(오늘 · 그 날 포함)이면 급함으로 올린다. 표에 없는 것은 그대로.
+//   부산 미정 2주(교역자 · 교통 · 예배 인도 · 부산 일정 없음) · 숙소 3주 · 상영 1주 / 분당 빈 자리 1주(HB '가') / 확인: 맡지 않는 일 1주 · 극동방송 동행 2주.
+//   그대로(HB 12/7): 두 주 연속 · 예배팀 미정 · 시트와 다름 · 지운 사람 · 고정 조건(뜻을 여쭤 둔 것). 올린 줄은 up — 급함 안에서 겹침 · 취소 기한 아래(HB '나').
+const ALERT_SOON = { 'busan:who': 14, 'busan:stay': STAY_URGENT_D, 'busan:travel': 14, 'busan:lead': 14, 'busan:novisit': 14, 'busan:show': 7, 'bd:*': 7, 'chk:role': 7, 'chk:staff': 14 };
+function soonIn(date, today, n) { return isYmd(date) && isYmd(today) && date >= today && date <= addDays(today, n); }
+function alertSoonDays(cat, kind) { const n = ALERT_SOON[cat + ':' + kind]; return n !== undefined ? n : ALERT_SOON[cat + ':*'] || 0; }
+function alertCatOf(cat, kind, date, today) { const n = alertSoonDays(cat, kind); return n && soonIn(date, today, n) ? 'urgent' : cat; }
+// '시트와 다름' 줄 글 (HB 12/7 '좀 더 이해하기 쉽게') — 무엇이 · 앱은 · 시트는 · 누르면 무엇이 되는지
+function gsAlertText(x) {
+  const why = x.why ? String(x.why).replace(/\n/g, ' — ') : '';
+  const sheet = (x.sheet || []).map(s => s.label + ' 시트: ' + (s.text || '비움'));
+  const next = x.want ? "'앱에 반영' 을 누르면 앱 값이 바뀝니다: " + x.want + (why ? ' (' + why + ')' : '') : why ? '아직 반영 못 함 — ' + why : '';
+  return { main: x.label + ' — 앱과 구글 시트가 다릅니다', sub: ['앱: ' + (x.app || '비움')].concat(sheet, next ? [next] : []).join(' · ') };
+}
 const CANCEL_DAYS = 7;   // 취소 기한 빨강 — 오늘 포함 7일(D-day ~ D-6)
 function cancelSoon(s, today) { return !!s && stayHotel(s) && s.status === 'done' && isYmd(s.cancelBy) && isYmd(today) && s.cancelBy >= today && s.cancelBy <= addDays(today, CANCEL_DAYS - 1); }
 // 두 달 뒤 같은 날(그 달에 없는 날이면 그 달 마지막 날): 11/18 → 1/18 · 12/31 → 2/28
@@ -1525,7 +1539,7 @@ function alertsOf(book, today, o) {
   o = o || {}; const e0 = alertEnd(today), endB = isYmd(o.endB) ? o.endB : e0, endD = isYmd(o.endD) ? o.endD : e0;   // 갈래마다 끝날(2b) — 없으면 두 달
   const end = endB > endD ? endB : endD, pm = peopleMap(book), out = [], inR = (d) => isYmd(d) && d >= today && d <= end;   // 겹침 · 확인은 긴 쪽
   const st = typeof o.staff === 'string' && o.staff ? o.staff : null;   // 교역자 판(1117-Z 2c · 1204 ②): 자기 겹침 · 확인 + 자기 부산 일정 교통편 · 상영만 — 금액 · 취소 기한 · 숙소 · 분당 빈 자리 · 인도 · 일정 없는 주일은 HB 만
-  const add = (cat, kind, date, main, sub, go, to, t) => out.push({ cat, kind, date, t: t || '', main, sub: sub || '', go, to, dd: dDay(today, date) });
+  const add = (cat, kind, date, main, sub, go, to, t) => { const c = alertCatOf(cat, kind, date, today), x = { cat: c, kind, date, t: t || '', main, sub: sub || '', go, to, dd: dDay(today, date) }; if (c !== cat) { x.up = true; x.from = cat; } out.push(x); };   // 다가온 미정 → 급함(R4b)
   const vs = live(book.visits), who = (v) => whoText(book, v.who, '', pm), vsub = (v) => [mdOf(v.date) + ' 부산', who(v), v.title].filter(Boolean).join(' · ');
   // 급함 — 취소 기한 (숙소마다)
   if (!st) for (const v of vs) v.stay.forEach((s, i) => { if (cancelSoon(s, today)) add('urgent', 'cancel', s.cancelBy, (s.name || '숙소') + ' 취소 기한' + (s.cancelAt ? ' ' + s.cancelAt : ''), vsub(v), '숙소 판', { visit: v.id, col: 'cancel', i }, s.cancelAt); });
@@ -1542,7 +1556,7 @@ function alertsOf(book, today, o) {
     const sub = [who(v), v.title].filter(Boolean).join(' · '), to = (col, i) => (i === undefined ? { visit: v.id, col } : { visit: v.id, col, i });
     if (!st && !v.who.length) add('busan', 'who', v.date, '교역자 미정', v.title || '', '교역자 · 요일', to('who'));
     const ss = stayState(v);
-    if (!st && (ss === 'open' || (ss === 'none' && stayDates(v).length > 1))) add(staySoon(v, today) ? 'urgent' : 'busan', 'stay', v.date, '숙소 미정', sub, '숙소 판', to('stay', v.stay.findIndex(s => s.status !== 'done' && s.status !== 'cancel')));   // 하루만 머무는 일정(숙소 없음)은 묻지 않는다
+    if (!st && (ss === 'open' || (ss === 'none' && stayDates(v).length > 1))) add('busan', 'stay', v.date, '숙소 미정', sub, '숙소 판', to('stay', v.stay.findIndex(s => s.status !== 'done' && s.status !== 'cancel')));   // 하루만 머무는 일정(숙소 없음)은 묻지 않는다
     const miss = ['down', 'up'].filter(dir => !v.travel.some(t => t.dir === dir && (t.mode || t.time)));
     if (miss.length) add('busan', 'travel', v.date, '교통 미정' + (miss.length === 1 ? ' · ' + (miss[0] === 'down' ? '내려감' : '올라옴') : ''), sub, '교통 판', to('travel'));
     const lm = LEAD_SVC.filter(k => leadOpen(v, k) && !leadOf(v, k)).map(k => (k === 'fri' ? friName(visitSun(v.date)) || '금요' : k === 'sun' ? '주일예배' : 'LL'))
@@ -1556,7 +1570,7 @@ function alertsOf(book, today, o) {
   if (inR(o.bs) && o.bs <= endB) { const v = vs.find(x => vSun(x) === o.bs); add('busan', 'show', o.bs, '부산 상영 미정', v ? who(v) : '', '광고', { ads: o.bs, vid: v ? v.id : '' }); }
   // 시트와 다름(1121-G G4) — HB 만 · 부산 기간 안 · 넘긴 줄은 빼고. 누르면 '시트와 맞춰 보기' 판
   if (!st && o.gs) { const sk = new Set(o.gs.skip || []);
-    for (const x of gsDiff(book, o.gs.team, o.gs.serve, today, endB)) if (!sk.has(x.key)) add('chk', 'gs', x.date, '시트와 다름 · ' + x.label, '앱 ' + x.app + ' · 시트 ' + [...new Set(x.sheet.map(s => s.text))].join(' / '), '시트와 맞춰 보기', { gs: x.id }); }
+    for (const x of gsDiff(book, o.gs.team, o.gs.serve, today, endB)) if (!sk.has(x.key)) { const g = gsAlertText(x); add('chk', 'gs', x.date, g.main, g.sub, '시트와 맞춰 보기', { gs: x.id }); } }
   // 분당 빈 자리
   const empty = (id) => { const s = book.slots.find(x => x.id === id && !x.del); return !s || (!s.who.length && !s.txt); };
   if (!st) for (let s = sunOf(today); s <= endD; s = addDays(s, 7)) {
@@ -1570,7 +1584,12 @@ function alertsOf(book, today, o) {
   }
   if (!st) for (const sp of specsIn(book, today, endD)) for (const r of sp.roles) { const id = slotId(sp.date, 'x' + sp.k, r);
     if (empty(id)) add('bd', r, sp.date, slotLabelB(book, sp.date, 'x' + sp.k, r), sp.t || '', '고르기 판', { pick: id }, sp.t); }
-  const items = out.map((x, k) => [x, k]).sort((a, b) => (a[0].date !== b[0].date ? (a[0].date < b[0].date ? -1 : 1) : evTKey(a[0].t) !== evTKey(b[0].t) ? (evTKey(a[0].t) < evTKey(b[0].t) ? -1 : 1) : a[1] - b[1])).map(x => x[0]);
+  // 교역자 판(R4b, HB 12/7 '해당 주 해당 교역자는 그 주의 모든 급함을 관리자와 공유'): 내가 든 부산 일정의 주(월 ~ 주일)에 HB 판의 급함을 모두 — 같은 줄은 한 번.
+  //   교역자 책은 hidePriv 를 거쳐 취소 기한 · 금액이 없으니 그 줄은 생기지 않는다.
+  if (st && !o._hb) { const wk = new Set(vs.filter(v => v.who.includes(st)).map(v => visitSun(v.date))), seen = new Set(out.map(x => x.kind + '|' + x.date + '|' + x.main));
+    if (wk.size) for (const x of alertsOf(book, today, Object.assign({}, o, { staff: '', _hb: 1, gs: null })).items) if (x.cat === 'urgent' && wk.has(visitSun(x.date)) && !seen.has(x.kind + '|' + x.date + '|' + x.main)) { seen.add(x.kind + '|' + x.date + '|' + x.main); out.push(Object.assign({ hb: true }, x)); } }
+  const rk = (x) => (x.up ? 1 : 0);   // 급함 안에서 올린 미정은 겹침 · 취소 기한 · 늦은 도착 아래(HB '나')
+  const items = out.map((x, k) => [x, k]).sort((a, b) => rk(a[0]) !== rk(b[0]) ? rk(a[0]) - rk(b[0]) : (a[0].date !== b[0].date ? (a[0].date < b[0].date ? -1 : 1) : evTKey(a[0].t) !== evTKey(b[0].t) ? (evTKey(a[0].t) < evTKey(b[0].t) ? -1 : 1) : a[1] - b[1])).map(x => x[0]);
   const n = {}; for (const [k] of ALERT_CATS) n[k] = items.filter(x => x.cat === k).length;
   return { from: today, to: end, toB: endB, toD: endD, items, n };
 }
