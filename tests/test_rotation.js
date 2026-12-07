@@ -96,7 +96,8 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
-  NOB_H, nthDow, nobOpen, nobDue, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
+  NOB_H, nthDow, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
+  NOB_LEAD_D, NOB_TRAIN_M, PNO_WIN, ymEnd, pnoId, bnokId, normPno, normBnok, normPnw, pnoRec, pnoOn, pnoTargets, nobHorizon, nobThru, nobAhead, nobThruPut, pnoWin, pnoOpen, pnoDue, pnoState, pnoStatus, pnoBand, pnoWinPut, nobDowAll,
   STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay,
   BELL_DAYS, BELL_MAX, BELL_NEW, bellCard, bellNorm, bellAdd, bellShort, bellCards, bellUnread, bellBadge, bellTabs, bellNewOf, bellRead };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
@@ -129,7 +130,7 @@ sc.eq('③ 자리: 모르는 역할 · 수요일이 아닌 수요 자리 · 시�
 sc.eq('③ 방문: 없는 날짜 · 모르는 머리글은 버림 · 숙소 모르는 값은 기본값 · 수요일 방문도 된다', J(raw.visits.map(v => [v.id, v.stay])), [['v|2026-11-15', [{ kind: 'hotel', name: '호텔 A', status: '', cost: 0, nights: 0, for: '' }]], ['v|2026-12-31', []]]);
 sc.eq('③ 머무는 날은 요일 글자만', raw.visits[1].days, '수목');
 sc.eq('③ 교회 일정 표시: 같은 표시 한 번 · 빈 것 버림', raw.marks[0].tags, ['성찬주']);
-sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [], bnos: [], bkm: [], sbk: [] });
+sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [], bnos: [], bkm: [], sbk: [], pnos: [], bnok: [], pnw: [] });
 
 // ④ 맞추기
 const base = A.normBook(null);
@@ -3226,12 +3227,9 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 // (1201-3) 부산 불가한 날 (1130 ⑨-2, HB 12/1) — 이름은 모두 지어낸 것
 {
   // 날짜: 셋째 월요일 · 넷째 금요일 (n째 요일 = 그 달 n번째 그 요일)
-  sc.eq('(1201-3) 열림 = 앞 달 셋째 월요일 · 마감 = 앞 달 넷째 금요일 · 1일이 월 · 금인 달',
-    [A.nobOpen('2027-01'), A.nobDue('2027-01'), A.nobOpen('2027-03'), A.nobDue('2027-03'), A.nobOpen('2026-09'), A.nobDue('2026-09'), A.nthDow('2027-01', 5, 1), A.nthDow('2026-06', 1, 1)],
-    ['2026-12-21', '2026-12-25', '2027-02-15', '2027-02-26', '2026-08-17', '2026-08-28', '2027-01-01', '2026-06-01']);
-  sc.eq('(1201-3) 대상 달 = 오늘 달의 다음 달(해 넘김) · 마감은 언제나 열림 뒤', [A.nobTarget('2026-12-01'), A.nobTarget('2026-12-31'), A.nobTarget('2027-01-15'),
-    ['2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06', '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12', '2027-01', '2027-02', '2027-03'].every(ym => A.nobDue(ym) > A.nobOpen(ym))],
-    ['2027-01', '2027-01', '2027-02', true]);
+  // (R7 에서 부산 '앞 달 셋째 월 ~ 넷째 금' 은 매주 월요일로 바뀜 — 아래 (1207-R R7). n째 요일 셈은 그대로)
+  sc.eq('(1201-3) n째 요일 · 대상 달(분당) = 오늘 달의 다음 달(해 넘김)', [A.nthDow('2027-01', 5, 1), A.nthDow('2026-06', 1, 1), A.nthDow('2026-12', 1, 3), A.nobTarget('2026-12-01'), A.nobTarget('2026-12-31'), A.nobTarget('2027-01-15')],
+    ['2027-01-01', '2026-06-01', '2026-12-21', '2027-01', '2027-01', '2027-02']);
   // 다듬기
   sc.eq('(1201-3) 다듬기: 다른 달 · 틀린 날 · 겹침 버림 · 날도 완료도 없으면 줄 없음 · 틀린 id 버림 · 지우기 표지는 남음',
     J([A.normBno({ id: 'n|2027-01|pa', d: ['2027-01-09', '2026-12-31', '2027-01-09', 'x', '2027-01-03'], ok: 0, at: 5 }), A.normBno({ id: 'n|2027-01|pa', d: [], ok: 0, at: 5 }),
@@ -3245,19 +3243,19 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     { id: 'po', name: '담임목사님', kind: 'other', roles: ['busan'] }, { id: 'pl', name: '마성도', kind: 'lay', roles: ['busan'] }];
   const bk = A.normBook({ people: P });
   sc.eq('(1201-3) 대상 = 부산 맡는 교역자만(담임 · 초청 · 성도 인도자 · 부산 안 맡는 분 빼고) · 이름순', A.nobTargets(bk).map(p => p.id), ['pa', 'pb', 'pc']);
-  sc.eq('(1201-3) 상태: 아무것도 없으면 마감까지 아직 · 마감 다음 날부터 기한 지남(= 가능)', [A.nobState(bk, 'pa', '2027-01', '2026-12-25'), A.nobState(bk, 'pa', '2027-01', '2026-12-26')], ['wait', 'late']);
+  sc.eq('(1201-3 → R7) 상태: 아무것도 없으면 월요일 = 아직 · 화요일부터 이번 주 마감 지남(= 가능)', [A.nobState(bk, 'pa', '2026-12-21'), A.nobState(bk, 'pa', '2026-12-22')], ['wait', 'late']);
   // HB 본인은 책에 바로
-  sc.eq('(1201-3) 책에 바로 적기: 날만(아직) → 같은 값 false → 체크 완료 → 모두 비우면 지우기 표지',
-    [A.nobPut(bk, 'pa', '2027-01', ['2027-01-09', '2027-01-10'], 0, 'u', 10), A.nobState(bk, 'pa', '2027-01', '2026-12-22'), A.nobPut(bk, 'pa', '2027-01', ['2027-01-10', '2027-01-09'], 0, 'u', 11),
-     A.nobPut(bk, 'pb', '2027-01', [], 20, 'u', 12), A.nobState(bk, 'pb', '2027-01', '2026-12-30'), A.nobRec(bk, 'pb', '2027-01').d.length],
-    [true, 'wait', false, true, 'done', 0]);
-  const st = A.nobStatus(bk, '2027-01', '2026-12-22');
-  sc.eq('(1201-3) 현황: n / m · 아직인 분 · 계정 없는 분 · 불가 날 수', [st.done, st.total, st.rows.map(r => r.p.id + ':' + r.st + ':' + r.n + ':' + r.mail)], [1, 3, ['pa:wait:2:true', 'pb:done:0:true', 'pc:wait:0:false']]);
-  sc.eq('(1201-3) 띠: 열림 ~ 마감 사이 · 아직인 대상만(완료 · 대상 밖 · 열리기 전 · 마감 뒤 없음)',
-    [J(A.nobBand(bk, 'pa', '2026-12-21')), A.nobBand(bk, 'pb', '2026-12-22'), A.nobBand(bk, 'pd', '2026-12-22'), A.nobBand(bk, 'pa', '2026-12-20'), A.nobBand(bk, 'pa', '2026-12-26')],
-    [{ ym: '2027-01', due: '2026-12-25' }, null, null, null, null]);
+  sc.eq('(1201-3) 책에 바로 적기: 날만(아직) → 같은 값 false → 예전 체크 완료(ok)는 그 달 끝까지 본 것 → 모두 비우면 지우기 표지',
+    [A.nobPut(bk, 'pa', '2027-01', ['2027-01-09', '2027-01-10'], 0, 'u', 10), A.nobState(bk, 'pa', '2026-11-02'), A.nobPut(bk, 'pa', '2027-01', ['2027-01-10', '2027-01-09'], 0, 'u', 11),
+     A.nobPut(bk, 'pb', '2027-01', [], 20, 'u', 12), A.nobThru(bk, 'pb'), A.nobState(bk, 'pb', '2026-11-02'), A.nobRec(bk, 'pb', '2027-01').d.length],
+    [true, 'wait', false, true, '2027-01-31', 'done', 0]);
+  const st = A.nobStatus(bk, '2026-11-02');
+  sc.eq('(1201-3 → R7) 현황: n / m · 끝 날 · 아직인 분 · 계정 없는 분 · 오늘 ~ 끝 날 불가 날 수', [st.done, st.total, st.to, st.rows.map(r => r.p.id + ':' + r.st + ':' + r.n + ':' + r.mail)], [1, 3, '2027-01-17', ['pa:wait:2:true', 'pb:done:0:true', 'pc:wait:0:false']]);
+  sc.eq('(1201-3 → R7) 띠: 아직인 대상만 · 월요일이 지나도 남음(late) · 완료 · 대상 밖은 없음',
+    [J(A.nobBand(bk, 'pa', '2026-11-02')), J(A.nobBand(bk, 'pa', '2026-11-04')), A.nobBand(bk, 'pb', '2026-11-02'), A.nobBand(bk, 'pd', '2026-11-02')],
+    [{ to: '2027-01-17', mon: '2026-11-02', late: false }, { to: '2027-01-17', mon: '2026-11-02', late: true }, null, null]);
   sc.eq('(1201-3) 날 누르기 · 주말 한 번에(둘 다 있으면 둘 다 뺌) · 달 첫날 주일은 혼자', [A.nobToggle(['2027-01-09'], ['2027-01-09']), A.nobToggle(['2027-01-09'], ['2027-01-09', '2027-01-10']),
-    A.nobToggle(['2027-01-09', '2027-01-10'], ['2027-01-09', '2027-01-10']), J(A.nobWeekends('2026-11').slice(0, 2)), J(A.nobWeekends('2027-01').slice(-1))],
+    A.nobToggle(['2027-01-09', '2027-01-10'], ['2027-01-09', '2027-01-10']), J(A.nobWeekends('2026-11', bk).slice(0, 2)), J(A.nobWeekends('2027-01', bk).slice(-1))],
     [[], ['2027-01-09', '2027-01-10'], [], [['2026-11-01'], ['2026-11-07', '2026-11-08']], [['2027-01-30', '2027-01-31']]]);
   // 교역자 칸 → absorb
   const pt = A.staffPatch('na@example.com', 'nob', '2027-01', { d: ['2027-01-16', '2027-01-17', '2026-12-05'], ok: 0 }, 30);
@@ -3289,28 +3287,90 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     bnos: [{ id: 'n|2027-01|pa', d: ['2027-01-09'], ok: 1, at: 1 }] });
   const pr = A.propose(bk3, '2027-01');
   sc.eq('(1201-3) 자동 배열: 불가한 주말은 피함(다른 분 · 오래 안 간 분이어도) · 그 밖의 주는 그대로', [pr.visits.find(x => x.date === '2027-01-10').pid, pr.visits.find(x => x.date === '2027-01-03').pid], ['pb', 'pa']);
-  // 알림 때 · 대상 · 글 (서버와 한 벌)
-  const ms = (t) => Date.parse(t + '+09:00');
-  sc.eq('(1201-3) 알림 때: 셋째 월요일 10시 · 마감 전날 10시 · 10분 창 · 그 밖은 null', J([A.nobRemind(ms('2026-12-21T10:00:00')), A.nobRemind(ms('2026-12-21T10:09:00')), A.nobRemind(ms('2026-12-21T10:10:00')),
-    A.nobRemind(ms('2026-12-24T10:02:00')), A.nobRemind(ms('2026-12-21T09:59:00')), A.nobRemind(ms('2027-01-18T10:00:00'))]),
-    [{ ym: '2027-01', k: 'open', key: '2027-01|open' }, { ym: '2027-01', k: 'open', key: '2027-01|open' }, null, { ym: '2027-01', k: 'eve', key: '2027-01|eve' }, null, { ym: '2027-02', k: 'open', key: '2027-02|open' }]);
-  const top = A.normBook({ people: P, bnos: [{ id: 'n|2027-01|pb', d: [], ok: 5, at: 5 }] });
-  sc.eq('(1201-3) 보낼까: 대상이고 아직인 분만 · 책의 완료 · 칸의 완료(더 새것) · 칸이 옛것이면 책 · 대상 밖 · 마감 뒤 ✗',
-    [A.nobNeed(top, 'ga@example.com', null, '2027-01', '2026-12-21'), A.nobNeed(top, 'na@example.com', null, '2027-01', '2026-12-21'),
-     A.nobNeed(top, 'ga@example.com', { email: 'ga@example.com', nob: { '2027-01': { d: [], ok: 9, at: 9 } } }, '2027-01', '2026-12-21'),
-     A.nobNeed(top, 'na@example.com', { email: 'na@example.com', nob: { '2027-01': { d: ['2027-01-02'], ok: 0, at: 3 } } }, '2027-01', '2026-12-21'),
-     A.nobNeed(top, 'ra@example.com', null, '2027-01', '2026-12-21'), A.nobNeed(top, 'zz@example.com', null, '2027-01', '2026-12-21'), A.nobNeed(top, 'ga@example.com', null, '2027-01', '2026-12-26')],
-    [true, false, false, false, false, false, false]);
-  const m1 = A.nobMsg('2027-01', 'open'), m2 = A.nobMsg('2027-01', 'eve');
-  sc.eq('(1201-3) 글: 제목 · 마감 · 누르면 그 판(?nob=) · 같은 달 한 묶음 tag', [m1.title, /마감 12\/25\(금\)/.test(m1.body), /^내일\(12\/25\(금\)\)이 마감/.test(m2.body), m1.link, A.nobLinkRead('?nob=2027-01&x=1'), A.nobLinkRead('?nob=2027-13'), m1.tag === m2.tag],
-    ['1월 부산 불가한 날 체크', true, true, 'https://sweeter.my/rotation/?nob=2027-01', '2027-01', '', true]);
+  // 알림 때 · 대상 · 글 — R7 에서 바뀜: 아래 (1207-R R7)
   // 화면 · 규칙 자리
   const rules = fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8');
   sc.eq('(1201-3) 화면: 판 둘 · 띠(부산 탭 · 내 일정) · 교역자가 누를 수 있음 · ?nob= 열기 · 가능 일정은 접음 · 고르기 판 \'불가\' · 규칙 staff 칸에 nob',
     [/nob: paneNob, nobst: paneNobSt/.test(HTML), /\$\{mtBandHtml\(\)\}\$\{nobBandHtml\(\)\}\$\{bswHtml\(\)\}/.test(HTML), /me\.id === selfPid\(\) \? nobMineBand\(\)/.test(HTML),
      /STAFF_ACTS = new Set\(\['nobopen',/.test(HTML), /S\.pane\.kind === 'myavail' \|\| S\.pane\.kind === 'nob' \|\|/.test(HTML), /^nobBack\(\);/m.test(HTML), /<details class="nobold"/.test(HTML),
-     /return '불가 ' \+ nb\.map\(md\)/.test(HTML), /hasOnly\(\['email', 'at', 'v', 'visits', 'away', 'awayAt', 'can', 'canAt', 'ui', 'nob'\]\)/.test(rules)],
+     /return '부산 불가 ' \+ nb\.map\(md\)/.test(HTML), /hasOnly\(\['email', 'at', 'v', 'visits', 'away', 'awayAt', 'can', 'canAt', 'ui', 'nob'\]\)/.test(rules)],
     [true, true, true, true, true, true, true, true, true]);
+}
+
+// (1207-R R7) 불가한 날 — 부산 매주(KTX 두 달 전 · 2주 앞) · 분당 한 달에 한 번(기간 설정) (HB 12/7) — 이름은 모두 지어낸 것
+{
+  // 부산: 그 주 월요일 + 14일의 두 달 뒤, 그 날이거나 다음 주일
+  sc.eq('(1207-R R7) 부산 끝 날: 12/7 → 2/21 · 같은 주 수요일도 같음 · 12/14 → 2/28 · 달에 없는 날(2/29)은 달 끝 → 다음 주일',
+    [A.nobHorizon('2026-12-07'), A.nobHorizon('2026-12-09'), A.nobHorizon('2026-12-13'), A.nobHorizon('2026-12-14'), A.nobHorizon('2025-12-15'), A.NOB_LEAD_D, A.NOB_TRAIN_M],
+    ['2027-02-21', '2027-02-21', '2027-02-21', '2027-02-28', '2026-03-01', 14, 2]);
+  sc.eq('(1207-R R7) 끝 날은 매주 한 주씩 늘어남(빠지는 주말 없음)', (() => { let d = '2026-12-07', prev = A.nobHorizon(d), ok = true; for (let i = 0; i < 60; i++) { d = new Date(Date.parse(d) + 7 * 864e5).toISOString().slice(0, 10); const h = A.nobHorizon(d); if (h <= prev || (Date.parse(h) - Date.parse(prev)) / 864e5 > 14 || new Date(h).getUTCDay() !== 0) ok = false; prev = h; } return ok; })(), true);
+  const P = [{ id: 'pa', name: '가교역', roles: ['busan', 'preach'], email: 'ga@example.com' }, { id: 'pb', name: '나교역', roles: ['busan'], email: 'na@example.com' },
+    { id: 'pd', name: '라교역', roles: ['offer'], email: 'ra@example.com' }, { id: 'pe', name: '마교역', roles: ['lead'] },
+    { id: 'po', name: '담임목사님', kind: 'other', roles: ['preach'] }, { id: 'pl', name: '바성도', kind: 'lay', roles: ['lead'] }];
+  const bk = A.normBook({ people: P });
+  sc.eq('(1207-R R7) 대상: 부산 = 부산 맡는 교역자 · 분당 = 설교 · 헌금 · 예배인도 · 광고 하나라도(담임 · 초청 · 성도 인도자 빼고)', [A.nobTargets(bk).map(p => p.id), A.pnoTargets(bk).map(p => p.id)], [['pa', 'pb'], ['pa', 'pd', 'pe']]);
+  // 부산 체크 완료 = 그 날까지 봤음
+  sc.eq('(1207-R R7) 부산 체크 완료: 책 새 목록 bnok(k|사람 · t) · 같은 값 false · 끝 날 넘으면 done · 다음 주에는 다시 아직',
+    [A.nobState(bk, 'pa', '2026-12-07'), A.nobThruPut(bk, 'pa', '2027-02-21', 'u', 5), A.nobThruPut(bk, 'pa', '2027-02-21', 'u', 6), A.nobThru(bk, 'pa'), A.nobState(bk, 'pa', '2026-12-07'), A.nobState(bk, 'pa', '2026-12-13'), A.nobState(bk, 'pa', '2026-12-14'), A.nobState(bk, 'pa', '2026-12-15')],
+    ['wait', true, false, '2027-02-21', 'done', 'done', 'wait', 'late']);
+  sc.eq('(1207-R R7) bnok · pnw 다듬기: 틀린 id · 날 · 기간(1 ~ 28, 마감이 앞이면 같은 날) · 지우기 표지',
+    J([A.normBnok({ id: 'k|pa', t: '2027-02-21', at: 1 }), A.normBnok({ id: 'k|pa', t: 'x' }), A.normBnok({ id: 'k|p a', t: '2027-02-21' }), A.normPnw({ id: 'w', o: 5, c: 3, at: 1 }), A.normPnw({ id: 'w', o: 40, c: 0 }), A.normPnw({ id: 'x', o: 5 })]),
+    [{ id: 'k|pa', at: 1, by: '', p: 'pa', t: '2027-02-21' }, null, null, { id: 'w', at: 1, by: '', o: 5, c: 5 }, { id: 'w', at: 0, by: '', o: 10, c: 20 }, null]);
+  // 분당 — 한 달에 한 번, 기간은 HB 설정
+  sc.eq('(1207-R R7) 분당 기간: 처음 앞 달 10 ~ 20일 · 바꾸면 그 값 · 같은 값 false · 상태(마감 뒤 = 가능)',
+    [A.pnoOpen(bk, '2027-01'), A.pnoDue(bk, '2027-01'), A.pnoWinPut(bk, 10, 20, 'u', 7), A.pnoWinPut(bk, 3, 15, 'u', 8), A.pnoOpen(bk, '2027-01'), A.pnoDue(bk, '2027-01'), A.pnoState(bk, 'pd', '2027-01', '2026-12-15'), A.pnoState(bk, 'pd', '2027-01', '2026-12-16')],
+    ['2026-12-10', '2026-12-20', false, true, '2026-12-03', '2026-12-15', 'wait', 'late']);
+  sc.eq('(1207-R R7) 분당 날 · 완료는 책 새 목록 pnos(q|달|사람) — 부산 bnos 와 따로 · pnoOn · 현황 · 띠(여는 날 ~ 마감 · 아직만)',
+    [A.nobPut(bk, 'pd', '2027-01', ['2027-01-17', '2027-01-13'], 0, 'u', 9, 'pnos'), !!A.pnoOn(bk, 'pd', '2027-01-17'), !!A.nobOn(bk, 'pd', '2027-01-17'), J(A.pnoBand(bk, 'pd', '2026-12-03')), A.pnoBand(bk, 'pd', '2026-12-02'), A.pnoBand(bk, 'pd', '2026-12-16'), A.pnoBand(bk, 'pb', '2026-12-05'),
+     A.nobPut(bk, 'pa', '2027-01', [], 30, 'u', 10, 'pnos'), A.pnoStatus(bk, '2027-01', '2026-12-05').rows.map(r => r.p.id + ':' + r.st + ':' + r.n).join(' ')],
+    [true, true, false, { ym: '2027-01', due: '2026-12-15' }, null, null, null, true, 'pa:done:0 pd:wait:2 pe:wait:0']);
+  sc.eq('(1207-R R7) 새 목록 셋(pnos · bnok · pnw) · 사람 줄 · bnos 줄에 칸 ✗ · 쓰는 칸 그대로 b18', [['pnos', 'bnok', 'pnw'].every(k => Object.keys(A.LISTS).includes(k)), A.WRITE_FIELD, J(A.normBno({ id: 'n|2027-01|pa', d: ['2027-01-09'], p: ['2027-01-03'], at: 1 })).p], [true, 'b18', 'pa']);
+  // 교역자 칸 → absorb
+  const p1 = A.staffPatch('ra@example.com', 'pno', '2027-01', { d: ['2027-01-24', '2026-12-05'], ok: 0 }, 40);
+  sc.eq('(1207-R R7) 교역자 조각: 분당 = 같은 달 칸 안 p · pk · pat(부산 at 은 안 건드림) · 부산 완료 = nob.thru', [J(p1), J(A.staffPatch('na@example.com', 'nobt', null, '2027-02-21', 41)), A.staffPatch('na@example.com', 'nobt', null, 'x', 41)],
+    [{ email: 'ra@example.com', at: 40, nob: { '2027-01': { p: ['2027-01-24'], pk: 0, pat: 40 } } }, { email: 'na@example.com', at: 41, nob: { thru: { t: '2027-02-21', at: 41 } } }, null]);
+  const sb = A.staffMerge({ email: 'ra@example.com', nob: { '2027-01': { d: ['2027-01-09'], ok: 0, at: 3 } } }, p1);
+  sc.eq('(1207-R R7) 칸 합치기: 부산 날 · 때는 그대로 남고 분당이 더해짐 · 읽기 다듬기', J(A.normStaff(sb).nob), { '2027-01': { d: ['2027-01-09'], ok: 0, at: 3, p: ['2027-01-24'], pk: 0, pat: 40 } });
+  const bk2 = A.normBook({ people: P });
+  const r1 = A.absorb(bk2, [sb, A.staffMerge({ email: 'na@example.com' }, A.staffPatch('na@example.com', 'nobt', null, '2027-02-21', 41))]);
+  sc.eq('(1207-R R7) absorb: 분당 → pnos · 부산 → bnos · 부산 완료 → bnok(그 이메일의 사람 줄로) · 두 번 해도 같음',
+    [r1.changed.sort(), A.pnoRec(r1.book, 'pd', '2027-01').d, A.nobRec(r1.book, 'pd', '2027-01').d, A.nobThru(r1.book, 'pb'), A.pnoRec(r1.book, 'pd', '2027-01').by, A.absorb(r1.book, [sb]).changed],
+    [['k|pb', 'n|2027-01|pd', 'q|2027-01|pd'], ['2027-01-24'], ['2027-01-09'], '2027-02-21', 'staff:pd', []]);
+  const r2 = A.absorb(r1.book, [A.staffMerge(sb, A.staffPatch('ra@example.com', 'pno', '2027-01', { d: [], ok: 0 }, 50))]);
+  sc.eq('(1207-R R7) absorb: 분당만 모두 비우면 그 줄만 지우기 표지(부산 줄은 그대로)', [A.pnoRec(r2.book, 'pd', '2027-01'), A.nobRec(r2.book, 'pd', '2027-01').d], [null, ['2027-01-09']]);
+  // 빨강 · 자동 배열 · 고르기 판
+  const bk3 = A.normBook({ people: P, slots: [{ id: A.slotId('2027-01-17', 'sun2', 'offer'), who: ['pd'] }], pnos: [{ id: 'q|2027-01|pd', d: ['2027-01-17'], at: 1 }] });
+  const cf = A.conflicts(bk3, '2027-01-01', '2027-01-31', '2026-12-20').filter(c => c.kind === 'pno');
+  sc.eq('(1207-R R7) 분당 불가한 날에 분당 자리 → 빨강 · 그 자리 줄 칠함 · 글 · 급함', [J(cf.map(c => [c.level, c.pid, c.date])), A.levelMap(cf)[A.slotId('2027-01-17', 'sun2', 'offer')], A.conflictText(bk3, cf[0]),
+    A.alertsOf(bk3, '2027-01-10', { endB: '2027-02-28', endD: '2027-02-28' }).items.filter(x => x.kind === 'pno').map(x => x.cat + ':' + x.sub).join()],
+    [[['bad', 'pd', '2027-01-17']], 'bad', '라교역 — 1/17(주일) 분당 불가로 적었는데 분당 2부 헌금인도', 'urgent:분당 불가']);
+  sc.eq('(1207-R R7) 분당 불가는 부산 일정을 안 막고 · 부산 불가는 분당 자리를 안 막음', A.conflicts(A.normBook(Object.assign(J(bk3), { slots: [], visits: [{ id: A.visitId('2027-01-17'), who: ['pd'], days: '토일' }] })), '2027-01-01', '2027-01-31', '2026-12-20').filter(c => c.kind === 'pno' || c.kind === 'bno').length, 0);
+  sc.eq('(1207-R R7) 고르기 판: 분당 불가 표시(막지 않음)', J(A.pickNote(bk3, 'pd', '2027-01-17', 'offer', ['sun2'])), { level: 'bad', text: '분당 불가 1/17' });
+  // 주말 한 번에 — 부산 일정이 금토일이면 금토일 · 그 요일 모두
+  const bk4 = A.normBook({ people: P, visits: [{ id: A.visitId('2027-01-17'), who: ['pb'], days: '금토일' }, { id: A.visitId('2027-01-24'), who: ['pb'], days: '토일' }] });
+  sc.eq('(1207-R R7) 주말 단추: 보통 토 · 주일 · 부산 일정이 금토일이면 금토일 · 그 요일 모두(주일 · 수 · 금)',
+    J([A.nobWeekends('2027-01', bk4).slice(1, 4), A.nobDowAll('2027-01', 0), A.nobDowAll('2027-01', 3).length]),
+    [[['2027-01-08', '2027-01-09', '2027-01-10'].slice(1), ['2027-01-15', '2027-01-16', '2027-01-17'], ['2027-01-23', '2027-01-24']], ['2027-01-03', '2027-01-10', '2027-01-17', '2027-01-24', '2027-01-31'], 4]);
+  // 알림 때 · 대상 · 글 (서버와 한 벌)
+  const ms = (t) => Date.parse(t + '+09:00');
+  sc.eq('(1207-R R7) 알림 때: 날마다 10시 · 10분 창 · 열쇠 = 그 날(무엇을 보낼지는 책을 읽은 뒤)',
+    J([A.nobRemind(ms('2026-12-07T10:00:00')), A.nobRemind(ms('2026-12-09T10:09:00')), A.nobRemind(ms('2026-12-07T10:10:00')), A.nobRemind(ms('2026-12-07T09:59:00'))]),
+    [{ day: '2026-12-07', key: '2026-12-07' }, { day: '2026-12-09', key: '2026-12-09' }, null, null]);
+  const top = A.normBook({ people: P, bnok: [{ id: 'k|pb', t: '2027-02-21', at: 5 }] });
+  const N = (email, staff, today) => J(A.nobNeed(top, email, staff || null, today));
+  sc.eq('(1207-R R7) 보낼까 — 부산: 월요일에만 · 끝 날까지 안 본 대상만 · 칸의 thru 가 늦으면 그것 · 분당 대상 밖 · 모르는 이메일',
+    [N('ga@example.com', null, '2026-12-07'), N('na@example.com', null, '2026-12-07'), N('na@example.com', null, '2026-12-14'), N('ga@example.com', { email: 'ga@example.com', nob: { thru: { t: '2027-02-21', at: 9 } } }, '2026-12-07'), N('ga@example.com', null, '2026-12-08'), N('zz@example.com', null, '2026-12-07')],
+    [{ bs: '2027-02-21', pg: '', k: '', due: '' }, { bs: '', pg: '', k: '', due: '' }, { bs: '2027-02-28', pg: '', k: '', due: '' }, { bs: '', pg: '', k: '', due: '' }, { bs: '', pg: '', k: '', due: '' }, { bs: '', pg: '', k: '', due: '' }]);
+  sc.eq('(1207-R R7) 보낼까 — 분당: 여는 날 · 마감 전날만 · 대상 · 아직인 분만(칸의 완료가 더 새것이면 그것) · 월요일이 여는 날이면 둘 다',
+    [N('ra@example.com', null, '2026-12-10'), N('ra@example.com', null, '2026-12-19'), N('ra@example.com', null, '2026-12-11'), N('na@example.com', null, '2026-12-10'),
+     N('ra@example.com', { email: 'ra@example.com', nob: { '2027-01': { d: [], ok: 0, at: 0, p: [], pk: 9, pat: 9 } } }, '2026-12-10'), N('ga@example.com', null, '2027-05-10')],
+    [{ bs: '', pg: '2027-01', k: 'open', due: '2026-12-20' }, { bs: '', pg: '2027-01', k: 'eve', due: '2026-12-20' }, { bs: '', pg: '', k: '', due: '' }, { bs: '', pg: '', k: '', due: '' }, { bs: '', pg: '', k: '', due: '' },
+     { bs: '2027-07-25', pg: '2027-06', k: 'open', due: '2027-05-20' }]);
+  const m1 = A.nobMsg({ bs: '2027-02-21' }), m2 = A.nobMsg({ pg: '2027-01', k: 'open', due: '2026-12-20' }), m3 = A.nobMsg({ pg: '2027-01', k: 'eve', due: '2026-12-20' }), m4 = A.nobMsg({ bs: '2027-07-25', pg: '2027-06', k: 'open', due: '2027-05-20' });
+  sc.eq('(1207-R R7) 글: 부산 = HB 글 그대로 · 분당 여는 날 · 마감 전날 · 둘 다면 한 통 · 누르면 그 판(?nob=bs · pg) · 보낼 것 없으면 null',
+    [m1.title, m1.body, m1.link, m2.title, m2.body, m3.body, m4.title, m4.body.split('\n').length, m4.link, A.nobMsg({}), A.nobLinkRead('?nob=pg&x=1'), A.nobLinkRead('?nob=2027-01')],
+    ['부산 불가한 날 체크', '2월 21일까지의 부산 일정 중 불가한 날짜를 오늘까지 체크해주세요.', 'https://sweeter.my/rotation/?nob=bs', '1월 분당 불가한 날 체크', '1월 분당 자리를 못 맡는 날을 12/20(주일)까지 체크해주세요.',
+     '내일(12/20(주일))이 1월 분당 불가한 날 마감입니다.', '불가한 날 체크', 2, 'https://sweeter.my/rotation/?nob=bs', null, 'pg', '']);
 }
 
 // (1201-N) 칼라 끄기 · 네이비 한 톤 (HB 12/1 시안 B '안개 네이비')

@@ -6,7 +6,7 @@
  * rotapush/{uid} = { team(HB uid), email, ok(확인된 이메일), on, tokens:{등록 번호:{at, ua}}, alerts:[…], at(다음 보낼 때 · 없으면 null),
  *                    last(마지막으로 훑은 때), fired:[열쇠 60], sent(마지막으로 보낸 때), claim?, err?,
  *                    chg?(false = '내 섬김 일정이 바뀌면 알림' 끔 — 없으면 켜짐, 1128 F1), chgSent?(마지막으로 보낸 자리 변경 알림 때),
- *                    nob?:['YYYY-MM|open|eve' 12개 — 부산 불가한 날 알림을 이미 본 때, 1130 ⑨-2] }
+ *                    nob?:['YYYY-MM-DD' 14개 — 불가한 날 알림을 이미 본 날, 1130 ⑨-2 · R7] }
  *   보안 규칙에 없다 = 서버만 읽고 쓴다(앱은 함수 rotapush 로만). 책 · ui · staff 칸 · users/{uid} 는 쓰지 않는다.
  */
 const R = require("./rotation-core.gen.js");
@@ -113,11 +113,12 @@ function bellRun(top, who, team, now) {
   return out;
 }
 
-/* 부산 불가한 날 알림 (1130 ⑨-2, HB 12/1) — 셋째 월요일 · 마감 전날(넷째 목요일) 10시(R.nobRemind 가 때를 정함), **아직인 분께만** · 같은 달 같은 때 한 번.
+/* 불가한 날 알림 (1130 ⑨-2 · 1207-R R7, HB 12/7) — 날마다 10시(R.nobRemind 가 창을 정함)에 그 팀 책을 읽고 R.nobNeed 가 정한 것만, **아직인 분께만** · 같은 날 한 번.
+ *   부산 = 매주 월요일 'M월 D일까지의 부산 일정' · 분당 = 다음 달 여는 날 · 마감 전날(기간은 팀마다 책 pnw — 그래서 날마다 책을 읽는다, 하루 한 번).
  * d = rotapush 문서 · top = rota/{team} 문서 · staff = rota/{team}/staff/{uid} 문서(HB 는 null — 책에 바로 적음) · rem = R.nobRemind(now)
- *   → { msg?, why } — why: off(꺼짐 · 기기 없음) · done(이미 이 때 보냄) · team(팀 밖) · none(대상 아님 · 이미 체크) · send
- *   보낸 열쇠(rem.key = 'YYYY-MM|open|eve')는 rotapush 문서 nob 에 남긴다(보낼 것이 없어도 — 10분 창 안 틱마다 다시 읽지 않게). */
-const NOB_KEEP = 12;
+ *   → { msg?, why } — why: off(꺼짐 · 기기 없음) · done(이미 오늘 봄) · team(팀 밖) · none(보낼 것 없음 · 이미 체크) · send
+ *   본 열쇠(rem.key = 그 날 'YYYY-MM-DD')는 rotapush 문서 nob 에 남긴다(보낼 것이 없어도 — 창 안 틱마다 다시 읽지 않게). 옛 열쇠('YYYY-MM|open')는 밀려 사라진다. */
+const NOB_KEEP = 14;
 function nobSkip(d, rem) {
   if (!rem) return "none";
   if (!d || d.on === false || !tokensOf(d).length) return "off";
@@ -127,8 +128,8 @@ function nobDecide(d, uid, top, staff, rem, now) {
   const sk = nobSkip(d, rem); if (sk) return { why: sk };
   if (!memberOk(top, { uid, email: d.email, ok: d.ok === true }, d.team)) return { why: "team" };
   const book = R.pickDoc(null, top).book;
-  if (!R.nobNeed(book, d.email, staff, rem.ym, R.rpYmd(now))) return { why: "none" };
-  return { why: "send", msg: R.nobMsg(rem.ym, rem.k) };
+  const msg = R.nobMsg(R.nobNeed(book, d.email, staff, R.rpYmd(now)));
+  return msg ? { why: "send", msg } : { why: "none" };
 }
 function nobKeys(d, key) { return (Array.isArray(d && d.nob) ? d.nob : []).filter((x) => typeof x === "string" && x !== key).concat(key).slice(-NOB_KEEP); }
 // HB 현황판 '알림 안 켠 분' — 그 팀 rotapush 문서들에서 이메일 · 켜짐만(설정 · 등록 번호 · 시각은 내보내지 않는다)

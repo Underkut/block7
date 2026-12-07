@@ -16,8 +16,8 @@
  *
  *   (1207-R R6b) 보내기 전에 같은 줄을 rota/{team}/bell/{교역자 uid} 에 남긴다(앱의 종) — 그 팀 staff 칸의 email 만 묻고(select), 사람마다 bell 문서 한 장을 트랜잭션으로.
  *   푸시 · 스위치와 상관없이 남긴다. 90일 · 200줄 상한(R.bellAdd). 책은 여전히 읽기만.
- * rotaNob()  rotaDue 끝에 함께 — 부산 불가한 날 알림(1130 ⑨-2). 셋째 월요일 · 마감 전날 10시 창(10분)에서만 rotapush where on == true 를 묻고,
- *   팀 책 · 그분 staff 칸을 읽어 아직인 분께만 한 통(같은 달 같은 때 한 번 — rotapush 문서 nob). 창 밖 틱은 아무것도 읽지 않는다.
+ * rotaNob()  rotaDue 끝에 함께 — 불가한 날 알림(1130 ⑨-2 · R7). 날마다 10시 창(10분)에서만 rotapush where on == true 를 묻고,
+ *   팀 책 · 그분 staff 칸을 읽어 아직인 분께만 한 통(부산 = 월요일 · 분당 = 여는 날 · 마감 전날, 같은 날 한 번 — rotapush 문서 nob). 창 밖 틱은 아무것도 읽지 않는다.
  * /team     HB(주인)만 — 그 팀 rotapush 의 이메일 · 켜짐(현황판 '알림 안 켠 분').
  * ⚠️ BLOCK7 알림(b7push · users/{uid}/pushTokens)과 섞지 않는다 — 등록 번호는 rotapush/{uid} 에 따로, 워커도 /rotation/sw.js 따로.
  * ⚠️ rotapush/{uid} 는 보안 규칙에 없다(서버만). 책 · 시트 표 · 프리셋은 **읽기만** 한다.
@@ -94,7 +94,7 @@ exports.rotaDue = async function rotaDue() {
   await rotaChg(now).catch((e) => console.warn("rotaChg", e.message));
   await rotaNob(now).catch((e) => console.warn("rotaNob", e.message));
 };
-// 부산 불가한 날 알림 (1130 ⑨-2) — 셋째 월요일 · 마감 전날 10시 창(10분) 안에서만 읽는다. 그 밖의 틱은 아무것도 안 읽음(R.nobRemind 는 셈만)
+// 불가한 날 알림 (1130 ⑨-2 · R7) — 날마다 10시 창(10분) 안에서만 읽는다(사람마다 하루 한 번 — 본 날 열쇠). 그 밖의 틱은 아무것도 안 읽음(R.nobRemind 는 셈만)
 async function nobOne(uid, d, rem, now, tops) {
   if (C.nobSkip(d, rem) || !C.teamIdOk(d.team)) return;
   const team = d.team;
