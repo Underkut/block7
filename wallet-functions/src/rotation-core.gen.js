@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1208-4';
+const APP_VERSION = 'v. 26-1208-5';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3774,6 +3774,7 @@ function mtDeck(t, o) {
   else if (t.st !== 'rot' && p && p.type === 'doc') d = mtDocDeck(p.m, o.today, o.hm);
   else if (p && p.type === 'att') d = mtAttDeck(o.attv || attView(p.m, o.attc));
   else if (p && p.type === 'sheet' && p.m.cards.length) d = { start: 0, slides: p.m.cards.map((c, i) => mtSheetSlide(t, p, i)) };
+  if (d && (t.st === 'ch' || t.st === 'cc')) { const src = t.st === 'ch' ? o.ch : o.cc; d = { start: d.start, slides: d.slides.map(f => chCpMark(f, src)) }; }   // 넘기는 장도 사본이면 '사본 · 까닭'(1208-C2 — 주간 보고 · 셀 보고 장에 빠져 로그인이 풀린 줄 몰랐다)
   return d && d.slides.length ? d : { start: 0, slides: [mtFace(t, o)] };
 }
 /* ---- 카드 넘기기 R3 (1207-R R3, HB 12/7 원문 + 시안 답) — 보고 · 출석 타일. 첫 장은 모두 맨 앞(start 0) — 가장 최근 것 · 판의 첫 섹션

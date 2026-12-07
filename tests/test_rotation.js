@@ -4555,4 +4555,14 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [2, 2, true, true, true, 2]);
 }
 
+// (1208-C2) 넘기는 장(주간 보고 · 성도 동정 · 셀 보고)도 사본이면 아래 줄 '사본 · 까닭' — 1208-C 는 한 장 타일에만 붙어 HB 가 '평소처럼 보인다' 고 했다
+{
+  const c10 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN }; vm.createContext(c10);
+  vm.runInContext(m[1] + ';this.T = { mtDeck, mtTile, chWeeks };', c10);
+  const T = c10.T, FX = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'church-busan-sample.json'), 'utf8')), W = T.chWeeks(FX.busan_reports.result);
+  const cp = T.mtDeck(T.mtTile('wrep'), { ch: { st: 'ok', weeks: W, cp: true, why: 'login' }, today: '2026-12-08' }), live = T.mtDeck(T.mtTile('wrep'), { ch: { st: 'ok', weeks: W }, today: '2026-12-08' });
+  sc.eq('(1208-C2) 사본 장 = 모두 사본 · 까닭 · 새로 읽은 장은 그대로',
+    [cp.slides.length > 1, cp.slides.every(f => f.foot === '사본 · 교회 로그인이 필요합니다' && f.warn), live.slides.some(f => /사본/.test(f.foot))], [true, true, false]);
+}
+
 sc.done();
