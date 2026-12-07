@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-13';
+const APP_VERSION = 'v. 26-1207-14';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -4003,6 +4003,19 @@ function baPre(copy, d, k, win) {
     const q = c / js.length; out[attKey(p.n)] = { name: p.n, n: c, of: js.length, f: q > 2 / 3 ? 3 : q > 1 / 3 ? 2 : 1 }; }
   return out;
 }
+// 1207-3 ⑦ (HB 12/7) — 알약 아래 = 마지막으로 온 날(그 날짜 앞 · 예배 갈래 무관). 사본 지문(금 = 그 주일 -2일) + 읽은 시트 줄(같은 날 · 예배는 늦게 적은 줄).
+//   → { 열쇠: 'YYYY-MM-DD' }
+function baLast(copy, recs, d) {
+  const out = {}; if (!isYmd(d)) return out;
+  const put = (n, y) => { const k = attKey(n); if (k && y < d && (!out[k] || out[k] < y)) out[k] = y; };
+  if (copy && isYmd(copy.wk0)) for (const p of copy.ppl || []) { const a = p.a || '';
+    for (let j = a.length - 1; j >= 0; j--) { const v = parseInt(a[j], 16) || 0; if (!v) continue;
+      const sun = addDays(copy.wk0, 7 * j), y = (v & 14) && sun < d ? sun : (v & 1) ? addDays(sun, -2) : sun;
+      if (y < d) { put(p.n, y); break; } } }
+  const best = {}; for (const r of recs || []) if (r && isYmd(r.d)) { const q = r.d + '|' + r.k; if (!best[q] || (+r.ts || 0) > (+best[q].ts || 0)) best[q] = r; }
+  Object.values(best).forEach(r => (r.n || []).forEach(n => put(n, r.d)));
+  return out;
+}
 // 1207-3 ⑤ (HB 피드백 P) — 미리 눌러 두지 않는다. 알약은 켜짐(강조색) · 꺼짐 둘뿐: 처음 = 이미 적힌 분만 켜짐, 누르면 뒤집힘(sel 에 남김).
 //   저장 뒤에도 적힌 분은 켜진 채(회색 ✗). 고친 것 = 켜졌는데 안 적힌 분(더함) · 꺼졌는데 적힌 분(뺌) — baDelta.
 function baOn(key, done, sel) { const v = (sel || {})[key]; return v === undefined ? !!(done || {})[key] : !!v; }
@@ -4214,7 +4227,7 @@ function whySet(w, name, id, now) {
   w = whyNorm(w); const key = attKey(name).slice(0, ATT_MAX.name); if (!key) return { ok: false, why: '이름이 없습니다' };
   if (id && !w.kinds.some(k => k.id === id)) return { ok: false, why: '없는 사유입니다' };
   const who = Object.assign({}, w.who); if (id) who[key] = { k: id, at: now }; else delete who[key];
-  if (id && !w.who[key] && Object.keys(who).length > ATT_WHY_MAX.who) return { ok: false, why: '더 넣을 수 없습니다(' + ATT_WHY_MAX.who + '분까지)' };
+  if (id && !w.who[key] && Object.keys(who).length > ATT_WHY_MAX.who) return { ok: false, why: '더 넣을 수 없습니다(' + ATT_WHY_MAX.who + '명까지)' };
   return { ok: true, doc: whyNorm({ kinds: w.kinds, who, at: now }) };
 }
 // 항목 관리 — 사유 이름 더하기 · 고치기 · 지우기 → { ok, doc, why, n(지울 때 되돌린 분 수) }
