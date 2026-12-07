@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1204-3';
+const APP_VERSION = 'v. 26-1207-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3363,22 +3363,13 @@ function mtFace(t, o) {
   if (t.st === 'soon') return { state: 'soon', chip: '준비 중', head: '', title: t.what || '', sub: '', foot: '교회 연결 뒤', pill: '준비 중' };
   if (t.st === 'slot') return { state: 'slot', chip: '자리만', head: '', title: t.what || '', sub: '', foot: '', pill: '자리만' };
   if (t.st === 'rot') {
-    const sun = visitSun(o.today), wk = gsWeek(t.id === 'bteam' ? o.team : null, t.id === 'bserve' ? o.serve : null, sun), mx = gsMain(wk, sun), b = gsBriefParts(mx);
     const has = !!gsJ(t.id === 'bteam' ? o.team : o.serve);
     if (!has) return { state: 'none', chip: '', head: '', title: o.heard && !o.heard.includes(t.id) ? '계정에서 받는 중입니다' : o.owner ? '아직 읽은 시트가 없습니다' : '아직 올라온 표가 없습니다', sub: '', foot: '', pill: '' };
-    const parts = b.parts.map(x => x.role + ' ' + x.names.join(' ')), md = mdOf(sun);
-    return { state: 'ok', chip: md, head: (o.today === sun ? '오늘' : '이번 주일') + (mx && mx.label ? ' · ' + mx.label : ''), title: b.relay && !parts.length ? '분당 중계' : parts[0] || '아직 비어 있음', sub: parts.slice(1, 3).join(' · '),
-      foot: wk.length ? '그 주 예배 ' + wk.length : '', dots: Math.min(wk.length, 6), pill: md + (b.parts[0] ? ' ' + b.parts[0].names[0] : '') };
+    const d = mtRotDeck(t, o); return d.slides[d.start];
   }
   if (!p) return o.owner && !(o.files || []).includes(t.id) ? { state: 'pick', chip: '고르기', head: '', title: '구글 ' + (t.st === 'doc' ? '문서' : '시트') + '를 골라 주세요', sub: '고른 파일만 읽습니다(쓰지 않음)', foot: '', pill: '고르기' }
     : mtWait(t, o);
-  if (p.type === 'doc') {
-    const n = mtNow(p.m, o.today, o.hm), cnt = p.m.secs.reduce((a, s) => a + s.items.length, 0);
-    if (!n) return { state: 'ok', chip: '', head: '', title: '비어 있는 문서', sub: '', foot: '', pill: '' };
-    const timed = !!p.m.secs[n.si].items[n.ii].t;
-    return { state: 'ok', chip: timed ? n.chip : n.chip, head: n.head, title: n.title, sub: n.sub, foot: (timed ? '할 일 ' : '') + cnt + (timed ? '' : '줄'), dots: Math.min(p.m.secs[n.si].items.length, 6), now: n.now, si: n.si, ii: n.ii,
-      pill: mtShort((timed ? p.m.secs[n.si].items[n.ii].t + ' ' : '') + n.title, timed ? 13 : 8) };
-  }
+  if (p.type === 'doc') { const d = mtDocDeck(p.m, o.today, o.hm); return d ? d.slides[d.start] : { state: 'ok', chip: '', head: '', title: '비어 있는 문서', sub: '', foot: '', pill: '' }; }
   if (p.type === 'att') return attFace(attView(p.m, o.attc));   // 띄엄띄엄 기준 = 이 기기 설정(1202-2 ③ — 출석 현황 판과 같은 수)
   const c = p.m.cards[0]; if (!c) return { state: 'ok', chip: '', head: '', title: '아직 보고가 없습니다', sub: '', foot: '0편', pill: '' };
   // 1202-U ③(HB 12/2): 중고등부 = 셋째 줄 출석 학생 수 · 이름(교사 ✗) · 넷째 줄 공과 본문(암송 구절 칸의 성경 자리) / 새가족 교육 = 작성 성도 · 인도 교역자 · 진도
@@ -3386,6 +3377,48 @@ function mtFace(t, o) {
   return { state: 'ok', chip: '최근', head: (c.d ? mdOf(c.d) + ' ' : '') + (p.m.unit || ''), title: c.title || (c.f[0] ? c.f[0].v : ''),
     sub: youth ? (c.kids.length ? c.kids.length + '명 · ' + c.kids.join(', ') : '') : newf ? [c.who, fv('교역자')].filter(Boolean).join(' · ') : [c.kids.length ? c.kids.length + '명' : '', c.who].filter(Boolean).join(' · '),
     foot: youth ? mtVerseRef(c.quote) : newf ? mtShort(fv('진도'), 30) : p.m.cards.length + '편', dots: Math.min(p.m.cards.length, 5), pill: c.d ? mdOf(c.d) : '' };
+}
+
+/* ---- 카드 넘기기 (1207-R R2, HB 12/7) — Sweeter 홈 카드처럼 타일 안에서 좌우로 여러 장 ----
+   mtDeck(t, o) → { start, slides:[얼굴] } — slides[start] 가 첫 장(= mtFace · 접힌 알약 값). 장 하나뿐인 타일은 mtFace 그대로 한 장.
+   · 문서 — 시각 있는 문서(타임라인) = 모든 일 차례대로, 첫 장 = 지금 줄(mtNow) · 앞 = 지난 일 · 뒤 = 다음 일 / 시각 없는 문서(필요 정보) = 갈래(일)마다 한 장, 첫 장 = 맨 앞
+   · 예배팀 · 예배위원 — 그 부산 주(visitSun(오늘) — 월요일 0시에 다음 주로)의 예배 시간 차례(금요 → 1부 → 2부 → LL), 첫 장 = mtWorStart
+   ⛔ 장 차례 · 첫 장 판단은 여기 한 곳(화면은 그리기만) · 1부는 첫 장이 되지 않는다(넘길 때만) */
+// 예배팀 · 예배위원 첫 장 — 월 ~ 금 = 그 주 금요(오늘 이후 · 없으면 본 예배) · 토요일 0시 ~ 주일 13시 전 = 본 예배(2부, gsMain) · 주일 13시부터 = 라이프라인(없으면 본 예배)
+function mtWorStart(wk, sun, today, hm) {
+  if (!wk || !wk.length) return 0;
+  const mi = Math.max(0, wk.indexOf(gsMain(wk, sun))), dow = dowOf(today);
+  if (dow >= 1 && dow <= 5) { const f = wk.findIndex(x => x.side === 'fri' && x.date >= today); return f >= 0 ? f : mi; }
+  if (dow === 0 && today === sun && mtHm(hm) >= '13:00') { const l = wk.findIndex(x => x.date === sun && x.svc === 'LL'); return l >= 0 ? l : mi; }
+  return mi;
+}
+function mtRotDeck(t, o) {
+  const sun = visitSun(o.today), wk = gsWeek(t.id === 'bteam' ? o.team : null, t.id === 'bserve' ? o.serve : null, sun);
+  if (!wk.length) return { start: 0, slides: [{ state: 'ok', chip: mdOf(sun), head: (o.today === sun ? '오늘' : '이번 주일'), title: '아직 비어 있음', sub: '', foot: '', pill: mdOf(sun) }] };
+  const slides = wk.map(x => { const b = gsBriefParts(x), parts = b.parts.map(y => y.role + ' ' + y.names.join(' ')), md = mdOf(x.date);
+    const day = x.date === o.today ? '오늘' : x.date === sun ? '이번 주일' : DOW[dowOf(x.date)] + '요일', lab = /^금요/.test(x.label || '') ? '' : x.label;   // '금요 12/11'(이름 없는 금요) 은 칩 날짜와 겹쳐 뺌
+    return { state: 'ok', chip: md, head: day + (lab ? ' · ' + lab : ''), title: b.relay && !parts.length ? '분당 중계' : parts[0] || '아직 비어 있음', sub: parts.slice(1, 3).join(' · '),
+      foot: '그 주 예배 ' + wk.length, wid: x.id, pill: md + (b.parts[0] ? ' ' + b.parts[0].names[0] : '') }; });
+  return { start: mtWorStart(wk, sun, o.today, o.hm), slides };
+}
+function mtDocDeck(m, ymd, hm) {
+  if (!m || !(m.secs || []).length) return null;
+  const all = []; m.secs.forEach((s, si) => s.items.forEach((it, ii) => all.push([si, ii]))); if (!all.length) return null;
+  const timed = m.secs.some(s => s.items.some(it => it.t)), line = x => (x.k ? x.k + ' ' : '') + x.x;
+  if (!timed) return { start: 0, slides: all.map(([si, ii]) => { const it = m.secs[si].items[ii], n = it.notes;
+    return { state: 'ok', si, ii, now: false, chip: '', head: it.title, title: n[0] ? line(n[0]) : '', sub: n.slice(1, 3).map(line).join(' · '), foot: all.length + '갈래', pill: mtShort(n[0] ? line(n[0]) : it.title, 8) }; }) };
+  const nw = mtNow(m, ymd, hm); let start = nw ? all.findIndex(x => x[0] === nw.si && x[1] === nw.ii) : 0; if (start < 0) start = 0;
+  const slides = all.map(([si, ii], k) => { const s = m.secs[si], it = s.items[ii], nt = it.notes.filter(x => x.lv <= 1);
+    const f = k === start && nw ? { chip: nw.chip, head: nw.head, title: nw.title, sub: nw.sub, now: nw.now }
+      : { chip: s.name || '', head: [k === start + 1 ? '다음' : k < start ? '지난' : '', it.t || ''].filter(Boolean).join(' · '), title: it.title || (nt[0] ? nt[0].x : ''), sub: nt.map(line).filter(x => x !== it.title).slice(it.title ? 0 : 1).join(' · '), now: false };
+    return Object.assign({ state: 'ok', si, ii, foot: '할 일 ' + all.length, pill: mtShort((it.t ? it.t + ' ' : '') + f.title, it.t ? 13 : 8) }, f); });
+  return { start, slides };
+}
+function mtDeck(t, o) {
+  o = o || {}; const p = (o.data || {})[t.id];
+  if (t.st === 'rot' && gsJ(t.id === 'bteam' ? o.team : o.serve)) return mtRotDeck(t, o);
+  if (t.st !== 'rot' && p && p.type === 'doc') { const d = mtDocDeck(p.m, o.today, o.hm); if (d) return d; }
+  return { start: 0, slides: [mtFace(t, o)] };
 }
 
 // 알림 켜기 띠(최종 확정 ⑥) — '' 없음 · 'off' 알림 꺼짐([알림 켜기]) · 'inst' 아이폰 · 아이패드인데 홈 화면 앱이 아님('홈 화면에 추가' 안내)

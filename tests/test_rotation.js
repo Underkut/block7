@@ -3971,4 +3971,31 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [false, true, true, true, false]);
 
 }
+// (1207-R R2) 사역 자료 카드 넘기기(HB 12/7) — 예배팀 · 예배위원 첫 장 · 타임라인 · 필요 정보 여러 장. 이름은 모두 지어낸 것
+{
+  const c7 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c7);
+  vm.runInContext(m[1] + ';this.M = { mtWorStart, mtRotDeck, mtDocDeck, mtDeck, mtFace, mtTile, mtDemo, mtDocModel, mtPack, mtUnpack, gsDemo, gsReadTeam, gsJoin, gsWeek };', c7);
+  const M = c7.M;
+  const W = [{ side: 'fri', date: '2026-12-11', svc: '' }, { side: 'sun', date: '2026-12-13', svc: '1' }, { side: 'sun', date: '2026-12-13', svc: '2' }, { side: 'sun', date: '2026-12-13', svc: 'LL' }];
+  const st = (d, hm, wk) => M.mtWorStart(wk || W, '2026-12-13', d, hm);
+  sc.eq('(1207-R R2) 예배팀 · 예배위원 첫 장: 월 · 목 · 금 22시 = 금요 · 토 0시 · 주일 9시 · 12:59 = 2부 · 주일 13시 · 21시 = 라이프라인 · 1부는 첫 장 ✗',
+    [st('2026-12-07', '09:00'), st('2026-12-10', '20:00'), st('2026-12-11', '22:00'), st('2026-12-12', '00:00'), st('2026-12-13', '09:00'), st('2026-12-13', '12:59'), st('2026-12-13', '13:00'), st('2026-12-13', '21:00')],
+    [0, 0, 0, 2, 2, 2, 3, 3]);
+  const noF = W.slice(1), noL = W.slice(0, 3);
+  sc.eq('(1207-R R2) 금요가 없는 주 평일 = 2부 · 라이프라인이 없으면 주일 오후도 2부 · 빈 주 = 0', [st('2026-12-09', '10:00', noF), st('2026-12-13', '15:00', noL), M.mtWorStart([], '2026-12-13', '2026-12-13', '15:00')], [1, 2, 0]);
+  const tl = M.mtDocModel(M.mtDemo('mtl'), {}), inf = M.mtDocModel(M.mtDemo('minfo'), {});
+  const d1 = M.mtDocDeck(tl, '2026-12-05', '15:40'), n = d1.slides.length, cnt = tl.secs.reduce((a, x) => a + x.items.length, 0);
+  sc.eq('(1207-R R2) 타임라인: 모든 일 한 장씩 · 첫 장 = 지금 줄(15:30) · 앞 장 = 지난 · 뒤 장 = 다음 · 장마다 문서 자리(si · ii)',
+    J([n === cnt, d1.slides[d1.start].head, d1.slides[d1.start].now, d1.slides[d1.start - 1].head, d1.slides[d1.start + 1].head, d1.slides[d1.start + 2].head.startsWith('다음'), [d1.slides[d1.start].si, d1.slides[d1.start].ii]]),
+    [true, '지금 · 15:30', true, '지난 · 10:00', '다음 · 17:00', false, [0, 1]]);
+  const d0 = M.mtDocDeck(tl, '2026-12-02', '12:00'), ds = M.mtDocDeck(tl, '2026-12-06', '11:05');
+  sc.eq('(1207-R R2) 타임라인: 평일 = 다음 토요일 첫 일이 첫 장 · 주일 11시 = 10:40 일', [d0.start, d0.slides[0].head, ds.slides[ds.start].head], [0, '다음 토요일 · 10:00', '지금 · 10:40']);
+  const di = M.mtDocDeck(inf, '2026-12-02', '12:00'), di2 = M.mtDocDeck(inf, '2026-12-03', '12:00');
+  sc.eq('(1207-R R2) 필요 정보(시각 없는 문서): 갈래마다 한 장 · 첫 장 = 맨 앞(날마다 안 바뀜) · 갈래 이름이 머리', J([di.start, di.slides.map(x => x.head), di2.slides[di2.start].head, di.slides[1].title]), [0, ['교역자 경비 재정', '기차표', '각종 구글 파일'], '교역자 경비 재정', '예매 시기']);
+  const T = M.mtTile('bteam'), team = M.gsJoin([M.gsReadTeam(M.gsDemo('bteam', '2026-12').values, M.gsDemo('bteam', '2026-12').merges, '2026-12')]);
+  const o = { today: '2026-12-05', hm: '15:40', team, owner: true, files: [] }, dk = M.mtDeck(T, o), wk = M.gsWeek(team, null, '2026-12-06');
+  sc.eq('(1207-R R2) 예배팀 타일: 그 주 예배 수만큼 장 · 첫 장 = mtFace(접힌 알약 값도 같음) · 토요일 = 2부(본 예배)',
+    J([dk.slides.length === wk.length, dk.slides[dk.start].pill === M.mtFace(T, o).pill, dk.slides[dk.start].wid, dk.slides.every(x => x.state === 'ok')]), [true, true, 'sun|2026-12-06|2', true]);
+  sc.eq('(1207-R R2) 장 하나뿐인 타일(사본 없음 · 교회 보고 등) = mtFace 한 장', J([M.mtDeck(M.mtTile('mtl'), { owner: true, files: [] }).slides.length, M.mtDeck(M.mtTile('mtl'), { owner: true, files: [] }).slides[0].state]), [1, 'pick']);
+}
 sc.done();
