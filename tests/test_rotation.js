@@ -4425,10 +4425,13 @@ console.log('\n(1207-3) 부산 캠퍼스 출석 입력 — 이미 적힌 분 · 
     /type="range" data-bawin min="1" max="\$\{BA_WIN\}"/.test(bp), /주 동안<\/span>/.test(bp), /data-baall/.test(bp) && />전체 선택</.test(bp), /baDayOk\(P\.d, x\.k\) \? '' : ' class="off"'/.test(bp),
     /a === 'bakind' && d\.v !== P\.k && !baDayOk\(P\.d, d\.v\)\) \{ toast\(/.test(ui), /if \(!DEMO\) await baLoad\(P\.d, P\.d\);\s*const fresh = baDone\(BA\.st\.recs, P\.d, P\.k\)\.m, pl = baPlan\(fresh, c\.add, delSt\)/.test(ui)],
     [true, true, true, true, true, true, true, true, true, true]);
-  sc.eq('(1207-3 ⑧) 자주 온 분 위로 — 이 기기에만(PREF.baTop · 처음 켜짐) · 끄면 묶음 · 정렬 · 슬라이더 · 전체 선택이 함께 빠짐 · 슬라이더는 칸 없이(step any) 끌고 놓을 때 그 주에 붙음 · 끄는 동안 다시 그리지 않음', [
-    /data-act="batopon" aria-pressed="\$\{PREF\.baTop !== false\}">자주 온 분 위로/.test(bp), /topOn = !qOn && P\.k !== 'X' && PREF\.baTop !== false/.test(bp), /a === 'batopon'\) \{ PREF\.baTop = PREF\.baTop === false; savePref\(\)/.test(ui),
+  sc.eq('(1207-3 ⑧) 자주 온 분 위로 — 이 기기에만(PREF.baTop · 처음 꺼짐 · 켜면 위에서 내려오고 끄면 접혀 올라감 — baTopToggle) · 끄면 묶음 · 정렬 · 슬라이더 · 전체 선택이 함께 빠짐 · 슬라이더는 칸 없이(step any) 끌고 놓을 때 그 주에 붙음 · 끄는 동안 다시 그리지 않음', [
+    /data-act="batopon" aria-pressed="\$\{PREF\.baTop === true\}">자주 온 분 위로/.test(bp), /topOn = !qOn && P\.k !== 'X' && PREF\.baTop === true/.test(bp), /a === 'batopon'\) \{ baTopToggle\(\)/.test(ui),
     /data-bawin min="1" max="\$\{BA_WIN\}" step="any"/.test(bp), /e\.target\.value = PREF\.baWin; savePref\(\); renderPane\(\)/.test(ui), /\.bksort input\[type=range\]\{[^}]*height:44px/.test(HTML)],
     [true, true, true, true, true, true]);
+  sc.eq('(1207-3 ⑨) 묶음 켜기 · 끄기 애니메이션 — 묶음 판 #bktopsec 높이 · 투명도로 접고 폄(ease 곡선) · 움직임 줄이기면 바로 · 도는 동안 다시 누름 무시 · 끄기는 다 접힌 뒤에 저장 · 다시 그림', [
+    /id="bktopsec"/.test(ui), /function baTopToggle\(\) \{\s*if \(BA\.topAnim\) return/.test(ui), /if \(!sec \|\| quiet\(\)\) return done\(\)/.test(ui), /sec\.style\.height = '0px'; sec\.style\.opacity = '0'/.test(ui), /BA_TOP_EASE = 'cubic-bezier\(\.22,\.8,\.24,1\)'/.test(ui)],
+    [true, true, true, true, true]);
   {   // (1207-3 ⑦) 알약 아래 = 마지막 온 날(예배 갈래 무관 · 그 날짜 앞) — 사본 지문 + 읽은 시트 줄
     const copy = { wk0: '2026-11-01', held: 'ffff00', ppl: [{ n: '가온', a: '0200' }, { n: '나래', a: '1000' }, { n: '다솜', a: '0001' }, { n: '라온', a: '0040' }] };
     const recs = [{ d: '2026-11-20', k: 'F', n: ['나래'], ts: 1 }, { d: '2026-11-29', k: '2', n: ['다솜'], ts: 1 }, { d: '2026-11-29', k: '2', n: ['가온'], ts: 2 }, { d: '2026-12-06', k: '1', n: ['가온'], ts: 1 }];
