@@ -14,13 +14,14 @@
  *   POST /status        (Bearer) 연결됐는지 · 어느 구글 계정인지
  *   POST /off           (Bearer) 연결 끊기 — 구글에 열쇠를 돌려주고 지운다
  *
+ * rotaAtt (HTTP) — 섬김 로테이션 1207-3: 부산 출석 시트에 **줄 더하기 · 방금 더한 줄 되돌리기 · 날짜 창 읽기**만 (attsheet.js · docs/rotation/att-setup.md)
+ *
  * monday (HTTP) — 교역자 로테이션 R12 C: Monday 광고를 **읽기만** (monday.js · docs/rotation/monday-setup.md)
  *
  * 비밀 두 개(HB 가 Cloud Shell 에서 한 번 넣는다 — docs/gcal/setup.md):
  *   GCAL_CLIENT_ID · GCAL_CLIENT_SECRET  (구글 클라우드 '사용자 인증 정보' 의 OAuth 클라이언트)
  */
 const { onRequest } = require("firebase-functions/v2/https");
-const { defineSecret } = require("firebase-functions/params");
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
@@ -29,8 +30,7 @@ const crypto = require("crypto");
 initializeApp();
 const db = getFirestore();
 const REGION = "asia-northeast3";
-const CLIENT_ID = defineSecret("GCAL_CLIENT_ID");
-const CLIENT_SECRET = defineSecret("GCAL_CLIENT_SECRET");
+const { CLIENT_ID, CLIENT_SECRET } = require("./gkey");
 // 붙여 넣을 때 딸려 온 빈칸·줄바꿈을 걷는다 (v26-1024 — HB 가 '401 invalid_client' 를 만났다)
 const cid = () => String(CLIENT_ID.value() || "").trim();
 const csec = () => String(CLIENT_SECRET.value() || "").trim();
@@ -167,3 +167,6 @@ exports.monday = require("./monday").monday;
 // 교역자 로테이션 R13 — 예배팀 일정 받기 (같은 묶음 gcal · 열쇠는 Secret Manager SCHEDULE_API_KEY)
 exports.worshipPull = require("./worship").worshipPull;
 exports.worship = require("./worship").worship;
+
+// 섬김 로테이션 1207-3 — 부산 출석 시트 쓰기 (같은 묶음 gcal · HB 구글 열쇠 gcalTokens/{HB} 를 서버가 대신 씀)
+exports.rotaAtt = require("./attsheet").rotaAtt;
