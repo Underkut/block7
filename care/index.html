@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1207-5 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1207-6 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1184,7 +1184,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
 .bkdt{display:flex;align-items:center;justify-content:center;gap:6px}.bkdt b{font-weight:600;font-size:15px;min-width:0;text-align:center}.bkdt .ic{width:40px;height:36px;display:grid;place-items:center;color:var(--tx2)}.bkdt .ic svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none}.bkdt .ic:disabled{opacity:.25}
 .bksvc{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:4px -18px 0;padding:0 18px}.bksvc::-webkit-scrollbar{display:none}
 .bksvc button{flex:none;padding:6px 12px;border-radius:999px;background:var(--s2);font-size:13px;color:var(--tx2);white-space:nowrap;text-align:center}
-.bksvc button[aria-pressed="true"]{background:var(--ac-f);color:var(--on-ac,#fff);font-weight:600}
+.bksvc button[aria-pressed="true"]{background:var(--ac-f);color:var(--on-ac,#fff);font-weight:600}.bksvc button.off{opacity:.38}
 .bkcnt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12.5px;color:var(--tx2);margin:8px 0 6px}.bkcnt b{color:var(--tx);font-variant-numeric:tabular-nums}
 .bkcnt button{font-size:12px;color:var(--tx3);padding:2px 0}.bkcnt button[aria-pressed="true"]{color:var(--ac);font-weight:600}
 .bksrch{position:relative}.bksrch input{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:7px 32px 7px 10px;font:inherit;font-size:14px;color:var(--tx)}.bksrch input::-webkit-search-cancel-button{display:none}
@@ -1223,7 +1223,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1207-5';
+const APP_VERSION = 'v. 26-1207-6';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3226,6 +3226,8 @@ function bulkSvcName(k, svcList) {   // 적을 예배 이름 — 주일 오전�
   const def = { ll: '라이프라인', fri: '금요예배', wed: '수요예배' }[k]; if (!def) return '';
   const hit = (svcList || []).find(v => svcKind(v) === k); return attSvcNorm(hit || def);
 }
+// 1207-3 ⑥ 예배 알약은 그 날 요일에 맞을 때만 — 주일 오전 · 라이프라인 = 주일 · 금요 = 금 · 수요 = 수 · 날짜만 = 아무 날
+function bulkDayOk(date, k) { const d = dowOf(date); return k === 'sun' || k === 'll' ? d === 0 : k === 'fri' ? d === 5 : k === 'wed' ? d === 3 : k === 'date'; }
 function bulkKindOf(date) { const d = dowOf(date); return d === 0 ? 'sun' : d === 3 ? 'wed' : d === 5 ? 'fri' : 'date'; }   // 처음 고를 예배 — 주일 · 수 · 금, 그 밖은 날짜만
 function bulkHit(svc, k) { return k === 'date' || !nameKey(svc) || svcKind(svc) === k; }
 function bulkShort(svc) { const t = attSvcNorm(svc), m = t.match(/^주일 (\d)부$/); return m ? m[1] + '부' : t === '주일 오전' ? '오전' : t === '라이프라인' ? 'LL' : t.replace(/예배$/, '') || '출석'; }
@@ -5058,7 +5060,7 @@ const IC = {
   qbd: '<svg class="qb on" viewBox="0 0 16 16" aria-label="물어본 질문"><path d="M2.5 3.5h11v7h-6l-3 2.5v-2.5h-2z"/><path class="ck2" d="M5.6 7.1l1.7 1.6 3.2-3.3"/></svg>',   // 1114 물어봄 — 채운 말풍선 + 체크   // 1113-E 질문 표시(말풍선 선) — ? 글자 대신
   funnel: '<svg class="fill" viewBox="0 0 24 24"><path d="M3 4.5h18l-7 8.2V21.5l-4-2v-6.8z"/></svg>',   // 1113-D E BLOCK7 깔때기 단추와 같은 꼴
   search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
-  bulk: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><path d="M13.6 17.2l2.3 2.3 4.3-4.8"/></svg>',   // 1206-E 출석 한꺼번에
+  bulk: '<svg viewBox="0 0 24 24"><path d="M3.6 7.3l2.3 2.3 4.3-4.5"/><path d="M13.8 7.6h6.6"/><path d="M3.6 16.3l2.3 2.3 4.3-4.5"/><path d="M13.8 16.6h6.6"/></svg>',   // 1206-E 출석 한꺼번에 — 1207-3 ⑥ 섬김 로테이션 '부산 캠퍼스 출석' 과 같은 그림(체크 + 가로줄 두 벌)
   l: '<svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg>',
   r: '<svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>',
   plus: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',
@@ -6938,7 +6940,7 @@ function lBulk(L) {
   const have = new Set(rest.map(bkCho)), nDone = c.names.filter(n => c.done[nameKey(n)]).length;
   let h = lhead('출석 한꺼번에', L) + '<div class="ph-body bk"><div class="bktop">' +
     '<div class="bkdt"><button class="ic" data-act="bkday" data-v="-1" aria-label="앞 날">' + IC.l + '</button><b>' + esc(dayLabel(L.d)) + '</b><button class="ic" data-act="bkday" data-v="1" aria-label="다음 날"' + (L.d >= t ? ' disabled' : '') + '>' + IC.r + '</button></div>' +
-    '<div class="bksvc" role="group" aria-label="예배">' + BULK_KINDS.map(x => '<button data-act="bkkind" data-v="' + x[0] + '" aria-pressed="' + (L.k === x[0]) + '">' + x[1] + '</button>').join('') + '</div>' +
+    '<div class="bksvc" role="group" aria-label="예배">' + BULK_KINDS.map(x => '<button data-act="bkkind" data-v="' + x[0] + '" aria-pressed="' + (L.k === x[0]) + '"' + (bulkDayOk(L.d, x[0]) ? '' : ' class="off"') + '>' + x[1] + '</button>').join('') + '</div>' +
     '<div class="bkcnt"><span>새로 <b>' + c.picked.length + '</b> · 이미 <b>' + nDone + '</b> / ' + c.names.length + '분</span><span class="bkbt"><button data-act="bknb" aria-pressed="' + bulkNoBusanOn() + '">부산 제외</button><button data-act="bkdtop" aria-pressed="' + bulkDoneTopOn() + '">출석 위로</button>' + (L.k === 'date' ? '' : '<button data-act="bktop" aria-pressed="' + bulkTopOn() + '">자주 온 분 위로</button>') + '</span></div>' +
     '<div class="bksrch"><input data-f="bkq" type="search" placeholder="이름 찾기" value="' + esc(L.q) + '" autocomplete="off">' + (L.q ? '<button class="bkx" data-act="bkclr" aria-label="찾기 지우기">' + IC.x + '</button>' : '') + '</div>' +
     '<div class="bkjump">' + BK_JUMP.split('').map(x => '<button data-act="bkjump" data-v="' + x + '"' + (have.has(x) ? '' : ' disabled') + '>' + x + '</button>').join('') + '</div></div>';
@@ -6973,7 +6975,9 @@ function bulkAct(a, v, b) {
     if (d && d.abs) { toast(v + ' 님은\n이 날 결석으로 적혀 있습니다\n결석은 출석 탭에서 고쳐 주세요', 3000); return; }
     L.st[k] = bulkTap(k, c.pre, L.st, c.done); bkDirty(L); render(); return;   // 1206-E4 이미 출석 = 뺄 예정(저장 때 한꺼번에)
   }
+  if (a === 'bkkind' && v !== L.k && !bulkDayOk(L.d, v)) { const nm = (BULK_KINDS.find(x => x[0] === v) || [])[1] || ''; toast(nm + ' 예배는 ' + (v === 'fri' ? '금요일' : v === 'wed' ? '수요일' : '주일') + '에만 고를 수 있습니다\n날짜를 먼저 바꿔 주세요', 3000); return; }
   if (a === 'bkkind' || a === 'bkday') {
+    if (a === 'bkkind' && v === L.k) return;
     if (L.dirty && !confirm('누른 것을 저장하지 않고 넘어갈까요?')) return;
     if (a === 'bkkind') L.k = v; else { const d = ymdAdd(L.d, +v); if (d > today()) return; L.d = d; L.k = bulkKindOf(d); }
     fresh(); render(); const el = $('layers').lastElementChild; if (el) el.scrollTop = 0; return;
