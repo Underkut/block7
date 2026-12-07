@@ -97,6 +97,22 @@ function chgRun(top, subs, team, now) {
   return { sends, skip };
 }
 
+/* 종 알림 기록 (1207-R R6b, HB 12/7) — 변경 알림을 보낼 때 같은 줄을 rota/{team}/bell/{uid} 에 남길 사람과 줄.
+ * 푸시를 켰는지 · 스위치 · 기기와 상관없이(폰 알림을 껐거나 놓쳐도 앱의 종에 쌓이게) — 팀(memberOk)이고 책에 그 이메일의 사람이 있고 그분 몫 줄이 있는 분만.
+ * who = [{ uid, email, ok }] (교역자 칸 staff/{uid} 의 email — 규칙이 로그인 이메일과 같게 지킴 · rotapush 의 email · ok) → [{ uid, pid, lines }]  HB(주인)는 뺀다. */
+function bellRun(top, who, team, now) {
+  const out = []; if (!top || !top.chg) return out;
+  const book = R.pickDoc(null, top).book, today = R.rpYmd(now), seen = new Set();
+  for (const w of who || []) {
+    if (!w || !w.uid || w.uid === team || seen.has(w.uid) || !w.email) continue;
+    if (!memberOk(top, { uid: w.uid, email: w.email, ok: w.ok === true }, team)) continue;
+    const p = R.personByEmail(book, w.email); if (!p) continue;
+    const lines = R.chgLines(book, top.chg, p.id, today); if (!lines.length) continue;
+    seen.add(w.uid); out.push({ uid: w.uid, pid: p.id, lines });
+  }
+  return out;
+}
+
 /* 부산 불가한 날 알림 (1130 ⑨-2, HB 12/1) — 셋째 월요일 · 마감 전날(넷째 목요일) 10시(R.nobRemind 가 때를 정함), **아직인 분께만** · 같은 달 같은 때 한 번.
  * d = rotapush 문서 · top = rota/{team} 문서 · staff = rota/{team}/staff/{uid} 문서(HB 는 null — 책에 바로 적음) · rem = R.nobRemind(now)
  *   → { msg?, why } — why: off(꺼짐 · 기기 없음) · done(이미 이 때 보냄) · team(팀 밖) · none(대상 아님 · 이미 체크) · send
@@ -123,4 +139,4 @@ function teamList(subs, team) {
   return out.sort((a, b) => (a.email < b.email ? -1 : a.email > b.email ? 1 : 0));
 }
 
-module.exports = { R, CLAIM_MS, teamIdOk, memberOk, tokensOf, runDue, testMsg, fcmOf, statusOf, setPatch, chgDue, chgRun, nobSkip, nobDecide, nobKeys, teamList };
+module.exports = { R, CLAIM_MS, teamIdOk, memberOk, tokensOf, runDue, testMsg, fcmOf, statusOf, setPatch, chgDue, chgRun, bellRun, nobSkip, nobDecide, nobKeys, teamList };

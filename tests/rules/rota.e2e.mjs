@@ -18,7 +18,10 @@ const T = 1000;
 const book = { v: 'x', at: T, people: [{ id: 'pa', name: '가나다', roles: ['preach', 'offer'], email: 'ga@example.com', at: T, by: 'hb' }, { id: 'pb', name: '라마바', roles: ['offer'], at: T, by: 'hb' }],
   slots: [{ id: '2026-11-22|sun1|offer', who: ['pb'], at: T, by: 'hb' }], visits: [{ id: 'v|2026-11-22', who: ['pa'], days: '토일', sunLead: 'staff', ll: true, at: T, by: 'hb', note: '처음 메모' }, { id: 'v|2026-11-29', who: ['pb'], days: '토일', at: T, by: 'hb' }], marks: [], opts: [] };
 await admin(db => db.doc('rota/' + HB).set({ b8: book,   /* 옛 칸(R11 모양: sunLead · ll)에 둔 자료 — 앱이 b14 · lead 로 옮긴다 */ v: 'seed', at: T }));
-const browser = await chromium.launch();
+// 8765 에 띄운 서버가 없으면 저장소 파일을 그대로 내준다(1207-R R6b — 서버 없이도 돈다).
+//   그때 브라우저는 그 쪽을 '바깥 주소' 로 보고 127.0.0.1(에뮬레이터)로 가는 요청을 막으므로 그 막음만 끈다
+const DISK = await fetch(ROOT).then(() => false, () => true), REPO = path.resolve('../..');
+const browser = await chromium.launch(DISK ? { args: ['--disable-features=BlockInsecurePrivateNetworkRequests,PrivateNetworkAccessSendPreflights,PrivateNetworkAccessRespectPreflightResults,LocalNetworkAccessChecks'] } : {});
 async function device(label, q = '') {
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await ctx.route('https://www.gstatic.com/firebasejs/**', r => { const f = r.request().url().split('/').pop(); r.fulfill({ path: path.join(NM, f), contentType: 'text/javascript' }); });
@@ -27,6 +30,8 @@ async function device(label, q = '') {
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: h });
     const sun = (JSON.parse(r.request().postData() || '{}').sun) || '';
     r.fulfill({ status: 200, headers: h, contentType: 'application/json', body: JSON.stringify({ sun, busan: { found: true, group: 'x', spoken: [{ n: 1, title: '새벽 기도회' }], video: [], check: [] }, video: [{ title: '가을 음악회 안내', rep: false, notes: [] }] }) }); });
+  if (DISK) await ctx.route('http://localhost:8765/**', r => { const u = new URL(r.request().url()); const f = path.join(REPO, decodeURIComponent(u.pathname.endsWith('/') ? u.pathname + 'index.html' : u.pathname));
+    return fs.existsSync(f) ? r.fulfill({ path: f }) : r.fulfill({ status: 404, body: '' }); });
   await ctx.route('https://fonts.googleapis.com/**', r => r.abort()); await ctx.route('https://fonts.gstatic.com/**', r => r.abort());
   await ctx.addInitScript(() => { let fb; Object.defineProperty(window, 'firebase', { configurable: true, get() { return fb; }, set(v) { fb = v;
     if (v && v.initializeApp && !v.__emu) { v.__emu = 1; const orig = v.initializeApp.bind(v);
@@ -1026,6 +1031,52 @@ console.log('㉜ 셀리더 이름(임시) (1202-U ⑤ B) — HB 가 메뉴 → �
   ok('㉜ 사본 상자 · 머리 \'사본\' 없음 · 출석 세 줄 · 안 보이는 셀 칸 · 맨 아래 한 줄(로그인 판으로)', await ga.evaluate(() => { const t = $('#pane').innerText; return [/사본/.test(t), [...document.querySelectorAll('#pane .ccat span')].map(x => x.innerText), document.querySelectorAll('#pane .ccmiss').length,
     /^셀 케어 · /.test($('#pane .msrc span').innerText), $('#pane .msrc button').dataset.act]; }), [false, ['참석 1', '결석 1'], 4, true, 'chlogin']);
   await ga.evaluate(() => closePane()); await sleep(300);
+}
+console.log('㉝ 종 알림 (1207-R R6b) — 서버가 적은 bell/{uid} → 종 숫자 · 목록 카드 · 누르면 그 판 + NEW · 읽음은 rd 만');
+{
+  // 가나다의 다가오는 부산 일정(앞 시나리오에 없으면 4주 뒤에 하나 만든다)
+  const VID = await hb.evaluate(() => { const v = live(S.book.visits).filter(v => v.who.includes('pa') && v.date >= todayYmd()).map(v => v.id).sort().pop(); if (v) return v;
+    const id = visitId(addDays(sunOf(todayYmd()), 28)); put(S.book, 'visits', { id, who: ['pa'], days: '토일' }, byNow(), Date.now()); saveBook(); render(); return id; });
+  await until(() => ga.evaluate((id) => !!live(S.book.visits).find(v => v.id === id), VID));
+  const SID = await hb.evaluate(() => slotId(addDays(sunOf(todayYmd()), 21), 'sun2', 'preach'));
+  const bellOf = (pg) => pg.evaluate(() => { const b = $('.bellbtn'); return [b.hidden, b.classList.contains('dim'), b.querySelector('.bcnt').hidden ? '' : b.querySelector('.bcnt').textContent]; });
+  ok('㉝ 기록이 없으면 HB · 교역자 모두 종이 보이되 옅게 · 숫자 없음', [await bellOf(hb), await bellOf(ga)], [[false, true, ''], [false, true, '']]);
+  const T1 = Date.now() - 3600e3;
+  await admin(db => db.doc(`rota/${HB}/bell/${GA}`).set({ ls: [{ k: SID, x: '2부 설교에 배정되었습니다', t: T1 }, { k: VID + '|s', x: '부산 숙소가 바뀌었습니다', t: T1 + 60e3 }, { k: VID + '|t', x: '부산 교통편이 바뀌었습니다', t: T1 + 60e3 }], rd: {}, at: T1 + 60e3 }));
+  ok('㉝ 서버가 적으면 교역자 종에 빨간 숫자 3(실시간) · HB 종은 그대로', [await until(() => ga.evaluate(() => { const c = $('.bellbtn .bcnt'); return !c.hidden && c.textContent; })), await bellOf(hb)], ['3', [false, true, '']]);
+  await ga.click('.bellbtn'); await sleep(450);
+  ok('㉝ 종 누름 → 알림 판: 탭 전체 · 부산 · 분당 · 카드 둘(같은 부산 일정 변경은 한 카드에 줄로)', await ga.evaluate(() => [S.pane.kind, [...document.querySelectorAll('#pane .btab')].map(x => x.innerText.replace(/\s+/g, ' ').trim()), [...document.querySelectorAll('#pane .bcard')].map(c => c.dataset.bellc[0] + c.querySelectorAll('.bl').length).sort()]),
+    ['bell', ['전체 2', '부산 1', '분당 1'], ['b1', 'v2']]);
+  await ga.click(`#pane .bcard[data-bellc="${'v|' + VID.slice(2)}"]`); await sleep(450);
+  ok('㉝ 부산 카드 누름 → 그 부산 일정 판 · 숙소 · 교통에 NEW · 위 안내', await ga.evaluate(() => [S.pane.kind, S.pane.id, [...document.querySelectorAll('#pane .bnew')].length >= 2, !!document.querySelector('#pane .bnote')]), ['visit', VID, true, true]);
+  const rd1 = await until(async () => { const d = await getDoc(`rota/${HB}/bell/${GA}`); return d.rd && d.rd['v|' + VID.slice(2)] ? d : null; });
+  ok('㉝ 읽음은 rd 한 칸만(그 카드의 가장 늦은 때) · 기록 줄 그대로 · 종 숫자 1', [rd1 && rd1.rd, rd1 && rd1.ls.length, await bellOf(ga)], [{ ['v|' + VID.slice(2)]: T1 + 60e3 }, 3, [false, false, '1']]);
+  await ga.click('#pane .modal-x'); await sleep(450);
+  ok('㉝ × → 알림 목록으로 돌아옴', await ga.evaluate(() => S.pane && S.pane.kind), 'bell');
+  await ga.click(`#pane .bcard[data-bellc="b|${SID.split('|')[0]}"]`); await sleep(450);
+  ok('㉝ 분당 카드 누름 → 그 날 자리 보기 · 제목 옆 NEW · 다 읽어 종이 옅어짐', await ga.evaluate(() => [S.pane.kind, S.pane.id, !!document.querySelector('#pane .phead .bnew')]).then(async x => x.concat([await bellOf(ga)])), ['slotv', SID, true, [false, true, '']]);
+  await ga.keyboard.press('Escape'); await sleep(300); await ga.keyboard.press('Escape'); await sleep(300);
+  ok('㉝ ESC 두 번 → 목록 → 닫힘', await ga.evaluate(() => S.pane), null);
+  const deny = await ga.evaluate(async () => { const r = FB.db.collection('rota').doc(FB.team).collection('bell').doc(FB.user.uid), out = [];
+    for (const f of [() => r.update({ ls: [] }), () => r.update({ at: 1 }), () => r.delete()]) { try { await f(); out.push('wrote'); } catch (e) { out.push(e.code); } } return out; });
+  ok('㉝ 교역자는 자기 기록 줄(ls) · at 을 못 고치고 지우지도 못함', deny, ['permission-denied', 'permission-denied', 'permission-denied']);
+  const hbr = await hb.evaluate(async (uid) => { try { await FB.db.collection('rota').doc(FB.team).collection('bell').doc(uid).get(); return 'read'; } catch (e) { return e.code; } }, GA);
+  ok('㉝ HB 도 교역자의 종 기록은 못 읽음(본인만)', hbr, 'permission-denied');
+  // 빈 기기 로그인 — 교역자(같은 구글 계정) · HB
+  const ga2 = await device('교역자-빈 기기'); await google(ga2, 'ga-sub-1', 'ga@example.com');
+  await until(() => ga2.evaluate(() => FB.role === 'staff' && FB.synced));
+  await admin(db => db.doc(`rota/${HB}/bell/${GA}`).update({ ls: [{ k: SID, x: '2부 설교에 배정되었습니다', t: T1 }, { k: VID + '|s', x: '부산 숙소가 바뀌었습니다', t: T1 + 60e3 }, { k: VID + '|t', x: '부산 교통편이 바뀌었습니다', t: T1 + 60e3 }, { k: VID + '|n', x: '부산 중요 메모가 바뀌었습니다', t: T1 + 120e3 }] }));
+  ok('㉝ 교역자 빈 기기 로그인: 계정의 종 기록 · 읽음을 그대로 받음(새 줄 1)', await until(() => ga2.evaluate(() => { const c = $('.bellbtn .bcnt'); return !c.hidden && c.textContent; })), '1');
+  await ga2.click('.bellbtn'); await sleep(450);
+  ok('㉝ 빈 기기에서도 판이 열리고 새 카드에 \'1건 새로\'', await ga2.evaluate(() => [S.pane.kind, [...document.querySelectorAll('#pane .bcard.un')].length, /1건 새로/.test($('#pane').innerText)]), ['bell', 1, true]);
+  const hb4 = await device('HB-빈 기기'); await hbLogin(hb4);
+  await until(() => hb4.evaluate(() => FB.role === 'owner' && FB.synced)); await sleep(600);
+  ok('㉝ HB 빈 기기 로그인: 종 보임 · 옅게(HB 몫 기록 없음)', await bellOf(hb4), [false, true, '']);
+  await hb4.click('.bellbtn'); await sleep(450);
+  ok('㉝ HB 판: 비었다는 안내(교역자분의 종에 쌓인다)', await hb4.evaluate(() => [S.pane.kind, /교역자분의 종에 쌓입니다/.test($('#pane').innerText)]), ['bell', true]);
+  await hb4.evaluate(() => closePane()); await ga2.evaluate(() => closePane());
+  ok('㉝ 책 · 교역자 칸에 종 기록이 섞이지 않음', [JSON.stringify(await getDoc('rota/' + HB)).includes('"ls"'), JSON.stringify(await getDoc('rota/' + HB + '/staff/' + GA)).includes('bell')], [false, false]);
+  S3P.push(ga2, hb4);
 }
 console.log('⑥ HB 가 이메일을 지우면');
 await hb.evaluate(() => personApply('pa', p => { delete p.email; }));

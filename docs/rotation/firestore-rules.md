@@ -3,7 +3,7 @@
 로테이션 자료는 HB 파이어베이스(block7-8f24e)의 `rota/{HB uid}` 문서 한 장에 있다.
 BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않고 **로테이션 덩어리 하나만** 바꾼다.
 
-## 지금 붙일 덩어리 (2026-12-04, 1204 ② — 안 오심 사유 `gs/attwhy` 를 팀 교역자도 읽음(쓰기는 HB 만) · 2026-12-03, 1202-2 ④ — 출석 현황 안 오심 사유 `gs/attwhy` 는 HB 만 읽음 · 2026-12-02, 1130 ⑨-4 — 셀 케어 사본 `cc` 본인만 · 2026-12-01, 1130 ⑨-2 — 교역자 칸에 부산 불가한 날 `nob` 더함 · 1130 ③-B2 — 로그인 신청에 캠퍼스 · 갈래(`camp` · `part`) · 승인된 부산 성도는 고른 부산 표(`gs/bserve` · `gs/bteam`)만 읽기 · 2026-11-26, 1122-V S3 — 로그인 신청 칸 `rjoin` · 자기 표지 `rotahome` · 승인된 예배위원(성도) 읽기 · 설정 `sv/cfg` 를 교역자 · 성도에게 엶 · 1123-B B3 — 카톡 글 프리셋 칸 `kt` 더함 · 1122-V S1b — 분당 예배위원 칸 `sv` · `svm` 더함 · 1121-G G2 구글 자료 칸 `gs` · R13 예배팀 일정 · R6 교역자 함께 쓰기)
+## 지금 붙일 덩어리 (2026-12-07, 1207-R R6b — 종 알림 기록 `bell` 본인만 읽고 읽음 표시만 · 2026-12-04, 1204 ② — 안 오심 사유 `gs/attwhy` 를 팀 교역자도 읽음(쓰기는 HB 만) · 2026-12-03, 1202-2 ④ — 출석 현황 안 오심 사유 `gs/attwhy` 는 HB 만 읽음 · 2026-12-02, 1130 ⑨-4 — 셀 케어 사본 `cc` 본인만 · 2026-12-01, 1130 ⑨-2 — 교역자 칸에 부산 불가한 날 `nob` 더함 · 1130 ③-B2 — 로그인 신청에 캠퍼스 · 갈래(`camp` · `part`) · 승인된 부산 성도는 고른 부산 표(`gs/bserve` · `gs/bteam`)만 읽기 · 2026-11-26, 1122-V S3 — 로그인 신청 칸 `rjoin` · 자기 표지 `rotahome` · 승인된 예배위원(성도) 읽기 · 설정 `sv/cfg` 를 교역자 · 성도에게 엶 · 1123-B B3 — 카톡 글 프리셋 칸 `kt` 더함 · 1122-V S1b — 분당 예배위원 칸 `sv` · `svm` 더함 · 1121-G G2 구글 자료 칸 `gs` · R13 예배팀 일정 · R6 교역자 함께 쓰기)
 
 1. https://console.firebase.google.com → **block7-8f24e** → 왼쪽 **빌드** → **Firestore Database** → 위쪽 **규칙** 탭
 2. `// ── 교역자 로테이션(rota) — 여기서부터 ──` 줄부터 `// ── 교역자 로테이션 — 여기까지 ──` 줄까지를 **통째로 지운다**
@@ -76,6 +76,12 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
         allow create, update: if signedIn() && request.auth.uid == sid && (isOwner() || isMember()) && request.resource.data.keys().hasOnly(['j', 'week', 'k', 'at'])
           && request.resource.data.j is string && request.resource.data.j.size() <= 260000 && request.resource.data.week is string && request.resource.data.k in ['c', 'n'] && request.resource.data.at is number;
       }
+      match /bell/{sid} {
+        allow read: if signedIn() && request.auth.uid == sid && (isOwner() || isMember());
+        allow update: if signedIn() && request.auth.uid == sid && (isOwner() || isMember())
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['rd'])
+          && request.resource.data.rd is map && request.resource.data.rd.size() <= 300;
+      }
       match /kt/{k} {
         allow read: if isOwner() || (isMember() && (k == 'share' || k == request.auth.uid));
         allow write: if isOwner() || (isMember() && k == request.auth.uid && k != 'share' && k != 'hb');
@@ -118,6 +124,9 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside 의 규칙은 건드리지 않�
   교역자 것은 `kt/{자기 uid}` — **그분 자신만** 읽고 쓴다(다른 교역자도 못 봄). 문서를 나눈 까닭: 규칙은 문서 안의 어느 칸인지 못 가려서, 안 나눈 HB 프리셋을 교역자가 못 읽게 하려면 문서가 따로여야 한다.
   성도 이름은 여기 들지 않는다(틀만 — 이름은 그 주 시트 표에서 그때그때 채움).
 
+- **종 알림 기록**(`bell/{교역자 uid}`, 1207-R R6b): 서버가 '내 섬김 일정 변경' 알림을 보낼 때 그분 칸에 한 줄씩 더하는 것(일정 열쇠 · 알림 글 · 때 · 읽은 때). **그분 자신만** 읽고(HB 도 남의 칸은 못 읽음),
+  그분이 고칠 수 있는 것은 **읽음 표시(`rd`) 한 칸**뿐 — 줄을 더하거나 지우거나 문서를 만들고 지우는 것은 서버만(규칙과 상관없이 씀). 팀에서 빠지면 바로 못 읽는다.
+
 ### 붙이기 전 · 후
 
 - 붙이기 전에도 HB 앱은 예전처럼 돈다(교역자 칸을 못 읽을 뿐 — 조용히 넘어간다).
@@ -146,12 +155,16 @@ HB 계정은 BLOCK7 과 같은 이메일 · 비밀번호 계정이다. 같은 �
 - `rota/{HB uid}/staff/{교역자 uid}` — 교역자 한 분의 칸: `email` · `visits`(방문마다 `stay` · `travel` · `meet`(모임, 1116-2 B) · `bs`(부산 상영) · `tx`(전달용 텍스트, 1117-Z 4) + 고친 때 — 규칙은 `visits` 안을 가리지 않으니 칸이 늘어도 규칙을 고칠 것은 없다) · `away` · `can` + 고친 때 · `nob`(부산 불가한 날 — 달마다 `{ d: 날들, ok: 체크 완료 때, at }`, 1130 ⑨-2). 교역자 앱만 쓴다.
 - `rota/{HB uid}/kt/{hb | share | 교역자 uid}` (1123-B B3) — 카톡 글 프리셋: `{ v, items: { id: { n(이름) · t(문장 틀) · ord(차례) · share · del · at } } }`. 프리셋 한 줄씩 합쳐 쓰고 지우기는 표지(`del`). 기본 다섯(봉독 · 안내 · 헌금 · 예배팀 인도 · 금요)은 앱 안에 있어 HB 가 고치거나 끌 때만 줄이 생긴다.
 - `rota/{HB uid}/cc/{교역자 uid}/d/{c_ | n_ + 그 주 월요일}` (1130 ⑨-4) — 셀 케어 셀 보고(`c`) · 성도 동정(`n`) 사본, **받은 교역자 본인만**: `{ j(셀 케어가 준 꼴 그대로 글) · week · k · at }`. 12주 지나면 지움 · 셀 케어가 '부산 담당 밖' 이라 답하면 내 사본을 지움.
+- `rota/{HB uid}/bell/{교역자 uid}` (1207-R R6b) — 종 알림 기록: `{ ls: [{ k(일정 열쇠 — 사람 id 뗌) · x(알림 글) · t(보낸 때) }], rd: { 카드 열쇠(v|날짜 · b|날짜): 읽은 때 }, at }`. 90일 · 200줄 넘은 것은 서버가 쓸 때 버림. 금액 · 기한 · 바뀌기 전 값 · 일반 메모는 없다.
 - `rota/{HB uid}/img/{id}` — 숙소 예약 화면 사진 한 장(`d`: 줄인 JPEG, `visit`, `at`, 교역자가 올렸으면 `by`). 책에는 사진 id 만 들어 있다.
 - 모양과 맞추는 규칙은 `rotation/index.html` 의 `rotation-core`, 시험은 `tests/test_rotation.js`.
 - 문서 한 장은 1MB 까지다. 앱은 900KB 를 넘기면 올리지 않고 알린다.
 - `users/{uid}`(BLOCK7 · Sweeter)는 건드리지 않는다. `cellbook/{uid}`(셀 inside)는 **AI 열쇠를 읽기만**(R9 — 예약 사진 · 메일 읽기). 셀 inside 규칙이 이미 본인 읽기를 허락하므로 규칙을 고칠 것은 없다.
 
 ## 예전 덩어리 (기록)
+
+- 1207-R R6b (rotation v. 26-1207-8): 안에 `match /bell/{sid}` 다섯 줄 더함 — 종 알림 기록. 읽기 = 그 칸 주인(`sid` = 로그인한 그분)이 팀(HB · 교역자)일 때만, 고치기 = 같은 분이 `rd`(읽음 표시) 칸만 · 300개까지. 만들기 · 지우기 줄은 없다(서버만).
+  붙이기 전에는 종이 늘 옅게 보이고(기록을 못 읽음 — 조용히 넘어감) 읽음 표시가 안 남는다. 서버는 규칙과 상관없이 기록을 쌓으므로, 붙이는 순간 그동안 쌓인 알림이 종에 뜬다.
 
 - 1204 ② (rotation v. 26-1204-2): `match /gs/{k}` 의 읽기 줄에서 **`k != 'attwhy' &&` 한 마디를 뺌** — 팀 교역자도 안 오심 사유를 읽는다(출석 현황 '오래 안 오시는 분' 알약 줄). 쓰기는 그대로 HB 만.
   붙이기 전에는 교역자 앱이 사유를 못 읽어 예전처럼 알약 줄 없이 본다(조용히 넘어감) — HB 앱은 그대로.

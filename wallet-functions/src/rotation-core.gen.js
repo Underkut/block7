@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-7';
+const APP_VERSION = 'v. 26-1207-8';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3263,6 +3263,78 @@ function chgMsg(lines) {
   const body = lines.length <= CHG_SHOW ? lines.map(x => x.text) : lines.slice(0, 2).map(x => x.text).concat('외 ' + (lines.length - 2) + '건');
   return { title: '내 섬김 일정이 바뀌었습니다', body: body.join('\n'), link: RP_APP + '?rp=mine&d=' + lines[0].date, tag: 'rota-chg' };
 }
+/* ---- 종 알림 목록 (1207-R R6b, HB 12/7 — 시안 C 목록 + A 누름 · 표지 글자 'NEW') ----
+   서버(rotaChg)가 변경 알림을 보낼 때 같은 줄을 rota/{HB}/bell/{교역자 uid} 에 함께 남긴다(bellAdd) — 그분 본인만 읽고, 읽음 표시(rd)만 그분이 쓴다(보안 규칙).
+   폰 알림을 껐거나 놓쳐도 종에 쌓인다(푸시 스위치 · 기기와 상관없이 남김 — 팀이고 그 책에 이메일이 맞는 분만).
+   문서 = { ls: [{ k: 줄 열쇠(사람 id 를 뗀 chg 열쇠 — 분당 '날짜|예배|역할' · 부산 'v|날짜' · 'v|날짜|갈래 글자'), x: 알림 글 한 줄, t: 보낸 때 }] (옛 → 새, BELL_MAX 줄 · BELL_DAYS 일),
+            rd: { 카드 열쇠: 읽은 줄의 가장 늦은 t }, at }
+   카드 = 일정 하나 — 부산 'v|날짜' · 분당 'b|날짜'(그 날 내 자리 모두). 같은 일정의 변경은 한 카드에 줄로 쌓인다. 안 읽은 줄 = t 가 rd[카드] 보다 늦은 줄.
+   ⛔ 금액 · 취소 기한 · 성도님 댁 주인 이름 · 일반 메모는 chgLines 가 애초에 글에 안 넣는다 — 여기서 글을 더 만들지 않는다. 바뀌기 전 값도 남기지 않는다(B 시안 '전 → 후' 를 피한 까닭). */
+const BELL_DAYS = 90, BELL_MAX = 200, BELL_RD = 300, BELL_X = 200;
+const BELL_NEW = { s: ['stay'], t: ['travel'], l: ['ev'], m: ['meet'], c: ['mate'], n: ['issue', 'note'], w: ['sat'] };   // 갈래 글자 → 부산 일정 판 칸(data-vsec) · 갈래 없는 줄(배정 · 빠짐 · 머무는 날)은 'who'
+// 줄 열쇠 → 카드 열쇠 ('v|날짜' · 'b|날짜') | ''
+function bellCard(k) { const K = chgKey('p|' + String(k == null ? '' : k)); return !K ? '' : (K.list === 'visits' ? 'v|' : 'b|') + K.date; }
+const bellCardOk = (c) => /^[vb]\|\d{4}-\d{2}-\d{2}$/.test(c) && isYmd(c.slice(2));
+// 계정 문서 다듬기 — 꼴이 틀린 줄 · 모르는 카드의 읽음 표시는 버림
+function bellNorm(d) {
+  d = d && typeof d === 'object' ? d : {};
+  const ls = (Array.isArray(d.ls) ? d.ls : []).filter(l => l && typeof l.k === 'string' && bellCard(l.k) && typeof l.x === 'string' && l.x && Number.isFinite(l.t))
+    .map(l => ({ k: l.k, x: l.x.slice(0, BELL_X), t: l.t }));
+  const cards = new Set(ls.map(l => bellCard(l.k))), rd = {};
+  const r = d.rd && typeof d.rd === 'object' && !Array.isArray(d.rd) ? d.rd : {};
+  for (const c of Object.keys(r)) if (cards.has(c) && Number.isFinite(r[c])) rd[c] = r[c];
+  return { ls, rd };
+}
+// 서버: 이번에 보낸 한 사람 몫 줄(chgLines — 열쇠에 사람 id) → 새 문서(통째로 씀). 90일 지난 줄 · 넘친 줄(오래된 것부터)은 버리고, 사라진 카드의 읽음 표시도 뺌
+function bellAdd(d, lines, pid, now) {
+  const n = bellNorm(d), add = [];
+  for (const l of lines || []) { const k = String((l && l.k) || ''); if (k.indexOf(pid + '|') !== 0) continue; const kk = k.slice(pid.length + 1);
+    if (bellCard(kk) && l.text) add.push({ k: kk, x: String(l.text).slice(0, BELL_X), t: now }); }
+  const ls = n.ls.concat(add).filter(l => l.t >= now - BELL_DAYS * 864e5).slice(-BELL_MAX);
+  const cards = new Set(ls.map(l => bellCard(l.k))), rd = {};
+  for (const c of Object.keys(n.rd)) if (cards.has(c)) rd[c] = n.rd[c];
+  return { ls, rd, at: now };
+}
+// 카드 안 줄 글 — 카드 머리에 날짜 · 부산이 있으니 줄 앞 '12/19(토) ' · '12/19(토) ~ 12/20(주일) ' 과 '부산 '(뒤가 '일정' 이 아니면)을 뗌
+function bellShort(x) {
+  const s = String(x || '').replace(/^\d{1,2}\/\d{1,2}\([^)]{1,2}\)( ~ \d{1,2}\/\d{1,2}\([^)]{1,2}\))? /, '');
+  return /^부산 (?!일정)/.test(s) ? s.slice(3) : s;
+}
+// 카드들 — [{ key, kind: 'bs'(부산) | 'bd'(분당), date, title, lines: [{ k, x, t, un }](새 것 먼저), last, un(안 읽은 줄 수), past }]
+//   차례: 다가오는 것(오늘 · 앞 날) 날짜 이른 차례 → 지난 것 날짜 늦은 차례. book = 지금 책(부산 일정 머무는 날로 머리 글을 씀 — 없으면 그 날만)
+function bellCards(d, book, today) {
+  const n = bellNorm(d), by = new Map();
+  for (const l of n.ls) { const c = bellCard(l.k); let g = by.get(c); if (!g) by.set(c, g = { key: c, kind: c[0] === 'v' ? 'bs' : 'bd', date: c.slice(2), lines: [] }); g.lines.push(l); }
+  const vs = new Map(((book && book.visits) || []).filter(v => v && !v.del).map(v => [v.id, v]));
+  const out = [...by.values()].map(g => { const rd = n.rd[g.key] || 0;
+    const lines = g.lines.slice().sort((a, b) => b.t - a.t).map(l => ({ k: l.k, x: l.x, t: l.t, un: l.t > rd })), v = vs.get('v|' + g.date);
+    return { key: g.key, kind: g.kind, date: g.date, lines, last: lines[0].t, un: lines.filter(l => l.un).length, past: !!today && g.date < today,
+      title: (g.kind === 'bs' ? (v ? chgSpan(g.date, v.days || defaultDays(g.date)) : chgDay(g.date)) + ' 부산' : chgDay(g.date) + ' 분당') }; });
+  const up = out.filter(c => !c.past).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : b.last - a.last));
+  const past = out.filter(c => c.past).sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : b.last - a.last));
+  return up.concat(past);
+}
+// 종 숫자 = 안 읽은 줄 수 (책 없이 셈) · 보이는 글 = '' | '1' ~ '9' | '9+'
+function bellUnread(d) { const n = bellNorm(d); return n.ls.filter(l => l.t > (n.rd[bellCard(l.k)] || 0)).length; }
+function bellBadge(n) { n = Math.max(0, Math.floor(+n || 0)); return !n ? '' : n > 9 ? '9+' : String(n); }
+// 맨 위 탭 셈 — 카드 수 [전체 | 부산 | 분당]
+function bellTabs(cards) { const c = cards || []; return { all: c.length, bs: c.filter(x => x.kind === 'bs').length, bd: c.filter(x => x.kind === 'bd').length }; }
+// 카드를 눌러 연 판에서 'NEW' 를 붙일 칸 — 안 읽은 줄(없으면 그 카드의 마지막 알림 한 통)의 열쇠에서.
+//   부산 → { vsec: 판 칸 이름들 }, 분당 → { slots: 자리 id 들(날짜|예배|역할) }
+function bellNewOf(card) {
+  const ls = (card && card.lines) || [], un = ls.filter(l => l.un), pick = un.length ? un : ls.filter(l => l.t === (card.last || 0));
+  const vsec = new Set(), slots = new Set();
+  for (const l of pick) { const K = chgKey('p|' + l.k); if (!K) continue;
+    if (K.list === 'slots') slots.add(K.id); else for (const s of (K.asp ? BELL_NEW[K.asp] : ['who']) || []) vsec.add(s); }
+  return { vsec: [...vsec], slots: [...slots] };
+}
+// 카드 하나를 읽음으로 — 새 rd(그 카드 = 그 카드 줄의 가장 늦은 때 · 기기 시계와 상관없이). 보안 규칙이 rd 칸만 허락
+function bellRead(d, key) {
+  const n = bellNorm(d), ts = n.ls.filter(l => bellCard(l.k) === key).map(l => l.t); if (!ts.length) return n.rd;
+  const rd = Object.assign({}, n.rd, { [key]: Math.max(...ts) }), ks = Object.keys(rd);
+  if (ks.length > BELL_RD) for (const k of ks.sort((a, b) => rd[a] - rd[b]).slice(0, ks.length - BELL_RD)) delete rd[k];
+  return rd;
+}
 /* ---------- 사역 자료 (1130 ⑨-1, HB 12/1 확정 'A 자리 + D 타일') ----------
    부산 탭 [부산 일정 | 사역 자료] 의 둘째 판 — 다섯 묶음(차례 고정) · 묶음 안 타일. 화면 없이 도는 판단만 여기(test_rotation (1130-9)).
    문서 · 시트는 HB 가 고른 파일만(drive.file — 1121-G 와 같은 길) 읽어 계정 사본 rota/{HB}/gs/{mtl · minfo · myouth · mnewf} 에(HB 쓰기 · 팀 교역자 읽기,
@@ -4426,5 +4498,5 @@ function ccDemo(today) {
   return { reports, notes };
 }
 
-return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail, nobRemind, nobNeed, nobMsg, nobDue };
+return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail, bellAdd, nobRemind, nobNeed, nobMsg, nobDue };
 })();
