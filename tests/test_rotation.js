@@ -83,7 +83,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   STAY_ST, stayStOf, stayStName, STAY_FOR, stayForAsk, stayHotel, optReorder, OPT_MORE, normOpt, optList, optId,
   normEvs, evFixDays, evDates, vSun, titleGuess, evNameChips, evLine, TITLE_CHIPS,
   normSpec, specOf, specsIn, restOn, slotLabelB, dropSpec, nextSpecK, specId, isSpec,
-  STAY_PRIV, stayPub, stayKeep, hidePriv,
+  STAY_PRIV, STAY_HB, stayPub, stayShow, stayKeep, hidePriv, visitPics,
   adtxId, normAdtx, adtxOf, adtxPick, adtxClean, ADTX_MAX,
   alertsOf, alertEnd, cancelSoon, dDay, ddText, ALERT_CATS, CANCEL_DAYS, colTarget: colTarget,
   normBul, bulId, bulOf, bulOrder, monthDiff,
@@ -1314,13 +1314,13 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     opts: [{ id: A.optId('stay', '바다 호텔', 'hotel'), type: 'stay', kind: 'hotel', name: '바다 호텔', cost: 60000, ord: 0, at: T0 }] });
   // 교역자 화면 책
   const hv = A.hidePriv(bk), hs = hv.visits[0].stay;
-  sc.eq('㊵ 교역자 화면 책: 숙소 금액 · 취소 기한 · 시각 · 환불 불가 · 예약 화면이 없다(이름 · 상태 · 남녀 · 예약번호는 남음)',
+  sc.eq('㊵ 교역자 화면 책: 숙소 금액 · 취소 기한 · 시각 · 환불 불가가 없다(이름 · 상태 · 남녀 · 예약번호 · 예약 화면 사진은 남음 — 사진은 1207-R R5)',
     [hs.map(s => [s.name, s.status, s.cost, s.cancelBy, s.cancelAt, s.nofree, s.imgs]), hs[2].for, hs[0].ref],
-    [[['바다 호텔', 'done', 0, undefined, undefined, undefined, undefined], ['언덕 호텔', 'pre', 0, undefined, undefined, undefined, undefined], ['성도 가정', 'ask', 0, undefined, undefined, undefined, undefined]], '여', 'R1']);
+    [[['바다 호텔', 'done', 0, undefined, undefined, undefined, ['abcdef12']], ['언덕 호텔', 'pre', 0, undefined, undefined, undefined, undefined], ['성도 가정', 'ask', 0, undefined, undefined, undefined, undefined]], '여', 'R1']);
   sc.eq('㊵ 교역자 화면 책: 숙소 목록의 평소 금액도 없다', hv.opts.find(o => o.type === 'stay').cost, 0);
   sc.eq('㊵ hidePriv 는 넣은 책을 고치지 않는다(HB 책 그대로)', [bk.visits[0].stay[0].cost, bk.visits[0].stay[0].cancelBy, bk.opts.find(o => o.type === 'stay').cost], [120000, '2026-11-19', 60000]);
   const txt = JSON.stringify(hv);
-  sc.eq('㊵ 교역자 화면 책 글 어디에도 금액 · 기한 날짜가 없다', [/120000|80000|60000/.test(txt), /2026-11-19|23:59|nofree|abcdef12/.test(txt)], [false, false]);
+  sc.eq('㊵ 교역자 화면 책 글 어디에도 금액 · 기한 날짜가 없다', [/120000|80000|60000/.test(txt), /2026-11-19|23:59|nofree/.test(txt)], [false, false]);
   // 교역자 화면에 쓰이는 글 — 챙길 것 · 부산 준비 · 내보내기
   sc.eq('㊵ 교역자 화면: 챙길 것에 취소 기한 줄이 없다 (HB 화면에는 있다)', [A.chores(hv, '2026-11-17').filter(c => c.kind === 'cancel').length, A.chores(bk, '2026-11-17').filter(c => c.kind === 'cancel').length], [0, 1]);
   const vh = hv.visits[0], vb = bk.visits[0];
@@ -1348,7 +1348,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     A.stayKeep([{ kind: 'hotel', name: '', cost: 7 }, { kind: 'hotel', name: '', cost: 8 }], [{ kind: 'hotel', name: '' }, { kind: 'home', name: '' }]).map(s => s.cost), [7, 0]);
   // 교역자 앱의 화면(staffView) = hidePriv(absorb(…)) — 자기가 고친 숙소도 금액 없이 보인다
   const sv = A.hidePriv(A.absorb(bk, [old]).book).visits[0].stay;
-  sc.eq('㊵ 교역자 앱이 받아들인 뒤 그린 책에도 금액 · 기한이 없다', sv.every(s => s.cost === 0 && !s.cancelBy && !s.nofree && !s.imgs), true);
+  sc.eq('㊵ 교역자 앱이 받아들인 뒤 그린 책에도 금액 · 기한이 없다(사진은 HB 책의 같은 숙소 것 — 1207-R R5)', [sv.every(s => s.cost === 0 && !s.cancelBy && !s.nofree), sv.map(s => s.imgs)], [true, [undefined, ['abcdef12'], undefined]]);
   // 화면 코드 — 교역자에게 감추고 막는 자리
   sc.eq('㊵ 교역자 앱의 책은 staffView 한 곳에서 hidePriv 를 거친다', /function staffView\(\) \{[^\n]*S\.book = hidePriv\(absorb\(/.test(HTML), true);
   const ped = HTML.slice(HTML.indexOf("} else if (ed.sec === 'stay') {"), HTML.indexOf("} else if (ed.sec === 'travel') {"));
@@ -1694,7 +1694,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(54) 여러 장: 손가락을 따라(4분의 1 · 빠른 튕김 40px · 끝은 고무줄 0.25) · \'2 / 3\' · PC 좌우 단추 · 방향키', [/Math\.abs\(dx\) > w \/ 4 \|\| fast/.test(pv), /Math\.abs\(dx\) > 40/.test(pv), /mx \* 0\.25/.test(pv), /\(PV\.i \+ 1\) \+ ' \/ ' \+ PV\.ids\.length/.test(pv), /data-act="pvprev"/.test(pv) && /data-act="pvnext"/.test(pv), /ArrowLeft/.test(pv) && /ArrowRight/.test(pv), /\.pview\.many \.pvnav\{display:grid\}/.test(HTML)], [true, true, true, true, true, true, true]);
   sc.eq('(54) 다운로드: 폰은 기다림 없이 파일로 바꿔 공유(await 없음) · 아니면 a[download] · 빼기는 숙소 판에서 열 때만', [/navigator\.share\(\{ files: \[f\] \}\)/.test(pv), /a\.download = name/.test(pv), /await/.test(pv.slice(pv.indexOf('function pvSave('))), /\$\{del \? `<button class="del" data-act="pvdel">/.test(pv)], [true, true, false, true]);
   sc.eq('(54) 빼기는 초안에서만(저장해야 반영) · 썸네일 = 그 사진부터 + 빼기 · 카드 아이콘 = 그 일정 숙소 사진 전부, 빼기 없음', [/if \(d\.act === 'pvdel'\) \{[^\n]*\n[^\n]*ed\.d\.imgs = \(ed\.d\.imgs \|\| \[\]\)\.filter\(x => x !== id\)/.test(HTML), /openPhotos\(dd\.imgs \|\| \[\], \+d\.pvi, true\)/.test(HTML), /openPhotos\(visitPics\(v\), 0, false\)/.test(HTML), /<button class="thb" data-pvi=/.test(HTML)], [true, true, true, true]);
-  sc.eq('(54) 카드: \'예약 화면 N장\' 글은 없고 숙소 상태 왼쪽에 사진 아이콘(span[data-act] — 카드 열기와 따로) · 교역자는 없음', [/예약 화면 ' \+ s\.imgs\.length/.test(HTML), /<span class="vpic" data-act="vpics" data-vid=/.test(row), /const pics = isStaff\(\) \? \[\] : visitPics\(v\)/.test(row), row.indexOf('class="vpic"') < row.indexOf('class="vss')], [false, true, true, true]);
+  sc.eq('(54) 카드: \'예약 화면 N장\' 글은 없고 숙소 상태 왼쪽에 사진 아이콘(span[data-act] — 카드 열기와 따로) · 교역자도(1207-R R5)', [/예약 화면 ' \+ s\.imgs\.length/.test(HTML), /<span class="vpic" data-act="vpics" data-vid=/.test(row), /const pics = visitPics\(v\)/.test(row), row.indexOf('class="vpic"') < row.indexOf('class="vss')], [false, true, true, true]);
   const vm2 = require('vm'), ctx = {}; vm2.runInNewContext(HTML.match(/function visitPics\(v\) \{[^\n]*\}/)[0] + ';this.f = visitPics;', ctx);
   sc.eq('(54) visitPics: 숙소 여럿의 사진을 차례대로 · 겹치면 한 번', JSON.stringify(ctx.f({ stay: [{ imgs: ['a', 'b'] }, {}, { imgs: ['b', 'c'] }] })), JSON.stringify(['a', 'b', 'c']));
 }
@@ -4170,6 +4170,25 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [J(A.ALERT_NOW), ['twice', 'worship', 'gs'].map(k => A.alertCatOf('chk', k, '2027-01-03', TD))], [['chk:gone', 'chk:pin'], ['chk', 'chk', 'chk']]);
   const U = R.items.filter(x => x.cat === 'urgent');
   sc.eq('(1207-R R4c) 급함 차례: 늘 급함 줄은 올린 미정보다 위', U.findIndex(x => x.up) === -1 || U.findIndex(x => x.kind === 'gone') < U.findIndex(x => x.up), true);
+}
+
+// (1207-R R5) 2-1 숙소 예약 화면 사진을 모든 교역자가 사진 아이콘으로 본다 (HB 12/7) — 지어낸 이름 · 가짜 사진 id
+{
+  const T0 = 1000, V = 'v|2026-12-20';
+  const bk = A.normBook({ people: [{ id: 'pa', name: '가가', roles: ['busan'], email: 'ga@example.com', at: T0 }, { id: 'pb', name: '나나', roles: ['busan'], email: 'na@example.com', at: T0 }],
+    visits: [{ id: V, who: ['pa'], days: '토일', at: T0, stayAt: T0, stay: [
+      { kind: 'hotel', name: '바다 호텔', status: 'done', cost: 120000, cancelBy: '2026-12-15', imgs: ['img0001', 'img0002'] },
+      { kind: 'hotel', name: '언덕 호텔', status: 'cancel', imgs: ['img0002', 'img0003'] }, { kind: 'home', name: '성도 가정', status: 'ask' }] }] });
+  const hv = A.hidePriv(bk);
+  sc.eq('(1207-R R5) 교역자 화면 책에도 사진 id 가 남는다 · 금액 · 취소 기한은 그대로 걷음', [hv.visits[0].stay.map(s => s.imgs), hv.visits[0].stay[0].cost, hv.visits[0].stay[0].cancelBy],
+    [[['img0001', 'img0002'], ['img0002', 'img0003'], undefined], 0, undefined]);
+  sc.eq('(1207-R R5) 사진 아이콘 목록 = 그 부산 일정 숙소 사진 전부(겹치면 한 번) — HB · 교역자 같음 · 다른 교역자(그 일정에 없는 분)도 같은 책을 본다',
+    [A.visitPics(hv.visits[0]), A.visitPics(bk.visits[0]), A.visitPics({ stay: [] }), A.visitPics({})], [['img0001', 'img0002', 'img0003'], ['img0001', 'img0002', 'img0003'], [], []]);
+  sc.eq('(1207-R R5) 사진은 보기만 — 교역자가 쓰는 조각에는 여전히 사진을 싣지 않는다', A.staffPatch('ga@example.com', 'stay', V, hv.visits[0].stay, 5000).visits[V].stay.map(s => s.imgs), [undefined, undefined, undefined]);
+  const ab = A.absorb(bk, [{ email: 'ga@example.com', visits: { [V]: { stayAt: 3000, stay: [{ kind: 'hotel', name: '바다 호텔', status: 'done', imgs: ['zzz9999'] }, { kind: 'hotel', name: '언덕 호텔', status: 'cancel' }] } } }]).book.visits[0].stay;
+  sc.eq('(1207-R R5) 받아들이기: 사진은 HB 책의 같은 숙소 것 그대로(교역자가 보낸 사진 id 는 안 받음)', ab.map(s => s.imgs), [['img0001', 'img0002'], ['img0002', 'img0003']]);
+  sc.eq('(1207-R R5) 화면: 부산 카드 사진 아이콘을 교역자에게도(isStaff 로 가리지 않음 · 누름 vpics · 넘기기 · 받기는 교역자 누름 목록에, 빼기는 아님) · 사진 칸 규칙은 이미 팀 읽기(isMember)',
+    [/const pics = visitPics\(v\);/.test(HTML) && ['vpics', 'pvprev', 'pvnext', 'pvsave'].every(a => new RegExp(`const STAFF_ACTS = new Set\\([^\\n]*'${a}'`).test(HTML)) && !/const STAFF_ACTS = new Set\([^\n]*'pvdel'/.test(HTML), /isStaff\(\) \? \[\] : visitPics/.test(HTML), /match \/img\/\{id\} \{\s*allow read: if isOwner\(\) \|\| isMember\(\);/.test(fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8'))], [true, false, true]);
 }
 
 sc.done();
