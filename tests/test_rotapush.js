@@ -147,8 +147,8 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
     const r = C.chgRun(top, subs, TEAM, NOW);
     sc.eq('⑨ 마지막 변경 뒤 1시간이 지나야 · 기록이 없으면 안 함', [C.chgDue(top, NOW), C.chgDue(Object.assign({}, top, { chgAt: NOW - Q + 1 }), NOW), C.chgDue({ team: [] }, NOW), C.chgDue(null, NOW)], [true, false, false, false]);
     sc.eq('⑨ 한 분께 한 통: 가목사 = 빠짐 · 들어감 · 머무는 날 (날짜 차례) · 누르면 내 일정', r.sends.filter(x => x.uid === 'u1').map(x => [x.toks, x.msg.title, x.msg.body, x.msg.link]),
-      [[['t-u1'], '내 섬김 자리가 바뀌었습니다', '12/6(주일) 2부 설교에서 빠지셨습니다\n12/6(주일) 부산 일정 머무는 날이 바뀌었습니다(금토일)\n12/13(주일) 1부 헌금인도에 들어가셨습니다', 'https://sweeter.my/rotation/?rp=mine&d=2026-12-06']]);
-    sc.eq('⑨ 나목사 = 12/6 들어감 · 12/13 빠짐 (이메일 대소문자 무관)', r.sends.filter(x => x.uid === 'u2').map(x => x.msg.body), ['12/6(주일) 2부 설교에 들어가셨습니다\n12/13(주일) 1부 헌금인도에서 빠지셨습니다']);
+      [[['t-u1'], '내 섬김 일정이 바뀌었습니다', '12/6(주일) 2부 설교에서 빠지셨습니다\n부산 일정 머무는 날이 12/4(금) ~ 12/6(주일)로 바뀌었습니다\n12/13(주일) 1부 헌금인도에 배정되었습니다', 'https://sweeter.my/rotation/?rp=mine&d=2026-12-06']]);
+    sc.eq('⑨ 나목사 = 12/6 들어감 · 12/13 빠짐 (이메일 대소문자 무관)', r.sends.filter(x => x.uid === 'u2').map(x => x.msg.body), ['12/6(주일) 2부 설교에 배정되었습니다\n12/13(주일) 1부 헌금인도에서 빠지셨습니다']);
     sc.eq('⑨ 보내는 분 둘뿐 — HB(주인) · 사람 탭에 없는 이메일 · 팀 밖 · 스위치 끔 · 기기 없음 · 확인 안 된 이메일은 안 보냄', [r.sends.map(x => x.uid), J(r.skip)],
       [['u1', 'u2'], { owner: 1, person: 1, team: 2, switch: 1, off: 1 }]);
     const back = JSON.parse(JSON.stringify(top)); back.b18.slots[0].who = ['p1'];   // 12/6 2부 설교를 되돌림: 가목사 다시 · 나목사 빠짐

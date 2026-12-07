@@ -5,7 +5,7 @@
  *
  * rotapush/{uid} = { team(HB uid), email, ok(확인된 이메일), on, tokens:{등록 번호:{at, ua}}, alerts:[…], at(다음 보낼 때 · 없으면 null),
  *                    last(마지막으로 훑은 때), fired:[열쇠 60], sent(마지막으로 보낸 때), claim?, err?,
- *                    chg?(false = '내 자리가 바뀌면 알림' 끔 — 없으면 켜짐, 1128 F1), chgSent?(마지막으로 보낸 자리 변경 알림 때),
+ *                    chg?(false = '내 섬김 일정이 바뀌면 알림' 끔 — 없으면 켜짐, 1128 F1), chgSent?(마지막으로 보낸 자리 변경 알림 때),
  *                    nob?:['YYYY-MM|open|eve' 12개 — 부산 불가한 날 알림을 이미 본 때, 1130 ⑨-2] }
  *   보안 규칙에 없다 = 서버만 읽고 쓴다(앱은 함수 rotapush 로만). 책 · ui · staff 칸 · users/{uid} 는 쓰지 않는다.
  */

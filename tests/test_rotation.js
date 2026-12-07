@@ -94,7 +94,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
   ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
-  CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead,
+  CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobOpen, nobDue, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
   STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay };`, ctx);
@@ -2685,12 +2685,12 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // (87) 바뀐 것 고르기
   sc.eq('(87) 사람마다 바뀐 모양만: 자리 들어감 · 빠짐 · 머무는 날 · 새 부산 일정 · 특별예배 자리 (열쇠 차례)', J(ch), [
     { k: 'p1|' + S1, o: '1', n: '' }, { k: 'p1|' + S2, o: '', n: '1' }, { k: 'p1|v|2026-12-06', o: 'v금토일', n: 'v토일' },
-    { k: 'p2|' + S1, o: '', n: '1' }, { k: 'p2|v|2026-12-20', o: '', n: 'v토일' }, { k: 'p3|' + SP, o: '', n: '1' }]);
+    { k: 'p2|' + S1, o: '', n: '1' }, { k: 'p2|v|2026-12-20', o: '', n: 'v토일' }, { k: 'p3|' + SP, o: '', n: A.chgSig(b1.slots.find(x => x.id === SP), 'p3', b1) }]);
   sc.eq('(87) 남의 자리 · 글만 바뀐 칸 · 그대로인 사람(12/13 의 p2) · 지난 날은 안 셈', [ch.some(c => c.k === 'p2|' + S2), ch.some(c => /sun1\|preach$/.test(c.k) && c.k.startsWith('p3|2026-12-06')), ch.some(c => c.k.includes(OLD))], [false, false, false]);
   sc.eq('(87) 같은 책 · 두 책 다 비면 없음 · 부산 일정 지움 = 빠짐', [A.chgOf(b0, J(b0), TODAY).length, A.chgOf(A.normBook(null), A.normBook(null), TODAY).length,
     (() => { const x = J(b0); A.drop(x, 'visits', 'v|2026-12-06', 'u', 30); return J(A.chgOf(b0, x, TODAY)); })()], [0, 0, [{ k: 'p1|v|2026-12-06', o: 'v금토일', n: '' }]]);
-  sc.eq('(87) 교역자 칸 받아들이기(숙소 · 교통 · 부재)는 자리 변경이 아님', (() => { const r = A.absorb(b0, [{ email: 'ga@example.com', at: 50, visits: { 'v|2026-12-06': { travel: [{ dir: 'down', mode: 'KTX', time: '금 10:00', who: '' }], travelAt: 50 } }, away: [{ from: '2026-12-10', to: '2026-12-11' }], awayAt: 50 }]);
-    return [r.changed.length > 0, A.chgOf(b0, r.book, TODAY).length]; })(), [true, 0]);
+  sc.eq('(87) 교역자 칸 받아들이기(숙소 · 교통 · 부재)는 변경이 아님 — 기준 책에도 같이 받아들임(chgBaseAbsorb, R6) · 안 받아들이면 교통 변경으로 보임', (() => { const r = A.absorb(b0, [{ email: 'ga@example.com', at: 50, visits: { 'v|2026-12-06': { travel: [{ dir: 'down', mode: 'KTX', time: '금 10:00', who: '' }], travelAt: 50 } }, away: [{ from: '2026-12-10', to: '2026-12-11' }], awayAt: 50 }]);
+    return [r.changed.length > 0, A.chgOf(A.chgBaseAbsorb(A.chgBase(b0), r.book, [{ email: 'ga@example.com', at: 50, visits: { 'v|2026-12-06': { travel: [{ dir: 'down', mode: 'KTX', time: '금 10:00', who: '' }], travelAt: 50 } }, away: [{ from: '2026-12-10', to: '2026-12-11' }], awayAt: 50 }]), r.book, TODAY).length, A.chgOf(b0, r.book, TODAY).map(c => c.k)]; })(), [true, 0, ['p1|v|2026-12-06|t']]);
   sc.eq('(87) 열쇠 꼴: 사람 id | 자리 · 부산 일정만 (틀린 사람 id · 예배 · 날짜는 버림)', [A.chgKey('p1|' + S1).list, A.chgKey('p1|v|2026-12-06').date, A.chgKey('p.1|' + S1), A.chgKey('|v|2026-12-06'), A.chgKey('p1|2026-12-06|sun9|preach'), A.chgKey('p1|v|2026-13-06'), A.chgKey('p1|' + SP).list],
     ['slots', '2026-12-06', null, null, null, null, 'slots']);
 
@@ -2702,13 +2702,13 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const ch2 = A.chgOf(b1, b2, TODAY), p2 = A.chgPut(pend1, ch2, 200), pend2 = merge(pend1, p2);
   sc.eq('(88) 이미 기다리는 줄은 때만 새로 · 처음 모양은 그대로', [J(ch2), J(p2), J(pend2['p1|' + S1])], [[{ k: 'p1|' + S1, o: '', n: '1' }], { ['p1|' + S1]: { t: 200 } }, { o: '1', t: 200 }]);
   const L1 = A.chgLines(b2, pend2, 'p1', TODAY).map(x => x.text);
-  sc.eq('(88) 넣었다 뺀 것은 안 보냄 · 나머지는 날짜 차례 글', L1, ['12/6(주일) 부산 일정 머무는 날이 바뀌었습니다(토일)', '12/13(주일) 1부 헌금인도에 들어가셨습니다']);
+  sc.eq('(88) 넣었다 뺀 것은 안 보냄 · 나머지는 날짜 차례 글', L1, ['부산 일정 머무는 날이 12/5(토) ~ 12/6(주일)로 바뀌었습니다', '12/13(주일) 1부 헌금인도에 배정되었습니다']);
   sc.eq('(88) 들어감 · 빠짐 · 새 부산 일정 · 특별예배 이름', [A.chgLines(b1, pend1, 'p1', TODAY).map(x => x.text)[0], A.chgLines(b1, pend1, 'p2', TODAY).map(x => x.text), A.chgLines(b1, pend1, 'p3', TODAY).map(x => x.text)],
-    ['12/6(주일) 2부 설교에서 빠지셨습니다', ['12/6(주일) 2부 설교에 들어가셨습니다', '12/20(주일) 부산 일정(토일)에 드셨습니다'], ['12/24(목) 성탄 전야 예배 설교에 들어가셨습니다']]);
+    ['12/6(주일) 2부 설교에서 빠지셨습니다', ['12/6(주일) 2부 설교에 배정되었습니다', '12/19(토) ~ 12/20(주일) 부산 일정에 배정되었습니다'], ['12/24(목) 성탄 전야 예배 설교에 배정되었습니다']]);
   sc.eq('(88) 머무는 날을 되돌림 = 안 보냄 · 부산 일정 지움 = 빠짐 글', (() => { const x = J(b1); A.put(x, 'visits', Object.assign({}, x.visits.find(v => v.id === 'v|2026-12-06'), { days: '금토일' }), 'u', 50);
     const y = J(b1); A.drop(y, 'visits', 'v|2026-12-06', 'u', 50);
     return [A.chgLines(x, pend1, 'p1', TODAY).some(l => /머무는 날/.test(l.text)), A.chgLines(y, pend1, 'p1', TODAY).find(l => /부산/.test(l.text)).text]; })(), [false, '12/6(주일) 부산 일정에서 빠지셨습니다']);
-  sc.eq('(88) 처음 모양을 모르는 줄(서버가 막 비운 틈) = 지금 모양대로 알림', A.chgLines(b1, { ['p2|' + S1]: { t: 300 } }, 'p2', TODAY).map(x => x.text), ['12/6(주일) 2부 설교에 들어가셨습니다']);
+  sc.eq('(88) 처음 모양을 모르는 줄(서버가 막 비운 틈) = 지금 모양대로 알림', A.chgLines(b1, { ['p2|' + S1]: { t: 300 } }, 'p2', TODAY).map(x => x.text), ['12/6(주일) 2부 설교에 배정되었습니다']);
   sc.eq('(88) 보낼 때 지난 날은 뺌 · 남의 줄은 안 섞임', [A.chgLines(b1, pend1, 'p1', '2026-12-07').map(x => x.date), A.chgLines(b1, pend1, 'p9', TODAY).length], [['2026-12-13'], 0]);
   sc.eq('(88) 다듬기: 틀린 열쇠 · 모양 버림 · 상한 ' + A.CHG_MAX, (() => { const n = A.chgNorm({ 'p1|x': { t: 1 }, ['p1|' + S1]: { o: '1', t: 5, z: 1 }, ['p2|' + S1]: 'x', ['p3|' + S1]: { o: 7, t: -1 } });
     const big = {}; for (let i = 0; i < A.CHG_MAX; i++) big['q' + i + '|' + S1] = { o: '', t: 1 };
@@ -2719,7 +2719,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // (89) 알림 글
   const ln = (n) => Array.from({ length: n }, (_, i) => ({ date: '2026-12-' + String(6 + i).padStart(2, '0'), k: 'p1|' + i, text: '줄' + (i + 1) }));
   sc.eq('(89) 제목 · 한 줄 · 세 줄은 다 · 다섯 줄 = 두 줄 + 외 3건 · 없으면 null', [A.chgMsg(ln(1)).title, A.chgMsg(ln(1)).body, A.chgMsg(ln(3)).body, A.chgMsg(ln(5)).body, A.chgMsg([])],
-    ['내 섬김 자리가 바뀌었습니다', '줄1', '줄1\n줄2\n줄3', '줄1\n줄2\n외 3건', null]);
+    ['내 섬김 일정이 바뀌었습니다', '줄1', '줄1\n줄2\n줄3', '줄1\n줄2\n외 3건', null]);
   sc.eq('(89) 누르면 내 일정(첫 날짜 주) · 앱이 읽는 꼴', [A.chgMsg(ln(2)).link, J(A.rpLinkRead('?rp=mine&d=2026-12-06'))], ['https://sweeter.my/rotation/?rp=mine&d=2026-12-06', { open: 'mine', date: '2026-12-06' }]);
   sc.eq('(89) 묶는 시간 = 1시간 · 제목 20자 안', [A.CHG_QUIET, A.chgMsg(ln(1)).title.length <= 20], [3600000, true]);
 
@@ -2734,6 +2734,72 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
       /const cb = !data \? null : r\.push \? pickDoc\(null, data\)\.book : r\.book;/.test(cs), /FB\.cloud = cb && \(cb\.slots\.length \|\| cb\.visits\.length\) \? chgBase\(cb\) : null;/.test(cs)], [true, true, true]);
     sc.eq('(90) 교역자 칸 · ui 에는 안 씀 · 스위치는 교역자(+미리보기)만 · 서버 길 /chg', [/chg/.test(ui.slice(ui.indexOf('function staffWrite('), ui.indexOf('async function fbGoogle('))), /if \(!DEMO && FB\.role !== 'staff'\) return '';/.test(ui), /rpFn\('\/chg', \{ chg: on \}\)/.test(ui), /d\.act === 'rpchg'/.test(ui)], [false, true, true, true]);
   }
+}
+
+
+// (1207-R R6) 내 섬김 일정 변경 알림 넓히기 (HB 12/7 표 확인 · 1 · 2 · 3 추천대로 · '배정되었습니다') — 지어낸 이름만
+{
+  const TODAY = '2026-11-29', V = 'v|2026-12-06', SP = '2026-12-24|x1|preach';
+  const mk = () => { const b = A.normBook(null);
+    for (const [id, name, email] of [['p1', '가나다', 'ga@example.com'], ['p2', '라마바', 'ra@example.com'], ['p3', '사아자', 'sa@example.com']]) A.put(b, 'people', { id, name, roles: ['preach', 'busan'], email }, 'u', 10);
+    A.put(b, 'visits', { id: V, who: ['p1', 'p2'], days: '토일', stay: [{ kind: 'hotel', name: '호텔 가', status: 'done', nights: 1, cost: 90000, cancelBy: '2026-12-01' }],
+      travel: [{ dir: 'down', mode: 'KTX', time: '토 10:00' }], meet: { k: 'dept', g: '청년셀', memo: '메모' }, note: '일반', hot: '' }, 'u', 10);
+    A.put(b, 'specs', { id: 'x|2026-12-24|1', n: '성탄 전야 예배', t: '저녁', roles: ['preach'] }, 'u', 10); A.setSlot(b, SP, ['p1'], '', 'u', 10); return b; };
+  const b0 = mk(), vOf = (b) => b.visits.find(v => v.id === V);
+  const edit = (f) => { const b = J(b0); const v = J(vOf(b)); f(v, b); A.put(b, 'visits', v, 'u', 20); return b; };
+  const lines = (b, pid) => { const ch = A.chgOf(A.chgBase(b0), b, TODAY), pend = A.chgPut({}, ch, 100); return A.chgLines(b, pend, pid || 'p1', TODAY).map(x => x.text); };
+
+  sc.eq('(1207-R R6) 열쇠 꼴: 사람 | v|날짜 | 갈래 글자(숙소 s · 교통 t · 인도 l · 모임 m · 동행 c · 중요 메모 n · 토요 w) · 모르는 글자 · 틀린 날은 버림',
+    [J(A.chgKey('p1|' + V + '|s')), A.chgKey('p1|' + V + '|z'), A.chgKey('p1|v|2026-13-06|s'), Object.keys(A.CHG_ASP).join('')],
+    [{ pid: 'p1', id: V, list: 'visits', date: '2026-12-06', asp: 's' }, null, null, 'stlmcnw']);
+  sc.eq('(1207-R R6) 숙소: 다른 숙소 · 사진 더함 · 상태 · 정함 · 비움 — 이 일정 든 두 분 모두', [
+    lines(edit(v => { v.stay[0].name = '호텔 나'; })), lines(edit(v => { v.stay[0].imgs = ['abcdef12']; }), 'p2'),
+    lines(edit(v => { v.stay[0].status = 'ask'; })), lines(edit(v => { v.stay = []; })),
+    (() => { const x = J(b0); const v = J(vOf(x)); v.stay = []; A.put(x, 'visits', v, 'u', 15); const y = J(x), w = J(vOf(y)); w.stay = [{ kind: 'hotel', name: '호텔 다', status: 'done' }]; A.put(y, 'visits', w, 'u', 20);
+      return A.chgLines(y, A.chgPut({}, A.chgOf(x, y, TODAY), 100), 'p1', TODAY).map(l => l.text); })()],
+    [['12/6(주일) 부산 숙소가 바뀌었습니다(호텔 나)'], ['12/6(주일) 부산 숙소 예약 사진이 올라왔습니다(호텔 가)'], ['12/6(주일) 부산 숙소 정보가 바뀌었습니다(호텔 가)'], ['12/6(주일) 부산 숙소가 비었습니다'], ['12/6(주일) 부산 숙소가 정해졌습니다(호텔 다)']]);
+  sc.eq('(1207-R R6) ⛔ 금액 · 취소 기한 · 환불 불가만 바뀜 = 알림 없음 · 성도님 댁은 집 주인 이름 대신 \'성도님 댁\'', [
+    lines(edit(v => { v.stay[0].cost = 120000; v.stay[0].cancelBy = '2026-12-03'; v.stay[0].nofree = true; })),
+    lines(edit(v => { v.stay.push({ kind: 'home', name: '지어낸 가정', status: 'done', for: '여' }); }))],
+    [[], ['12/6(주일) 부산 숙소가 바뀌었습니다(호텔 가 · 여 성도님 댁)']]);
+  sc.eq('(1207-R R6) 숙소 예약처(sbk — 방문 줄 밖)도 숙소 정보', (() => { const b = J(b0); A.setStayBk(b, vOf(b), 0, 'bk|agoda', 'u', 20); return lines(b); })(), ['12/6(주일) 부산 숙소 정보가 바뀌었습니다(호텔 가)']);
+  sc.eq('(1207-R R6) 교통편 · 모임 · 예배 인도 · 동행 · 중요 메모 · 특이사항 · 토요 모임 대처', [
+    lines(edit(v => { v.travel[0].time = '토 13:00'; v.travel.push({ dir: 'up', mode: 'SRT', time: '일 21:00' }); })),
+    lines(edit(v => { v.travel = []; })), lines(edit(v => { v.meet = { k: 'new', n: 2, who: '지어낸 새가족' }; })), lines(edit(v => { delete v.meet; })),
+    lines(edit(v => { v.lead = { fri: { m: 'relay' } }; })), lines(edit(v => { v.title = '성탄'; })), lines(edit(v => { v.mates = [{ n: '동행 가' }]; })),
+    lines(edit(v => { v.hot = '중요'; })), lines(edit(v => { v.issues = [{ cat: '기타', text: '글' }]; })),
+    (() => { const b = J(b0); A.put(b, 'sats', { id: A.satsId('2026-12-06', A.satmId('오벧에돔')), n: '오벧에돔', c: 'names', names: ['대신 가'] }, 'u', 20); return lines(b); })()],
+    [['12/6(주일) 부산 교통편이 바뀌었습니다(↓ 토 13:00 KTX · ↑ 일 21:00 SRT)'], ['12/6(주일) 부산 교통편이 비었습니다'], ['12/6(주일) 부산 모임이 바뀌었습니다(새가족교육 2차)'], ['12/6(주일) 부산 모임이 빠졌습니다'],
+     ['12/6(주일) 부산 예배 인도가 바뀌었습니다'], ['12/6(주일) 부산 예배 인도가 바뀌었습니다'], ['12/6(주일) 부산 동행이 바뀌었습니다'],
+     ['12/6(주일) 부산 일정 중요 메모 · 특이사항이 바뀌었습니다'], ['12/6(주일) 부산 일정 중요 메모 · 특이사항이 바뀌었습니다'], ['12/6(주일) 토요 모임 대처가 바뀌었습니다']]);
+  sc.eq('(1207-R R6) ⛔ 일반 메모 · 부산 상영 · 남의 일정은 안 셈 · 모양은 12자 안(이름 · 글 없음)', [
+    lines(edit(v => { v.note = '바뀐 일반 메모'; })), lines(edit(v => { v.stay[0].name = '호텔 나'; }), 'p3'),
+    A.chgOf(A.chgBase(b0), edit(v => { v.stay[0].name = '호텔 나'; v.travel = []; v.hot = '중요'; v.meet = { k: 'new', who: '지어낸 새가족' }; }), TODAY).every(c => c.o.length <= 12 && c.n.length <= 12 && !/호텔|새가족|중요/.test(c.o + c.n))],
+    [[], [], true]);
+  sc.eq('(1207-R R6) 새로 배정된 분은 \'배정\' 한 줄만(숙소 · 교통 줄 안 붙임) · 날짜와 함께 · 빠진 분은 \'빠짐\' 한 줄만', [
+    lines(edit(v => { v.who.push('p3'); v.stay[0].name = '호텔 나'; }), 'p3'),
+    (() => { const x = edit(v => { v.stay[0].name = '호텔 나'; }), pend = A.chgPut({}, A.chgOf(A.chgBase(b0), x, TODAY), 100);   // 숙소를 바꾼 뒤 한 시간 안에 p2 를 뺌
+      const y = J(x), w = J(vOf(y)); w.who = ['p1']; A.put(y, 'visits', w, 'u', 30); const p2 = Object.assign({}, pend, A.chgPut(pend, A.chgOf(x, y, TODAY), 200));
+      return [A.chgLines(y, p2, 'p2', TODAY).map(l => l.text), A.chgLines(y, p2, 'p1', TODAY).map(l => l.text)]; })()],
+    [['12/5(토) ~ 12/6(주일) 부산 일정에 배정되었습니다'], [['12/6(주일) 부산 일정에서 빠지셨습니다'], ['12/6(주일) 부산 숙소가 바뀌었습니다(호텔 나)']]]);
+  sc.eq('(1207-R R6) 되돌린 것은 안 보냄(숙소 이름 · 교통 시각을 고쳤다 되돌림) · 한 사람 몫 차례 = 날짜 → 분당 자리 → 부산 일정 → 갈래', [
+    (() => { const x = edit(v => { v.stay[0].name = '호텔 나'; v.travel[0].time = '토 13:00'; }), pend = A.chgPut({}, A.chgOf(A.chgBase(b0), x, TODAY), 100);
+      return A.chgLines(J(b0), pend, 'p1', TODAY).length; })(),
+    (() => { const b = edit(v => { v.days = '금토일'; v.travel = []; v.stay[0].name = '호텔 나'; }); A.setSlot(b, '2026-12-06|sun2|preach', ['p1'], '', 'u', 20); return lines(b); })()],
+    [0, ['12/6(주일) 2부 설교에 배정되었습니다', '부산 일정 머무는 날이 12/4(금) ~ 12/6(주일)로 바뀌었습니다', '12/6(주일) 부산 숙소가 바뀌었습니다(호텔 나)', '12/6(주일) 부산 교통편이 비었습니다']]);
+  sc.eq('(1207-R R6) 분당 특별예배 이름 · 시각이 바뀌면 그 자리 분께 · 옛 기록(\'1\', 지문 없음)은 같은 자리로 봄', [
+    (() => { const b = J(b0); A.put(b, 'specs', Object.assign({}, b.specs[0], { t: '19:30' }), 'u', 20); return lines(b); })(),
+    A.chgLines(J(b0), { ['p1|' + SP]: { o: '1', t: 5 } }, 'p1', TODAY).length],
+    [['12/24(목) 성탄 전야 예배 설교 예배 이름 · 시각이 바뀌었습니다'], 0]);
+  sc.eq('(1207-R R6) 교역자 칸에서 받아들인 숙소 · 교통 · 모임은 안 셈(기준 책도 받아들임) · HB 가 같은 일정 숙소를 고친 것은 셈', (() => {
+    const st = [{ email: 'ga@example.com', at: 50, visits: { [V]: { travel: [{ dir: 'down', mode: 'SRT', time: '토 09:00', who: '' }], travelAt: 50, meet: { k: 'bapt', n: 1 }, meetAt: 50 } } }];
+    const r = A.absorb(b0, st), base = A.chgBaseAbsorb(A.chgBase(b0), r.book, st), hb = J(r.book), v = J(vOf(hb)); v.stay[0].name = '호텔 나'; A.put(hb, 'visits', v, 'u', 60);
+    return [A.chgOf(base, r.book, TODAY).length, A.chgOf(base, hb, TODAY).map(c => c.k), A.chgBaseAbsorb(null, r.book, st), A.CHG_LISTS.join()]; })(),
+    [0, ['p1|' + V + '|s', 'p2|' + V + '|s'], null, 'slots,visits,specs,sbk,sats']);
+  sc.eq('(1207-R R6) 제목 · 글에 금액 · 기한 없음', (() => { const m = A.chgMsg(A.chgLines(edit(v => { v.stay[0].name = '호텔 나'; v.stay[0].cost = 1; }), A.chgPut({}, A.chgOf(A.chgBase(b0), edit(v => { v.stay[0].name = '호텔 나'; v.stay[0].cost = 1; }), TODAY), 1), 'p1', TODAY));
+    return [m.title, /원|기한|90000|120000/.test(m.body)]; })(), ['내 섬김 일정이 바뀌었습니다', false]);
+  { const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+    sc.eq('(1207-R R6) 앱: 교역자 칸을 받아들일 때 기준 책(FB.cloud)에도 · 기준 책은 chgBase(목록 다섯)', [/S\.book = r\.book; FB\.cloud = chgBaseAbsorb\(FB\.cloud, S\.book, S\.staff\); return true;/.test(ui), /FB\.cloud = chgBase\(S\.book\)/.test(ui)], [true, true]); }
 }
 
 

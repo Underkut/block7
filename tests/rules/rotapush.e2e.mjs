@@ -128,7 +128,7 @@ eq('⑤ 마지막 변경 뒤 1시간이 안 됐으면 안 보냄 · 기록 그�
 NOW = T0 + 60e3 + R.CHG_QUIET + 20e3; await Promise.all([P.rotaDue(), P.rotaChg()]);   // 틱이 겹쳐도
 const got = sent.slice(n2);
 eq('⑤ 1시간 뒤: 교역자에게 한 통(틱이 겹쳐도) · HB 자신에게는 안 감', got.map(m => [m.tokens, m.notification.title, m.notification.body, m.webpush.fcmOptions.link, m.webpush.notification.tag]),
-  [[['tokA'], '내 섬김 자리가 바뀌었습니다', '12/6(주일) 2부 설교에 들어가셨습니다', 'https://sweeter.my/rotation/?rp=mine&d=2026-12-06', 'rota-chg']]);
+  [[['tokA'], '내 섬김 일정이 바뀌었습니다', '12/6(주일) 2부 설교에 배정되었습니다', 'https://sweeter.my/rotation/?rp=mine&d=2026-12-06', 'rota-chg']]);
 top = await doc(`rota/${HB}`);
 eq('⑤ 보낸 뒤: 책 문서의 chg · chgAt 만 지움 · 책(b18) · 팀 그대로 · 보낸 때 적음', [top.chg, top.chgAt, JSON.stringify(top.b18) === bookBefore, top.team, (await doc(`rotapush/${ST}`)).chgSent === NOW], [undefined, undefined, true, ['staff@ex.com'], true]);
 n2 = sent.length; NOW += 60e3; await P.rotaDue();

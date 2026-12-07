@@ -9,7 +9,7 @@
  *   POST /off    {token?}              그 기기만 뺌 (설정은 남김 — 다시 켜면 그대로)
  *   POST /set    {team, alerts}        내 알림 설정 저장 → 다음 때를 다시 셈
  *   POST /test   {team, alert}         그 알림이 다음에 말할 예배의 글을 지금 이 사람 기기 모두에
- *   POST /chg    {team, chg}           '내 자리가 바뀌면 알림' 켜고 끔 (1128 F1)
+ *   POST /chg    {team, chg}           '내 섬김 일정이 바뀌면 알림' 켜고 끔 (1128 F1)
  *
  * rotaChg()  rotaDue 끝에 함께 — 내 자리 변경 알림(1128 F1). rota 에서 chgAt <= 지금 − 1시간 인 책만 chgAt 칸만 물어(없으면 끝),
  *   걸린 책은 트랜잭션으로 한 번 읽고 chg · chgAt 을 지운 뒤(두 번 안 보냄) 그 팀의 rotapush 를 묻고 한 분께 한 통. 책은 읽기만 · chg 두 칸만 지운다.
@@ -186,7 +186,7 @@ exports.rotapush = onRequest({ region: REGION, cors: true }, async (req, res) =>
       res.json(C.statusOf(n.data(), tok));
       return;
     }
-    if (p.endsWith("/chg")) {   // '내 자리가 바뀌면 알림' (1128 F1) — 다른 설정은 그대로
+    if (p.endsWith("/chg")) {   // '내 섬김 일정이 바뀌면 알림' (1128 F1) — 다른 설정은 그대로
       await ref(who.uid).set(Object.assign({}, base, { chg: b.chg !== false }), { merge: true });
       const n = await ref(who.uid).get();
       res.json(C.statusOf(n.data(), tok));
