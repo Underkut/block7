@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-5';
+const APP_VERSION = 'v. 26-1207-6';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -979,25 +979,31 @@ function absorb(book, staffs) {
   return { book, changed };
 }
 /* ---- 숙소 금액 · 취소 기한은 HB 전용 (1117-Z 1, HB 11/17) ----
-   금액(cost) · 취소 기한(cancelBy · cancelAt) · 환불 불가(nofree) · 예약 화면 사진(imgs) · 숙소 목록의 평소 금액.
-   교역자 앱은 받은 책에서 이것을 걷어 내고 그린다(hidePriv — staffView 한 곳). 교역자 칸에서 온 값은 받지 않는다 —
+   금액(cost) · 취소 기한(cancelBy · cancelAt) · 환불 불가(nofree) · 숙소 목록의 평소 금액.
+   교역자 앱은 받은 책에서 이것을 걷어 내고 그린다(hidePriv — staffView 한 곳).
+   예약 화면 사진(imgs)은 1207-R R5(HB 12/7 '모든 교역자에게 다 열람')부터 교역자 화면에도 남긴다 — 보기만, 고치기 · 올리기는 그대로 HB 만(STAY_HB).
+   교역자 칸에서 온 값(금액 · 기한 · 사진)은 받지 않는다 —
    absorb 가 숙소를 받을 때 이 칸들은 HB 책의 같은 숙소(종류 + 이름) 것을 그대로 둔다(stayKeep). 이미 책에 든 값은 지우지 않는다.
    ⚠️ 보안 규칙상 교역자는 HB 책 전체를 읽을 수 있다 — 이것은 '화면 감춤' 이다. 자료까지 막으려면 책 밖(HB 만 읽는 칸)으로 옮겨야 한다. */
-const STAY_PRIV = ['cost', 'cancelBy', 'cancelAt', 'nofree', 'imgs'];
-function stayPub(s) { const o = Object.assign({}, s); for (const f of STAY_PRIV) delete o[f]; o.cost = 0; return o; }
+const STAY_PRIV = ['cost', 'cancelBy', 'cancelAt', 'nofree'];   // 교역자 화면에서 걷어 냄
+const STAY_HB = STAY_PRIV.concat('imgs');   // 교역자가 쓰지 못하는 칸 — 사진은 보기만 (1207-R R5)
+function stayPub(s) { const o = Object.assign({}, s); for (const f of STAY_HB) delete o[f]; o.cost = 0; return o; }   // 교역자 쓰기 조각 · 받아들이기
+function stayShow(s) { const o = Object.assign({}, s); for (const f of STAY_PRIV) delete o[f]; o.cost = 0; return o; }   // 교역자 화면 (사진 남김)
+// 부산 카드 사진 아이콘 — 그 부산 일정 숙소 사진 전부(겹치면 한 번). HB · 교역자 같음 (1119 H · 1207-R R5)
+function visitPics(v) { const o = []; for (const s of (v && v.stay) || []) for (const id of s.imgs || []) if (!o.includes(id)) o.push(id); return o; }
 // 교역자가 보낸 숙소 목록(next)에 HB 책(cur)의 금액 · 기한을 되입힌다 — 같은 종류 + 같은 이름(이름이 비면 같은 자리)의 숙소만. 맞는 것이 없으면 비운다.
 function stayKeep(cur, next) {
   cur = cur || []; const used = new Set();
   return (next || []).map((s0, i) => { const s = stayPub(s0);
     let k = s.name ? cur.findIndex((c, j) => !used.has(j) && c.kind === s.kind && c.name === s.name) : (cur[i] && !cur[i].name && cur[i].kind === s.kind && !used.has(i) ? i : -1);
     if (k < 0) return s; used.add(k);
-    for (const f of STAY_PRIV) if (cur[k][f] !== undefined) s[f] = Array.isArray(cur[k][f]) ? cur[k][f].slice() : cur[k][f];
+    for (const f of STAY_HB) if (cur[k][f] !== undefined) s[f] = Array.isArray(cur[k][f]) ? cur[k][f].slice() : cur[k][f];
     return s; });
 }
-// 교역자 화면용 책 — 숙소의 금액 · 기한 · 사진, 목록의 평소 금액을 걷어 낸다. 넣은 책은 고치지 않는다.
+// 교역자 화면용 책 — 숙소의 금액 · 기한, 목록의 평소 금액을 걷어 낸다(사진은 남김 — 1207-R R5). 넣은 책은 고치지 않는다.
 function hidePriv(book) {
   const b = Object.assign({}, book);
-  b.visits = (book.visits || []).map(v => (v.del || !Array.isArray(v.stay) ? v : Object.assign({}, v, { stay: v.stay.map(stayPub) })));
+  b.visits = (book.visits || []).map(v => (v.del || !Array.isArray(v.stay) ? v : Object.assign({}, v, { stay: v.stay.map(stayShow) })));
   b.opts = (book.opts || []).map(o => (o.type === 'stay' && o.cost ? Object.assign({}, o, { cost: 0 }) : o));
   return b;
 }
