@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-2';
+const APP_VERSION = 'v. 26-1207-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -400,6 +400,7 @@ function optDefaults(book, type) {
 }
 function optList(book, type) {
   if (type === 'satm') return satList(book);   // 토요 모임(1128 D) — 목록 관리 판 · 끌어 차례를 함께 쓴다(자료는 책의 satm 목록)
+  if (type === 'bkm') return bkmList(book);   // 숙소 예약처(1207-R R4) — 책의 bkm 목록
   const own = (book.opts || []).filter(o => o.type === type);
   const list = own.length ? own.filter(o => !o.del) : optDefaults(book, type);
   return list.slice().sort((a, b) => a.ord - b.ord || a.name.localeCompare(b.name, 'ko'));
@@ -407,11 +408,13 @@ function optList(book, type) {
 // 처음 고칠 때: 기본값을 정해진 id 로 적어 둔다 (두 기기가 따로 해도 같은 줄이 된다)
 function ensureOpts(book, type, by, now) {
   if (type === 'satm') return satEnsure(book, by, now);
+  if (type === 'bkm') return bkmEnsure(book, by, now);
   if ((book.opts || []).some(o => o.type === type)) return;
   for (const o of optDefaults(book, type)) put(book, 'opts', o, by, now);
 }
 function optAdd(book, type, name, extra, by, now) {
   if (type === 'satm') return satAdd(book, name, by, now);
+  if (type === 'bkm') return bkmAdd(book, name, by, now);
   name = str(name, 60); if (!name) return null; ensureOpts(book, type, by, now);
   const kind = type === 'stay' ? ((extra && extra.kind) === 'home' ? 'home' : 'hotel') : '';
   const same = optList(book, type).find(o => o.name === name && (o.kind || '') === kind); if (same) return same.id;
@@ -430,6 +433,7 @@ function optMove(book, type, id, dir, by, now) {
 // 끌어서 순서 바꾸기 (1116-2 C): ids = 화면에 보인 차례(숙소는 호텔 · 댁 한쪽만). 그 줄들이 있던 자리에 새 차례로 넣고 0,1,2… 를 다시 매긴다
 // 숙소 목록 관리의 '더 보기' 줄(1117-Z 5): ids 안에 OPT_MORE 가 있으면 그 뒤 줄은 more = 1(숙소 판에서 접힘), 앞 줄은 more 없앰. 없으면 more 는 그대로.
 const OPT_MORE = '-more-';
+const optStore = (type) => (type === 'satm' || type === 'bkm' ? type : 'opts');   // 그 종류가 사는 책의 목록
 function optReorder(book, type, ids, by, now) {
   ensureOpts(book, type, by, now);
   const raw = ids || [], cut = type === 'stay' ? raw.indexOf(OPT_MORE) : -1;
@@ -439,14 +443,14 @@ function optReorder(book, type, ids, by, now) {
   const below = new Set(cut >= 0 ? raw.slice(cut + 1) : []), moreOf = (o) => (cut < 0 || !set.has(o.id) ? !!o.more : below.has(o.id));
   if (!next.some((o, k) => o !== list[k] || moreOf(o) !== !!o.more)) return false;   // 차례 · 더 보기가 그대로면 아무것도 안 쓴다
   next.forEach((o, k) => { const mo = moreOf(o); if (o.ord === k && mo === !!o.more) return;
-    const n = Object.assign({}, o, { ord: k }); if (mo) n.more = 1; else delete n.more; put(book, type === 'satm' ? 'satm' : 'opts', n, by, now); });
+    const n = Object.assign({}, o, { ord: k }); if (mo) n.more = 1; else delete n.more; put(book, optStore(type), n, by, now); });
   return true;
 }
 // 이름(· 평소 금액 · 종류) 고치기 — 숙소는 지난 방문 기록의 이름도 같이, 특이사항 갈래는 적힌 특이사항의 갈래도 같이
 function optEdit(book, id, patch, by, now) {
-  const cur = (book.opts || []).find(o => o.id === id && !o.del); if (!cur) return 0;
-  const next = Object.assign({}, cur, patch); next.name = str(next.name, 60) || cur.name;
-  put(book, 'opts', next, by, now);
+  const L = String(id || '').startsWith('bk|') ? 'bkm' : 'opts', cur = (book[L] || []).find(o => o.id === id && !o.del); if (!cur) return 0;
+  const next = Object.assign({}, cur, patch); next.name = str(next.name, L === 'bkm' ? 30 : 60) || cur.name;
+  put(book, L, next, by, now); if (L === 'bkm') return 0;   // 예약처는 id 로 이어져 지난 기록을 고칠 것이 없다
   return next.name !== cur.name || (next.kind || '') !== (cur.kind || '') ? renameInVisits(book, cur.type, cur.name, cur.kind, next.name, next.kind, by, now) : 0;
 }
 function renameInVisits(book, type, from, fromKind, to, toKind, by, now) {
@@ -456,6 +460,8 @@ function renameInVisits(book, type, from, fromKind, to, toKind, by, now) {
     if (type === 'cat') for (const x of nv.issues || []) if (x.cat === from) { x.cat = to; hit = true; }
     if (type === 'mode') for (const t of nv.travel) if (t.mode === from) { t.mode = to; hit = true; }
     if (hit) { put(book, 'visits', nv, by, now); n++; } }
+  if (type === 'stay' && fromKind === 'hotel') for (const r of live(book.sbk)) if (r.a.some(x => x && x.n === from))   // 예약처 줄의 숙소 이름도 따라 (1207-R R4)
+    put(book, 'sbk', { id: r.id, a: r.a.map(x => (x && x.n === from ? { n: to, o: x.o } : x)) }, by, now);
   return n;
 }
 // 합치기: A 를 B 로 — 지난 기록의 A 를 모두 B 로 바꾸고 A 는 목록에서 지운다
@@ -469,6 +475,64 @@ function strayStays(book) {
   const have = new Set(optList(book, 'stay').map(o => o.kind + '/' + o.name)), n = {};
   for (const v of live(book.visits)) for (const st of v.stay) if (st.name && !have.has(st.kind + '/' + st.name)) { const k = st.kind + '/' + st.name; n[k] = n[k] || { kind: st.kind, name: st.name, c: 0 }; n[k].c++; }
   return Object.values(n).sort((a, b) => b.c - a.c);
+}
+/* ---- 숙소 예약처 (1207-R R4 2-5, HB 12/7 '어디서 예약했는지도 알약으로') ----
+   예약처 목록 = 책의 새 목록 bkm(한 줄 = 한 곳, id 'bk|해시', 처음 둘 agoda · Trip.com) — 숙소 알약과 같은 결(+ 추가 · 꾹 눌러 고침 · 끌어 차례 · 목록 관리).
+   고른 값 = 책의 새 목록 sbk(한 줄 = 한 부산 일정, id 'sb|날짜', a = 숙소 줄 차례대로 { n: 숙소 이름, o: 예약처 id } | null).
+   ⚠️ 방문 줄(visits[].stay)에 칸을 더하지 않은 까닭은 토요 모임 · 성별과 같다 — 낡은 앱 · 교역자 앱은 모르는 칸을 떨군 채 숙소 목록을 통째로 다시 쓴다.
+   새 목록 열쇠는 낡은 앱이 안 쓰니 계정(set merge)에 남는다 → WRITE_FIELD 그대로(b18). 고치는 사람은 HB 만(교역자 칸 · absorb 에 없음).
+   숙소 줄은 차례가 바뀌거나 빠질 수 있어(교역자가 빼고 더함 · 이 숙소 빼기) 읽을 때 이름으로 다시 맞춘다(stayBks) — 이름이 다르면 짐작하지 않는다. 호텔만. */
+const BKM_DEFAULTS = ['agoda', 'Trip.com'];
+function bkmId(name) { return 'bk|' + hashStr('/' + name); }
+function normBkm(o) {
+  if (!o || typeof o !== 'object' || !/^bk\|[a-z0-9]{1,40}$/.test(String(o.id || ''))) return null;
+  const b = base(o); if (b.del) return b;
+  b.name = str(o.name, 30); if (!b.name) return null;
+  b.ord = typeof o.ord === 'number' && isFinite(o.ord) ? Math.max(0, Math.min(9999, Math.round(o.ord))) : 999;
+  return b;
+}
+// 예약처 목록 — 저장된 것이 하나도 없으면(지운 표지도 없으면) 처음 둘
+function bkmList(book) {
+  const own = (book && book.bkm) || [];
+  const list = own.length ? own.filter(o => !o.del) : BKM_DEFAULTS.map((name, i) => normBkm({ id: bkmId(name), name, ord: i }));
+  return list.slice().sort((a, b) => a.ord - b.ord || a.name.localeCompare(b.name, 'ko'));
+}
+function bkmEnsure(book, by, now) { if ((book.bkm || []).length) return; if (!book.bkm) book.bkm = []; for (const o of bkmList(book)) put(book, 'bkm', o, by, now); }
+function bkmAdd(book, name, by, now) {
+  name = str(name, 30); if (!name) return null; bkmEnsure(book, by, now);
+  const same = bkmList(book).find(o => o.name.toLowerCase() === name.toLowerCase()); if (same) return same.id;   // 'Agoda' = 'agoda'
+  const id = bkmId(name), ord = bkmList(book).reduce((m, o) => Math.max(m, o.ord), -1) + 1;
+  put(book, 'bkm', { id, name, ord }, by, now);
+  return id;
+}
+function sbkId(date) { return 'sb|' + date; }
+function normSbk(o) {
+  if (!o || typeof o !== 'object') return null;
+  const m = /^sb\|(\d{4}-\d\d-\d\d)$/.exec(String(o.id || '')); if (!m || !isYmd(m[1])) return null;
+  const b = base(o); if (b.del) return b;
+  b.a = (Array.isArray(o.a) ? o.a : []).slice(0, 8).map(x => (x && typeof x === 'object' && /^bk\|[a-z0-9]{1,40}$/.test(String(x.o || '')) && str(x.n, 60) ? { n: str(x.n, 60), o: x.o } : null));
+  while (b.a.length && !b.a[b.a.length - 1]) b.a.pop();
+  return b.a.length ? b : null;
+}
+// 숙소 줄마다 예약처 id('' = 없음) — 같은 자리 · 같은 이름이 먼저, 아니면 이름이 같은 남은 줄. 성도님 댁 · 이름이 다르면 비움
+function stayBks(book, v) {
+  const st = (v && v.stay) || [], out = st.map(() => ''), r = live(book && book.sbk).find(x => v && x.id === sbkId(v.date)); if (!r) return out;
+  const used = new Set(), ok = (s) => s.kind === 'hotel' && !!s.name;
+  st.forEach((s, i) => { const x = r.a[i]; if (ok(s) && x && x.n === s.name) { out[i] = x.o; used.add(i); } });
+  st.forEach((s, i) => { if (out[i] || !ok(s)) return; const j = r.a.findIndex((x, k) => x && !used.has(k) && x.n === s.name); if (j >= 0) { out[i] = r.a[j].o; used.add(j); } });
+  return out;
+}
+// 그 숙소 줄의 예약처 이름 — 목록에서 지운 곳이면 ''(지난 기록의 글은 남기지 않는다 — 알약 하나라 이름만 보임)
+function stayBkName(book, v, i) { const id = stayBks(book, v)[i]; const o = id && (book.bkm || []).find(x => x.id === id && !x.del); return o ? o.name : ''; }
+// 고르기 — v = 고친 뒤 방문(숙소 줄이 이미 들어간), i = 그 숙소 줄(-1 = 고른 값은 그대로 두고 자리만 다시 맞춤), oid = 예약처 id 또는 ''. 바뀐 것이 없으면 false
+function setStayBk(book, v, i, oid, by, now) {
+  if (!v || !isYmd(v.date)) return false; if (!book.sbk) book.sbk = [];
+  const cur = stayBks(book, v), st = v.stay || []; if (i >= 0 && i < st.length) cur[i] = st[i].kind === 'hotel' && /^bk\|/.test(oid || '') ? oid : '';
+  const a = st.map((s, k) => (cur[k] ? { n: s.name, o: cur[k] } : null)); while (a.length && !a[a.length - 1]) a.pop();
+  const id = sbkId(v.date), old = live(book.sbk).find(x => x.id === id);
+  if (!a.length) return old ? drop(book, 'sbk', id, by, now) : false;
+  if (old && JSON.stringify(old.a) === JSON.stringify(a)) return false;
+  return put(book, 'sbk', { id, a }, by, now);
 }
 /* ---- 토요 모임 · 늦은 도착 (1128 D, HB 11/28) ----
    부산 도착 = 그 부산 일정의 '내려감' 교통편 출발 시각 + ARRIVE_H 시간(KTX 기준). 토요일에 머무는 부산 일정에서 도착이 (모임 시작 − 여유)보다 늦으면
@@ -774,7 +838,7 @@ function bulOf(book, ym) {
   if (at < 0) { const a = live(book.people).find(p => p.id === set.p); if (!a) return ''; at = ord.filter(p => p.name.localeCompare(a.name, 'ko') < 0).length - 1; }   // 순번에서 빠진 분이면 그 이름 다음 분부터
   return ord[(((at + monthDiff(set.ym, ym)) % ord.length) + ord.length) % ord.length].id;
 }
-const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend, bnos: normBno };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②) · bnos = 부산 불가한 날(1130 ⑨-2)
+const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend, bnos: normBno, bkm: normBkm, sbk: normSbk };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②) · bnos = 부산 불가한 날(1130 ⑨-2) · bkm · sbk = 숙소 예약처 목록 · 고른 값(1207-R R4)
 function normBook(o) {
   const b = { v: 1, at: num(o && o.at) };
   for (const [k, fn] of Object.entries(LISTS)) {
@@ -1410,8 +1474,8 @@ function chores(book, today) {
 }
 /* ---- 알림 판 (1117-Z 2, HB 11/17) — 네 탭 맨 위(넓으면 오른쪽 기둥) 한 판. 판단은 여기 한 곳 ----
    오늘부터 두 달(같은 날짜, 그 날 포함) 안의 '정해지지 않은 것' 을 네 갈래로:
-     urgent 급함(빨강) = 취소 기한 7일 안(오늘 포함 · 예약 완료 호텔만 — 성도님 댁 · 취소한 숙소 빼고) + 겹침(빨강)
-     busan 부산 = 교역자 · 숙소 · 교통 · 예배 인도 미정 · 부산 일정 없는 주일 · 부산 상영 미정(o.bs — 이 기기에서 읽은 광고로 bsWarnSun 이 고른 주일만, 짐작 안 함)
+     urgent 급함(빨강) = 취소 기한 7일 안(오늘 포함 · 예약 완료 호텔만 — 성도님 댁 · 취소한 숙소 빼고) + 겹침(빨강) + 3주 안 숙소 미정(1207-R R4 · staySoon)
+     busan 부산 = 교역자 · 숙소(3주 뒤) · 교통 · 예배 인도 미정 · 부산 일정 없는 주일 · 부산 상영 미정(o.bs — 이 기기에서 읽은 광고로 bsWarnSun 이 고른 주일만, 짐작 안 함)
      bd 분당 = 빈 자리(주일 설교 · 헌금 · 2부 / LL 인도 · 수요 · 금요 설교 · 헌금 · WN 광고 · 특별예배 자리 — 그 날 쉬는 예배는 빼고)
      chk 확인(노랑) = 겹침 검사의 노랑(숙소 미정은 부산 갈래 한 곳에만)
    줄 = { cat, kind, date, t, main, sub, go(가는 곳 이름), to, dd(며칠 남음) } — to: { visit, col, i } | { pick, all } | { newvisit } | { ads, vid }
@@ -1441,6 +1505,9 @@ function monthEndOf(today, cut) { const y = +today.slice(0, 4), m = +today.slice
 function alEnd(c, today) { return c.m === 'weeks' ? addDays(sunOf(today), 7 * c.w - 1) : c.m === 'month' ? monthEndOf(today, c.cut) : c.d; }
 function alLabel(c) { return c.m === 'weeks' ? c.w + '주' : c.m === 'month' ? '이번 달까지 · ' + c.cut + '일부터 다음 달' : mdOf(c.d) + '까지'; }
 const ALERT_CATS = [['urgent', '급함'], ['busan', '부산'], ['bd', '분당'], ['chk', '확인']];
+// 숙소 미정이 급함이 되는 때 (1207-R R4 2-4, HB 12/7 '3주 안') — 부산 일정 날짜가 오늘부터 21일 안(오늘 포함, 그 날 포함). 그 밖은 예전처럼 '부산' 갈래
+const STAY_URGENT_D = 21;
+function staySoon(v, today) { return !!v && isYmd(v.date) && isYmd(today) && v.date >= today && v.date <= addDays(today, STAY_URGENT_D); }
 const CANCEL_DAYS = 7;   // 취소 기한 빨강 — 오늘 포함 7일(D-day ~ D-6)
 function cancelSoon(s, today) { return !!s && stayHotel(s) && s.status === 'done' && isYmd(s.cancelBy) && isYmd(today) && s.cancelBy >= today && s.cancelBy <= addDays(today, CANCEL_DAYS - 1); }
 // 두 달 뒤 같은 날(그 달에 없는 날이면 그 달 마지막 날): 11/18 → 1/18 · 12/31 → 2/28
@@ -1475,7 +1542,7 @@ function alertsOf(book, today, o) {
     const sub = [who(v), v.title].filter(Boolean).join(' · '), to = (col, i) => (i === undefined ? { visit: v.id, col } : { visit: v.id, col, i });
     if (!st && !v.who.length) add('busan', 'who', v.date, '교역자 미정', v.title || '', '교역자 · 요일', to('who'));
     const ss = stayState(v);
-    if (!st && (ss === 'open' || (ss === 'none' && stayDates(v).length > 1))) add('busan', 'stay', v.date, '숙소 미정', sub, '숙소 판', to('stay', v.stay.findIndex(s => s.status !== 'done' && s.status !== 'cancel')));   // 하루만 머무는 일정(숙소 없음)은 묻지 않는다
+    if (!st && (ss === 'open' || (ss === 'none' && stayDates(v).length > 1))) add(staySoon(v, today) ? 'urgent' : 'busan', 'stay', v.date, '숙소 미정', sub, '숙소 판', to('stay', v.stay.findIndex(s => s.status !== 'done' && s.status !== 'cancel')));   // 하루만 머무는 일정(숙소 없음)은 묻지 않는다
     const miss = ['down', 'up'].filter(dir => !v.travel.some(t => t.dir === dir && (t.mode || t.time)));
     if (miss.length) add('busan', 'travel', v.date, '교통 미정' + (miss.length === 1 ? ' · ' + (miss[0] === 'down' ? '내려감' : '올라옴') : ''), sub, '교통 판', to('travel'));
     const lm = LEAD_SVC.filter(k => leadOpen(v, k) && !leadOf(v, k)).map(k => (k === 'fri' ? friName(visitSun(v.date)) || '금요' : k === 'sun' ? '주일예배' : 'LL'))

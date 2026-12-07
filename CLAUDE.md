@@ -294,6 +294,9 @@ BLOCK7·Sweeter 작업과 **같은 때에 돌려도 된다** (2026-10-10 HB 물�
 - **부산 불가한 날(1130 ⑨-2, HB 12/1)**: 부산 맡는 교역자가 다음 달 못 내려가는 날을 체크(앞 달 셋째 월요일 열림 · 넷째 금요일 마감 · 안 하면 모두 가능). 책의 새 목록 `bnos`(`n|달|사람` · d · ok — 사람 줄 · 부재 `away` 에 넣지 말 것, `WRITE_FIELD` 그대로) ·
   교역자는 자기 칸 `nob`(규칙 hasOnly 한 낱말) → `absorb`. 판단은 core `nob…` 한 벌(겹침 kind `bno` · `propose` 가 피함 · 서버 알림 때 `nobRemind` · 대상 `nobNeed`) — 막지 않는다. 알림 `rotaNob` 은 셋째 월요일 · 마감 전날 10시 창 밖에서는 아무것도 읽지 말 것 · 같은 달 같은 때 한 번(`rotapush.nob`).
   HB 현황 '알림 안 켠 분' 은 서버 `/team`(주인만 · 이메일 · 켜짐만) — 교역자 칸에 알림 상태를 적게 하지 말 것. 옛 '가능 일정'(`can`)은 지우지 말고 접어 둔다 · `test_rotation` (1201-3) · `test_rotapush` ⑩ · e2e `rotapush` ⑥.
+- **숙소 예약처(1207-R R4, HB 12/7)**: 숙소 판 '예약처' 알약(처음 agoda · Trip.com · + 추가 · 꾹 눌러 고침 · 끌어 차례 = 숙소 알약과 같은 `spInit` · 목록 관리 `bkm`). 목록은 책의 새 목록 `bkm`, 고른 값은 `sbk`(부산 일정마다 한 줄 · 숙소 줄 차례대로 이름 + 예약처 id) —
+  **숙소 줄(`visits[].stay`)에 칸을 더하지 말 것**(토요 모임과 같은 까닭 · `WRITE_FIELD` 그대로). 읽을 때 이름으로 다시 맞춘다(`stayBks` — 이름이 다르면 짐작 ✗). HB 만 · 호텔만(교역자 칸 · `absorb` ✗) · `test_rotation` (1207-R R4).
+  숙소 미정은 부산 일정이 3주 안(`staySoon` · 21일)이면 챙길 것 '급함', 그 뒤는 '부산'.
 - **부산 교역자는 `visits` 한 곳에만** 적는다. 예배 구성의 '부산 교역자' 줄은 거기서 읽어 보여 준다(두 시트가 어긋나던 까닭).
 - **예배팀 일정(R13)**: 서버 `gcal-functions/src/worship.js`(+ `worship-core.js` · `test_worship`)가 2시간마다 예배팀 API 를 **읽기만** 해 `rota/{HB}/ext/worship` 에 기간 통째로 바꿔 끼운다(지난 날 8주는 인도자만 이어 남김 · 쓰기 규칙 없음 = 서버만). 열쇠는 Secret Manager `SCHEDULE_API_KEY` — 값을 코드 · 저장소 · 로그 · 화면에 두지 말 것, 앱이 예배팀 API 를 직접 부르지 말 것.
   저장하는 사람은 **인도자 전원 + 우리 명단 분만**(나머지 팀원은 버림 — 예배팀 개발자께 한 약속). 이름 맞추기 명단은 HB 앱이 문서 맨 위 `wkeys`(+ `wpull`)에 적는다 — 책(`b10`)에 넣지 말 것. 겹침은 `worshipClash` (미정 = 노랑). 순서는 `docs/rotation/worship-setup.md`.

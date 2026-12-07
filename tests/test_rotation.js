@@ -96,7 +96,8 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
-  NOB_H, nthDow, nobOpen, nobDue, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd };`, ctx);
+  NOB_H, nthDow, nobOpen, nobDue, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
+  STAY_URGENT_D, staySoon, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -127,7 +128,7 @@ sc.eq('③ 자리: 모르는 역할 · 수요일이 아닌 수요 자리 · 시�
 sc.eq('③ 방문: 없는 날짜 · 모르는 머리글은 버림 · 숙소 모르는 값은 기본값 · 수요일 방문도 된다', J(raw.visits.map(v => [v.id, v.stay])), [['v|2026-11-15', [{ kind: 'hotel', name: '호텔 A', status: '', cost: 0, nights: 0, for: '' }]], ['v|2026-12-31', []]]);
 sc.eq('③ 머무는 날은 요일 글자만', raw.visits[1].days, '수목');
 sc.eq('③ 교회 일정 표시: 같은 표시 한 번 · 빈 것 버림', raw.marks[0].tags, ['성찬주']);
-sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [], bnos: [] });
+sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [], bnos: [], bkm: [], sbk: [] });
 
 // ④ 맞추기
 const base = A.normBook(null);
@@ -1153,7 +1154,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [/if \(s\.kind !== 'hotel'\) \{ s\.cost = 0; delete s\.cancelBy; delete s\.cancelAt; delete s\.nofree; \}/.test(HTML), /s\.status = stayStOf\(s\.kind, s\.status\);/.test(HTML), /dd\.status = stayStOf\(dd\.kind, dd\.status\);/.test(HTML)], [true, true, true]);
   const g = HTML.slice(HTML.indexOf('function spInit('), HTML.indexOf('function spInit(') + 4000);
   sc.eq('㉟ 알약: 꾹(0.45초) = 들림 → 떼면 고치기 · 끌면 순서(놓을 때 optReorder 한 번) · 마우스는 바로 끌기 · 오른쪽 단추 = 고치기 · 교역자는 고르기만',
-    [/setTimeout\(lift, 450\)/.test(g), /optReorder\(S\.book, 'stay'/.test(HTML.slice(HTML.indexOf('function spDrop('), HTML.indexOf('function spDrop(') + 600)), /'contextmenu'/.test(g), /isStaff\(\)/.test(g), /passive: false/.test(g), /spInit\(\);/.test(HTML)],
+    [/setTimeout\(lift, 450\)/.test(g), /optReorder\(S\.book, bk \? 'bkm' : 'stay'/.test(HTML.slice(HTML.indexOf('function spDrop('), HTML.indexOf('function spDrop(') + 600)), /'contextmenu'/.test(g), /isStaff\(\)/.test(g), /passive: false/.test(g), /spInit\(\);/.test(HTML)],
     [true, true, true, true, true, true]);
 }
 
@@ -1355,7 +1356,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     ped.indexOf('hotel && own') < ped.indexOf('data-df="cancelBy"') && ped.indexOf('hotel && own') < ped.indexOf('data-act="dimg"') && ped.indexOf('hotel && own') < ped.indexOf('data-act="dnofree"')], [true, true]);
   const so = HTML.slice(HTML.indexOf('function staffOk('), HTML.indexOf('function staffNoMsg('));
   sc.eq('㊵ staffOk: 숙소 판에서 금액 −/+ · 환불 불가 · 기한 지우기 · 사진 더하기 · 읽기 · 빼기를 막는다',
-    /if \(ed\.sec === 'stay' && \(d\.dstep === 'cost' \|\| \['dnofree', 'dnocancel', 'dimg', 'dread'\]\.includes\(d\.act\) \|\| d\.delimg\)\) return false;/.test(so), true);
+    /if \(ed\.sec === 'stay' && \(d\.dstep === 'cost' \|\| \['dnofree', 'dnocancel', 'dimg', 'dread', 'dbknew'\]\.includes\(d\.act\) \|\| d\.delimg \|\| d\.dbk\)\) return false;/.test(so), true);   // 예약처(1207-R R4)도
   sc.eq('㊵ 금액 칸 · 취소 기한 날짜 · 시각을 쳐도 교역자는 초안에 안 담긴다', [/if \(t\.dataset\.dcost && !isStaff\(\)\)/.test(HTML), /if \(isStaff\(\) && \(t\.dataset\.df === 'cancelBy' \|\| t\.dataset\.df === 'cancelAt'\)\) return;/.test(HTML)], [true, true]);
   const bb = HTML.slice(HTML.indexOf('function bodyBusan('), HTML.indexOf('function bodyBusan(') + 4000);
   sc.eq('㊵ 부산 요약 표: 금액 · 취소 기한 열(머리 · 칸)은 HB 만(pv)', [/const pv = !isStaff\(\)[,;]/.test(bb), /\$\{pv \? `<td>\$\{cb_\(v, 'cost'/.test(bb), /\$\{pv \? '<th class="h-bs">금액<\/th><th class="h-bs">취소 기한<\/th>' : ''\}/.test(bb)], [true, true, true]);
@@ -1389,25 +1390,26 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const ext = { services: [{ date: '2026-11-21', service: '토요 기도', status: 'tentative', leaders: [], members: [{ pid: 'pa', part: '건반' }] }] };
   const R = A.alertsOf(bk, TD, { ext, bs: '2026-11-22' }), of = (c) => R.items.filter(x => x.cat === c);
   sc.eq('㊶ 범위 = 오늘 ~ 두 달 · 갈래 넷 · 개수', [R.from, R.to, A.ALERT_CATS.map(c => c[0]), Object.keys(R.n), R.n.urgent + R.n.busan + R.n.bd + R.n.chk === R.items.length], [TD, '2027-01-18', ['urgent', 'busan', 'bd', 'chk'], ['urgent', 'busan', 'bd', 'chk'], true]);
-  sc.eq('㊶ 급함: 7일 안 취소 기한(예약 완료 호텔만, 숙소마다) + 겹침 — 날짜순 · 갈 곳',
+  sc.eq('㊶ 급함: 7일 안 취소 기한(예약 완료 호텔만, 숙소마다) + 겹침 + 3주 안 숙소 미정(1207-R R4) — 날짜순 · 갈 곳',
     J(of('urgent').map(x => [x.kind, x.date, x.main, x.dd, x.to])),
     [['cancel', TD, '오늘 호텔 취소 기한', 0, { visit: 'v|2026-11-22', col: 'cancel', i: 4 }],
      ['overlap', '2026-11-22', '가가 — 11/22(주일) 부산에 있는데 분당 1부 설교', 4, { pick: '2026-11-22|sun1|preach' }],
-     ['cancel', '2026-11-24', '바다 호텔 취소 기한 18:00', 6, { visit: 'v|2026-11-22', col: 'cancel', i: 0 }]]);
+     ['cancel', '2026-11-24', '바다 호텔 취소 기한 18:00', 6, { visit: 'v|2026-11-22', col: 'cancel', i: 0 }],
+     ['stay', '2026-11-29', '숙소 미정', 11, { visit: 'v|2026-11-29', col: 'stay', i: -1 }]]);
   sc.eq('㊶ 급함 줄의 덧글: 그 부산 일정 · 교역자 / 겹침', [of('urgent')[0].sub, of('urgent')[1].sub, of('urgent')[1].go, of('urgent')[0].go], ['11/22 부산 · 가가', '겹침', '고르기 판', '숙소 판']);
   sc.eq('㊶ 확인: 노랑(맡지 않는 일 · 예배팀 미정) — 숙소 미정(옛 2주 노랑)은 여기 없다',
     J(of('chk').map(x => [x.kind, x.date, x.sub])), [['worship', '2026-11-21', '예배팀 미정'], ['role', '2026-11-25', '맡지 않는 일']]);
   const bz = of('busan');
-  sc.eq('㊶ 부산: 상영(받은 주일) · 교역자 · 숙소(두 달 기준 하나 · 하루 일정은 안 물음) · 교통(빠진 쪽) · 예배 인도 · 일정 없는 주일 — 지난 것 · 두 달 밖은 없음',
+  sc.eq('㊶ 부산: 상영(받은 주일) · 교역자 · 숙소(3주 뒤 — 3주 안은 급함, 1207-R R4 · 하루 일정은 안 물음) · 교통(빠진 쪽) · 예배 인도 · 일정 없는 주일 — 지난 것 · 두 달 밖은 없음',
     J(bz.map(x => [x.date, x.kind, x.main])),
-    [['2026-11-22', 'show', '부산 상영 미정'], ['2026-11-29', 'who', '교역자 미정'], ['2026-11-29', 'stay', '숙소 미정'], ['2026-11-29', 'travel', '교통 미정'], ['2026-11-29', 'lead', '예배 인도 미정'],
+    [['2026-11-22', 'show', '부산 상영 미정'], ['2026-11-29', 'who', '교역자 미정'], ['2026-11-29', 'travel', '교통 미정'], ['2026-11-29', 'lead', '예배 인도 미정'],
      ['2026-12-06', 'novisit', '부산 일정이 아직 없습니다'], ['2026-12-13', 'novisit', '부산 일정이 아직 없습니다'], ['2026-12-20', 'novisit', '부산 일정이 아직 없습니다'],
      ['2026-12-24', 'travel', '교통 미정 · 올라옴'], ['2026-12-24', 'lead', '예배 인도 미정'],
      ['2026-12-27', 'novisit', '부산 일정이 아직 없습니다'], ['2027-01-03', 'novisit', '부산 일정이 아직 없습니다'], ['2027-01-10', 'novisit', '부산 일정이 아직 없습니다']]);
   sc.eq('㊶ 부산 줄의 갈 곳: 상영 = 광고 · 숙소 = 숙소 판 · 교통 = 교통 판 · 인도 = 예배 판 · 일정 없음 = 그 날짜로 더하기',
-    J([bz[0].to, bz[2].to, bz[3].to, bz[4].to, bz[5].to, bz[1].to]),
+    J([bz[0].to, of('urgent').find(x => x.kind === 'stay').to, bz[2].to, bz[3].to, bz[4].to, bz[1].to]),
     [{ ads: '2026-11-22', vid: 'v|2026-11-22' }, { visit: 'v|2026-11-29', col: 'stay', i: -1 }, { visit: 'v|2026-11-29', col: 'travel' }, { visit: 'v|2026-11-29', col: 'lead' }, { newvisit: '2026-12-06' }, { visit: 'v|2026-11-29', col: 'who' }]);
-  sc.eq('㊶ 예배 인도 미정: 정해진 예배(주일 · LL — 금요예배가 없는 넷째 주) · 더한 예배 이름', [bz[4].sub, bz[9].sub], ['주일예배 · LL', '성탄 전야 예배 — 가가 · 성탄']);
+  sc.eq('㊶ 예배 인도 미정: 정해진 예배(주일 · LL — 금요예배가 없는 넷째 주) · 더한 예배 이름', [bz[3].sub, bz[8].sub], ['주일예배 · LL', '성탄 전야 예배 — 가가 · 성탄']);
   sc.eq('㊶ 금1~3 주(11/20 ENCOUNTER)의 금요 인도를 비우면 미정', A.alertsOf(A.normBook({ visits: [{ id: 'v|2026-11-22', who: [], days: '토일', lead: { sun: { m: 'staff' }, ll: { m: 'staff' } } }] }), TD).items.find(x => x.kind === 'lead').sub, 'ENCOUNTER');
   sc.eq('㊶ 11/22 은 인도(ENCOUNTER · 주일 · LL) · 숙소 · 교통을 다 정함(교통 시각만 적어도 정함) — 상영만 남음', bz.filter(x => x.date === '2026-11-22').map(x => x.kind), ['show']);
   const bd = of('bd'), bd1 = bd.filter(x => x.date <= '2026-11-29');
@@ -4059,5 +4061,66 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [/t\.id === 'att' \? attViewOf\(\)/.test(ws), !/whyShow\(PREF\.attws\)/.test(HTML) && /function whyShowNow\(\)/.test(HTML), /최근 예배 달라진 분/.test(pa) && !/진영/.test(HTML), /jump: f\.jump \|\| ''/.test(HTML) && /wk: f\.wk \|\| 0/.test(HTML),
       /id="nw-\$\{mtJid\(n\.id\)\}"/.test(HTML) && /id="cc-\$\{mtJid\(r\.id\)\}"/.test(HTML) && /id="msc-\$\{ci\}"/.test(HTML) && /id="at-s5mv"/.test(pa), /n > MT_DOTS \?/.test(HTML) && /mdots\.cnt span/.test(HTML)],
     [true, true, true, true, true, true]);
+}
+// (1207-R R4) 2-4 숙소 미정 3주 안 = 급함 · 2-5 예약처 알약(책의 새 목록 bkm · sbk — 방문 줄에 칸 ✗)
+{
+  const TD = '2026-12-07', vis = (date, extra) => Object.assign({ id: 'v|' + date, who: ['pa'], days: '토일', travel: [{ dir: 'down', mode: 'KTX' }, { dir: 'up', mode: 'KTX' }], lead: { fri: { m: 'staff' }, sun: { m: 'staff' }, ll: { m: 'staff' } } }, extra || {});
+  const bk = A.normBook({ people: [{ id: 'pa', name: '가가', roles: ['busan'] }], visits: [vis('2026-12-13'), vis('2026-12-27'), vis('2026-12-28', { days: '월' }), vis('2027-01-03'), vis('2026-12-20', { stay: [{ kind: 'hotel', name: '바다', status: 'done' }] }),
+    vis('2027-01-10', { stay: [{ kind: 'hotel', name: '언덕', status: '' }] }), vis('2026-12-26', { days: '토', stay: [] })] });
+  const st = A.alertsOf(bk, TD).items.filter(x => x.kind === 'stay');
+  sc.eq('(1207-R R4) 2-4 숙소 미정: 부산 일정 날짜가 오늘부터 21일 안(12/28 까지)이면 급함 · 그 뒤(1/3 · 1/10 예약 전)는 부산 · 정한 숙소 · 하루 일정은 안 물음 · 줄 모양 · 갈 곳 그대로',
+    J(st.map(x => [x.date, x.cat, x.main, x.go, x.to.col])), [['2026-12-13', 'urgent', '숙소 미정', '숙소 판', 'stay'], ['2026-12-27', 'urgent', '숙소 미정', '숙소 판', 'stay'], ['2027-01-03', 'busan', '숙소 미정', '숙소 판', 'stay'], ['2027-01-10', 'busan', '숙소 미정', '숙소 판', 'stay']]);
+  sc.eq('(1207-R R4) 2-4 경계: 오늘 = 급함 · 21일 뒤 = 급함 · 22일 뒤 · 어제 · 날짜 아님 = 아님 · 기준 21',
+    [A.staySoon({ date: TD }, TD), A.staySoon({ date: '2026-12-28' }, TD), A.staySoon({ date: '2026-12-29' }, TD), A.staySoon({ date: '2026-12-06' }, TD), A.staySoon({ date: 'x' }, TD), A.STAY_URGENT_D], [true, true, false, false, false, 21]);
+  sc.eq('(1207-R R4) 2-4 교역자 판에는 숙소 줄이 없다(예전처럼 HB 만)', A.alertsOf(bk, TD, { staff: 'pa' }).items.some(x => x.kind === 'stay'), false);
+  sc.eq('(1207-R R4) 2-4 판단은 core 한 곳 — 급함 갈래를 staySoon 으로', /add\(staySoon\(v, today\) \? 'urgent' : 'busan', 'stay'/.test(HTML), true);
+
+  // 2-5 예약처 목록 — 처음 둘 · 정해진 id(두 기기가 따로 처음 적어도 같은 줄) · 더하기 · 같은 이름(대소문자) · 차례 · 이름 고치기 · 지우기
+  const b = A.normBook(null), b2 = A.normBook(null);
+  sc.eq('(1207-R R4) 2-5 처음 목록 = agoda · Trip.com (저장 전에도 보임 · 책은 아직 비어 있음)', [A.bkmList(b).map(o => o.name), b.bkm.length, A.BKM_DEFAULTS], [['agoda', 'Trip.com'], 0, ['agoda', 'Trip.com']]);
+  A.bkmEnsure(b, 'u', 10); A.bkmEnsure(b2, 'u', 20);
+  sc.eq('(1207-R R4) 2-5 처음 적을 때 정해진 id — 두 기기가 같은 줄', [b.bkm.map(o => o.id), b.bkm.map(o => o.id).join() === b2.bkm.map(o => o.id).join(), b.bkm.every(o => /^bk\|[a-z0-9]+$/.test(o.id))], [b2.bkm.map(o => o.id), true, true]);
+  const nb = A.optAdd(b, 'bkm', 'Booking.com', null, 'u', 30), same = A.optAdd(b, 'bkm', 'AGODA', null, 'u', 31);
+  sc.eq('(1207-R R4) 2-5 + 추가(맨 끝) · 같은 이름은 대소문자 달라도 그 줄 · 숙소 목록(opts)에는 안 들어감', [A.optList(b, 'bkm').map(o => o.name), same === A.bkmId('agoda'), b.opts.length, A.optStore('bkm'), A.optStore('stay')], [['agoda', 'Trip.com', 'Booking.com'], true, 0, 'bkm', 'opts']);
+  const ids0 = A.optList(b, 'bkm').map(o => o.id);
+  sc.eq('(1207-R R4) 2-5 끌어 차례(optReorder 한 길) — 바뀌면 true · 그대로면 false', [A.optReorder(b, 'bkm', [ids0[2], ids0[0], ids0[1]], 'u', 40), A.optList(b, 'bkm').map(o => o.name), A.optReorder(b, 'bkm', [ids0[2], ids0[0], ids0[1]], 'u', 41)], [true, ['Booking.com', 'agoda', 'Trip.com'], false]);
+  A.optEdit(b, nb, { name: '부킹닷컴' }, 'u', 50);
+  sc.eq('(1207-R R4) 2-5 이름 고치기(id 그대로 · 차례 그대로)', A.optList(b, 'bkm').map(o => o.id + ':' + o.name)[0], nb + ':부킹닷컴');
+
+  // 고른 값 — 숙소 줄 차례대로 · 이름으로 다시 맞춤 · 호텔만 · 방문 줄에는 칸이 없다
+  const ag = A.bkmId('agoda'), tr = A.bkmId('Trip.com');
+  const w = A.normBook({ visits: [{ id: 'v|2026-12-20', who: [], days: '토일', stay: [{ kind: 'hotel', name: '바다', status: 'done' }, { kind: 'home', name: '성도 가정' }, { kind: 'hotel', name: '언덕' }] }] });
+  A.bkmEnsure(w, 'u', 1); const v0 = () => w.visits[0];
+  sc.eq('(1207-R R4) 2-5 고르기: 숙소 줄마다 · 성도님 댁은 고를 수 없음(비움) · 같은 값이면 안 씀', [A.setStayBk(w, v0(), 0, ag, 'u', 2), A.setStayBk(w, v0(), 2, tr, 'u', 3), A.setStayBk(w, v0(), 1, ag, 'u', 4), A.stayBks(w, v0()), A.setStayBk(w, v0(), 0, ag, 'u', 5)],
+    [true, true, false, [ag, '', tr], false]);
+  sc.eq('(1207-R R4) 2-5 책에는 sbk 한 줄(부산 일정마다) · 숙소 이름과 예약처 id 만', J(w.sbk), [{ id: 'sb|2026-12-20', at: 3, by: 'u', a: [{ n: '바다', o: ag }, null, { n: '언덕', o: tr }] }]);
+  sc.eq('(1207-R R4) 2-5 이름 보이기 · 없으면 빈 글', [A.stayBkName(w, v0(), 0), A.stayBkName(w, v0(), 1), A.stayBkName(w, v0(), 2)], ['agoda', '', 'Trip.com']);
+  A.put(w, 'visits', Object.assign({}, v0(), { stay: [v0().stay[2], v0().stay[0], v0().stay[1]] }), 'u', 6);
+  sc.eq('(1207-R R4) 2-5 숙소 차례가 바뀌어도(교역자가 빼고 더함) 이름으로 다시 맞춤', A.stayBks(w, v0()), [tr, ag, '']);
+  A.put(w, 'visits', Object.assign({}, v0(), { stay: [v0().stay[0], v0().stay[2], { kind: 'hotel', name: '새 호텔' }] }), 'u', 7);
+  sc.eq('(1207-R R4) 2-5 빠진 숙소 · 이름이 다른 숙소는 짐작하지 않음(비움)', A.stayBks(w, v0()), [tr, '', '']);
+  A.setStayBk(w, v0(), -1, '', 'u', 8);
+  sc.eq('(1207-R R4) 2-5 자리만 다시 맞추기(-1, 이 숙소 빼기 뒤) — 고른 값은 그대로 · 사라진 숙소 줄은 지움', [J(A.live(w.sbk)[0].a), A.stayBks(w, v0())], [[{ n: '언덕', o: tr }], [tr, '', '']]);
+  A.ensureOpts(w, 'stay', 'u', 9); const hid = A.optList(w, 'stay').find(o => o.name === '언덕');
+  A.optEdit(w, hid.id, { name: '언덕 호텔' }, 'u', 10);
+  sc.eq('(1207-R R4) 2-5 숙소 목록에서 이름을 고치면 예약처도 따라감', [v0().stay[0].name, A.stayBks(w, v0())[0]], ['언덕 호텔', tr]);
+  A.optEdit(w, tr, { name: '트립' }, 'u', 11);
+  sc.eq('(1207-R R4) 2-5 예약처 이름을 고치면 고른 숙소에도 새 이름(id 로 이어짐 · 방문 기록은 안 고침)', A.stayBkName(w, v0(), 0), '트립');
+  A.drop(w, 'bkm', tr, 'u', 12);
+  sc.eq('(1207-R R4) 2-5 예약처를 지우면 고른 숙소에서도 안 보임', A.stayBkName(w, v0(), 0), '');
+  sc.eq('(1207-R R4) 2-5 모두 빼면 그 줄은 지우기 표지', [A.setStayBk(w, v0(), 0, '', 'u', 13), J(w.sbk)], [true, [{ id: 'sb|2026-12-20', at: 13, by: 'u', del: true }]]);
+  sc.eq('(1207-R R4) 2-5 다듬기: 모양이 다른 id · 예약처 id 아닌 값 · 이름 없는 칸 버림 · 끝 빈칸 걷음 · 빈 줄 버림',
+    J([A.normSbk({ id: 'sb|2026-12-20', a: [{ n: '가', o: 'bk|x1' }, { n: '', o: 'bk|x2' }, { n: '다', o: 'o|stay|x' }, null] }), A.normSbk({ id: 'sb|2026-13-40', a: [{ n: '가', o: 'bk|x1' }] }), A.normSbk({ id: 'sb|2026-12-20', a: [] }), A.normBkm({ id: 'bk|ab', name: ' 가 ' }), A.normBkm({ id: 'o|stay|ab', name: '가' })]),
+    [{ id: 'sb|2026-12-20', at: 0, by: '', a: [{ n: '가', o: 'bk|x1' }] }, null, null, { id: 'bk|ab', at: 0, by: '', name: '가', ord: 999 }, null]);
+  sc.eq('(1207-R R4) 2-5 방문 줄에 새 칸 없음(낡은 앱 · 교역자 앱이 떨군다) · 책의 새 목록 bkm · sbk · 쓰는 칸 그대로 b18',
+    [Object.keys(A.normStay({ kind: 'hotel', name: '가', bk: 'bk|x' })).includes('bk'), ['bkm', 'sbk'].every(k => Object.keys(A.LISTS).includes(k)), A.WRITE_FIELD], [false, true, 'b18']);
+  const old = J(w); delete old.bkm; delete old.sbk; const mg = A.mergeBook(old, w);
+  sc.eq('(1207-R R4) 2-5 낡은 앱 책(bkm · sbk 모름)과 맞춰도 그대로 남음', [mg.bkm.length === w.bkm.length, mg.sbk.length], [true, 1]);
+  // 화면 — 숙소 판에 예약처 줄(HB · 호텔만) · 숙소 알약과 같은 손짓(spInit) · 저장은 sbk 로 · 교역자 누름 거름
+  const pv = HTML.slice(HTML.indexOf('function bkRowHtml('), HTML.indexOf('function paneVEdit('));
+  sc.eq('(1207-R R4) 2-5 화면: 예약처 알약 줄(#bkpills · + 추가 · 예약처 관리) · HB · 호텔만 · 같은 손짓(spInit 이 #bkpills 도) · 저장 = setStayBk(교역자 ✗) · 방문 줄에서 bk 칸 걷음 · 교역자 누름 거름 · 요약에 이름',
+    [/id="bkpills"/.test(pv) && /data-act="dbknew"/.test(pv) && /data-vmanage="bkm"/.test(pv), /\$\{hotel && own \? bkRowHtml\(d\) : ''\}/.test(HTML), /closest\('#spills \.spill, #bkpills \.spill'\)/.test(HTML),
+      /if \(!isStaff\(\)\) \{ const v2 = curVisit\(\); if \(v2 && setStayBk\(/.test(HTML), /delete s\.bk; delete s\._bkNew; delete s\.bkName;/.test(HTML), /'dbknew'\]\.includes\(d\.act\) \|\| d\.delimg \|\| d\.dbk\)\) return false/.test(HTML), /stayBkName\(S\.book, v, i\)\]\.filter\(Boolean\)/.test(HTML)],
+    [true, true, true, true, true, true, true]);
 }
 sc.done();
