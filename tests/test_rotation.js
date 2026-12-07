@@ -4443,4 +4443,34 @@ console.log('\n(1207-3) 부산 캠퍼스 출석 입력 — 이미 적힌 분 · 
   sc.eq('(1207-3) 이름 찾기 · 더하기는 관리자만(isOwner 안에서만 그림)', /const adm = isOwner\(\) \|\| DEMO/.test(ui) && /adm \? `<div class="bksrch/.test(ui), true);
 }
 
+// (1207-P) HB 12/8 '열고 36초 · 팀 34.2' — 다시 열 때 팀 찾기(rota 를 team 으로 묻는 것)의 답을 기다려야 책을 받기 시작했다.
+//   지난번 답이 이 기기에 있고 마지막 역할과 같으면 바로 시작하고, 팀 찾기는 책을 받은 뒤 뒤에서 한 번(달라졌으면 그때 역할을 바꿈).
+{
+  const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+  const fn = (name) => { const i = HTML.indexOf('function ' + name + '('); let d = 0, j = HTML.indexOf('{', i); for (; j < HTML.length; j++) { if (HTML[j] === '{') d++; else if (HTML[j] === '}' && !--d) break; } return HTML.slice(i, j + 1); };
+  const mk = (ls, fb) => { const c = { LS: ls, FB: fb, ROLE_KEY: 'rota_role_v1', calls: [] };
+    vm.createContext(c);
+    vm.runInContext(`function lsGet(k, d) { return k in LS ? LS[k] : d; }
+      function stopListen() { calls.push('stop'); } function startStaff(u, t) { calls.push('staff:' + t); FB.role = 'staff'; FB.team = t; }
+      function startOwner(u) { calls.push('owner'); FB.role = 'owner'; } function startGuest(u) { calls.push('guest'); FB.role = 'guest'; }
+      ${fn('svGateRole')}\n${fn('roleFast')}\n${fn('teamRecheck')}`, c); return c; };
+  const u = { uid: 'u1' };
+  const rf = (ls, pass) => JSON.parse(JSON.stringify(mk(ls, {}).roleFast(u, pass)));
+  sc.eq('(1207-P) 빠른 길 — 관리자(비밀번호 · 지난 답 "" · 마지막 owner) · 교역자(지난 답 팀 id · 마지막 staff) · 처음 기기(답 없음) · 역할이 어긋남 · 손님은 기다림',
+    [rf({ rota_role_v1: 'owner', rota_team_u1: '' }, true), rf({ rota_role_v1: 'staff', rota_team_u1: 'hb' }, false), rf({ rota_role_v1: 'owner' }, true),
+      rf({ rota_role_v1: 'staff', rota_team_u1: '' }, true), rf({ rota_role_v1: 'guest', rota_team_u1: '' }, false), rf({ rota_role_v1: 'owner', rota_team_u1: '' }, false), rf({ rota_role_v1: 'out', rota_team_u1: '' }, true)],
+    [{ role: 'owner', team: '' }, { role: 'staff', team: 'hb' }, null, null, null, null, null]);
+  const rc = (fb, team, pass, user) => { const c = mk({}, Object.assign({ user: u }, fb)); if (user) c.FB.user = user; c.teamRecheck(u, team, pass); return c.calls.join(','); };
+  sc.eq('(1207-P) 뒤에서 온 팀 찾기 답 — 같으면 아무것도 안 함 · 관리자가 남의 팀이면 교역자로 · 교역자가 빠지면 손님 · 다른 팀이면 그 팀 · 그 사이 계정이 바뀌면 버림',
+    [rc({ role: 'owner' }, '', true), rc({ role: 'staff', team: 'hb' }, 'hb', false), rc({ role: 'owner' }, 'hb', true), rc({ role: 'staff', team: 'hb' }, '', false),
+      rc({ role: 'staff', team: 'hb' }, 'x', false), rc({ role: 'owner' }, 'hb', true, { uid: 'u2' }), rc({ role: 'guest' }, 'hb', false)],
+    ['', '', 'stop,staff:hb', 'stop,guest', 'stop,staff:x', '', '']);
+  const init = ui.slice(ui.indexOf('async function fbInit('), ui.indexOf('async function fbLogin('));
+  sc.eq('(1207-P) 열 때 — 빠른 길이면 팀 찾기를 기다리지 않고 바로 시작 · 책을 받은 뒤(관리자 · 교역자 둘 다) 또는 15초 뒤 팀 찾기 · 듣기를 걷으면 미뤄 둔 팀 찾기도 버림 · 막힘(permission-denied)은 처음 한 번 "" 로 남김 · 개발자 줄 "팀 확인"',
+    [/const fast = roleFast\(u, pass\);\s*if \(fast\) \{ perfMark\('team'\); if \(fast\.role === 'staff'\) startStaff\(u, fast\.team\); else startOwner\(u\);/.test(init),
+      (ui.match(/if \(FB\.teamLater\) setTimeout\(\(\) => FB\.teamLater && FB\.teamLater\(\), 0\)/g) || []).length, /setTimeout\(\(\) => \{ if \(FB\.teamLater && FB\.user === u\) FB\.teamLater\(\); \}, 15000\)/.test(init),
+      /function stopListen\(\) \{[^\n]*FB\.teamLater = null;/.test(ui), /e\.code === 'permission-denied' && lsGet\(memo, null\) === null\) \{ lsSet\(memo, ''\); return ''; \}/.test(ui), /\['q', '팀 확인'\]/.test(ui)],
+    [true, 2, true, true, true, true]);
+}
+
 sc.done();
