@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1207-11';
+const APP_VERSION = 'v. 26-1207-12';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1686,6 +1686,9 @@ function alertsOf(book, today, o) {
     const sc = satCheck(book, v);
     for (const r of sc.rows) if (r.late && !r.done && inR(r.sat)) add('urgent', 'satm', r.sat, satMain(r.m), satAsk(r.m, !!st) + ' — 도착 약 ' + sc.arrive.t + ' · 모임 ' + r.m.t + (sub ? ' · ' + sub : ''), '토요 모임 판', to('sat', r.m.id), r.m.t);
   }
+  // 출석 미입력(1207-3, HB 12/7) — 부산 일정 하나에 한 줄 · 예배 날부터 D-Day · 적힐 때까지 D+n(지난 일정도). o.att = baHave(…) — 없거나 모르면 짐작하지 않음
+  if (typeof o.att === 'function') for (const v of vs) { if (st && !v.who.includes(st)) continue; const m = baMissing(book, v, today, o.att);
+    if (m) add('urgent', 'batt', m.d, '출석 미입력', m.list.map(x => x.n).join(' · '), '출석 판', { batt: { d: m.d, k: m.k } }); }
   if (!st) for (let s = visitSun(today); s <= endB; s = addDays(s, 7)) if (!vs.some(v => v.date === s || vSun(v) === s)) add('busan', 'novisit', s, '부산 일정이 아직 없습니다', '', '부산 일정 더하기', { newvisit: s });
   if (inR(o.bs) && o.bs <= endB) { const v = vs.find(x => vSun(x) === o.bs); add('busan', 'show', o.bs, '부산 상영 미정', v ? who(v) : '', '광고', { ads: o.bs, vid: v ? v.id : '' }); }
   // 시트와 다름(1121-G G4) — HB 만 · 부산 기간 안 · 넘긴 줄은 빼고. 누르면 '시트와 맞춰 보기' 판
@@ -3972,6 +3975,77 @@ function attModel(resp, roster, fams, name) {
   const known = new Map(ppl.map(p => [attKey(p.n), p.n]));
   const fam = (fams || []).map(f => [...new Set(f)].filter(k => known.has(k)).map(k => known.get(k))).filter(f => f.length >= 2).slice(0, ATT_MAX.fams).map(m => ({ m }));   // { m } — 파이어베이스는 배열 속 배열을 받지 않는다(⑨-1b)
   return { name: String(name || '').slice(0, 80), last: resp.last, lastD: resp.lastD, lastSvc: resp.lastSvc, wk0: resp.wk0, held: resp.held, ppl, fam, other: resp.other || 0, odd: resp.odd || 0 };
+}
+
+/* ---- 부산 캠퍼스 출석 입력 (1207-3, HB 12/7) — 심방 노트 '출석 한꺼번에'(care-core bulk…)를 거의 그대로 ----
+   한 번 저장 = 그 날짜 · 예배의 **전체 명단**을 시트에 한 줄(폼으로 다시 내는 것과 같음 — attReadResp 는 늦게 적은 줄을 읽는다).
+   이미 적힌 분 = 그 날짜 · 예배의 가장 늦은 줄(서버 /state). 미리 눌러 두기 = 계정 사본(gs/att)에서 앞 BA_WIN 주 같은 예배에 온 분.
+   누름 상태 st = { 열쇠: 'me'(내가 누름) | 'off'(미리 눌린 것을 뺌) | 'del'(이미 적힌 분을 뺄 예정) } — 화면 메모리에만.
+   ⛔ 시트 · 서버에 이름을 짐작해 합치지 않는다 · 실제 이름은 저장소에 두지 않는다(명단은 계정 gs/attnames). */
+const BA_SVC = [{ k: 'F', l: '금요' }, { k: '1', l: '주일 1부' }, { k: '2', l: '주일 2부' }, { k: 'L', l: '라이프라인' }, { k: 'X', l: '특별' }];   // 차례 = HB 4-4
+const BA_BIT = { F: 1, 1: 2, 2: 4, L: 8 };   // 사본(attModel) 비트 — 특별은 사본에 없다
+const BA_MAX = 150, BA_WIN = 12, BA_BACK = 56;   // 한 번에 적는 사람 · 미리 눌러 두기 주 수 · '출석 미입력' 을 돌아보는 날 수
+function baKindOf(d) { const w = dowOf(d); return w === 5 ? 'F' : w === 0 ? '1' : 'X'; }   // 처음 고를 예배 — 금 · 주일, 그 밖은 특별
+function baLabel(k) { return (BA_SVC.find(x => x.k === k) || {}).l || ''; }
+// 이미 적힌 분 — recs(/state 의 줄들 { d, k, n, ts })에서 그 날짜 · 예배의 가장 늦은 줄 → { m: { 열쇠: 이름 }, has }
+function baDone(recs, d, k) {
+  let best = null; for (const r of recs || []) if (r && r.d === d && r.k === k && (!best || (+r.ts || 0) > (+best.ts || 0))) best = r;
+  const m = {}; if (best) (best.n || []).forEach(n => { const x = attKey(n); if (x && !m[x]) m[x] = String(n).trim(); });
+  return { m, has: !!best };
+}
+// 미리 눌러 두기 — 사본의 주 지문(52글자 16진)에서 그 날 앞 win 주 같은 예배. → { 열쇠: { name, n, of, f } }
+function baPre(copy, d, k, win) {
+  const out = {}, b = BA_BIT[k]; if (!copy || !b || !isYmd(copy.wk0) || typeof copy.held !== 'string' || !isYmd(d)) return out;
+  const i = Math.round((Date.parse(visitSun(d)) - Date.parse(copy.wk0)) / 6048e5), w = win || BA_WIN, js = [];
+  for (let j = Math.max(0, i - w); j < Math.min(i, copy.held.length); j++) if (parseInt(copy.held[j], 16) & b) js.push(j);
+  if (!js.length) return out;
+  for (const p of copy.ppl || []) { const c = js.filter(j => parseInt((p.a || '')[j] || '0', 16) & b).length; if (!c) continue;
+    const q = c / js.length; out[attKey(p.n)] = { name: p.n, n: c, of: js.length, f: q > 2 / 3 ? 3 : q > 1 / 3 ? 2 : 1 }; }
+  return out;
+}
+function baOn(key, pre, st) { const s = (st || {})[key]; return s === 'me' || (!!(pre || {})[key] && s !== 'off'); }
+function baTap(key, pre, st, done) {   // 이미 적힌 분 = '뺄 예정' 켜고 끔 · 미리 눌린 분 = 뺌 ↔ 내가 누름 · 그 밖 = 내가 누름 ↔ 없음
+  const s = (st || {})[key];
+  if ((done || {})[key]) return s === 'del' ? undefined : 'del';
+  return (pre || {})[key] ? (s === 'off' ? 'me' : 'off') : (s === 'me' ? undefined : 'me');
+}
+function baSet(key, pre, v) { return v ? 'me' : (pre || {})[key] ? 'off' : undefined; }   // 문지르기 — 첫 알약과 같은 상태로
+function baNames(base, pre, done) {   // 화면 명단 = 바탕 명단 + 미리 눌린 분 + 이미 적힌 분, 띄어쓰기 무시로 하나씩 · 가나다
+  const seen = new Set(), out = [], add = n => { n = String(n == null ? '' : n).trim(); const k = attKey(n); if (k && !seen.has(k)) { seen.add(k); out.push(n.slice(0, ATT_MAX.name)); } };
+  (base || []).forEach(add); Object.keys(pre || {}).forEach(k => add(pre[k].name)); Object.keys(done || {}).forEach(k => add(done[k]));
+  return out.sort((a, b) => a.localeCompare(b, 'ko'));
+}
+function baTop(names, pre, done) {   // 위 모음 — 미리 눌린 분(이미 적힌 분 빼고) 온 주 많은 순 · 같으면 가나다
+  return (names || []).filter(n => { const k = attKey(n); return pre[k] && !(done || {})[k]; }).sort((a, b) => pre[attKey(b)].n - pre[attKey(a)].n || a.localeCompare(b, 'ko'));
+}
+// 저장 계획 — 적을 전체 명단 = 이미 적힌 분(뺄 예정 빼고) + 새로 고른 분. → { names, add, del, same, over }
+function baPlan(done, picked, st) {
+  const seen = new Set(), names = [], push = n => { const k = attKey(n); if (k && !seen.has(k)) { seen.add(k); names.push(String(n).trim()); } };
+  const keep = Object.keys(done || {}).filter(k => (st || {})[k] !== 'del'), del = Object.keys(done || {}).length - keep.length;
+  keep.forEach(k => push(done[k])); let add = 0; (picked || []).forEach(n => { const k = attKey(n); if (k && !seen.has(k)) { add++; push(n); } });
+  return { names, add, del, same: !add && !del, over: names.length > BA_MAX };
+}
+// 그 부산 일정 안 예배 — 금요(금1~3 주 · 그 금요일에 머물 때) · 주일 1부 · 2부 · LL(주일에 머물 때) · 더한 예배(특별) → [{ d, k, n }]
+function baSvcs(book, v) {
+  if (!v) return []; const sun = visitSun(v.date), ds = stayDates(v), out = [], f = addDays(sun, -2);
+  if (busanFri(sun) && ds.includes(f)) out.push({ d: f, k: 'F', n: '금요' + (friName(sun) ? ' ' + friName(sun) : '') });
+  if (ds.includes(sun)) out.push({ d: sun, k: '1', n: '주일 1부' }, { d: sun, k: '2', n: '주일 2부' }, { d: sun, k: 'L', n: '라이프라인' });
+  (v.evs || []).forEach(e => { if (e && isYmd(e.d)) out.push({ d: e.d, k: 'X', n: e.n || '특별예배' }); });
+  return out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : BA_SVC.findIndex(x => x.k === a.k) - BA_SVC.findIndex(x => x.k === b.k)));
+}
+// 적혔나 — 1 있음 · 0 없음 · -1 모름. 서버에서 읽은 날짜 창(st = { cov:[[from, to]], recs })이 먼저, 없으면 사본(금 · 1부 · 2부 · LL 만 — 사본 마지막 주까지)
+function baHave(copy, st) {
+  return (d, k) => {
+    if (st && (st.cov || []).some(r => d >= r[0] && d <= r[1])) return (st.recs || []).some(r => r.d === d && r.k === k) ? 1 : 0;
+    const b = BA_BIT[k]; if (!b || !copy || !isYmd(copy.wk0) || typeof copy.held !== 'string' || !isYmd(copy.last)) return -1;
+    const s = visitSun(d); if (s > copy.last || s < copy.wk0) return -1;
+    return parseInt(copy.held[Math.round((Date.parse(s) - Date.parse(copy.wk0)) / 6048e5)] || '0', 16) & b ? 1 : 0;
+  };
+}
+// '출석 미입력' 줄 — 부산 일정 하나에 한 줄. 예배 날부터(D-Day) 적힐 때까지(D+n). 모르는 예배(-1)는 짐작하지 않는다
+function baMissing(book, v, today, have) {
+  const xs = baSvcs(book, v).filter(x => x.d <= today && x.d >= addDays(today, -BA_BACK)); if (!xs.length || typeof have !== 'function') return null;
+  const miss = xs.filter(x => have(x.d, x.k) === 0); return miss.length ? { d: miss[0].d, k: miss[0].k, list: miss } : null;
 }
 function attFreq(n26) { if (!n26) return '26주 동안 없음'; const f = Math.round(ATT_C.view / n26); return f <= 1 ? '거의 매주' : f <= 2 ? '격주쯤' : f <= 5 ? '한 달에 한 번쯤' : Math.round(f / 4.3) + '달에 한 번쯤'; }
 function attNames(list, n) { const a = (list || []).map(x => (typeof x === 'string' ? x : x.n)); n = n || 3; return a.slice(0, n).join(' · ') + (a.length > n ? ' 외 ' + (a.length - n) : ''); }
