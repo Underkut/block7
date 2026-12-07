@@ -73,7 +73,8 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
-  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl };`, ctx);
+  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
+  BS_SVC, bsSvcName, bsAttParse };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1969,6 +1970,33 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(70) 이름 머리글이 없으면 쓰지 않고 던짐', /머리글/.test(thr), true);
   const RL = { 가온: ['부산'], 나래: ['청년', '부산 '], 다솜: [], 마루: ['청년'] };
   sc.eq('(70) 부산 제외 — 구분에 부산이 든 분만 빠짐 · 비면 그대로', [A.bulkExcl(['가온', '나래', '다솜', '마루'], n => RL[n], '부산'), A.bulkExcl(['가온', '다솜'], n => RL[n], '')], [['다솜', '마루'], ['가온', '다솜']]);
+}
+
+// (71) 1207-3 부산 캠퍼스 출석부(섬김 로테이션이 적는 시트) — 읽기만 · 보기만. 지어낸 이름만
+{
+  const T = 46000.5;   // 날짜 값(2025-12 언저리) — 타임스탬프
+  const ts = d => (Date.parse(d + 'T00:00:00Z') - Date.UTC(1899, 11, 30)) / 86400e3 + 0.5;
+  const H = ['타임스탬프', '예배 날짜', '작성자', '예배 이름', '출석\n인원', '가온 ', '나래', '다솜', '특이 사항 (결석, 온라인 참석 등)', '라온', '나래'];
+  const V = [H,
+    [ts('2026-12-06'), '12. 6', 'ㅎ', '주일 2부 대예배', 2, 'O', '', 'O', '', '', ''],
+    [ts('2026-12-06') - 0.1, '12. 6', 'ㅎ', '주일 2부 대예배', 1, 'O', '', '', '', '', ''],   // 같은 예배 앞 줄 — 늦게 적은 줄이 이김
+    [ts('2026-12-05'), ts('2026-12-05') - 0.5, 'ㅎ', '금요 예배', 1, '', 'o', '', '온라인', 'O', 'O'],
+    [ts('2026-11-30'), '11. 29', 'ㅎ', '라이프라인 예배', 1, '', '', '', '', 'O', ''],
+    [ts('2026-11-21'), '11. 21', 'ㅎ', '특별예배', 1, 'O', '', '', '', '', ''],
+    [ts('2026-11-21'), '11. 21', 'ㅎ', '수요 기도회', 1, 'O', '', '', '', '', ''],   // 모르는 예배 = 뺌(짐작 ✗)
+    [ts('2026-11-21'), '', 'ㅎ', '주일 1부 대예배', 1, 'O', '', '', '', '', '']];      // 날짜 없음 = 뺌
+  const L = A.bsAttParse(V);
+  sc.eq('(71) 한 사람 · 한 예배 = 한 줄 · 늦게 적은 줄이 이김 · 이름 끝 빈칸 걷음 · 같은 이름 칸 둘은 첫 칸 · 모르는 예배 · 날짜 없음 뺌',
+    L.map(a => [a.date, a.name, a.svc]).sort((x, y) => (x.join() < y.join() ? -1 : 1)),
+    [['2026-11-21', '가온', '부산 특별예배'], ['2026-11-29', '라온', '부산 라이프라인'], ['2026-12-05', '나래', '부산 금요'], ['2026-12-05', '라온', '부산 금요'], ['2026-12-06', '가온', '부산 주일 2부'], ['2026-12-06', '다솜', '부산 주일 2부']]);
+  sc.eq('(71) 보기만 표지(bs) · id 는 bs: 로 시작(출석 탭 id 와 안 겹침) · 결석 줄 아님 · 최근 것 먼저', [L.every(a => a.bs === true && /^bs:/.test(a.id) && !a.abs), L[0].date], [true, '2026-12-06']);
+  sc.eq('(71) 예배 이름 → 부산 갈래', ['금요 예배', '주일 1부 대예배', '주일 2부 대예배', '라이프라인 예배', '특별예배', '수요'].map(A.bsSvcName), ['부산 금요', '부산 주일 1부', '부산 주일 2부', '부산 라이프라인', '부산 특별예배', '']);
+  sc.eq('(71) 머리줄이 다르면(타임스탬프 · 예배 날짜 · 예배 이름) 아무것도 안 읽음 · 빈 값', [A.bsAttParse([['이름', '날짜'], [1, 2]]).length, A.bsAttParse(null).length, A.bsAttParse([]).length], [0, 0, 0]);
+  sc.eq('(71) 섞인 목록에 넣어도 출석 셈에 들어감(attendOf) — 결석으로 안 셈', A.attendOf(L, '가온').length, 2);
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
+  sc.eq('(71) 화면: 시트 id 는 계정 rota/{uid}/gs/src 의 att(코드에 박지 않음) · 쓰기 없음 · 사람 페이지 · 한눈에만 합침 · 부산 줄은 누를 수 없는 줄',
+    [/DB\.doc\('rota\/' \+ USER\.uid \+ '\/gs\/src'\)\.get\(\)/.test(UI), /function bsLoad[\s\S]{0,1500}?(\.set\(|\.update\(|method: 'POST'|method: 'PUT')/.test(UI), /const att = attendOf\(ATB\(\), n\)/.test(UI), /attend: ATBK\(\)/.test(UI), /a\.bs \? '<div class="tlx bsrow/.test(UI), /['"`][\w-]{40,46}['"`]/.test(UI.slice(UI.indexOf('function bsLoad'), UI.indexOf('function bsLoad') + 2000))],
+    [true, false, true, true, true, false]);
 }
 
 sc.done();
