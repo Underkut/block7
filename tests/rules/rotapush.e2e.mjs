@@ -1,6 +1,6 @@
 // 교역자 로테이션 알림 서버(wallet-functions/src/rotapush.js, 1123-B B4)를 Firestore 에뮬레이터에 붙여 실제로 돌린다.
 // 로그인 토큰 확인 · 푸시 보내기(FCM)만 가짜로 바꾼다 — 데이터베이스 읽기 · 쓰기 · 트랜잭션 · 질문은 진짜.
-// 이름 · 이메일은 지어낸 것. 시계는 서버의 시험 고리(_clock)로 2026-12-05(토) 저녁에. ⑤ 는 내 자리 변경 알림(1128 F1) + 종 기록(1207-R R6b) · ⑥ 은 부산 불가한 날 알림(1130 ⑨-2).
+// 이름 · 이메일은 지어낸 것. 시계는 서버의 시험 고리(_clock)로 2026-12-05(토) 저녁에. ⑤ 는 내 자리 변경 알림(1128 F1) + 종 기록(1207-R R6b) · ⑥ 은 부산 불가한 날 알림(1130 ⑨-2) · ⑦ 은 출석부 입력 알림(1204 ⑤ — 시트 읽기 attread.gen 만 가짜).
 //   cd tests/rules && npx firebase emulators:exec --only firestore --project demo-rota "node rotapush.e2e.mjs"
 //   (먼저 wallet-functions/src 에서 npm install)
 import { createRequire } from 'module';
@@ -16,6 +16,9 @@ const sent = [];
 const stub = (id, exp) => { const f = require.resolve(id); require.cache[f] = { id: f, filename: f, loaded: true, exports: exp }; };
 stub('firebase-admin/auth', { getAuth: () => ({ verifyIdToken: async (t) => { const o = JSON.parse(t); if (!o.uid) throw new Error('bad'); return o; } }) });
 stub('firebase-admin/messaging', { getMessaging: () => ({ sendEachForMulticast: async (m) => { sent.push(m); return { successCount: m.tokens.filter(t => t !== 'dead').length, responses: m.tokens.map(t => (t === 'dead' ? { error: { code: 'messaging/registration-token-not-registered' } } : {})) }; } }) });
+// 출석부 시트 읽기(1204 ⑤) — rotaAtt 와 같은 읽기 코드(attread.gen.js)만 가짜로: 구글 열쇠 · 시트 대신 정해 둔 줄(이름 칸 n 까지 — 서버가 버리는지 봄)
+const ATT = { recs: [], calls: 0 };
+stub(path.join(SRC, 'attread.gen.js'), () => ({ window: async (owner, from, to) => { ATT.calls++; return ATT.recs.filter(x => x.d >= from && x.d <= to); } }));
 const { initializeApp } = require('firebase-admin/app');
 initializeApp({ projectId: process.env.GCLOUD_PROJECT || 'demo-rota' });
 const { getFirestore } = require('firebase-admin/firestore');
@@ -194,6 +197,39 @@ r = await call(tok(HB, 'hb@ex.com'), '/team', { team: HB });
 eq('⑥ HB 현황 /team: 이메일 · 켜짐만(주인 빼고)', [r.code, r.body.list], [200, [{ email: 'staff@ex.com', on: true }]]);
 r = await call(STK, '/team', { team: HB });
 eq('⑥ 교역자의 /team → 403', r.code, 403);
+
+console.log('\n⑦ 출석부 입력 알림 (1204 ⑤) — 책 문서 맨 위 attAt(HB 앱이 책과 같은 쓰기로 적은 꼴) · 5분마다만 · 같은 때 한 번 · 이름 없는 기록');
+const book4 = { people: [{ id: 'p1', name: '가목사', email: 'staff@ex.com', at: 1 }, { id: 'p0', name: '주인', email: 'hb@ex.com', at: 1 }],
+  visits: [{ id: 'v|2027-01-17', date: '2027-01-17', who: ['p1'], days: '금토일', at: 1 }] };
+await db.doc(`rota/${HB}`).set({ b18: book4, attAt: R.baNextAlarm(book4, Date.parse('2027-01-17T08:00:00+09:00')) }, { merge: true });
+ATT.recs = [{ d: '2027-01-15', k: 'F', n: ['지어낸이'], ts: 1, t: '' }];
+const attSent = () => sent.filter(m => /^rota-at[tw]-/.test(m.webpush.notification.tag));   // 교역자 rota-att- · HB rota-atw-
+const book4Before = JSON.stringify((await doc(`rota/${HB}`)).b18);
+NOW = Date.parse('2027-01-17T09:17:00+09:00'); let n7 = attSent().length; await P.rotaDue();
+eq('⑦ 5분 틱이 아니면 아무것도 안 읽음 · 때 전이면 안 보냄', [attSent().length - n7, ATT.calls], [0, 0]);
+NOW = Date.parse('2027-01-17T09:20:30+09:00'); await Promise.all([P.rotaDue(), P.rotaAttAlarm()]);   // 틱이 겹쳐도
+let g7 = attSent().slice(n7);
+eq('⑦ 1부 1차(09:20): 담당 교역자 한 통 + HB 께 보냈다는 한 통(틱이 겹쳐도) · 글에 성도 이름 없음 · 누르면 그 예배 출석 판 / 현황판',
+  [g7.map(m => [m.tokens, m.notification.title, m.webpush.fcmOptions.link]), /지어낸이/.test(JSON.stringify(g7)), ATT.calls],
+  [[[['tokA'], '출석부 미작성 1건', 'https://sweeter.my/rotation/?ba=2027-01-17.1'], [['hb:tok:1'], '가목사 교역자에게 알림을 보냈습니다', 'https://sweeter.my/rotation/?atw=2027-01-17']], false, 1]);
+let hb7 = await doc(`rotapush/${HB}`), top7 = await doc(`rota/${HB}`);
+eq('⑦ 기록 rotapush/{HB}.atl — 때 id · 빈 예배 · 사람 id · 보냈나만(이름 · 이메일 · 글 없음) · 책은 attAt 만 다음 때(09:50)로',
+  [hb7.atl, /가목사|staff@|지어낸이|미작성/.test(JSON.stringify(hb7.atl)), JSON.stringify(top7.b18) === book4Before, top7.attAt === Date.parse('2027-01-17T09:50:00+09:00')],
+  [{ '2027-01-17': [{ id: '2027-01-17|1|1', at: Date.parse('2027-01-17T09:20:00+09:00'), n: '1', m: ['2027-01-17|1'], to: [{ p: 'p1', ok: 1 }] }] }, false, true, true]);
+NOW = Date.parse('2027-01-17T09:25:10+09:00'); n7 = attSent().length; let c7 = ATT.calls; await P.rotaDue();
+eq('⑦ 다음 틱(다음 때 전) → 안 읽고 안 보냄', [attSent().length - n7, ATT.calls - c7], [0, 0]);
+await db.doc(`rota/${HB}`).set({ attAt: Date.parse('2027-01-17T09:20:00+09:00') }, { merge: true });   // 낡은 기기가 지난 때를 다시 적어도
+NOW = Date.parse('2027-01-17T09:30:00+09:00'); await P.rotaDue();
+eq('⑦ 같은 때는 두 번 안 감(기록으로 막음) · attAt 은 다시 다음 때로', [attSent().length - n7, (await doc(`rota/${HB}`)).attAt === Date.parse('2027-01-17T09:50:00+09:00')], [0, true]);
+ATT.recs.push({ d: '2027-01-17', k: '1', n: ['지어낸이'], ts: 2, t: '' });   // 교역자가 1부를 적음
+NOW = Date.parse('2027-01-17T09:50:20+09:00'); await P.rotaDue();
+eq('⑦ 다 적었으면 1부 2차는 안 감 · 기록도 안 늘어남 · 다음 때 = 2부 1차(11:40)', [attSent().length - n7, (await doc(`rotapush/${HB}`)).atl['2027-01-17'].length, (await doc(`rota/${HB}`)).attAt === Date.parse('2027-01-17T11:40:00+09:00')], [0, 1, true]);
+NOW = Date.parse('2027-01-17T12:45:00+09:00'); await db.doc(`rota/${HB}`).set({ attAt: Date.parse('2027-01-17T12:10:00+09:00') }, { merge: true }); await P.rotaDue();
+eq('⑦ 30분 넘게 늦은 때는 버림(서버가 멈췄다 돌아와도 몰려 오지 않게)', attSent().length - n7, 0);
+r = await call(tok(HB, 'hb@ex.com'), '/attlog', { team: HB });
+eq('⑦ HB 현황판 /attlog: 기록 + 켜짐(주인 빼고)', [r.code, Object.keys(r.body.atl), r.body.list], [200, ['2027-01-17'], [{ email: 'staff@ex.com', on: true }]]);
+r = await call(STK, '/attlog', { team: HB });
+eq('⑦ 교역자의 /attlog → 403', r.code, 403);
 
 P._clock(null);
 console.log(`\n결과: 통과 ${pass} / 실패 ${fail}`);

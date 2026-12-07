@@ -19,6 +19,11 @@
  * rotaNob()  rotaDue 끝에 함께 — 불가한 날 알림(1130 ⑨-2 · R7). 날마다 10시 창(10분)에서만 rotapush where on == true 를 묻고,
  *   팀 책 · 그분 staff 칸을 읽어 아직인 분께만 한 통(부산 = 월요일 · 분당 = 여는 날 · 마감 전날, 같은 날 한 번 — rotapush 문서 nob). 창 밖 틱은 아무것도 읽지 않는다.
  * /team     HB(주인)만 — 그 팀 rotapush 의 이메일 · 켜짐(현황판 '알림 안 켠 분').
+ * rotaAttAlarm()  rotaDue 끝에 함께 — 출석부 입력 알림(1204 ⑤). **5분마다만** rota where attAt <= 지금 을 attAt 칸만 묻는다(없으면 끝).
+ *   attAt = 다음 알림 때(R.baNextAlarm) — HB 앱 cloudSave 가 책과 같은 쓰기로 · 이 서버가 걸린 책을 읽을 때 · 불가한 날 창(날마다 10시)에 맞춘다.
+ *   걸린 책만 트랜잭션으로 한 번 읽어 attAt 을 다음 때로 옮긴 뒤(틱이 겹쳐도 한 번) 그 부산 일정 날짜 창만 시트에서 읽는다 — rotaAtt 와 같은 코드(attread.gen.js).
+ *   안 적힌 예배가 있으면 담당 교역자께 한 통 + HB 께 '보냈습니다'(2-3-1). 같은 때는 한 번 — 기록 rotapush/{HB}.atl(때 id · 빈 예배 갈래 · 받는 분 사람 id · 보냈나만).
+ * /attlog   HB(주인)만 — 그 기록(atl)과 팀 켜짐(현황판 '출석부 알림').
  * ⚠️ BLOCK7 알림(b7push · users/{uid}/pushTokens)과 섞지 않는다 — 등록 번호는 rotapush/{uid} 에 따로, 워커도 /rotation/sw.js 따로.
  * ⚠️ rotapush/{uid} 는 보안 규칙에 없다(서버만). 책 · 시트 표 · 프리셋은 **읽기만** 한다.
  */
@@ -27,6 +32,8 @@ const { getFirestore, FieldValue, FieldPath } = require("firebase-admin/firestor
 const { getAuth } = require("firebase-admin/auth");
 const { getMessaging } = require("firebase-admin/messaging");
 const C = require("./rotapush-core");
+const [GCID, GCSEC] = require("./carepush").SECRETS;   // 구글 비밀 둘(심방 알림과 같은 것 — studyTick 이 이미 묶음)
+const RD = require("./attread.gen")({ db: () => getFirestore(), core: require("./attsheet-core.gen"), cid: () => GCID.value(), csec: () => GCSEC.value() });
 const R = C.R;
 
 const REGION = "asia-northeast3";
@@ -93,6 +100,7 @@ exports.rotaDue = async function rotaDue() {
   }
   await rotaChg(now).catch((e) => console.warn("rotaChg", e.message));
   await rotaNob(now).catch((e) => console.warn("rotaNob", e.message));
+  await rotaAttAlarm(now).catch((e) => console.warn("rotaAttAlarm", e.message));
 };
 // 불가한 날 알림 (1130 ⑨-2 · R7) — 날마다 10시 창(10분) 안에서만 읽는다(사람마다 하루 한 번 — 본 날 열쇠). 그 밖의 틱은 아무것도 안 읽음(R.nobRemind 는 셈만)
 async function nobOne(uid, d, rem, now, tops) {
@@ -116,6 +124,12 @@ async function rotaNob(now) {
   const tops = {};
   for (const x of qs.docs) {
     try { await nobOne(x.id, x.data(), rem, now, tops); } catch (e) { console.warn("rotaNob run", x.id.slice(0, 6), e.message); }
+  }
+  // 출석부 알림 다음 때(1204 ⑤) — 이미 읽은 책으로 하루 한 번 맞춘다(처음 올린 뒤 · 앱이 오래 저장하지 않아도 이어지게). 새로 읽지 않는다
+  for (const team of Object.keys(tops)) {
+    try { const top = await tops[team]; if (!top) continue; const nx = R.baNextAlarm(R.pickDoc(null, top).book, now), tref = db().doc(`rota/${team}`);
+      if ((top.attAt == null ? null : top.attAt) !== nx) await tref.update({ attAt: nx == null ? FieldValue.delete() : nx }); }
+    catch (e) { console.warn("rotaNob attAt", team.slice(0, 6), e.message); }
   }
 }
 exports.rotaNob = () => rotaNob(clock());
@@ -154,6 +168,47 @@ async function rotaChg(now) {
   }
 }
 exports.rotaChg = () => rotaChg(clock());
+
+// 출석부 입력 알림 (1204 ⑤) — 5분마다만 묻고, 걸린 책만 읽는다
+async function rotaAttAlarm(now) {
+  if (Math.floor(now / 60000) % R.BA_TICK) return;
+  const qs = await db().collection("rota").where("attAt", "<=", now).select("attAt").limit(20).get();
+  for (const d of qs.docs) {
+    try { await attOne(d.id, now); } catch (e) { console.warn("rotaAttAlarm run", d.id.slice(0, 6), e.message); }
+  }
+}
+async function attOne(team, now) {
+  const tref = db().doc(`rota/${team}`);
+  const top = await db().runTransaction(async (tx) => {
+    const s = await tx.get(tref);
+    if (!s.exists || !(s.get("attAt") <= now)) return null;
+    const nx = R.baNextAlarm(R.pickDoc(null, s.data()).book, now);
+    tx.update(tref, { attAt: nx == null ? FieldValue.delete() : nx });   // 먼저 다음 때로 — 틱이 겹쳐도 한 번만
+    return s.data();
+  });
+  if (!top) return;
+  const book = R.pickDoc(null, top).book, due = R.baAlarm(book, now);
+  if (!due.length) return;
+  const subs = (await db().collection("rotapush").where("team", "==", team).get()).docs.map((x) => ({ uid: x.id, d: x.data() }));
+  for (const x of due) {
+    const xs = R.baSvcs(book, x.v).map((s) => s.d).sort(); if (!xs.length) continue;
+    const from = xs[0], to = xs[xs.length - 1];
+    let recs;
+    try { recs = await RD.window(team, from, to); } catch (e) { console.warn("rotaAttAlarm read", team.slice(0, 6), e.code || e.message); continue; }   // 못 읽으면 보내지 않는다(짐작 ✗)
+    const have = R.baHave(null, { cov: [[from, to]], recs: recs.map((r) => ({ d: r.d, k: r.k })) });   // 이름은 여기서 버린다
+    const r = C.attRun(top, book, x, subs, team, have); if (!r.log) continue;
+    const href = ref(team);
+    const go = await db().runTransaction(async (tx) => {   // 같은 때 한 번 — 기록을 먼저 남긴다
+      const s = await tx.get(href), atl = C.attLogAdd(s.exists ? s.get("atl") : null, x.v.date, r.log, now);
+      if (!atl) return false;
+      if (s.exists) tx.update(href, { atl }); else tx.set(href, { team, atl });
+      return true;
+    });
+    if (!go) continue;
+    for (const o of r.sends) { try { await sendTo(o.uid, o.toks, o.msg); } catch (e) { console.warn("rotaAttAlarm send", o.uid.slice(0, 6), e.message); } }
+  }
+}
+exports.rotaAttAlarm = () => rotaAttAlarm(clock());
 
 async function whoOf(req) {
   const h = req.headers.authorization || "";
@@ -209,6 +264,12 @@ exports.rotapush = onRequest({ region: REGION, cors: true }, async (req, res) =>
       if (who.uid !== team) { res.status(403).json({ error: "HB 만 볼 수 있습니다" }); return; }
       const subs = (await db().collection("rotapush").where("team", "==", team).get()).docs.map((x) => ({ uid: x.id, d: x.data() }));
       res.json({ list: C.teamList(subs, team) });
+      return;
+    }
+    if (p.endsWith("/attlog")) {   // 현황판 '출석부 알림'(1204 ⑤) — 주인만 · 보낸 기록(이름 없이) · 팀 켜짐
+      if (who.uid !== team) { res.status(403).json({ error: "HB 만 볼 수 있습니다" }); return; }
+      const subs = (await db().collection("rotapush").where("team", "==", team).get()).docs.map((x) => ({ uid: x.id, d: x.data() }));
+      res.json({ atl: d.atl || {}, list: C.teamList(subs, team) });
       return;
     }
     if (p.endsWith("/test")) {

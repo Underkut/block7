@@ -12,6 +12,7 @@
 //   ⑨ 내 자리 변경 알림(1128 F1): 1시간 묶기 · 한 분께 한 통 · 주인 · 팀 밖 · 스위치 끔 · 기기 없음은 안 보냄 · 보내기 전 되돌림 다시 봄 · 먼저 비우고 보냄 · core 한 벌
 //   ⑩ 부산 불가한 날 알림(1130 ⑨-2): 셋째 월요일 · 마감 전날 10시 창 · 아직인 분께만 · 같은 달 같은 때 한 번 · 창 밖은 아무것도 안 읽음 · HB 현황 /team(주인만 · 이메일 · 켜짐만)
 //   ⑪ 종 알림 기록(1207-R R6b): 보낼 사람 = 푸시 켠 분 + 교역자 칸 이메일 · HB 몫 없음 · 남의 변경 안 섞임 · 기록은 bell/{uid} 에 bellAdd 로만
+//   ⑫ 출석부 입력 알림(1204 ⑤): 5분마다만 attAt 칸 묻기 · 걸린 책만 · attAt 먼저 옮김 · 시트는 rotaAtt 와 같은 읽기(attread.gen) · 담당 교역자 + HB 요약 · 같은 때 한 번(rotapush/{HB}.atl) · 이름 · 출석 내용 없음
 //   ⑧ 앱: 메뉴 → 계정 → 내 알림 · 워커 /rotation/sw.js(누르기 처리가 먼저) · 누르면 그 판(?rp=) · 교역자도 씀 · 설정은 서버에만(책 · ui · staff 안 씀)
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -128,8 +129,9 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
   console.log('\n⑦ 서버가 하는 일');
   const writes = SRV.split('\n').filter(l => /\.(set|update)\(/.test(l));
   const CHG_CLEAR = 'tx.update(tref, { chg: FieldValue.delete(), chgAt: FieldValue.delete() });';   // 내 자리 변경 알림(1128 F1) — 책 문서에서는 기록 두 칸을 비우기만
-  sc.eq('⑦ 쓰는 곳은 rotapush/{uid}(ref(…)) + 책 문서의 chg · chgAt 비우기 한 줄 + 종 기록 bell/{uid}(R6b) 뿐 — 책 · 시트 표 · 프리셋 · users 에 안 씀 · 문서 지우기 없음',
-    [writes.length >= 7, writes.every(l => /ref\((uid|who\.uid|s\.uid)\)\.(set|update)\(|tx\.update\(ref\(uid\)|tx\.set\(bref, R\.bellAdd\(/.test(l) || l.trim().startsWith(CHG_CLEAR)), writes.filter(l => l.includes('tref')).length, /\)\.delete\(\)/.test(SRV.replace(/FieldValue\.delete\(\)/g, ''))], [true, true, 1, false]);
+  const ATT_AT = /(tx\.update\(tref, |await tref\.update\()\{ attAt: nx == null \? FieldValue\.delete\(\) : nx \}\)/, ATL = /tx\.(update|set)\(href, \{ (team, )?atl \}\)/;   // 출석부 알림(1204 ⑤) — 책 문서에는 다음 때 한 칸 · 기록은 rotapush/{HB}.atl
+  sc.eq('⑦ 쓰는 곳은 rotapush/{uid}(ref(…)) + 책 문서의 chg · chgAt 비우기 한 줄 + attAt(다음 출석부 알림 때) 두 줄 + 종 기록 bell/{uid}(R6b) 뿐 — 책 · 시트 표 · 프리셋 · users 에 안 씀 · 문서 지우기 없음',
+    [writes.length >= 7, writes.every(l => /ref\((uid|who\.uid|s\.uid)\)\.(set|update)\(|tx\.update\(ref\(uid\)|tx\.set\(bref, R\.bellAdd\(/.test(l) || l.trim().startsWith(CHG_CLEAR) || ATT_AT.test(l) || ATL.test(l)), writes.filter(l => l.includes('tref')).length, /\)\.delete\(\)/.test(SRV.replace(/FieldValue\.delete\(\)/g, ''))], [true, true, 3, false]);
   const code = x => x.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
   sc.eq('⑦ BLOCK7 알림과 안 섞임(users · pushTokens · b7plan 없음 — 주석 빼고 코드에서) · rota 는 읽기만', [/users\/|pushTokens|b7plan/.test(code(SRV + CORE)), /doc\(`rota\/[^`]*`\)\.(set|update|delete)/.test(SRV)], [false, false]);
   sc.eq('⑦ 1분 틱(studyTick)에 얹음 · 함수 rotapush 내보냄 · 1분마다 at <= 지금 만 물음', [/require\("\.\/rotapush"\)\.rotaDue\(\)/.test(TICK), /exports\.rotapush = require\("\.\/rotapush"\)\.rotapush/.test(IDX), /where\("at", "<=", now\)/.test(SRV)], [true, true, true]);
@@ -215,7 +217,7 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
       [['2027-01|open', 'x', '2026-12-07'], 14, ['2026-12-07']]);
     sc.eq('⑩ HB 현황 /team: 이메일 · 켜짐만(주인 빼고 · 등록 번호 · 설정 안 내보냄)', J(C.teamList([{ uid: TEAM, d: sub('hb@ex.com') }, { uid: 'u1', d: sub('Na@ex.com') }, { uid: 'u2', d: sub('ga@ex.com', { on: false }) }, { uid: 'u3', d: sub('da@ex.com', { tokens: {} }) }], TEAM)),
       [{ email: 'da@ex.com', on: false }, { email: 'ga@ex.com', on: false }, { email: 'na@ex.com', on: true }]);
-    const nb = SRV.slice(SRV.indexOf('async function nobOne'), SRV.indexOf('exports.rotaNob'));
+    const nb = SRV.slice(SRV.indexOf('async function nobOne'), SRV.indexOf('// 출석부 알림 다음 때'));
     sc.eq('⑩ 서버: rotaDue 끝에 · 창이 아니면 아무것도 안 읽음(nobRemind 먼저) · 켠 분만 물음 · 책은 팀마다 한 번 · 그분 staff 칸 읽기만 · 열쇠를 트랜잭션으로 먼저 남기고 보냄 · rotapush 말고는 안 씀',
       [/await rotaNob\(now\)/.test(SRV), nb.indexOf('R.nobRemind(now); if (!rem) return;') > 0 && nb.indexOf('R.nobRemind(now)') < nb.indexOf('collection("rotapush")'), /where\("on", "==", true\)/.test(nb),
        /tops\[team\] = tops\[team\] \|\|/.test(nb), /doc\(`rota\/\$\{team\}\/staff\/\$\{uid\}`\)\.get\(\)/.test(nb), nb.indexOf('tx.update(ref(uid), { nob:') < nb.indexOf('sendTo(uid'),
@@ -223,6 +225,49 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
     const tm = SRV.slice(SRV.indexOf('p.endsWith("/team")'), SRV.indexOf('p.endsWith("/test")'));
     sc.eq('⑩ /team 은 팀 확인 뒤 · 주인만 · 판단은 core 한 벌(nob… 서버에 따로 없음) · gen 에 nob…', [SRV.indexOf('p.endsWith("/team")') > SRV.indexOf('teamCheck(who, team)'), /who\.uid !== team/.test(tm),
       /function nob(Remind|Need|Msg)\b/.test(SRV + CORE), ['nobRemind', 'nobNeed', 'nobMsg', 'nobHorizon', 'pnoDue'].every(k => typeof R[k] === 'function')], [true, true, false, true]);
+  }
+
+  console.log('\n⑫ 출석부 입력 알림 (1204 ⑤)');
+  {
+    const TEAM = 'hbTeam001', ms2 = s => Date.parse(s + ':00+09:00');
+    const P = [{ id: 'pa', name: '가교역', email: 'ga@ex.com', at: 1 }, { id: 'pb', name: '나교역', email: 'na@ex.com', at: 1 }, { id: 'ph', name: '하주인', email: 'hb@ex.com', at: 1 }];
+    const book = R.normBook({ people: P, visits: [{ id: 'v|2026-12-13', who: ['pa', 'pb'], days: '금토일', at: 1 }, { id: 'v|2026-12-20', who: ['ph'], days: '금토일', at: 1 }] });
+    const top = { team: ['ga@ex.com', 'na@ex.com'], b18: book };
+    const sub = (uid, email, o) => ({ uid, d: Object.assign({ team: TEAM, email, ok: true, on: true, tokens: { ['t-' + uid]: { at: 1 } } }, o || {}) });
+    const subs = [sub(TEAM, 'hb@ex.com'), sub('ua', 'ga@ex.com'), sub('ub', 'na@ex.com', { on: false })];
+    const have = R.baHave(null, { cov: [['2026-12-11', '2026-12-13']], recs: [{ d: '2026-12-11', k: 'F' }] });
+    const NOW = ms2('2026-12-13T12:15'), due = R.baAlarm(book, NOW);
+    sc.eq('⑫ core 한 벌 — gen 에 ba… · 서버에 같은 판단을 다시 쓰지 않음', [['baSlots', 'baAlarm', 'baNextAlarm', 'baAlarmMiss', 'baAlarmMsg', 'baHbMsg', 'baHave', 'baSvcs'].every(k => typeof R[k] === 'function'),
+      /function ba(Slots|Alarm|NextAlarm|AlarmMsg|HbMsg)\b/.test(SRV + CORE), /R\.baAlarmMiss\(/.test(CORE) && /R\.baAlarmMsg\(/.test(CORE) && /R\.baHbMsg\(/.test(CORE)], [true, false, true]);
+    const r = C.attRun(top, book, due[0], subs, TEAM, have);
+    sc.eq('⑫ 2부 2차(12:10) — 켠 담당 교역자 한 분 + HB 요약 · 꺼진 분은 못 보냄으로 · 기록 = 때 id · 빈 예배 · 받는 분 id · 보냈나',
+      [due.length, r.sends.map(x => x.uid + ':' + x.toks.join()), r.sends[0].msg.title, r.sends[1].msg.title, J(r.log)],
+      [1, ['ua:t-ua', TEAM + ':t-' + TEAM], '출석부 미작성 2건', '가교역 교역자에게 알림을 보냈습니다', { id: due[0].slot.id, at: due[0].slot.at, n: '2', m: ['2026-12-13|1', '2026-12-13|2'], to: [{ p: 'pa', ok: 1 }, { p: 'pb', ok: 0 }] }]);
+    sc.eq('⑫ HB 요약에 못 보낸 분도 적힘 · 교역자 글에 성도 이름 · 출석 내용 없음(예배 이름만)', [/나교역/.test(r.sends[1].msg.body + r.sends[1].msg.title), /가온|나래|명|출석함/.test(JSON.stringify(r.sends[0].msg))], [true, false]);
+    const all = R.baHave(null, { cov: [['2026-12-11', '2026-12-13']], recs: ['F', '1', '2'].map(k => ({ d: k === 'F' ? '2026-12-11' : '2026-12-13', k })) });
+    sc.eq('⑫ 다 적혔으면 안 보냄 · 모르면(시트 창 밖) 안 보냄 · 기록도 없음', [J(C.attRun(top, book, due[0], subs, TEAM, all)), J(C.attRun(top, book, due[0], subs, TEAM, () => -1))], [{ sends: [], log: null }, { sends: [], log: null }]);
+    const sub2 = [subs[0], sub('ua', 'ga@ex.com', { ok: false }), sub('ux', 'zz@ex.com')];
+    sc.eq('⑫ 팀 밖 · 확인 안 된 이메일은 안 보냄(HB 요약에 \'켜지 않았습니다\')', [C.attRun(top, book, due[0], sub2, TEAM, have).sends.map(x => x.uid), C.attRun(top, book, due[0], sub2, TEAM, have).sends[0].msg.title],
+      [[TEAM], '가교역 교역자 · 나교역 교역자는 알림을 켜지 않았습니다']);
+    const due2 = R.baAlarm(book, ms2('2026-12-20T12:15')), r2 = C.attRun(top, book, due2[0], subs, TEAM, () => 0);
+    sc.eq('⑫ HB 가 담당이면 HB 는 교역자 글 한 통만(요약 ✗)', [r2.sends.length, r2.sends[0].uid, r2.sends[0].msg.title], [1, TEAM, '출석부 미작성 3건']);
+    const atl = C.attLogAdd(null, '2026-12-13', r.log, NOW);
+    sc.eq('⑫ 같은 때 한 번 — 두 번째는 null · 21일 지난 일정 걷음 · 일정마다 40줄', [Object.keys(atl), C.attLogAdd(atl, '2026-12-13', r.log, NOW),
+      Object.keys(C.attLogAdd({ '2026-11-01': [{ id: 'x' }], '2026-12-06': [{ id: 'y' }] }, '2026-12-13', r.log, NOW)),
+      C.attLogAdd({ '2026-12-13': Array.from({ length: 45 }, (_, i) => ({ id: 'k' + i })) }, '2026-12-13', r.log, NOW)['2026-12-13'].length], [['2026-12-13'], null, ['2026-12-06', '2026-12-13'], 40]);
+    sc.eq('⑫ 기록에 이름 · 이메일 · 글 없음', /가교역|나교역|ga@ex|출석부/.test(JSON.stringify(atl)), false);
+    const fx = SRV.slice(SRV.indexOf('async function rotaAttAlarm'), SRV.indexOf('exports.rotaAttAlarm'));
+    sc.eq('⑫ 서버: rotaDue 끝에 · 5분마다만(BA_TICK 먼저) · attAt 칸만 묻기(select) · 걸린 책만 트랜잭션으로 읽고 attAt 을 먼저 다음 때로 · 그 뒤 시트(attread.gen 한 길)',
+      [/await rotaAttAlarm\(now\)/.test(SRV), fx.indexOf('% R.BA_TICK) return;') > 0 && fx.indexOf('% R.BA_TICK') < fx.indexOf('collection("rota")'), /where\("attAt", "<=", now\)\.select\("attAt"\)/.test(fx),
+       fx.indexOf('tx.update(tref, { attAt:') > 0 && fx.indexOf('tx.update(tref, { attAt:') < fx.indexOf('RD.window('), /require\("\.\/attread\.gen"\)/.test(SRV) && !/spreadsheets|sheets\.googleapis/.test(SRV)],
+      [true, true, true, true, true]);
+    sc.eq('⑫ 서버: 기록을 트랜잭션으로 먼저 남긴 뒤 보냄 · 쓰는 곳 = 책 attAt + rotapush 뿐 · 시트에 안 씀 · 이름은 have 만들 때 버림',
+      [fx.indexOf('C.attLogAdd(') < fx.indexOf('sendTo('), (fx.match(/\.(set|update)\(/g) || []).length, /\.append|values:|batchUpdate/.test(fx), /recs\.map\(\(r\) => \(\{ d: r\.d, k: r\.k \}\)\)/.test(fx)], [true, 3, false, true]);
+    const tk = SRV.slice(SRV.indexOf('async function rotaNob'), SRV.indexOf('exports.rotaNob'));
+    sc.eq('⑫ 다음 때 맞추기는 불가한 날 창(날마다 10시)에 이미 읽은 책으로 — 새로 안 읽음 · 비밀은 studyTick 이 이미 묶은 구글 둘', [/R\.baNextAlarm\(R\.pickDoc\(null, top\)\.book, now\)/.test(tk), (tk.match(/\.get\(\)/g) || []).length, /require\("\.\/carepush"\)\.SECRETS/.test(SRV) && /secrets: require\("\.\/carepush"\)\.SECRETS/.test(TICK)],
+      [true, 1, true]);
+    const al = SRV.slice(SRV.indexOf('p.endsWith("/attlog")'), SRV.indexOf('p.endsWith("/test")'));
+    sc.eq('⑫ /attlog 는 팀 확인 뒤 · 주인만 · 기록 + 켜짐만', [SRV.indexOf('p.endsWith("/attlog")') > SRV.indexOf('teamCheck(who, team)'), /who\.uid !== team/.test(al), /atl: d\.atl \|\| \{\}, list: C\.teamList\(/.test(al)], [true, true, true]);
   }
 
   console.log('\n⑧ 앱');

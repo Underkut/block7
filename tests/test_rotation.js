@@ -100,7 +100,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   NOB_LEAD_D, NOB_TRAIN_M, PNO_WIN, ymEnd, pnoId, bnokId, normPno, normBnok, normPnw, pnoRec, pnoOn, pnoTargets, nobHorizon, nobThru, nobAhead, nobThruPut, pnoWin, pnoOpen, pnoDue, pnoState, pnoStatus, pnoBand, pnoWinPut, nobDowAll,
   STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay,
   BELL_DAYS, BELL_MAX, BELL_NEW, bellCard, bellNorm, bellAdd, bellShort, bellCards, bellUnread, bellBadge, bellTabs, bellNewOf, bellRead,
-  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baNote, baNoteSend, BA_NOTE_MAX, baPre, baOn, baTap, baSet, baDelta, baDayOk, baLast, BA_WIN_DEF, baNames, baTop, baPlan, baSvcs, baHave, baMissing, attReadResp, attModel, attDemo, stayDates };`, ctx);
+  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baNote, baNoteSend, BA_NOTE_MAX, baPre, baOn, baTap, baSet, baDelta, baDayOk, baLast, BA_WIN_DEF, baNames, baTop, baPlan, baSvcs, baHave, baMissing, BA_START, BA_REM, BA_AFTER, BA_ALATE, BA_TICK, baStartMs, baStarted, baGap, baSlots, baAlarm, baNextAlarm, baAlarmMiss, baAlarmMsg, baHbMsg, baLinkRead, baWhenTxt, rpMs, attReadResp, attModel, attDemo, stayDates };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -4485,6 +4485,53 @@ console.log('\n(1207-3) 부산 캠퍼스 출석 입력 — 이미 적힌 분 · 
       (ui.match(/if \(FB\.teamLater\) setTimeout\(\(\) => FB\.teamLater && FB\.teamLater\(\), 0\)/g) || []).length, /setTimeout\(\(\) => \{ if \(FB\.teamLater && FB\.user === u\) FB\.teamLater\(\); \}, 15000\)/.test(init),
       /function stopListen\(\) \{[^\n]*FB\.teamLater = null;/.test(ui), /e\.code === 'permission-denied' && lsGet\(memo, null\) === null\) \{ lsSet\(memo, ''\); return ''; \}/.test(ui), /\['q', '팀 확인'\]/.test(ui)],
     [true, 2, true, true, true, true]);
+}
+
+
+console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은 예배 한 줄 · 미작성 종합 · 글 · 받는 곳 · 다음 때');
+{
+  const ms = s => Date.parse(s + ':00+09:00'), hm = x => new Date(x + 9 * 3600e3).toISOString().slice(5, 16).replace('T', ' ');
+  const bk = A.normBook({ people: [{ id: 'p1', name: '가온', email: 'a@x.kr', at: 1 }, { id: 'p2', name: '나래', at: 1 }],
+    visits: [{ id: 'v|2026-12-13', who: ['p1'], days: '금토일', at: 1 }, { id: 'v|2026-12-20', who: [], days: '금토일', at: 1 },
+      { id: 'v|2027-01-10', who: ['p2'], days: '금토일', evs: [{ d: '2027-01-09', n: '성탄 집회', t: '19:00', m: 'staff' }, { d: '2027-01-08', n: '성탄 예배', t: '오전' }], at: 1 }] });
+  const v1 = bk.visits.find(v => v.date === '2026-12-13'), v2 = bk.visits.find(v => v.date === '2026-12-20'), v3 = bk.visits.find(v => v.date === '2027-01-10');
+  sc.eq('(1204 ⑤) 시작 시각(HB 12/8) 금요 20:00 · 1부 8:20 · 2부 10:40 · 라이프라인 18:00 · 특별은 예배 칸 때(HH:MM 만)',
+    [J(A.BA_START), hm(A.baStartMs({ d: '2027-01-09', k: 'X', t: '19:00' })), hm(A.baStartMs({ d: '2027-01-08', k: 'X' }))], [{ 1: '08:20', 2: '10:40', F: '20:00', L: '18:00' }, '01-09 19:00', '01-08 23:59']);
+  sc.eq('(1204 ⑤) 특별예배 시각 글 — HH:MM 만 싣고 \'오전\' 같은 말은 짐작 ✗', A.baSvcs(bk, v3).filter(x => x.k === 'X').map(x => x.n + '|' + (x.t || '')), ['성탄 예배|', '성탄 집회|19:00']);
+  const sl = A.baSlots(bk, v1).map(o => hm(o.at) + ' ' + o.k + o.n);
+  sc.eq('(1204 ⑤) 시각표 — 금 1 · 2차(+1:30 · 2:30) · 토 10 · 14 · 22 · 1부(+1 · +1:30) · 1부 뒤 없음 · 2부 · 주일 15 · 17 · LL · 23:05 · 월 0:05 · 10 · 14 · 17 · 화 10',
+    sl, ['12-11 21:30 F1', '12-11 22:30 F2', '12-12 10:00 Fa1', '12-12 14:00 Fa2', '12-12 22:00 Fa3', '12-13 09:20 11', '12-13 09:50 12', '12-13 11:40 21', '12-13 12:10 22',
+      '12-13 15:00 2a1', '12-13 17:00 2a2', '12-13 19:30 L1', '12-13 20:30 L2', '12-13 23:05 La1', '12-14 00:05 La2', '12-14 10:00 La3', '12-14 14:00 La4', '12-14 17:00 La5', '12-15 10:00 La6']);
+  sc.eq('(1204 ⑤) 담당이 없는 부산 일정 = 알림 때 없음', [A.baSlots(bk, v2).length, A.baAlarm(bk, ms('2026-12-18T21:30')).length], [0, 0]);
+  const s3 = A.baSlots(bk, v3).map(o => hm(o.at) + ' ' + o.k + o.n);
+  sc.eq('(1204 ⑤) 다음 예배가 시작하면 앞 예배의 남은 때는 버린다 — 토 19:00 특별 → 금요 토 22시 빠짐 · 특별 1 · 2차 · 다음 날 10시는 1부 뒤라 빠짐 · 시각 없는 특별은 제 때 없음',
+    s3.slice(0, 8), ['01-08 21:30 F1', '01-08 22:30 F2', '01-09 10:00 Fa1', '01-09 14:00 Fa2', '01-09 20:30 X1', '01-09 21:30 X2', '01-10 09:20 11', '01-10 09:50 12']);
+  sc.eq('(1204 ⑤) 지금 보낼 때 — 그 때부터 30분 안 · 가장 늦은 하나 · 30분 넘게 늦으면 버림',
+    [A.baAlarm(bk, ms('2026-12-13T12:15')).map(x => x.v.date + ' ' + hm(x.slot.at)), A.baAlarm(bk, ms('2026-12-13T09:55')).map(x => hm(x.slot.at)), A.baAlarm(bk, ms('2026-12-13T12:45')).length, A.baAlarm(bk, ms('2026-12-13T11:39')).length],
+    [['2026-12-13 12-13 12:10'], ['12-13 09:50'], 0, 0]);
+  sc.eq('(1204 ⑤) 다음 때 = 지금 뒤 가장 이른 때 · 지난 일정 뒤엔 다음 부산 일정 · 없으면 null',
+    [hm(A.baNextAlarm(bk, ms('2026-12-13T12:10'))), hm(A.baNextAlarm(bk, ms('2026-12-15T10:00'))), A.baNextAlarm(bk, ms('2027-01-20T00:00'))], ['12-13 15:00', '01-08 21:30', null]);
+  const st = { cov: [['2026-12-01', '2026-12-15']], recs: [{ d: '2026-12-11', k: 'F', n: ['가온'], ts: 1 }] }, have = A.baHave(null, st);
+  const miss = at => A.baAlarmMiss(bk, v1, ms(at), have).map(x => x.n);
+  sc.eq('(1204 ⑤) 글에 실을 예배 = 그 때까지 시작한 예배 중 안 적힌 것 모두(2부 1 · 2차에 1부 누적 · 적힌 금요는 빠짐)',
+    [miss('2026-12-13T09:20'), miss('2026-12-13T11:40'), miss('2026-12-13T15:00'), miss('2026-12-14T10:00')], [['주일 1부'], ['주일 1부', '주일 2부'], ['주일 1부', '주일 2부'], ['주일 1부', '주일 2부', '라이프라인']]);
+  sc.eq('(1204 ⑤) 모르면(시트 창 밖 -1) 짐작 안 함 · 앱 챙길 것(baMissing)과 같은 판단', [A.baAlarmMiss(bk, v1, ms('2026-12-14T10:00'), () => -1).length,
+    A.baMissing(bk, v1, '2026-12-14', have).list.map(x => x.n).join() === miss('2026-12-14T10:00').join()], [0, true]);
+  const m = A.baAlarmMsg(v1, A.baAlarmMiss(bk, v1, ms('2026-12-13T15:00'), have));
+  sc.eq('(1204 ⑤) 교역자 글 — 제목 건수 · 예배 이름만 · 누르면 가장 앞의 빈 예배 출석 판 · 같은 일정은 같은 tag', J(m),
+    { title: '출석부 미작성 2건', body: '주일 1부 · 주일 2부 출석을 아직 적지 않았습니다.\n누르면 바로 적을 수 있습니다.', link: 'https://sweeter.my/rotation/?ba=2026-12-13.1', tag: 'rota-att-2026-12-13' });
+  sc.eq('(1204 ⑤) 다 적히면 글 없음', A.baAlarmMsg(v1, []), null);
+  sc.eq('(1204 ⑤) HB 글(2-3-1) — 보냄 · 알림 안 켬 · 둘이 섞임 · 누르면 그 일정 현황판',
+    [J(A.baHbMsg(v1, [{ name: '가온', ok: true }], m)), A.baHbMsg(v1, [{ name: '가온', ok: false }], m).title + '|' + A.baHbMsg(v1, [{ name: '가온', ok: false }], m).body, A.baHbMsg(v1, [{ name: '가온', ok: true }, { name: '나래', ok: false }], m).body],
+    [{ title: '가온 교역자에게 알림을 보냈습니다', body: "'출석부 미작성 2건 — 주일 1부 · 주일 2부'", link: 'https://sweeter.my/rotation/?atw=2026-12-13', tag: 'rota-atw-2026-12-13' },
+      "가온 교역자는 알림을 켜지 않았습니다|보내지 못한 글: '출석부 미작성 2건 — 주일 1부 · 주일 2부'", "'출석부 미작성 2건 — 주일 1부 · 주일 2부'\n나래 교역자는 알림을 켜지 않아 보내지 못했습니다"]);
+  sc.eq('(1204 ⑤) 누른 주소 읽기 — ba · atw · attv · 모르는 것', [J(A.baLinkRead('?ba=2026-12-13.1')), J(A.baLinkRead('?x=1&atw=2026-12-13')), J(A.baLinkRead('?attv=1')), A.baLinkRead('?ba=2026-13-40.Q'), A.baLinkRead('')],
+    [{ ba: { d: '2026-12-13', k: '1' } }, { atw: '2026-12-13' }, { attv: true }, null, null]);
+  sc.eq('(1204 ⑤) 알림 때는 모두 5분 단위(서버가 5분마다 묻는다) · 성도 이름 없음', [A.baSlots(bk, v1).every(o => Math.round(o.at / 60000) % A.BA_TICK === 0), /가온|나래/.test(JSON.stringify([m, A.baHbMsg(v1, [{ name: 'x', ok: true }], m)]))], [true, false]);
+  const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+  sc.eq('(1204 ⑤) 앱 — 계정 저장에 다음 알림 때(attAt) · 누른 주소 처리 · 현황판 판 atw · 3-3 여는 함수 한 곳(attOpen)',
+    [/data\.attAt = /.test(ui) && /baNextAlarm\(S\.book, /.test(ui), /\nbaBack\(\);/.test(ui), /atw: paneAtw/.test(ui), (ui.match(/function attOpen\(/g) || []).length, /attOpen\(\)/.test(ui.slice(ui.indexOf('function baBack('), ui.indexOf('function baBack(') + 1500))],
+    [true, true, true, 1, true]);
 }
 
 sc.done();

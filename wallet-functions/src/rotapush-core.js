@@ -140,4 +140,36 @@ function teamList(subs, team) {
   return out.sort((a, b) => (a.email < b.email ? -1 : a.email > b.email ? 1 : 0));
 }
 
-module.exports = { R, CLAIM_MS, teamIdOk, memberOk, tokensOf, runDue, testMsg, fcmOf, statusOf, setPatch, chgDue, chgRun, bellRun, nobSkip, nobDecide, nobKeys, teamList };
+/* 출석부 입력 알림 (1204 ⑤, HB 12/8) — 때 · 글은 앱과 한 벌(R.baAlarm · baAlarmMiss · baAlarmMsg · baHbMsg). 여기는 받는 사람 · 기록만.
+ * book = 팀 책 · due = { v, slot }(R.baAlarm 한 줄) · subs = 그 팀 rotapush 문서들 · have = 서버가 그 부산 일정 날짜 창을 시트에서 읽은 것(R.baHave)
+ *   → { sends:[{ uid, toks, msg }], log | null } — 안 적힌 예배가 없으면 log 도 없다(보낼 것 없음).
+ * 받는 분 = 그 부산 일정 who 의 교역자 중 팀(memberOk)이고 알림을 켠 분. HB 가 담당이면 HB 는 교역자 글만(2-3-1 겹치지 않게).
+ * HB 몫(2-3-1) = 교역자마다 보냈나(ok) — 못 보냈으면 '알림을 켜지 않았습니다'. 기록 log = { id, at, n, m:['날짜|예배'], to:[{ p, ok }] } (이름 · 출석 ✗) */
+function attRun(top, book, due, subs, team, have) {
+  const v = due.v, slot = due.slot, miss = R.baAlarmMiss(book, v, slot.at, have);
+  if (!miss.length) return { sends: [], log: null };
+  const m = R.baAlarmMsg(v, miss), sends = [], who = [], to = [], hb = (subs || []).find((x) => x.uid === team), hbEm = hb && String((hb.d || {}).email || "").toLowerCase();
+  const on = (d) => d && d.on !== false && tokensOf(d).length > 0;
+  for (const pid of v.who || []) {
+    const p = (book.people || []).find((x) => x.id === pid && !x.del); if (!p) continue;
+    const em = String(p.email || "").toLowerCase();
+    const sub = em ? (subs || []).find((x) => String((x.d || {}).email || "").toLowerCase() === em && memberOk(top, { uid: x.uid, email: em, ok: x.uid === team || (x.d || {}).ok === true }, team)) : null;
+    const ok = !!(sub && on(sub.d));
+    if (ok) sends.push({ uid: sub.uid, toks: tokensOf(sub.d), msg: m });
+    to.push({ p: pid, ok: ok ? 1 : 0 });
+    if (!(sub && sub.uid === team) && !(hbEm && em === hbEm)) who.push({ name: p.name || "교역자", ok });
+  }
+  if (hb && on(hb.d) && who.length) sends.push({ uid: team, toks: tokensOf(hb.d), msg: R.baHbMsg(v, who, m) });
+  return { sends, log: { id: slot.id, at: slot.at, n: String(slot.n), m: miss.map((x) => x.d + "|" + x.k), to } };
+}
+// 기록 더하기 — 같은 때(id)가 이미 있으면 null(두 번 안 보냄). 부산 일정마다 40줄 · 21일 지난 일정은 걷음
+const ATL_MAX = 40, ATL_DAYS = 21;
+function attLogAdd(atl, vdate, log, now) {
+  const out = {}, cut = R.rpYmd(now - ATL_DAYS * 864e5);
+  for (const k of Object.keys(atl || {})) if (/^\d{4}-\d\d-\d\d$/.test(k) && k >= cut && Array.isArray(atl[k])) out[k] = atl[k].slice(-ATL_MAX);
+  if ((out[vdate] || []).some((x) => x && x.id === log.id)) return null;
+  out[vdate] = (out[vdate] || []).concat([log]).slice(-ATL_MAX);
+  return out;
+}
+
+module.exports = { attRun, attLogAdd, ATL_MAX, ATL_DAYS, R, CLAIM_MS, teamIdOk, memberOk, tokensOf, runDue, testMsg, fcmOf, statusOf, setPatch, chgDue, chgRun, bellRun, nobSkip, nobDecide, nobKeys, teamList };
