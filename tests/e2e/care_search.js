@@ -46,7 +46,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   // ① 머리줄
   eq('① 머리줄 — 돋보기(사람 찾기) · 붙여 넣기 단추 없음', [await page.$$eval('#app .ph-head [data-act="search"]', x => x.map(e => e.getAttribute('aria-label'))), await page.$$eval('#app .ph-head [data-act="attpaste"]', x => x.length)], [['사람 찾기'], 0]);
   await page.click('#app .ph-head [data-act="search"]'); await page.waitForTimeout(200);
-  eq('① 찾기 칸이 열리고 글자 칸에 커서 · 빈 찾기 = 출석 화면 그대로 · 붙여 넣기는 어디에도 없음', [await page.$$eval('#q', x => x.length), await page.evaluate(() => document.activeElement && document.activeElement.id), await page.$$eval('[data-act="attpaste"]', x => x.length), await page.$$eval('#results .ngbox', x => x.length), await page.$$eval('#results .dhead', x => x.length > 0)], [1, 'q', 0, 1, true]);
+  eq('① 찾기 칸이 열리고 글자 칸에 커서 · 빈 찾기 = 출석 화면 그대로 · 붙여 넣기는 어디에도 없음', [await page.$$eval('#q', x => x.length), await page.evaluate(() => document.activeElement && document.activeElement.id), await page.$$eval('[data-act="attpaste"]', x => x.length), await page.$$eval('#results .ngbox', x => x.length), await page.$$eval('#results .wkh', x => x.length > 0)], [1, 'q', 0, 1, true]);
 
   // ② 찾기
   await type('한 가');

@@ -80,8 +80,8 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   let c = await counts();
   eq('③ 출석 수 · 요즘 안 보이는 분 · 이름 묶음 · 찾기 셈 그대로 — 결석뿐인 마루는 어디에도 안 듦', [c.at, c.ab, c.quiet, c.ng, c.maru], [before.at, 1, before.quiet, before.ng, 0]);
   await page.evaluate(() => { S.layers = []; S.view = 'attend'; render(); }); await wait(300);
-  const day = await page.evaluate(() => { const h = document.querySelector('#app .dhead'); const g = document.querySelector('#app .asv'); return { head: h.textContent.replace(/\s+/g, ' '), n: g.querySelector('.asv-n small').textContent, pr: [...g.querySelectorAll('.an:not(.ab)')].map(e => e.textContent), ab: [...g.querySelectorAll('.an.ab')].map(e => e.textContent), lab: (g.querySelector('.abl') || {}).textContent || '' }; });
-  eq('③ 날짜 목록 — 머리 \'1명 · 결석 1\' · 예배 숫자 1(출석만) · 결석 이름은 \'결석\' 표 뒤', [day.head.includes('1명 · 결석 1'), day.n, day.pr, day.lab, day.ab], [true, '1', ['가온'], '결석', ['마루']]);
+  const day = await page.evaluate(() => { const h = document.querySelector('#app .drail'); const g = document.querySelector('#app .asv'); return { head: h.textContent.replace(/\s+/g, ' '), n: g.querySelector('.asv-n small').textContent, pr: [...g.querySelectorAll('.an:not(.ab)')].map(e => e.textContent), ab: [...g.querySelectorAll('.an.ab')].map(e => e.textContent), lab: (g.querySelector('.abl') || {}).textContent || '' }; });
+  eq('③ 날짜 목록 — 요일 칸 \'1명 결석 1\' · 예배 숫자 1(출석만) · 결석 이름은 \'결석\' 표 뒤', [/1명.*결석 1/.test(day.head), day.n, day.pr, day.lab, day.ab], [true, '1', ['가온'], '결석', ['마루']]);
 
   // ④ 알약 판 끝 '출석 ›' · '결석 ›'
   const acts = () => page.$$eval('#app .ngpane .ngact', x => x.map(e => e.textContent));
