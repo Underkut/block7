@@ -100,7 +100,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   NOB_LEAD_D, NOB_TRAIN_M, PNO_WIN, ymEnd, pnoId, bnokId, normPno, normBnok, normPnw, pnoRec, pnoOn, pnoTargets, nobHorizon, nobThru, nobAhead, nobThruPut, pnoWin, pnoOpen, pnoDue, pnoState, pnoStatus, pnoBand, pnoWinPut, nobDowAll,
   STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay,
   BELL_DAYS, BELL_MAX, BELL_NEW, bellCard, bellNorm, bellAdd, bellShort, bellCards, bellUnread, bellBadge, bellTabs, bellNewOf, bellRead,
-  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baPre, baOn, baTap, baSet, baDelta, baDayOk, BA_WIN_DEF, baNames, baTop, baPlan, baSvcs, baHave, baMissing, attReadResp, attModel, attDemo, stayDates };`, ctx);
+  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baPre, baOn, baTap, baSet, baDelta, baDayOk, baLast, BA_WIN_DEF, baNames, baTop, baPlan, baSvcs, baHave, baMissing, attReadResp, attModel, attDemo, stayDates };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -4425,6 +4425,14 @@ console.log('\n(1207-3) 부산 캠퍼스 출석 입력 — 이미 적힌 분 · 
     /type="range" data-bawin min="1" max="\$\{BA_WIN\}"/.test(bp), /주 동안<\/span>/.test(bp), /data-baall/.test(bp) && />전체 선택</.test(bp), /baDayOk\(P\.d, x\.k\) \? '' : ' class="off"'/.test(bp),
     /a === 'bakind' && d\.v !== P\.k && !baDayOk\(P\.d, d\.v\)\) \{ toast\(/.test(ui), /if \(!DEMO\) await baLoad\(P\.d, P\.d\);\s*const fresh = baDone\(BA\.st\.recs, P\.d, P\.k\)\.m, pl = baPlan\(fresh, c\.add, delSt\)/.test(ui)],
     [true, true, true, true, true, true, true, true, true, true]);
+  {   // (1207-3 ⑦) 알약 아래 = 마지막 온 날(예배 갈래 무관 · 그 날짜 앞) — 사본 지문 + 읽은 시트 줄
+    const copy = { wk0: '2026-11-01', held: 'ffff00', ppl: [{ n: '가온', a: '0200' }, { n: '나래', a: '1000' }, { n: '다솜', a: '0001' }, { n: '라온', a: '0040' }] };
+    const recs = [{ d: '2026-11-20', k: 'F', n: ['나래'], ts: 1 }, { d: '2026-11-29', k: '2', n: ['다솜'], ts: 1 }, { d: '2026-11-29', k: '2', n: ['가온'], ts: 2 }, { d: '2026-12-06', k: '1', n: ['가온'], ts: 1 }];
+    sc.eq('(1207-3 ⑦) 마지막 온 날 — 금 = 주일 -2일 · 같은 날 · 예배는 늦게 적은 줄 · 그 날짜 당일 · 뒤는 안 셈', J(A.baLast(copy, recs, '2026-12-06')),
+      J({ 가온: '2026-11-29', 나래: '2026-11-20', 다솜: '2026-11-20', 라온: '2026-11-15' }));
+    sc.eq('(1207-3 ⑦) 빈 것 · 틀린 날짜', [A.baLast(null, [], '2026-12-06'), A.baLast(copy, recs, 'x')], [{}, {}]);
+    sc.eq('(1207-3 ⑦) 알약 작은 글 = 마지막 온 날(n/of 셈 ✗)', [/<small>\$\{l\.slice\(0, 4\) === P\.d\.slice\(0, 4\) \? mdOf\(l\)/.test(ui), !/\$\{p\.n\}\/\$\{p\.of\}/.test(ui)], [true, true]);
+  }
   sc.eq('(1207-3) 이름 찾기 · 더하기는 관리자만(isOwner 안에서만 그림)', /const adm = isOwner\(\) \|\| DEMO/.test(ui) && /adm \? `<div class="bksrch/.test(ui), true);
 }
 

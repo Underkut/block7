@@ -91,7 +91,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.evaluate(() => { S.ngTab = 'o'; render(); }); await wait(300);
   eq('④ 다른 묶음(ㅇ)은 고르지 않을 땐 단추 없음', await acts(), []);
   await page.evaluate(() => { msStart('아라'); }); await wait(200);
-  eq('④ 고르기 시작하면 목록 끝에 나타남 · 숫자 · 하단 줄은 \'n분 골랐습니다 · 취소\'', [await acts(), await page.$eval('#msbar', e => e.textContent.replace(/\s+/g, ' ').trim())], [['출석1', '결석1'], '1분 골랐습니다취소']);
+  eq('④ 고르기 시작하면 목록 끝에 나타남 · 숫자 · 하단 줄은 \'n분 골랐습니다 · 취소\'', [await acts(), await page.$eval('#msbar', e => e.textContent.replace(/\s+/g, ' ').trim())], [['출석1', '결석1'], '1명 골랐습니다취소']);
   await page.click('#msbar [data-act="mscancel"]'); await wait(300);
   eq('④ 취소하면 다시 사라짐', await acts(), []);
   await page.evaluate(() => { S.ngTab = 'star'; render(); }); await wait(300);
@@ -105,7 +105,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.click('#app .ngpane [data-act="msabs"]'); await wait();
   q = await lay();
   eq('⑤ \'결석 ›\' → 결석이 켜진 입력 창 · 이름 셋 · 사유 칸 · 선택은 비움', [q.title, q.pill, await page.evaluate(() => topLayer().form.name), q.why, await page.evaluate(() => S.ms.length)], ['결석했어요', 'true', '하늘, 나래, 가온', true, 0]);
-  eq('⑤ 여럿이면 \'모두 결석으로 한 줄씩\' 안내', await page.$eval(LY + ' .absnote', e => e.textContent.includes('3분 모두')), true);
+  eq('⑤ 여럿이면 \'모두 결석으로 한 줄씩\' 안내', await page.$eval(LY + ' .absnote', e => e.textContent.includes('3명 모두')), true);
   await page.evaluate(() => { topLayer().form.svc = '주일 2부'; render(); }); await wait(200);
   await page.fill(LY + ' [data-f="why"]', '수련회');
   const n0 = sheetAtt().length;
@@ -113,7 +113,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   R = sheetAtt();
   const added = R.slice(n0).map(r => [r[col(R, '성도')], r[col(R, '결석')], r[col(R, '결석 사유')], r[col(R, '날짜')]]);
   eq('⑤ 사람마다 한 줄 · 출석한 가온은 빼고(막기)', added, [['하늘', '결석', '수련회', T0], ['나래', '결석', '수련회', T0]]);
-  eq('⑤ 토스트 — 적은 분 · 뺀 수', (await toasts()).some(t => t.includes('결석을 적었습니다') && t.includes('하늘, 나래') && t.includes('1분은 빼고')), true);
+  eq('⑤ 토스트 — 적은 분 · 뺀 수', (await toasts()).some(t => t.includes('결석을 적었습니다') && t.includes('하늘, 나래') && t.includes('1명은 빼고')), true);
   c = await counts();
   eq('⑤ 출석 셈은 여전히 그대로(하늘 12주 출석 1번)', [c.at, c.ab, c.quiet, c.ng, c.ha], [before.at, 3, before.quiet, before.ng, before.ha]);
 

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1207-6 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1207-7 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1223,7 +1223,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1207-6';
+const APP_VERSION = 'v. 26-1207-7';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -2227,7 +2227,7 @@ function peopleRolePlan(values, changes, nowMs, rnd) {
   if (!h.some(Boolean)) { h = TABS['성도'].slice(); out.head = { col: 0, cells: h.slice() }; }
   if (h.indexOf('이름') < 0) throw new Error("'성도' 탭 첫 줄에 '이름' 머리글이 없습니다 — 쓰지 않았습니다");
   if (h.indexOf('구분') < 0) { out.head = { col: h.length, cells: ['구분'] }; h = h.concat('구분'); }
-  if ((changes || []).length > PROLE_MAX) throw new Error('한 번에 ' + PROLE_MAX + '분까지 고칩니다 — 쓰지 않았습니다');
+  if ((changes || []).length > PROLE_MAX) throw new Error('한 번에 ' + PROLE_MAX + '명까지 고칩니다 — 쓰지 않았습니다');
   const ci = h.indexOf('이름'), cr = h.indexOf('구분'), rows = {}, last = {};
   (values || []).slice(1).forEach((r, i) => { const k = nameKey(norm((r || [])[ci])); if (k && !rows[k]) rows[k] = i + 2; });
   (changes || []).forEach(c => { const k = nameKey(c.name); if (k) last[k] = c; });
@@ -5276,7 +5276,7 @@ function lDetail(L) {
   const vw = parseWho(v.name);
   if (vw.names.length > 1 || vw.groups.length) {   // 1112-M 여러 분 — 이름마다 그 분 화면으로. 셀 표시는 사람이 없을 때만 누를 수 있다
     h += '<div class="dt-name dt-who">' + vw.groups.map(g => vw.names.length ? '<span class="grp">' + esc(g) + '</span>' : '<button data-act="person" data-v="' + esc(g) + '"><span class="grp">' + esc(g) + '</span></button>').join('') +
-      vw.names.map(n => '<button data-act="person" data-v="' + esc(n) + '">' + nm(n) + '</button>').join('') + '</div><div class="dt-when">' + dayLabel(v.ymd) + whenTime(v) + (vw.names.length > 1 ? ' · ' + vw.names.length + '분' : '') + '</div>';
+      vw.names.map(n => '<button data-act="person" data-v="' + esc(n) + '">' + nm(n) + '</button>').join('') + '</div><div class="dt-when">' + dayLabel(v.ymd) + whenTime(v) + (vw.names.length > 1 ? ' · ' + vw.names.length + '명' : '') + '</div>';
   } else h += '<button data-act="person" data-v="' + esc(vWho(v)[0] || v.name) + '"><div class="dt-name">' + (v.name ? nm(vWho(v)[0] || v.name) : '(이름 없음)') + ' <span style="font-size:16px;color:var(--tx3)">›</span></div></button><div class="dt-when">' + dayLabel(v.ymd) + whenTime(v) + '</div>';
   if (v.core || v.prio || v.basis) h += '<div class="nx-core-v">' + (v.prio ? '<span class="nx-prio p' + Math.max(0, NX_PRIO.indexOf(v.prio)) + '">' + esc(v.prio) + '</span>' : '') + (v.basis === '전언' ? '<span class="nx-heard">전해 들음</span>' : v.basis && v.basis !== '직접' ? '<span class="nx-heard soft">' + esc(v.basis) + '</span>' : '') + (v.core ? '<b>' + esc(v.core) + '</b>' : '') + '</div>';
   h += '<div class="attrs">' +
@@ -5288,10 +5288,10 @@ function lDetail(L) {
   { const nT = parseTalk(v.text).length, anyOpen = Array.from({ length: nT }, (_, i) => !S.tvShut[v.key + ':' + i]).some(Boolean);
     h += '<div class="h-sec"><span>이야기' + (nT > 1 ? '<small style="margin-left:6px">주제 ' + nT + '</small>' : '') + '</span><span class="r">' + (nT > 1 ? '<button data-act="tvall" data-v="' + esc(v.key) + '">' + (anyOpen ? '제목만' : '모두 펴기') + '</button>' : '') + '<button data-act="edit" data-v="' + esc(v.key) + '">고치기</button></span></div>' + (nT || !(v.notes || []).length ? talkViewHtml(v) : ''); }
   // 1112-M 한 분씩 — 그 분 몫 이야기 (누르면 그 분 화면)
-  if ((v.notes || []).length) h += '<div class="h-sec">한 분씩<small>' + v.notes.length + '분</small></div>' + v.notes.map(n => '<div class="pnv"><button class="pn-h" data-act="person" data-v="' + esc(n.name) + '">' + nm(n.name) + ' <span>›</span></button><div class="body-txt">' + esc(n.text) + '</div></div>').join('');
+  if ((v.notes || []).length) h += '<div class="h-sec">한 분씩<small>' + v.notes.length + '명</small></div>' + v.notes.map(n => '<div class="pnv"><button class="pn-h" data-act="person" data-v="' + esc(n.name) + '">' + nm(n.name) + ' <span>›</span></button><div class="body-txt">' + esc(n.text) + '</div></div>').join('');
   if (v.detail) { const op = !!S.detOpen[v.key]; h += '<div class="h-sec"><span>상세 기록<small style="margin-left:6px">' + v.detail.length.toLocaleString() + '자</small></span><span class="r"><button data-act="detv" data-v="' + esc(v.key) + '">' + (op ? '접기' : '펴기') + '</button></span></div>' + (op ? '<div class="body-txt nx-detail md">' + mdSafe(v.detail) + '</div>' : ''); }
   if (v.longObs) h += '<div class="h-sec">장기 관찰</div><div class="body-txt">' + esc(v.longObs) + '</div>';
-  if (v.meetId) { const mt = (DATA.meets || []).find(x => x.id === v.meetId), n2 = M().visits.filter(x => x.meetId === v.meetId).length; h += '<button class="nx-meetlnk" data-act="meetopen" data-v="' + esc(v.meetId) + '"><span>모임</span><b>' + esc(mt ? mt.title : v.meetId) + '</b><small>함께 기록 ' + n2 + '분</small>' + IC.r + '</button>'; }
+  if (v.meetId) { const mt = (DATA.meets || []).find(x => x.id === v.meetId), n2 = M().visits.filter(x => x.meetId === v.meetId).length; h += '<button class="nx-meetlnk" data-act="meetopen" data-v="' + esc(v.meetId) + '"><span>모임</span><b>' + esc(mt ? mt.title : v.meetId) + '</b><small>함께 기록 ' + n2 + '명</small>' + IC.r + '</button>'; }
   (v.addn || []).forEach(a => { h += '<div class="addn"><small>덧붙임 · ' + esc(a.at) + '</small>' + esc(a.x) + '</div>'; });
   if (S.addn === v.key) h += '<div class="addbox"><textarea id="addnText" class="inp" rows="3" placeholder="나중에 알게 된 것을 적습니다. 원래 이야기는 그대로 둡니다."></textarea><div class="row"><button class="btn pri" data-act="addnsave" data-v="' + esc(v.key) + '">덧붙이기</button><button class="btn" data-act="addnopen" data-v="">그만두기</button></div></div>';
   else h += '<button class="send" data-act="addnopen" data-v="' + esc(v.key) + '" style="margin-top:12px;display:block">+ 덧붙이기</button>';
@@ -5362,7 +5362,7 @@ function openB7Send(vkey, i) {
 // who: 그 분 화면에서 부를 때 — 그 분 몫 글이 있으면 그것을, 여럿이 함께한 심방이면 '함께 N분'
 function tlRow(x, who, byName) {   // byName — 1128-P3 줄 앞에 그 기록의 이름(다른 분을 통해 나온 이야기)
   const mine = (who ? personNote(x, who) : '') || x.core || '', n = who ? vWho(x).length - 1 : 0;   // 1112-N 6 그 분 몫 글 → 핵심 한줄 → 미리보기
-  return '<button data-act="open" data-v="' + esc(x.key) + '"' + (x.archived ? ' class="arch"' : '') + '><span class="d">' + md(x.ymd) + (x.ymd && x.ymd.slice(0, 4) !== today().slice(0, 4) ? '<br>' + x.ymd.slice(2, 4) + '년' : '') + '</span><span><span class="t1">' + (byName ? '<b class="tl-by">' + esc(whoShort(x.name)) + '</b>' : '') + depth(x.depthN) + meth(x) + (n > 0 ? '<span class="withn">함께 ' + n + '분</span>' : '') + aboutPill(x) + '</span><span class="t2">' + esc((mine ? firstLine(mine) : visitPreview(x)) || '(내용 없음)') + '</span></span></button>';
+  return '<button data-act="open" data-v="' + esc(x.key) + '"' + (x.archived ? ' class="arch"' : '') + '><span class="d">' + md(x.ymd) + (x.ymd && x.ymd.slice(0, 4) !== today().slice(0, 4) ? '<br>' + x.ymd.slice(2, 4) + '년' : '') + '</span><span><span class="t1">' + (byName ? '<b class="tl-by">' + esc(whoShort(x.name)) + '</b>' : '') + depth(x.depthN) + meth(x) + (n > 0 ? '<span class="withn">함께 ' + n + '명</span>' : '') + aboutPill(x) + '</span><span class="t2">' + esc((mine ? firstLine(mine) : visitPreview(x)) || '(내용 없음)') + '</span></span></button>';
 }
 function lhead(title, L, left) {
   if (typeof left === 'string') return '<div class="ph-head r2">' + left + '<h3>' + title + '</h3><span style="display:flex;justify-content:flex-end"><button class="ic" data-act="close" aria-label="닫기">' + IC.x + '</button></span></div>';   // 1206-6 왼쪽에 알약(출석 입력 '결석')
@@ -5659,7 +5659,7 @@ function aboutPill(v) { const a = (v && v.about) || []; return a.length ? '<span
 function aboutList(L) { return storyNames(L.form.about, L.form.name); }
 function aboutBoxInner(L) {
   const a = aboutList(L), op = !!L.aboutOpen || !!L.aq;
-  let h = '<button class="ab-h" data-act="abtog" aria-expanded="' + op + '"><span>이야기 대상</span>' + (a.length && !op ? '<span class="ab-sum">' + a.map(n => '→ ' + esc(n)).join(' ') + '</span>' : '<span class="ab-sum muted">' + (a.length ? a.length + '분' : '주로 다른 분 이야기였다면') + '</span>') + IC_CHEV + '</button>';
+  let h = '<button class="ab-h" data-act="abtog" aria-expanded="' + op + '"><span>이야기 대상</span>' + (a.length && !op ? '<span class="ab-sum">' + a.map(n => '→ ' + esc(n)).join(' ') + '</span>' : '<span class="ab-sum muted">' + (a.length ? a.length + '명' : '주로 다른 분 이야기였다면') + '</span>') + IC_CHEV + '</button>';
   if (!op) return h;
   h += '<div class="who ab-in"><div class="wchips">' + a.map(n => '<span class="wc ab">→ ' + nm(n) + '<button data-act="abx" data-v="' + esc(n) + '" aria-label="' + esc(n) + ' 빼기">' + IC.x + '</button></span>').join('') + '</div>' +
     '<input class="inp wq" data-f="aboutq" value="' + esc(L.aq || '') + '" placeholder="' + (a.length ? '+ 이름' : '누구 이야기였나요 · 내용에 @이름 도 됩니다') + '" autocomplete="off" enterkeyhint="done" aria-label="이야기 대상 더하기"></div>' +
@@ -5995,7 +5995,7 @@ function srchHtml() {
   list.forEach(r => { const st = attSearchStats(AT(), r.name, t, FO); if (nameKey(r.name) === ok) { flush(); h += srCard(r, st, C); } else run += srRow(r, st, C); });
   flush();
   if (!list.length) h += '<p class="empty">찾는 분이 없습니다.</p>';
-  if (more) h += '<p class="muted srmore">' + SR_MAX + '분까지 보입니다 — 더 적어 좁혀 주세요.</p>';
+  if (more) h += '<p class="muted srmore">' + SR_MAX + '명까지 보입니다 — 더 적어 좁혀 주세요.</p>';
   return h;
 }
 // 펼치기 · 접기 — 높이가 스르륵(접을 때 끝에서 덜컥 안 하게 padding · margin 도 함께)
@@ -6410,7 +6410,7 @@ function lAttEdit(L) {
   } else h += rolesF;
   h += '<div class="fsec">언제 · 어디</div>' + attDateHtml(f) + attFieldHtml(L, 'svc');
   if (ab) h += '<div class="absw" data-absw="on"><div class="fsec">사유</div><div class="fld"><textarea class="inp" data-f="why" rows="2" placeholder="예: 출장 · 아픔 · 가족 행사 (모르면 비워 두세요)" aria-label="결석 사유">' + esc(f.why || '') + '</textarea>' +
-    '<p class="absnote">' + (names.length > 1 ? names.length + '분 모두 결석으로 한 줄씩 적힙니다 · 사유도 같게' : '출석 숫자 · 요즘 안 보이는 분 셈에는 들지 않습니다') + '</p></div></div>';
+    '<p class="absnote">' + (names.length > 1 ? names.length + '명 모두 결석으로 한 줄씩 적힙니다 · 사유도 같게' : '출석 숫자 · 요즘 안 보이는 분 셈에는 들지 않습니다') + '</p></div></div>';
   else h += '<div class="absw" data-absw="off"><div class="fsec">어떻게</div>' + attFieldHtml(L, 'from') + attFieldHtml(L, 'seen') + attFieldHtml(L, 'to') + attFieldHtml(L, 'seat') + (multi ? '' : attFieldHtml(L, 'with') + attFieldHtml(L, 'serve')) +
     '<div class="fsec">메모</div><div class="fld"><textarea class="inp" data-f="memo" rows="3" placeholder="본 것 · 들은 것" aria-label="메모">' + esc(f.memo) + '</textarea></div></div>';
   h += '<p class="hint">알약을 길게 누르면 이름 바꾸기 · 지우기, 길게 누른 채 끌면 순서를 바꿉니다(PC 는 오른쪽 단추 · 끌기).</p>';
@@ -6461,7 +6461,7 @@ function omenuHtml(L) {
 function attNameHint(L) {
   const names = splitNames(L.form.name), stuck = L.id ? [] : nameStuck(L.form.name);
   if (stuck.length) return "'" + stuck[0] + "' — 빈칸으로는 명단에 있는 이름만 나눕니다. 처음 적는 분이 섞였으면 쉼표로 나눠 주세요.";
-  if (names.length > 1) return L.id ? '고칠 때는 한 분만 적습니다.' : names.length + '분 — 한 분씩 한 줄로 적힙니다. 소속 · 역할' + (L.form.abs ? '' : ' · 함께 · 섬김') + '은 아래 \'사람마다\' 에서 따로 고를 수 있습니다.';   // 1206-6 결석이면 함께 · 섬김 칸이 없다
+  if (names.length > 1) return L.id ? '고칠 때는 한 분만 적습니다.' : names.length + '명 — 한 분씩 한 줄로 적힙니다. 소속 · 역할' + (L.form.abs ? '' : ' · 함께 · 섬김') + '은 아래 \'사람마다\' 에서 따로 고를 수 있습니다.';   // 1206-6 결석이면 함께 · 섬김 칸이 없다
   if (DATA.state === 'ok' && names.length === 1 && !attNames().some(n => nameKey(n) === nameKey(names[0]))) return '처음 적는 이름입니다. 심방 기록이 없어도 그대로 적힙니다.';
   return '';
 }
@@ -6564,14 +6564,14 @@ function msGo(abs) {   // 1206-6 abs = '결석 ›' — 고른 분(없으면 빈
 // 1206-6 알약 판 끝 — '출석 ›' · '결석 ›'(오른쪽이 꺾쇠인 네모). ★ 에서는 늘(+ 오른쪽), 셀 · 초성 묶음은 고르는 중일 때만 목록 끝에
 function ngActsHtml() {
   const n = S.ms.length, c = n ? '<small>' + n + '</small>' : '';
-  return '<div class="ngacts"><button class="ngact go" data-act="msgo" aria-label="' + (n ? '고른 ' + n + '분 ' : '') + '출석 입력">출석' + c + '</button><button class="ngact ab" data-act="msabs" aria-label="' + (n ? '고른 ' + n + '분 ' : '') + '결석 입력">결석' + c + '</button></div>';
+  return '<div class="ngacts"><button class="ngact go" data-act="msgo" aria-label="' + (n ? '고른 ' + n + '명 ' : '') + '출석 입력">출석' + c + '</button><button class="ngact ab" data-act="msabs" aria-label="' + (n ? '고른 ' + n + '명 ' : '') + '결석 입력">결석' + c + '</button></div>';
 }
 function msSync() {
   let b = document.getElementById('msbar');
   if (!b) { b = document.createElement('div'); b.id = 'msbar'; b.className = 'msbar'; b.setAttribute('role', 'toolbar'); b.setAttribute('aria-label', '복수 선택'); document.body.appendChild(b); }
   const show = msOn() && !S.layers.length && ready();
   if (msOn()) {
-    b.innerHTML = '<span class="msn">' + S.ms.length + '분 골랐습니다</span><button class="cx" data-act="mscancel">취소</button>';   // 1206-6 '출석 적기' 는 알약 판 끝 '출석 ›' · '결석 ›' 로 옮김(교체)
+    b.innerHTML = '<span class="msn">' + S.ms.length + '명 골랐습니다</span><button class="cx" data-act="mscancel">취소</button>';   // 1206-6 '출석 적기' 는 알약 판 끝 '출석 ›' · '결석 ›' 로 옮김(교체)
   }
   b.classList.toggle('on', show);
 }
@@ -6852,7 +6852,7 @@ async function saveAttend(L) {
   const names = splitNames(L.form.name);
   if (L.id && names.length > 1) { toast('고칠 때는 한 분만 적어 주세요'); return; }
   const errs = validateAttend(Object.assign({}, L.form, { name: names[0] || '' })); if (errs.length) { toast(errs.join('\n')); return; }
-  if (names.length > 30) { toast('한 번에 30분까지 적습니다'); return; }
+  if (names.length > 30) { toast('한 번에 30명까지 적습니다'); return; }
   if (!(await waitData())) return;   // 1115-X 읽기 전에 연 창 — 다 읽은 뒤에 쓴다
   roleSync(L); const rc = roleCommit(L);   // 1115-5 ④ 구분을 고쳤으면 그분(들) 값도
   L.form.role = attRoleList(L.form.roles, L.form.rolesEtc).join(', ');   // 1115-4 구분
@@ -6861,7 +6861,7 @@ async function saveAttend(L) {
   if (!L.id) {   // 1206-6 같은 분 · 같은 날 · 같은 예배에 결석이 적혀 있으면 그분은 막는다(덮지 않음 — 결석을 지운 뒤 적기)
     const cp = attClashPlan(names, f.date, attSvcNorm(f.svc), false, AT(), AB());
     if (cp.clash.length) { if (!cp.ok.length) { toast(cp.clash.map(x => x.name).join(', ') + ' 님은\n' + md(f.date) + ' 결석으로 적혀 있습니다\n결석을 지운 뒤 적어 주세요'); return; }
-      if (!confirm(cp.clash.map(x => x.name).join(', ') + ' 님은 ' + md(f.date) + ' 결석으로 적혀 있어 빼고 적습니다.\n\n나머지 ' + cp.ok.length + '분만 출석으로 적을까요?')) return;
+      if (!confirm(cp.clash.map(x => x.name).join(', ') + ' 님은 ' + md(f.date) + ' 결석으로 적혀 있어 빼고 적습니다.\n\n나머지 ' + cp.ok.length + '명만 출석으로 적을까요?')) return;
       names.splice(0, names.length, ...cp.ok); f.name = names[0]; }
   }
   const per = attMulti(L) ? (attSlotTo(L, ''), attPerRows(names, { with: L.form.with, serve: L.form.serve }, L.rk.pp)) : null;   // 1122-K K3 줄마다 함께 · 섬김
@@ -6884,10 +6884,10 @@ async function saveAbsent(L, names, f, rc) {
   if (!L.id) {
     const cp = attClashPlan(names, f.date, attSvcNorm(f.svc), true, AT(), AB());
     if (!cp.ok.length) { toast(cp.clash.map(x => x.name).join(', ') + ' 님은\n' + md(f.date) + ' ' + (cp.clash.every(x => x.abs) ? '이미 결석으로' : '출석으로') + ' 적혀 있습니다\n적지 않았습니다'); return; }
-    if (cp.clash.length && !confirm(cp.clash.map(x => x.name + (x.abs ? '(이미 결석)' : '(출석함)')).join(', ') + ' 님은 ' + md(f.date) + ' 에 적혀 있어 빼고 적습니다.\n\n나머지 ' + cp.ok.length + '분만 결석으로 적을까요?')) return;
+    if (cp.clash.length && !confirm(cp.clash.map(x => x.name + (x.abs ? '(이미 결석)' : '(출석함)')).join(', ') + ' 님은 ' + md(f.date) + ' 에 적혀 있어 빼고 적습니다.\n\n나머지 ' + cp.ok.length + '명만 결석으로 적을까요?')) return;
     await attWriteNew(cp.ok.map(n => absRowOf(Object.assign({}, f, { name: n, role: prole(n) }))));
     L.dirty = false; showTabAfter('attend'); closeLayer(true); if (rc.changes.length) await personRolesSave(rc.changes);
-    toast('결석을 적었습니다\n' + cp.ok.join(', ') + '\n' + md(f.date) + (f.svc ? ' ' + attSvcNorm(f.svc) : '') + (cp.clash.length ? '\n' + cp.clash.length + '분은 빼고' : ''));
+    toast('결석을 적었습니다\n' + cp.ok.join(', ') + '\n' + md(f.date) + (f.svc ? ' ' + attSvcNorm(f.svc) : '') + (cp.clash.length ? '\n' + cp.clash.length + '명은 빼고' : ''));
   } else {
     const old = AT().find(x => x.id === L.id) || AB().find(x => x.id === L.id); if (!old) throw new Error('이 출석 기록을 찾지 못했습니다');
     const c = attClash(AT().concat(AB()).filter(x => x.id !== old.id), f.name, f.date, attSvcNorm(f.svc));
@@ -6941,16 +6941,16 @@ function lBulk(L) {
   let h = lhead('출석 한꺼번에', L) + '<div class="ph-body bk"><div class="bktop">' +
     '<div class="bkdt"><button class="ic" data-act="bkday" data-v="-1" aria-label="앞 날">' + IC.l + '</button><b>' + esc(dayLabel(L.d)) + '</b><button class="ic" data-act="bkday" data-v="1" aria-label="다음 날"' + (L.d >= t ? ' disabled' : '') + '>' + IC.r + '</button></div>' +
     '<div class="bksvc" role="group" aria-label="예배">' + BULK_KINDS.map(x => '<button data-act="bkkind" data-v="' + x[0] + '" aria-pressed="' + (L.k === x[0]) + '"' + (bulkDayOk(L.d, x[0]) ? '' : ' class="off"') + '>' + x[1] + '</button>').join('') + '</div>' +
-    '<div class="bkcnt"><span>새로 <b>' + c.picked.length + '</b> · 이미 <b>' + nDone + '</b> / ' + c.names.length + '분</span><span class="bkbt"><button data-act="bknb" aria-pressed="' + bulkNoBusanOn() + '">부산 제외</button><button data-act="bkdtop" aria-pressed="' + bulkDoneTopOn() + '">출석 위로</button>' + (L.k === 'date' ? '' : '<button data-act="bktop" aria-pressed="' + bulkTopOn() + '">자주 온 분 위로</button>') + '</span></div>' +
+    '<div class="bkcnt"><span>새로 <b>' + c.picked.length + '</b> · 이미 <b>' + nDone + '</b> / ' + c.names.length + '명</span><span class="bkbt"><button data-act="bknb" aria-pressed="' + bulkNoBusanOn() + '">부산 제외</button><button data-act="bkdtop" aria-pressed="' + bulkDoneTopOn() + '">출석 위로</button>' + (L.k === 'date' ? '' : '<button data-act="bktop" aria-pressed="' + bulkTopOn() + '">자주 온 분 위로</button>') + '</span></div>' +
     '<div class="bksrch"><input data-f="bkq" type="search" placeholder="이름 찾기" value="' + esc(L.q) + '" autocomplete="off">' + (L.q ? '<button class="bkx" data-act="bkclr" aria-label="찾기 지우기">' + IC.x + '</button>' : '') + '</div>' +
     '<div class="bkjump">' + BK_JUMP.split('').map(x => '<button data-act="bkjump" data-v="' + x + '"' + (have.has(x) ? '' : ' disabled') + '>' + x + '</button>').join('') + '</div></div>';
-  if (dn.length) h += '<div class="bkgh dn">이미 적힌 분<small>' + dn.length + '분</small></div><div class="bkgrid">' + dn.map(n => bkPill(L, n)).join('') + '</div>';
-  if (top.length) h += '<div class="bkgh top' + (dn.length ? ' sep' : '') + '">지난번 · 자주 온 순<small>' + top.length + '분</small></div><div class="bkgrid">' + top.map(n => bkPill(L, n)).join('') + '</div>';
-  if ((top.length || dn.length) && rest.length) h += '<div class="bkgh rest">그 밖의 분<small>' + rest.length + '분</small></div>';
+  if (dn.length) h += '<div class="bkgh dn">이미 적힌 분<small>' + dn.length + '명</small></div><div class="bkgrid">' + dn.map(n => bkPill(L, n)).join('') + '</div>';
+  if (top.length) h += '<div class="bkgh top' + (dn.length ? ' sep' : '') + '">지난번 · 자주 온 순<small>' + top.length + '명</small></div><div class="bkgrid">' + top.map(n => bkPill(L, n)).join('') + '</div>';
+  if ((top.length || dn.length) && rest.length) h += '<div class="bkgh rest">그 밖의 분<small>' + rest.length + '명</small></div>';
   h += rest.length ? bkGroups(L, rest, true) : top.length || dn.length ? '' : '<p class="empty" style="text-align:center">' + (nameKey(L.q) ? '찾는 이름이 없습니다' : '아직 명단이 없습니다') + '</p>' + bkAddHtml(L);
   if (L.k === 'date') h += '<p class="muted bkhint">날짜만 — 예배 칸을 비워 적습니다. 미리 눌러 두지 않습니다.</p>';
   else if (!Object.keys(c.pre).length && bulkWin() !== 'off') h += '<p class="muted bkhint">지난 기간 이 예배 기록이 없어 미리 눌러 둔 분이 없습니다.</p>';
-  const n = c.picked.length, m = c.del.length, lab = [n ? n + '분 출석 저장' : '', m ? m + '분 빼기' : ''].filter(Boolean).join(' · ');
+  const n = c.picked.length, m = c.del.length, lab = [n ? n + '명 출석 저장' : '', m ? m + '명 빼기' : ''].filter(Boolean).join(' · ');
   return h + '</div><div class="ph-foot"><button class="btn pri" data-act="bksave"' + (n || m ? '' : ' disabled') + '>' + (lab ? lab + (n && n - c.me ? '<small>내가 ' + c.me + ' · 미리 ' + (n - c.me) + '</small>' : '') : '이름을 눌러 체크') + '</button></div>';
 }
 function bkAddHtml(L) {   // 1206-E6 찾는 이름이 어디에도 없으면 '+ ○○ 추가' — 누르면 '내가 누름' · 저장 때 성도 탭에도 그분 줄
@@ -7003,7 +7003,7 @@ async function bulkSave(L) {   // 1206-E4 더하기 · 빼기를 한 번에 — 
   const s = saved().sheet, { v } = await attTab(s), all = attParseAll(v);   // 쓰기 직전 시트를 다시 읽어 그사이 적힌 분을 한 번 더 거른다
   const pres = attAlias(all.filter(a => !a.abs), DATA.alias), abss = attAlias(all.filter(a => a.abs), DATA.alias);
   const pl = bulkPlan(c.picked, L.d, L.k, pres, abss, ATTO().svc), dl = bulkDelAll(pres, c.del, L.d, L.k);
-  if (pl.over) { toast('한 번에 ' + BULK_MAX + '분까지 적습니다\n지금 ' + pl.rows.length + '분 — 나눠 저장해 주세요'); return; }
+  if (pl.over) { toast('한 번에 ' + BULK_MAX + '명까지 적습니다\n지금 ' + pl.rows.length + '명 — 나눠 저장해 주세요'); return; }
   if (dl.over) { toast('한 번에 ' + BULK_MAX + '줄까지 뺍니다\n나눠 저장해 주세요'); return; }
   if (dl.detail.length && !confirm(dl.detail.join(', ') + ' 님 출석은\n다른 곳에서 자세히 적은 기록입니다\n(언제 왔나 · 자리 · 메모 · 구분 등)\n\n이 기록도 지울까요?')) return;
   const what = (BULK_KINDS.find(x => x[0] === L.k) || [])[1] + ' · ' + md(L.d);
@@ -7022,11 +7022,11 @@ async function bulkSave(L) {   // 1206-E4 더하기 · 빼기를 한 번에 — 
   dl.rows.forEach(r => { const k = nameKey(r.name); if (c.pre[k]) L.st[k] = 'off'; });   // 뺀 분이 '미리 눌림' 으로 되살아나 다음 저장에 다시 적히지 않게
   await loadData(true);
   const skip = dl.skip.filter(x => x.why !== 'none'), lines = [what];
-  if (pl.rows.length) lines.push(pl.rows.length + '분 출석을 적었습니다');
-  if (cur.length) lines.push(new Set(dl.rows.map(r => r.name)).size + '분 출석을 뺐습니다');
+  if (pl.rows.length) lines.push(pl.rows.length + '명 출석을 적었습니다');
+  if (cur.length) lines.push(new Set(dl.rows.map(r => r.name)).size + '명 출석을 뺐습니다');
   if (pp && pp.names.length) lines.push(pp.names.join(', ') + ' 님을 성도 탭에도 더했습니다');
   if (pnote) lines.push(pnote);
-  if (pl.skip.length) lines.push(pl.skip.length + '분은 그사이 적혀 있어 뺐습니다');
+  if (pl.skip.length) lines.push(pl.skip.length + '명은 그사이 적혀 있어 뺐습니다');
   if (skip.length) lines.push(skip.map(x => x.name).join(', ') + ' 님은 여기서 못 뺍니다(출석 탭에서)');
   if (!pl.rows.length && !dl.detail.length && !skip.length) return;   // 이 화면 꼴만 뺀 저장 — 조용히(HB E3)
   if (!pl.rows.length && !cur.length) { toast(lines.join('\n')); return; }
@@ -7424,7 +7424,7 @@ function reachRow(r) {
 function reachHtml(G) {
   const R = G.reach; if (!R.rows.length) return glSec('연락해 볼 분', '', 'w') + '<p class="empty">지금 연락해 볼 분이 없습니다.</p>';
   const S2 = R.stats, op = !!S.gopen.reachstats;
-  let h = glSec('연락해 볼 분', R.rows.length + '분 · 사유 모름이 위', 'w') + R.rows.map(reachRow).join('');
+  let h = glSec('연락해 볼 분', R.rows.length + '명 · 사유 모름이 위', 'w') + R.rows.map(reachRow).join('');
   if (R.quietKnown + R.quietUnknown) h += '<p class="empty" style="margin:6px 0 0">요즘 안 보이는 분 ' + (R.quietKnown + R.quietUnknown) + '명 중 사유를 아는 분 ' + R.quietKnown + ' · 모르는 분 ' + R.quietUnknown + '</p>';
   h += '<button class="foldhd" data-act="gopen" data-v="reachstats" aria-expanded="' + op + '"><span>결석 통계 — 사유 분포 · 돌아오기까지 · 예배별</span><i>›</i></button>';
   if (!op) return h;
@@ -7970,7 +7970,7 @@ function prayCan() { return !!(DATA.pray && !DATA.pray.err && !trialOn() && DB &
 function prayHas(name) { const k = nameKey(name); return ((DATA.pray && DATA.pray.people) || []).some(n => nameKey(n) === k); }
 function lkRowHtml(L, x) {
   const rec = x.role === 'rec', st = x.mode === 'skip' ? (rec ? '이 기록은 저장 안 함' : '연결 안 함') : x.mode === 'new' ? '새 성도로 추가' : x.mode === 'ok' ? '확인함' : x.mode === 'auto' ? (x.list.length === 1 && nameKey(x.list[0]) !== nameKey(x.name) ? '이름만 같아 붙임' : '자동 연결') : '골라 주세요';
-  const to = x.mode === 'skip' ? '—' : norm(x.pick) ? nm(x.pick) + ' <small>' + esc(x.mode === 'new' ? '새 성도' : candInfo(x.pick)) + '</small>' : '<span class="muted">후보 ' + x.list.length + '분 중 고르기</span>';
+  const to = x.mode === 'skip' ? '—' : norm(x.pick) ? nm(x.pick) + ' <small>' + esc(x.mode === 'new' ? '새 성도' : candInfo(x.pick)) + '</small>' : '<span class="muted">후보 ' + x.list.length + '명 중 고르기</span>';
   let h = '<div class="lk-row m-' + (x.mode || 'open') + '" data-lk="' + esc(x.id) + '"><div class="lk-main"><span class="lk-raw">' + esc(x.raw) + (x.role === 'body' ? ' <small>본문에서</small>' : '') + '</span><span class="lk-arrow">→</span><span class="lk-to">' + to + '</span><span class="lk-st">' + st + '</span></div>';
   if (x.list.length > 1 && x.mode !== 'skip') h += '<div class="opts">' + x.list.map(n => '<button class="opt" data-act="lkpick" data-v="' + esc(x.id) + '|' + esc(n) + '" aria-pressed="' + (norm(x.pick) === n) + '">' + nm(n) + ' <small>' + esc(candInfo(n)) + '</small></button>').join('') + '</div>';
   h += '<div class="lk-btns"><button class="send" data-act="lkok" data-v="' + esc(x.id) + '"' + (x.mode === 'ok' ? ' aria-pressed="true"' : '') + '>확인</button><button class="send" data-act="lkskip" data-v="' + esc(x.id) + '"' + (x.mode === 'skip' ? ' aria-pressed="true"' : '') + '>취소</button><button class="send" data-act="lkfix" data-v="' + esc(x.id) + '">이름 고치기</button></div>';
@@ -8078,7 +8078,7 @@ async function impStep(L, st) {
     const v = await readTab(s.id, '성도'), h = (v[0] || []).map(norm); if (h.indexOf('이름') < 0) throw new Error("'성도' 탭 첫 줄에 '이름' 머리글이 없습니다 — 쓰지 않았습니다");
     const have = new Set(parseRosterTab(v).map(nameKey)), add = st.people.filter(n => !have.has(nameKey(n)));
     if (add.length) await gapi(SH + s.id + '/values/' + rng('성도', 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: add.map((n, i) => h.map(k => ({ '성도ID': newId('P', J.now + i, Math.random()), '이름': n, '메모': '붙여넣기로 추가 ' + today() })[k] || '')) } });
-    st.note = add.length + '분';
+    st.note = add.length + '명';
   } else if (st.k === 'meet') {
     const v = await readTab(s.id, '모임'), h = (v[0] || []).map(norm); if (h.indexOf('모임ID') < 0) throw new Error("'모임' 탭이 없거나 첫 줄이 머리글이 아닙니다 — 설정 › 새 칸 더하기를 먼저");
     if (parseMeetTab(v).some(m => m.id === J.meetId)) { st.note = '이미 들어가 있음'; return; }
@@ -8209,7 +8209,7 @@ function lMeet(L) {
     if (m.unknown) h += '<div class="h-sec">미확인 화자</div><p class="muted">누구에게도 붙이지 않은 말입니다.</p><div class="body-txt">' + esc(m.unknown) + '</div>';
     if (m.srcId || m.url) h += '<div class="h-sec">원본</div><div class="nx-src">' + (m.url && /^https:\/\//.test(m.url) ? '<a href="' + esc(m.url) + '" target="_blank" rel="noopener">' + esc(m.srcId || m.url) + ' ↗</a>' : esc(m.srcId)) + '</div>';
   }
-  h += '<div class="h-sec">참석 성도 기록<small>' + vs.length + '분</small></div><div class="tl">' + vs.map(x => tlRow(x)).join('') + '</div>';
+  h += '<div class="h-sec">참석 성도 기록<small>' + vs.length + '명</small></div><div class="tl">' + vs.map(x => tlRow(x)).join('') + '</div>';
   return h + '</div>';
 }
 
@@ -8278,7 +8278,7 @@ function hueLegendHtml() {
   const L = hueLegend();
   if (!DATA.pray || DATA.pray.none || DATA.pray.err) return '<div class="hue-leg"><small>' + (DATA.pray && DATA.pray.err ? '기도노트 표시색을 읽지 못했습니다' : '기도노트 자료가 아직 없습니다') + '</small></div>';
   if (!L.length) return '<div class="hue-leg"><small>기도노트에서 색을 단 분이 아직 없습니다</small></div>';
-  return '<div class="hue-leg">' + L.map(x => '<div><span class="hue-ic" style="--hc:var(--mk-' + x.m + ')">' + esc(x.label) + '</span><small>' + x.n + '분</small></div>').join('') + '<small>색과 이름은 기도노트에서 정합니다. 회색(쉬는 분)은 칠하지 않습니다.</small></div>';
+  return '<div class="hue-leg">' + L.map(x => '<div><span class="hue-ic" style="--hc:var(--mk-' + x.m + ')">' + esc(x.label) + '</span><small>' + x.n + '명</small></div>').join('') + '<small>색과 이름은 기도노트에서 정합니다. 회색(쉬는 분)은 칠하지 않습니다.</small></div>';
 }
 // 1109-T5 설정 — 탭 넷(HB 차례: 보기 · BLOCK7 · 연결 · 그 밖에). 마지막에 본 탭을 이 기기에 기억한다(계정엔 안 올림).
 //   탭은 손가락을 따라 넘긴다(폭의 ¼ · 빠른 튕김 40px) · 단추로 바꿔도 같은 결(나가고 150ms → 들어오고 300ms)
