@@ -62,7 +62,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
 
   await page.evaluate(() => { DATA.pray = { people: ['기도만'] }; S.ngTab = 'g'; render(); }); await page.waitForTimeout(200);
   eq('② 기도노트 명단에만 있는 이름은 묶음에 없음 · 이름 후보에는 그대로', [(await pills('#app', 'favgo')).includes('기도만'), await page.evaluate(() => attNames().includes('기도만'))], [false, true]);
-  eq('② 4c 시안 A — 이름 묶음 · 출석 기록이 각자 바탕 카드', await page.$$eval('#app .acard', x => x.map(e => e.firstElementChild.className)), ['ngbox', 'dhead']);
+  eq('② 4c 시안 A — 이름 묶음 · 출석 기록이 각자 바탕 카드', await page.$$eval('#app .acard', x => x.map(e => e.firstElementChild.className)), ['ngbox', 'wday']);
   eq('② 탭 글자 가운데', await page.$eval('#app .ngtabs button', e => getComputedStyle(e).justifyContent), 'center');
   // ③ 출석 입력
   await page.evaluate(() => { S.layers = []; S.ngTab = 'star'; render(); openAttEdit(null, ''); }); await page.waitForTimeout(300);

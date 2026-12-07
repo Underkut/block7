@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1207-3 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1207-4 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -246,6 +246,10 @@ svg.qb{width:14px;height:14px;stroke:var(--ac);fill:none;stroke-width:1.6;stroke
 .lrow .bt1{font-size:13.5px;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lrow .bt2{font-size:11.5px;color:var(--tx3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .lrow .bt2 .rv{margin-right:5px}
+.wkh{display:flex;align-items:baseline;gap:8px;margin:18px 2px 8px}.wkh b{font-size:14.5px;font-weight:700}.wkh.now b{color:var(--ac)}.wkh em{font-style:normal;font-size:11.5px;color:var(--tx3)}.wkh .wkl{flex:1;height:1px;align-self:center;background:var(--line)}.wkh.now .wkl{background:var(--ac);opacity:.45}.wkh span{font-size:11.5px;color:var(--tx3)}
+.acard.wkc{padding:0 12px 0 0;overflow:hidden;margin-bottom:6px}.wday{display:flex;border-top:1px solid var(--line)}.wday:first-child{border-top:0}
+.drail{width:54px;flex:none;text-align:center;padding:10px 0;margin-right:12px;border-right:1px solid var(--line);background:rgba(127,127,127,.06)}.drail b{display:block;font-size:14.5px;font-weight:600}.drail.sun b{color:var(--ac)}.drail small{display:block;font-size:10.5px;line-height:1.5;color:var(--tx3)}
+.wday>.asg{flex:1;min-width:0}
 .dhead{display:flex;justify-content:space-between;align-items:baseline;margin:20px 0 2px;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .dhead b{font-size:13.5px;font-weight:600}
 .dhead span{font-size:12px;color:var(--tx3)}
@@ -1219,7 +1223,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1207-3';
+const APP_VERSION = 'v. 26-1207-4';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5982,7 +5986,7 @@ function srMonGo(d, fromSwipe) {
 })();
 // 1108-C2 출석 탭 — 예전 '성도 탭 위 요약 칸 → 겹 화면 목록' 을 탭 하나로
 function vAttend() {
-  const all = AT(), n = S.attN || 60, mixed = attMixed(all, AB()), list = mixed.slice(0, n);   // 1206-6 날짜 목록에만 결석 줄을 함께(옅게 · '결석' 표) — 위 셈(요즘 안 보이는 분 · 사람 수)은 출석만
+  const all = AT(), nw = S.attW || 2, mixed = attMixed(all, AB()), list = mixed;   // 1206-6 날짜 목록에만 결석 줄을 함께(옅게 · '결석' 표) — 위 셈(요즘 안 보이는 분 · 사람 수)은 출석만
   let h = head('출석', null, [['bulk', '출석 한꺼번에', 'bulk'], ['search', '사람 찾기', 'search']]) + '<div class="ph-body">';   // 1206-E 대량 간단 출첵 아이콘(돋보기 왼쪽)   // 1129-5 E 붙여 넣기 단추 자리에 사람 찾기 — 메모 붙여 넣기는 HB 가 아예 뺌(12/6)
   if (S.searching) h += srchBox('이름 찾기');
   h += '<div id="results">';
@@ -5994,20 +5998,28 @@ function vAttend() {
   if (!mixed.length) h += '<p class="empty">아직 출석 기록이 없습니다. 아래 "+" 로 한 분씩 적어 보세요.<br>예배 · 부서 모임 · 개인 기도에 온 분을 적습니다. 시트의 \'출석\' 탭에만 저장됩니다.</p>';
   // 1115-4 ② 날짜는 머리줄에만 — 그 아래는 예배 · 모임마다 한 줄, 이름은 적은 차례대로 가로로(빈칸으로 가름). 이름을 누르면 정보 팝업
   const days = []; list.forEach(a => { const d = days[days.length - 1]; if (d && d.date === a.date) d.items.push(a); else days.push({ date: a.date, items: [a] }); });
-  if (days.length) h += '<div class="acard">';
-  days.forEach(d => {
-    const nb = d.items.filter(x => x.abs).length;
-    h += '<div class="dhead"><b>' + dayLabel(d.date) + '</b><span>' + all.filter(x => x.date === d.date).length + '명' + (nb ? ' · 결석 ' + nb : '') + '</span></div><div class="asg">';
-    h += attSvcGroups(d.items).map(g => { const pr = g.items.filter(a => !a.abs), ab = g.items.filter(a => a.abs);
-      return '<div class="asv" data-act="attnew" data-d="' + esc(d.date) + '" data-s="' + esc(g.svc) + '"><button class="asv-n" data-act="seatsee" data-v="' + esc(d.date + '|' + g.svc) + '" aria-label="' + esc(g.svc || '출석') + ' 자리 보기">' + esc(g.svc || (pr.length ? '출석' : '그날')) + '<small>' + pr.length + '</small></button><div class="asv-p">' +
-      pr.map(a => '<button class="an" data-act="attinfo" data-v="' + esc(a.id) + '">' + nm(a.name) + '</button>').join(' ') +
-      (ab.length ? (pr.length ? ' ' : '') + '<span class="abl">결석</span>' + ab.map(a => '<button class="an ab" data-act="attinfo" data-v="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 결석">' + esc(a.name) + '</button>').join(' ') : '') + '</div></div>'; }).join('');
-    h += '</div>';
+  // 1207 일주일 단위 — 주일에 시작하는 한 주마다 머리표(A) + 카드(B: 왼쪽 요일 줄). 더 보기도 한 주씩 · 보이는 주는 접지 않는다
+  const weeks = []; days.forEach(d => { const k = /^\d{4}-\d{2}-\d{2}$/.test(d.date || '') ? ymdAdd(d.date, -dowOf(d.date)) : ''; const w = weeks[weeks.length - 1]; if (w && w.start === k) w.days.push(d); else weeks.push({ start: k, days: [d] }); });
+  const wk0 = ymdAdd(today(), -dowOf(today()));
+  weeks.slice(0, nw).forEach(w => {
+    const ago = w.start ? Math.round(daysBetween(w.start, wk0) / 7) : -1, ps = w.start ? w.start.split('-') : [], end = w.start ? ymdAdd(w.start, 6) : '';
+    const rows = w.days.map(d => {
+      const nb = d.items.filter(x => x.abs).length, cnt = all.filter(x => x.date === d.date).length, dw = d.date ? dowOf(d.date) : -1;
+      d.cnt = cnt;
+      return '<div class="wday" aria-label="' + esc(dayLabel(d.date)) + '"><div class="drail' + (dw === 0 ? ' sun' : '') + '"><b>' + (dw < 0 ? '?' : dw === 0 ? '주일' : DOW[dw]) + '</b><small>' + (d.date ? md(d.date) : '날짜 모름') + '</small><small>' + cnt + '명</small>' + (nb ? '<small>결석 ' + nb + '</small>' : '') + '</div><div class="asg">' +
+        attSvcGroups(d.items).map(g => { const pr = g.items.filter(a => !a.abs), ab = g.items.filter(a => a.abs), nmv = svcShow(g.svc);
+          return '<div class="asv" data-act="attnew" data-d="' + esc(d.date) + '" data-s="' + esc(g.svc) + '"><button class="asv-n" data-act="seatsee" data-v="' + esc(d.date + '|' + g.svc) + '" aria-label="' + esc(nmv || '출석') + ' 자리 보기">' + esc(nmv || (pr.length ? '출석' : '그날')) + '<small>' + pr.length + '</small></button><div class="asv-p">' +
+          pr.map(a => '<button class="an" data-act="attinfo" data-v="' + esc(a.id) + '">' + nm(a.name) + '</button>').join(' ') +
+          (ab.length ? (pr.length ? ' ' : '') + '<span class="abl">결석</span>' + ab.map(a => '<button class="an ab" data-act="attinfo" data-v="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 결석">' + esc(a.name) + '</button>').join(' ') : '') + '</div></div>'; }).join('') + '</div></div>';
+    }).join('');
+    const tot = w.days.reduce((x, d) => x + d.cnt, 0);
+    h += '<div class="wkh' + (ago === 0 ? ' now' : '') + '"><b>' + (!w.start ? '날짜 모름' : ago === 0 ? '이번 주' : ago === 1 ? '지난주' : (ps[0] !== today().slice(0, 4) ? ps[0] + '년 ' : '') + (+ps[1]) + '월 ' + (+ps[2]) + '일 주') + '</b>' + (w.start ? '<em>' + md(w.start) + ' ~ ' + md(end) + '</em>' : '') + '<i class="wkl"></i><span>' + tot + '명</span></div><div class="acard wkc">' + rows + '</div>';
   });
-  if (days.length) h += '</div>';
-  if (mixed.length > n) h += '<button class="send" data-act="attmore" style="margin-top:10px">더 보기 (' + (mixed.length - n) + ')</button>';
+  if (weeks.length > nw) h += '<button class="send" data-act="attmore" style="margin-top:10px">더 보기 (' + (weeks.length - nw) + '주)</button>';
   return h + '</div>' + (S.layers.length ? '' : attPopHtml()) + '</div>' + nav();
 }
+// 1207 화면에 보이는 예배 이름 — 시트 글자 '주일 오전' 은 그대로 두고 목록에서만 '그 외 오전'(1 · 2 · 3부에 안 든 오전)
+function svcShow(svc) { return nameKey(svc) === nameKey('주일 오전') ? '그 외 오전' : (svc || ''); }
 // 하루치 출석 → 예배 · 모임 묶음. 묶음 차례 = 그 묶음을 처음 적은 차례, 묶음 안 = 적은 차례(시트 줄 차례)
 function attSvcGroups(items) {
   const by = new Map();
@@ -6019,7 +6031,7 @@ function svcRank(svc) {
   const t = String(svc || '').replace(/\s+/g, '');
   if (/^수요/.test(t)) return 0;
   const m = t.match(/^주일(\d)부/); if (m) return +m[1];
-  if (t === '주일오전') return 2;   // 1206-E 1 · 2 · 3부 묶음 — 가운데 자리
+  if (t === '주일오전') return 3.5;   // 1206-E 1 · 2 · 3부 묶음(화면 이름 '그 외 오전') — 1207 HB: 라이프라인 바로 아래 · 3부 위(위에서부터 라이프라인 → 그 외 오전 → 3부 → 2부 → 1부)
   if (t === '라이프라인') return 4;
   if (/^금요/.test(t)) return 6;
   return 5;
@@ -8884,7 +8896,7 @@ document.addEventListener('click', e => {
   if (a === 'srmon') { srMonGo(+v); return; }
   if (a === 'patog') { paToggle('card'); return; }   // 1206-D 5-2 A
   if (a === 'palist') { paToggle('list'); return; }
-  if (a === 'attmore') { S.attN = (S.attN || 60) + 60; render(); return; }
+  if (a === 'attmore') { S.attW = (S.attW || 2) + 1; render(); return; }   // 1207 더 보기 = 한 주씩
   if (a === 'attall') { const L = topLayer(); if (L && L.type === 'person') { L.attAll = true; render(); } return; }
   if (a === 'aone' || a === 'attpick') {
     const L = topLayer(); if (!optCtx(L) || (a === 'attpick' && L.type !== 'attedit')) return; L.dirty = true;

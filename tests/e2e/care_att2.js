@@ -86,6 +86,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.mouse.click(box2.x, box2.y); await page.waitForTimeout(300);
   eq('⑥ 다른 모임 줄 → 그 모임', await page.evaluate(() => topLayer().form.svc), '다른 모임');
   await page.evaluate(() => { S.layers = []; render(); });
+  await page.evaluate(() => { S.attW = 99; render(); }); await new Promise(r => setTimeout(r, 300));
   const box3 = await page.$eval('.asv[data-d="2026-11-01"] .asv-p', e => { const r = e.getBoundingClientRect(); return { x: r.right - 6, y: r.top + r.height / 2 }; });
   await page.mouse.click(box3.x, box3.y); await page.waitForTimeout(300);
   eq('⑥ 다른 날 줄 → 그 날짜(오늘이 아님)', await page.evaluate(() => topLayer() && topLayer().form.date), '2026-11-01');
