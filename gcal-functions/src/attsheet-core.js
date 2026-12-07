@@ -8,7 +8,7 @@
  */
 const SVC = { F: "금요 예배", 1: "주일 1부 대예배", 2: "주일 2부 대예배", L: "라이프라인 예배", X: "특별예배" };
 const SVC_KEYS = ["F", "1", "2", "L", "X"];
-const MAX = { names: 150, name: 30, who: 20, win: 62, back: 120, undoMs: 24 * 3600e3 };
+const MAX = { names: 150, name: 30, who: 20, win: 62, back: 120, undoMs: 24 * 3600e3, note: 500 };
 const key = (s) => String(s == null ? "" : s).replace(/\s+/g, "");
 const cell = (v) => String(v == null ? "" : v).trim();
 
@@ -92,7 +92,10 @@ function planAdd(hi, names, add, owner) {
   return { ok: true, cols, newCols, dup, count: cols.length };
 }
 
-// 쓸 한 줄(구글 CellData) — 타임스탬프 · 날짜 · 작성자 · 예배 · 인원 · O
+// 특이 사항 글 다듬기(1207-3 ⑨, HB 피드백 R 8) — 줄바꿈은 살리고 앞뒤 빈칸만 걷음 · MAX.note 글자까지
+const noteOf = (v) => String(v == null ? "" : v).replace(/\r\n?/g, "\n").trim().slice(0, MAX.note);
+
+// 쓸 한 줄(구글 CellData) — 타임스탬프 · 날짜 · 작성자 · 예배 · 인원 · O · 특이 사항(머리 글자 칸이 있을 때만 · o.note)
 //   dateNum = 앞 줄 날짜 칸이 날짜 값이면 true(같은 꼴로), 글이면 '12. 6' 글
 function rowCells(hi, plan, o) {
   const width = Math.max(hi.width, ...plan.cols.map((j) => j + 1));
@@ -106,6 +109,8 @@ function rowCells(hi, plan, o) {
   row[f.svc] = { userEnteredValue: { stringValue: SVC[o.k] } };
   if (f.cnt >= 0) row[f.cnt] = { userEnteredValue: { numberValue: plan.count } };
   for (const j of plan.cols) row[j] = { userEnteredValue: { stringValue: "O" } };
+  const nt = noteOf(o.note);
+  if (nt && f.note >= 0) row[f.note] = { userEnteredValue: { stringValue: nt } };   // 칸이 없으면 적지 않음(서버가 알림) — 짐작해 다른 칸에 ✗
   return row;
 }
 
@@ -115,7 +120,7 @@ function isDesc(rows, tsCol) {
   return t.length >= 2 && t[0] > t[t.length - 1];
 }
 
-// 날짜 창 읽기 — from ~ to 의 줄마다 { d, k, n:[이름], ts }. O 칸만 · 모르는 예배는 뺌
+// 날짜 창 읽기 — from ~ to 의 줄마다 { d, k, n:[이름], ts, t:특이 사항 }. O 칸만 · 모르는 예배는 뺌
 function statePick(rows, hi, from, to) {
   const out = [];
   if (!hi || !hi.ok) return out;
@@ -124,7 +129,7 @@ function statePick(rows, hi, from, to) {
     const ts = typeof r[hi.fix.ts] === "number" ? r[hi.fix.ts] : 0, d = dateOf(r[hi.fix.date], ts), k = svcKey(r[hi.fix.svc]);
     if (!d || !k || d < from || d > to) continue;
     const n = hi.people.filter((p) => /^[OoＯｏ○◯]$/.test(cell(r[p.j]))).map((p) => p.n);
-    out.push({ d, k, n, ts });
+    out.push({ d, k, n, ts, t: hi.fix.note >= 0 ? noteOf(r[hi.fix.note]) : "" });
   }
   return out;
 }
@@ -154,4 +159,4 @@ function checkAdd(b, today) {
   return "";
 }
 
-module.exports = { SVC, SVC_KEYS, MAX, key, svcKey, headInfo, serialOfKst, ymdOfSerial, serialOfYmd, okYmd, mdOf, dateOf, planAdd, rowCells, isDesc, statePick, findUndo, checkAdd };
+module.exports = { SVC, SVC_KEYS, MAX, key, noteOf, svcKey, headInfo, serialOfKst, ymdOfSerial, serialOfYmd, okYmd, mdOf, dateOf, planAdd, rowCells, isDesc, statePick, findUndo, checkAdd };

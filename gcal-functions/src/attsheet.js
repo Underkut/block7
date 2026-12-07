@@ -3,7 +3,8 @@
  * 교역자는 구글 연결 · 시트 편집 권한 없이, 이 서버가 **HB 의 구글 열쇠(gcalTokens/{HB})** 로 대신 적는다.
  * 하는 일은 셋뿐 — 다른 시트 · 다른 탭 · 남의 줄은 건드리지 않는다.
  *   POST /state {owner, from, to}          그 날짜 창(62일까지)의 줄마다 날짜 · 예배 · O 이름 + 머리줄 이름(처음 명단 · 찾기용)
- *   POST /add   {owner, d, k, names, who, add}  줄 하나 더하기(폼이 만드는 꼴 그대로) — add(새 이름 칸 만들기)는 주인(HB)만
+ *   POST /add   {owner, d, k, names, who, add, note}  줄 하나 더하기(폼이 만드는 꼴 그대로) — add(새 이름 칸 만들기)는 주인(HB)만
+ *                note = '특이 사항' 글(1207-3 ⑨) — 머리 글자 칸이 있을 때만 그 줄에 · 없으면 안 적고 noNote 로 알림
  *   POST /undo  {owner, id}                방금 /add 로 더한 그 줄 하나만 지움(같은 사람 · 24시간 · 맞는 줄이 꼭 하나일 때)
  * 누가: owner 본인(HB) 또는 rota/{owner}.team 에 든 확인된 이메일.
  * 시트: rota/{owner}/gs/src 의 att.id (HB 가 사역 자료 3-3 에서 고른 파일) — 코드에 시트 id 를 박지 않는다. 그 파일의 첫 탭만.
@@ -98,7 +99,7 @@ exports.rotaAtt = onRequest({ region: REGION, cors: true, secrets: [CLIENT_ID, C
       const from = String(b.from || ""), to = String(b.to || "");
       if (!C.okYmd(from) || !C.okYmd(to) || to < from || (Date.parse(to) - Date.parse(from)) / 86400e3 > C.MAX.win) { res.status(400).json({ error: "날짜 창이 맞지 않습니다" }); return; }
       const tok = await access(owner), s = await sheet(owner, tok);
-      res.json({ recs: C.statePick(s.rows, s.hi, from, to), main: s.hi.main, all: s.hi.people.map((p) => p.n), dup: s.hi.dup });
+      res.json({ recs: C.statePick(s.rows, s.hi, from, to), main: s.hi.main, all: s.hi.people.map((p) => p.n), dup: s.hi.dup, note: s.hi.fix.note >= 0 });
       return;
     }
 
@@ -109,11 +110,11 @@ exports.rotaAtt = onRequest({ region: REGION, cors: true, secrets: [CLIENT_ID, C
       const tok = await access(owner), s = await sheet(owner, tok);
       const plan = C.planAdd(s.hi, b.names, b.add, isOwner);
       if (!plan.ok) {
-        res.status(400).json({ error: plan.why === "miss" ? "출석부에 없는 이름입니다\n" + plan.miss.join(", ") : plan.why === "many" ? "한 번에 " + C.MAX.names + "분까지 적습니다" : "적을 이름이 없습니다", miss: plan.miss || [] });
+        res.status(400).json({ error: plan.why === "miss" ? "출석부에 없는 이름입니다\n" + plan.miss.join(", ") : plan.why === "many" ? "한 번에 " + C.MAX.names + "명까지 적습니다" : "적을 이름이 없습니다", miss: plan.miss || [] });
         return;
       }
       const ts = C.serialOfKst(Date.now()), first = s.rows[1] || [], dateNum = typeof first[s.hi.fix.date] === "number";
-      const row = C.rowCells(s.hi, plan, { ts, d: b.d, k: b.k, who: b.who, dateNum });
+      const note = C.noteOf(b.note), row = C.rowCells(s.hi, plan, { ts, d: b.d, k: b.k, who: b.who, dateNum, note });
       const reqs = [];
       if (row.length > s.cols) reqs.push({ appendDimension: { sheetId: s.sheetId, dimension: "COLUMNS", length: row.length - s.cols } });
       for (const c of plan.newCols) reqs.push({ updateCells: { start: { sheetId: s.sheetId, rowIndex: 0, columnIndex: c.j }, rows: [{ values: [{ userEnteredValue: { stringValue: c.n } }] }], fields: "userEnteredValue" } });
@@ -123,7 +124,7 @@ exports.rotaAtt = onRequest({ region: REGION, cors: true, secrets: [CLIENT_ID, C
       await g(tok, SH + s.id + ":batchUpdate", { requests: reqs });
       const id = crypto.randomBytes(12).toString("hex");
       await db().doc(`attlog/${id}`).set({ owner, uid: t.uid, sheet: s.id, ts, d: b.d, k: b.k, who: String(b.who || "").slice(0, C.MAX.who), at: Date.now() });
-      res.json({ ok: true, id, n: plan.count, made: plan.newCols.map((c) => c.n), dup: plan.dup });
+      res.json({ ok: true, id, n: plan.count, made: plan.newCols.map((c) => c.n), dup: plan.dup, noNote: !!note && s.hi.fix.note < 0 });
       return;
     }
 
