@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1208-6';
+const APP_VERSION = 'v. 26-1208-7';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3705,7 +3705,7 @@ function mtWait(t, o) {
 function mtFace(t, o) {
   o = o || {}; const p = (o.data || {})[t.id];
   if (t.st === 'ch') return chCpMark(chFace(t, o.ch, t.id === 'hand' && o.attv ? attHand(o.attv) : null, o.today), o.ch);   // ⑨-3a 교회 보고 — 이어받을 내용엔 출석 현황 자동 한 줄(A3)도 함께
-  if (t.st === 'cc') return chCpMark(ccFace(t, o.cc, o.today), o.cc);   // ⑨-4 셀 케어 — 셀 보고 · 성도 동정
+  if (t.st === 'cc') return chCpMark(ccFace(t, o.cc, o.today), o.cc, 'cc');   // ⑨-4 셀 케어 — 셀 보고 · 성도 동정
   if (t.st === 'soon') return { state: 'soon', chip: '준비 중', head: '', title: t.what || '', sub: '', foot: '교회 연결 뒤', pill: '준비 중' };
   if (t.st === 'slot') return { state: 'slot', chip: '자리만', head: '', title: t.what || '', sub: '', foot: '', pill: '자리만' };
   if (t.st === 'rot') {
@@ -3774,7 +3774,7 @@ function mtDeck(t, o) {
   else if (t.st !== 'rot' && p && p.type === 'doc') d = mtDocDeck(p.m, o.today, o.hm);
   else if (p && p.type === 'att') d = mtAttDeck(o.attv || attView(p.m, o.attc));
   else if (p && p.type === 'sheet' && p.m.cards.length) d = { start: 0, slides: p.m.cards.map((c, i) => mtSheetSlide(t, p, i)) };
-  if (d && (t.st === 'ch' || t.st === 'cc')) { const src = t.st === 'ch' ? o.ch : o.cc; d = { start: d.start, slides: d.slides.map(f => chCpMark(f, src)) }; }   // 넘기는 장도 사본이면 '사본 · 까닭'(1208-C2 — 주간 보고 · 셀 보고 장에 빠져 로그인이 풀린 줄 몰랐다)
+  if (d && (t.st === 'ch' || t.st === 'cc')) { const src = t.st === 'ch' ? o.ch : o.cc; d = { start: d.start, slides: d.slides.map(f => chCpMark(f, src, t.st === 'cc' ? 'cc' : 'ch')) }; }   // 넘기는 장도 사본이면 '사본 · 까닭'(1208-C2 — 주간 보고 · 셀 보고 장에 빠져 로그인이 풀린 줄 몰랐다)
   return d && d.slides.length ? d : { start: 0, slides: [mtFace(t, o)] };
 }
 /* ---- 카드 넘기기 R3 (1207-R R3, HB 12/7 원문 + 시안 답) — 보고 · 출석 타일. 첫 장은 모두 맨 앞(start 0) — 가장 최근 것 · 판의 첫 섹션
@@ -3798,12 +3798,12 @@ function mtNewsDeck(cc, today) {
 }
 function mtCellDeck(cc, today) {
   if (!cc || cc.st !== 'ok') return null; const slides = [];
-  (cc.rep || []).forEach((w, wi) => { const wl = today && w.week === monOf(today) ? '이번 주' : mdOf(w.week) + ' 주';
+  (cc.rep || []).forEach((w, wi) => {
     w.reps.slice().sort((a, b) => (b.sAt || '').localeCompare(a.sAt || '') || chT(b.uAt) - chT(a.uAt) || ccCellRank(a.cell) - ccCellRank(b.cell)).forEach(r => {
-      const tag = ccCellTag(r.cell, '', cc.ccl), nm = ccCellName(r.cell);
-      slides.push({ state: 'ok', chip: r.hot ? '관심 ' + r.hot : mdOf(w.week), warn: !!r.hot, head: wl + (tag !== nm ? ' · ' + nm : ''), title: tag,
+      const tag = ccCellTag(r.cell, '', cc.ccl), nm = ccCellName(r.cell), md = ccMeetDate(r, cc.rep);   // 1208-D D1 · D2: 모인 날짜(없으면 날짜 없이) · 칩 = 주일 + '주간'
+      slides.push({ state: 'ok', chip: r.hot ? '관심 ' + r.hot : wkLab(w.week), warn: !!r.hot, head: [md ? mdOf(md) : '', tag !== nm ? nm : ''].filter(Boolean).join(' · '), title: tag,
         sub: (r.held === false ? ['모이지 못함', r.cancel] : ['참석 ' + r.nP, r.nA ? '결석 ' + r.nA : '', r.notes.length ? '셀원 소식 ' + r.notes.length : '']).filter(Boolean).join(' · '),
-        foot: r.sAt ? mdOf(r.sAt) + ' 제출' : '', wk: wi, jump: 'cc-' + mtJid(r.id), pill: mdOf(w.week) + ' ' + nm }); }); });
+        foot: r.sAt ? mdOf(r.sAt) + ' 제출' : '', wk: wi, jump: 'cc-' + mtJid(r.id), pill: mdOf(ccSun(w.week)) + ' ' + nm }); }); });
   return slides.length ? { start: 0, slides } : null;
 }
 function mtAttDeck(v) {
@@ -4536,8 +4536,12 @@ function chFace(t, ch, h, today) {
 // 주간 보고 카드 셋째 줄(1202-U ③ 11-1) — '사역 방향' 글만, 줄바꿈은 빈칸(한 줄). 없으면 비움(다른 칸으로 채우지 않음)
 // 사본으로 그린 타일(1208 교회 보고 멈춤, HB 12/8) — 교회에서 새로 읽지 못해 저장된 사본을 보일 때 아래 줄을 '사본 · 까닭' 으로 바꾸고 주황 테.
 //   예전엔 사본을 말없이 보여 줘 새 보고(12/6 주)가 안 들어온 줄 몰랐다. why = 'login' | 'err' | 'busy'
-const CH_CP_WHY = { login: '교회 로그인이 필요합니다', err: '새로 읽지 못했습니다', busy: '새로 읽는 중입니다' };
-function chCpMark(f, src) { if (!f || !src || !src.cp) return f; return Object.assign({}, f, { foot: '사본 · ' + (CH_CP_WHY[src.why] || CH_CP_WHY.err), warn: src.why !== 'busy' }); }
+const CH_CP_WHY = { login: '관리자에게 문의', err: '새로 읽지 못했습니다', busy: '새로 읽는 중입니다' };
+//   1208-D F(HB 12/8): '사본' 은 말뜻을 알 수 없다 → '업데이트 멈춤' · 로그인이 필요하면 교회 보고(주간 보고 · 이어받을 내용)는 '관리자에게 문의'(관리자 = 눌러 연락처),
+//   셀 케어(성도 동정 · 셀 보고, kind 'cc')는 '셀케어 로그인 필요'. footBad = 붉은 글씨 · footAdm = '관리자' 밑줄 + 누르면 연락처 팝업. 새로 읽는 중은 멈춘 것이 아니라 붉게 하지 않는다
+function chCpMark(f, src, kind) { if (!f || !src || !src.cp) return f; const busy = src.why === 'busy', login = src.why === 'login', cc = kind === 'cc';
+  const foot = busy ? CH_CP_WHY.busy : '업데이트 멈춤 · ' + (login ? (cc ? '셀케어 로그인 필요' : CH_CP_WHY.login) : CH_CP_WHY.err);
+  return Object.assign({}, f, { foot, footBad: !busy, footAdm: login && !cc, warn: !busy }); }
 function chDirLine(r) { const d = ((r && r.rows) || []).find(x => x.k === 'direction'); return d ? mtShort(d.x, 160) : '';
 }
 // 미리보기(?demo=1) · 시험용 — 교회 시험 자료와 같은 꼴(칸 이름 · UTC 시각 · texts 키). 이름은 모두 지어낸 것
@@ -4671,8 +4675,25 @@ function ccWeekSum(reps) {
 // 이 주 보고가 안 보이는 셀(물음 5) — 차례의 여섯 셀 가운데. '안 냄' 인지 '못 봄' 인지는 모른다(셀 케어는 교역자마다 보이는 셀이 다름)
 function ccMissCells(reps) { const got = new Set((Array.isArray(reps) ? reps : []).map(r => ccCellKey(r.cell))); return CC_ORDER.filter(k => !got.has(k)); }
 // 성도 동정 날짜 알약(물음 6) — 맨 앞 '전체'(동정이 있는 주를 주마다 묶어) + 동정이 있는 주만
-function ccNewsTabs(weeks) { const W = Array.isArray(weeks) ? weeks : []; if (!W.length) return [];
-  return [{ week: 'all', all: true, notes: W.reduce((a, w) => a.concat(w.notes), []), n: W.length }].concat(W); }
+//   1208-D E(HB 12/8): 성도 동정은 '주간' 이 필요 없다 — 알약은 작성한 날(MM/DD)마다, 개수 표시 없음. 전체 = 그 날들을 모두(새 날 먼저)
+function ccNewsTabs(weeks) { const W = Array.isArray(weeks) ? weeks : [], all = W.reduce((a, w) => a.concat(w.notes), []); if (!all.length) return [];
+  const by = {}; all.forEach(n => (by[n.date] = by[n.date] || []).push(n));
+  const days = Object.keys(by).sort().reverse();
+  return [{ week: 'all', all: true, notes: all, n: days.length }].concat(days.map(d => ({ week: d, date: d, notes: by[d] }))); }
+/* 셀 케어 주 → 화면 날짜(1208-D D, HB 12/8) — 셀 케어의 주 열쇠는 월요일이지만 화면에는 **그 주 주일(주일이 주의 첫날)** + ' 주간' 으로 보인다.
+   11/30(월) 주 → '11/29 주간' · 범위 '11/29 ~ 12/5'. 모임 날짜(ccMeetDate): 적힌 날짜가 있으면 그것, '모이지 못함' 이면 그 셀 지난 기록에서
+   가장 자주 모인 요일을 제출 주의 같은 요일로(기록이 없으면 '' — 날짜 없이). 짐작은 거기까지 — 보고에 날짜가 있는 것은 고치지 않는다. */
+const ccSun = mon => addDays(mon, -1);
+const wkLab = mon => mdOf(ccSun(mon)) + ' 주간';
+const wkSpan = mon => mdOf(ccSun(mon)) + ' ~ ' + mdOf(addDays(mon, 5));
+function ccMeetDate(r, W) {
+  if (!r) return ''; if (r.date) return r.date; if (r.held !== false || !r.week) return '';
+  const key = ccCellKey(r.cell), cnt = {}, last = {};
+  (Array.isArray(W) ? W : []).forEach(w => ((w && w.reps) || []).forEach(x => { if (x === r || x.held === false || !x.date || ccCellKey(x.cell) !== key) return;
+    const d = dowOf(x.date); cnt[d] = (cnt[d] || 0) + 1; if (!last[d] || x.date > last[d]) last[d] = x.date; }));
+  let best = -1; Object.keys(cnt).forEach(k => { const d = +k; if (best < 0 || cnt[d] > cnt[best] || (cnt[d] === cnt[best] && last[d] > last[best])) best = d; });
+  return best < 0 ? '' : addDays(ccSun(r.week), best);
+}
 // 목사님 확인 필요인데 아직 확인 안 된 것(A — 확인 상태는 안 보이고 '필요' 만, 확인된 것은 세지 않음)
 function ccNeed(n) { return !!(n && n.hot && !n.ack); }
 /* 보고 글 칠하기(1202-U ⑤ 8-1 · 물음 1 · 3) — 글을 조각으로 나눠 준다(화면이 esc 해서 그림). { x, ask, nm }
@@ -4716,17 +4737,17 @@ function ccFace(t, cc, today) {
     if (!all.length) return { state: 'ok', chip: '', head: '', title: '최근 ' + CC_WEEKS + '주 부산 성도 동정이 없습니다', sub: '셀 케어에서 볼 수 있는 동정만 보입니다', foot: '', pill: '없음' };
     const a = W[0].notes[0];
     return { state: 'ok', chip: need ? '확인 필요 ' + need : agoLabel(a.date, today), warn: !!need, head: [mdOf(a.date), a.how].filter(Boolean).join(' · '), title: [a.who, a.cat].filter(Boolean).join(' · '),
-      sub: mtShort(a.x, 40), foot: '동정 ' + all.length + '건 · ' + W.length + '주', dots: Math.min(W.length, 6), badge: need || undefined, pill: mdOf(a.date) + (a.who ? ' ' + a.who : '') };
+      sub: mtShort(a.x, 40), foot: '동정 ' + all.length + '건', dots: Math.min(W.length, 6), badge: need || undefined, pill: mdOf(a.date) + (a.who ? ' ' + a.who : '') };
   }
   const W = cc.rep || [], n = W.reduce((a, w) => a + w.reps.length, 0);
   if (!n) return { state: 'ok', chip: '', head: '', title: '최근 ' + CC_WEEKS + '주 부산 셀 보고가 없습니다', sub: '제출된 보고만 보입니다', foot: '', pill: '없음' };
   const w = W[0], cur = today && w.week === monOf(today), hot = w.reps.reduce((a, r) => a + r.hot, 0), met = w.reps.filter(r => r.held === true).length, miss = w.reps.filter(r => r.held === false).length;
   // 1202-U ③ 13: 첫 줄 = 보고를 낸 셀 수(같은 셀 두 편은 하나) · 큰 글 = 낸 셀만 '리더 셀'(ccCellTag) · 넷째 줄 = 가장 늦은 제출일. 관심 필요는 알약 · 배지로
   const cells = [...new Map(w.reps.map(r => [ccCellKey(r.cell), r])).values()], last = w.reps.reduce((a, r) => (r.sAt > a ? r.sAt : a), '');
-  return { state: 'ok', chip: hot ? '관심 ' + hot : mdOf(w.week), warn: !!hot, head: (cur ? '이번 주' : mdOf(w.week) + ' 주') + ' 셀 보고 ' + cells.length + '셀',
+  return { state: 'ok', chip: hot ? '관심 ' + hot : wkLab(w.week), warn: !!hot, head: (cur ? '이번 주' : wkLab(w.week)) + ' 셀 보고 ' + cells.length + '셀',
     title: mtShort([...new Set(cells.sort((a, b) => ccCellRank(a.cell) - ccCellRank(b.cell)).map(r => ccCellTag(r.cell, '', cc.ccl)))].join(' · '), 60),
     sub: ['모임 ' + met, miss ? '못 모임 ' + miss : '', '참석 ' + w.reps.reduce((a, r) => a + r.nP, 0)].filter(Boolean).join(' · '), foot: last ? mdOf(last) + ' 제출' : '', dots: Math.min(W.length, 6),
-    badge: hot || undefined, pill: mdOf(w.week) + ' ' + cells.length + '셀' };
+    badge: hot || undefined, pill: mdOf(ccSun(w.week)) + ' ' + cells.length + '셀' };
 }
 /* 본인만 보는 사본(HB 12/2) — 한 장 = 한 주 · 한 갈래(c 셀 보고 · n 동정), j = 셀 케어가 준 꼴 그대로(글). 받을 때마다 그 주 글이 다르면 바꿔 끼우고(원본 고침 · 지움을 따라감),
    이번 주 포함 12주 지난 것은 지운다. 받은 기간 안에서 통째로 사라진 주는 지우되 한 번에 CC_DEL_MAX 까지 — 넘거나 받은 것이 비면 지우지 않는다(바깥 자료로 지우기 상한). */
