@@ -4565,4 +4565,19 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [cp.slides.length > 1, cp.slides.every(f => f.foot === '사본 · 교회 로그인이 필요합니다' && f.warn), live.slides.some(f => /사본/.test(f.foot))], [true, true, false]);
 }
 
+// (1208-A) 카드를 눌러 연 판 — 눌린 카드를 화면 가운데에 · 첫 카드는 맨 위부터 · 판을 다시 그려도 자리를 다시 맞춤(사용자가 만지면 멈춤)
+{
+  const ui = HTML, fm = ui.match(/function mtAlignY\(pane, t, first\) \{[\s\S]*?\n\}/);
+  const Y = new Function('Math', fm[0] + ';return mtAlignY;')(Math);
+  const pane = { scrollTop: 300, clientHeight: 600, scrollHeight: 2000, getBoundingClientRect: () => ({ top: 100 }) };
+  const card = (top, h) => ({ offsetHeight: h, getBoundingClientRect: () => ({ top }) });
+  sc.eq('(1208-A) 정렬 위치 — 가운데 · 첫 카드 0 · 위끝 0 · 아래끝 자름',
+    [Y(pane, card(900, 200), false), Y(pane, card(900, 200), true), Y({ scrollTop: 0, clientHeight: 600, scrollHeight: 2000, getBoundingClientRect: () => ({ top: 0 }) }, card(50, 100), false),
+     Y({ scrollTop: 1000, clientHeight: 600, scrollHeight: 1500, getBoundingClientRect: () => ({ top: 0 }) }, card(900, 100), false)],
+    [300 + 800 - 200, 0, 0, 900]);
+  sc.eq('(1208-A) 화면 — 눌린 장이 첫 장인지(jfirst) 넘김 · mtFocus 가 자리를 기억해 다시 맞춤 · 만지면 멈춤 · scrollIntoView 안 씀',
+    [(ui.match(/jfirst: first/g) || []).length, /mtJumpSet\(P, P\.jump, P\.jfirst\)/.test(ui), /\[120, 350, 800, 1600\]\.forEach/.test(ui), (ui.match(/P\.jt\.stop = true/g) || []).length, /el\.scrollIntoView\(\{ block: 'start' \}\)/.test(ui.slice(ui.indexOf('function mtFocus'), ui.indexOf('function mtFocus') + 900))],
+    [3, true, true, 3, false]);
+}
+
 sc.done();
