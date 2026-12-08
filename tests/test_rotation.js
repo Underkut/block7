@@ -4603,7 +4603,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   const ui = HTML, cc = ui.slice(ui.indexOf('function paneCc(P, t) {'), ui.indexOf('function ccClick(t, d) {'));
   sc.eq('(1208-D E · G) 동정 화면: 알약에 개수 · 주 머리 · \'주에 걸쳐\' 없음 · 본문은 chBody(줄바꿈 그대로)',
     [/<i>\$\{x\.notes\.length\}<\/i>/.test(cc), /nwh/.test(cc), /주에 걸쳐/.test(cc), /n\.x \? chBody\(n\.x\)/.test(cc), /news \? mdOf\(x\.date\)/.test(cc)], [false, false, false, true, true]);
-  sc.eq('(1208-D D3 · D4 · D5) 셀 보고 화면: 알약 = 주일 + 주간 · 셀 머리 주간 · 범위 wkSpan', [/wkLab\(x\.week\)/.test(cc), /<span class="wkl">\$\{esc\(wkLab\(r\.week\)\)\}/.test(cc), /wkSpan\(w\.week\)/.test(cc)], [true, true, true]);
+  sc.eq('(1208-D D3 · D4 · D5) 셀 보고 화면: 알약 = 주일 + 주간 · 셀 머리는 셀 이름 · 리더만(날짜 없음, HB 12/8 정정) · 범위 wkSpan', [/wkLab\(x\.week\)/.test(cc), !/wkl/.test(cc), /wkSpan\(w\.week\)/.test(cc)], [true, true, true]);
   // F
   const f0 = { head: '', title: 't', foot: 'x' };
   const a = T.chCpMark(f0, { cp: true, why: 'login' }), b = T.chCpMark(f0, { cp: true, why: 'login' }, 'cc'), e = T.chCpMark(f0, { cp: true, why: 'err' }, 'cc'), u = T.chCpMark(f0, { cp: true, why: 'busy' });
