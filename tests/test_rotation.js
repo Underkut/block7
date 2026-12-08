@@ -4615,4 +4615,8 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /셀케어 로그인 필요/.test(cc) && /'셀케어 로그인'/.test(cc), /'chlogin'/.test(cc), /\.replace\(\/읽음\$\/, '업데이트'\)/.test(ui), /closest\('\.admc'\)/.test(ui) && /phMenu\(t\)/.test(ui)], [true, true, false, true, true, true, true, true]);
 }
 
+// 1208-E — 교회 로그인 직후 코드 칸 커서 때문에 editing() 이 참이라 카드를 다시 안 그려 '업데이트 멈춤' 이 남던 것
+{ const v = HTML.slice(HTML.indexOf("async function chVerify"), HTML.indexOf("// 이어받았음 / 되돌리기"));
+  sc.eq('1208-E 로그인 성공 → 코드 칸 놓고 카드 다시 그림', [/chBlurCode\(\); ccLoad\(true\); await chLoad\(true\); laterRender\(\);/.test(v), /function chBlurCode\(\) \{[^}]*'ch-code'[^}]*blur\(\)/.test(v)], [true, true]); }
+
 sc.done();
