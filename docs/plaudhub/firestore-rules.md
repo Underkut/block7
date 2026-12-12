@@ -4,6 +4,12 @@ PLAUD 도우미 자료는 HB 파이어베이스(block7-8f24e)의 `plaud/{HB uid}
 `rec`(녹음 제목 · 시각 · 길이) · `job`(고름 · 맡은 Mac · 단계) · `mac`(두 Mac 소식 · 준비 상태 · 깔린 모델 · 모델 시험 시간) · `cmd`(설치 요청) · `txt`(HB 암호 문구로 잠근 전사 글 — 파이어베이스 · 구글 쪽에서는 풀 수 없음) · `draft`(잠근 AI 초안 · 고칠 점) · `cfg/guide` · `cfg/g_…`(잠근 초안 지침 — 기본 '심방' 과 더한 지침) 여덟 칸.
 BLOCK7 · Sweeter · 기도노트 · 셀 inside · 교역자 로테이션의 규칙은 건드리지 않고 **이 덩어리 하나만 더한다.**
 
+## 다시 붙이기 (1212 ② — 2026-12-12, 계기판 v. 26-1212-2 · 도우미 h. 26-1212-2)
+
+바뀐 곳: 설정에 **PLAUD 전사 기다림 켜고 끄기(`pw` — 참 · 거짓 하나, 없으면 켜짐)** 한 칸.
+다시 붙이지 않으면 계기판 '녹음' 아래 'PLAUD 전사 기다림' 스위치만 '저장하지 못했습니다' 가 된다(다른 것은 그대로 된다).
+아래 '붙이는 순서' 5번 괄호(지우고 그 자리에)대로.
+
 ## 다시 붙이기 (1128 ①④ — 2026-11-28, 도우미 h. 26-1128-1)
 
 1128 ①④(키워드별 지침 · 전사 힘 세 단계)에서 바뀐 곳: 설정에 **더한 지침 목록(`gd` — 이름 · 연결 키워드만, 본문 없음) · Mac 마다 전사 힘(`res` — mid · light)**,
@@ -68,7 +74,8 @@ P3 에서 두 곳이 바뀌었다: Mac 소식(`mac`)에 **깔린 모델 목록(`
       // 맡은 시각(at)은 파이어베이스 시계로만 찍는다(두 Mac 시계가 달라도 맡김 판단이 같게) — 안 바꾸면 그대로 둬도 된다
       function atOk() { return !('at' in d()) || d().at == request.time || (resource != null && 'at' in resource.data && resource.data.at == d().at); }
       allow read, delete: if own();
-      allow create, update: if own() && d().keys().hasOnly(['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd'])
+      allow create, update: if own() && d().keys().hasOnly(['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd', 'pw'])
+        && (!('pw' in d()) || d().pw is bool)
         && (!('kw' in d()) || (d().kw is list && d().kw.size() <= 20))
         && (!('kwt' in d()) || (d().kwt is list && d().kwt.size() <= 20))
         && (!('ai' in d()) || (d().ai is map && d().ai.keys().hasOnly(['on', 'model', 'auto', 'big', 'price', 'krw'])

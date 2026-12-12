@@ -24,7 +24,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // h. 26-1206-1 — 코드는 그대로. '도우미 새로 받기' 로 판단 덩어리(답 꼴 story_about, 1129-2)와 심방 노트 규격(care-core)을 함께 새로 받게 판만 올림
 // h. 26-1206-2 — (1206-2) 단계마다 알림 서버에 한 건(pushSend)
 // h. 26-1212-1 — (1212) 새 녹음 · 전사 대기(키워드) 알림 — 목록에서 처음 본 녹음(core newPushes)
-export const HELPER_VERSION = 'h. 26-1212-1';
+// h. 26-1212-2 — (1212 ②) 판단 덩어리만 새로: 계정 설정 pw = PLAUD 전사 기다림 끄기(끄면 바로 whisper)
+export const HELPER_VERSION = 'h. 26-1212-2';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';

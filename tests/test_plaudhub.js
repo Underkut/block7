@@ -153,7 +153,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('⑥ P4d 전사 중이 아닌 글 · 모델 시험 글은 건드리지 않음', [A.sttInfo('쉼'), A.sttInfo('녹음 받는 중'), A.sttInfo('모델 시험 — 터보 전사 중 (50%)'), A.sttInfo('')], [null, null, null, null]);
   sc.eq('⑥ 5시간 회의도 키워드면 고름 (길이로 빼지 않음)', A.pickState(r('구역 심방 모임', 5 * 3600), null, ['심방']), 'auto');
   sc.eq('⑥ 5시간 회의를 직접 넣을 수 있음', A.isPicked(A.pickState(r('교역자 회의', 5 * 3600), { pick: 'in' }, ['심방'])), true);
-  sc.eq('⑥ 설정 다듬기 (모르는 기간 · 모델은 기본 = 터보, HB 11/23)', J(A.settingsOf({ kw: ['상담'], days: 99, model: 'tiny' })), { kw: ['상담'], kwt: [], days: 14, model: 'large-v3-turbo-q5_0' });
+  sc.eq('⑥ 설정 다듬기 (모르는 기간 · 모델은 기본 = 터보, HB 11/23)', J(A.settingsOf({ kw: ['상담'], days: 99, model: 'tiny' })), { kw: ['상담'], kwt: [], days: 14, model: 'large-v3-turbo-q5_0', pw: true });
   sc.eq('⑥ 고른 모델은 그대로', A.settingsOf({ model: 'medium-q5_0' }).model, 'medium-q5_0');
 }
 // ⑦ 계기판 목록
@@ -268,7 +268,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const macKeys = (/match \/mac\/\{name\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
   sc.eq('⑪ Mac 소식 칸: 깔린 모델 · 모델 시험 결과가 더해짐(글 자리는 없음)', macKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['at', 'doing', 'ready', 'v', 'err', 'cli', 'models', 'test', 'disk', 'listed', 'aik', 'aim']);
   const setKeys = (/allow create, update: if own\(\) && d\(\)\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
-  sc.eq('⑪ (P3b) 설정 칸: Mac 마다 자동 · 잠금 표지(암호 자체는 없음)', setKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd']);
+  sc.eq('⑪ (P3b) 설정 칸: Mac 마다 자동 · 잠금 표지(암호 자체는 없음)', setKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd', 'pw']);
   const txtKeys = (/match \/txt\/\{id\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
   sc.eq('⑪ (P3b) 잠근 사본 칸: 잠근 글 · iv · 판뿐(평문 · 제목 칸 없음)', txtKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['c', 'iv', 'v']);
   const drKeys = (/match \/draft\/\{id\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '', cfgKeys = (/match \/cfg\/\{id\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
@@ -276,7 +276,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const aiKeys = (/d\(\)\.ai\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
   sc.eq('⑪ (P4 · P4e) 설정 ai 칸: 켜기 · 옛 모델 · 모델 두 칸 · 단가 · 환율뿐(OpenAI 열쇠 자리 없음)', aiKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['on', 'model', 'auto', 'big', 'price', 'krw']);
   sc.eq('⑪ (P4e) 전사까지만 키워드 목록 ≤ 20 · 사용량 칸은 달 이름(YYYY-MM)만 = MONTH_RE', [/d\(\)\.kwt is list && d\(\)\.kwt\.size\(\) <= 20/.test(rules), /match \/use\/\{m\}[\s\S]*?m\.matches\('\^20\[0-9\]\{2\}-\(0\[1-9\]\|1\[0-2\]\)\$'\)/.test(rules), ['2026-11', '2026-13', '26-11', '2026-1'].map(x => A.MONTH_RE.test(x))], [true, true, [true, false, false, false]]);
-  sc.eq('⑪ (1128 ①④) 문서 맨 위 장 = 다시 붙이기 (1128 ①④)', /^# [^\n]*\n[\s\S]*?\n## ([^\n]*)/.exec(doc)[1].startsWith('다시 붙이기 (1128 ①④'), true);
+  sc.eq('⑪ (1212 ②) 문서 맨 위 장 = 다시 붙이기 (1212 ②)', /^# [^\n]*\n[\s\S]*?\n## ([^\n]*)/.exec(doc)[1].startsWith('다시 붙이기 (1212 ②'), true);
   sc.eq('⑪ (1128 ①) 지침 칸 cfg = guide 또는 g_… 이름표(= GD_ID_RE) · 일감 gd 도 같은 꼴 · 설정 gd · res 는 12개까지',
     [/\(id == 'guide' \|\| id\.matches\('\^g_\[a-z0-9\]\{4,20\}\$'\)\)/.test(rules), /d\(\)\.gd == 'guide' \|\| d\(\)\.gd\.matches\('\^g_\[a-z0-9\]\{4,20\}\$'\)/.test(rules), String(A.GD_ID_RE) === '/^g_[a-z0-9]{4,20}$/',
       /d\(\)\.gd is list && d\(\)\.gd\.size\(\) <= 12/.test(rules), /d\(\)\.res is map && d\(\)\.res\.size\(\) <= 12/.test(rules), A.GD_MAX], [true, true, true, true, true, 12]);
@@ -527,13 +527,17 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉓ 날짜 묶음 이름 — 오늘 · 어제 · 그 전', [A.dayLabel(now - H, now), A.dayLabel(now - 24 * H, now), A.dayLabel(now - 72 * H, now), A.dayLabel(Date.UTC(2025, 11, 30, 3), now)],
     ['오늘 · 11. 24. (화)', '어제 · 11. 23. (월)', '11. 21. (토)', '2025. 12. 30. (화)']);
   const rec = (k, n, h) => ({ id: ID(k), n, t: now - h * H, c: now - h * H + 60e3, d: 600 });
-  const recs = Object.fromEntries([rec('a', '2026-11-24 10:00:00 솔빛마을', 2), rec('b', '김하늘 심방', 3), rec('c', '', 4), rec('d', '박소망 심방', 5), rec('e', '회의', 6), rec('f', '', 7), rec('g', '이은혜 심방', 8), rec('h', '', 9), rec('i', '', 10), rec('j', '', 11)].map(r => [r.id, r]));
-  const jobs = { [ID('c')]: { pick: 'in' }, [ID('d')]: { st: 'done', step: 'drive', mac: '집' }, [ID('e')]: { pick: 'out' }, [ID('f')]: { pick: 'in', st: 'fail', err: 'x', at: 1 }, [ID('g')]: { st: 'done', gone: true }, [ID('h')]: { st: 'done', dr: 'ok' }, [ID('i')]: { st: 'done', dr: 'run' }, [ID('j')]: { st: 'done', dr: 'sent' } };
+  const recs = Object.fromEntries([rec('a', '2026-11-24 10:00:00 솔빛마을', 2), rec('b', '김하늘 심방', 3), rec('c', '', 4), rec('d', '박소망 심방', 5), rec('e', '회의', 6), rec('f', '', 7), rec('g', '이은혜 심방', 8), rec('h', '', 9), rec('i', '', 10), rec('j', '', 11), rec('k', '', 12)].map(r => [r.id, r]));
+  const jobs = { [ID('c')]: { pick: 'in' }, [ID('d')]: { st: 'done', step: 'drive', mac: '집' }, [ID('e')]: { pick: 'out' }, [ID('f')]: { pick: 'in', st: 'fail', err: 'x', at: 1 }, [ID('g')]: { st: 'done', gone: true }, [ID('h')]: { st: 'done', dr: 'ok' }, [ID('i')]: { st: 'done', dr: 'run' }, [ID('j')]: { st: 'done', dr: 'sent' }, [ID('k')]: { pick: 'in', st: 'work', step: 'stt', mac: '집' } };
   const v = A.listView(recs, jobs, { kw: ['심방'], days: 14 }, now), tabOf = k => v.find(x => x.id === ID(k)).tab;
-  sc.eq('㉓ 탭 — 새 녹음(손대지 않음) · 전사 중(고름 · 키워드 · 실패 · 드라이브에 없음) · 전사 완료(초안 없음 · 만드는 중) · 초안 완료(ok · sent) · 작업안함', ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'].map(tabOf), ['new', 'todo', 'todo', 'done', 'out', 'todo', 'todo', 'draft', 'done', 'draft']);
-  sc.eq('㉓ 탭 이름(HB 11/28)', A.TABS.map(x => x[1]), ['새 녹음', '전사 중', '전사 완료', '초안 완료', '전체']);
+  sc.eq('㉓ 탭(1212) — 새 녹음(손대지 않음) · 전사 대기(고름 · 키워드 · 실패 · 드라이브에 없음) · 전사 중(work) · 전사 완료(초안 없음 · 만드는 중) · 초안 완료(ok) · 보냄 완료(sent) · 작업안함', ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j', 'k'].map(tabOf), ['new', 'wait', 'wait', 'done', 'out', 'wait', 'wait', 'draft', 'done', 'sent', 'todo']);
+  sc.eq('㉓ 탭 이름(HB 11/28 · 12/9 전사 대기 · 보냄 완료)', A.TABS.map(x => x[1]), ['새 녹음', '전사 대기', '전사 중', '전사 완료', '초안 완료', '보냄 완료', '전체']);
+  sc.eq('㉓ (1212 ⑤) 체크할 수 있는 줄 = 새 녹음 · 작업안함만', ['a', 'b', 'd', 'e', 'f', 'k'].map(k => A.selectable(v.find(x => x.id === ID(k)))), [true, false, false, true, false, false]);
+  sc.eq('㉓ (1212 ⑤) 날짜 묶음 · 보이는 목록 모두 체크 단추', HTML.includes('data-act="selday"') && HTML.includes('data-act="selall"'), true);
+  sc.eq('㉓ (1212 ①) Mac 카드 통째로 접기 — 이 기기에만(mf)', HTML.includes('data-act="macsfold"') && /o\.mf = S\.macsFold/.test(HTML), true);
+  sc.eq('㉓ (1212 ①) 접고 펴기는 높이가 스르륵 · 동작 줄이기면 바로', /function macsFold\(\)[\s\S]{0,400}quiet\(\)[\s\S]{0,300}height: h0[\s\S]{0,40}height: h1/.test(HTML), true);
   sc.eq('㉓ 작업안함 — 선택 줄 단추 · 전체 탭 표시(옛 \'뺌\' 글 없음)', [HTML.includes('data-act="skipsel"') && HTML.includes('>작업안함</button>'), HTML.includes('<span class="s out">작업안함</span>'), HTML.includes('<span class="s out">뺌</span>')], [true, true, false]);
-  sc.eq('㉓ 탭 세기 — 전체는 모두(뺀 것 포함)', A.TABS.map(([k]) => v.filter(x => A.inTab(x, k)).length), [1, 4, 2, 2, 10]);
+  sc.eq('㉓ 탭 세기 — 전체는 모두(뺀 것 포함)', A.TABS.map(([k]) => v.filter(x => A.inTab(x, k)).length), [1, 4, 1, 2, 1, 1, 11]);
   const a = v.find(x => x.id === ID('a'));
   sc.eq('㉓ 줄 — 제목은 덧붙인 글만 · 시각 · 날짜 열쇠', [a.rest, a.tm, a.day], ['솔빛마을', '10:00', '2026-11-24']);
   sc.eq('㉓ 끝난 것 중 드라이브에서 지운 것은 gone', [v.find(x => x.id === ID('g')).gone, v.find(x => x.id === ID('d')).gone], [true, false]);
@@ -590,6 +594,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉕ PLAUD 전사문을 먼저 받고, 없을 때만 소리를 받아 whisper', wo.indexOf('plaudTxt(J, trf)') > 0 && wo.indexOf('plaudTxt(J, trf)') < wo.indexOf('fetchAudio'), true);
   sc.eq('㉕ PLAUD 전사문 명령은 PIPE 표로 · -o 파일로', J(A.pipeArgv('tr', { id: ID('a'), out: '/w/a.plaud.txt' })), ['plaud', 'transcript', ID('a'), '-o', '/w/a.plaud.txt']);
   sc.eq('㉕ 기다림은 [지금] 누른 녹음만 건너뜀(core wantNow)', [J(A.wantNow(recs, {}, { kw: ['심방'] }, '집', now, {})), J(A.wantNow(recs, {}, { kw: ['심방'] }, '집', now, { [ID('a')]: now }))], [[ID('b')], [ID('a'), ID('b')]]);
+  sc.eq('㉕ (1212 ②) 기다림 끔(pw: false) — 맡을 차례 · 계기판 줄 모두 바로', [J(A.wantNow(recs, {}, { kw: ['심방'], pw: false }, '집', now, {}).sort()), A.listView(recs, {}, { kw: ['심방'], pw: false }, now).find(x => x.id === ID('a')).wait, A.settingsOf({ pw: false }).pw, A.settingsOf({ pw: 'x' }).pw], [[ID('a'), ID('b')].sort(), 0, false, true]);
   sc.eq('㉕ whisper 로 만든 것에 PLAUD 전사가 생기면 바꿈 — 한 차례 2개 · 드라이브에서 지운 것 · 뺀 것 · 이미 p 는 그대로 · 초안 만드는 중이면 다음에 · 초안은 그대로(keep)', /j\.src === 'p' \|\| j\.gone \|\| j\.pick === 'out'/.test(HELPER) && /if \(j\.dr === 'run'\) continue;/.test(HELPER) && /if \(n\+\+ >= 2\) break;/.test(HELPER) && /dropTxt\(id, true, true\)/.test(HELPER), true);
   sc.eq('㉕ 계기판: 보기 단추 앞 P · W 알약(W 빨강 = 의심)', /'<span class="pill p" title="PLAUD 전사문을 가져옴">P<\/span>'/.test(HTML) && /'<span class="pill w' \+ \(r\.odd \? ' odd' : ''\)/.test(HTML) && /if \(done\) right = len \+ drb \+ pill \+ '<span class="ibs">' \+ ib\('view'/.test(HTML), true);
   // (P4b) 화면 다듬기 — 로고 머리줄 · 알약 색 · 회색 단추 · 모든 줄 길이 · 성공한 요청의 옛 실패 감춤
