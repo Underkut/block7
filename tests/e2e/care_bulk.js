@@ -11,6 +11,7 @@
 //  ⑧ 날짜만 — 예배 칸 비움 · 미리 눌러 두지 않음
 //  ⑨ 설정 '미리 눌러 두기' 안 함 → 미리 눌린 분 없음
 //  ⑩ 기존 출석 셈 그대로(다른 분 찾기 셈) · 오류 없음
+//  ⑫ (1212) 6-1 '이미 적힌 분' 접기 · 6-2 길게 누름 · 우클릭 = 결석 · 6-3 초성 찾기 · 6-4 미리 눌러 두지 않음 + 전체 선택 네모 · 6-5 좌우 끌기 = 출석 · 길게 누른 채 끌기 = 결석 · 저장 · 되돌리기
 //  ⑪ (1206-E6) 찾기 → 없는 이름 '+ ○○ 추가' → 저장 = 출석 줄 + 성도 탭 줄 하나 · 아는 이름엔 추가 단추 ✗ · 찾기 칸 × · 되돌리기는 출석 줄만 · 다시 해도 성도 줄 하나 · '부산 제외' 필터
 const { chromium } = require('playwright');
 const path = require('path'), fs = require('fs'), vm = require('vm');
@@ -25,7 +26,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   const b = await chromium.launch();
   const H = ['출석ID', '날짜', '성도', '예배 · 모임', '언제 왔나', '언제 보였나', '언제 갔나', '자리', '함께', '섬김', '메모', '적은 시각', '구분', '결석', '결석 사유'];
   const TD = new Date(Date.now() + 9 * 3600e3), ymd = d => d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');   // 화면은 한국 시각 — 서버 시계(UTC)로 오늘을 정하면 밤 9시 뒤에 하루 어긋난다
-  const T0 = ymd(TD), wk = n => ymd(new Date(TD.getTime() - n * 7 * 864e5));
+  const ymdAdd0 = n => ymd(new Date(TD.getTime() + n * 864e5)), T0 = ymd(TD), wk = n => ymd(new Date(TD.getTime() - n * 7 * 864e5));
   const row = (id, n, d, svc, abs) => H.map(k => ({ '출석ID': id, '성도': n, '날짜': d, '예배 · 모임': svc || '주일 2부', '결석': abs ? '결석' : '' })[k] || '');
   SHEET.tabs.push({ id: 71, title: '출석 선택지', cols: 26, rows: [['칸', '값', '시간'], ['예배 · 모임', '주일 2부', ''], ['예배 · 모임', '주일 1부', ''], ['예배 · 모임', '라이프라인', ''], ['바로 적을 분', '하늘'], ['바로 적을 분', '아라']] });
   const base = [row('T1', '가온', wk(1)), row('T2', '가온', wk(2)), row('T3', '가온', wk(3)), row('T4', '나래', wk(3)), row('T5', '다솜', T0, '주일 1부'), row('T6', '보람', T0, '주일 2부', true), row('T7', '자람', wk(2), '라이프라인'), row('T8', '다솜', wk(1))];
@@ -63,12 +64,18 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   let P = await pills();
   if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
   eq('② 이미 출석 · 결석은 회색 + 작은 글', [P['다솜'], P['보람']], ['done:1부', 'done ab:결석']);
-  eq('② 미리 눌린 분 — 온 날 / 주일 예배 날 · 단계', [P['가온'], P['나래']], ['pre f3:3/3', 'pre f1:1/3']);
+  eq('② (1212) 자주 온 분도 미리 눌려 있지 않음 — 작은 글에 온 날만', [P['가온'], P['나래']], ['no:3/3', 'no:1/3']);
   eq('② 안 누른 분(★ 하늘 · 라이프라인만 온 자람)', [P['하늘'], P['자람']], ['no', 'no']);
-  const look = await page.evaluate(sel => { const g = n => getComputedStyle(document.querySelector(sel + ' .bkp[data-v="' + n + '"]')); return [g('나래').backgroundColor !== 'rgba(0, 0, 0, 0)', g('하늘').backgroundColor, g('나래').fontWeight, g('하늘').fontWeight]; }, LY);
-  eq('② 가장 옅은 미리 눌린 분(나래)도 바탕 · 굵은 글자 — 안 누른 분(하늘)은 바탕 없음', look, [true, 'rgba(0, 0, 0, 0)', '600', '400']);
+  const look = await page.evaluate(sel => { const g = n => getComputedStyle(document.querySelector(sel + ' .bkp[data-v="' + n + '"]')); return [g('가온').backgroundColor, g('하늘').backgroundColor, g('가온').fontWeight]; }, LY);
+  eq('② 안 누른 분은 모두 바탕 없음 · 가는 글자', look, ['rgba(0, 0, 0, 0)', 'rgba(0, 0, 0, 0)', '400']);
   eq('② 위 모음 — 온 날 많은 순 · 이미 적힌 분 빼고', await page.$$eval(LY + ' .bkgh.top + .bkgrid .bkp', x => x.map(e => e.dataset.v)), ['가온', '나래']);
-  eq('② 숫자 · 저장 단추', [(await page.$eval(LY + ' .bkcnt span', e => e.textContent)).replace(/\/ \d+명/, ''), await page.$eval(LY + ' [data-act="bksave"]', e => e.textContent)], ['새로 2 · 이미 2 ', '2명 출석 저장내가 0 · 미리 2']);
+  eq('② 숫자 · 저장 단추', [(await page.$eval(LY + ' .bkcnt span', e => e.textContent)).replace(/\/ \d+명/, ''), await page.$eval(LY + ' [data-act="bksave"]', e => e.textContent)], ['새로 0 · 이미 2 ', '이름을 눌러 체크']);
+  // 6-4 전체 선택 네모 — '지난번 · 자주 온 순' 제목 오른쪽
+  const all = () => page.$eval(LY + ' .bkgh.top .bkall', e => e.getAttribute('aria-checked'));
+  eq('② (1212) 전체 선택 네모 — 제목 오른쪽 · 처음 비어 있음', [await page.$$eval(LY + ' .bkgh.top .bkgl .bkall', x => x.length), await all()], [1, 'false']);
+  await page.click(LY + ' .bkgh.top .bkall'); await wait(200);
+  P = await pills();
+  eq('② (1212) 전체 선택 — 자주 온 분 모두 내가 누름 · 네모 채움 · 저장 단추', [P['가온'], P['나래'], await all(), await page.$eval(LY + ' [data-act="bksave"]', e => e.textContent)], ['me:3/3', 'me:1/3', 'true', '2명 출석 저장']);
 
   // ③ 누름
   await page.click(LY + ' .bkp[data-v="나래"]'); await wait(200);
@@ -76,9 +83,9 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.$eval(LY + ' .bkp[data-v="보람"]', e => e.click()); await wait(200);   // 위 고정 칸 밑에 가려질 수 있어 알약을 바로 누른다
   const tDone = await toasts();
   P = await pills();
-  eq('③ 나래 빠짐 · 하늘 내가 누름 · 결석 보람 그대로', [P['나래'], P['하늘'], P['보람']], ['no:1/3', 'me', 'done ab:결석']);
+  eq('③ 나래 빠짐 · 하늘 내가 누름 · 결석 보람 그대로 · 네모는 일부', [P['나래'], P['하늘'], P['보람'], await all()], ['no:1/3', 'me', 'done ab:결석', 'mixed']);
   eq('③ 결석은 빼지 않고 토스트', [tDone.some(t => t.includes('보람 님은') && t.includes('결석')), tab('출석').rows.some(r => r[0] === 'T6')], [true, true]);
-  eq('③ 저장 단추 — 내가 · 미리 나눠', await page.$eval(LY + ' [data-act="bksave"]', e => e.textContent), '2명 출석 저장내가 1 · 미리 1');
+  eq('③ 저장 단추 — 내가 · 미리 나눠', await page.$eval(LY + ' [data-act="bksave"]', e => e.textContent), '2명 출석 저장');
 
   // ④ 위 모음 끄기 · 켜기
   await page.click(LY + ' [data-act="bktop"]'); await wait();
@@ -86,16 +93,17 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await page.click(LY + ' [data-act="bktop"]'); await wait();
   eq('④ 다시 켬', await page.$$eval(LY + ' .bkgh.top', x => x.length), 1);
 
-  // ⑤ 문지르기 — 아라(no) 에서 0.3초 누른 뒤 자람 · 바다 쪽으로
-  await page.evaluate(() => { const L = topLayer(); L.q = ''; }); 
+  // ⑤ 문지르기 — 아라(no) 에서 곧바로 옆으로 끌어 자람 쪽으로(0.45초 안 기다림 = 출석)
+  await page.evaluate(() => { const L = topLayer(); L.q = ''; });
   const box = async n => { const e = await page.$(LY + ' .bkp[data-v="' + n + '"]'); await e.scrollIntoViewIfNeeded(); return e.boundingBox(); };
   const a = await box('아라'), z = await box('자람');
-  await page.mouse.move(a.x + 12, a.y + 12); await page.mouse.down(); await wait(420);
+  await page.mouse.move(a.x + 12, a.y + 12); await page.mouse.down(); await page.mouse.move(a.x + 40, a.y + 12, { steps: 3 });
   const mid = await pills();
   await page.mouse.move(z.x + 12, z.y + 12, { steps: 10 }); await page.mouse.up(); await wait(300);
   P = await pills();
-  eq('⑤ 누르고 있는 동안 첫 알약이 바뀜(다시 그리지 않고)', mid['아라'].startsWith('me'), true);
+  eq('⑤ (1212) 좌우로 끌기 — 시작한 알약이 바로 바뀜(다시 그리지 않고)', mid['아라'].startsWith('me'), true);
   eq('⑤ 쓸고 지나간 알약 모두 같은 상태 · 뗀 뒤 한 번 더 안 바뀜', [P['아라'], P['자람']], ['me', 'me']);
+  eq('⑤ 끌기로 결석은 안 됨', Object.values(P).some(x => x.startsWith('sab')), false);
 
   // ⑥ 저장
   const n0 = tab('출석').rows.length;
@@ -115,15 +123,15 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
 
   // ⑦ 되돌리기 — 다시 넷을 적고 되돌림
   await page.evaluate(() => { const L = topLayer(); L.k = 'll'; L.st = {}; render(); }); await wait();
-  for (const n of ['하늘', '아라']) { await page.click(LY + ' .bkp[data-v="' + n + '"]'); await wait(150); }
+  for (const n of ['하늘', '아라', '자람']) { await page.click(LY + ' .bkp[data-v="' + n + '"]'); await wait(150); }
   const n1 = tab('출석').rows.length;
   await page.click(LY + ' [data-act="bksave"]'); await wait(1500);
-  eq('⑦ 라이프라인 — 고른 셋(미리 자람 + 둘)', tab('출석').rows.slice(n1).map(r => r[h.indexOf('성도')] + '|' + r[h.indexOf('예배 · 모임')]).sort(), ['아라|라이프라인', '자람|라이프라인', '하늘|라이프라인']);
+  eq('⑦ 라이프라인 — 고른 셋', tab('출석').rows.slice(n1).map(r => r[h.indexOf('성도')] + '|' + r[h.indexOf('예배 · 모임')]).sort(), ['아라|라이프라인', '자람|라이프라인', '하늘|라이프라인']);
   await page.click('.toast .toast-act'); await wait(1500);
   eq('⑦ 되돌리기 — 방금 세 줄만 지움', [tab('출석').rows.length, (await toasts()).some(t => t.includes('되돌렸습니다'))], [n1, true]);
 
   // ⑦-b 출석 빼기
-  await page.evaluate(() => { const L = topLayer(); L.k = 'sun'; L.st = {}; render(); Object.keys(L._c.pre).forEach(k => { if (!L._c.done[k]) L.st[k] = 'off'; }); render(); }); await wait();   // 미리 눌린 분은 꺼 두고 빼기만 본다
+  await page.evaluate(() => { const L = topLayer(); L.k = 'sun'; L.st = {}; render(); }); await wait();
   const nB = tab('출석').rows.length, has = id => tab('출석').rows.some(r => r[0] === id), foot = () => page.$eval(LY + ' [data-act="bksave"]', e => e.textContent);
   await page.$eval(LY + ' .bkp[data-v="다솜"]', e => e.click()); await wait(300);
   eq('⑦-b (E4) 회색 누름 = 뺄 예정만 — 시트는 그대로 · 저장 단추 \'1분 빼기\'', [(await pills())['다솜'], has('T5'), await foot()], ['done del:뺄 예정', true, '1명 빼기']);
@@ -161,7 +169,15 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('⑦-b 출석 위로 단추 차례 · 처음 꺼짐', [await page.$$eval(LY + ' .bkbt button', x => x.map(e => e.textContent)), await page.$$eval(LY + ' .bkgh.dn', x => x.length)], [['부산 제외', '출석 위로', '자주 온 분 위로'], 0]);
   await page.click(LY + ' [data-act="bkdtop"]'); await wait();
   eq('⑦-b 출석 위로 켬 — 맨 위 모음 · 저장', [await page.$$eval(LY + ' .bkgh.dn + .bkgrid .bkp', x => x.map(e => e.dataset.v).sort()), await page.$eval(LY + ' .bkgh', e => e.className), await page.evaluate(() => saved().bulkDoneTop)],
-    [['가온', '다솜', '보람', '아라', '자람', '하늘'], 'bkgh dn', true]);
+    [['가온', '다솜', '보람', '아라', '자람', '하늘'], 'bkgh dn bkfold', true]);
+  // 6-1 '이미 적힌 분' 접기 · 펴기 — 글자 없는 꺾쇠 · 이 기기에만
+  eq('⑦-b (1212) 이미 적힌 분 머리 — 꺾쇠 그림 · 처음 펼침', [await page.$eval(LY + ' .bkgh.dn .bkch svg', e => !!e), await page.$eval(LY + ' .bkgh.dn', e => e.getAttribute('aria-expanded')), await page.$eval(LY + ' .bkgh.dn + .bkgrid', e => e.classList.contains('shut'))], [true, 'true', false]);
+  await page.click(LY + ' .bkgh.dn'); await wait(200);
+  eq('⑦-b 접음 — 알약 숨김 · 머리의 사람 수는 그대로 · 저장(이 기기)', [await page.$eval(LY + ' .bkgh.dn + .bkgrid', e => e.classList.contains('shut')), await page.$eval(LY + ' .bkgh.dn', e => e.getAttribute('aria-expanded')), await page.$eval(LY + ' .bkgh.dn small', e => e.textContent), await page.evaluate(() => saved().bulkDnFold)], [true, 'false', '6명', true]);
+  await page.evaluate(() => render()); await wait(200);
+  eq('⑦-b 다시 그려도 접힌 채', await page.$eval(LY + ' .bkgh.dn + .bkgrid', e => e.classList.contains('shut')), true);
+  await page.click(LY + ' .bkgh.dn'); await wait(200);
+  eq('⑦-b 폄', [await page.$eval(LY + ' .bkgh.dn + .bkgrid', e => e.classList.contains('shut')), await page.evaluate(() => saved().bulkDnFold)], [false, false]);
   await page.click(LY + ' [data-act="bkdtop"]'); await wait();
   eq('⑦-b 출석 위로 끔', await page.$$eval(LY + ' .bkgh.dn', x => x.length), 0);
 
@@ -216,6 +232,79 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   eq('⑪-b 켠 채 찾아도 안 나옴', await have('가온'), false);
   await page.click(LY + ' .bkx'); await page.click(LY + ' [data-act="bknb"]'); await wait(300);
   eq('⑪-b 끔 — 다시 보임', [await have('가온'), await page.evaluate(() => saved().bulkNoBusan)], [true, false]);
+
+  // ⑫ (1212) 결석 · 초성 찾기 — 지난 주일(가온 · 다솜은 이미 적힌 분)
+  await page.evaluate(() => { save({ bulkWin: '' }); const L = topLayer(); L.add = []; L.q = ''; L.k = 'sun'; L.d = ymdAdd(today(), -7); L.st = {}; L.dirty = false; render(); }); await wait();
+  const bx = async n => { const e = await page.$(LY + ' .bkp[data-v="' + n + '"]'); await e.scrollIntoViewIfNeeded(); return e.boundingBox(); };
+  // 6-2 길게 누름 = 결석(0.45초) · 안 움직이고 뗌
+  const nb = await bx('나래'); await page.mouse.move(nb.x + 12, nb.y + 12); await page.mouse.down(); await wait(600); await page.mouse.up(); await wait(300);
+  P = await pills();
+  eq('⑫ 길게 누름 — 나래 결석 표시(점선 · 작은 글 결석) · 뗀 뒤 한 번 더 안 바뀜', [P['나래']], ['sab:결석']);
+  eq('⑫ 숫자 · 저장 단추 — 결석만', [(await page.$eval(LY + ' .bkcnt span', e => e.textContent)).replace(/\/ \d+명/, ''), await foot()], ['새로 0 · 결석 1 · 이미 2 ', '1명 결석 저장']);
+  // 결석 표시를 다시 누르면 출석으로(결석 → 출석)
+  await wait(900); await page.click(LY + ' .bkp[data-v="나래"]'); await wait(200);
+  eq('⑫ 결석 표시를 짧게 누르면 출석으로', (await pills())['나래'].split(':')[0], 'me');
+  await page.click(LY + ' .bkp[data-v="나래"]'); await wait(200);
+  eq('⑫ 한 번 더 누르면 해제', (await pills())['나래'].split(':')[0], 'no');
+  // 우클릭 = 결석 · 다시 우클릭 = 해제
+  await wait(900); await page.click(LY + ' .bkp[data-v="하늘"]', { button: 'right' }); await wait(250);
+  eq('⑫ 우클릭 — 하늘 결석', (await pills())['하늘'].split(':')[0], 'sab');
+  await wait(700); await page.click(LY + ' .bkp[data-v="하늘"]', { button: 'right' }); await wait(250);
+  eq('⑫ 다시 우클릭 — 해제', (await pills())['하늘'].split(':')[0], 'no');
+  // 6-5 길게 누른 채 끌기 = 결석 · 지나간 알약도 결석(출석으로 눌려 있던 분은 결석으로 바뀜) · 안 지나간 하늘은 그대로
+  await wait(700); await page.click(LY + ' .bkp[data-v="하늘"]'); await page.click(LY + ' .bkp[data-v="자람"]'); await wait(200);
+  const rects = await page.evaluate(sel => { const A = document.querySelector(sel + ' .bkp[data-v="아라"]'); A.scrollIntoView({ block: 'center' }); const g = n => { const r = document.querySelector(sel + ' .bkp[data-v="' + n + '"]').getBoundingClientRect(); return { x: r.x, y: r.y }; }; return { ar: g('아라'), nr: g('자람') }; }, LY);
+  const ar = rects.ar, nr = rects.nr, nn = '자람';
+  await page.mouse.move(ar.x + 12, ar.y + 12); await page.mouse.down(); await wait(600);
+  await page.mouse.move(nr.x + 12, nr.y + 12, { steps: 12 }); await page.mouse.up(); await wait(300);
+  P = await pills();
+  eq('⑫ 길게 누른 채 끌기 — 아라 · 자람 결석(자람은 출석 표시였음) · 하늘은 그대로 출석 표시', [P['아라'].split(':')[0], P['자람'].split(':')[0], P['하늘'].split(':')[0]], ['sab', 'sab', 'me']);
+  await wait(700); await page.click(LY + ' .bkp[data-v="하늘"]'); await wait(200);
+  // 6-3 초성 찾기
+  await page.fill(LY + ' [data-f="bkq"]', 'ㄴㄹ'); await wait(250);
+  eq('⑫ 초성 찾기 — ㄴㄹ → 나래', [await page.$$eval(LY + ' .bkp', x => [...new Set(x.map(e => e.dataset.v))]), await page.$$eval(LY + ' .bkadd', x => x.length)], [['나래'], 0]);
+  await page.fill(LY + ' [data-f="bkq"]', '나ㄹ'); await wait(250);
+  eq('⑫ 글자 + 초성 — 나ㄹ → 나래', await page.$$eval(LY + ' .bkp', x => [...new Set(x.map(e => e.dataset.v))]), ['나래']);
+  await page.fill(LY + ' [data-f="bkq"]', 'ㅎㄴ'); await wait(250);
+  eq('⑫ 초성 찾기 — ㅎㄴ → 하늘', await page.$$eval(LY + ' .bkp', x => [...new Set(x.map(e => e.dataset.v))]), ['하늘']);
+  await page.fill(LY + ' [data-f="bkq"]', 'ㅋㅋ'); await wait(250);
+  eq('⑫ 초성만 쳤는데 없으면 \'추가\' 단추 없음', [await page.$$eval(LY + ' .bkp', x => x.length), await page.$$eval(LY + ' .bkadd', x => x.length)], [0, 0]);
+  await page.click(LY + ' .bkx'); await wait(200); await page.evaluate(() => document.activeElement && document.activeElement.blur()); await wait(300);
+  // 저장 — 결석 두 줄만(아라 · 나래), 출석 줄 없음
+  const abNames = ['아라', '자람'];
+  eq('⑫ 저장 전 — 결석 2명', [await foot(), await page.evaluate(() => topLayer()._c.absPick.slice().sort())], ['2명 결석 저장', abNames]);
+  const nS = tab('출석').rows.length;
+  await page.click(LY + ' [data-act="bksave"]'); await wait(1500);
+  const ad = tab('출석').rows.slice(nS);
+  eq('⑫ 저장 — 결석 줄 둘(결석 칸 · 예배 주일 오전 · 사유 비움)', ad.map(r => [r[h.indexOf('성도')], r[h.indexOf('날짜')], r[h.indexOf('예배 · 모임')], r[h.indexOf('결석')], r[h.indexOf('결석 사유')] || '']).sort(), abNames.map(n => [n, ymdAdd0(-7), '주일 오전', '결석', '']));
+  P = await pills();
+  eq('⑫ 저장한 분은 결석 회색(출석 셈에는 안 들어감)', [P['아라'].split(':')[0], P[nn].split(':')[0], await page.evaluate(() => AT().filter(a => a.date === ymdAdd(today(), -7)).length)], ['done ab', 'done ab', 2]);
+  eq('⑫ 토스트 + 되돌리기', (await toasts()).some(t => t.includes('2명 결석을 적었습니다') && t.includes('되돌리기')), true);
+  await page.click('.toast .toast-act'); await wait(1500);
+  eq('⑫ 되돌리기 — 결석 줄만 지움', [tab('출석').rows.length, (await toasts()).some(t => t.includes('되돌렸습니다'))], [nS, true]);
+
+  // ⑬ (1212) 진짜 터치 — 좌우 끌기 = 출석 · 위아래 밀기 = 화면 스크롤(알약은 안 바뀜) · 길게 누른 채 끌기 = 결석
+  await page.evaluate(() => { save({ bulkWin: '' }); const L = topLayer(); L.add = []; L.q = ''; L.k = 'sun'; L.d = ymdAdd(today(), -14); L.st = {}; L.dirty = false; render(); }); await wait();
+  const cdp = await ctx.newCDPSession(page);
+  const touch = async (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y, id: 1 }] });
+  const rc = n => page.evaluate(([sel, n]) => { const e = document.querySelector(sel + ' .bkp[data-v="' + n + '"]'); e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; }, [LY, n]);
+  const sy = () => page.$eval(LY, e => e.scrollTop);
+  const na = await rc('나래');
+  const s0 = await sy();
+  await touch('touchStart', na.x, na.y); for (let i = 1; i <= 8; i++) await touch('touchMove', na.x + i * 10, na.y + 1); await touch('touchEnd');
+  await wait(300); P = await pills();
+  eq('⑬ 터치 좌우 끌기 — 시작한 알약이 출석 표시 · 화면은 안 굴러감', [P['나래'].split(':')[0], await sy()], ['me', s0]);
+  await page.evaluate(() => { const L = topLayer(); L.st = {}; render(); }); await wait(200);
+  const v0 = await rc('나래'), s1 = await sy();
+  await touch('touchStart', v0.x, v0.y); for (let i = 1; i <= 8; i++) await touch('touchMove', v0.x + 1, v0.y - i * 12); await touch('touchEnd'); await wait(400);
+  P = await pills();
+  eq('⑬ 터치 위아래 밀기 — 화면이 굴러가고 알약은 그대로', [Object.values(P).some(x => /^(me|sab)/.test(x)), (await sy()) !== s1], [false, true]);
+  await page.evaluate(() => { const L = topLayer(); L.st = {}; render(); }); await wait(200);
+  const h0 = await rc('나래'), s2 = await sy();
+  await touch('touchStart', h0.x, h0.y); await wait(650); await touch('touchEnd'); await wait(300);
+  P = await pills();
+  eq('⑬ 터치 길게 누름 — 결석 표시 · 화면 그대로', [P['나래'].split(':')[0], await sy()], ['sab', s2]);
+  eq('⑬ 오류 없음', page.errs, []);
   eq('⑪ 오류 없음', page.errs, []);
   await b.close();
   console.log(`\n결과: 통과 ${pass} / 실패 ${fail}`); process.exit(fail ? 1 : 0);
