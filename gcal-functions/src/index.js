@@ -170,3 +170,6 @@ exports.worship = require("./worship").worship;
 
 // 섬김 로테이션 1207-3 — 부산 출석 시트 쓰기 (같은 묶음 gcal · HB 구글 열쇠 gcalTokens/{HB} 를 서버가 대신 씀)
 exports.rotaAtt = require("./attsheet").rotaAtt;
+
+// 카톡 캡처 → 심방 기록 1212-K — 심방 노트 '캡처 올리기' (같은 묶음 gcal · 열쇠는 Secret Manager OPENAI_API_KEY · 모델은 배포 때 CAPTURE_MODEL)
+exports.careCapture = require("./capture").careCapture;
