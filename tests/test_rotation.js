@@ -5090,4 +5090,10 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [/\.gswt\{overflow-x:clip\}/.test(HTML), /\.gswt thead th\{position:sticky;top:var\(--phh,64px\);z-index:1;background:var\(--paper\);border-bottom:0;box-shadow:inset 0 -1\.5px 0 var\(--tx3\)\}/.test(HTML), /el\.style\.setProperty\('--phh', ph\.offsetHeight \+ 'px'\)/.test(HTML), /\.phead\{position:sticky;top:0;z-index:2;background:var\(--paper\)/.test(HTML)], [true, true, true, true]);
 }
 
+// (1212-21) 섬기는 분 표 갈래 머리(예배팀 · 예배위원) 오른쪽 'N자리' 를 지움 (HB 12/12)
+{
+  const g = HTML.slice(HTML.indexOf('const grp = (g) =>'), HTML.indexOf('const grp = (g) =>') + 400);
+  sc.eq('(1212-21) 섬기는 분 표 갈래 머리: 이름만 · 오른쪽 N자리 없음(HTML · CSS 모두)', [/class="gh"><th colspan="\$\{nc\}"><span>\$\{esc\(g\.name\)\}<\/span><\/th>/.test(g), /rows\.length\}자리/.test(HTML), /\.gswt \.gh th small/.test(HTML)], [true, false, false]);
+}
+
 sc.done();
