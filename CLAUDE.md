@@ -321,6 +321,11 @@ BLOCK7·Sweeter 작업과 **같은 때에 돌려도 된다** (2026-10-10 HB 물�
   지운 사람이 자리에 남음 · 고정 조건 어김은 기간 없이 늘 급함(`ALERT_NOW`, R4c — `up` 아님).
   교역자 판은 내 부산 주(월 ~ 주일)의 HB 급함을 모두 같이 본다(`hb`). '시트와 다름' 글은 `gsAlertText` 한 곳 · `test_rotation` (1207-R R4b).
 - **부산 '지금' 화면(1212-N, HB 12/12 시안 C)**: 부산 일정에 든 교역자가 머무는 날 앱을 열면 판 `now`(타임라인 오늘 일 + 예배 시간엔 섬기는 분 크게). 판단은 core `nowModel` · `mtTlDays` 한 곳(사역 타임라인 판 '한 줄 시간표' 도 같은 것) · 예배 시각은 `BA_START` 그대로 · 아무것도 저장하지 않음 · 알림 길(?ba · ?rp …)이면 띄우지 않음 · `test_rotation` (1212-N).
+- **교역자 화면으로 보기(1212-V, HB 12/12)**: 교역자 탭 편집기 '이분 화면으로 보기' — HB 세션 안에서 **역할을 교역자로 바꿔 그리고 쓰기를 모두 막는** 미리보기(그분으로 로그인 ✗ · 화면 메모리뿐, 새로 고치면 사라짐). 판단은 core `vaBook`(= 교역자 앱 `staffView` 와 같은 `hidePriv(absorb)` + 깊은 사본) · `vaUi` · `vaClickNo`, 배선은 앱 `VA` 장.
+  ⛔ **미리보기 중 아무것도 저장하지 않는다**: 책 · 교역자 칸 · ui · 카톡 글 · 종 읽음 · 알림 설정 · 출석 · 교회 · PREF. 막는 자리는 겹겹이다 — `FB.role = 'staff'` · `FB.db` 쓰기 껍데기(`vaDb`) · `saveBook` · `saveUi` · `staffWrite` · `ktWrite` · `bellMark` · `bafn`(/state 만) · `rpFn` · `savePref` · 누름 `vaClickNo`. **새 쓰기 길(파이어베이스 · 서버 POST · 이 기기 취향)을 만들면 미리보기에서 막히는지 먼저 본다**(`test_rotation` (1212-V)가 위 가드 문장을 지킨다).
+  HB 책은 `VA.hold.book` 에 따로, 화면 책(`S.book`)은 사본 — 미리보기 중 `owner` 스냅샷은 `vaSnap`(원본만 갱신) · 교역자 칸 스냅샷은 `vaRebuild`. `FB.role === 'owner'` 를 직접 보는 자리가 늘면 미리보기에서 owner 로 치지 않는지 본다 · 미리보기(`?demo=1`)의 owner 대용 `DEMO ||` 는 `(DEMO && !VA.on)`.
+  **본인만 보는 자료는 그분 화면에 두지 않는다**: 종 · 셀 케어 사본 · 교회 라이브 읽기 · 고른 구글 파일 · 알림 설정 — HB 것이 그분 것처럼 보이면 안 된다. 부산 보고 사본(`chr`)은 그분이 `FB.chp` 에 든 경우에만.
+
 - **부산 교역자는 `visits` 한 곳에만** 적는다. 예배 구성의 '부산 교역자' 줄은 거기서 읽어 보여 준다(두 시트가 어긋나던 까닭).
 - **예배팀 일정(R13)**: 서버 `gcal-functions/src/worship.js`(+ `worship-core.js` · `test_worship`)가 2시간마다 예배팀 API 를 **읽기만** 해 `rota/{HB}/ext/worship` 에 기간 통째로 바꿔 끼운다(지난 날 8주는 인도자만 이어 남김 · 쓰기 규칙 없음 = 서버만). 열쇠는 Secret Manager `SCHEDULE_API_KEY` — 값을 코드 · 저장소 · 로그 · 화면에 두지 말 것, 앱이 예배팀 API 를 직접 부르지 말 것.
   저장하는 사람은 **인도자 전원 + 우리 명단 분만**(나머지 팀원은 버림 — 예배팀 개발자께 한 약속). 이름 맞추기 명단은 HB 앱이 문서 맨 위 `wkeys`(+ `wpull`)에 적는다 — 책(`b10`)에 넣지 말 것. 겹침은 `worshipClash` (미정 = 노랑). 순서는 `docs/rotation/worship-setup.md`.

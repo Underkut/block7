@@ -258,7 +258,7 @@ sc.eq('⑪ 판 구역을 찾음', ui.length > 1000, true);
 sc.eq('⑪ 시트에 쓰지 않음(method · update · append · batchUpdate · clear 없음) · /off 안 부름', [/method\s*:/.test(ui), /values:(update|append|batchUpdate|clear)|:batchUpdate|valueInputOption/.test(ui), /'\/off'/.test(ui)], [false, false, false]);
 sc.eq('⑪ 계정에 쓰는 곳: svmRef · svRef 의 set 뿐 · update · delete 없음 · 책(b16) · 교역자 칸 안 건드림',
   [(ui.match(/\.(set|update|delete)\(/g) || []).length === (ui.match(/(svmRef\([^)]*\)|svRef\([^)]*\))\.set\(/g) || []).length, /\.update\(|\.delete\(/.test(ui), /WRITE_FIELD|saveBook|cloudSave|collection\('staff'\)/.test(ui)], [true, false, false]);
-sc.eq('⑪ HB 만(svCan = 미리보기 또는 주인)', /function svCan\(\) \{ return DEMO \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(ui), true);
+sc.eq('⑪ HB 만(svCan = 미리보기 또는 주인)', /function svCan\(\) \{ return \(DEMO && !VA\.on\) \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(ui), true);
 sc.eq('⑪ 메뉴 단추는 svCan 일 때만', /svCan\(\) \? '<button class="btn ghost" data-act="svopen">/.test(HTML), true);
 
 // ⑬ 열람 화면(S2) — 코드에서 지킬 것
@@ -330,7 +330,7 @@ sc.eq('⑬ 열람 구역 화면 글에 HB 없음(성도 화면 = 담당 교역�
   sc.eq('⑰ 성도 · 손님 쪽은 교역자 책(rota/{팀} 문서 자체) · 명단에 쓰지 않음 — 신청 · 자기 표지만',
     (gp => [/ref = joinRef\(G\.home, u\.uid\)/.test(gp) && /ref\.set\(/.test(gp) && !/\b(?!ref\b)\w+\.set\(\{ uid: u\.uid/.test(gp), /homeRef\([^)]*\)\.set\(/.test(gp), /WRITE_FIELD|cloudSave|saveBook|svRef\(|collection\('staff'\)|\.update\(|\.delete\(/.test(gp)])(g.slice(0, g.indexOf('/* HB 승인'))), [true, true, false]);
   sc.eq('⑰ 명단(sv/people) · 책은 HB 승인 쪽에서만(svCan 확인 뒤)', /async function jnApprove\([^)]*\) \{\n  if \(!svCan\(\)\) return;/.test(g), true);
-  sc.eq('⑰ 성도 · 손님은 책을 저장하지 않음(saveBook · cloudSave 는 주인만)', [/function saveBook\(\) \{\n  if \(FB\.role !== 'owner' && !DEMO && FB\.user\) return;/.test(HTML), /if \(DEMO \|\| !FB\.user \|\| !FB\.db \|\| FB\.role !== 'owner'\) return;/.test(HTML)], [true, true]);
+  sc.eq('⑰ 성도 · 손님은 책을 저장하지 않음(saveBook · cloudSave 는 주인만)', [/function saveBook\(\) \{\n  if \(VA\.on\) \{[^\n]*\n  if \(FB\.role !== 'owner' && !DEMO && FB\.user\) return;/.test(HTML), /if \(DEMO \|\| !FB\.user \|\| !FB\.db \|\| FB\.role !== 'owner'\) return;/.test(HTML)], [true, true]);
   sc.eq("⑰ 성도의 팀 = FB.team · 월 판은 하나씩 읽어 막힌 달(초안)은 빈 달", [/FB\.role === 'staff' \|\| FB\.role === 'serve' \? \(FB\.team \|\| ''\)/.test(HTML), /need\.map\(svmGet\)/.test(HTML)], [true, true]);
   sc.eq("⑰ 이름은 어디서나 '섬김 로테이션'(탭 제목 · 머리 · 홈 화면)", [/<title>섬김 로테이션<\/title>/.test(HTML), /alt="">섬김 로테이션<span id="ver-top">/.test(HTML), /content="섬김 로테이션">/.test(HTML), /교역자 로테이션<\/title>|alt="">교역자 로테이션/.test(HTML)], [true, true, true, false]);
   const man = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'rotation', 'manifest.json'), 'utf8'));
