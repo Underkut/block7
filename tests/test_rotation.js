@@ -93,7 +93,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   gsWhoMap, gsPid, gsDiff, gsFix, gsSkipNorm, GS_SKIP_MAX, gsWeekPeople, gsPartsText, gsBrief, gsWeekBrief, gsInWeek, gsBand, gsMyWeeks, GS_BRIEF, gsBriefParts, gsWeekTable, phSpans, phParseVcf, phKey, phNames, phMatch, phFromCell, phDoc, phMerge, phOf, phFmt, PH_MAX, phCands, phSearch, phPrepAll, phPlan,
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
-  ARRIVE_H, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
+  ARRIVE_H, ARRIVE_BY, arriveMin, arriveBasis, arriveHText, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
@@ -467,19 +467,19 @@ const ob = A.normBook({ visits: [
   { id: 'v|2026-11-08', stay: [{ kind: 'hotel', name: '호텔 가' }, { kind: 'hotel', name: '호텔 나' }, { kind: 'hotel', name: '취소한 곳', status: 'cancel' }] }] });
 sc.eq('㉒ 특이사항: 갈래 · 글이 다 있는 것만', J(ob.visits[0].issues), [{ cat: '예배팀', text: '건반 없음' }]);
 sc.eq('㉒ 특이사항이 없으면 칸도 없다 (예전 자료 그대로)', 'issues' in ob.visits[1], false);
-sc.eq('㉒ 손대지 않은 목록은 기본값: 교통편 · 갈래', [A.optList(ob, 'mode').map(o => o.name), A.optList(ob, 'cat').length, ob.opts.length], [['KTX', '자차'], 10, 0]);
+sc.eq('㉒ 손대지 않은 목록은 기본값: 교통편 · 갈래', [A.optList(ob, 'mode').map(o => o.name), A.optList(ob, 'cat').length, ob.opts.length], [['KTX', '자차', '버스'], 10, 0]);
 sc.eq('㉒ 숙소 기본값은 지금까지 적힌 이름(많이 쓴 순, 취소한 곳 빼고)', A.optList(ob, 'stay').map(o => o.kind + ':' + o.name), ['hotel:호텔 가', 'home:가정 하나', 'hotel:호텔 나']);
 const o2 = J(ob); A.optAdd(o2, 'mode', 'SRT', null, 'u', 10);
-sc.eq('㉒ 처음 더하면 기본값도 같이 적힌다 (정해진 id)', [A.optList(o2, 'mode').map(o => o.name), o2.opts.some(o => o.id === A.optId('mode', 'KTX'))], [['KTX', '자차', 'SRT'], true]);
-sc.eq('㉒ 같은 이름을 또 더하면 그대로', [A.optAdd(o2, 'mode', 'SRT', null, 'u', 11) === A.optId('mode', 'SRT'), A.optList(o2, 'mode').length], [true, 3]);
+sc.eq('㉒ 처음 더하면 기본값도 같이 적힌다 (정해진 id)', [A.optList(o2, 'mode').map(o => o.name), o2.opts.some(o => o.id === A.optId('mode', 'KTX'))], [['KTX', '자차', '버스', 'SRT'], true]);
+sc.eq('㉒ 같은 이름을 또 더하면 그대로', [A.optAdd(o2, 'mode', 'SRT', null, 'u', 11) === A.optId('mode', 'SRT'), A.optList(o2, 'mode').length], [true, 4]);
 A.optMove(o2, 'mode', A.optId('mode', 'SRT'), -1, 'u', 12);
-sc.eq('㉒ 순서 바꾸기', A.optList(o2, 'mode').map(o => o.name), ['KTX', 'SRT', '자차']);
+sc.eq('㉒ 순서 바꾸기', A.optList(o2, 'mode').map(o => o.name), ['KTX', '자차', 'SRT', '버스']);
 sc.eq('㉒ 맨 위를 더 올리면 아무 일 없음', A.optMove(o2, 'mode', A.optId('mode', 'KTX'), -1, 'u', 13), false);
 A.drop(o2, 'opts', A.optId('mode', '자차'), 'u', 14);
-sc.eq('㉒ 지우면 목록에서 빠지고(표지는 남음), 기본값으로 되살아나지 않는다', [A.optList(o2, 'mode').map(o => o.name), o2.opts.filter(o => o.type === 'mode').length], [['KTX', 'SRT'], 3]);
+sc.eq('㉒ 지우면 목록에서 빠지고(표지는 남음), 기본값으로 되살아나지 않는다', [A.optList(o2, 'mode').map(o => o.name), o2.opts.filter(o => o.type === 'mode').length], [['KTX', 'SRT', '버스'], 4]);
 const o3 = J(ob); A.optAdd(o3, 'mode', '비행기', null, 'v', 9);   // 다른 기기가 따로 처음 손댐
 const om = A.mergeBook(o2, o3);
-sc.eq('㉒ 두 기기가 따로 처음 손대도 기본값은 한 줄씩 · 지운 것은 지워진 채 · 각자 더한 것은 다 남음', A.optList(om, 'mode').map(o => o.name).sort(), ['KTX', 'SRT', '비행기']);
+sc.eq('㉒ 두 기기가 따로 처음 손대도 기본값은 한 줄씩 · 지운 것은 지워진 채 · 각자 더한 것은 다 남음', A.optList(om, 'mode').map(o => o.name).sort(), ['KTX', 'SRT', '버스', '비행기']);
 const o4 = J(ob); A.ensureOpts(o4, 'stay', 'u', 20);
 const idA = A.optId('stay', '호텔 가', 'hotel'), idB = A.optId('stay', '호텔 나', 'hotel');
 sc.eq('㉒ 숙소 이름 · 평소 금액 고치기 → 지난 방문 기록 2건의 이름도 같이', [A.optEdit(o4, idA, { name: '호텔 가나다', cost: 95000 }, 'u', 21), o4.visits.map(v => v.stay[0].name), A.optList(o4, 'stay')[0].cost], [2, ['호텔 가나다', '호텔 가나다'], 95000]);
@@ -1610,7 +1610,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㊽ 숙소 판 알약 끌기(더 보기 표 없음)는 more 를 건드리지 않는다', order(b4), ['호텔 라*', '호텔 다', '호텔 나', '호텔 가']);
   sc.eq('㊽ 성도님 댁 줄은 그대로(한쪽만 넘김)', A.optList(b2, 'stay').find(o => o.kind === 'home').more, undefined);
   sc.eq('㊽ 두 기기: 나중에 고친 줄이 이김(more 도 함께)', order(A.mergeBook(b1, b2)), order(b2));
-  sc.eq('㊽ 교통편 목록은 OPT_MORE 를 무시', (b => { A.optReorder(b, 'mode', ['-more-', A.optId('mode', '자차'), A.optId('mode', 'KTX')], 'hb', 5); return A.optList(b, 'mode').map(o => o.name + (o.more ? '*' : '')); })(A.normBook({})), ['자차', 'KTX']);
+  sc.eq('㊽ 교통편 목록은 OPT_MORE 를 무시', (b => { A.optReorder(b, 'mode', ['-more-', A.optId('mode', '자차'), A.optId('mode', 'KTX')], 'hb', 5); return A.optList(b, 'mode').map(o => o.name + (o.more ? '*' : '')); })(A.normBook({})), ['자차', 'KTX', '버스']);
   sc.eq('㊽ 쓰는 칸 b17 · b16 은 옛 칸(낡은 앱은 more 를 떨군다) · 옛 칸 사본과 합쳐도 more 그대로', [A.WRITE_FIELD, A.OLD_FIELDS.slice(-2)[0], A.optList(A.pickDoc(null, { b18: J(b2), b16: (o => { o.opts.forEach(x => delete x.more); return o; })(J(b2)) }).book, 'stay').filter(o => o.more).length], ['b18', 'b16', 1]);
   // 화면
   const pm = HTML.slice(HTML.indexOf('function paneManage('), HTML.indexOf('/* ---- 숙소 알약'));
@@ -2161,10 +2161,18 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(65) 중계 예배는 예배팀 맨 위부터 이어진 빈 줄을 한 칸으로 접음(1부 = 음향 위 셋 · 라이프라인 = 할 일 줄 전까지) · 중계 아니면 0 · 예배위원은 안 접음',
     [tg.fold, sg.fold], [[0, 3, 0, 4], [0, 0, 0, 0]]);
   sc.eq('(65) 표가 없으면 빈 표 · 읽기만', [JSON.stringify(A.gsWeekTable(null, null, '2026-11-29')), JSON.stringify([team, serve])], ['{"cols":[],"groups":[]}', before]);
+  // (1212-Y) 섬기는 분 판 — 예배팀 안 세 덩어리(역할 이름으로) · 띠로 들어오면 예배별 고정
+  sc.eq('(1212-Y) 덩어리: 예배인도 ~ 드럼 = 1 · 조명 ~ 자막 = 2 · 합독 ~ 토요모임 = 3 · 이름이 조금 달라도(음향 & 중계 · 봉독)', ['예배 인도', '싱어1', '메인 건반', '드럼', '조명', '음향 & 중계', '자막', '합독', '봉독', '교역자', '토요모임'].map(A.gsRoleChunk), [1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 3]);
+  sc.eq('(1212-Y) 모르는 이름은 앞 줄 덩어리를 따라가고 덩어리는 줄어들지 않음 · 역할이 빠져도 이어짐', [A.gsChunkRows([{ label: '예배 인도' }, { label: '새역할' }, { label: '자막' }, { label: '새역할2' }, { label: '교역자' }, { label: '조명' }]), A.gsChunkRows([{ label: '합독' }, { label: '토요모임' }]), A.gsChunkRows([])], [[1, 1, 2, 2, 3, 3], [3, 3], []]);
+  sc.eq('(1212-Y) 표 줄마다 덩어리 번호(ck) · 예배위원은 한 덩어리 · 묶음에 src', [tg.rows.map(r => r.ck), sg.rows.map(r => r.ck), tb.groups.map(g => g.src)], [[1, 1, 1, 2, 3, 2].map((x, i) => [1, 1, 1, 2, 3, 3][i]), [1, 1], ['team', 'serve']]);
   const bp = A.gsBriefParts(A.gsWeek(team, serve, '2026-11-29')[2]);
   sc.eq('(65) 내 일정 명단 조각: 역할 · 이름 따로(화면이 다른 모양으로) · 글은 예전 그대로', [bp, A.gsBrief(A.gsWeek(team, serve, '2026-11-29')[2])],
     [{ relay: false, parts: [{ role: '예배 인도', names: ['한별'] }, { role: '싱어', names: ['나래'] }, { role: '헌금', names: ['박새봄', '김라온'] }], rr: [] }, '예배 인도 한별 · 싱어 나래 · 헌금 박새봄, 김라온']);
   const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
+  sc.eq('(1212-Y) 화면: 띠(data-band)로 들어올 때만 알약 셋을 가리고 예배별 고정(PREF.gsvw 안 건드림) · 묶음 머리 띠 · 덩어리 tbody(c1 · c2 · c3) · 합친 칸은 덩어리 안에서만 · 현재 예배 열 칸 강조', [
+    /data-act="gsweek" data-sun="\$\{sun\}" data-band="1"/.test(ui), /gsWeekOpen\(d\.sun[^\n]*d\.camp, d\.band\)/.test(ui), /band = !!P\.band, ppl = !band &&/.test(ui), /const vw = band \? ''/.test(ui),
+    /tbody class="gb \$\{g\.src\}"/.test(ui), /tbody class="ck c\$\{g\.src === 'team' \? c\.ck : 1\}"/.test(ui), /Math\.min\(f, z\) - a/.test(ui), /ci === onc/.test(ui),
+    /\.gswt tbody\.gb\.team \.gh th\{background:var\(--bs\)/.test(HTML), /\.gswt tbody\.c2 th/.test(HTML) && /\.gswt tbody\.c3 tr:first-child/.test(HTML)], [true, true, true, true, true, true, true, true, true, true]);
   sc.eq('(65) 화면: 예배별 = 표(알약 전환 없음) · 처음은 예배별 · 마지막 알약 기억(띠 · 이번 주 카드도 강제 안 함) · 명단 역할/이름 다른 모양 · 예배 이름 칸 같은 폭',
     [/gsWeekTable\(T, V, P\.sun\)/.test(ui), /data-gsv="/.test(ui), /\(P\.view \|\| PREF\.gsvw\) === 'ppl'/.test(ui), /PREF\.gsvw = d\.gsview; savePref\(\)/.test(ui), /class="r">\$\{esc\(y\.role\)\}<\/span> <span class="n">/.test(ui), /\.gsbl\{display:grid;grid-template-columns:5\.2em 1fr/.test(HTML)],
     [true, false, true, true, true, true]);
@@ -2569,7 +2577,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     A.put(b, 'people', { id: 'p1', name: '가나다', roles: ['busan'], email: 'ga@example.com' }, 'u', 10);
     A.put(b, 'visits', { id: VID, who: ['p1'], days: days || '토일', travel: travel || [] }, 'u', 10); return b; };
   const V = (b) => b.visits.find(v => v.id === VID);
-  const down = (time, mode) => ({ dir: 'down', mode: mode || 'KTX', time, who: '' });
+  const down = (time, mode) => ({ dir: 'down', mode: mode || '', time, who: '' });   // 이름이 빈 옛 기록 = 4시간(1212 교통편별 시간은 아래 (80-b))
   const ids = A.SAT_DEFAULTS.map(x => A.satmId(x.name)), [OB, TE, WT] = ids;
 
   // (80) 도착 시각 셈
@@ -2581,6 +2589,23 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(80) 내려감이 여럿이면 먼저 닿는 쪽 · 올라옴은 안 봄 · 시각이 없으면 짐작하지 않음(null)', [
     A.arriveOf(V(mkBook([down('토 15:05'), down('토 10:00'), { dir: 'up', mode: 'KTX', time: '토 06:00', who: '' }]))).t,
     A.arriveOf(V(mkBook([down('토')]))), A.arriveOf(V(mkBook([{ dir: 'up', mode: 'KTX', time: '일 18:00', who: '' }]))), A.arriveOf(V(mkBook([])))], ['14:00', null, null, null]);
+
+  // (1212-X · 80-b) 1212 교통편별 이동 시간 — KTX 3시간 30분 · 버스 6시간 · 자차 5시간 · 빈 이름 · 모르는 이름 = 4시간
+  { const at = (mode) => (r => r.date + ' ' + r.t)(A.arriveOf(V(mkBook([down('토 10:00', mode)]))));
+    sc.eq('(1212-X · 80-b) 토 10:00 출발 → KTX 13:30 · 버스 16:00 · 자차 15:00 · 빈 이름 · 모르는 이름 14:00', [at('KTX'), at('버스'), at('자차'), at(''), at('비행기')].map(x => x.slice(11)), ['13:30', '16:00', '15:00', '14:00', '14:00']);
+    sc.eq('(1212-X · 80-b) 이름 변형(SRT · 기차 · 시외버스 · 자가용)도 같은 갈래', [at('SRT'), at('시외버스'), at('자가용')].map(x => x.slice(11)), ['13:30', '16:00', '15:00']);
+    sc.eq('(1212-X · 80-b) 화면 글 · 여럿이면 먼저 닿는 쪽', [A.arriveBasis(A.arriveOf(V(mkBook([down('토 10:00', 'KTX')])))), A.arriveBasis(A.arriveOf(V(mkBook([down('토 10:00')])))), A.arriveBasis(A.arriveOf(V(mkBook([down('토 10:00', '버스'), down('토 10:30', 'KTX')]))))], ['출발 + 3시간 30분(KTX)', '출발 + 4시간', '출발 + 3시간 30분(KTX)']);
+    const lateAt = (time, mode) => { const b = mkBook([down(time, mode)]); return A.satCheck(b, V(b)).rows.filter(r => r.late).length; };
+    sc.eq('(1212-X · 80-b) 경계: 오벧에돔 15:30 − 30분 = 15:00 · KTX 11:30 출발은 괜찮고 11:31 은 늦음 · 버스 9:00 괜찮고 9:01 늦음 · 자차 10:00 괜찮고 10:01 늦음',
+      [lateAt('토 11:30', 'KTX'), lateAt('토 11:31', 'KTX'), lateAt('토 09:00', '버스'), lateAt('토 09:01', '버스'), lateAt('토 10:00', '자차'), lateAt('토 10:01', '자차')], [0, 1, 0, 1, 0, 1]);
+    // 교통편 목록 — 버스가 기본에 있고, 이미 저장된 목록에도 보이며, 지우면 다시 안 나타남
+    const modes = (b) => A.optList(b, 'mode').map(o => o.name);
+    const old = A.normBook(null); A.put(old, 'opts', { id: A.optId('mode', 'KTX'), type: 'mode', name: 'KTX', ord: 0 }, 'u', 5); A.put(old, 'opts', { id: A.optId('mode', '자차'), type: 'mode', name: '자차', ord: 1 }, 'u', 5);
+    sc.eq('(1212-X · 80-b) 교통편 기본 = KTX · 자차 · 버스 / 옛 저장 목록에도 버스가 보임', [modes(A.normBook(null)), modes(old)], [['KTX', '자차', '버스'], ['KTX', '자차', '버스']]);
+    A.optAdd(old, 'mode', '택시', null, 'u', 6);
+    sc.eq('(1212-X · 80-b) 고치려고 건드리면 버스가 줄로 적히고 새 이름은 그 뒤', [(old.opts || []).some(o => o.id === A.MODE_BUS_ID && !o.del), modes(old)], [true, ['KTX', '자차', '버스', '택시']]);
+    A.drop(old, 'opts', A.MODE_BUS_ID, 'u', 7);
+    sc.eq('(1212-X · 80-b) 목록 관리에서 버스를 지우면 다시 안 나타남', [modes(old), A.optList(Object.assign(A.normBook(null), { opts: [{ id: A.optId('mode', 'KTX'), type: 'mode', name: 'KTX', ord: 0 }, { id: A.MODE_BUS_ID, type: 'mode', name: '버스', ord: 1, del: 1 }] }), 'mode').map(o => o.name)], [['KTX', '자차', '택시'], ['KTX']]); }
 
   // (81) 여유 시간 — 오벧에돔 15:30 · 여유 30 → 15:00 까지 도착이면 괜찮음
   const lateOf = (b) => A.satCheck(b, V(b)).rows.filter(r => r.late).map(r => r.m.name);
@@ -3221,7 +3246,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const mt = A.gsMonthTeam(T, '2026-11', '2');
   sc.eq('(1201-2) 월간 예배팀 2부: 그 달 내내 중계인 역할은 숨음(접을 줄 없음) · 이름 줄에 표지 글 없음 · 열 머리는 중계', [mt.cols[0].fold, mt.rows.map(r => r.k), mt.rows.some(r => r.cells.some(c => c.some(n => A.gsRelayWord(n)))), mt.cols[0].relay], [0, ['음향&중계', '교역자'], false, true]);
   sc.eq('(1201-2) 화면: 표 합친 칸 \'분당 중계\' 옅게 · 내 일정 명단은 앞에 중계 네모만(안 쓰는 역할 생략) · 예배위원 탭 부산 배치표도 합친 칸',
-    [/rowspan="\$\{f\}">분당 중계<\/td>/.test(HTML), /class="gsrelay" rowspan="\$\{c\.fold\}">분당 중계<\/td>/.test(HTML), /x\.relay \? '<span class="pill relay">중계<\/span> ' : ''\) \+ x\.parts\.map/.test(HTML), !/class="gsrl"/.test(HTML),
+    [/rowspan="\$\{Math\.min\(f, z\) - a\}">\$\{a === 0 \? '분당 중계' : ''\}<\/td>/.test(HTML), /class="gsrelay" rowspan="\$\{c\.fold\}">분당 중계<\/td>/.test(HTML), /x\.relay \? '<span class="pill relay">중계<\/span> ' : ''\) \+ x\.parts\.map/.test(HTML), !/class="gsrl"/.test(HTML),
      /svrelay" rowspan="\$\{ru\}">분당 중계<\/td>/.test(HTML), /function svRelayRuns\(g, rl, svc\)/.test(HTML), /rl: x\.rl, at:/.test(HTML), /rl: gsrc\.rl, what/.test(HTML)], [true, true, true, true, true, true, true, true]);
 }
 
