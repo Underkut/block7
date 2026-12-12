@@ -1434,7 +1434,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // 화면 코드 — 판은 HB 만 · 네 탭 같은 판 · 옛 알림 자리 걷음 · 접기는 이 기기에만 · 표 · 숙소 판 기한도 같은 기준
   sc.eq('㊶ (1117-Z 2c 에서 바뀜) 교역자 판은 따로 거른 판 — ㊷', /function alertData\(over\) \{[^\n]*\n\s*return alertsOf\(/.test(HTML), true);
   sc.eq('㊶ 네 탭이 같은 판(topBanner) — 탭마다 그리던 alertList · choreList · 취소 기한 줄 · 그다음 줄은 없다',
-    [(HTML.match(/\$\{topBanner\((?:gsBandHtml\([^`]*?\))?\)\}/g) || []).length, /function alertList\(|function choreList\(|class="wafter"|\$\{alertList\(/.test(HTML)], [5, false]);   // 다섯째 = 부산 탭 사역 자료 판(viewMat, 1130 ⑨-1)
+    [(HTML.match(/\$\{topBanner\((?:gsBandHtml\([^`]*?\))?\)\}/g) || []).length, /function alertList\(|function choreList\(|class="wafter"|\$\{alertList\(/.test(HTML)], [4, false]);   // 부산 탭은 일정 · 자료가 위 영역 `bsTopHtml` 한 곳을 나눠 쓴다(1212-18 — 옛 다섯째 = viewMat)
   sc.eq('㊶ 접기는 이 기기(PREF — localStorage)에만, 책 · 계정에 넣지 않음', [/PREF\.afold = !PREF\.afold; savePref\(\);/.test(HTML), /afold/.test(HTML.slice(HTML.indexOf('function cloudSave('), HTML.indexOf('function cloudSave(') + 1500))], [true, false]);
   sc.eq('㊶ 알림 줄은 줄어들지 않는다(flex:none) — 폰에서 목록 높이를 막으면 줄이 눌려 글자가 겹쳤다(v. 26-1118-2)', /\.arow\{flex:none;/.test(HTML), true);
   sc.eq('㊶ 부산 요약 표 · 숙소 판의 취소 기한도 같은 기준(cancelSoon)', (HTML.match(/cancelSoon\(/g) || []).length >= 4, true);
@@ -3320,7 +3320,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // 화면 · 규칙 자리
   const rules = fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8');
   sc.eq('(1201-3) 화면: 판 둘 · 띠(부산 탭 · 내 일정) · 교역자가 누를 수 있음 · ?nob= 열기 · 가능 일정은 접음 · 고르기 판 \'불가\' · 규칙 staff 칸에 nob',
-    [/nob: paneNob, nobst: paneNobSt/.test(HTML), /\$\{mtBandHtml\(\)\}\$\{nobBandHtml\(\)\}\$\{bswHtml\(\)\}/.test(HTML), /me\.id === selfPid\(\) \? nobMineBand\(\)/.test(HTML),
+    [/nob: paneNob, nobst: paneNobSt/.test(HTML), /function bsColHtml\(\) \{ return PREF\.bview === 'mat' \? '' : nobBandHtml\(\)/.test(HTML)   /* 띠는 일정 판의 #bscol 안(1212-18) */, /me\.id === selfPid\(\) \? nobMineBand\(\)/.test(HTML),
      /STAFF_ACTS = new Set\(\['nobopen',/.test(HTML), /S\.pane\.kind === 'myavail' \|\| S\.pane\.kind === 'nob' \|\|/.test(HTML), /^nobBack\(\);/m.test(HTML), /<details class="nobold"/.test(HTML),
      /return '부산 불가 ' \+ nb\.map\(md\)/.test(HTML), /hasOnly\(\['email', 'at', 'v', 'visits', 'away', 'awayAt', 'can', 'canAt', 'ui', 'nob'\]\)/.test(rules)],
     [true, true, true, true, true, true, true, true, true]);
@@ -4999,6 +4999,25 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /saveUi\(\{ chk: keys \}\)/.test(ui), /saveBook|staffWrite|\.set\(|cloudSave/.test(ui)], [true, true, true, true, true, true, true, false]);
   sc.eq('(1212-C) 화면: 급함 · 옮긴 확인 줄만 메뉴 · 알림 데이터에 chk 를 넘김 · 줄 글 막기(.arow 선택 · 콜아웃) · 판 안내 글',
     [/x\.cat === 'urgent' \|\| \(x\.cat === 'chk' && x\.mv\)/.test(ui), /chk: UIS\.ui\.chk \|\| \[\] \}, over/.test(HTML), /\.arow\{-webkit-touch-callout:none;-webkit-user-select:none/.test(HTML), /길게 누르면 확인으로 옮길 수 있습니다/.test(HTML), /길게 눌러 되돌립니다/.test(HTML)], [true, true, true, true, true]);
+}
+
+// (1212-18) 부산 일정 ↔ 사역 자료 — 위 영역 고정 · 알약만 미끄러짐 · 아래만 좌우 · 일정에만 있는 칸은 접히고 펴짐 (HB 12/12)
+{
+  const sw = HTML.slice(HTML.indexOf('function bviewGo('), HTML.indexOf('// 타일 얼굴 — core mtFace'));
+  const vb = HTML.slice(HTML.indexOf('function bsTopHtml('), HTML.indexOf('function busanList('));
+  const sp = HTML.slice(HTML.indexOf('(function swipe()'), HTML.indexOf('/* ---------- 사역 자료 화면'));
+  sc.eq('(1212-18) 구조: 위 영역 #bstop(챙길 것 · 띠 · #bscol · 세그먼티드) + 아래 #bsbody — 두 판이 위 영역 한 곳을 나눠 씀 · 일정에만 있는 칸은 자료에서 빔',
+    [/<div id="bstop">\$\{topBanner\(\)\}\$\{mtBandHtml\(\)\}<div class="bscol" id="bscol">\$\{bsColHtml\(\)\}<\/div>\$\{bswHtml\(\)\}/.test(vb),
+     /<div id="bsbody">\$\{bsBodyHtml\(\)\}/.test(vb), /function bsColHtml\(\) \{ return PREF\.bview === 'mat' \? '' : nobBandHtml\(\)/.test(vb), /function viewMat\(\)[^]*?return mtBoardHtml\(\); \}/.test(HTML)], [true, true, true, true]);
+  sc.eq('(1212-18) 버튼: 알약 하나(.bspill)가 CSS 전환으로 미끄러짐 · 모션 줄이기면 전환 없음',
+    [/<i class="bspill"/.test(HTML), /\.bsw\.mat \.bspill\{transform:translateX/.test(HTML), /\.bspill\{[^}]*transition:transform/.test(HTML), /prefers-reduced-motion:reduce\)\{\.bspill\{transition:none\}/.test(HTML)], [true, true, true, true]);
+  sc.eq('(1212-18) 전환: bviewGo 는 slide(#panel 통째) 대신 bsSwap — 아래만 나갔다 들어오고 · 칸은 높이 + 투명도 · 모션 줄이기 · 편집 중이면 그냥 다시 그림',
+    [/bsSwap\(v === 'mat'/.test(sw), /slide\(/.test(sw.slice(0, sw.indexOf('const BSW'))), /body\.animate\(/.test(sw), /col\.animate\(\[\{ height: h0/.test(sw), /quiet\(\) \|\| PREF\.tab !== 'busan'/.test(sw), /editing\(\)\) \{ render\(\); return; \}/.test(sw)], [true, false, true, true, true, true]);
+  sc.eq('(1212-18) 위 영역은 다시 그리지 않음: 전환 중 바꾸는 것은 #bsbody · #bscol · 알약 클래스뿐(#panel · #bstop innerHTML ✗) · 도는 전환은 마무리하고 시작',
+    [/\$\('#panel'\)\.innerHTML|#bstop[^;]*innerHTML/.test(sw), /BSW\.pend\) \{ BSW\.pend\(\)/.test(sw), /body\.innerHTML = bsBodyHtml\(\)/.test(sw)], [false, true, true]);
+  sc.eq('(1212-18) 손가락: 일정 ↔ 자료 밀기는 #bsbody 만 따라오고(tgt) 놓으면 같은 bsSwap · 다른 탭으로 넘기기는 #panel 그대로',
+    [/const tgt = \(dir\) => \(bsSub\(dir\) && \$\('#bsbody'\)\) \|\| \$\('#panel'\)/.test(sp), /p\.id === 'bsbody'\) \{[^}]*bsSwap\(dir > 0 \? 'mat' : 'list', dir, dx, op\)/.test(sp), /PREF\.tab = TABS\[j\]\.id/.test(sp)], [true, true, true]);
+  sc.eq('(1212-18) 다른 탭 → 부산 · 첫 진입은 그대로(goTab 의 slide) · 판단 · 저장 칸 새로 만들지 않음', [/function goTab\([^]*?slide\(to > from/.test(HTML)], [true]);
 }
 
 sc.done();
