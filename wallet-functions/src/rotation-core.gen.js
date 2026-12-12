@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1212-6';
+const APP_VERSION = 'v. 26-1212-7';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -4835,6 +4835,33 @@ function ccDemo(today) {
     P(3, 1, 4, '한가상', 'care_needed', '혼자 지내셔서 반찬을 챙겨 드리면 좋겠습니다.', true, 'text', '박예시')];
   return { reports, notes };
 }
+
+/* ---- 교역자 화면으로 보기 (1212-V, HB 12/12) — 관리자가 그분 눈으로 미리 본다. 보기만 · 아무것도 저장하지 않는다 ----
+   그분으로 로그인하는 것이 아니다 — HB 세션 안에서 책을 그분 화면 책(vaBook = 교역자 앱의 staffView 와 같은 길)으로 바꿔 그릴 뿐.
+   만든 책은 깊은 사본이라 화면 쪽 어디서 고쳐도 HB 책(원본)에 닿지 않는다. 판단은 여기 한 곳 · 배선(저장 막기)은 앱 VA. */
+const VA_SELF = ['bell', 'rpopen', 'notion', 'chlogin', 'chsend', 'chverify', 'chread', 'ccread', 'chout', 'login', 'glogin', 'logout'];   // 본인만 쓰는 것 — 미리보기에서는 열지 않는다(logout 은 앱이 '미리보기 나가기' 로 바꾼다)
+const VA_WRITE = ['avadd', 'ktnew', 'ktedit', 'ktsave', 'ktdel', 'kttok', 'chdone', 'chundo', 'adtxedit', 'adtxreset', 'baadd', 'basave', 'baundo'];   // 쓰는 것
+const VA_PANE_VIEW = ['myavail', 'nob', 'rpush', 'batt', 'home', 'namefmt', 'alset'];   // 열어서 보기만 — 안에서는 닫기뿐
+function vaStaffDoc(staffs, person) {
+  const em = String((person && person.email) || '').toLowerCase(); if (!em) return null;
+  return (staffs || []).find(d => d && String(d.email || '').toLowerCase() === em) || null;
+}
+// 그분 화면 책 = 교역자 앱과 같은 길(받아들이기 → 금액 · 기한 걷기) + 깊은 사본. 넣은 책(HB 것)은 고치지 않는다
+function vaBook(book, staffs) { return JSON.parse(JSON.stringify(hidePriv(absorb(book, staffs || []).book))); }
+// 그분 화면 취향 — 그분 칸(staff 문서)의 ui, 없으면 교역자 처음 값. HB 의 ui 는 건드리지 않는다
+function vaUi(doc) { return normUi(doc && doc.ui, true); }
+function vaNoMail(person) { return !(person && String(person.email || '').trim()); }
+// 미리보기 중 누름 판단 — 막으면 '' 아닌 까닭('write' = 보기만 · 'self' = 본인만 쓰는 것). o = { act, pane(열린 판 종류), inPane, edit(방문 판 고치는 중), vsec, adsbs }
+function vaClickNo(o) {
+  o = o || {}; const a = String(o.act || ''), pk = String(o.pane || '');
+  if (VA_SELF.includes(a)) return 'self';
+  if (VA_WRITE.includes(a) || o.adsbs) return 'write';
+  const shut = ['closepane', 'close', 'closelb', 'vback'].includes(a);
+  if (o.inPane && VA_PANE_VIEW.includes(pk)) return shut ? '' : 'write';
+  if (o.inPane && pk === 'visit') { if (o.edit) return shut ? '' : 'write'; if (o.vsec) return 'write'; }   // 방문 판 — 고치기에 들어가는 것(vsec)부터 막는다
+  return '';
+}
+function vaBarText(name) { return `${name}님 화면으로 보는 중 · 보기만 · 저장되지 않습니다`; }
 
 return { APP_VERSION, RP_MAX, RP_LATE, RP_APP, rpNorm, rpOne, rpDefault, rpDue, rpNext, rpNeeds, rpMine, rpMsg, rpLink, rpPreview, rpYmd, gsUnpack, pickDoc, normBook, ktList, ktStaff, visitSun, teamOf, CHG_QUIET, chgNorm, chgOf, chgPut, chgLines, chgMsg, personByEmail, bellAdd, nobRemind, nobNeed, nobMsg, nobHorizon, pnoDue, BA_ALATE, BA_TICK, baSlots, baAlarm, baNextAlarm, baAlarmMiss, baAlarmMsg, baHbMsg, baHave, baSvcs };
 })();
