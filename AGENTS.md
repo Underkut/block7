@@ -457,6 +457,8 @@ PLAUD 심방 녹음 → (집 · 사무실 Mac 중 켜진 쪽이) 받기 → whis
   ⚠️ Mac 은 판단 덩어리(`core.js`) · 심방 노트 규격(`care-core.js`)을 **'도우미 새로 받기' 때만** 새로 받는다 — 답 꼴 · `pkValidate` 를 바꾸면 도우미 판(`HELPER_VERSION` · `HELPER_LATEST`)도 올려 계기판에 새로 받기 단추가 뜨게(1129-2). 답 꼴에 나온 칸은 규격이 모두 알아야 한다(`test_plaudhub` ㉟).
   **승인 전에는 시트에 쓰지 않는다** — 계기판 [승인] 만 HB 구글 연결(`gcal /token`)로 심방 노트가 고른 시트('`users/{uid}/data/care`' 의 `sheet`, **읽기만**)의 'AI 입력대기' 에 한 줄(같은 녹음 대기 · 완료면 안 넣음 · 다시 읽어 확인한 뒤 `sent`). 도우미는 시트 · `users` 를 모른다.
   실패 까닭(`dre`) · 기록에는 칸 자리 · 짧은 까닭만(값 · 이름 · 글 없이). 이미 `sent` 인 녹음은 다시 전사해도 초안을 다시 만들지 않는다(`finish` · `dropTxt`).
+- **비심방 답 꼴(1212, HB 12/12 "답 꼴은 비심방용 별도로")**: 기본 제공 템플릿 **02~09** 에서 복사된 지침은 심방 규격(`AI_PACKET`)이 아니라 `AI_PLAIN`(`{ draft_markdown }` 하나)을 덧붙인다. 알아보는 곳은 core `guideKind` 한 곳 — 지침 **본문 첫 줄**이 02~09 템플릿 첫 줄과 같을 때만(01 · 기본 심방 · HB 직접 쓴 지침은 심방 꼴 그대로, 새 저장 칸 ✗).
+  비심방 초안은 `pkValidate` 대신 `plainCheck`, 잠근 초안에 `kind: 'plain'` · `packet: null` — **시트 'AI 입력대기' 로 보내지 않고 [승인] 단추도 없다**(`drApprove` 도 막음). 이 꼴을 바꾸면 도우미 판(`HELPER_VERSION` · `HELPER_LATEST`)도 함께 올린다. `test_plaudhub` ㊳.
 - **모델 시험(`mtest`)**: 같은 녹음 앞 10분을 깔린 모델마다 → 계정엔 `mac.test`(걸린 초 · 빠르기)만, 시험 글은 그 Mac 의 `test/` 폴더에만. 잰 빠르기(`speedsOf`)가 전사 어림을 고친다. 기본 모델은 터보(`large-v3-turbo-q5_0`, HB 11/23).
   설치 · 삭제는 화면에 무엇 · 어디 · 크기 · 명령을 보이고 HB 가 누를 때만.
 - **도우미 로그인 = 계기판 '이 Mac 연결'**: 그 Mac 크롬이 127.0.0.1:47211 로 HB 갱신 열쇠를 건넨다 → `~/Library/Application Support/plaudhub/token.json`(600). 연결 자리는 **`https://block7.my` 출처 + 127.0.0.1 주소만** 받는다(⑫ · e2e ⑧) — 넓히지 말 것.

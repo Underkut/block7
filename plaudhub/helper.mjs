@@ -25,7 +25,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // h. 26-1206-2 — (1206-2) 단계마다 알림 서버에 한 건(pushSend)
 // h. 26-1212-1 — (1212) 새 녹음 · 전사 대기(키워드) 알림 — 목록에서 처음 본 녹음(core newPushes)
 // h. 26-1212-2 — (1212 ②) 판단 덩어리만 새로: 계정 설정 pw = PLAUD 전사 기다림 끄기(끄면 바로 whisper)
-export const HELPER_VERSION = 'h. 26-1212-2';
+export const HELPER_VERSION = 'h. 26-1212-3';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -771,20 +771,21 @@ async function draftOne(id, ver, settings, job) {
     model = PH.aiModelFor(settings, !!fb); if (!model) throw new Fail(PH.AI_NEED);
     const text = await draftText(id); if (!text.trim()) throw new Fail('전사 글을 찾지 못함 (잠근 사본 · 드라이브 txt 가 없음)');
     const gid = PH.guideFor(rec, job, settings), guide = await readGuide(gid);   // (1128 ①) 고른 지침 → 키워드에 연결된 지침 → 기본(심방)
-    const care = st.CARE || await loadCare(false).catch(() => null); if (!care) throw new Fail('심방 노트 규격을 불러오지 못함');
+    const plain = PH.guideKind(guide) === 'plain';   // (1212) 템플릿 02~09 에서 온 지침 = 비심방 답 꼴(packet 없음 · pkValidate 안 씀 · 시트 대기함에 안 보냄)
+    const care = plain ? null : st.CARE || await loadCare(false).catch(() => null); if (!plain && !care) throw new Fail('심방 노트 규격을 불러오지 못함');
     const meta = { id, n: rec.n, t: rec.t, d: rec.d };
     let msgs = PH.aiMessages(meta, text, guide, prev, fb), got = null, errs = [];
     for (let i = 0; i < 2 && !got; i++) {   // 규격에 걸리면 까닭을 붙여 한 번 더
       const r = await aiFetch('/chat/completions', { model, messages: msgs, response_format: { type: 'json_object' } }, st.ai, AI_MS);
       if (!r.ok) throw new Fail(r.status ? PH.aiErr(r.status, r.j) : 'OpenAI 에 ' + (r.err || '닿지 못함'));
       await useAdd(model, r.j);
-      const content = String((((r.j.choices || [])[0] || {}).message || {}).content || ''), p = PH.aiParse(content, meta);
-      errs = p.ok ? care.pkValidate(p.packet) : [p.err];
-      if (p.ok && !errs.length) got = p; else msgs = PH.aiRetry(msgs, content, errs);
+      const content = String((((r.j.choices || [])[0] || {}).message || {}).content || ''), p = PH.aiParse(content, meta, plain);
+      errs = p.ok ? (plain ? PH.plainCheck(p.md) : care.pkValidate(p.packet)) : [p.err];
+      if (p.ok && !errs.length) got = p; else msgs = PH.aiRetry(msgs, content, errs, plain);
     }
     // 까닭에는 칸 자리만(값 · 이름이 섞이지 않게)
-    if (!got) throw new Fail('심방 노트 규격에 맞지 않음 — ' + String(errs[0] || '').split(' — ')[0] + (errs.length > 1 ? ' 외 ' + (errs.length - 1) + '곳' : ''));
-    const e = await PH.encText(st.key, JSON.stringify({ md: got.md, packet: got.packet, model, at: serverNow(), fb, gd: (PH.gdOf(settings, gid) || {}).n || PH.GD_BASE_NAME }));
+    if (!got) throw new Fail((plain ? '요약 답 꼴에 맞지 않음 — ' : '심방 노트 규격에 맞지 않음 — ') + String(errs[0] || '').split(' — ')[0] + (errs.length > 1 ? ' 외 ' + (errs.length - 1) + '곳' : ''));
+    const e = await PH.encText(st.key, JSON.stringify({ md: got.md, packet: got.packet, kind: plain ? 'plain' : 'care', model, at: serverNow(), fb, gd: (PH.gdOf(settings, gid) || {}).n || PH.GD_BASE_NAME }));
     if (e.c.length > PH.DRAFT_MAX) throw new Fail('초안이 너무 큼');
     const w = await commit([{ update: { name: docName('draft', id), fields: { c: PH.fsEnc(e.c), iv: PH.fsEnc(e.iv), v: PH.fsEnc(1) } } },
       upd(['job', id], { dr: 'ok' }, Object.assign({ del: ['dre'], serverAt: true }, ver ? { pre: { updateTime: ver } } : {}))]);
