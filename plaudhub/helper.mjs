@@ -25,7 +25,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // h. 26-1206-2 — (1206-2) 단계마다 알림 서버에 한 건(pushSend)
 // h. 26-1212-1 — (1212) 새 녹음 · 전사 대기(키워드) 알림 — 목록에서 처음 본 녹음(core newPushes)
 // h. 26-1212-2 — (1212 ②) 판단 덩어리만 새로: 계정 설정 pw = PLAUD 전사 기다림 끄기(끄면 바로 whisper)
-export const HELPER_VERSION = 'h. 26-1212-3';
+// h. 26-1212-3 — (1212) 비심방 답 꼴(템플릿 02~09 에서 온 지침)
+// h. 26-1212-4 — (1212) 템플릿 10~15 도 비심방 답 꼴(판단 덩어리 guideKind 가 '[목적]' 첫 줄이면 다음 줄까지 봄) — 판단 덩어리만 새로
+export const HELPER_VERSION = 'h. 26-1212-4';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';

@@ -719,7 +719,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉙ 도우미: 소식 쓰기 403 → 새 칸(aik · aim) 빼고 한 번 더 + 알림 · 사용량 403 → 알림만', [J(A.MAC_NEW), /tryFull && r\.status === 403\) \{ const r2 = await commit\(\[slimW\(\)\]\)/.test(HELPER) && /del: PH\.MAC_NEW/.test(HELPER), /r\.status === 403 \? PH\.RULES_OLD/.test(HELPER), /st\.rulesOld \|\| st\.useWarn \? PH\.RULES_OLD/.test(HELPER)], [['aik', 'aim'], true, true, true]);
   sc.eq('㉙ 도우미: 기록에 사용량 숫자 · 글을 남기지 않음', /log\([^)]*useOf|log\([^)]*usage/.test(HELPER), false);
   sc.eq('㉙ 계기판: 맨 위 금액 줄(단가 없으면 메뉴로) · 사용량 판(OpenAI Usage 안내) · 옛 \'백 원 남짓\' 어림 없음', [/data-act="' \+ \(uv\.miss\.length \? 'menu' : 'usepane'\)/.test(HTML), /정확한 금액은 OpenAI Usage 화면/.test(HTML), /백 원 남짓/.test(HTML)], [true, true, false]);
-  sc.eq('㉙ 계기판 메뉴: 모델 두 칸 · 권장 표시만(고르는 것은 HB) · 키워드 두 칸', [/id="ai-' \+ k \+ '"/.test(HTML) && /pick\('auto', a\.auto, '모델 — 저절로 · 첫 초안'/.test(HTML) && /pick\('big', a\.big, '모델 — 다시 만들기/.test(HTML), /' — 권장'/.test(HTML), /kwDraft\(s\.kw\)/.test(HTML) && /id="kw-in-kw"/.test(HTML) && /data-act="kwadd" data-k="kw"/.test(HTML) && /kwBox\('kwt', s\.kwt/.test(HTML)], [true, true, true]);
+  sc.eq('㉙ 계기판 메뉴: 모델 두 칸 · 권장 표시만(고르는 것은 HB) · 키워드 두 칸', [/id="ai-' \+ k \+ '"/.test(HTML) && /pick\('auto', a\.auto, '모델 — 저절로 · 첫 초안'/.test(HTML) && /pick\('big', a\.big, '모델 — 다시 만들기/.test(HTML), /' — 권장'/.test(HTML), /kwRows\('kw', s\.kw/.test(HTML) && /kwRows\('kwt', s\.kwt/.test(HTML) && /id="kw-in-' \+ k/.test(HTML) && /data-act="kwadd" data-k="' \+ k/.test(HTML)], [true, true, true]);
 }
 // ㉚ (1128 ①) 지침 여럿 — 키워드에 따라 다른 지침 · 예전 지침 하나는 '심방' 기본으로 그대로 이어짐
 {
@@ -911,10 +911,10 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const unknown = keysIn.filter(k => { const r = rec({}), p = pk(r); if (k in p || k in r || k in p.event || k in r.actions[0]) return false; r[k] = []; return C.pkValidate(p).some(e => e.includes("'" + k + "'")); });
   sc.eq('㉟ 답 꼴에 나온 칸 이름을 심방 노트 규격이 모두 안다(모르는 칸 오류 없음)', unknown, []);
 }
-// ㊱ (1212) 기본 제공 지침 템플릿 9종 — 번호 이름 · 원문 그대로 · 더하기 규칙
+// ㊱ (1212) 기본 제공 지침 템플릿 — 번호 이름 · 원문 그대로 · 더하기 규칙 (1~9 까지 확인 · 10~15 는 ㊴)
 {
   const T = A.GD_TEMPLATES, ids = T.map(x => x.k);
-  sc.eq('㊱ 템플릿 9종 · 이름이 번호로 시작 · 이름 20자 안 · 본문이 목적: 으로 시작', [T.length, T.every((x, i) => x.n.startsWith('0' + (i + 1) + ' ') && x.n.length <= A.GD_NAME && x.t.startsWith('목적: ') && x.t.length < A.GUIDE_MAX), new Set(ids).size], [9, true, 9]);
+  sc.eq('㊱ 템플릿 1~9 · 이름이 번호로 시작 · 이름 20자 안 · 본문이 목적: 으로 시작 (전체 15종)', [T.length, T.slice(0, 9).every((x, i) => x.n.startsWith('0' + (i + 1) + ' ') && x.n.length <= A.GD_NAME && x.t.startsWith('목적: ') && x.t.length < A.GUIDE_MAX), new Set(ids).size], [15, true, 15]);
   sc.eq('㊱ 첫 · 끝 템플릿 이름 그대로', [T[0].n, T[8].n], ['01 심방·목양 기록', '09 선택: 베리타스 강의·교사회의']);
   const E = { gd: [] }, r = A.gdTplAdd(E, 't02', 'g_tpl0001');
   sc.eq('㊱ 더하기 — 이름 · 키워드 없음 · 본문 원문 · 목록에 들어감', [r.err, r.g.n, r.g.kw.length, r.text === T[1].t, r.list.map(g => g.id).join(',')], ['', '02 설교 LIVE 분석', 0, true, 'g_tpl0001']);
@@ -961,7 +961,41 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㊳ 도우미: 비심방이면 심방 규격(pkValidate · 불러오기)을 안 쓰고 plainCheck · kind 를 잠근 초안에 적음', [/const plain = PH\.guideKind\(guide\) === 'plain'/.test(dO), /plain \? null : st\.CARE/.test(dO), /plain \? PH\.plainCheck\(p\.md\) : care\.pkValidate\(p\.packet\)/.test(dO), /kind: plain \? 'plain' : 'care'/.test(dO)], [true, true, true, true]);
   const dA = /async function drApprove[\s\S]*?\n}\n/.exec(HTML)[0];
   sc.eq('㊳ 계기판: 비심방 초안은 승인 단추 없음 · 승인 함수도 시트 앞에서 막음 · 이유 글', [/D\.kind !== 'plain' \? '<button class="btn" data-act="drok"/.test(HTML), dA.indexOf("D.kind === 'plain'") > 0 && dA.indexOf("D.kind === 'plain'") < dA.indexOf('gToken()'), /심방 기록이 아닌 요약\(템플릿 답 꼴\)이라 심방 노트 대기함에는 보내지 않습니다/.test(HTML)], [true, true, true]);
-  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1212-3)', A.HELPER_LATEST, 'h. 26-1212-3');
+  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1212-4)', A.HELPER_LATEST, 'h. 26-1212-4');
+}
+// ㊴ (1212) 템플릿 10~15 — 15종 · 이름 번호 · 10~15 도 비심방 · '[목적]' 첫 줄 표지 · 직접 쓴 지침은 그대로 심방
+{
+  const T = A.GD_TEMPLATES;
+  sc.eq('㊴ 템플릿 15종 · 번호 이름 · 이름 20자 안 · 열쇠 t01~t15 · 서로 다른 표지', [T.length, T.every((x, i) => x.n.startsWith(String(i + 1).padStart(2, '0') + ' ') && x.n.length <= A.GD_NAME && x.k === 't' + String(i + 1).padStart(2, '0') && x.t.length < A.GUIDE_MAX), new Set(T.map(x => x.n)).size], [15, true, 15]);
+  sc.eq('㊴ 10~15 이름 · 본문 시작', [T.slice(9).map(x => x.n).join('|'), T.slice(9).every(x => x.t.startsWith('[목적]\n') && x.t.includes('\n[원칙]\n') && x.t.includes('\n[출력]\n'))],
+    ['10 답사·현장 확인|11 셀심방·셀모임|12 모임·교제·비전 나눔|13 기도사역·운영 관리|14 업체리서치·문의|15 간증·신앙 고백', true]);
+  sc.eq('㊴ 02~15 본문 = 비심방 · 01 = 심방', [T.slice(1).every(x => A.guideKind(x.t) === 'plain'), A.guideKind(T[0].t)], [true, 'care']);
+  sc.eq('㊴ 10~15 는 표지가 서로 달라 한 개씩만 알아봄 · 직접 쓴 [목적] 지침 · 목적 문장을 고친 것은 심방', [A.guideKind('[목적]\n내가 쓴 다른 목적\n[출력]\n1. x'), A.guideKind(T[10].t.replace('셀심방과', '셀 심방과')), A.guideKind('\n' + T[12].t + '\n'), A.guideKind('[목적]')], ['care', 'care', 'plain', 'care']);
+  const s10 = A.aiSystem(T[13].t);
+  sc.eq('㊴ 10~15 시스템 글은 요약 꼴만(심방 규격 없음)', [s10.endsWith(A.AI_PLAIN), /hb-care\.v1|person_name/.test(s10.slice(T[13].t.length))], [true, false]);
+  let cur = { gd: [] }; for (let i = 0; i < 12; i++) { const q = A.gdTplAdd(cur, T[3 + i].k, 'g_tpl1' + String(i).padStart(3, '0')); if (!q.err) cur = { gd: q.list }; }
+  sc.eq('㊴ 지침 상한(12개) — 템플릿 12개를 더하면 거기서 막힘', [cur.gd.length, A.gdTplAdd(cur, 't15', 'g_tpl2000').err !== ''], [12, true]);
+}
+// ㊵ (1212) 전사까지만 키워드에도 템플릿 연결(같은 gd) · 두 진영 이동 kwMove — HB 가 누를 때만, 연결 유지
+{
+  const T = A.GD_TEMPLATES, rec = n => ({ n });
+  const st0 = { kw: ['심방'], kwt: ['회의', '셀모임', '답사'], gd: [] };
+  const p1 = A.kwTplPlan(st0, '답사', 'tpl:t10', 'g_mv000001'), st1 = Object.assign({}, st0, { gd: p1.list });
+  sc.eq('㊵ 전사까지만 키워드 템플릿 연결 · 수동 초안 지침으로 쓰임 · 키워드가 전사까지만에 남음', [p1.err, p1.add && p1.add.text === T[9].t, A.kwTplOf(st1, '답사'), A.guideFor(rec('12-01 답사 다녀옴'), null, st1), 1, A.kwWhich('12-01 답사', st1.kw, st1.kwt).d], ['', true, 'g_mv000001', 'g_mv000001', 1, false]);
+  const p2 = A.kwTplPlan(st1, '답사', 'tpl:t14', 'g_mv000002'), st2 = Object.assign({}, st1, { gd: p2.list }), p3 = A.kwTplPlan(st2, '답사', '', '');
+  sc.eq('㊵ 변경(다른 지침으로 · 한 키워드는 한 지침에만) · 해제(심방 기본)', [A.kwTplOf(st2, '답사'), p2.list.map(g => g.kw.join('/')).join('|'), A.guideFor(rec('답사'), null, { gd: p3.list }), A.kwTplOf({ gd: p3.list }, '답사')], ['g_mv000002', '|답사', 'guide', '']);
+  // 이동
+  const m1 = A.kwMove(st1, 'kwt', '답사');
+  sc.eq('㊵ 전사까지만 → 초안까지(맨 뒤에 붙음 · 원래 쪽에서 빠짐)', [m1.err, m1.kw.join(','), m1.kwt.join(',')], ['', '심방,답사', '회의,셀모임']);
+  const st3 = Object.assign({}, st1, { kw: m1.kw, kwt: m1.kwt });
+  sc.eq('㊵ 이동해도 템플릿 연결 그대로 · 이제 초안까지로 걸림 · 템플릿으로 초안', [A.kwTplOf(st3, '답사'), A.kwWhich('답사 12-01', st3.kw, st3.kwt).d, A.guideFor(rec('답사 12-01'), null, st3), JSON.stringify(st3.gd) === JSON.stringify(st1.gd)], ['g_mv000001', true, 'g_mv000001', true]);
+  const m2 = A.kwMove(st3, 'kw', '답사');
+  sc.eq('㊵ 초안까지 → 전사까지만(되돌림) · 대소문자 무시 · 연결 유지', [m2.err, m2.kw.join(','), m2.kwt.join(','), A.kwMove({ kw: ['Bible'], kwt: [] }, 'kw', 'bible').kwt.join(','), A.kwTplOf(Object.assign({}, st3, { kw: m2.kw, kwt: m2.kwt }), '답사')], ['', '심방', '회의,셀모임,답사', 'Bible', 'g_mv000001']);
+  const dup = A.kwMove({ kw: ['심방', '회의'], kwt: ['회의'] }, 'kwt', '회의');
+  sc.eq('㊵ 겹친 말은 읽을 때 이미 초안까지가 이김(settingsOf) → 전사까지만 쪽 단추는 오류 · 두 목록 그대로', [dup.err !== '', dup.kw.join(','), dup.kwt.join(',')], [true, '심방,회의', '']);
+  const none = A.kwMove(st1, 'kw', '없는말'), full = A.kwMove({ kw: ['가'], kwt: Array.from({ length: A.KW_MAX }, (_, i) => 'k' + i) }, 'kw', '가'), fullBack = A.kwMove({ kw: Array.from({ length: A.KW_MAX }, (_, i) => 'k' + i), kwt: ['가'] }, 'kwt', '가');
+  sc.eq('㊵ 없는 말 · 반대쪽이 한도(KW_MAX)면 오류 · 바꾸지 않음', [none.err !== '', full.err !== '', full.kw.join(','), full.kwt.length, fullBack.err !== '', fullBack.kwt.join(',')], [true, true, '가', A.KW_MAX, true, '가']);
+  sc.eq('㊵ 기본값은 그대로 — 전사까지만 항목을 저절로 옮기지 않음(설정 읽기)', [A.settingsOf({ kwt: ['회의', '답사'] }).kwt.join(','), A.settingsOf({ kwt: ['회의', '답사'] }).kw.join(',') === A.DEFAULT_KW.join(',')], ['회의,답사', true]);
 }
 
 sc.done();
