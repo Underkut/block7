@@ -4683,6 +4683,15 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /const NOW_AT = DEMO \?/.test(HTML), /S\.pane\.kind === 'now'\) return true/.test(HTML), /'chout', 'nowopen', 'bview'/.test(HTML)], [true, false, true, true, true, true, true]);
 }
 
+// (1212-17) 부산 '지금' 띠 머리 줄 붙박이(HB 12/12) — 탭 바로 위 · 어느 탭에서나 · 부산 탭 안 띠는 뺌 · 1분마다 글만 갱신
+{
+  const hd = HTML.slice(HTML.indexOf('<header class="top">'), HTML.indexOf('</header>')), rd = HTML.slice(HTML.indexOf('function render() {'), HTML.indexOf('function render() {') + 900);
+  const fix = HTML.slice(HTML.indexOf('function nowFixPaint()'), HTML.indexOf('function mtDayLab('));
+  sc.eq('(1212-17) 띠 자리: 머리 줄(붙박이) 안 탭 바로 위 · render 가 그림 · 1분 갱신은 글만(저장 · 다시 그리기 없음) · 부산 탭 두 곳 안 띠 없음 · 띠는 nowOf(교역자 · 미리보기 그분 기준) 한 곳',
+    [/id="nowfix"[^>]*><\/div>\s*<nav class="tabs"/.test(hd), /nowFixPaint\(\)/.test(rd), /setInterval/.test(fix) && !/render\(|saveBook|\.set\(/.test(fix),
+     /\$\{topBanner\(\)\}\$\{nowBandHtml\(\)\}/.test(HTML), /function nowBandHtml\(\) \{ const M = nowOf\(\);/.test(HTML)], [true, true, true, false, true]);
+}
+
 // (1212-V) 교역자 화면으로 보기(HB 12/12) — 관리자가 그분 눈으로 미리 본다: 그분 책 · 그분 취향 · 쓰기 막기. 이름 · 이메일은 지어낸 것
 {
   const cv = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(cv);
@@ -4768,7 +4777,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1212-V) 들어가는 단추: 교역자 탭 편집기 안(kind 없는 분만) · 이메일 없는 분은 알림 한 줄 · 단추는 vaon + 사람 id',
     [/!p\.kind && !VA\.on \? `<div class="field"><button class="btn ghost" data-act="vaon" data-pid=/.test(pe), /이분 화면으로 보기/.test(pe), /계정 이메일이 없어 실제로는 아직 로그인할 수 없는 분입니다/.test(pe), /d\.act === 'vaon'\) return vaEnter\(d\.pid\)/.test(HTML)], [true, true, true, true]);
   sc.eq('(1212-V) 띠: 머리 줄 안 붙박이(#vabar) + 판이 열리면 판 위로 올라오는 같은 띠(#vapin) · 문구 · 관리자 화면으로 단추 · 메뉴 계정 탭에도 나가기',
-    [/<header class="top">[\s\S]*<div class="vabar" id="vabar" hidden><\/div>\s*<nav class="tabs"/.test(HTML), /<div class="vabar" id="vapin" hidden><\/div>/.test(HTML), /님 화면으로 보는 중<small>보기만 · 저장되지 않습니다/.test(HTML), /data-act="vaoff">관리자 화면으로<\/button>/.test(HTML),
+    [/<header class="top">[\s\S]*<div class="vabar" id="vabar" hidden><\/div>\s*<div id="nowfix" hidden><\/div>\s*<nav class="tabs"/.test(HTML), /<div class="vabar" id="vapin" hidden><\/div>/.test(HTML), /님 화면으로 보는 중<small>보기만 · 저장되지 않습니다/.test(HTML), /data-act="vaoff">관리자 화면으로<\/button>/.test(HTML),
      /if \(VA\.on\) return `<p class="small"[^`]*화면으로 보는 중[^`]*<button class="btn" data-act="vaoff">관리자 화면으로/.test(HTML.replace(/\$\{esc\(VA\.name\)\}/g, ''))], Array(5).fill(true));
 }
 
