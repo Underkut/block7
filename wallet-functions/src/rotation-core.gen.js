@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1212-18';
+const APP_VERSION = 'v. 26-1212-19';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3778,12 +3778,12 @@ function tdMyPick(o) {
   }
   return now || best || { state: '', row: null };
 }
-// 카드 차례 — o = { role: 'owner' | 'staff' | 'serve', f: { alert(급함 개수), side(넓은 화면 옆 기둥이 이미 챙길 것을 보임) } } → 열쇠 목록. 첫 카드가 화면의 주인공(tdHero)
+// 카드 차례 — o = { role: 'owner' | 'staff' | 'serve', f: { alert(급함 개수), side(넓은 화면 옆 기둥이 이미 챙길 것을 보임), bsFirst(내가 지금 부산에 머무는 중 — 부산 성도 섬김이 분당보다 위) } } → 열쇠 목록. 첫 카드가 화면의 주인공(tdHero)
 //   성도 = 내 섬김 · 이번 주 명단 두 장뿐(관리자 · 교역자 자료 열쇠를 절대 주지 않음 · 모르는 역할도 성도) / 교역자 = 내 섬김 · 분당 · 부산 / 관리자 = 교역자 + 급함(맨 아래)
 function tdPlan(o) {
   o = o || {}; const f = o.f || {};
   if (o.role !== 'owner' && o.role !== 'staff') return ['serve', 'roster'];
-  const out = ['my', 'bd', 'bs']; if (o.role === 'owner' && +f.alert > 0 && !f.side) out.push('alert'); return out;
+  const out = f.bsFirst ? ['my', 'bs', 'bd'] : ['my', 'bd', 'bs']; if (o.role === 'owner' && +f.alert > 0 && !f.side) out.push('alert'); return out;
 }
 // 가장 크게 그릴 카드 — 자료가 있는 첫 카드(내 섬김이 비면 그다음 캠퍼스 카드). 급함 · 명단은 주인공이 되지 않는다
 function tdHero(o) {
