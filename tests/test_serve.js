@@ -270,7 +270,7 @@ sc.eq('⑬ 설정 저장은 HB(미리보기)만', /async function svCfgSave\(\) 
 sc.eq("⑬ 명단(sv/people) · 고른 파일(sv/src)은 읽지 않음 · 실시간 듣기(onSnapshot) 없음", [/svRef\('people'\)|svRef\('src'\)/.test(v2), /onSnapshot/.test(v2)], [false, false]);
 sc.eq('⑬ 월 판은 팀 문서에서(교역자 · 성도 = FB.team · HB = 자기 uid)', [/FB\.role === 'staff' \|\| FB\.role === 'serve' \? \(FB\.team \|\| ''\) : FB\.role === 'owner' \? FB\.user\.uid/.test(v2), /collection\('rota'\)\.doc\(SVV\.team\)\.collection\('svm'\)/.test(v2)], [true, true]);
 sc.eq('⑬ 설정(sv/cfg)은 HB · 교역자 · 성도 모두 팀 문서에서 읽음(S3 — 규칙이 엶) · 못 읽으면 조용히 빈 설정', [/cfg = force \|\| !fresh\(SVV\.cfgAt\)/.test(v2), /collection\('rota'\)\.doc\(SVV\.team\)\.collection\('sv'\)\.doc\('cfg'\)\.get\(\)/.test(v2)], [true, true]);
-sc.eq("⑬ 탭: 교역자 = '예배위원' 탭(교역자 탭 없음) · HB = '교역자' · '예배위원' 탭이 따로(1130 ③) · 성도 = 예배위원 한 탭(S3)", [/ALL_TABS\.filter\(t => t\.id !== \(isStaff\(\) \? 'people' : ''\)\)/.test(HTML), /TABS = isServe\(\) \? ALL_TABS\.filter\(t => t\.id === 'serve'\)/.test(HTML)], [true, true]);
+sc.eq("⑬ 탭: 교역자 = '예배위원' 탭(교역자 탭 없음) · HB = '교역자' · '예배위원' 탭이 따로(1130 ③) · 성도 = 오늘 + 예배위원 두 탭(S3 · 1212-T)", [/ALL_TABS\.filter\(t => t\.id !== \(isStaff\(\) \? 'people' : ''\)\)/.test(HTML), /TABS = isServe\(\) \? ALL_TABS\.filter\(t => t\.id === 'today' \|\| t\.id === 'serve'\)/.test(HTML)], [true, true]);
 sc.eq('⑬ 교역자 누름 허락(staffOk)에 보기 단추만(+ 분당 · 부산 · 예배위원 · 예배팀, 1130 ③-B) · 설정 단추는 없음', [/d\.svv \|\| d\.svm \|\| d\.svdn \|\| d\.svp \|\| d\.svk \|\| d\.svday \|\| d\.svboard \|\| d\.svcamp \|\| d\.svpart\) return true;/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'svcfg/.test(HTML)], [true, false]);
 sc.eq('⑬ 열람 구역 화면 글에 HB 없음(성도 화면 = 담당 교역자)', /['"`][^'"`\n]*\bHB\b[^'"`\n]*['"`]/.test(v2.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')), false);
 
@@ -344,7 +344,7 @@ sc.eq('⑱ 한쪽만 적어도 됨', J(A.svPrep('F', '20:00', { guide: '19:30' }
 sc.eq('⑱ 설정 읽기: pray · guide 도 예배 열쇠 · 시각 꼴만', J(A.svNormCfg({ times: { '1': '09:00' }, pray: { '1': '8:35', X: '1:00', '2': '99:00' }, guide: { LL: '15:20' } })), { lead: '', times: { '1': '09:00' }, pray: { '1': '08:35' }, guide: { LL: '15:20' }, at: 0 });
 {
   const HTML = fs.readFileSync(path.join(__dirname, '..', 'rotation', 'index.html'), 'utf8');
-  sc.eq('⑱ 탭 순서 = 주간 · 월간 · 예배위원 · 부산 · 교역자들', /const ALL_TABS = \[\{ id: 'week'[^\]]*\{ id: 'month'[^\]]*\{ id: 'serve'[^\]]*\{ id: 'busan'[^\]]*\{ id: 'people'/.test(HTML), true);
+  sc.eq('⑱ 탭 순서 = 오늘 · 주간 · 월간 · 예배위원 · 부산 · 교역자들', /const ALL_TABS = \[\{ id: 'today'[^\]]*\{ id: 'week'[^\]]*\{ id: 'month'[^\]]*\{ id: 'serve'[^\]]*\{ id: 'busan'[^\]]*\{ id: 'people'/.test(HTML), true);
   sc.eq('⑱ 로그인 문에 "예배위원 · 교역자" 줄 · 이름 안내 글 없음', [/gwho">예배위원/.test(HTML), /명단에 적힌 이름 그대로/.test(HTML)], [false, false]);
   sc.eq('⑱ 설정 시각은 시 · 분 고르기(돌아가는 time 칸 아님) · 저장은 pray · guide 포함', [/id="sv-t-\$\{s\.k\}"[^>]*type="time"/.test(HTML), /mergeFields: \['lead', 'times', 'pray', 'guide', 'at'\]/.test(HTML), /svTmSel\('sv-' \+ f/.test(HTML)], [false, true, true]);
 }

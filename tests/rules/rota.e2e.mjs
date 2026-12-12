@@ -56,7 +56,7 @@ const hb = await device('HB');
 ok('① (S3) 빈 기기는 로그인 문 ⓐ — 섬김 로테이션 · 구글 · 관리자 로그인(접힘)', await hb.evaluate(() => [gateStage(), /섬김 로테이션/.test($('#gate').innerText), !!document.querySelector('#gate [data-act="gtgoogle"]'), !!document.querySelector('#gate .ga.open'), document.title]), ['a', true, true, false, '섬김 로테이션']);
 await hbLogin(hb);
 await until(() => hb.evaluate(() => FB.role === 'owner' && FB.synced));
-ok('① HB 는 주인(owner) · 사람 탭 있음 · 자료 그대로', await state(hb), { role: 'owner', synced: true, tabs: ['week', 'month', 'serve', 'busan', 'people'], people: 2, err: '' });
+ok('① HB 는 주인(owner) · 사람 탭 있음 · 자료 그대로', await state(hb), { role: 'owner', synced: true, tabs: ['today', 'week', 'month', 'serve', 'busan', 'people'], people: 2, err: '' });
 const d1 = await until(async () => { const d = await getDoc('rota/' + HB); return d && d.team ? d : null; });
 ok('① HB 앱이 team(들어올 이메일)을 문서에 적었다', d1 && d1.team, ['ga@example.com']);
 ok('① 빈 기기 로그인으로 계정 자료가 줄지 않았다', [d1.b18.people.length, d1.b18.visits.length, d1.b18.slots.length], [2, 2, 1]);
@@ -66,8 +66,8 @@ console.log('② 교역자 — 빈 기기에서 구글 로그인');
 const ga = await device('교역자');
 await google(ga, 'ga-sub-1', 'ga@example.com');
 await until(() => ga.evaluate(() => FB.role === 'staff' && FB.synced));
-ok('② 교역자(staff) · 사람 탭 없음(예배위원 탭은 있음 — 1122-V S2 · 차례 주간 · 월간 · 예배위원 · 부산 — 1128 A) · HB 자료가 보인다', await state(ga), { role: 'staff', synced: true, tabs: ['week', 'month', 'serve', 'busan'], people: 2, err: '' });
-ok('② 처음 화면은 달력표 · 내 일정 · 나는 가나다', await ga.evaluate(() => [PREF.tab, PREF.mview, myPid()]), ['month', 'mine', 'pa']);
+ok('② 교역자(staff) · 사람 탭 없음(예배위원 탭은 있음 — 1122-V S2 · 차례 주간 · 월간 · 예배위원 · 부산 — 1128 A) · HB 자료가 보인다', await state(ga), { role: 'staff', synced: true, tabs: ['today', 'week', 'month', 'serve', 'busan'], people: 2, err: '' });
+ok('② 처음 화면은 오늘 탭(1212-T 처음 값) · 나는 가나다', await ga.evaluate(() => [PREF.tab, myPid()]), ['today', 'pa']);
 const GA = await ga.evaluate(() => FB.user.uid);
 ok('② 교역자 기기는 자기 책 문서를 만들지 않았다', await getDoc('rota/' + GA), null);
 // 남의 방문 — 고치지 못한다
@@ -906,9 +906,9 @@ const S3P = [];
   ok('㉙ 승인 → 신청 ok · 예배위원 · pz1 · 명단 그분에 이메일(다른 분 그대로) · 책 team 에 성도 없음',
     [j2 && [j2.kind, j2.pid, j2.by], pp.people.pz1.email, pp.people.pz2.email || '', (await getDoc('rota/' + HB)).team.includes('sv@example.com')], [['sv', 'pz1', HB], 'sv@example.com', '', false]);
   await until(() => sv.evaluate(() => FB.role === 'serve' && !gateStage() && !!document.querySelector('#panel .svcard') && $('#gate').hidden), 10000);
-  ok('㉙ 성도 화면: 새로 고침 없이 바로(문 걷힘) · 예배위원 한 탭(탭 줄 숨김) · 내 섬김 · 그분 이름 · 교역자 책 없음 · 초안 달은 빈 달 · 승인 토스트',
+  ok('㉙ 성도 화면: 새로 고침 없이 바로(문 걷힘) · 오늘 + 예배위원 두 탭(1212-T) · 내 섬김 · 그분 이름 · 교역자 책 없음 · 초안 달은 빈 달 · 승인 토스트',
     await sv.evaluate((nx) => [FB.role, window.__same, TABS.map(t => t.id), $('#tabs').hidden, PREF.svv, /하늘빛/.test($('#panel .mhello').textContent), live(S.book.people).length, SVV.boards[nx], SVV.err], nx).then(v => v.concat(sv.toasts.some(t => t.startsWith('승인되었습니다')))),
-    ['serve', 1, ['serve'], true, 'me', true, 0, null, '', true]);
+    ['serve', 1, ['today', 'serve'], false, 'me', true, 0, null, '', true]);
   ok('㉙ 성도도 설정(담당 교역자 이름)을 읽어 화면에', await sv.evaluate(() => [svCfg().lead, /담당 교역자 \(가나다 목사\)/.test($('#panel').innerText)]), ['가나다 목사', true]);
   ok('㉙ 성도는 책 · 명단 · 교역자 칸을 못 읽는다', await rd(sv, ['rota/' + HB, 'rota/' + HB + '/sv/people', 'rota/' + HB + '/staff/x']), ['permission-denied', 'permission-denied', 'permission-denied']);
   ok('㉙ 성도는 월 판 · 자기 신청에 못 쓴다', await sv.evaluate(async (h) => { const w = async (p, d, m) => { try { await FB.db.doc(p).set(d, m ? { merge: true } : {}); return 'wrote'; } catch (e) { return e.code; } };
