@@ -37,16 +37,16 @@ sc.eq('① 서버는 같은 판단을 다시 쓰지 않는다(rpMsg · rpDue 는
 sc.eq('① 앱과 서버가 같은 답(같은 입력)', J(R.rpNorm([{ svcs: ['fri', 'x'] }])), J(A.rpNorm([{ svcs: ['fri', 'x'] }])));
 
 console.log('\n② 설정 다듬기');
-sc.eq('② 기본 = 주일 섬김 · 2부 · 예배 인도 · 음향 · 봉독 · 줄마다 · 전날 20:00 · 모든 주 · 예배별 (E1 · E2)', J(A.rpDefault()),
-  { id: 'a1', n: '주일 섬김', on: true, svcs: ['2'], roles: ['예배 인도', '음향', '봉독'], shape: 'lines', kt: '', when: [{ d: -1, t: '20:00', w: 'all' }], open: 'svc' });
+sc.eq('② 기본 = 주일 섬김 · 2부 · 예배 인도 · 음향 · 합독 · 줄마다 · 전날 20:00 · 모든 주 · 예배별 (E1 · E2)', J(A.rpDefault()),
+  { id: 'a1', n: '주일 섬김', on: true, svcs: ['2'], roles: ['예배 인도', '음향', '합독'], shape: 'lines', kt: '', when: [{ d: -1, t: '20:00', w: 'all' }], open: 'svc' });
 const n1 = A.rpNorm([{ id: 'x!', svcs: ['LL', 'zz', 'fri'], roles: ['봉독', '없는것', '교역자'], shape: '??', when: [{ d: 0, t: '7:05' }, { d: 0, t: '07:05' }, { d: 5, t: '25:00', w: 'mine' }], open: 'no' }]);
 sc.eq('② 모르는 값 버림 · 차례는 표 차례(금요 → LL · 교역자 먼저) · 7:05 → 07:05 · 같은 때 한 번 · 틀린 날 · 시각은 기본 · 틀린 id 는 a1', J(n1[0]),
-  { id: 'a1', n: '알림', on: true, svcs: ['fri', 'LL'], roles: ['교역자', '봉독'], shape: 'lines', kt: '', when: [{ d: 0, t: '07:05', w: 'all' }, { d: -1, t: '20:00', w: 'mine' }], open: 'svc' });
+  { id: 'a1', n: '알림', on: true, svcs: ['fri', 'LL'], roles: ['교역자', '합독'], shape: 'lines', kt: '', when: [{ d: 0, t: '07:05', w: 'all' }, { d: -1, t: '20:00', w: 'mine' }], open: 'svc' });
 sc.eq('② 예배를 다 빼면 2부 · 때가 없으면 전날 20:00 · 이름은 20자', (() => { const x = A.rpOne({ svcs: [], when: [], n: '가'.repeat(30) }); return [x.svcs, J(x.when), x.n.length]; })(), [['2'], [{ d: -1, t: '20:00', w: 'all' }], 20]);
 sc.eq('② 알림 6개 · 때 4개까지 · 같은 id 는 새 id', (() => { const L = A.rpNorm(Array.from({ length: 9 }, () => ({ id: 'a1', when: [1, 2, 3, 4, 5, 6].map(h => ({ d: 0, t: h + ':00' })) })));
   return [L.length, L[0].when.length, L.map(x => x.id).join(',')]; })(), [6, 4, 'a1,a2,a3,a4,a5,a6']);
 sc.eq('② 새 id 는 빈 번호 · 없는 목록도', [A.rpNewId([{ id: 'a1' }, { id: 'a3' }]), A.rpNewId(null)], ['a2', 'a1']);
-sc.eq('② 목록 한 줄 글', [A.rpSummary(A.rpDefault()), A.rpWhenText({ d: 0, t: '07:00', w: 'mine' })], ['2부 — 예배 인도 · 음향 · 봉독 — 전날 20:00', '당일 07:00 · 내 부산 주만']);
+sc.eq('② 목록 한 줄 글', [A.rpSummary(A.rpDefault()), A.rpWhenText({ d: 0, t: '07:00', w: 'mine' })], ['2부 — 예배 인도 · 음향 · 합독 — 전날 20:00', '당일 07:00 · 내 부산 주만']);
 
 console.log('\n③ 보낼 때 (한국 시각)');
 const sunA = A.rpDefault(), friA = A.rpOne({ id: 'f', svcs: ['fri'], roles: ['예배 인도'], when: [{ d: -1, t: '20:00' }, { d: 0, t: '07:00' }] });
@@ -66,9 +66,9 @@ const T = { sun: [
   fri: [{ date: '2026-12-04', name: 'AWAKE', relay: false, cells: { '예배인도': ['이가람'], '음향 & 중계': ['문이든'] } }], roles: { sun: [], fri: [] } };
 const V = { sun: [{ date: '2026-12-06', svc: '2', cells: { '봉독': ['고은결'], '안내': ['전하람'], '헌금': ['박새봄', '김라온'] } }, { date: '2026-12-06', svc: 'LL', cells: { '봉독': ['정하늘'] } }], fri: [], roles: { sun: [], fri: [] } };
 const base = { team: T, serve: V, date: '2026-12-06', today: '2026-12-05' };
-sc.eq('④ 줄마다(기본): 제목 \'내일 부산 주일 2부\' · 한 예배면 예배 이름 없이 · 예배팀 · 예배위원 함께', J(A.rpMsg(sunA, base)), { title: '내일 부산 주일 2부', body: '예배 인도 한도윤\n음향 문이든\n봉독 고은결' });
+sc.eq('④ 줄마다(기본): 제목 \'내일 부산 주일 2부\' · 한 예배면 예배 이름 없이 · 예배팀 · 예배위원 함께', J(A.rpMsg(sunA, base)), { title: '내일 부산 주일 2부', body: '예배 인도 한도윤\n음향 문이든\n합독 고은결' });
 sc.eq('④ 여러 예배면 줄 앞에 예배 이름 · 중계 예배는 \'분당 중계\' · 그 예배에 없는 갈래는 빠짐',
-  A.rpMsg(A.rpOne({ svcs: ['1', '2', 'LL'], roles: ['예배 인도', '봉독'] }), base).body, '1부 분당 중계\n2부 예배 인도 한도윤\n2부 봉독 고은결\n라이프라인 예배 인도 도하율\n라이프라인 봉독 정하늘');
+  A.rpMsg(A.rpOne({ svcs: ['1', '2', 'LL'], roles: ['예배 인도', '봉독'] }), base).body, '1부 분당 중계\n2부 예배 인도 한도윤\n2부 합독 고은결\n라이프라인 예배 인도 도하율\n라이프라인 합독 정하늘');
 sc.eq('④ 한 줄로: 짧은 이름(인도) · 점으로 · 예배 이름은 LL', A.rpMsg(A.rpOne({ svcs: ['2', 'LL'], roles: ['예배 인도', '헌금'], shape: 'one' }), base).body, '2부 인도 한도윤 · 2부 헌금 박새봄, 김라온 · LL 인도 도하율');
 sc.eq('④ 싱어 = 싱어1 · 싱어2 · 토요모임(할 일)은 이름이 아님 · 교역자 갈래는 책에서 온 이름(맨 위)',
   A.rpMsg(A.rpOne({ roles: ['교역자', '싱어'] }), Object.assign({}, base, { staff: ['가목사'] })).body, '교역자 가목사\n싱어 서하늘, 유보람');
@@ -77,9 +77,9 @@ sc.eq('④ 고른 것이 그 날 표에 없으면 null (보내지 않음) · 표
   [A.rpMsg(A.rpOne({ roles: ['광고'] }), base), A.rpMsg(sunA, { date: '2026-12-06' }), A.rpMsg(sunA, Object.assign({}, base, { date: '12/6' })), A.rpMsg(A.rpOne({ svcs: ['3'] }), base)], [null, null, null, null]);
 const kts = [{ id: 'b1', n: '봉독위원', t: A.KT_BASE[0].t }, { id: 'k9', n: '인도', t: '{날} 2부 인도 {2부 예배 인도}\n교역자 {교역자}' }];
 sc.eq('④ 카톡 글 모양: 프리셋을 ktFill 그대로 · {본문} 줄은 빠짐(알림 서버는 Monday 를 안 읽음) · {날} = 보내는 날 기준',
-  A.rpMsg(A.rpOne({ shape: 'kt', kt: 'b1' }), Object.assign({ kts }, base)).body, '내일 봉독위원은 고은결 성도님이십니다.');
+  A.rpMsg(A.rpOne({ shape: 'kt', kt: 'b1' }), Object.assign({ kts }, base)).body, '내일 합독위원은 고은결 성도님이십니다.');
 sc.eq('④ 카톡 글 {교역자} = 책에서 온 이름 · 프리셋이 없으면 줄마다로(고른 갈래가 없으면 기본 셋)', [A.rpMsg(A.rpOne({ shape: 'kt', kt: 'k9' }), Object.assign({ kts, staff: ['가목사'] }, base)).body, A.rpMsg(A.rpOne({ shape: 'kt', kt: 'zz' }), Object.assign({ kts }, base)).body],
-  ['내일 2부 인도 한도윤\n교역자 가목사', '예배 인도 한도윤\n음향 문이든\n봉독 고은결']);
+  ['내일 2부 인도 한도윤\n교역자 가목사', '예배 인도 한도윤\n음향 문이든\n합독 고은결']);
 sc.eq('④ 미리보기 · 시험: 오늘부터 처음 말할 예배 날', [A.rpPreview(sunA, { team: T, serve: V, today: '2026-12-01' }).date, A.rpPreview(friA, { team: T, serve: V, today: '2026-12-01' }).date, A.rpPreview(A.rpOne({ roles: ['광고'] }), { team: T, serve: V, today: '2026-12-01' })],
   ['2026-12-06', '2026-12-04', null]);
 sc.eq('④ 누르면 갈 주소 · 앱이 읽는 꼴 · 모르는 값은 무시', [A.rpLink(A.rpOne({ open: 'ppl' }), '2026-12-06'), J(A.rpLinkRead('?rp=kt&d=2026-12-06')), A.rpLinkRead('?rp=evil'), J(A.rpLinkRead('?x=1&rp=mine'))],
@@ -117,7 +117,7 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
   sc.eq('⑤ 저장: 다듬고 다음 때 · 기기가 없으면 at 없음', [iso(C.setPatch(doc([]), [{ svcs: ['2'] }], now0).at), C.setPatch({}, [{}], now0).at, C.setPatch(doc([]), [{ svcs: ['2'] }], now0).alerts[0].n], ['2026-12-05 20:00', null, '알림']);
   const f = C.fcmOf(['t'], r1.sends[0]);
   sc.eq('⑤ 메시지: Urgency high · TTL · 누르면 그 주소 · 알림마다 tag · data.type rota', [f.webpush.headers.Urgency, f.webpush.fcmOptions.link, f.webpush.notification.tag, f.data.type, f.notification.body],
-    ['high', r1.sends[0].link, 'rota-a1-2026-12-06', 'rota', '예배 인도 한도윤\n음향 문이든\n봉독 고은결']);
+    ['high', r1.sends[0].link, 'rota-a1-2026-12-06', 'rota', '예배 인도 한도윤\n음향 문이든\n합독 고은결']);
 
   console.log('\n⑥ 팀인가');
   const top = { team: ['ga@ex.com'] };
