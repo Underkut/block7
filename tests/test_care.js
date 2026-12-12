@@ -2021,6 +2021,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
   sc.eq('(73) 화면: 연필 오른쪽 수화기 · 번호는 읽기만(쓰기 없음) · 이 앱 어디에도 저장하지 않음 · tel / sms 링크',
     [/class="pe-ph" data-act="pcall"/.test(UI), /async function phoneLoad[\s\S]{0,600}?(\.set\(|\.update\(|localStorage|save\()/.test(UI), /href="tel:/.test(UI) && /href="sms:/.test(UI)], [true, false, true]);
+}
 
 // (74) 1212 출석 한꺼번에 — 초성 찾기 · 결석 저장 계획 · 미리 눌러 두지 않음 · 손짓 규칙 · 출석 탭 이름 가나다순
 {
