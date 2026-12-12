@@ -27,7 +27,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // h. 26-1212-2 — (1212 ②) 판단 덩어리만 새로: 계정 설정 pw = PLAUD 전사 기다림 끄기(끄면 바로 whisper)
 // h. 26-1212-3 — (1212) 비심방 답 꼴(템플릿 02~09 에서 온 지침)
 // h. 26-1212-4 — (1212) 템플릿 10~15 도 비심방 답 꼴(판단 덩어리 guideKind 가 '[목적]' 첫 줄이면 다음 줄까지 봄) — 판단 덩어리만 새로
-export const HELPER_VERSION = 'h. 26-1212-4';
+// h. 26-1212-5 — (1212 Codex 리뷰) 알림을 녹음별 줄(chainBy)로 — new → wait → get 이 뒤바뀌지 않게
+export const HELPER_VERSION = 'h. 26-1212-5';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -304,7 +305,7 @@ async function refreshList(settings) {
   st.recFp = plan.held ? '' : fp; st.recFull = Date.now();
   // (1204) '끝난 것' 기억을 목록마다 비우지 않는다 — 다른 Mac 의 다시 전사 · 지우기는 일감 '바뀐 것만' 읽기(readJobs)가 알려 준다(그 쓰기도 at 을 새로 찍음)
   // (1212) 새 녹음 알림 — 계정에 처음 쓴 줄 중 하루 안의 것(첫 목록 · 한꺼번에 많이는 core newPushes 가 거름). 키워드에 걸리면 전사 대기도
-  if (PH.newPushes) for (const x of PH.newPushes(old, plan.put, s, serverNow())) { const p = pushSend('new', x.id, now[x.id]); if (x.wait) Promise.resolve(p).then(() => pushSend('wait', x.id, now[x.id])); }   // 차례대로 — 늦게 닿은 '새 녹음' 이 '전사 대기' 를 닫지 않게
+  if (PH.newPushes) for (const x of PH.newPushes(old, plan.put, s, serverNow())) { pushSend('new', x.id, now[x.id]); if (x.wait) pushSend('wait', x.id, now[x.id]); }   // 녹음별 줄(pushSend)이 차례를 지킨다 — 늦게 닿은 '새 녹음' 이 '전사 대기' · '전사 중' 을 닫지 않게
   log('목록', rows.length + '개 · 새로 씀 ' + plan.put.length + ' · 지움 ' + plan.del.length);
 }
 async function doCmds(settings) {
@@ -392,12 +393,13 @@ function pushSend(k, id, rec) {   // 보낸 뒤 끝나는 약속을 돌려준다
   const url = PUSH_ENV != null ? PUSH_ENV : PH.PUSH_URL;
   if (!url || url === 'off' || !PH.pushEv) return;
   const ev = PH.pushEv(k, id, rec || (st.recs && st.recs[id])); if (!ev) return;
-  return (async () => {
+  return PH.chainBy(pushQ, id, async () => {   // (1212 Codex 리뷰) 같은 녹음의 알림은 부른 차례대로 하나씩 — 새 녹음 → 전사 대기 → 전사 중
     const t = await idToken(), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20e3);
     try { const r = await fetch(url + '/ev', { method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(ev), signal: ctl.signal });
       if (!r.ok && r.status !== 404) log('알림 못 보냄', k, r.status); } finally { clearTimeout(tm); }
-  })().catch(() => { });
+  }).catch(() => { });
 }
+const pushQ = {};
 async function setStep(J, step) { J.step = step; J.pct = null; if (!(await keep(J))) { if (!J.stop) stopJob(J, 'lost'); } alive(J); beat(true).catch(() => { }); }
 
 // 음성 받기: plaud audio → 24시간 주소(글에서만 읽고 버림) → curl 이 표준 입력으로 받아 ogg 로

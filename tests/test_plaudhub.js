@@ -961,7 +961,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㊳ 도우미: 비심방이면 심방 규격(pkValidate · 불러오기)을 안 쓰고 plainCheck · kind 를 잠근 초안에 적음', [/const plain = PH\.guideKind\(guide\) === 'plain'/.test(dO), /plain \? null : st\.CARE/.test(dO), /plain \? PH\.plainCheck\(p\.md\) : care\.pkValidate\(p\.packet\)/.test(dO), /kind: plain \? 'plain' : 'care'/.test(dO)], [true, true, true, true]);
   const dA = /async function drApprove[\s\S]*?\n}\n/.exec(HTML)[0];
   sc.eq('㊳ 계기판: 비심방 초안은 승인 단추 없음 · 승인 함수도 시트 앞에서 막음 · 이유 글', [/D\.kind !== 'plain' \? '<button class="btn" data-act="drok"/.test(HTML), dA.indexOf("D.kind === 'plain'") > 0 && dA.indexOf("D.kind === 'plain'") < dA.indexOf('gToken()'), /심방 기록이 아닌 요약\(템플릿 답 꼴\)이라 심방 노트 대기함에는 보내지 않습니다/.test(HTML)], [true, true, true]);
-  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1212-4)', A.HELPER_LATEST, 'h. 26-1212-4');
+  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1212-5)', A.HELPER_LATEST, 'h. 26-1212-5');
 }
 // ㊴ (1212) 템플릿 10~15 — 15종 · 이름 번호 · 10~15 도 비심방 · '[목적]' 첫 줄 표지 · 직접 쓴 지침은 그대로 심방
 {
@@ -996,6 +996,29 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const none = A.kwMove(st1, 'kw', '없는말'), full = A.kwMove({ kw: ['가'], kwt: Array.from({ length: A.KW_MAX }, (_, i) => 'k' + i) }, 'kw', '가'), fullBack = A.kwMove({ kw: Array.from({ length: A.KW_MAX }, (_, i) => 'k' + i), kwt: ['가'] }, 'kwt', '가');
   sc.eq('㊵ 없는 말 · 반대쪽이 한도(KW_MAX)면 오류 · 바꾸지 않음', [none.err !== '', full.err !== '', full.kw.join(','), full.kwt.length, fullBack.err !== '', fullBack.kwt.join(',')], [true, true, '가', A.KW_MAX, true, '가']);
   sc.eq('㊵ 기본값은 그대로 — 전사까지만 항목을 저절로 옮기지 않음(설정 읽기)', [A.settingsOf({ kwt: ['회의', '답사'] }).kwt.join(','), A.settingsOf({ kwt: ['회의', '답사'] }).kw.join(',') === A.DEFAULT_KW.join(',')], ['회의,답사', true]);
+}
+// ㊶ (1212 Codex 리뷰) 줄 세우기 chainBy — ① 템플릿 저장 연속 선택이 둘 다 남음 ② 녹음별 알림 차례(new → wait → get)
+{
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  // ① 저장 흉내 — 계획은 줄 안에서 '그때 최신' 설정으로(옛 목록에서 출발하면 앞 것이 사라짐)
+  const mk = chain => { const S = { settings: { kw: ['심방'], kwt: ['답사', '회의'], gd: [] } }, Q = {};
+    const set = (w, tgt, id) => { const run = async () => { const r = A.kwTplPlan(S.settings, w, tgt, id); await sleep(r.add ? 30 : 5); S.settings = Object.assign({}, S.settings, { gd: r.list }); };
+      return chain ? A.chainBy(Q, 'tpl', run) : run(); };
+    return { S, set }; };
+  const bad = mk(false); await Promise.all([bad.set('답사', 'tpl:t10', 'g_q0000001'), bad.set('회의', 'tpl:t11', 'g_q0000002')]);
+  const good = mk(true); await Promise.all([good.set('답사', 'tpl:t10', 'g_q0000001'), good.set('회의', 'tpl:t11', 'g_q0000002')]);
+  const kws = st => ['답사', '회의'].map(w => A.kwTplOf(st, w)).join(',');
+  sc.eq('㊶ 줄 없이 겹치면 앞 설정이 사라짐(문제 재현) · 줄 세우면 둘 다 남음', [kws(bad.S.settings), kws(good.S.settings), good.S.settings.gd.length], [',g_q0000002', 'g_q0000001,g_q0000002', 2]);
+  // 앞 일이 실패해도 다음은 돌고, 끝나면 줄 맵이 비워짐
+  const Q = {}, got = []; const p1 = A.chainBy(Q, 'a', async () => { await sleep(10); throw new Error('x'); }); const p2 = A.chainBy(Q, 'a', async () => { got.push('b'); return 7; });
+  const r1 = await p1.catch(e => e.message), r2 = await p2; await sleep(5);
+  sc.eq('㊶ 앞 일이 실패해도 다음이 돔 · 끝나면 맵이 빔', [r1, r2, got.join(), Object.keys(Q).length], ['x', 7, 'b', 0]);
+  // ② 알림 — 새 녹음 전송이 느려도 같은 녹음의 대기 · 전사 중은 그 뒤에, 다른 녹음은 안 기다림
+  const out = [], Q2 = {}, send = (k, id, ms) => A.chainBy(Q2, id, async () => { await sleep(ms); out.push(k + ':' + id); });
+  await Promise.all([send('new', 'r1', 40), send('wait', 'r1', 1), send('get', 'r1', 1), send('get', 'r2', 1)]);
+  sc.eq('㊶ 같은 녹음은 new → wait → get 차례 · 다른 녹음은 먼저 갈 수 있음', [out.filter(x => /r1/.test(x)).join(), out.indexOf('get:r2') < out.indexOf('new:r1')], ['new:r1,wait:r1,get:r1', true]);
+  const hp = require('fs').readFileSync(require('path').join(__dirname, '..', 'plaudhub', 'helper.mjs'), 'utf8'), ix = require('fs').readFileSync(require('path').join(__dirname, '..', 'plaudhub', 'index.html'), 'utf8');
+  sc.eq('㊶ 배선 — 도우미 pushSend 가 녹음별 줄 · 계기판 kwTplSet 이 줄 · 도우미 판 올림', [/PH\.chainBy\(pushQ, id,/.test(hp), /Promise\.resolve\(p\)\.then/.test(hp), /chainBy\(KWQ, 'tpl'/.test(ix), /HELPER_VERSION = 'h\. 26-1212-5'/.test(hp) && /HELPER_LATEST = 'h\. 26-1212-5'/.test(ix)], [true, false, true, true]);
 }
 
 sc.done();
