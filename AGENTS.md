@@ -220,6 +220,8 @@ BLOCK7·Sweeter 작업과 **같은 때에 돌려도 된다** (2026-10-10 HB 물�
 - **vNext(1112-N) · 대기함 알림(1113-P)**: ChatGPT 가 정리한 것을 받는 길(붙여넣기 · 시트 'AI 입력대기' 탭)과 화면은 `docs/care/vnext-1112.md`, ChatGPT 쪽 약속은 `docs/care/gpt-project-guide.md` — 규격(`hb-care.v1`) · 열 · 상태값을 바꾸면 둘을 함께 고친다.
   알림 서버 `wallet-functions/src/carepush.js` 는 대기함 탭을 **읽기만** 하고 이름 · 건수만 알린다. 기기 등록은 서버만 쓰는 `carepush/{uid}` 에 — 내용을 두지 말 것(`test_carepush` ① ④). 순서는 `docs/care/push-setup.md`.
   기도노트로 가는 것은 **이름만 든 쪽지**(`pray/{uid}/c/inbox`, kind `person`)뿐이다.
+- **카톡 캡처 올리기(1212-K, HB 12/12)**: '붙여넣어 채우기' 맨 위 단추 → 사진(6장까지, 이 기기에서 1600px 로 줄임)을 서버 `gcal-functions/src/capture.js`(`careCapture`)가 OpenAI 에 보내 hb-care.v1 묶음을 받고, 앱 `capFinish`(care-core)가 방식 '카톡, 문자' · message · source 를 맞춰 **기존 미리보기**로 넣는다. 자동 저장 ✗.
+  ⛔ 사진 · 대화 · 이름을 저장하지도 로그에 남기지도 말 것(하루 횟수 숫자만 `carecap/{uid}`) · 성도 명단을 AI 에 보내지 말 것(시트 속성 값만) · 열쇠는 Secret `OPENAI_API_KEY` · 모델 이름을 코드에 박지 말 것(배포 때 `CAPTURE_MODEL`). 서버를 고치면 HB 가 다시 올린다(`docs/care/capture-setup.md`). `tests/test_capture.js`.
 - sweeter.my 에는 Sweeter 배포(`make-sweeter-prod.sh` 의 `cp -r care`)가 함께 싣는다. 빠지면 다음 배포 때 사라진다 (`tests/test_sweeter_prod.js` 가 지킨다).
 
 ### 셀 inside(`cell/`)도 따로 돈다 — 주소는 `sweeter.my/cell/`

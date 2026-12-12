@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1212-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1212-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1231,7 +1231,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1212-1';
+const APP_VERSION = 'v. 26-1212-2';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -1896,6 +1896,23 @@ function pkParse(text) {
   const md = mdToPacket(t);
   if (!md.packet.records.length) return { ok: false, kind: 'md', errs: ['JSON 도 아니고, Markdown 에서 알아볼 제목(성도 · 핵심 한줄 · 내용 …)을 하나도 찾지 못했습니다'] };
   return { ok: true, kind: 'md', packet: md.packet, missing: md.missing };
+}
+
+// ── 카톡 캡처 → 심방 기록 (1212-K) — 서버가 돌려준 묶음 글을 '붙여넣어 채우기' 가 읽을 꼴로 맞춘다 ──
+// 앱이 정하는 것: source(캡처라고 표시 · 원본 번호 없음) · 방식 '카톡, 문자'(HB 지정) · 사건 종류 message(모임이 아니면) · 서버가 덧붙인 칸 제거. 규격 검사는 pkValidate 그대로.
+const CAP_METHOD = '카톡, 문자', CAP_MAX = 6;
+function capFinish(text, n) {
+  const t = String(text == null ? '' : text).trim(), j = pkJsonText(t);
+  let o; try { o = JSON.parse(j != null ? j : t); } catch (e) { return { ok: false, err: '답을 읽지 못했습니다' }; }
+  if (o && o.packet && typeof o.packet === 'object') o = o.packet;
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return { ok: false, err: '답이 묶음 꼴이 아닙니다' };
+  delete o.draft_markdown;
+  o.source = { kind: 'other', source_id: null, source_url: null, title: '카톡 캡처' + (n ? ' ' + n + '장' : ''), recorded_at: null, duration_ms: null };
+  if (!Array.isArray(o.unknown_speakers)) o.unknown_speakers = [];
+  if (o.event && typeof o.event === 'object' && o.event.kind !== 'group') o.event.kind = 'message';
+  (Array.isArray(o.records) ? o.records : []).forEach(r => { if (r && typeof r === 'object') r.contact_method = CAP_METHOD; });
+  const errs = pkValidate(o);
+  return errs.length ? { ok: false, err: '규격에 맞지 않는 답이 왔습니다 — ' + errs.slice(0, 3).join(' / ') } : { ok: true, text: JSON.stringify(o, null, 1) };
 }
 
 // ── ChatGPT Markdown 보고서 — 규칙으로만 읽는다(추측 없음) ──
@@ -7928,6 +7945,45 @@ function openImp(text, extra) {
   openLayer('imp', Object.assign({ step: 'paste', paste: text || '', open: {}, dupMode: {} }, extra || {}));
   if (text) impParse(topLayer());
 }
+// 카톡 캡처 올리기(1212-K) — 사진을 줄여(긴 쪽 1600px · JPEG) 서버 careCapture 로 → 받은 묶음을 기존 미리보기로. 사진은 이 기기 · 서버 어디에도 남기지 않는다
+const CAPTURE_FN = 'https://asia-northeast3-block7-8f24e.cloudfunctions.net/careCapture';
+function capShrink(file) {
+  return new Promise((ok, no) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      try {
+        const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas');
+        c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height);
+        let q = 0.82, u = c.toDataURL('image/jpeg', q);
+        while (u.length > 2400000 && q > 0.4) { q -= 0.1; u = c.toDataURL('image/jpeg', q); }
+        URL.revokeObjectURL(url); ok(u);
+      } catch (e) { URL.revokeObjectURL(url); no(e); }
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); no(new Error('사진을 열지 못했습니다')); };
+    im.src = url;
+  });
+}
+function capPick(L) {
+  if (L.capBusy) return;
+  const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true;
+  i.onchange = () => { const fs = Array.from(i.files || []).filter(f => /^image\//.test(f.type)); if (fs.length) capRun(L, fs); };
+  i.click();
+}
+async function capRun(L, files) {
+  if (files.length > CAP_MAX) { L.capErr = '한 번에 ' + CAP_MAX + '장까지 올립니다\n나눠서 올려 주세요'; render(); return; }
+  L.capBusy = true; L.capErr = ''; render();
+  try {
+    const images = await Promise.all(files.map(capShrink)), t = await USER.getIdToken();
+    const r = await fetch(CAPTURE_FN, { method: 'POST', headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify({ images, attrs: { methods: knownAttrs()['전화 / 만남'], roles: knownAttrs()['구분'], tags: knownAttrs()['태그'], acts: knownAttrs()['액션'] } }) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || (r.status === 404 ? '캡처 서버가 아직 올라가지 않았습니다\nHB 가 서버를 올려야 합니다' : '서버 ' + r.status));
+    const f = capFinish(j.text, files.length);
+    if (!f.ok) throw new Error(f.err);
+    L.capBusy = false; L.paste = f.text; impParse(L);
+    if (L.step === 'review') toast('캡처를 읽어 채웠습니다\n내용을 확인한 뒤 저장해 주세요');
+  } catch (e) { L.capBusy = false; L.capErr = String(e.message || e); render(); }
+}
 function impParse(L) {
   const r = pkParse(L.paste);
   L.perr = r.ok ? null : r.errs; L.pkind = r.kind;
@@ -7955,6 +8011,7 @@ function lImp(L) {
     h += '<p class="muted">심방 · 통화 녹음이나 메모를 <b>ChatGPT 에 정리시킨 글</b>을 여기에 붙여 넣으면 기록 칸이 채워집니다. 붙여 넣은 뒤 내용을 한 번 더 보여 드리고, 저장은 그다음에 합니다.</p>' +
       '<div class="imp-how"><b>처음이세요?</b><ol><li>아래 <b>\'ChatGPT 에 줄 지시문 복사\'</b> 를 누릅니다.</li><li>ChatGPT 를 열어 녹음(또는 메모)을 주고, 복사한 지시문을 붙여 넣습니다.</li><li>ChatGPT 가 돌려준 정리 글을 전부 복사해 아래 칸에 붙여 넣고 <b>\'채우기\'</b> 를 누릅니다.</li></ol>' +
       '<button class="send" data-act="guidecopy" data-v="paste">' + IC.paste + ' ChatGPT 에 줄 지시문 복사</button></div>';
+    if (USER && !trialOn()) h += '<div class="imp-how"><b>카톡 대화 캡처가 있으세요?</b><div class="muted" style="margin:4px 0 8px">캡처 사진(' + CAP_MAX + '장까지)을 올리면 AI 가 읽어 기록 칸을 채웁니다. 방식은 \'카톡, 문자\' 로 들어가고, 저장은 미리보기에서 확인하신 뒤에만 됩니다. 사진 속 이름과 대화는 AI(OpenAI) 로 보내지며 어디에도 저장하지 않습니다.</div><button class="send" data-act="capopen"' + (L.capBusy ? ' disabled' : '') + '>' + (L.capBusy ? '읽는 중입니다…' : '카톡 캡처 올리기') + '</button>' + (L.capErr ? '<div class="review" style="margin:8px 0 0">' + esc(L.capErr).replace(/\n/g, '<br>') + '</div>' : '') + '</div>';
     h += '<textarea class="inp imp-paste" data-f="ipaste" rows="12" placeholder="ChatGPT 가 돌려준 정리 글을 여기에 붙여 넣으세요" aria-label="붙여 넣을 글">' + esc(L.paste || '') + '</textarea>';
     if (L.perr) h += '<div class="review"><b>' + (L.pkind === 'json' ? '규격에 맞지 않습니다' : '읽지 못했습니다') + '</b><ul class="imp-err">' + L.perr.slice(0, 20).map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' + (L.perr.length > 20 ? '<small>외 ' + (L.perr.length - 20) + '개</small>' : '') + '</div>';
     h += '<details class="imp-help"><summary>글로 정리된 것을 붙일 때 앱이 알아보는 제목</summary><p class="muted">' + MD_KEYS.map(k => k[1][0]).map(esc).join(' · ') + '<br>\'## 핵심 한줄\' 처럼 제목으로, 또는 \'우선순위: 이번주\' 처럼 한 줄로 적힌 것을 읽습니다. \'성도\' 가 나올 때마다 새 기록으로 봅니다. 못 찾은 칸은 비워 두고 알려 드립니다. 녹음 원문을 통째로 붙이지는 마세요.</p></details>';
@@ -8209,6 +8266,7 @@ function impSave(L) {
 function impClick(a, v) {
   const L = topLayer(); if (!L || L.type !== 'imp') return false;
   if (a === 'impgo') { const t = document.querySelector('.layer:last-child [data-f="ipaste"]'); if (t) L.paste = t.value; impParse(L); return true; }
+  if (a === 'capopen') { capPick(L); return true; }
   if (a === 'impback') { if (L.step === 'link') L.step = 'review'; else if (L.step === 'review' && !L.inbox) L.step = 'paste'; render(); return true; }
   if (a === 'impinfo') { L.info = !L.info; render(); return true; }
   if (a === 'impfold') { L.open[v] = !L.open[v]; render(); return true; }
