@@ -1386,10 +1386,23 @@ eq('⑲-2 (1115-X) 읽는 중에 누른 입력 단추는 창을 바로 연다 �
     eq('㊲ 규격 오류 — 저장으로 안 넘어가고 어디가 왜 틀렸는지', [await page.$$eval(LN + ' [data-f="ipaste"]', x => x.length), await page.$eval(LN + ' .imp-err', e => e.textContent)], [1, 'records[0].priority — "급함" 는 허용 값(긴급 · 이번주 · 장기관찰 · 일반)이 아닙니다']);
     // 김미정 통화를 본뜬 것
     await page.fill(LN + ' [data-f="ipaste"]', JSON.stringify(P1)); await page.click(LN + ' [data-act="impgo"]'); await tidy();
-    eq('㊲ 미리보기 — 기록 하나 · 모임 없음 · 핵심 한줄 · 전해 들음 · AI 제안 둘은 체크 안 됨', [await page.$$eval(LN + ' .imp-card', x => x.length), await page.$eval(LN + ' .imp-card .imp-core', e => e.textContent), await page.$$eval(LN + ' .imp-card .nx-heard', x => x.map(e => e.textContent)), await page.$$eval(LN + ' .imp-act', x => x.map(e => e.getAttribute('aria-pressed')))],
+    eq('㊲ 미리보기 — 기록 하나 · 모임 없음 · 핵심 한줄 · 전해 들음 · AI 제안 둘은 체크 안 됨', [await page.$$eval(LN + ' .imp-card', x => x.length), await page.$eval(LN + ' .imp-card .imp-core', e => e.textContent), await page.$$eval(LN + ' .imp-card .nx-heard', x => x.map(e => e.textContent)), await page.$$eval(LN + ' .imp-act [data-act="impact"]', x => x.map(e => e.getAttribute('aria-pressed')))],
       [1, '가미정 핵심 한줄', ['전해 들음'], ['false', 'false']]);
     const issues = await page.$$eval(LN + ' .imp-attr > div:first-child', x => x.map(e => e.textContent.replace(/\s+/g, ' ').trim()));
     eq('㊲ 속성에 없는 값 — 구분 부산 · 태그 돌봄 · 사역 · 할 일 종류 연락', issues, ['구분 · 부산 가미정', '태그 · 돌봄 가미정', '태그 · 사역 가미정', '액션 · 연락 가미정']);
+    // 1212 글 고치기(C) — 글자를 누르면 그 자리가 입력창 · 체크는 그대로 · Enter 로 완료 · 연필도 같은 길
+    const on0 = await page.$eval(LN + ' .imp-act [data-act="impact"]', e => e.getAttribute('aria-pressed'));
+    await page.click(LN + ' .imp-act .imp-tx'); await page.waitForSelector(LN + ' [data-f="imped"]');
+    eq('㊲-e 할 일 글자를 누르면 입력창(기존 글 채움) · 완료 단추', [await page.$eval(LN + ' [data-f="imped"]', e => e.value.length > 0), await page.$$eval(LN + ' .imp-edok', x => x.length)], [true, 1]);
+    await page.fill(LN + ' [data-f="imped"]', '고친 할 일 글'); await page.press(LN + ' [data-f="imped"]', 'Enter'); await tidy();
+    eq('㊲-e Enter 로 완료 — 글 바뀜 · 고침 표시 · 체크 그대로', [await page.$eval(LN + ' .imp-act .imp-tx', e => e.textContent.includes('고친 할 일 글') && e.textContent.includes('고침')), await page.$eval(LN + ' .imp-act [data-act="impact"]', e => e.getAttribute('aria-pressed')), await page.$$eval(LN + ' [data-f="imped"]', x => x.length)], [true, on0, 0]);
+    await page.click(LN + ' .imp-act .imp-pen'); await page.waitForSelector(LN + ' [data-f="imped"]');
+    await page.fill(LN + ' [data-f="imped"]', '취소할 글'); await page.click(LN + ' .imp-edno'); await tidy();
+    eq('㊲-e 연필 → ✕ 취소 — 글 그대로', await page.$eval(LN + ' .imp-act .imp-tx', e => e.textContent.includes('고친 할 일 글') && !e.textContent.includes('취소할 글')), true);
+    if (await page.$(LN + ' .imp-q .imp-tx')) {
+      await page.click(LN + ' .imp-q .imp-tx'); await page.fill(LN + ' [data-f="imped"]', '고친 질문 글'); await page.click(LN + ' .imp-edok'); await tidy();
+      eq('㊲-e 다음 질문도 같은 길', await page.$eval(LN + ' .imp-q .imp-tx', e => e.textContent.includes('고친 질문 글')), true);
+    }
     if (process.env.SHOT) { await page.setViewportSize({ width: 390, height: 844 }); await page.waitForTimeout(400); await page.screenshot({ path: process.env.SHOT + '/imp-review.png' }); await page.setViewportSize({ width: 760, height: 900 }); await page.waitForTimeout(300); }
     eq('㊲ (1113) 원본 번호 줄은 숨기고 ⓘ 안에 · 소제목 PLAUD', [await page.$$eval(LN + ' .einfo-b', x => x.length), await page.$$eval(LN + ' .imp-lab', x => x.map(e => e.textContent)), await page.$$eval(LN + ' .ph-head [data-act="impinfo"]', x => x.length)], [0, ['PLAUD'], 1]);
     await page.click(LN + ' .ph-head [data-act="impinfo"]'); await page.waitForTimeout(150);
