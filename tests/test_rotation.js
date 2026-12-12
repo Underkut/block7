@@ -2537,9 +2537,9 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [true, true, true]);
   sc.eq('(1212-M) 개발 메뉴 이름 = 여는 판 제목(HB 12/12): 구글 자료 · 연락처 가져오기 · 분당 예배위원 배치표 · 분당 예배팀 일정 받기 · 메일에서 숙소 예약 찾기 · 불가한 날 현황 — 하는 일(data-act)은 그대로, 단추마다 그림',
     [["'mailscan', 'mailf', '메일에서 숙소 예약 찾기'", "'phones', 'phone', '연락처 가져오기'", "'gsopen', 'sheet', '구글 자료'", "'svopen', 'gent', '분당 예배위원 배치표'", "'wpull', 'harp', '분당 예배팀 일정 받기'", "'nobwin', 'calx', '불가한 날 현황'"].map(x => ui.slice(ui.indexOf('function menuPage('), ui.indexOf('function menuPage(') + 4500).includes('dv(' + x)),
-      ['<b>구글 자료<', '<b>연락처 가져오기<', '<b>분당 예배위원 배치표<', '<b>불가한 날 현황<'].map(x => ui.includes(x)),
+      ['<b>구글 자료<', '<b>연락처 가져오기<', '<b>분당 예배위원 배치표<', '<b>불가한 날 현황<', '<b>메일에서 숙소 예약 찾기<'].map(x => ui.includes(x) || HTML.includes(x)),
       !/메뉴 → 개발 → (부산 예배위원|전화번호|불가 체크)/.test(ui)],
-    [[true, true, true, true, true, true], [true, true, true, true], true]);
+    [[true, true, true, true, true, true], [true, true, true, true, true], true]);
 }
 
 // (78) 1122-V S2f — HB 11/26 사진: 연락처에 다 있는데 '못 찾음 · 후보가 없습니다'. 까닭 = 그 창에 연락처 파일이 안 들어가 있었음(셀 inside 번호만으로 맞춤).
@@ -4778,7 +4778,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   const va = HTML.slice(HTML.indexOf('function vaDb(real) {'), HTML.indexOf('// 열고 몇 초 만에 계정과 맞췄나'));
   vm.runInContext(m[1] + `
   const DEMO = false, BOOK_KEY = 'bk'; const log = []; const store = {};
-  const VA = { on: false, pid: '', name: '', hold: null, dirty: false };
+  const VA = { on: false, pid: '', name: '', hold: null, dirty: false, gen: 0 };
   const PREF = { tab: 'people', mview: 'sheet', theme: '' }, UIS = { uid: 'hb', ui: normUi({ home: 'last', name: { b: true, c: 'red', h: '' }, at: 3 }, false), staff: false };
   const CH = { cp: { x: 1 }, st: 'ok', weeks: ['hb-church'], hand: ['hb'], tried: 5, busy: false, me: 'hb@x', set: {}, cpAt: 9, sent: false, msg: '', err: '', ek: '', at: 4 }, CC = { st: 'ok', rep: ['hb-cell'], notes: [], tried: 5, cp: { y: 1 } };
   function ccReset() { Object.assign(CC, { st: 'out', err: '', ek: '', busy: false, rep: null, notes: null, at: 0, tried: 0, cp: null, cpAt: 0 }); }
@@ -4792,7 +4792,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   function toast(m) { log.push('toast:' + m.split('\\n')[0]); } function closeMenu() { } function closePhotos() { } function phClose() { } function atInfoClose() { } function pageLock() { }
   function renderVer() { } function refreshTabs() { log.push('tabs:' + FB.role); } function rerender() { } function applyNameStyle() { log.push('name:' + UIS.ui.name.c); } function paintBell() { }
   function applyHome() { const h = homeTo(UIS.ui.home); if (!h || S.navd) return; PREF.tab = h.tab; if (h.mview) PREF.mview = h.mview; }
-  function chCopyRead() { log.push('chcopy'); } function isOwner() { return FB.role === 'owner'; } function editing() { return false; }
+  function chCopyRead() { log.push('chcopy'); } function ccCopyRead() { log.push('cccopy'); } function ktRef() { return { onSnapshot() { return () => { }; } }; } function ktSet() { } function isOwner() { return FB.role === 'owner'; } function editing() { return false; }
   function staffAbsorb() { log.push('absorb'); return false; } function cloudSave() { log.push('cloudSave'); } function chgCloud() { } function cclClean(x) { return x || {}; }
   const window = { scrollY: 120, scrollTo(x, y) { log.push('scroll:' + y); } }, document = { documentElement: { classList: { add() { }, remove() { } } } };
   ${va}
@@ -4866,7 +4866,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
 // (1212-T) 오늘 탭 1단계(HB 12/12 '추천 혼합안으로 1단계부터') — 시기 모드 판정 · 카드 고르기 · 역할 경계 · 탭 · 첫 화면. 이름은 지어낸 것
 {
   const ct = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(ct);
-  vm.runInContext(m[1] + ';this.M = { tdEvents, tdMode, tdLast, tdCards, tdEvLabel, TD_MODES, TD_PLAN, TD_MAX, normBook, normUi, HOMES, homeTo, vaClickNo };', ct);
+  vm.runInContext(m[1] + ';this.M = { tdDaySlots, tdEvents, tdMode, tdLast, tdCards, tdEvLabel, TD_MODES, TD_PLAN, TD_MAX, normBook, normUi, HOMES, homeTo, vaClickNo };', ct);
   const M = ct.M, J = x => JSON.parse(JSON.stringify(x));
   const times = { '1': '09:00', '2': '11:00', '3': '13:30', LL: '16:00', W: '19:30', F: '20:00' };
   const book = M.normBook({ people: [{ id: 'p1', name: '예시갑', at: 1 }], visits: [{ id: 'v|2026-12-13', who: ['p1'], days: '금토일', at: 1 }] });
@@ -4919,6 +4919,32 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1212-T) 미리보기 · 교역자 화면 미리보기: 성도 미리보기는 오늘 + 예배위원 두 탭(예전 주소는 예배위원부터 · &tab=today 는 오늘부터) · 승인 직후는 예배위원 탭(예전 그대로 — 첫 화면 오늘은 다음에 열 때부터)',
     [/\['today' \|\| t\.id|t\.id === 'today' \|\| t\.id === 'serve'\);\s*\/\/ 성도/.test(HTML) || /as=sv\\b\/\.test\(location\.search\)\) \{ FB\.role = 'serve'; PREF\.svv = 'me'; TABS = ALL_TABS\.filter\(t => t\.id === 'today'/.test(HTML), /tab=today/.test(HTML), /PREF\.tab = 'serve'; PREF\.svv = 'me'; S\.svym/.test(HTML)], [true, true, true]);
   sc.eq('(1212-T) 시기가 흘러 바뀌면 다시 그림(1분 · 오늘 탭 · 판 · 메뉴 · 글 치는 중 아님) · 설정 times 를 읽기 위해 svvLoad([]) · svvShowing 이 오늘도', [/setInterval\(\(\) => \{ if \(PREF\.tab !== 'today'/.test(HTML), /svvLoad\(\[\]\)/.test(tdSrc), /svvShowing\(\) \{ return PREF\.tab === 'serve' \|\| PREF\.tab === 'today'/.test(HTML)], [true, true, true]);
+  // (1212-T 보강) Codex 자동 리뷰 여섯 건(HB '다 고쳐줘' 12/12)
+  {
+    const bk = M.normBook({ people: [{ id: 'pa', name: '예시갑', at: 1 }, { id: 'pb', name: '예시을', at: 1 }, { id: 'pc', name: '예시병', at: 1 }],
+      slots: [{ id: '2026-12-13|sun2|lead', date: '2026-12-13', svc: 'sun2', role: 'lead', who: ['pa'], at: 5 }, { id: '2026-12-13|sun2|preach', date: '2026-12-13', svc: 'sun2', role: 'preach', who: ['pc'], at: 9e11 }] });
+    const wsx = { services: [{ date: '2026-12-13', service: '주일 2부', status: 'confirmed', leaders: [{ name: '예시을', pid: 'pb' }] }, { date: '2026-12-13', service: '주일 LL', status: 'confirmed', leaders: [{ name: '예시갑', pid: 'pa' }] }] };
+    const sl = x => M.tdDaySlots(bk, x, '2026-12-13').map(r => r.svc + '/' + r.role + ':' + r.who.join('+'));
+    sc.eq('(1212 #1) 오늘 카드의 인도자 = leadEff 우선순위: 옛 시트 인도자(가져온 줄)가 예배팀과 다르면 예배팀이 이김 · 예배팀에만 있는 LL 인도자도 줄이 생김 · 다른 자리(설교)는 그대로 · 예배팀이 없으면 옛 값',
+      [sl(wsx), sl(null)], [['sun2/preach:pc', 'sun2/lead:pb', 'll/lead:pa'], ['sun2/preach:pc', 'sun2/lead:pa']]);
+    sc.eq('(1212 #1) 인도 글만 있는 자리도 줄(txt) · 주일 아닌 날은 인도 줄을 만들지 않음', [M.tdDaySlots(M.normBook({ slots: [{ id: '2026-12-13|ll|lead', date: '2026-12-13', svc: 'll', role: 'lead', who: [], txt: '외부 인도', at: 9e11 }] }), null, '2026-12-13').map(r => r.svc + r.txt), M.tdDaySlots(bk, wsx, '2026-12-16').length], [['ll외부 인도'], 0]);
+  }
+  const tdSrc2 = HTML.slice(HTML.indexOf('function tdRole()'), HTML.indexOf('function tdGo(k)'));
+  sc.eq('(1212 #1) 지금 · 지난 예배 카드와 지금 판단이 dayItems 옛 자리가 아니라 tdDaySlots(wsExt()) 를 씀',
+    [/dayItems\(/.test(tdSrc2), (tdSrc2.match(/tdDaySlots\(S\.book, wsExt\(\), /g) || []).length], [false, 3]);
+  const tdTick = HTML.slice(HTML.indexOf('function tdSig(X)'), HTML.indexOf('/* ---------- 화면: 이번 주'));
+  sc.eq('(1212 #2) 1분마다 시기뿐 아니라 현재 예배 · 날짜 · 지금 일 · 다음 섬김 서명(tdSig)이 바뀌어도 다시 그림 · 판 · 메뉴 · 글 치는 중 제외 유지 · 그릴 때 서명 기억',
+    [/g !== S\.tdSig/.test(tdTick), /S\.pane \|\| \$\('#menu'\) \|\| editing\(\)/.test(tdTick), /nowOf\(\)/.test(tdTick), /svNow\(/.test(tdTick), /S\.tdSig = tdSig\(X\)/.test(HTML)], [true, true, true, true, true]);
+  const vaS = HTML.slice(HTML.indexOf('function vaEnter('), HTML.indexOf('function vaPaint('));
+  sc.eq('(1212 #3) 셀 케어 · 부산 보고 사본 읽기는 시작 때 VA.gen 을 잡고 답이 온 뒤 다르면 버림 · 들어갈 때 · 나올 때 · 걷을 때 gen 이 오르고 나오면 사본 읽기를 다시 함',
+    [/async function chCopyRead[\s\S]{0,400}const g = VA\.gen;[\s\S]{0,200}if \(g !== VA\.gen\) return;/.test(HTML), /async function ccCopyRead[\s\S]{0,400}const g = VA\.gen;[\s\S]{0,200}if \(g !== VA\.gen\) return;/.test(HTML), (vaS.match(/VA\.gen\+\+/g) || []).length, /if \(!DEMO\) \{ chCopyRead\(\); ccCopyRead\(\); \}/.test(vaS)], [true, true, 3, true]);
+  sc.eq('(1212 #4) 교역자 화면 미리보기는 팀 공개 kt/share 를 읽기만 듣고(본인 전용 mine 은 안 가져옴) 이 기기 사본(ktCache)에 안 쓰고, 나오면 HB 값(hold.kt)으로 복원',
+    [/function vaKtOn\(\)[\s\S]*?ktRef\('share'\)\.onSnapshot/.test(vaS), /function vaKtOn\(\)[\s\S]*?KT\.mine = null/.test(vaS), /function vaKtOn\(\)[\s\S]*?\n\}/.exec(vaS)[0].includes('ktCache'), /KT\.share = VA\.hold\.kt\.share; KT\.mine = VA\.hold\.kt\.mine/.test(vaS), /vaKtOff\(\); VA\.on = false/.test(vaS)], [true, true, false, true, true]);
+  const nowS = HTML.slice(HTML.indexOf('const NOW_ST ='), HTML.indexOf('let NOW_HID'));
+  sc.eq('(1212 #5) 부산 지금 자동 열기: 고정 20초로 끝나지 않고 로그인 · 책 받는 자리(주인 · 교역자)에서 nowTry 로 다시 판단 · 늦게 열 때는 사용자가 눌렀거나 판 · 메뉴가 있으면 안 엶',
+    [/n >= 80\) clearInterval/.test(nowS), /NOW_ST\.touched/.test(nowS), /!S\.pane && !\$\('#menu'\)/.test(nowS), (HTML.match(/nowTry\(\)/g) || []).length >= 3, /FB\.unsub = FB\.db\.collection\('rota'\)\.doc\(u\.uid\)[\s\S]{0,2200}nowTry\(\)/.test(HTML)], [true, true, true, true, true]);
+  sc.eq('(1212 #6) 메일 판 제목 = 개발 탭 단추 이름(메일에서 숙소 예약 찾기) — 옛 제목 없음', [/<b>메일에서 숙소 예약 찾기<span class="sub">/.test(HTML), HTML.includes('메일에서 찾은 숙소 예약')], [true, false]);
+
 }
 
 sc.done();
