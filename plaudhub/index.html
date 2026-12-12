@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1212-6 -->
+<!-- PLAUDHUB v. 26-1212-7 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -221,9 +221,9 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1212-6";
+const APP_VERSION = "v. 26-1212-7";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1212-4';
+const HELPER_LATEST = 'h. 26-1212-5';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -1288,6 +1288,13 @@ function gdTplAdd(settings, key, id) {
   const r = gdPut(settings, { id, n: x.n, kw: [] }); if (r.err) return { err: r.err };
   return { g: { id, n: x.n, kw: [] }, text: x.t, list: r.list, err: '' };
 }
+// (1212 Codex 리뷰) 같은 열쇠의 일을 들어온 차례대로 하나씩 — 앞 일이 실패해도 다음은 돈다. 열쇠가 비면 맵에서 치운다.
+//   쓰임: ① 설정창 템플릿 저장(열쇠 'tpl' — 앞 저장이 끝난 뒤 최신 목록으로 계획) ② 도우미 알림(열쇠 녹음 번호 — new → wait → get 차례)
+function chainBy(map, key, fn) {
+  const prev = map[key] || Promise.resolve(), p = prev.catch(() => { }).then(fn);
+  const tail = p.catch(() => { }); map[key] = tail; tail.then(() => { if (map[key] === tail) delete map[key]; });
+  return p;
+}
 /* (1212) 키워드별 템플릿 — 새 저장 칸 없이 지침의 연결 키워드(gd[].kw)를 그대로 쓴다. 같은 키워드는 한 지침에만 연결(guideFor 가 헷갈리지 않게). */
 function kwStrip(list, kw) { const lc = cleanKw(kw).toLowerCase(); return list.map(g => (g.kw.some(w => w.toLowerCase() === lc) ? { id: g.id, n: g.n, kw: g.kw.filter(w => w.toLowerCase() !== lc) } : g)); }
 // 이 키워드가 연결된 지침 id — 없으면 '' (= 기본 심방 지침)
@@ -1362,7 +1369,7 @@ var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS
   stripMd, isPName, PLAUD_WAIT_MS, plaudWaitUntil, waitPlaud, looksStuck,
   AI_URL, DR_ST, DR_LEASE_MS, DRAFT_MAX, GUIDE_MAX, FB_MAX, AI_KEY_RE, INBOX_TAB_NAME, PK_VERSION, INBOX_COLS, aiOf, aiModels, AI_NEED, PRICE_MAX, priceOf, aiModelFor, monthKey, MONTH_RE, useOf, fieldKey, useWrite, useView, usdLabel, krwLabel, tokLabel, useLine, RULES_OLD, MAC_NEW, AI_GUIDE, AI_PACKET, AI_PLAIN, PLAIN_MAX, guideKind, plainCheck, aiSystem,
   aiMessages, aiRetry, aiParse, aiErr, drAuto, drTake, inboxRow, inboxHas, drLabel,
-  RES, RES_DEFAULT, resOf, resLabel, resPlan, PUSH_URL, PUSH_KINDS, PUSH_FRAG, pushFrag, pushEv, pushOffOf, NEW_PUSH_MS, NEW_CAP, newPushes, GD_BASE, GD_BASE_NAME, GD_MAX, GD_NAME, GD_ID_RE, gdName, gdList, gdAll, gdOf, gdHit, guideFor, gdAsk, gdNewId, gdPut, gdDel, gdMove, GD_TEMPLATES, gdTplList, gdTplAdd, kwTplOf, kwTplPlan, kwMove };
+  RES, RES_DEFAULT, resOf, resLabel, resPlan, PUSH_URL, PUSH_KINDS, PUSH_FRAG, pushFrag, pushEv, pushOffOf, NEW_PUSH_MS, NEW_CAP, newPushes, GD_BASE, GD_BASE_NAME, GD_MAX, GD_NAME, GD_ID_RE, gdName, gdList, gdAll, gdOf, gdHit, guideFor, gdAsk, gdNewId, gdPut, gdDel, gdMove, GD_TEMPLATES, gdTplList, gdTplAdd, kwTplOf, kwTplPlan, kwMove, chainBy };
 </script>
 
 <header class="top">
@@ -1748,8 +1755,12 @@ async function guideTplAdd(key) {
   } catch (e) { toast('더하지 못했습니다\n' + (e.message || '')); }
 }
 // (1212) 키워드에 템플릿 고르기 — 템플릿이 내 지침에 없으면 본문(잠근 글) 먼저 → 이름 · 연결 키워드 목록
-async function kwTplSet(w, target) {
-  if (DEMO) { toast('미리보기에서는 저장하지 않습니다'); return renderPane(); }
+const KWQ = {};   // 템플릿 저장 줄 세우기 — 저장 중에 다른 키워드를 고르면 앞 저장이 끝난 뒤 최신 목록으로 다시 계획(옛 목록으로 덮지 않게)
+function kwTplSet(w, target) {
+  if (DEMO) { toast('미리보기에서는 저장하지 않습니다'); renderPane(); return Promise.resolve(); }
+  return chainBy(KWQ, 'tpl', () => kwTplRun(w, target));
+}
+async function kwTplRun(w, target) {
   const newId = gdNewId(Date.now(), Math.random()), r = kwTplPlan(S.settings, w, target, newId);
   if (r.err) { toast(r.err); return renderPane(); }
   const k = r.add ? devKey() : null; if (r.add && !k) { toast('전사 글 암호를 먼저 넣어 주세요'); return renderPane(); }

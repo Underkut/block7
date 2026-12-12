@@ -111,7 +111,7 @@ sc.eq('⑤ 서버 꼴 읽기 — 우리 것만', [J(W.phData({ data: C.fcmOf(['T
   console.log('\n⑥ 도우미');
   const ps = HELPER.match(/function pushSend\(k, id, rec\) \{[\s\S]*?\n\}\n/)[0];
   sc.eq('⑥ 보낼 것은 core pushEv 한 곳 · 기다리지 않음 · 기록에 제목 없음 · 시험은 환경 변수(off)',
-    [/PH\.pushEv\(k, id, rec \|\| \(st\.recs && st\.recs\[id\]\)\)/.test(ps), /\}\)\(\)\.catch\(\(\) => \{ \}\);/.test(ps), /log\('알림 못 보냄', k, r\.status\)/.test(ps) && !/\.n\b|ev\.f/.test(ps.replace(/JSON\.stringify\(ev\)/, '')), /url === 'off'/.test(ps)], [true, true, true, true]);
+    [/PH\.pushEv\(k, id, rec \|\| \(st\.recs && st\.recs\[id\]\)\)/.test(ps), /\}\)\.catch\(\(\) => \{ \}\);/.test(ps), /log\('알림 못 보냄', k, r\.status\)/.test(ps) && !/\.n\b|ev\.f/.test(ps.replace(/JSON\.stringify\(ev\)/, '')), /url === 'off'/.test(ps)], [true, true, true, true]);
   const calls = (HELPER.match(/pushSend\('([a-z]+)'/g) || []).map(s => s.slice(10, -1));
   sc.eq('⑥ 단계마다 한 자리 — 받기 시작 · 전사 시작 · 끝 · 실패 · 초안 시작 · 완성 · 실패 (대기함 보냄은 계기판)', calls.sort(), ['done', 'drfail', 'drok', 'drun', 'fail', 'get', 'new', 'stt', 'wait']);
   sc.eq('⑥ 자리 — 맡은 뒤 · whisper 단계로 · 끝 표시 뒤 · 초안을 잡은 뒤 · 초안을 적은 뒤',
@@ -136,7 +136,7 @@ sc.eq('⑤ 서버 꼴 읽기 — 우리 것만', [J(W.phData({ data: C.fcmOf(['T
     [{ id: ID('a'), wait: true }, { id: ID('b'), wait: false }]);
   sc.eq('⑧ 첫 목록(계정에 줄 없음 — 처음 설치) · 한꺼번에 여섯 이상은 안 보냄', [A.newPushes({}, [row('a', 'x', 1)], st1, NOW).length, A.newPushes(old1, 'abcdef'.split('').map(c => row(c, 'x', 1)), st1, NOW).length, A.newPushes(old1, 'abcde'.split('').map(c => row(c, 'x', 1)), st1, NOW).length], [0, 0, 5]);
   const rl = /async function refreshList\(settings\) \{[\s\S]*?\n\}\n/.exec(HELPER)[0];
-  sc.eq('⑧ 도우미 — 녹음 줄을 쓴 뒤에 · core newPushes 로만 · 새 녹음 다음에 전사 대기(차례)', [/PH\.newPushes\(old, plan\.put, s, serverNow\(\)\)/.test(rl), rl.indexOf('await commit(') < rl.indexOf('PH.newPushes'), /Promise\.resolve\(p\)\.then\(\(\) => pushSend\('wait'/.test(rl), /return \(async \(\) => \{/.test(ps)], [true, true, true, true]);
+  sc.eq('⑧ 도우미 — 녹음 줄을 쓴 뒤에 · core newPushes 로만 · 새 녹음 다음에 전사 대기 · 녹음별 줄(차례)', [/PH\.newPushes\(old, plan\.put, s, serverNow\(\)\)/.test(rl), rl.indexOf('await commit(') < rl.indexOf('PH.newPushes'), /pushSend\('new', x\.id[^;]*; if \(x\.wait\) pushSend\('wait'/.test(rl), /PH\.chainBy\(pushQ, id, async \(\) => \{/.test(ps)], [true, true, true, true]);
   sc.eq('⑧ 계기판 — [전사까지] · [초안까지] 로 고르면 전사 대기', /for \(const id of ids\) pushSend\('wait', id\); \}/.test(HTML), true);
   sc.done();
 })().catch(e => { console.error(e); process.exit(1); });
