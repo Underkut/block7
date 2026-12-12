@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1212-2 -->
+<!-- PLAUDHUB v. 26-1212-3 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -221,7 +221,7 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1212-2";
+const APP_VERSION = "v. 26-1212-3";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
 const HELPER_LATEST = 'h. 26-1212-2';
 const PROJECT = 'block7-8f24e';
@@ -1519,9 +1519,10 @@ function render() {
   const mf = S.macsFold && macs.length > 0;
   h += '<h2><button class="h2fold" data-act="macsfold" aria-expanded="' + !mf + '">Mac <small>' + (macs.filter(x => x.alive).length) + ' / ' + macs.length + ' 켜짐</small></button>'
     + (macs.length ? '<button class="h2chev" data-act="macsfold">' + (mf ? '펴기 ›' : '접기 ‹') + '</button>' : '') + '</h2>';
+  h += '<div id="macwrap">';
   if (mf) h += '<button class="card macsum" data-act="macsfold">' + macs.map(x => '<span><span class="dot' + (x.alive ? ' on' : '') + '"></span>' + esc(x.name) + ' <em>' + esc(x.alive ? x.doing : '꺼짐') + '</em>' + (x.alive && (x.err || x.old || x.ready.some(r => r.ok === false)) ? ' <b class="warn">!</b>' : '') + '</span>').join('') + '</button>';
   else h += macs.length ? '<div class="macs">' + macs.map(macHtml).join('') + '</div>' : '<div class="card msg">아직 연결된 Mac 이 없습니다.\nMac 크롬에서 이 화면을 열고 메뉴 › \'이 Mac 연결\' 을 눌러 주세요.</div>';
-  h += hereHtml();
+  h += '</div>' + hereHtml();
   // 녹음 — 시안 B2(탭 · 날짜 묶음) · D1(지금 · 모두 지금 시작)
   const lst = Object.values(S.macs).filter(d => Number.isFinite(d.listed) && d.listed > 0).sort((a, b) => b.listed - a.listed)[0];
   h += '<h2>녹음 <small>' + settings().days + '일' + (lst ? ' · 목록 읽은 때 ' + esc(agoLabel(lst.listed, t)) + ' · ' + esc(lst.id) : '') + '</small></h2>';
@@ -1567,6 +1568,17 @@ async function setPw(on) {
   const prev = S.settings && 'pw' in S.settings ? S.settings.pw : undefined;
   if (await saveSettings({ pw: on })) return toast('PLAUD 전사 기다림 ' + (on ? '켬' : '끔') + '\n' + (on ? 'PLAUD 전사가 없으면 녹음 뒤 ' + durLabel(PLAUD_WAIT_MS / 1e3) + ' 기다렸다 Mac 전사' : 'PLAUD 전사가 없으면 바로 Mac 전사(whisper)') + (aliveMacs().some(x => x.old) ? '\n(Mac 카드의 \'도우미 새로 받기\' 를 누른 뒤부터 Mac 이 따릅니다)' : ''));
   S.settings = Object.assign({}, S.settings); if (prev === undefined) delete S.settings.pw; else S.settings.pw = prev; render();
+}
+// (1212 ①) 접고 펴기는 높이가 스르륵(앱 원칙) — 지금 높이 → 다시 그린 뒤 높이로 옮겨 간다. 동작 줄이기면 바로
+function macsFold() {
+  const old = $('#macwrap'), h0 = old ? old.offsetHeight : 0;
+  S.macsFold = !S.macsFold; uiSave(); render();
+  const w = $('#macwrap'); if (!w || !old || quiet() || !w.animate) return;
+  const h1 = w.offsetHeight; if (h0 === h1) return;
+  w.style.overflow = 'hidden';
+  const a = w.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' });
+  if (w.firstElementChild && w.firstElementChild.animate) w.firstElementChild.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+  a.onfinish = a.oncancel = () => { w.style.overflow = ''; };
 }
 function selMany(ids, on) { for (const id of ids) on ? S.sel.add(id) : S.sel.delete(id); render(); }
 function visRows() { return listView(S.recs, S.jobs, settings(), now(), speedsOf(Object.values(S.macs))).filter(r => inTab(r, S.tab)); }
@@ -2072,7 +2084,7 @@ document.addEventListener('click', e => {
     }
     case 'mtestpane': return openPane({ kind: 'mtest', mac: d.mac, rec: '' });
     case 'tab': S.tab = d.k; uiSave(); render(); return tabShow();
-    case 'macsfold': S.macsFold = !S.macsFold; uiSave(); return render();
+    case 'macsfold': return macsFold();
     case 'pw': return setPw(d.on !== '1');
     case 'selall': return selMany(visRows().filter(selectable).map(r => r.id), d.on === '1');
     case 'selday': return selMany(visRows().filter(r => r.day === d.day && selectable(r)).map(r => r.id), d.on === '1');
