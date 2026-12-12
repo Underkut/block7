@@ -535,6 +535,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉓ (1212 ⑤) 체크할 수 있는 줄 = 새 녹음 · 작업안함만', ['a', 'b', 'd', 'e', 'f', 'k'].map(k => A.selectable(v.find(x => x.id === ID(k)))), [true, false, false, true, false, false]);
   sc.eq('㉓ (1212 ⑤) 날짜 묶음 · 보이는 목록 모두 체크 단추', HTML.includes('data-act="selday"') && HTML.includes('data-act="selall"'), true);
   sc.eq('㉓ (1212 ①) Mac 카드 통째로 접기 — 이 기기에만(mf)', HTML.includes('data-act="macsfold"') && /o\.mf = S\.macsFold/.test(HTML), true);
+  sc.eq('㉓ (1212 ①) 접고 펴기는 높이가 스르륵 · 동작 줄이기면 바로', /function macsFold\(\)[\s\S]{0,400}quiet\(\)[\s\S]{0,300}height: h0[\s\S]{0,40}height: h1/.test(HTML), true);
   sc.eq('㉓ 작업안함 — 선택 줄 단추 · 전체 탭 표시(옛 \'뺌\' 글 없음)', [HTML.includes('data-act="skipsel"') && HTML.includes('>작업안함</button>'), HTML.includes('<span class="s out">작업안함</span>'), HTML.includes('<span class="s out">뺌</span>')], [true, true, false]);
   sc.eq('㉓ 탭 세기 — 전체는 모두(뺀 것 포함)', A.TABS.map(([k]) => v.filter(x => A.inTab(x, k)).length), [1, 4, 1, 2, 1, 1, 11]);
   const a = v.find(x => x.id === ID('a'));
