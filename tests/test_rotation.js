@@ -1933,8 +1933,8 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const xmas = A.gsWeek({ sun: [], fri: [{ date: '2026-12-24', name: '8PM 워십나잇', cells: {} }], roles: {} }, { sun: [{ date: '2026-12-25', svc: '2', cells: { 안내: ['한별'] } }, { date: '2026-12-27', svc: '2', cells: {} }], fri: [], roles: {} }, '2026-12-27');
   sc.eq('(61) 특별예배: 성탄 전야(목) · 성탄(금) 2부가 그 주일(12/27) 부산 주에 날짜를 달고 붙음', J(xmas.map(x => x.label)), ['8PM 워십나잇', '12/25 2부', '2부']);
   sc.eq('(61) 처음 고를 예배 = 그 주일 2부 (중계면 건너뜀) · 없으면 맨 앞', [A.gsMain(wk, '2026-11-22').id, A.gsMain(A.gsWeek(team, null, '2026-11-15'), '2026-11-15').id, A.gsMain([], 'x')], ['sun|2026-11-22|2', 'sun|2026-11-15|1', null]);
-  sc.eq('(61) 카드 한 줄: 예배 인도 · 봉독(예배위원 먼저) · 읽은 게 없으면 빈 글', [A.gsSum(team, serve, '2026-11-22'), A.gsSum(team, null, '2026-11-29'), A.gsSum(null, null, '2026-11-22'), A.gsSum(team, serve, '2026-12-06')], ['예배 인도 김가람 · 봉독 박다온', '예배 인도 김가람', '', '']);
-  sc.eq('(61) 계정 문서 꼴(gsUnpack — joined 안)도 그대로 읽힘', A.gsSum(A.gsUnpack(A.gsPack({ joined: team }, 1)), A.gsUnpack(A.gsPack({ joined: serve }, 1)), '2026-11-22'), '예배 인도 김가람 · 봉독 박다온');
+  sc.eq('(61) 카드 한 줄: 예배 인도 · 봉독(예배위원 먼저) · 읽은 게 없으면 빈 글', [A.gsSum(team, serve, '2026-11-22'), A.gsSum(team, null, '2026-11-29'), A.gsSum(null, null, '2026-11-22'), A.gsSum(team, serve, '2026-12-06')], ['예배 인도 김가람 · 합독 박다온', '예배 인도 김가람', '', '']);
+  sc.eq('(61) 계정 문서 꼴(gsUnpack — joined 안)도 그대로 읽힘', A.gsSum(A.gsUnpack(A.gsPack({ joined: team }, 1)), A.gsUnpack(A.gsPack({ joined: serve }, 1)), '2026-11-22'), '예배 인도 김가람 · 합독 박다온');
 
   // ── 내 일정: 이름 열쇠 · 맡은 역할
   const book = { people: [{ id: 'p1', name: '최목사', alias: ['최 목사'] }, { id: 'p2', name: '김가람' }, { id: 'p3', name: '김 가람' }, { id: 'p4', name: '정마루', del: true }, { id: 'p5', name: '정마루' }] };
@@ -1947,7 +1947,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // ── G3b 월간
   sc.eq('(61) 그 달 알약: 2부 · 1부 · 금요(있는 것만, 2부가 먼저) · 읽은 게 없는 달은 없음', [A.gsModes(team, '2026-11'), A.gsModes(serve, '2026-11'), A.gsModes(team, '2026-12'), A.gsModes(null, '2026-11')], [['2', '1', 'fri'], ['2', '1', 'fri'], [], []]);
   const t2 = A.gsMonthTeam(team, '2026-11', '2');
-  sc.eq('(61) 예배팀 2부: 열 = 주 · 그 달 내내 빈 역할 숨김(메인 건반 · 조명)', [t2.cols.map(c => c.label), t2.rows.map(r => r.label), J(t2.rows[0].cells)], [['11/22', '11/29'], ['예배 인도', '싱어1', '드럼', '봉독', '교역자', '토요모임'], [['김가람'], ['김가람']]]);
+  sc.eq('(61) 예배팀 2부: 열 = 주 · 그 달 내내 빈 역할 숨김(메인 건반 · 조명)', [t2.cols.map(c => c.label), t2.rows.map(r => r.label), J(t2.rows[0].cells)], [['11/22', '11/29'], ['예배 인도', '싱어1', '드럼', '합독', '교역자', '토요모임'], [['김가람'], ['김가람']]]);
   const t1 = A.gsMonthTeam(team, '2026-11', '1');
   sc.eq('(61) 예배팀 1부: 중계 주는 맨 위 빈 줄을 접음(fold) · 아닌 주는 0', J(t1.cols.map(c => [c.label, c.relay, c.fold, c.sun])), [['11/15', false, 0, '2026-11-15'], ['11/22', true, 1, '2026-11-22']]);
   const allRelay = A.gsMonthTeam({ sun: [{ date: '2026-11-22', svc: 'LL', relay: true, cells: {} }, { date: '2026-11-29', svc: 'LL', relay: false, cells: { 자막: ['한별'] } }], fri: [], roles: { sun: [R('예배인도', '예배 인도'), R('자막', '자막')] } }, '2026-11', 'LL');
@@ -1956,7 +1956,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(61) 예배팀 금요: 열 = 금요예배(이름) · 금요 역할 줄 · 그 금요일이 붙는 주일', [J(tf.cols.map(c => [c.label, c.name, c.sun])), tf.rows.map(r => r.label)], [[['11/20', '인카운터', '2026-11-22']], ['예배 인도', '어쿠스틱']]);
   const s2 = A.gsMonthServe(serve, '2026-11', '2'), s1 = A.gsMonthServe(serve, '2026-11', '1');
   sc.eq('(61) 예배위원: 줄 = 주일 · 열 = 안내 · 헌금 · 봉독 · 광고(그 달 빈 열은 숨김)', [s2.cols.map(c => c.label), J(s2.rows.map(r => [r.label, r.cells])), s1.cols.map(c => c.label)],
-    [['안내', '헌금', '봉독', '광고'], [['11/22', [['한별'], ['오아라', '윤자람'], ['박다온'], ['최목사']]]], ['광고']]);
+    [['안내', '헌금', '합독', '광고'], [['11/22', [['한별'], ['오아라', '윤자람'], ['박다온'], ['최목사']]]], ['광고']]);
   sc.eq('(61) 예배위원 금요: 열 = 헌금(빈 안내 열은 숨김)', J(A.gsMonthServe(serve, '2026-11', 'fri')), { cols: [{ k: '헌금', label: '헌금' }], rows: [{ date: '2026-11-20', sun: '2026-11-22', label: '11/20', name: '', relay: false, cells: [['오아라']] }] });
   const pp = A.gsPeople(team, serve, '2026-11');
   sc.eq('(61) 사람별 횟수: 역할마다 합침 · 두 시트 함께 · 같은 날 같은 예배 같은 역할은 한 번(봉독 박다온) · 토요모임 안 셈 · 많은 순',
@@ -1969,7 +1969,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   { const ym = '2026-11', T = A.gsUnpack(A.gsPack({ joined: A.gsJoin([Object.assign(A.gsRead('bteam', A.gsDemo('bteam', ym).values, A.gsDemo('bteam', ym).merges, ym), {})]) }, 1)),
       V = A.gsUnpack(A.gsPack({ joined: A.gsJoin([A.gsRead('bserve', A.gsDemo('bserve', ym).values, A.gsDemo('bserve', ym).merges, ym)]) }, 1));
     sc.eq('(61) 미리보기 표: 첫 주일 요약 · 월간 예배팀 2부 열 수 = 주일 수 · 1부가 온통 중계면 빈 줄(인도 · 싱어)은 숨고 머리에 중계 · 예배위원 광고 열',
-      [/^예배 인도 김\S+ · 봉독 김\S+$/.test(A.gsSum(T, V, '2026-11-01')), A.gsMonthTeam(T, ym, '2').cols.length, A.gsMonthTeam(T, ym, '1').cols.every(c => c.relay) && A.gsMonthTeam(T, ym, '1').rows.every(r => !/예배 인도|싱어/.test(r.label)), A.gsMonthServe(V, ym, '2').cols.map(c => c.label).includes('광고')],
+      [/^예배 인도 김\S+ · 합독 김\S+$/.test(A.gsSum(T, V, '2026-11-01')), A.gsMonthTeam(T, ym, '2').cols.length, A.gsMonthTeam(T, ym, '1').cols.every(c => c.relay) && A.gsMonthTeam(T, ym, '1').rows.every(r => !/예배 인도|싱어/.test(r.label)), A.gsMonthServe(V, ym, '2').cols.map(c => c.label).includes('광고')],
       [true, 5, true, true]); }
 
   // ── 화면 · 지킬 것 (코드에서)
@@ -2100,7 +2100,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const before = JSON.stringify([team, serve]), P = A.gsWeekPeople(team, serve, '2026-11-29'), by = n => P.find(x => x.name === n);
   sc.eq('(63) 이름순(ㄱㄴㄷ) · 글자는 먼저 본 대로(금요 정마루) · 그 주만 · 토요모임 글(기도회)은 사람이 아님', P.map(x => x.name), ['고은결', '김라온', '박새봄', '이목사', '정마루', '한별']);
   sc.eq('(63) 같은 역할 예배는 모음(2부 · 1부 헌금) · 띄어쓰기만 다른 이름은 한 분(금요 · 2부 드럼)', [A.gsPartsText(by('김라온').parts), A.gsPartsText(by('정마루').parts), by('정마루').n], ['1부 · 2부 헌금', '인카운터 · 2부 드럼', 2]);
-  sc.eq('(63) 예배팀 봉독 = 예배위원 봉독은 한 번 · 예배마다 다른 역할은 따로(2부 헌금 · 라이프라인 안내)', [A.gsPartsText(by('고은결').parts), A.gsPartsText(by('박새봄').parts), A.gsPartsText(by('이목사').parts)], ['2부 봉독', '2부 헌금 / 라이프라인 안내', '인카운터 예배 인도 / 2부 광고']);
+  sc.eq('(63) 예배팀 봉독 = 예배위원 봉독은 한 번 · 예배마다 다른 역할은 따로(2부 헌금 · 라이프라인 안내)', [A.gsPartsText(by('고은결').parts), A.gsPartsText(by('박새봄').parts), A.gsPartsText(by('이목사').parts)], ['2부 합독', '2부 헌금 / 라이프라인 안내', '인카운터 예배 인도 / 2부 광고']);
   sc.eq('(63) 한 줄 글: 예배 묶음은 / · 한 예배의 여러 역할은 쉼표(어느 예배 역할인지 안 헷갈리게)', A.gsPartsText([{ whats: ['어웨이크', '1부'], roles: ['헌금'] }, { whats: ['2부'], roles: ['싱어2', '봉독'] }]), '어웨이크 · 1부 헌금 / 2부 싱어2, 봉독');
   sc.eq('(63) 표가 없으면 빈 목록 · 읽기만(표를 고치지 않음)', [A.gsWeekPeople(null, null, '2026-11-29').length, JSON.stringify([team, serve])], [0, before]);
   sc.eq('(63) 판: 예배별 · 사람별 알약(교역자도 누름)', [/data-gsview="\$\{k\}"/.test(HTML) && /\['ppl', '사람별'/.test(HTML), /d\.gsv \|\| d\.gsm \|\| d\.gsview/.test(HTML), /gsWeekPeople\(T, V, P\.sun\)/.test(HTML)], [true, true, true]);
@@ -2121,7 +2121,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     fri: [], roles: { sun: [], fri: [] } };
   const before = JSON.stringify([team, serve]), B = A.gsWeekBrief(team, serve, '2026-11-29');
   sc.eq('(64) 예배마다 한 줄 · 시간 차례(금요 → 1부 → 2부)', B.map(x => x.label), ['인카운터', '1부', '2부']);
-  sc.eq('(64) 여덟 갈래 차례 · 싱어1 · 싱어2 는 싱어 하나 · 음향 & 중계 = 음향 · 봉독 한 번 · 교역자 · 토요모임 · 드럼은 뺌', B[2].text, '예배 인도 한별 · 싱어 나래, 다 온 · 건반 차소율 · 음향 문이든 · 봉독 고은결 · 안내 전하람 · 헌금 박새봄, 김라온 · 광고 이목사');
+  sc.eq('(64) 여덟 갈래 차례 · 싱어1 · 싱어2 는 싱어 하나 · 음향 & 중계 = 음향 · 봉독 한 번 · 교역자 · 토요모임 · 드럼은 뺌', B[2].text, '예배 인도 한별 · 싱어 나래, 다 온 · 건반 차소율 · 음향 문이든 · 합독 고은결 · 안내 전하람 · 헌금 박새봄, 김라온 · 광고 이목사');
   sc.eq('(64) 중계 예배는 이름 적힌 역할 먼저 · 분당 중계는 뒤에(⑨-1b 2-1)', B[1].text, '헌금 김마루 · 분당 중계');
   sc.eq('(64) 표가 없거나 다른 주면 빈 목록 · 읽기만', [A.gsWeekBrief(null, null, '2026-11-29').length, A.gsWeekBrief(team, serve, '2026-12-06').length, JSON.stringify([team, serve])], [0, 0, before]);
   const book = { visits: [{ id: 'v1', date: '2026-11-27', who: ['p1'] }, { id: 'v2', date: '2026-12-04', who: ['p2'], del: true }] };
@@ -2281,7 +2281,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const C = (today, o) => Object.assign({ team, serve, sun: '2026-11-29', today, txt: '마태복음 9:9-13', staff: ['이목사'] }, o || {});
   const F = (t, today, o) => A.ktFill(t, C(today || '2026-11-28', o));
   sc.eq('(70) 봉독 틀: 토요일 복사 = 내일 · 2부 봉독(예배팀 · 예배위원 같은 이름은 한 번) · 본문',
-    F(A.KT_BASE[0].t).text, '내일 봉독위원은 고은결 성도님이십니다.\n\n본문은 마태복음 9:9-13입니다.');
+    F(A.KT_BASE[0].t).text, '내일 합독위원은 고은결 성도님이십니다.\n\n본문은 마태복음 9:9-13입니다.');
   sc.eq('(70) 빈 칸 든 줄은 통째로 뺌(1부 안내 없음) · 뺀 줄 수',
     [F(A.KT_BASE[1].t).text, F(A.KT_BASE[1].t).drop], ['내일 안내위원 섬겨 주실 분들입니다^^\n2부 전하람\n라이프라인 이나래', 1]);
   sc.eq('(70) 갈래 이름(싱어 = 싱어1 · 싱어2, 음향 = 음향 & 중계, 예배 인도) · 시트 칸 이름(드럼) · LL = 라이프라인 · 중계 예배는 빈 줄',
@@ -2300,7 +2300,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [A.ktFill(A.KT_BASE[0].t, { sun: '2026-11-29', today: '2026-11-28', txt: '요 3:16' }).text, JSON.stringify([team, serve])], ['본문은 요 3:16입니다.', before]);
   sc.eq('(70) 끼울 칸 단추: 기본 셋 + 그 주에 있는 예배 · 적힌 갈래만(시간 차례, 금요는 이름 칸도 · 중계 1부는 예배위원 헌금만)',
     A.ktTokens(team, serve, '2026-11-29').map(x => x.k),
-    ['날', '본문', '교역자', '금요', '금요 예배 인도', '금요 음향', '1부 헌금', '2부 예배 인도', '2부 싱어', '2부 음향', '2부 봉독', '2부 안내', '2부 헌금', 'LL 예배 인도', 'LL 안내']);
+    ['날', '본문', '교역자', '금요', '금요 예배 인도', '금요 음향', '1부 헌금', '2부 예배 인도', '2부 싱어', '2부 음향', '2부 합독', '2부 안내', '2부 헌금', 'LL 예배 인도', 'LL 안내']);
   // 프리셋 다듬기 · 합치기
   sc.eq('(70) 한 줄 다듬기: 이름 20자 · 틀 1000자 · 지우기 표지는 글을 비움 · 칸은 언제나 다 있음',
     [A.ktItem({ n: '  가'.repeat(15), t: 'x'.repeat(1200), share: 1, ord: '3', at: 5 }), A.ktItem({ n: '가', t: '나', share: true, del: true }, 9)],
@@ -2308,12 +2308,12 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(70) 계정 문서: 틀린 id · 모양 버림', Object.keys(A.ktDoc({ items: { 'h1': { n: '가', t: '' }, 'a/b': { n: '나' }, 'h2': 'x' } })), ['h1']);
   const L0 = A.ktList(null, null, true);
   sc.eq('(70) HB 처음: 기본 다섯 · 함께 쓰기 켬 · HB 가 고침', L0.map(x => [x.id, x.n, x.share, x.own, x.base]),
-    [['b1', '봉독위원', true, true, true], ['b2', '안내위원', true, true, true], ['b3', '헌금위원', true, true, true], ['b4', '예배팀 인도', true, true, true], ['b5', '금요예배', true, true, true]]);
+    [['b1', '합독위원', true, true, true], ['b2', '안내위원', true, true, true], ['b3', '헌금위원', true, true, true], ['b4', '예배팀 인도', true, true, true], ['b5', '금요예배', true, true, true]]);
   const hb = { items: { b2: A.ktItem({ n: '안내위원', t: '{날} 안내 {2부 안내}', share: false, ord: -4 }, 10), b5: A.ktItem({ del: true }, 11), h1: A.ktItem({ n: '광고', t: '{2부 광고}', share: true, ord: 1 }, 12), h2: A.ktItem({ n: '나만', t: '메모', share: false, ord: 2 }, 13) } };
   const share = { items: {} };
   for (const id of Object.keys(hb.items)) share.items[id] = A.ktPut(id, hb.items[id], true, hb.items[id].at).share;
   sc.eq('(70) HB: 고친 기본 · 지운 기본은 숨김 · 새 프리셋은 뒤에(차례)', A.ktList(hb, null, true).map(x => [x.id, x.share, x.t.slice(0, 7)]),
-    [['b1', true, '{날} 봉독위'], ['b2', false, '{날} 안내 '], ['b3', true, '{날} 헌금위'], ['b4', true, '{날} 예배 '], ['h1', true, '{2부 광고}'], ['h2', false, '메모']]);
+    [['b1', true, '{날} 합독위'], ['b2', false, '{날} 안내 '], ['b3', true, '{날} 헌금위'], ['b4', true, '{날} 예배 '], ['h1', true, '{2부 광고}'], ['h2', false, '메모']]);
   sc.eq('(70) 쓸 것(HB): 함께 쓰기 끔 · 지움 → share 쪽은 지우기 표지(글 없음) · 켠 것은 같은 줄',
     [share.items.b2, share.items.b5.del, share.items.h1, share.items.h2.del], [{ n: '', t: '', ord: -4, share: false, del: true, at: 10 }, true, hb.items.h1, true]);
   const mine = { items: { s1: A.ktItem({ n: '내 인사', t: '{날} 인사', ord: 1 }, 20), b1: A.ktItem({ n: '가짜', t: '덮기' }, 21) } };
@@ -2453,7 +2453,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const F = (t, o) => A.ktFill(t, C(o));
   sc.eq('(75) {본문}: 손으로 적은 것이 없으면 Monday(봉독 틀 = 2부) · 적으면 그것이 이김 · Monday 도 없으면 그 줄 뺌',
     [F(A.KT_BASE[0].t).text, F(A.KT_BASE[0].t, { txt: '요한복음 3:16' }).text, F(A.KT_BASE[0].t, { verses: [] }).drop],
-    ['내일 봉독위원은 고은결 성도님이십니다.\n\n본문은 마태복음 9:9-13입니다.', '내일 봉독위원은 고은결 성도님이십니다.\n\n본문은 요한복음 3:16입니다.', 1]);
+    ['내일 합독위원은 고은결 성도님이십니다.\n\n본문은 마태복음 9:9-13입니다.', '내일 합독위원은 고은결 성도님이십니다.\n\n본문은 요한복음 3:16입니다.', 1]);
   sc.eq('(75) {본문} 은 그 줄의 예배(LL 줄 = Lifeline · 금요 줄 = 그 금요) · {2부 본문} · {LL 본문} · {금요 본문} = 그 예배(시트 표가 없어도) · 손으로 적은 칸은 {본문} 만',
     [F('LL {LL 봉독} — {본문}\n{금요} {본문}').text, F('{2부 본문} / {LL 본문} / {금요 본문}', { txt: '손글' }).text, F('{LL 본문}', { team: null }).text],
     ['LL 도하율 — 사무엘하 3:1-39\n인카운터 요한복음 14:6-31', '마태복음 9:9-13 / 사무엘하 3:1-39 / 요한복음 14:6-31', '사무엘하 3:1-39']);

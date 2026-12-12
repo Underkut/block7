@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1212-1';
+const APP_VERSION = 'v. 26-1212-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -2429,7 +2429,8 @@ function gsEntry(e, side) {
   if (side === 'sun') { if (!GS_SVC_NAME[e.svc]) return null; o.svc = e.svc; } else o.name = gsStr(e.name, 40);
   return o;
 }
-function gsRoles(list) { return (Array.isArray(list) ? list : []).filter(r => r && typeof r.k === 'string' && r.k).slice(0, GS_MAX.roles).map(r => ({ k: gsStr(r.k, 40), label: gsStr(r.label || r.k, 40) })); }
+const gsDisp = t => String(t == null ? '' : t).replace(/봉독/g, '합독');   // 봉독 → 합독 (1212 HB) — 시트에는 아직 '봉독' 이 적혀 있어 화면 글만 바꾼다(열쇠 · 찾는 글은 그대로)
+function gsRoles(list) { return (Array.isArray(list) ? list : []).filter(r => r && typeof r.k === 'string' && r.k).slice(0, GS_MAX.roles).map(r => ({ k: gsStr(r.k, 40), label: gsDisp(gsStr(r.label || r.k, 40)) })); }
 // 한 시트를 읽은 것(gsReadOne 결과) → 계정에 둘 문서. n = 예배 칸 수, h = 내용 지문(읽은 때 at 은 빼고)
 function gsPack(res, at) {
   const j = (res && res.joined) || {}, body = {
@@ -2498,8 +2499,8 @@ function gsMain(wk, sun) { return wk.find(x => x.date === sun && x.svc === '2' &
 // 카드에 붙일 한 줄: '예배 인도 가람 · 봉독 나래' (그 주일 본 예배 기준). 읽은 것이 없으면 ''
 function gsSum(team, serve, sun) {
   const m = gsMain(gsWeek(team, serve, sun), sun); if (!m || m.side !== 'sun') return '';
-  const t = m.team || {}, s = m.serve || {}, lead = t['예배인도'], read = s['봉독'] || t['봉독'], out = [];
-  if (m.relay) out.push('분당 중계'); if (lead && lead.length) out.push('예배 인도 ' + lead.join(' ')); if (read && read.length) out.push('봉독 ' + read.join(' '));
+  const t = m.team || {}, s = m.serve || {}, lead = t['예배인도'], read = s['봉독'] || t['봉독'] || s['합독'] || t['합독'], out = [];
+  if (m.relay) out.push('분당 중계'); if (lead && lead.length) out.push('예배 인도 ' + lead.join(' ')); if (read && read.length) out.push('합독 ' + read.join(' '));
   return out.join(' · ');
 }
 // 한 사람의 이름 열쇠(이름 + 다른 이름, 띄어쓰기 없이) — 다른 사람과 같은 열쇠는 뺀다(같은 이름 둘은 억지로 잇지 않음)
@@ -2513,7 +2514,7 @@ function gsKeys(book, pid) {
 function gsMine(team, serve, keys, from, to) {
   const ks = new Set((keys || []).map(gsN).filter(Boolean)), by = {}; if (!ks.size) return [];
   for (const d of [team, serve]) { const j = gsJ(d); if (!j) continue;
-    for (const side of ['sun', 'fri']) { const lab = {}; for (const r of (j.roles || {})[side] || []) lab[r.k] = r.label;
+    for (const side of ['sun', 'fri']) { const lab = {}; for (const r of (j.roles || {})[side] || []) lab[r.k] = gsDisp(r.label);
       for (const e of j[side] || []) { if (!e || e.date < from || e.date > to) continue;
         const what = side === 'sun' ? GS_SVC_NAME[e.svc] : (e.name || '금요');
         for (const k of Object.keys(e.cells || {})) { const rk = gsRk(k); if (rk === '교역자' || GS_NOCOUNT.includes(rk)) continue;
@@ -2531,7 +2532,7 @@ function gsMine(team, serve, keys, from, to) {
 function gsWeekPeople(team, serve, sun) {
   const wk = gsWeek(team, serve, sun), P = {}, labOf = {};
   for (const [src, d] of [['team', team], ['serve', serve]]) { const j = gsJ(d); if (!j) continue;
-    for (const side of ['sun', 'fri']) for (const r of (j.roles || {})[side] || []) labOf[src + side + r.k] = String(r.label || r.k).replace(/#\d+$/, ''); }
+    for (const side of ['sun', 'fri']) for (const r of (j.roles || {})[side] || []) labOf[src + side + r.k] = gsDisp(String(r.label || r.k).replace(/#\d+$/, '')); }
   wk.forEach((x, wi) => { for (const src of ['team', 'serve']) { const cells = x[src] || {};
     for (const k of Object.keys(cells)) { const rk = gsRk(k); if (GS_NOCOUNT.includes(rk)) continue;
       const rl = labOf[src + x.side + k] || rk;
@@ -2548,7 +2549,7 @@ function gsPartsText(parts) { return (parts || []).map(y => y.whats.join(' · ')
 // 한 예배를 한 줄 명단으로 (1123-B B2 A, HB 11/23) — 내 일정 카드에 예배마다 한 줄: '예배 인도 한별 · 싱어 나래, 다온 · 봉독 고은결 · 헌금 박새봄'.
 //   정해 둔 여덟 갈래만(GS_BRIEF — 칸 이름에 든 글자로 찾음: 싱어1 · 싱어2 는 '싱어' 하나로, '음향 & 중계' 는 '음향'), 교역자 · 토요모임 줄은 뺌. 중계면 '분당 중계' 를 앞에.
 //   같은 이름은 한 번(예배팀 봉독 = 예배위원 봉독). 이름 사이는 ', ' · 갈래 사이는 ' · '
-const GS_BRIEF = [['예배 인도', /인도/], ['싱어', /^싱어/], ['건반', /건반/], ['음향', /음향|중계/], ['봉독', /봉독/], ['안내', /안내/], ['헌금', /헌금/], ['광고', /광고/]];
+const GS_BRIEF = [['예배 인도', /인도/], ['싱어', /^싱어/], ['건반', /건반/], ['음향', /음향|중계/], ['합독', /봉독|합독/], ['안내', /안내/], ['헌금', /헌금/], ['광고', /광고/]];
 //   화면은 역할 · 이름을 다른 모양으로 그린다(1123-B B2b 시안 B1 — 역할 흐리게 · 이름 진하게, '역할 이름 · 역할 이름' 이 한 덩어리로 읽혀서). 글은 시험 · 복사용
 //   rr = 중계 표지가 적힌 역할(여덟 갈래 이름으로 · 아니면 시트 칸 이름, 한 번씩 — 교역자 · 토요모임 뺌) — 카드는 이름 적힌 역할 먼저, 줄 바꿔 '분당 중계 — 예배 인도 · 싱어 · 건반' (⑨-1b 2-1)
 function gsRelayRoles(x) {
@@ -2579,7 +2580,7 @@ function gsWeekTable(team, serve, sun) {
   const cols = wk.map(x => ({ id: x.id, label: x.label, sub: x.side === 'fri' ? gsMd(x.date) + ' 금' : x.date === sun ? '주일' : gsMd(x.date), side: x.side, date: x.date, relay: !!x.relay, main: !!m && x.id === m.id }));
   for (const [src, d, name] of [['team', team, '예배팀'], ['serve', serve, '예배위원']]) { const j = gsJ(d); if (!j) continue;
     const order = [], lab = {};
-    for (const side of ['sun', 'fri']) for (const r of (j.roles || {})[side] || []) if (!(r.k in lab)) { lab[r.k] = String(r.label || r.k); order.push(r.k); }
+    for (const side of ['sun', 'fri']) for (const r of (j.roles || {})[side] || []) if (!(r.k in lab)) { lab[r.k] = gsDisp(String(r.label || r.k)); order.push(r.k); }
     for (const x of wk) for (const k of Object.keys(x[src] || {})) if (!(k in lab)) { lab[k] = gsRk(k); order.push(k); }
     const rows = order.map(k => ({ k, label: lab[k], note: GS_NOCOUNT.includes(gsRk(k)), cells: wk.map(x => ((x[src] || {})[k] || []).slice()) })).filter(r => r.cells.some(c => c.length));
     if (!rows.length) continue;
@@ -2611,7 +2612,7 @@ function gsMyWeeks(book, pid, today, tripV) {
    한 문서 = { v, items: { id: { n, t, ord, share, del, at } } } — 프리셋 한 줄씩 합쳐 쓰고(set merge), 지우기는 표지(del, 글은 비움). 칸은 언제나 다 적는다(합쳐 쓰기가 옛 글을 남기지 않게). */
 const KT_MAX = { list: 40, name: 20, tpl: 1000, txt: 80 };
 const KT_BASE = [
-  { id: 'b1', n: '봉독위원', t: '{날} 봉독위원은 {2부 봉독} 성도님이십니다.\n\n본문은 {본문}입니다.' },
+  { id: 'b1', n: '합독위원', t: '{날} 합독위원은 {2부 합독} 성도님이십니다.\n\n본문은 {본문}입니다.' },
   { id: 'b2', n: '안내위원', t: '{날} 안내위원 섬겨 주실 분들입니다^^\n1부 {1부 안내}\n2부 {2부 안내}\n라이프라인 {LL 안내}' },
   { id: 'b3', n: '헌금위원', t: '{날} 헌금위원 섬겨 주실 분들입니다.\n1부 {1부 헌금}\n2부 {2부 헌금}\n라이프라인 {LL 헌금}\n수고해 주셔서 감사합니다!' },
   { id: 'b4', n: '예배팀 인도', t: '{날} 예배 인도입니다.\n2부 {2부 예배 인도}\n라이프라인 {LL 예배 인도}\n중계 음향은 {2부 음향} 형제님이 섬겨 주십니다.' },
@@ -2638,7 +2639,7 @@ function ktSvc(wk, s, sun) {
 }
 // 그 예배 그 역할 이름들 — 여덟 갈래 이름이면 그 갈래(싱어 = 싱어1 · 싱어2, 음향 = 음향 & 중계), 아니면 시트 칸 이름이 같은 것. 예배팀 · 예배위원 같은 이름은 한 번
 function ktNames(x, role) {
-  if (!x) return []; const r = gsN(role), b = GS_BRIEF.find(([lab]) => gsN(lab) === r), ns = [];
+  if (!x) return []; const r = gsN(role).replace('봉독', '합독'), b = GS_BRIEF.find(([lab]) => gsN(lab) === r), ns = [];
   for (const src of ['team', 'serve']) for (const k of Object.keys(x[src] || {})) { const rk = gsRk(k);
     if (GS_NOCOUNT.includes(rk)) continue;
     if (!(b ? rk !== '교역자' && b[1].test(rk) : gsN(rk) === r)) continue;
@@ -3004,7 +3005,7 @@ function gsMonthTeam(d, ym, mode) {
   const j = gsJ(d); if (!j) return { cols: [], rows: [] };
   const side = mode === 'fri' ? 'fri' : 'sun';
   const es = (j[side] || []).filter(e => e.date.slice(0, 7) === ym && (side === 'fri' || e.svc === mode)).slice().sort((a, b) => (a.date < b.date ? -1 : 1));
-  const rows = ((j.roles || {})[side] || []).map(r => ({ k: r.k, label: r.label, cells: es.map(e => (e.cells || {})[r.k] || []) })).filter(r => r.cells.some(c => c.length));
+  const rows = ((j.roles || {})[side] || []).map(r => ({ k: r.k, label: gsDisp(r.label), cells: es.map(e => (e.cells || {})[r.k] || []) })).filter(r => r.cells.some(c => c.length));
   const cols = es.map((e, i) => { let fold = 0; if (e.relay) while (fold < rows.length && !rows[fold].cells[i].length) fold++;
     return { date: e.date, sun: visitSun(e.date), label: gsMd(e.date), name: side === 'fri' ? (e.name || '') : '', relay: !!e.relay, fold }; });
   return { cols, rows };
@@ -3014,7 +3015,7 @@ function gsMonthServe(d, ym, mode) {
   const j = gsJ(d); if (!j) return { cols: [], rows: [] };
   const side = mode === 'fri' ? 'fri' : 'sun';
   const es = (j[side] || []).filter(e => e.date.slice(0, 7) === ym && (side === 'fri' || e.svc === mode)).slice().sort((a, b) => (a.date < b.date ? -1 : 1));
-  const cols = ((j.roles || {})[side] || []).filter(r => es.some(e => ((e.cells || {})[r.k] || []).length)).map(r => ({ k: r.k, label: r.label }));
+  const cols = ((j.roles || {})[side] || []).filter(r => es.some(e => ((e.cells || {})[r.k] || []).length)).map(r => ({ k: r.k, label: gsDisp(r.label) }));
   return { cols, rows: es.map(e => ({ date: e.date, sun: visitSun(e.date), label: gsMd(e.date), name: side === 'fri' ? (e.name || '') : '', relay: !!e.relay, cells: cols.map(c => (e.cells || {})[c.k] || []) })) };
 }
 // 사람별 횟수 — 그 달 두 시트를 함께 센다(HB 만 보는 자리). 같은 날 · 같은 예배 · 같은 역할(예배팀 봉독 = 예배위원 봉독)은 한 번.
@@ -3022,7 +3023,7 @@ function gsMonthServe(d, ym, mode) {
 function gsPeople(team, serve, ym) {
   const seen = new Set(), P = {};
   for (const d of [team, serve]) { const j = gsJ(d); if (!j) continue;
-    for (const side of ['sun', 'fri']) { const lab = {}; for (const r of (j.roles || {})[side] || []) lab[r.k] = r.label;
+    for (const side of ['sun', 'fri']) { const lab = {}; for (const r of (j.roles || {})[side] || []) lab[r.k] = gsDisp(r.label);
       for (const e of j[side] || []) { if (!e || e.date.slice(0, 7) !== ym) continue;
         for (const k of Object.keys(e.cells || {})) { const rk = gsRk(k); if (GS_NOCOUNT.includes(rk)) continue;
           for (const n of e.cells[k] || []) { const nk = gsN(n); if (!nk) continue;
@@ -3149,14 +3150,14 @@ const RP_DAYS = [[-2, '이틀 전'], [-1, '전날'], [0, '당일']];
 const RP_MAX = { alerts: 6, when: 4, name: 20, body: 600, fired: 60 };
 const RP_LATE = 10 * 60000;   // 틱이 늦어도 10분 안이면 보낸다 — 그보다 늦은 알림은 버린다
 const RP_APP = 'https://sweeter.my/rotation/';
-const RP_DEF = { id: 'a1', n: '주일 섬김', on: true, svcs: ['2'], roles: ['예배 인도', '음향', '봉독'], shape: 'lines', kt: '', when: [{ d: -1, t: '20:00', w: 'all' }], open: 'svc' };
+const RP_DEF = { id: 'a1', n: '주일 섬김', on: true, svcs: ['2'], roles: ['예배 인도', '음향', '합독'], shape: 'lines', kt: '', when: [{ d: -1, t: '20:00', w: 'all' }], open: 'svc' };
 function rpHm(s) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s == null ? '' : s).trim()); if (!m || +m[1] > 23 || +m[2] > 59) return ''; return String(+m[1]).padStart(2, '0') + ':' + m[2]; }
 function rpWhen(w) { w = w || {}; return { d: RP_DAYS.some(x => x[0] === +w.d) && w.d !== '' && w.d != null ? +w.d : -1, t: rpHm(w.t) || '20:00', w: w.w === 'mine' ? 'mine' : 'all' }; }
 // 한 줄 다듬기 — 모르는 값은 버리고 기본으로. id 가 틀리면 fb 로
 function rpOne(o, fb) {
   if (!o || typeof o !== 'object') return null;
   const pick = (xs, list) => list.map(x => x[0] !== undefined && Array.isArray(x) ? x[0] : x).filter(k => (Array.isArray(xs) ? xs : []).includes(k));
-  const svcs = pick(o.svcs, RP_SVCS), roles = pick(o.roles, RP_ROLES), seen = new Set(), when = [];
+  const svcs = pick(o.svcs, RP_SVCS), roles = pick(Array.isArray(o.roles) ? o.roles.map(x => x === '봉독' ? '합독' : x) : o.roles, RP_ROLES), seen = new Set(), when = [];
   for (const w of Array.isArray(o.when) ? o.when : []) { const x = rpWhen(w), k = x.d + '|' + x.t; if (seen.has(k)) continue; seen.add(k); when.push(x); if (when.length >= RP_MAX.when) break; }
   return { id: typeof o.id === 'string' && /^[A-Za-z0-9_-]{1,20}$/.test(o.id) ? o.id : fb || 'a1', n: String(o.n == null ? '' : o.n).replace(/\s+/g, ' ').trim().slice(0, RP_MAX.name) || '알림',
     on: o.on !== false, svcs: svcs.length ? svcs : ['2'], roles, shape: RP_SHAPES.some(x => x[0] === o.shape) ? o.shape : 'lines',
