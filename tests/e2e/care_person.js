@@ -65,7 +65,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   // ③ 소속 · 역할만
   await page.evaluate(() => { S.layers = []; openLayer('person', { name: '나래' }); }); await page.waitForTimeout(250);
   await page.click(LY + ' .pe-hd'); await page.waitForTimeout(250);
-  await page.click(LY + ' [data-act="pftog"][data-v="청년부"]');
+  await page.click(LY + ' [data-act="ftog"][data-k="roles"][data-v="청년부"]');
   await page.fill(LY + ' input[data-f="prolesEtc"]', '새가족');
   await page.click(LY + ' [data-act="peditsave"]'); await waitShut();
   eq('③ 성도 탭 구분 칸 · 이름 그대로', people(), [['가온빛', '', '가온'], ['나래', '청년부, 새가족', '']]);
