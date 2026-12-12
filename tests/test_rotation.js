@@ -85,6 +85,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   normSpec, specOf, specsIn, restOn, slotLabelB, dropSpec, nextSpecK, specId, isSpec,
   STAY_PRIV, STAY_HB, stayPub, stayShow, stayKeep, hidePriv, visitPics,
   adtxId, normAdtx, adtxOf, adtxPick, adtxClean, ADTX_MAX,
+  alKey, chkNorm, chkPrune, chkSet, CHK_MAX,
   alertsOf, alertEnd, cancelSoon, dDay, ddText, ALERT_CATS, CANCEL_DAYS, colTarget: colTarget,
   normBul, bulId, bulOf, bulOrder, monthDiff,
   AL_DEF, AL_PRESETS, normAlC, normAl, alCfg, alEnd, alLabel, monthEndOf, weekWindow, soonText,
@@ -4948,6 +4949,44 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1212-14) 설정 메뉴 긴 탭은 판 안에서 굴림 — 판 높이 제한 + 본문 overflow-y:auto · overscroll contain(뒷화면만 굴리던 것, HB 12/12) · 탭 바꾸면 맨 위로',
     [/\.sheet\{[^}]*max-height:calc\(100dvh/.test(HTML), /\.mbody\{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain/.test(HTML), (HTML.match(/bd\.scrollTop = 0/g) || []).length], [true, true, 2]);
 
+}
+
+// (1212-C) 급함 → 확인 옮기기(HB 12/12) — 저장은 사람마다 자기 ui.chk 열쇠 목록, 항목은 alertsOf 가 매번 계산. 이름은 지어낸 것
+{
+  let c1k; const TD = '2026-11-18', J = x => JSON.parse(JSON.stringify(x));
+  const bk = A.normBook({ people: [{ id: 'pa', name: '예시갑', roles: ['busan'] }, { id: 'pb', name: '예시을', roles: ['busan'] }],
+    visits: [{ id: 'v|2026-11-22', who: ['pa'], days: '토일', stay: [{ kind: 'hotel', name: '바다 호텔', status: 'done', cancelBy: '2026-11-19' }], travel: [{ dir: 'down', mode: 'KTX' }, { dir: 'up', mode: 'KTX' }] },
+      { id: 'v|2026-11-29', who: ['pb'], days: '토일', stay: [{ kind: 'hotel', name: '언덕 호텔', status: 'done', cancelBy: '2026-11-20' }], travel: [{ dir: 'down', mode: 'KTX' }, { dir: 'up', mode: 'KTX' }] }] });
+  const base = A.alertsOf(bk, TD, {}), urg = base.items.filter(x => x.cat === 'urgent'), c1 = urg.find(x => x.kind === 'cancel' && x.date === '2026-11-19'), c2 = urg.find(x => x.kind === 'cancel' && x.date === '2026-11-20');
+  sc.eq('(1212-C) 바탕: 취소 기한 급함 둘이 있다', [!!c1, !!c2, base.n.urgent >= 2], [true, true, true]);
+  const k1 = A.alKey(c1), k2 = A.alKey(c2);
+  sc.eq('(1212-C) 열쇠: 갈래 | 날짜 | 가리키는 곳 | 글 해시 — 줄마다 다르고 같은 줄은 늘 같다 · 이름 · 숫자 아닌 글자 없음', [k1 !== k2, k1 === A.alKey(Object.assign({}, c1)), /^cancel\|2026-11-19\|v\|2026-11-22~cancel~0\|[0-9a-z]+$/.test(k1), A.chkNorm([k1, k2]).length], [true, true, true, 2]);
+  const mv = A.alertsOf(bk, TD, { chk: [k1] }), m1 = mv.items.find(x => A.alKey(x) === k1);
+  sc.eq('(1212-C) 옮김: 그 줄만 확인으로 · 표시(mv) · 개수가 따라옴 · 다른 급함은 그대로', [m1.cat, m1.mv, mv.n.urgent, mv.n.chk, mv.n.urgent + mv.n.chk, base.n.urgent + base.n.chk, mv.items.find(x => A.alKey(x) === k2).cat], ['chk', true, base.n.urgent - 1, base.n.chk + 1, base.n.urgent + base.n.chk, base.n.urgent + base.n.chk, 'urgent']);
+  sc.eq('(1212-C) 화면 글: 옮긴 줄 앞에 \'급함에서 옮김\'', [/function alTag\(x\) \{ return \(x\.mv \? '급함에서 옮김 · ' : ''\)/.test(HTML)], [true]);
+  sc.eq('(1212-C) 되돌리기: 열쇠를 빼면 급함으로(옮김 표시도 없음)', [A.alertsOf(bk, TD, { chk: A.chkSet([k1], k1, false) }).items.find(x => A.alKey(x) === k1).cat, A.chkSet([k1], k1, false), A.chkSet([k1], k1, true), A.chkSet([k1], k2, true)], ['urgent', [], [k1], [k1, k2]]);
+  // 원래 확인인 줄에 같은 열쇠가 있어도 안 옮김(급함만 옮긴다) · 날짜가 바뀌면 다른 줄
+  const bk2 = J(bk); bk2.visits[0].stay[0].cancelBy = '2026-11-21'; const o2 = A.alertsOf(A.normBook(bk2), TD, { chk: [k1] }).items.find(x => x.kind === 'cancel' && x.date === '2026-11-21');
+  sc.eq('(1212-C) 날짜가 바뀐 줄은 다른 줄 — 급함으로 돌아온다(숨기는 쪽이 아니라 드러내는 쪽)', [o2.cat, !o2.mv], ['urgent', true]);
+  const chkOnly = base.items.find(x => x.cat === 'chk');
+  sc.eq('(1212-C) 원래 확인 줄 · 모르는 열쇠는 아무 일 없음', [chkOnly ? A.alertsOf(bk, TD, { chk: [A.alKey(chkOnly)] }).items.filter(x => x.mv).length : 0, A.alertsOf(bk, TD, { chk: ['없는|열쇠'] }).n.urgent === base.n.urgent], [0, true]);
+  // 정리: 지난 날짜 + 지금 줄에 없는 것만 버림 · 앞날은 남김 · 상한
+  const live = base.items, old = 'cancel|2026-11-01|v|2026-11-01~cancel~0|abc', fut = 'lead|2026-12-31|v|2026-12-31~lead|abc';
+  sc.eq('(1212-C) 정리: 지금 있는 줄 · 앞날 열쇠는 남고, 지난 날의 사라진 열쇠만 버림', [A.chkPrune([k1, old, fut], live, TD)], [[k1, fut]]);
+  sc.eq('(1212-C) 정리: 지금 줄에 있으면 지난 날짜여도 남김(출석 미입력은 D+n 으로 계속 뜬다)', [A.chkPrune([c1k = A.alKey({ kind: 'batt', date: '2026-11-01', main: 'x', to: { batt: { d: '2026-11-01', k: 'fri' } } })], [{ kind: 'batt', date: '2026-11-01', main: 'x', to: { batt: { d: '2026-11-01', k: 'fri' } } }], TD).length, A.chkPrune([c1k], [], TD).length], [1, 0]);
+  const many = Array.from({ length: A.CHK_MAX + 5 }, (_, i) => 'k|2027-01-01|' + i);
+  sc.eq('(1212-C) 상한: 오래된 것부터 버려 CHK_MAX 개 · 이상한 글 · 중복은 거름', [A.chkNorm(many).length, A.chkNorm(many)[A.CHK_MAX - 1], A.chkNorm(['a b', 5, null, k1, k1, '가나'])], [A.CHK_MAX, 'k|2027-01-01|' + (A.CHK_MAX + 4), [k1]]);
+  sc.eq('(1212-C) 저장 칸: ui.chk — 있을 때만 · HB 도 교역자도(사람마다 자기 것) · 책 · absorb 는 모름', [J(A.normUi({ chk: [k1] }, false).chk), J(A.normUi({ chk: [k1] }, true).chk), 'chk' in A.normUi({}, false), 'chk' in A.normUi({ chk: [] }, true)], [[k1], [k1], false, false]);
+  // 교역자 판: 내 급함도 · 관리자와 같이 받은 급함도 내 옮김대로(내 칸) — HB 가 옮긴 것은 교역자 칸에 안 간다(ui 는 사람마다)
+  const G = A.alertsOf(bk, TD, { staff: 'pa', chk: [k1] }), G0 = A.alertsOf(bk, TD, { staff: 'pa' });
+  sc.eq('(1212-C) 교역자 판(나눠 받은 줄 포함)도 자기 옮김대로 · 안 옮긴 교역자는 그대로', [G0.items.some(x => x.cat === 'urgent' && x.hb && A.alKey(x) === k1), G.items.some(x => A.alKey(x) === k1 && x.cat === 'urgent'), G.items.filter(x => A.alKey(x) === k1).length <= 1], [true, false, true]);
+  // 화면 배선
+  const ui = HTML.slice(HTML.indexOf('function alRowOf('), HTML.indexOf('function alGo(x)'));
+  sc.eq('(1212-C) 화면: 길게 누름(0.45초) + 우클릭 + 움직이면 취소 + 딸려 온 누름 버림 + 미리보기 막음 + 저장은 saveUi 한 곳(책 · 서버 ✗)',
+    [/setTimeout\([^]*450\)/.test(ui), /addEventListener\('contextmenu'/.test(ui), /Math\.hypot\([^)]*\) > 8\) \{ clearTimeout/.test(ui), /AL\.held = false; AL\.eat = Date\.now\(\)/.test(ui), /function alMenu\(r, x, px, py\) \{\s*if \(vaNo\(\)\) return/.test(ui), /function alMove\(x\) \{\s*if \(vaNo\(\) \|\| !x\) return/.test(ui),
+     /saveUi\(\{ chk: keys \}\)/.test(ui), /saveBook|staffWrite|\.set\(|cloudSave/.test(ui)], [true, true, true, true, true, true, true, false]);
+  sc.eq('(1212-C) 화면: 급함 · 옮긴 확인 줄만 메뉴 · 알림 데이터에 chk 를 넘김 · 줄 글 막기(.arow 선택 · 콜아웃) · 판 안내 글',
+    [/x\.cat === 'urgent' \|\| \(x\.cat === 'chk' && x\.mv\)/.test(ui), /chk: UIS\.ui\.chk \|\| \[\] \}, over/.test(HTML), /\.arow\{-webkit-touch-callout:none;-webkit-user-select:none/.test(HTML), /길게 누르면 확인으로 옮길 수 있습니다/.test(HTML), /길게 눌러 되돌립니다/.test(HTML)], [true, true, true, true, true]);
 }
 
 sc.done();

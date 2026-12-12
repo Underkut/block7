@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1212-14';
+const APP_VERSION = 'v. 26-1212-15';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1634,6 +1634,19 @@ function monthEndOf(today, cut) { const y = +today.slice(0, 4), m = +today.slice
 function alEnd(c, today) { return c.m === 'weeks' ? addDays(sunOf(today), 7 * c.w - 1) : c.m === 'month' ? monthEndOf(today, c.cut) : c.d; }
 function alLabel(c) { return c.m === 'weeks' ? c.w + '주' : c.m === 'month' ? '이번 달까지 · ' + c.cut + '일부터 다음 달' : mdOf(c.d) + '까지'; }
 const ALERT_CATS = [['urgent', '급함'], ['busan', '부산'], ['bd', '분당'], ['chk', '확인']];
+/* 급함 → 확인 옮기기 (1212-C, HB 12/12 '챙길 것의 급함에 있는 항목들을 롱터치/우클릭 해서 4번째 알약인 확인으로 옮길 수 있게')
+   항목은 alertsOf 가 매번 계산하니 저장하는 것은 '옮긴 줄의 열쇠' 뿐 — 사람마다 자기 화면 취향 ui.chk (책 · 교역자 칸 absorb 가 아니다 → WRITE_FIELD · 규칙 그대로).
+   열쇠 = 갈래 | 날짜 | 가리키는 곳(고르기 칸 · 부산 일정 + 칸 · 광고 …) | 글 해시 — 글이나 날짜가 바뀐 줄은 다른 줄이라 급함으로 돌아온다(숨기는 쪽이 아니라 드러내는 쪽으로 틀림). */
+const CHK_MAX = 60;
+function alKey(x) {
+  const t = (x && x.to) || {}, g = t.pick ? String(t.pick) : t.visit ? t.visit + '~' + (t.col || '') + (t.i === undefined ? '' : '~' + t.i) : t.newvisit ? 'nv' + t.newvisit : t.ads ? 'ad' + t.ads : t.gs ? 'gs' + t.gs : t.batt ? 'ba' + t.batt.d + t.batt.k : '';
+  return (x.kind + '|' + x.date + '|' + g).replace(/[^\w|~.:-]/g, '_').slice(0, 80) + '|' + hashStr(String(x.main || ''));
+}
+function chkNorm(a) { return (Array.isArray(a) ? a : []).filter(x => typeof x === 'string' && /^[\w|~.:-]{1,100}$/.test(x)).filter((x, i, s) => s.indexOf(x) === i).slice(-CHK_MAX); }
+// 옮김 목록 정리 — 지금 계산된 줄(items)에 없고 날짜가 이미 지난 열쇠만 버린다(앞날 줄은 시트 · 예배팀을 아직 못 읽어 잠깐 안 보일 수 있어 남김)
+function chkPrune(keys, items, today) { const live = new Set((items || []).map(alKey)); return chkNorm(keys).filter(k => live.has(k) || !(k.split('|')[1] < today)); }
+// 옮기기 · 되돌리기(on = 옮김)
+function chkSet(keys, key, on) { const cur = chkNorm(keys).filter(k => k !== key); return chkNorm(on ? cur.concat(key) : cur); }
 // 숙소 미정이 급함이 되는 때 (1207-R R4 2-4, HB 12/7 '3주 안') — 부산 일정 날짜가 오늘부터 21일 안(오늘 포함, 그 날 포함). 그 밖은 예전처럼 '부산' 갈래
 const STAY_URGENT_D = 21;
 function staySoon(v, today) { return !!v && soonIn(v.date, today, STAY_URGENT_D); }
@@ -1722,7 +1735,8 @@ function alertsOf(book, today, o) {
   //   교역자 책은 hidePriv 를 거쳐 취소 기한 · 금액이 없으니 그 줄은 생기지 않는다.
   if (st && !o._hb) { const wk = new Set(vs.filter(v => v.who.includes(st)).map(v => visitSun(v.date))), seen = new Set(out.map(x => x.kind + '|' + x.date + '|' + x.main));
     if (wk.size) for (const x of alertsOf(book, today, Object.assign({}, o, { staff: '', _hb: 1, gs: null })).items) if (x.cat === 'urgent' && wk.has(visitSun(x.date)) && !seen.has(x.kind + '|' + x.date + '|' + x.main)) { seen.add(x.kind + '|' + x.date + '|' + x.main); out.push(Object.assign({ hb: true }, x)); } }
-  const rk = (x) => (x.up ? 1 : 0);   // 급함 안에서 올린 미정은 겹침 · 취소 기한 · 늦은 도착 아래(HB '나')
+  if (Array.isArray(o.chk) && o.chk.length) { const mv = new Set(o.chk); for (const x of out) if (x.cat === 'urgent' && mv.has(alKey(x))) { x.cat = 'chk'; x.mv = true; } }   // 사람이 급함 → 확인으로 옮긴 줄(1212-C) — 원래 갈래(from)는 그대로
+  const rk = (x) => (x.up && !x.mv ? 1 : 0);   // 급함 안에서 올린 미정은 겹침 · 취소 기한 · 늦은 도착 아래(HB '나')
   const items = out.map((x, k) => [x, k]).sort((a, b) => rk(a[0]) !== rk(b[0]) ? rk(a[0]) - rk(b[0]) : (a[0].date !== b[0].date ? (a[0].date < b[0].date ? -1 : 1) : evTKey(a[0].t) !== evTKey(b[0].t) ? (evTKey(a[0].t) < evTKey(b[0].t) ? -1 : 1) : a[1] - b[1])).map(x => x[0]);
   const n = {}; for (const [k] of ALERT_CATS) n[k] = items.filter(x => x.cat === k).length;
   return { from: today, to: end, toB: endB, toD: endD, items, n };
@@ -2081,7 +2095,8 @@ function normUi(o, staff) {
   const home = HOMES.includes(o.home) && !(staff && o.home === 'people') ? o.home : 'today';   // 처음 값: 모두 '오늘'(1212-T) — 이미 정해 둔 사람은 그대로(예전 처음 값 'last' · 'month:mine' 도 저장돼 있으면 유지)
   const al = normAl(o.al);   // 알림 판 기간(1117-Z 2b) — 있을 때만
   const gsk = staff ? [] : gsSkipNorm(o.gsk);   // 시트와 맞춰 보기에서 넘긴 줄(1121-G G4) — HB 만, 있을 때만
-  return Object.assign({ home, name: n ? { b: !!n.b, c: NAME_COLORS.includes(n.c) ? n.c : '', h: NAME_HLS.includes(n.h) ? n.h : '' } : { b: true, c: '', h: 'yellow' }, at: num(o.at) }, al ? { al } : {}, gsk.length ? { gsk } : {});
+  const chk = chkNorm(o.chk);   // 급함 → 확인으로 옮긴 줄 열쇠(1212-C) — 사람마다 자기 것(HB · 교역자 모두), 있을 때만
+  return Object.assign({ home, name: n ? { b: !!n.b, c: NAME_COLORS.includes(n.c) ? n.c : '', h: NAME_HLS.includes(n.h) ? n.h : '' } : { b: true, c: '', h: 'yellow' }, at: num(o.at) }, al ? { al } : {}, gsk.length ? { gsk } : {}, chk.length ? { chk } : {});
 }
 function homeTo(home) { if (!HOMES.includes(home) || home === 'last') return null; const [tab, mview] = home.split(':'); return mview ? { tab, mview } : { tab }; }
 // 글 안에서 내 이름 자리 [시작, 끝) — 앞뒤가 한글이면 다른 이름 · 낱말의 일부로 보고 건너뛴다
