@@ -74,7 +74,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
-  BS_SVC, bsSvcName, bsAttParse, bulkDayOk };`, ctx);
+  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -2021,6 +2021,24 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
   sc.eq('(73) 화면: 연필 오른쪽 수화기 · 번호는 읽기만(쓰기 없음) · 이 앱 어디에도 저장하지 않음 · tel / sms 링크',
     [/class="pe-ph" data-act="pcall"/.test(UI), /async function phoneLoad[\s\S]{0,600}?(\.set\(|\.update\(|localStorage|save\()/.test(UI), /href="tel:/.test(UI) && /href="sms:/.test(UI)], [true, false, true]);
+}
+
+// (74) 1212 출석 한꺼번에 — 초성 찾기 · 결석 저장 계획 · 미리 눌러 두지 않음 · 손짓 규칙 · 출석 탭 이름 가나다순
+{
+  sc.eq('(74) 초성 찾기 — 띄어쓰기 무시 · 가운데 든 것 · 글자 + 초성 섞기 · 한글 아닌 것은 글자 그대로',
+    [A.nameHit('김은지', 'ㄱㅇㅈ'), A.nameHit('김은지', 'ㅇㅈ'), A.nameHit('김은지', '김ㅇ'), A.nameHit('김은지', 'ㄴㅇ'), A.nameHit('김 은지', '김은 ㅈ'), A.nameHit('가온', '가온'), A.nameHit('가온', '가ㅇ'), A.nameHit('가온', 'ㅗ'), A.nameHit('Ann', 'an'), A.nameHit('가온', '')],
+    [true, true, true, false, true, true, true, false, true, true]);
+  sc.eq('(74) 쌍자음 찾기는 쌍자음 초성만 · 단자음은 쌍자음에 안 걸림', [A.nameHit('꿈나무', 'ㄲ'), A.nameHit('꿈나무', 'ㄱ'), A.nameHit('가온', 'ㄲ')], [true, false, false]);
+  const pres = [{ name: '가온', date: '2026-12-06', svc: '주일 2부' }], abss = [{ name: '나래', date: '2026-12-06', svc: '주일 1부', abs: true }];
+  const R = A.bulkAbsPlan(['가온', '나래', '다솜', '다솜 ', '라온'], '2026-12-06', 'sun', pres, abss, []);
+  sc.eq('(74) 결석 계획 — 이미 적힌 분(출석 · 결석)은 빼고 · 같은 분 두 번 ✗ · 예배는 출석과 같은 이름', [R.rows.map(r => r.name), R.skip.map(x => x.name + ':' + !!x.abs), R.rows.map(r => r.svc)], [['다솜', '라온'], ['가온:false', '나래:true'], ['주일 오전', '주일 오전']]);
+  const R2 = A.bulkAbsPlan(['가온'], '2026-12-06', 'date', [{ name: '가온', date: '2026-12-06', svc: '주일 2부' }], [], []);
+  sc.eq('(74) 날짜만 결석 — 그날 같은 분 출석이 있으면 막음(예배 칸 비면 그날 하루)', [R2.rows.length, R2.skip.map(x => x.name)], [0, ['가온']]);
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
+  sc.eq('(74) 화면: 미리 눌러 두지 않음(bulkTap 에 빈 pre) · 전체 선택 네모 · 접기는 이 기기에만 · 알약 touch-action:pan-y · 길게 누름 0.45초 · 우클릭 결석 · 찾기는 nameHit',
+    [/L\.st\[k\] = bulkTap\(k, \{\}, L\.st, c\.done\)/.test(UI), /data-act="bkall"/.test(UI), /save\(\{ bulkDnFold: shut \}\)/.test(UI), /\.bkp\{[^}]*touch-action:pan-y/.test(HTML), /const BK_HOLD = 450/.test(UI), /document\.addEventListener\('contextmenu'[\s\S]{0,400}bkAbsToggle/.test(UI), /nameHit\(n, L\.q\)/.test(UI), /CFG_FIELDS[^;]*bulkDnFold/.test(UI)],
+    [true, true, true, true, true, true, true, false]);
+  sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
 }
 
 sc.done();
