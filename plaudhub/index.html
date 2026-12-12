@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1212-3 -->
+<!-- PLAUDHUB v. 26-1212-5 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -221,9 +221,9 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1212-3";
+const APP_VERSION = "v. 26-1212-5";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1212-2';
+const HELPER_LATEST = 'h. 26-1212-3';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -932,23 +932,38 @@ const AI_PACKET = [
   '- story_about(이야기 대상): 그 성도와 나눈 이야기가 주로 다른 분에 관한 것이면 그분 이름을 그 기록에(글 목록). 그분 기록은 만들지 않고 person_name 에도 넣지 않는다(mentioned_people 에는 함께). 아니면 []. draft_markdown 기본 정보에도 \'이야기 대상: 이름\' 한 줄.',
   '- source 칸은 쓰지 않는다(앱이 채운다). 전사 원문을 packet 에 넣지 않는다.',
 ].join('\n');
-function aiSystem(guide) { const g = String(guide || '').trim(); return (g || AI_GUIDE) + '\n\n' + AI_PACKET; }
+/* (1212) 비심방 답 꼴 — 기본 제공 템플릿 02~09 에서 복사된 지침은 심방 노트 규격(hb-care.v1 · records · person_name)을 요구하지 않는다.
+   표지 = 지침 본문 첫 줄('목적: …')이 02~09 템플릿의 첫 줄과 같음(새 저장 칸 없이 잠근 본문 그대로 알아봄). 01 심방 · 기본 심방 지침 · HB 가 직접 쓴 지침은 늘 심방 꼴.
+   ⚠️ 비심방 초안은 packet 이 없고(null) 시트 대기함에 보내지 않는다 — pkValidate 를 부르지 말 것. */
+const AI_PLAIN = [
+  '# 답하는 꼴 (바꾸지 말 것)',
+  '반드시 JSON 하나로만 답한다: { "draft_markdown": 위 출력 구조를 그대로 따른 요약 글(마크다운) }.',
+  '- 위 지침의 출력 항목 번호 · 소제목을 그대로 쓴다. 녹음에 없는 항목은 지어내지 말고 \'언급 없음\' 또는 [확인 필요]로 둔다.',
+  '- 성도별 기록이나 다른 칸을 만들지 않는다. 전사 원문 전체를 옮겨 적지 않는다.',
+].join('\n');
+const PLAIN_MAX = 60000;
+const tplHead = t => String(t || '').split('\n').map(x => x.trim()).find(x => x) || '';
+function guideKind(text) { const h = tplHead(text); return h && GD_TEMPLATES.some(x => x.k !== 't01' && tplHead(x.t) === h) ? 'plain' : 'care'; }
+// 비심방 답 가벼운 검사 — 빈 글 · 너무 긴 글만(칸 자리 까닭만 돌려줌)
+function plainCheck(md) { const a = String(md == null ? '' : md).trim(); return !a ? ['draft_markdown — 빈 글'] : a.length > PLAIN_MAX ? ['draft_markdown — 너무 김(' + PLAIN_MAX + '자 안)'] : []; }
+function aiSystem(guide) { const g = String(guide || '').trim(); return (g || AI_GUIDE) + '\n\n' + (guideKind(g) === 'plain' ? AI_PLAIN : AI_PACKET); }
 // 보내는 말. meta = { id, n, t, d } · guide = HB 지침('' = 기본) · prev / fb = 다시 만들 때 앞 초안 · 고칠 점
 function aiMessages(meta, text, guide, prev, fb) {
   const m = meta || {}, head = ['녹음 ID: ' + m.id, '제목: ' + (m.n || '(제목 없음)'), '녹음 시각: ' + kstIso(m.t), '길이: ' + durLabel(m.d)].join('\n');
   const msgs = [{ role: 'system', content: aiSystem(guide) }, { role: 'user', content: head + '\n---\n전사문:\n' + String(text || '') }];
-  if (prev && fb) msgs.push({ role: 'assistant', content: JSON.stringify({ draft_markdown: prev.md, packet: prev.packet }) },
+  if (prev && fb) msgs.push({ role: 'assistant', content: JSON.stringify(guideKind(guide) === 'plain' ? { draft_markdown: prev.md } : { draft_markdown: prev.md, packet: prev.packet }) },
     { role: 'user', content: '목회자가 고칠 점 — 이 부분만 고치고 나머지는 그대로 두어, 전체를 같은 JSON 꼴로 다시:\n' + String(fb).slice(0, FB_MAX) });
   return msgs;
 }
 // 규격 검사에 걸렸을 때 한 번 더 — 받은 답 + 걸린 까닭
-function aiRetry(msgs, content, errs) {
-  return msgs.concat([{ role: 'assistant', content: String(content || '') }, { role: 'user', content: '심방 노트 앱이 이 packet 을 받지 못합니다. 아래만 고쳐 전체를 같은 JSON 꼴로 다시:\n- ' + (errs || []).slice(0, 12).join('\n- ') }]);
+function aiRetry(msgs, content, errs, plain) {
+  return msgs.concat([{ role: 'assistant', content: String(content || '') }, { role: 'user', content: (plain ? '이 답을 받지 못합니다.' : '심방 노트 앱이 이 packet 을 받지 못합니다.') + ' 아래만 고쳐 전체를 같은 JSON 꼴로 다시:\n- ' + (errs || []).slice(0, 12).join('\n- ') }]);
 }
 // 받은 글 → { ok, md, packet } — source 는 우리가 아는 값으로 채운다(녹음 ID · 시각 · 길이를 AI 가 틀리지 않게)
-function aiParse(content, meta) {
+function aiParse(content, meta, plain) {
   const a = String(content || ''); let o;
   try { o = JSON.parse(a); } catch (_) { const i = a.indexOf('{'), j = a.lastIndexOf('}'); try { o = JSON.parse(a.slice(i, j + 1)); } catch (e) { return { ok: false, err: '답이 JSON 이 아닙니다' }; } }
+  if (plain) { if (!o || typeof o !== 'object' || typeof o.draft_markdown !== 'string') return { ok: false, err: '답에 draft_markdown 칸이 없습니다' }; return { ok: true, md: o.draft_markdown.trim(), packet: null, kind: 'plain' }; }
   if (!o || typeof o !== 'object' || typeof o.draft_markdown !== 'string' || !o.draft_markdown.trim() || !o.packet || typeof o.packet !== 'object' || Array.isArray(o.packet)) return { ok: false, err: '답에 draft_markdown · packet 칸이 없습니다' };
   const m = meta || {}, p = Object.assign({}, o.packet);
   p.schema_version = PK_VERSION;
@@ -1023,13 +1038,152 @@ function gdPut(settings, g) {
   if (n === GD_BASE_NAME || cur.some(x => x.id !== id && x.n === n)) return { list: cur, err: '\'' + n + '\' 이름의 지침이 이미 있습니다' };
   const v = { id, n, kw: kwtOf(g.kw) }, i = cur.findIndex(x => x.id === id);
   if (i < 0 && cur.length >= GD_MAX) return { list: cur, err: '지침은 ' + (GD_MAX + 1) + '개(기본 포함)까지입니다' };
-  return { list: i < 0 ? cur.concat([v]) : cur.map(x => (x.id === id ? v : x)), err: '' };
+  const low = new Set(v.kw.map(w => w.toLowerCase())), others = cur.map(x => (x.id !== id && x.kw.some(w => low.has(w.toLowerCase())) ? { id: x.id, n: x.n, kw: x.kw.filter(w => !low.has(w.toLowerCase())) } : x));   // 같은 키워드는 한 지침에만
+  return { list: i < 0 ? others.concat([v]) : others.map(x => (x.id === id ? v : x)), err: '' };
 }
 function gdDel(settings, id) { return gdList(settings).filter(g => g.id !== id); }
 // 한 칸 위로(dir -1) · 아래로(+1) — 맨 위가 키워드 겹칠 때 먼저
 function gdMove(settings, id, dir) {
   const l = gdList(settings), i = l.findIndex(g => g.id === id), j = i + (dir < 0 ? -1 : 1);
   if (i < 0 || j < 0 || j >= l.length) return l; const t = l[i]; l[i] = l[j]; l[j] = t; return l;
+}
+/* ---------- (1212) 기본 제공 지침 템플릿 9종 — HB 가 GPT 와 만든 분류별 요약 지침(PLAUD 맞춤 요약 템플릿과 같은 것) ----------
+   본문은 지시문 원문 그대로(줄이거나 바꾸지 말 것). 계정에는 두지 않고 코드에만 — HB 가 [추가] 를 누르면 더한 지침(cfg/g_…, 잠근 글)으로 복사된다.
+   이름 = 번호 포함 그대로(gd 이름 20자 안). 한 번 더하면 그 지침은 HB 것 — 고쳐도 이 원문은 그대로 남는다. 이미 같은 이름이 있으면 더하지 않는다(gdPut 이 막음). */
+const GD_TEMPLATES = [
+  { k: 't01', n: '01 심방·목양 기록', t: `목적: 성도 심방·목양 대화를 다음 심방에도 연결할 수 있는 정확한 비공개 기록으로 요약한다.
+원칙: 원문에 근거한 내용만 작성한다. 상대방의 감정·신앙 상태·건강을 진단하거나 단정하지 않는다. 화자·대상자 식별이 불명확하면 [확인 필요]. 민감한 개인사는 후속 돌봄에 꼭 필요한 범위로 최소화한다. 신뢰를 깨뜨릴 수 있는 세세한 발언을 불필요하게 재현하지 않는다.
+출력:
+1. 기본 정보: 날짜·시간·장소(확인될 때만), 심방 유형, 대화 참여자/식별 상태
+2. 핵심 요약: 3~5문장
+3. 주요 대화: 주제별 사실과 직접 요청을 구분해 정리
+4. 기도제목: 대상·내용·긴급도(실제로 언급된 경우에만)
+5. 약속·후속 돌봄: 누가 무엇을 언제까지 할지, 결정/제안 구분
+6. 이전 심방에서 확인할 사항: 이번 대화에서 언급된 과거 기록만 정리; 외부 기록에 접근하지 않았다면 비교했다고 주장하지 말 것
+7. 다음 심방 질문: 실제 대화에서 이어지는 확인 질문 최대 5개
+8. 미확인 사항: 이름·날짜·약속·해석상 불확실한 부분
+끝에 '저장 대상 성도 확인 필요 여부'를 표시한다. 다른 성도의 기록과 병합하거나 Google Drive에 자동 저장했다고 주장하지 않는다.` },
+  { k: 't02', n: '02 설교 LIVE 분석', t: `목적: 장시간 설교·한영 통역 녹음을 설교의 신학적 흐름을 보존한 연구용 노트로 만든다.
+원칙: 원어와 번역 발언을 구분하고 같은 내용을 중복 요약하지 않는다. 설교자가 말하지 않은 신학적 결론을 만들어 넣지 않는다. 성경 인용은 개역개정/NKJV의 정확한 문장인지 외부 대조 없이 확정하지 말고 [본문 대조 필요]로 표시한다. 성경 장절·인명·지명은 특히 검증한다. 원어는 들린 표현과 가능한 한글 독음을 기록하되 불확실하면 표시한다.
+출력:
+1. 설교 정보: 날짜, 설교자, 제목, 성경 본문(확인된 내용만)
+2. 핵심 메시지: 한 문장 + 5줄 요약
+3. 전개 흐름: 도입→본문 해석→신학적 주장→복음 연결→적용 순서; 주요 논지를 시간 순서로
+4. 본문별 핵심 해석: 장절, 설명, 원문 확인 필요 여부
+5. 핵심 명제 최대 5개: 실제 설교에 근거하여 정리
+6. 대표 표현 최대 2개: 직접 발언이면 짧게 인용, 의역이면 명시
+7. 적용·기도제목: 개인/교회/나라와 부흥 연결이 실제 언급된 경우
+8. 암송 후보 3~5곳: 장절만 제시; 원문 검증 없이 성경 구절 전문을 작성하지 않음
+9. 신학적·전사상 확인 필요사항
+원고 전체의 축약본이지 원문 전체 번역본이 아님을 분명히 한다.` },
+  { k: 't03', n: '03 기도회·중보기도', t: `목적: 기도회 및 공동기도 녹음에서 반복을 줄이면서 기도의 내용과 영적 흐름을 보존한다.
+원칙: 기도자가 실제로 언급한 기도제목과 배경만 추출한다. 개인적 계시·예언·정치적 판단 등은 기도자의 발언임을 분명히 하고 사실로 단정하지 않는다. 동일 의미의 표현은 묶되 강조점은 보존한다. 성도 개인의 민감한 기도제목은 공개용 문서에서 식별할 수 없게 정리한다.
+출력:
+1. 날짜·인도자·기도회 종류(확인된 경우)
+2. 전체 영적 흐름: 3~5문장
+3. 핵심 기도제목 3~7개: 각 제목, 녹음에 근거한 내용 2~3문장, 대표 핵심어
+4. 기도 배경이 되는 성경 본문·표현: 직접 언급된 경우만
+5. 나라와 부흥을 위한 연결: 실제 대화의 논지에 부합하는 확장 가능성은 [제안] 표기
+6. 공동기도용 압축 기도문: 2~3문단, '~하소서' 문체, 중복·과도한 세부사항 최소화
+7. 확인 필요: 인명·본문·사실 확인 항목
+원문 요약과 새로 작성한 기도문은 반드시 명확히 구분한다.` },
+  { k: 't04', n: '04 교역자·사역팀 회의', t: `목적: 교역자회의, 예배팀·운영팀·학교 회의를 실행 가능한 회의록으로 정리한다.
+원칙: 발언, 제안, 합의, 최종 결정, 보류를 혼동하지 않는다. 담당자·기한을 임의 배정하지 않는다. 변경된 일정은 기존안과 최종안을 분리한다. 시간은 24시간제로, 날짜는 가능한 YYYY-MM-DD로 쓴다. 발언자가 불확실하면 [화자 확인 필요]라고 쓴다.
+출력:
+1. 회의 개요: 날짜·주제·참석자(확인된 범위)
+2. 핵심 요약: 결정 중심 3~6줄
+3. 안건별 논의: 배경→주요 의견→최종 상태(결정/검토/보류)
+4. 결정사항 표: 내용 / 근거 / 담당자 / 기한
+5. 실행 체크리스트: 우선순위·담당·기한·선행 조건
+6. 미결·추가 확인사항
+7. 이전 회의 대비 변화: 녹음에 실제 언급된 경우만
+8. 보고·공지에 옮길 간단 요약 5줄
+예배위원, 주일 1~3부, LL, Encounter, Revived, 연탄 나눔, 베리타스 등의 명칭을 정확히 보존한다.` },
+  { k: 't05', n: '05 예배 PD·현장 점검', t: `목적: 예배 준비·진행 현장의 사건, 대응, 기술적 후속조치를 재발방지용 점검 보고서로 만든다.
+원칙: 문제 사실/담당 부서의 현장 대응/PD 대응/추가 조사 필요를 구별한다. 관찰하지 않은 원인을 단정하지 않는다. 상황이 정상이라고 확인된 항목을 장애로 기록하지 않는다. 확인된 시각, 장비, 팀, 대체 인력을 정확히 적는다.
+출력:
+1. 예배 정보: 날짜, 부·예배 종류, 담당 PD(확인된 경우)
+2. 종합 운영 평가: 잘된 점/위험요소/우선 조치
+3. 타임라인: 발생 시각→사건→현장 대응→현재 상태
+4. 이슈별 분석 표: 번호 / 부서·장비 / 현상 / 즉시 조치 / 원인(확인·추정 구분) / 영향 / 후속 담당·기한
+5. 사전 체크·커뮤니케이션 개선: 음향·조명·영상·싱어·안내 등
+6. 다음 예배까지의 우선 실행 과제 3~5개
+7. 확인되지 않은 사항
+예: 무선마이크 끊김, 대체 마이크, ETC 프리셋, 영상 테스트 시각 협의 등은 해당 녹음에서 언급될 때만 반영한다.` },
+  { k: 't06', n: '06 방송·조명 기술 상담', t: `목적: 방송·음향·조명·영상 장비 상담 내용을 유지보수와 재점검이 가능한 기술 기록으로 요약한다.
+원칙: 장비명·모델·채널·수치·시각·설정값을 가능한 한 원문대로 보존한다. 전문 용어를 익숙한 다른 단어로 멋대로 바꾸지 않는다. 현상, 원인 가설, 실제 확인, 조치 결과를 구분한다. 안전과 장비 손상 위험이 있는 작업은 전문가 확인이 필요한 단계로 표시한다.
+출력:
+1. 대상 장비·장소·상담 일시
+2. 문제 증상 및 재현 조건
+3. 진단 과정: 확인된 사실과 추정 원인 분리
+4. 실시한 조치: 순서·설정·담당자·결과
+5. 아직 하지 않은 조치·주의사항
+6. 다음 점검 체크리스트: 우선순위 포함
+7. 준비물·부품·견적·구매처: 언급된 경우만
+8. 추가 확인할 모델명·규격·수치
+페이더, DMX, ETC, 디밍, 무선채널, 안테나, 큐시트 등 용어를 정확히 표기한다.` },
+  { k: 't07', n: '07 재정·정산·행정', t: `목적: 교회·학교의 정산, 지출결의, 입금·미지급, 품목 확인 통화를 근거 중심의 행정 기록으로 만든다.
+원칙: 날짜·금액·통화 단위·계정·품목·수량을 정확히 옮긴다. 금액이 흐릿하면 임의 계산하지 말고 [금액 확인 필요]. 실제 입금·결제 여부를 말한 사람의 진술과 통장 확인 사실로 구분한다. 계좌번호·개인정보는 공유용 결과에서 최소화한다.
+출력:
+1. 요약: 무슨 정산·지출 건인지
+2. 사실 확인 표: 날짜 / 항목 / 수량·단가 / 총액 / 지급·입금 상태 / 근거
+3. 숫자 검산: 계산 가능한 항목만 계산, 불일치는 별도 표시
+4. 결정·승인·보류사항
+5. 필요 증빙·누락 자료
+6. 후속 과제: 담당자·기한(명시된 경우)
+7. 지출결의 초안에 필요한 정보: 제목, 구입일, 품목, 금액, 사유, 입금 정보 중 확인된 것만
+8. 미확인 사항
+'요청됨', '예정', '지급 완료' 같은 상태를 엄격히 구별한다.` },
+  { k: 't08', n: '08 일정 조율·짧은 통화', t: `목적: 1~30분 통화와 일상 대화에서 실제로 필요한 일정·약속·준비사항만 빠르게 추출한다.
+원칙: 긴 회의록을 억지로 만들지 않는다. 단순 안부나 사담에는 불필요한 후속 과제를 만들지 않는다. 통화 녹음일을 약속 날짜와 혼동하지 않는다. 상대적인 날짜(내일, 다음 주)는 기준 날짜가 확인되는 경우에만 실제 날짜로 환산한다. 시간은 24시간제, 변경된 시간은 최종 확정값과 이전 제안을 구분한다.
+출력:
+1. 한 줄 결론
+2. 합의된 일정: 날짜·요일·시각·장소·관련자·확정 여부
+3. 준비물·사전 연락·예약 여부
+4. 사람별 약속·후속 조치
+5. 아직 확정되지 않은 사항
+6. 캘린더 등록용 제안 문구(사용자가 승인하기 전 실제로 등록했다고 말하지 않음)
+7. 별도 기록이 불필요한 사담이면 '기록할 결정사항 없음'과 핵심 대화 요지 1~2줄만 적는다.
+사용자가 정한 특별 일정 제목이나 종일 일정 등록 규칙을 임의로 변경하지 않는다.` },
+  { k: 't09', n: '09 선택: 베리타스 강의·교사회의', t: `목적: 베리타스 초등 Bible·중등 기독교 역사/철학 수업 및 교사회의를 교육자료로 정리한다.
+원칙: 교사 발언·학생 질문·AI의 추가 설명을 구분한다. 학생 실명·평가 등 개인 정보는 최소화한다. 한영 강의·통역 중복은 통합하되 논지와 질문의 맥락은 보존한다. 성경 인용은 확인되지 않으면 [본문 대조 필요]라고 표시한다.
+출력:
+1. 수업 정보: 날짜·과목·학년·주제
+2. 핵심 학습 목표 3~5개
+3. 시간 흐름에 따른 강의 개요
+4. 중요한 개념·인물·연표·성경 본문
+5. 교사 설명과 학생 질문·답변
+6. 오개념 또는 확인이 필요한 사실
+7. 복습 질문 5개와 서술형 평가 후보 3개(녹음 내용을 바탕으로 한 새 제안이라고 표시)
+8. 교사 후속 업무와 다음 수업 준비사항
+교사회의 녹음이라면 수업 요약 대신 안건·결정·담당·기한 중심으로 정리한다.` },
+];
+// 지침 관리 화면에 보일 템플릿 줄 — 이미 같은 이름의 지침이 있으면 added(더 못 더함)
+function gdTplList(settings) { const have = new Set(gdList(settings).map(g => g.n)); return GD_TEMPLATES.map(x => ({ k: x.k, n: x.n, added: have.has(x.n) })); }
+// 템플릿 하나를 더한 지침으로 — { g: { id, n, kw: [] }, text, list, err }. 이름이 겹치거나 자리가 없으면 err(gdPut 규칙 그대로)
+function gdTplAdd(settings, key, id) {
+  const x = GD_TEMPLATES.find(y => y.k === key); if (!x) return { err: '없는 템플릿입니다' };
+  const r = gdPut(settings, { id, n: x.n, kw: [] }); if (r.err) return { err: r.err };
+  return { g: { id, n: x.n, kw: [] }, text: x.t, list: r.list, err: '' };
+}
+/* (1212) 키워드별 템플릿 — 새 저장 칸 없이 지침의 연결 키워드(gd[].kw)를 그대로 쓴다. 같은 키워드는 한 지침에만 연결(guideFor 가 헷갈리지 않게). */
+function kwStrip(list, kw) { const lc = cleanKw(kw).toLowerCase(); return list.map(g => (g.kw.some(w => w.toLowerCase() === lc) ? { id: g.id, n: g.n, kw: g.kw.filter(w => w.toLowerCase() !== lc) } : g)); }
+// 이 키워드가 연결된 지침 id — 없으면 '' (= 기본 심방 지침)
+function kwTplOf(settings, kw) { const lc = cleanKw(kw).toLowerCase(), g = lc && gdList(settings).find(x => x.kw.some(w => w.toLowerCase() === lc)); return g ? g.id : ''; }
+// 키워드에 지침을 연결 — target: '' · 'guide'(기본) = 연결 해제 · 'g_…' = 내 지침 · 'tpl:t02' = 기본 제공 템플릿(내 지침에 없으면 잠근 본문으로 더함 → add { id, text })
+// → { list, add, gid, err }. 다른 지침에 있던 같은 키워드는 뺀다
+function kwTplPlan(settings, kw, target, newId) {
+  const c = cleanKw(kw), base = gdList(settings); if (!c) return { list: base, add: null, gid: '', err: '빈 키워드입니다' };
+  let list = kwStrip(base, c), add = null, gid = '';
+  if (target && target !== GD_BASE) {
+    if (/^tpl:/.test(target)) {
+      const x = GD_TEMPLATES.find(y => y.k === target.slice(4)); if (!x) return { list: base, add: null, gid: '', err: '없는 템플릿입니다' };
+      const have = list.find(g => g.n === x.n);
+      if (have) gid = have.id; else { const r = gdTplAdd({ gd: list }, x.k, newId); if (r.err) return { list: base, add: null, gid: '', err: r.err }; list = r.list; gid = newId; add = { id: newId, text: r.text }; }
+    } else if (list.some(g => g.id === target)) gid = target; else return { list: base, add: null, gid: '', err: '없는 지침입니다' };
+    list = list.map(g => (g.id === gid ? { id: g.id, n: g.n, kw: kwtOf(g.kw.concat([c])) } : g));
+  }
+  return { list, add, gid, err: '' };
 }
 
 /* ---------- (1206-2) 단계마다 푸시 알림 — 도우미 · 계기판이 단계를 바꾼 그 자리에서 알림 서버(wallet-functions/src/plaudpush.js)에
@@ -1084,9 +1238,9 @@ var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS
   KDF_IT, KEY_CHECK, TXT_MAX, PASS_MIN, b64e, b64d, deriveKey, encText, decText, newKdf, checkKey, unlockKey, bytesLabel, workSizes,
   TABS, tabOf, inTab, selectable, titleRest, hhmm, dayKey, dayLabel, LONG_SEC, GONE_CAP, gonePlan, locateTxt,
   stripMd, isPName, PLAUD_WAIT_MS, plaudWaitUntil, waitPlaud, looksStuck,
-  AI_URL, DR_ST, DR_LEASE_MS, DRAFT_MAX, GUIDE_MAX, FB_MAX, AI_KEY_RE, INBOX_TAB_NAME, PK_VERSION, INBOX_COLS, aiOf, aiModels, AI_NEED, PRICE_MAX, priceOf, aiModelFor, monthKey, MONTH_RE, useOf, fieldKey, useWrite, useView, usdLabel, krwLabel, tokLabel, useLine, RULES_OLD, MAC_NEW, AI_GUIDE, AI_PACKET, aiSystem,
+  AI_URL, DR_ST, DR_LEASE_MS, DRAFT_MAX, GUIDE_MAX, FB_MAX, AI_KEY_RE, INBOX_TAB_NAME, PK_VERSION, INBOX_COLS, aiOf, aiModels, AI_NEED, PRICE_MAX, priceOf, aiModelFor, monthKey, MONTH_RE, useOf, fieldKey, useWrite, useView, usdLabel, krwLabel, tokLabel, useLine, RULES_OLD, MAC_NEW, AI_GUIDE, AI_PACKET, AI_PLAIN, PLAIN_MAX, guideKind, plainCheck, aiSystem,
   aiMessages, aiRetry, aiParse, aiErr, drAuto, drTake, inboxRow, inboxHas, drLabel,
-  RES, RES_DEFAULT, resOf, resLabel, resPlan, PUSH_URL, PUSH_KINDS, PUSH_FRAG, pushFrag, pushEv, pushOffOf, NEW_PUSH_MS, NEW_CAP, newPushes, GD_BASE, GD_BASE_NAME, GD_MAX, GD_NAME, GD_ID_RE, gdName, gdList, gdAll, gdOf, gdHit, guideFor, gdAsk, gdNewId, gdPut, gdDel, gdMove };
+  RES, RES_DEFAULT, resOf, resLabel, resPlan, PUSH_URL, PUSH_KINDS, PUSH_FRAG, pushFrag, pushEv, pushOffOf, NEW_PUSH_MS, NEW_CAP, newPushes, GD_BASE, GD_BASE_NAME, GD_MAX, GD_NAME, GD_ID_RE, gdName, gdList, gdAll, gdOf, gdHit, guideFor, gdAsk, gdNewId, gdPut, gdDel, gdMove, GD_TEMPLATES, gdTplList, gdTplAdd, kwTplOf, kwTplPlan };
 </script>
 
 <header class="top">
@@ -1407,6 +1561,7 @@ async function gFetch(tok, url, body) {
 async function drApprove(id) {
   if (DEMO) return toast('미리보기에서는 넣지 않습니다');
   const D = DRAFT[id]; if (!D || S.apBusy) return;
+  if (D.kind === 'plain' || !D.packet) return toast('심방 기록이 아닌 요약입니다\n심방 노트 대기함에는 보내지 않습니다');
   S.apBusy = true; renderPane();
   try {
     const cfg = await FB.db.collection('users').doc(FB.user.uid).collection('data').doc('care').get();
@@ -1459,6 +1614,29 @@ async function guideSave(reset) {
     toast('\'' + gdName(P.n) + '\' 지침을 저장했습니다 (잠가서)\n' + (P.kw.size ? '키워드 ' + [...P.kw].join(' · ') + ' 녹음은 이 지침으로' : '연결 키워드 없음 — 고를 때만 씁니다'));
     guideList();
   } catch (e) { toast('저장하지 못했습니다\n' + (e.message || '')); }
+}
+// (1212) 기본 제공 템플릿 한 장을 내 지침으로 더하기 — 본문 먼저(잠가서) → 이름 목록. 같은 이름이 있으면 gdPut 이 막음
+async function guideTplAdd(key) {
+  if (DEMO) return toast('미리보기에서는 저장하지 않습니다');
+  const k = devKey(); if (!k) return toast('전사 글 암호를 먼저 넣어 주세요');
+  const r = gdTplAdd(S.settings, key, gdNewId(Date.now(), Math.random())); if (r.err) return toast(r.err);
+  try { const e = await encText(k, r.text); await base().collection('cfg').doc(r.g.id).set({ c: e.c, iv: e.iv, v: 1 });
+    if (!(await saveSettings({ gd: r.list }))) { await base().collection('cfg').doc(r.g.id).delete().catch(() => { }); return; }
+    toast('\'' + r.g.n + '\' 지침을 더했습니다 (잠가서)\n연결 키워드는 고치기에서 정합니다'); renderPane();
+  } catch (e) { toast('더하지 못했습니다\n' + (e.message || '')); }
+}
+// (1212) 키워드에 템플릿 고르기 — 템플릿이 내 지침에 없으면 본문(잠근 글) 먼저 → 이름 · 연결 키워드 목록
+async function kwTplSet(w, target) {
+  if (DEMO) { toast('미리보기에서는 저장하지 않습니다'); return renderPane(); }
+  const newId = gdNewId(Date.now(), Math.random()), r = kwTplPlan(S.settings, w, target, newId);
+  if (r.err) { toast(r.err); return renderPane(); }
+  const k = r.add ? devKey() : null; if (r.add && !k) { toast('전사 글 암호를 먼저 넣어 주세요'); return renderPane(); }
+  try {
+    if (r.add) { const e = await encText(k, r.add.text); await base().collection('cfg').doc(r.add.id).set({ c: e.c, iv: e.iv, v: 1 }); }
+    if (!(await saveSettings({ gd: r.list }))) { if (r.add) await base().collection('cfg').doc(r.add.id).delete().catch(() => { }); return; }
+    const g = r.list.find(x => x.id === r.gid);
+    toast(g ? '\'' + w + '\' → ' + g.n + (r.add ? '\n템플릿을 내 지침에 더했습니다 (잠가서)' : '') + '\n다음 초안부터 이 지침으로' : '\'' + w + '\' → 심방 지침 (기본)');
+  } catch (e) { toast('저장하지 못했습니다\n' + (e.message || '')); renderPane(); }
 }
 async function guideDel() {
   const P = S.pane; if (!P || P.kind !== 'guide' || P.base || P.isNew) return;
@@ -1727,11 +1905,17 @@ function renderPane() {
   if (P.kind === 'menu') {
     const s = settings();
     title = '설정';
+    const tplSel = w => { const cur = kwTplOf(S.settings, w), mine = gdList(S.settings), tp = gdTplList(S.settings).filter(x => !x.added);
+      return '<select class="field" data-kwtpl="' + esc(w) + '" style="margin:0;flex:1;min-width:0" aria-label="' + esc(w) + ' 템플릿"><option value=""' + (cur ? '' : ' selected') + '>심방 지침 (기본)</option>'
+        + (mine.length ? '<optgroup label="내 지침">' + mine.map(g => '<option value="' + esc(g.id) + '"' + (cur === g.id ? ' selected' : '') + '>' + esc(g.n) + '</option>').join('') + '</optgroup>' : '')
+        + (tp.length ? '<optgroup label="기본 제공 템플릿 (고르면 내 지침에 더함)">' + tp.map(x => '<option value="tpl:' + esc(x.k) + '">' + esc(x.n) + '</option>').join('') + '</optgroup>' : '') + '</select>'; };
+    const kwDraft = list => (list.length ? list.map(w => '<div class="opt kwrow" style="gap:8px;align-items:center"><button class="chip kd" data-act="kwdel" data-k="kw" data-w="' + esc(w) + '">' + esc(w) + '<span class="x">×</span></button><span class="msg" style="margin:0">→</span>' + tplSel(w) + '</div>').join('') : '<div class="chips"><span class="msg">없음 — 초안은 직접 고른 것만</span></div>')
+      + '<div style="display:flex;gap:8px"><input class="field" id="kw-in-kw" maxlength="' + KW_LEN + '" placeholder="예: 심방" style="margin:0"><button class="btn ghost" data-act="kwadd" data-k="kw">더하기</button></div>';
     const kwBox = (k, list, ph, none) => '<div class="chips">' + (list.length ? list.map(w => '<button class="chip' + (k === 'kw' ? ' kd' : ' kt') + '" data-act="kwdel" data-k="' + k + '" data-w="' + esc(w) + '">' + esc(w) + '<span class="x">×</span></button>').join('') : '<span class="msg">' + none + '</span>') + '</div>'
       + '<div style="display:flex;gap:8px"><input class="field" id="kw-in-' + k + '" maxlength="' + KW_LEN + '" placeholder="' + ph + '" style="margin:0"><button class="btn ghost" data-act="kwadd" data-k="' + k + '">더하기</button></div>';
     body = '<h3>키워드 — 제목에 있으면 저절로 고름</h3><div class="msg">긴 회의도 빼지 않습니다 — 목록에서 눌러 넣고 뺍니다. 같은 말은 한쪽에만 둡니다(둘 다 걸리면 초안까지).</div>'
-      + '<h3 class="kh"><span class="mdd">초안까지 자동</span></h3><div class="msg">전사 뒤 AI 초안까지 저절로 만듭니다(아래 \'AI 초안\' 의 저절로가 켜져 있을 때).</div>' + kwBox('kw', s.kw, '예: 심방', '없음 — 초안은 직접 고른 것만')
-      + '<h3 class="kh"><span class="mdt">전사까지만 자동</span></h3><div class="msg">전사만 하고 초안은 만들지 않습니다(필요하면 줄의 ⋯ › 초안 만들기).</div>' + kwBox('kwt', s.kwt, '예: 회의', '없음')
+      + '<h3 class="kh"><span class="mdd">초안까지 자동</span></h3><div class="msg">전사 뒤 AI 초안까지 저절로 만듭니다(아래 \'AI 초안\' 의 저절로가 켜져 있을 때). 키워드마다 오른쪽 칸에서 어느 템플릿(지침)으로 만들지 고릅니다 — 고르지 않으면 심방 지침입니다.</div>' + kwDraft(s.kw)
+      + '<h3 class="kh"><span class="mdt">전사까지만 자동</span></h3><div class="msg">전사만 하고 초안은 만들지 않습니다 — 그래서 템플릿은 고르지 않습니다(필요하면 줄의 ⋯ › 초안 만들기).</div>' + kwBox('kwt', s.kwt, '예: 회의', '없음')
       + '<h3>목록 기간</h3><div class="chips">' + DAY_CHOICES.map(d => '<button class="chip' + (d === s.days ? ' sel' : '') + '" data-act="days" data-d="' + d + '">' + d + '일</button>').join('') + '</div>'
       + '<h3>전사 모델</h3>' + MODELS.map(m => { const x = speedsOf(Object.values(S.macs))[m.id];
         return '<div class="opt' + (m.id === s.model ? ' sel' : '') + '" data-act="model" data-m="' + m.id + '"><span class="r"></span><span>' + esc(m.label) + ' · ' + m.mb + 'MB<small>' + esc(m.note) + (x ? ' · 잰 빠르기: ' + esc(perMinLabel(x)) : '') + '</small></span></div>'; }).join('')
@@ -1781,12 +1965,13 @@ function renderPane() {
       if (dr === 'fail') body += '<div class="msg bad">초안을 만들지 못했습니다: ' + esc(j.dre || '') + '</div>';
       if (dr === 'sent') body += '<div class="msg ok">✓ 심방 노트 \'' + esc(INBOX_TAB_NAME) + '\' 에 넣었습니다 — 심방 노트에서 열어 확인하고 저장합니다.</div>';
       if (D) body += '<div class="vmeta">' + esc(D.model || '') + ' · ' + esc(kstLabel(D.at, now())) + (D.gd ? ' · 지침 ' + esc(D.gd) : '') + (D.fb ? ' · 고칠 점 반영' : '') + '</div><div class="vtext">' + esc(D.md) + '</div>'
-        + '<details class="pk"><summary>시트로 갈 묶음 (hb-care.v1)</summary><div class="code">' + esc(JSON.stringify(D.packet, null, 2)) + '</div></details>';
+        + (D.kind === 'plain' ? '<div class="msg">심방 기록이 아닌 요약(템플릿 답 꼴)이라 심방 노트 대기함에는 보내지 않습니다 — 글을 복사해 쓰세요.</div>'
+          : '<details class="pk"><summary>시트로 갈 묶음 (hb-care.v1)</summary><div class="code">' + esc(JSON.stringify(D.packet, null, 2)) + '</div></details>');
       else if (P.err && dr !== 'fail') body += '<div class="msg bad">' + esc(P.err) + '</div>';
       else if (P.loading) body += '<div class="msg">여는 중…</div>';
       body += '<h3>고칠 점</h3><div class="msg">적은 것만 고쳐 다시 만듭니다. 비워 두고 누르면 처음부터 다시 만듭니다.</div><textarea class="field ta" id="dr-fb" maxlength="' + FB_MAX + '" placeholder="예: 우선순위는 이번주로 · 할 일 두 번째는 빼 주세요">' + esc(P.fb || '') + '</textarea>';
       foot = '<button class="btn ghost" data-act="drre" data-id="' + esc(P.id) + '">다시 만들기</button>'
-        + (D && dr === 'ok' ? '<button class="btn" data-act="drok" data-id="' + esc(P.id) + '"' + (S.apBusy ? ' disabled' : '') + '>' + (S.apBusy ? '넣는 중…' : '승인 — 대기함에 넣기') + '</button>' : '');
+        + (D && dr === 'ok' && D.kind !== 'plain' ? '<button class="btn" data-act="drok" data-id="' + esc(P.id) + '"' + (S.apBusy ? ' disabled' : '') + '>' + (S.apBusy ? '넣는 중…' : '승인 — 대기함에 넣기') + '</button>' : '');
     }
   } else if (P.kind === 'guides') {   // (1128 ①) 지침 목록 — 기본(심방) + 더한 지침, 키워드에 따라 고름
     const L = gdAll(S.settings), ex = L.length - 1;
@@ -1797,7 +1982,11 @@ function renderPane() {
         + (!g.base && i > 1 ? '<button class="act" data-act="gdup" data-id="' + esc(g.id) + '" title="위로 — 키워드가 겹치면 위쪽 지침이 먼저" aria-label="위로">↑</button>' : '')
         + '<button class="act" style="color:var(--ac)" data-act="gdedit" data-id="' + esc(g.id) + '">고치기</button></div>').join('')
       + (!devKey() ? '<div class="msg" style="margin-top:10px">지침을 열고 고치려면 이 기기에 전사 글 암호를 한 번 넣어야 합니다.</div><div class="pairbox"><button class="btn ghost" data-act="lockpane">암호 넣기</button></div>' : '')
-      + '<details class="pk"><summary>늘 덧붙는 답 꼴 (어느 지침이든 · 고칠 수 없음 — 심방 노트 앱이 읽는 규격)</summary><div class="code">' + esc(AI_PACKET) + '</div></details>';
+      + '<details class="pk"><summary>늘 덧붙는 답 꼴 (심방 지침 · 직접 만든 지침 — 심방 노트 앱이 읽는 규격)</summary><div class="code">' + esc(AI_PACKET) + '</div></details>'
+      + '<details class="pk"><summary>템플릿 02~09 에서 더한 지침의 답 꼴 (심방 기록 아님 — 시트 대기함에 안 보냄)</summary><div class="code">' + esc(AI_PLAIN) + '</div></details>';
+    if (devKey()) body += '<h3>기본 제공 템플릿 9종</h3><div class="msg">눌러서 내 지침으로 더합니다. 더한 뒤에는 고치기에서 본문 · 연결 키워드를 바꿀 수 있습니다. 답 꼴은 어느 지침이든 위 고정 규격이 덧붙습니다.</div>'
+      + gdTplList(S.settings).map(x => '<div class="opt gdrow"><span class="grow">' + esc(x.n) + '</span>'
+        + (x.added ? '<span class="msg">더함</span>' : '<button class="act" style="color:var(--ac)" data-act="gdtpl" data-tk="' + esc(x.k) + '"' + (ex >= GD_MAX ? ' disabled' : '') + '>더하기</button>') + '</div>').join('');
     foot = ex < GD_MAX && devKey() ? '<button class="btn" data-act="gdedit" data-id="new">지침 더하기</button>' : '';
   } else if (P.kind === 'guide') {   // (P4 · 1128 ①) 지침 하나 — 이름 · 연결 키워드(더한 지침만) · 본문
     title = P.base ? '심방 지침 (기본)' : P.isNew ? '새 지침' : '지침 — ' + esc((gdOf(S.settings, P.id) || {}).n || '');
@@ -1814,7 +2003,8 @@ function renderPane() {
           + '<h3>본문</h3>'; }
       body += (P.base ? '<div class="msg" style="margin-top:8px">' + (P.custom ? '지금: 고친 지침' : '지금: 처음 지침(v2.2)') + '</div>' : P.isNew ? '<div class="msg">심방 처음 지침(v2.2)을 바탕으로 넣어 두었습니다 — 고쳐 적어 주세요.</div>' : '')
         + '<textarea class="field ta big" id="gd-tx" maxlength="' + GUIDE_MAX + '">' + esc(P.text) + '</textarea>'
-        + '<details class="pk"><summary>늘 덧붙는 답 꼴 (고칠 수 없음 — 심방 노트 앱이 읽는 규격)</summary><div class="code">' + esc(AI_PACKET) + '</div></details>';
+        + (guideKind(P.text) === 'plain' ? '<details class="pk"><summary>덧붙는 답 꼴 (템플릿 02~09 — 고칠 수 없음 · 시트 대기함에 안 보냄)</summary><div class="code">' + esc(AI_PLAIN) + '</div></details>'
+          : '<details class="pk"><summary>늘 덧붙는 답 꼴 (고칠 수 없음 — 심방 노트 앱이 읽는 규격)</summary><div class="code">' + esc(AI_PACKET) + '</div></details>');
       foot = (P.base && P.custom ? '<button class="btn ghost" data-act="gdreset">처음 지침으로</button>' : '') + (!P.base && !P.isNew ? '<button class="btn ghost" style="color:var(--bad)" data-act="gddel">지우기</button>' : '') + '<button class="btn" data-act="gdsave">저장</button>';
     }
   } else if (P.kind === 'gdpick') {   // (1128 ①) 키워드에 안 걸린 녹음 — 어느 지침으로 초안을 만들까
@@ -2119,6 +2309,7 @@ document.addEventListener('click', e => {
     case 'drok': return drApprove(d.id);
     case 'guidepane': return guideList();
     case 'gdedit': return guideOpen(d.id);
+    case 'gdtpl': return guideTplAdd(d.tk);
     case 'gdkw': { const P = guideKeep(); if (!P || P.kind !== 'guide') return; if (P.kw.has(d.w)) P.kw.delete(d.w); else P.kw.add(d.w); return renderPane(); }
     case 'gdup': return saveSettings({ gd: gdMove(S.settings, d.id, -1) });
     case 'gddel': return guideDel();
@@ -2137,7 +2328,9 @@ document.addEventListener('click', e => {
     case 'skipsel': return skipSel();
     case 'kwadd': { const k = d.k === 'kwt' ? 'kwt' : 'kw', inp = $('#kw-in-' + k), r = kwAdd(S.settings, k, inp && inp.value); if (r.err) return toast(r.err);
       saveSettings({ [k]: r.list }); toast('\'' + cleanKw(inp.value) + '\' 을 더했습니다\n제목에 있으면 저절로 ' + (k === 'kw' ? '골라 초안까지' : '골라 전사까지만') + ' 합니다'); return; }
-    case 'kwdel': { const k = d.k === 'kwt' ? 'kwt' : 'kw'; saveSettings({ [k]: removeKw(settings()[k], d.w) }); return toast('\'' + d.w + '\' 을 뺐습니다'); }
+    case 'kwdel': { const k = d.k === 'kwt' ? 'kwt' : 'kw', patch = { [k]: removeKw(settings()[k], d.w) };
+      if (kwTplOf(S.settings, d.w)) patch.gd = kwTplPlan(S.settings, d.w, '', '').list;   // 연결된 템플릿도 풀기(지침 본문은 그대로)
+      saveSettings(patch); return toast('\'' + d.w + '\' 을 뺐습니다'); }
     case 'usepane': return openPane({ kind: 'use' });
     case 'krwsave': return aiSave({ krw: aiNum(($('#ai-krw') || {}).value) }, '환율을 적었습니다');
     case 'days': return saveSettings({ days: +d.d });
@@ -2159,6 +2352,7 @@ function aiSave(patch, msg) {
   Object.assign(next, patch); return saveSettings({ ai: next }).then(ok => { if (ok && msg) toast(msg); });
 }
 document.addEventListener('change', e => { const t = e.target; if (!t) return;
+  if (t.dataset && t.dataset.kwtpl != null && t.tagName === 'SELECT') return kwTplSet(t.dataset.kwtpl, t.value);
   if (t.id === 'ai-auto') return aiSave({ auto: t.value }, t.value ? '저절로 · 첫 초안 모델: ' + t.value + '\n다음 초안부터 씁니다' : '저절로 · 첫 초안 모델을 비웠습니다\n초안을 만들지 않습니다');
   if (t.id === 'ai-big') return aiSave({ big: t.value }, t.value ? '다시 만들기 모델: ' + t.value : '다시 만들기 모델을 비웠습니다\n저절로 · 첫 초안 모델을 씁니다');
   if (t.id === 'ai-krw') return aiSave({ krw: aiNum(t.value) }, '환율을 적었습니다');

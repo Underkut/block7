@@ -719,7 +719,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉙ 도우미: 소식 쓰기 403 → 새 칸(aik · aim) 빼고 한 번 더 + 알림 · 사용량 403 → 알림만', [J(A.MAC_NEW), /tryFull && r\.status === 403\) \{ const r2 = await commit\(\[slimW\(\)\]\)/.test(HELPER) && /del: PH\.MAC_NEW/.test(HELPER), /r\.status === 403 \? PH\.RULES_OLD/.test(HELPER), /st\.rulesOld \|\| st\.useWarn \? PH\.RULES_OLD/.test(HELPER)], [['aik', 'aim'], true, true, true]);
   sc.eq('㉙ 도우미: 기록에 사용량 숫자 · 글을 남기지 않음', /log\([^)]*useOf|log\([^)]*usage/.test(HELPER), false);
   sc.eq('㉙ 계기판: 맨 위 금액 줄(단가 없으면 메뉴로) · 사용량 판(OpenAI Usage 안내) · 옛 \'백 원 남짓\' 어림 없음', [/data-act="' \+ \(uv\.miss\.length \? 'menu' : 'usepane'\)/.test(HTML), /정확한 금액은 OpenAI Usage 화면/.test(HTML), /백 원 남짓/.test(HTML)], [true, true, false]);
-  sc.eq('㉙ 계기판 메뉴: 모델 두 칸 · 권장 표시만(고르는 것은 HB) · 키워드 두 칸', [/id="ai-' \+ k \+ '"/.test(HTML) && /pick\('auto', a\.auto, '모델 — 저절로 · 첫 초안'/.test(HTML) && /pick\('big', a\.big, '모델 — 다시 만들기/.test(HTML), /' — 권장'/.test(HTML), /kwBox\('kw', s\.kw/.test(HTML) && /kwBox\('kwt', s\.kwt/.test(HTML)], [true, true, true]);
+  sc.eq('㉙ 계기판 메뉴: 모델 두 칸 · 권장 표시만(고르는 것은 HB) · 키워드 두 칸', [/id="ai-' \+ k \+ '"/.test(HTML) && /pick\('auto', a\.auto, '모델 — 저절로 · 첫 초안'/.test(HTML) && /pick\('big', a\.big, '모델 — 다시 만들기/.test(HTML), /' — 권장'/.test(HTML), /kwDraft\(s\.kw\)/.test(HTML) && /id="kw-in-kw"/.test(HTML) && /data-act="kwadd" data-k="kw"/.test(HTML) && /kwBox\('kwt', s\.kwt/.test(HTML)], [true, true, true]);
 }
 // ㉚ (1128 ①) 지침 여럿 — 키워드에 따라 다른 지침 · 예전 지침 하나는 '심방' 기본으로 그대로 이어짐
 {
@@ -910,6 +910,58 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const keysIn = [...new Set([...A.AI_PACKET.matchAll(/"([a-z_]+)":/g)].map(m => m[1]))].filter(k => k !== 'draft_markdown' && k !== 'packet');   // 둘은 묶음 바깥 겉꼴
   const unknown = keysIn.filter(k => { const r = rec({}), p = pk(r); if (k in p || k in r || k in p.event || k in r.actions[0]) return false; r[k] = []; return C.pkValidate(p).some(e => e.includes("'" + k + "'")); });
   sc.eq('㉟ 답 꼴에 나온 칸 이름을 심방 노트 규격이 모두 안다(모르는 칸 오류 없음)', unknown, []);
+}
+// ㊱ (1212) 기본 제공 지침 템플릿 9종 — 번호 이름 · 원문 그대로 · 더하기 규칙
+{
+  const T = A.GD_TEMPLATES, ids = T.map(x => x.k);
+  sc.eq('㊱ 템플릿 9종 · 이름이 번호로 시작 · 이름 20자 안 · 본문이 목적: 으로 시작', [T.length, T.every((x, i) => x.n.startsWith('0' + (i + 1) + ' ') && x.n.length <= A.GD_NAME && x.t.startsWith('목적: ') && x.t.length < A.GUIDE_MAX), new Set(ids).size], [9, true, 9]);
+  sc.eq('㊱ 첫 · 끝 템플릿 이름 그대로', [T[0].n, T[8].n], ['01 심방·목양 기록', '09 선택: 베리타스 강의·교사회의']);
+  const E = { gd: [] }, r = A.gdTplAdd(E, 't02', 'g_tpl0001');
+  sc.eq('㊱ 더하기 — 이름 · 키워드 없음 · 본문 원문 · 목록에 들어감', [r.err, r.g.n, r.g.kw.length, r.text === T[1].t, r.list.map(g => g.id).join(',')], ['', '02 설교 LIVE 분석', 0, true, 'g_tpl0001']);
+  const S2 = { gd: r.list };
+  sc.eq('㊱ 이미 더한 템플릿은 added · 또 더하면 알림', [A.gdTplList(S2).filter(x => x.added).map(x => x.k).join(','), A.gdTplAdd(S2, 't02', 'g_tpl0002').err !== '', A.gdTplAdd(E, 'tXX', 'g_tpl0003').err !== ''], ['t02', true, true]);
+  let cur = { gd: [] }; for (let i = 0; i < 9; i++) { const q = A.gdTplAdd(cur, T[i].k, 'g_tpl00' + (10 + i)); if (!q.err) cur = { gd: q.list }; }
+  sc.eq('㊱ 아홉 개 모두 더해짐 · 연결 키워드 없으니 저절로 고르지 않음(심방 지침 그대로)', [cur.gd.length, A.guideFor({ n: '2026-12-01 지어낸 통화' }, null, cur), A.gdAsk({ n: '지어낸 통화' }, cur)], [9, 'guide', true]);
+  const dup = A.gdPut({ gd: [{ id: 'g_old0001', n: '03 기도회·중보기도', kw: [] }] }, { id: 'g_tpl0099', n: '03 기도회·중보기도', kw: [] });
+  sc.eq('㊱ 같은 이름의 지침이 이미 있으면 막음', dup.err !== '', true);
+}
+// ㊲ (1212) 키워드별 템플릿 — 설정 · 변경 · 해제 · 중복 연결 방지 · 템플릿 자동 더하기 · guideFor
+{
+  const T = A.GD_TEMPLATES, rec = n => ({ n });
+  let st = { kw: ['심방', '설교'], kwt: ['회의'], gd: [] };
+  const p1 = A.kwTplPlan(st, '설교', 'tpl:t02', 'g_kwt00001');
+  sc.eq('㊲ 템플릿을 고르면 내 지침에 잠근 본문으로 더하고 키워드를 연결', [p1.err, p1.add && p1.add.id, p1.add && p1.add.text === T[1].t, p1.list.map(g => g.n + ':' + g.kw.join('/')).join('|')], ['', 'g_kwt00001', true, '02 설교 LIVE 분석:설교']);
+  st = { kw: st.kw, kwt: st.kwt, gd: p1.list };
+  sc.eq('㊲ 연결된 키워드 → 그 템플릿으로 · 다른 제목은 심방(기본)', [A.kwTplOf(st, '설교'), A.guideFor(rec('12-01 설교 말씀'), null, st), A.guideFor(rec('12-01 통화'), null, st), A.kwTplOf(st, '심방')], ['g_kwt00001', 'g_kwt00001', 'guide', '']);
+  const p2 = A.kwTplPlan(st, '심방', 'tpl:t02', 'g_kwt00002');
+  sc.eq('㊲ 이미 더한 템플릿은 또 더하지 않고 그 지침에 이어 연결', [p2.err, p2.add, p2.gid, p2.list.length, p2.list[0].kw.join('/')], ['', null, 'g_kwt00001', 1, '설교/심방']);
+  const p3 = A.kwTplPlan({ gd: p2.list }, '설교', 'tpl:t05', 'g_kwt00003'), s3 = { gd: p3.list };
+  sc.eq('㊲ 키워드를 다른 템플릿으로 바꾸면 이전 지침에서는 빠짐(한 키워드는 한 지침에만)', [p3.list.map(g => g.n.slice(0, 2) + ':' + g.kw.join('/')).join('|'), A.guideFor(rec('설교 12-01'), null, s3), A.guideFor(rec('심방 12-01'), null, s3)], ['02:심방|05:설교', 'g_kwt00003', 'g_kwt00001']);
+  const p4 = A.kwTplPlan(s3, '설교', '', ''), p5 = A.kwTplPlan(s3, '설교', 'guide', '');
+  sc.eq('㊲ 해제(빈 값 · 기본) → 연결 없음 · 심방 지침 · 지침 본문은 목록에 그대로', [A.guideFor(rec('설교 12-01'), null, { gd: p4.list }), p4.list.length, A.kwTplOf({ gd: p5.list }, '설교')], ['guide', 2, '']);
+  sc.eq('㊲ 대소문자 · 없는 템플릿 · 없는 지침', [A.kwTplOf({ gd: [{ id: 'g_kwt00001', n: 'x', kw: ['Bible'] }] }, 'bible'), A.kwTplPlan(st, '설교', 'tpl:t99', 'g_kwt00009').err !== '', A.kwTplPlan(st, '설교', 'g_nope0001', '').err !== ''], ['g_kwt00001', true, true]);
+  const q = A.gdPut({ gd: [{ id: 'g_kwt00001', n: 'A', kw: ['설교', '통화'] }] }, { id: 'g_kwt00002', n: 'B', kw: ['설교'] });
+  sc.eq('㊲ 지침 고치기에서 같은 키워드를 걸면 다른 지침에서 빠짐', q.list.map(g => g.n + ':' + g.kw.join('/')).join('|'), 'A:통화|B:설교');
+}
+// ㊳ (1212) 비심방 답 꼴 — 템플릿 02~09 에서 온 지침 = 요약 글만 · 01 · 기본 · 직접 만든 지침 = 심방 꼴 그대로 · 시트 대기함 제외
+{
+  const T = A.GD_TEMPLATES, meta = { id: ID('a'), n: '2026-12-01 지어낸 모임', t: 1764547200, d: 600 };
+  sc.eq('㊳ 02~09 본문 = 비심방 · 01 · 기본(빈 글) · 직접 쓴 글 = 심방', [T.slice(1).every(x => A.guideKind(x.t) === 'plain'), A.guideKind(T[0].t), A.guideKind(''), A.guideKind('내가 쓴 지침\n목적: 다름')], [true, 'care', 'care', 'care']);
+  sc.eq('㊳ 앞 빈 줄 · 끝 공백이 있어도 알아봄 · 첫 줄을 고치면 심방으로 돌아감', [A.guideKind('\n  ' + T[1].t + '  \n'), A.guideKind(T[1].t.replace('목적:', '목표:'))], ['plain', 'care']);
+  const sp = A.aiSystem(T[2].t), sc1 = A.aiSystem(T[0].t), sb = A.aiSystem('');
+  sc.eq('㊳ 시스템 글: 비심방은 요약 꼴만(packet · hb-care 없음) · 심방 · 기본은 AI_PACKET', [sp.endsWith(A.AI_PLAIN), /hb-care\.v1|person_name|records/.test(sp.slice(T[2].t.length)) , sc1.endsWith(A.AI_PACKET), sb.endsWith(A.AI_PACKET)], [true, false, true, true]);
+  const ok = A.aiParse(JSON.stringify({ draft_markdown: '## 요약\n지어낸 내용', packet: { x: 1 } }), meta, true);
+  sc.eq('㊳ 비심방 답 읽기 — md 만 · packet null · kind plain', [ok.ok, ok.md, ok.packet, ok.kind], [true, '## 요약\n지어낸 내용', null, 'plain']);
+  sc.eq('㊳ 비심방 답: draft_markdown 없음 · JSON 아님 → 실패 · 심방 읽기는 그대로(packet 없으면 실패)', [A.aiParse('{"a":1}', meta, true).ok, A.aiParse('죄송합니다', meta, true).ok, A.aiParse('{"draft_markdown":"x"}', meta).ok], [false, false, false]);
+  sc.eq('㊳ 가벼운 검사 — 빈 글 · 공백뿐 · 너무 긴 글만 걸림', [A.plainCheck('요약').length, A.plainCheck('  \n').length, A.plainCheck('').length, A.plainCheck('가'.repeat(A.PLAIN_MAX + 1)).length, A.plainCheck('가'.repeat(A.PLAIN_MAX)).length], [0, 1, 1, 1, 0]);
+  const m1 = A.aiMessages(meta, '지어낸 전사', T[1].t, { md: '앞 초안', packet: null }, '둘째 줄 짧게');
+  sc.eq('㊳ 다시 만들기(비심방) — 앞 초안은 draft_markdown 만 돌려줌', [JSON.parse(m1[2].content), m1[0].content.endsWith(A.AI_PLAIN)], [{ draft_markdown: '앞 초안' }, true]);
+  sc.eq('㊳ 다시 시도 글: 비심방은 심방 노트 말 없이', [A.aiRetry([], 'x', ['a'], true)[1].content.includes('심방 노트'), A.aiRetry([], 'x', ['a'])[1].content.includes('심방 노트')], [false, true]);
+  const HELPER = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8'), dO = /async function draftOne[\s\S]*?\n}\n/.exec(HELPER)[0];
+  sc.eq('㊳ 도우미: 비심방이면 심방 규격(pkValidate · 불러오기)을 안 쓰고 plainCheck · kind 를 잠근 초안에 적음', [/const plain = PH\.guideKind\(guide\) === 'plain'/.test(dO), /plain \? null : st\.CARE/.test(dO), /plain \? PH\.plainCheck\(p\.md\) : care\.pkValidate\(p\.packet\)/.test(dO), /kind: plain \? 'plain' : 'care'/.test(dO)], [true, true, true, true]);
+  const dA = /async function drApprove[\s\S]*?\n}\n/.exec(HTML)[0];
+  sc.eq('㊳ 계기판: 비심방 초안은 승인 단추 없음 · 승인 함수도 시트 앞에서 막음 · 이유 글', [/D\.kind !== 'plain' \? '<button class="btn" data-act="drok"/.test(HTML), dA.indexOf("D.kind === 'plain'") > 0 && dA.indexOf("D.kind === 'plain'") < dA.indexOf('gToken()'), /심방 기록이 아닌 요약\(템플릿 답 꼴\)이라 심방 노트 대기함에는 보내지 않습니다/.test(HTML)], [true, true, true]);
+  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1212-3)', A.HELPER_LATEST, 'h. 26-1212-3');
 }
 
 sc.done();
