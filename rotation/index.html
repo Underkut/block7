@@ -912,7 +912,8 @@ table.tsheet td.wsm button,table.grid td.wsm button{outline:1px dashed var(--war
 ul.wtx li{position:relative;padding-left:14px;margin:0 0 6px}ul.wtx li::before{content:'';position:absolute;left:2px;top:.78em;width:4px;height:4px;border-radius:50%;background:var(--bs)}
 .wclamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}.wclamp p.wtx,.wclamp ul.wtx li{margin-bottom:0}
 .wmore{font-size:13px;color:var(--bs);padding:2px 0}
-.wnm{font-weight:600}.wask{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
+.wnm{font-weight:600}.wnm.wfind{background:rgba(236,178,40,.3);border-radius:3px}.wnm.wcur{background:rgba(236,178,40,.75)}
+.wfbar{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line2);border-radius:999px;padding:4px 8px 4px 14px;margin:0 0 10px;box-shadow:0 2px 8px rgba(0,0,0,.12)}.wfbar b{font-weight:600}.wfbar span{flex:1;font-size:12.5px;color:var(--tx3)}.wfbar button{font-size:18px;line-height:1;padding:2px 10px;color:var(--tx)}.wask{background:var(--hl);color:inherit;border-radius:3px;padding:0 1px}
 .wflash{animation:wfl 1.4s ease-out}@keyframes wfl{0%{background:rgba(236,178,40,.45)}100%{background:transparent}}
 .wnone{font-size:13px;color:var(--tx3);padding:12px 0 0;margin:0}
 .wnums{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:13.5px;color:var(--tx2);padding:12px 0 0;font-variant-numeric:tabular-nums}.wnums b{color:var(--tx);font-weight:600;margin-left:3px}
@@ -7549,10 +7550,22 @@ function chWksShow(el) { const w = el && el.querySelector('.chwks'), b = w && w.
   const L = b.getBoundingClientRect().left - w.getBoundingClientRect().left + w.scrollLeft, R = L + b.offsetWidth; if (L < w.scrollLeft + 8) w.scrollLeft = Math.max(0, L - 24); else if (R > w.scrollLeft + w.clientWidth - 8) w.scrollLeft = R - w.clientWidth + 24; }
 function chGoName(nm) {
   const P = S.pane; if (!P) return; P.all = true; renderPane();
-  const el = [...document.querySelectorAll('#pane .wnm')].find(x => x.dataset.nm === nm); if (!el) return;
-  const quiet = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const host = document.querySelector('#pane .chwrep'); if (!host) return;
+  const els = [...document.querySelectorAll('#pane .wnm')].filter(x => x.dataset.nm === nm); if (!els.length) return;
+  // 찾기 막대(1212): 같은 이름을 모두 칠하고 이전 · 다음으로 넘는다 — 다시 그리면 사라진다
+  const bar = document.createElement('div'); bar.className = 'wfbar'; bar.innerHTML = `<b></b><span></span><button data-act="chfn" data-d="-1" aria-label="이전">‹</button><button data-act="chfn" data-d="1" aria-label="다음">›</button><button data-act="chfx" aria-label="찾기 닫기">×</button>`;
+  host.prepend(bar); els.forEach(x => x.classList.add('wfind')); P.find = { nm, i: -1, els };
+  chFindStep(1);
+}
+function chFindStep(d) {
+  const F = S.pane && S.pane.find; if (!F) return; const n = F.els.length;
+  F.i = F.i < 0 ? (d > 0 ? 0 : n - 1) : (F.i + d + n) % n;
+  F.els.forEach((x, k) => x.classList.toggle('wcur', k === F.i));
+  const bar = document.querySelector('#pane .wfbar'); if (bar) { bar.querySelector('b').textContent = F.nm; bar.querySelector('span').textContent = (F.i + 1) + ' / ' + n; }
+  const el = F.els[F.i], quiet = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   el.scrollIntoView({ block: 'center', behavior: quiet ? 'auto' : 'smooth' }); el.classList.remove('wflash'); void el.offsetWidth; el.classList.add('wflash');
 }
+function chFindEnd() { const F = S.pane && S.pane.find; if (!F) return; F.els.forEach(x => x.classList.remove('wfind', 'wcur')); const bar = document.querySelector('#pane .wfbar'); if (bar) bar.remove(); S.pane.find = null; }
 function paneCh(P, t) {
   const ok = CH.st === 'ok', cp = !ok && !CH.sent && !P.login && CH.cp, D = ok ? CH : cp;   // cp = 교회 로그인 없이 보는 사본(⑨-3b)
   const cpBar = cp ? `<div class="alert chcp"><b class="rd">업데이트 멈춤</b> · ${esc(gsAgoU(cp.at))}<br><span class="tiny rd">${CH.st === 'err' ? esc(String(CH.err || '').split('\n')[0]) + ' — 다시 읽어 주세요' : CH.st === 'busy' ? '교회 보고서에서 새로 읽는 중입니다' : '<span class="admc" data-ph="이흥배">관리자</span>에게 문의'}</span>
@@ -7613,6 +7626,8 @@ function chClick(t, d) {
   if (d.act === 'chwk') { chWk(+d.i); return true; }
   if (d.act === 'chall') { P.all = !P.all; renderPane(); return true; }
   if (d.act === 'chnm') { chGoName(d.nm); return true; }
+  if (d.act === 'chfn') { chFindStep(+d.d); return true; }
+  if (d.act === 'chfx') { chFindEnd(); return true; }
   if (d.act === 'chlogin') { P.login = true; renderPane(); return true; }
   if (d.act === 'chatt') { S.pane = { kind: 'mat', id: 'att', jump: 'at-s1', filt: {}, more: {}, n: 30 }; renderPane(); const el = $('#pane'); if (el) el.scrollTop = 0; return true; }
   return false;
