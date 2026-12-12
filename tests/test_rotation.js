@@ -4619,4 +4619,39 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
 { const v = HTML.slice(HTML.indexOf("async function chVerify"), HTML.indexOf("// 이어받았음 / 되돌리기"));
   sc.eq('1208-E 로그인 성공 → 코드 칸 놓고 카드 다시 그림', [/chBlurCode\(\); ccLoad\(true\); await chLoad\(true\); laterRender\(\);/.test(v), /function chBlurCode\(\) \{[^}]*'ch-code'[^}]*blur\(\)/.test(v)], [true, true]); }
 
+// (1212-N) 부산 '지금' 화면 · 한 줄 시간표(HB 12/12 시안 C · 첨부 그림) — 오늘 부산인가 · 묶음 날짜 · 지난 / 지금 / 다음 · 지금 예배 섬기는 분. 이름은 모두 지어낸 것
+{
+  const cn = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(cn);
+  vm.runInContext(m[1] + ';this.M = { nowModel, nowVisit, nowSvc, mtTlDays, mtSecDate, mtDocModel, mtDemo, gsDemo, gsReadTeam, gsReadServe, gsJoin, gsWeek, normBook };', cn);
+  const M = cn.M, J = x => JSON.parse(JSON.stringify(x));
+  const tl = M.mtDocModel(M.mtDemo('mtl'), {});
+  const td = M.gsDemo('bteam', '2026-12'), sd = M.gsDemo('bserve', '2026-12');
+  const team = M.gsJoin([M.gsReadTeam(td.values, td.merges, '2026-12')]), serve = M.gsJoin([M.gsReadServe(sd.values, sd.merges, '2026-12')]);
+  const book = M.normBook({ people: [{ id: 'p1', name: '예시갑', at: 1 }, { id: 'p2', name: '예시을', at: 1 }], visits: [{ id: 'v|2026-12-13', who: ['p1'], days: '금토일', at: 1 }] });
+  const nm = (d, hm, pid) => M.nowModel({ book, pid: pid || 'p1', today: d, hm, tl, team, serve });
+  sc.eq('(1212-N) 오늘 부산인가 — 내가 든 일정의 머무는 날만(금 · 토 · 주일) · 다른 분 · 월요일 · 사람 모름 = 없음',
+    [!!nm('2026-12-11', '20:00'), !!nm('2026-12-12', '15:40'), !!nm('2026-12-13', '10:50'), !!nm('2026-12-13', '10:50', 'p2'), !!nm('2026-12-14', '09:00'), !!M.nowVisit(book, '', '2026-12-13')],
+    [true, true, true, false, false, false]);
+  sc.eq('(1212-N) 묶음 날짜 = 그 주말(토요일 · 주일 · 이름 모르면 없음) · 주일엔 그날', [M.mtSecDate('토요일', '2026-12-10'), M.mtSecDate('주일', '2026-12-10'), M.mtSecDate('기타', '2026-12-10'), M.mtSecDate('주일', '2026-12-13'), M.mtSecDate('토요일', '2026-12-13')],
+    ['2026-12-12', '2026-12-13', '', '2026-12-13', '2026-12-12']);
+  const st = (d, hm) => M.mtTlDays(tl, d, hm).map(x => x.st.map(c => (c || '-')[0]).join(''));
+  sc.eq('(1212-N) 한 줄 시간표: 토 15:40 = 토요일 지난 · 지금 · 다음, 주일 묶음 모두 다음 / 주일 11시 = 토요일 모두 지난 · 10:40 지금 / 평일 = 모두 다음 / 토 9시(시작 전) = 모두 다음',
+    [st('2026-12-12', '15:40'), st('2026-12-13', '11:00'), st('2026-12-09', '12:00'), st('2026-12-12', '09:00')],
+    [['pcnnn', 'nnnnn'], ['ppppp', 'ppcnn'], ['nnnnn', 'nnnnn'], ['nnnnn', 'nnnnn']]);
+  const a = nm('2026-12-12', '15:40'), b = nm('2026-12-12', '08:00'), f = nm('2026-12-11', '20:30'), s2 = nm('2026-12-13', '10:50'), s7 = nm('2026-12-13', '07:00');
+  sc.eq('(1212-N) 크게 펼칠 일: 토 15:40 = 지금 · 15:30 기도회 / 토 8시 = 다음 · 10:00 / 금요일 = 오늘 묶음 없음 → 다음 묶음(토요일) · 펼칠 일 없음',
+    J([a.ci, a.head, a.items[a.ci].title, b.ci, b.head, f.ahead, f.sec.date, f.ci]), [1, '지금 · 15:30', '오벧에돔 기도회 @대예배실', 0, '다음 · 10:00', true, '2026-12-12', -1]);
+  sc.eq('(1212-N) 지금 예배(시작 60분 전 ~ 100분 뒤 · 가까운 것): 주일 10:50 = 2부 · 07:00 = 없음 · 금 20:30 = 금요 · 토요일 = 없음',
+    [s2.svc && s2.svc.label, s2.svc && s2.svc.started, s7.svc, f.svc && /^금요/.test(f.svc.label), a.svc], ['주일 2부', true, null, true, null]);
+  const w = M.gsWeek(team, serve, '2026-12-13'), at = hm => { const x = M.nowSvc(w, '2026-12-13', hm); return x ? x.k : ''; };
+  sc.eq('(1212-N) 1부 · 2부 사이: 7:20 = 1부 · 9:39 = 1부(2부는 60분 전부터) · 9:40 = 2부(가까움) · 12:20 = 2부 · 12:21 = 없음 · 17:00 = LL',
+    [at('07:20'), at('09:39'), at('09:40'), at('12:20'), at('12:21'), at('17:00')], ['1', '1', '2', '2', '', 'L']);
+  sc.eq('(1212-N) 섬기는 분: 예배위원(크게) · 예배팀(작게) 따로 — 역할 이름 여덟 갈래', [s2.svc.serve.map(p => p.role), s2.svc.team.map(p => p.role).slice(0, 2), s2.svc.serve.every(p => p.names.length > 0)],
+    [['합독', '안내', '헌금', '광고'], ['예배 인도', '싱어'], true]);
+  const ui = HTML.slice(HTML.indexOf('function paneNow() {'), HTML.indexOf('function nowClick(t, d) {'));
+  sc.eq('(1212-N) 화면: 판단은 nowModel 한 곳 · 아무것도 쓰지 않음 · × 와 전체 보기 둘 · 미리보기만 시각 흉내 · 교역자도 누름',
+    [/nowModel\(/.test(HTML.slice(HTML.indexOf('function nowOf() {'), HTML.indexOf('function nowOpen() {'))), /saveBook|staffWrite|\.set\(/.test(ui), /xBtn/.test(ui), /data-act="nowall" data-k="mtl"/.test(ui) && /data-act="nowall" data-k="bserve"/.test(ui),
+     /const NOW_AT = DEMO \?/.test(HTML), /S\.pane\.kind === 'now'\) return true/.test(HTML), /'chout', 'nowopen', 'bview'/.test(HTML)], [true, false, true, true, true, true, true]);
+}
+
 sc.done();

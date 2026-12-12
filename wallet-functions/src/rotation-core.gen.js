@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1212-5';
+const APP_VERSION = 'v. 26-1212-6';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3617,6 +3617,48 @@ function mtNow(m, ymd, hm) {
 }
 // 바로가기 줄 — 묶음 안 일마다 시각(없으면 짧은 이름)
 function mtJumps(sec) { return ((sec && sec.items) || []).map((it, i) => ({ i, l: it.t || mtShort(it.title, 6) || String(i + 1) })); }
+
+/* ---- 한 줄 시간표 · 부산 '지금' 화면 (1212-N, HB 12/12 시안 C) ----
+   타임라인 문서의 묶음(토요일 · 주일)에 그 주말 날짜를 붙이고 일마다 지난 · 지금 · 다음을 정한다 — 사역 자료 타임라인 판(한 줄 시간표)과 '지금' 화면이 같은 판단을 쓴다.
+   날짜 = 그 주말(visitSun(오늘) — 주일이면 오늘, 아니면 다가오는 주일 · 토요일은 그 앞날). 날짜 모르는 묶음(기타 등)은 상태 없음('').
+   지금 = 오늘 묶음에서 시작한 일 중 마지막(mtNow 와 같은 규칙) · 아직 아무것도 시작 전이면 모두 다음.
+   ⛔ 지난 · 지금 · 지금 예배 판단은 여기 한 곳(화면은 그리기만) */
+function mtSecDate(name, today) { const sun = visitSun(today); return /토/.test(name || '') ? addDays(sun, -1) : /주일|일요/.test(name || '') ? sun : ''; }
+const mtTimed = it => /^\d\d:\d\d/.test((it && it.t) || '');
+function mtTlDays(m, today, hm) {
+  if (!m || !(m.secs || []).length) return [];
+  const H = mtHm(hm);
+  return m.secs.map((s, si) => { const date = mtSecDate(s.name, today); let cur = -1;
+    if (date === today) s.items.forEach((it, i) => { if (mtTimed(it) && mtHm(it.t) <= H) cur = i; });
+    const st = s.items.map((it, i) => !date ? '' : date < today ? 'past' : date > today || cur < 0 ? 'next' : i < cur ? 'past' : i === cur ? 'cur' : 'next');
+    return { si, name: s.name, date, cur, st }; });
+}
+// 그 교역자가 오늘 부산에 있나 — 내가 든 부산 일정 중 오늘이 머무는 날인 것(없으면 null)
+function nowVisit(book, pid, today) { if (!pid || !book) return null; return live(book.visits || []).find(v => (v.who || []).includes(pid) && stayDates(v).includes(today)) || null; }
+// 지금 예배 — 그 부산 주 예배(gsWeek) 중 오늘 · 시작(BA_START) 60분 전 ~ 100분 뒤 안, 시작에 가장 가까운 것. 섬기는 분은 예배위원(big) · 예배팀(team) 따로
+const NOW_SVC_PRE = 60, NOW_SVC_POST = 100;
+function nowSvcKey(x) { return x.side === 'fri' ? 'F' : x.svc === 'LL' ? 'L' : x.svc; }
+function nowMin(s) { const m = /^(\d\d):(\d\d)/.exec(s || ''); return m ? +m[1] * 60 + +m[2] : NaN; }   // hmMin(토요 모임)과 달리 시각 꼴이 아니면 NaN
+function nowSvc(wk, today, hm) {
+  const n = nowMin(mtHm(hm)); let best = null, bd = Infinity; if (isNaN(n)) return null;
+  for (const x of wk || []) { if (x.date !== today) continue; const s = nowMin(BA_START[nowSvcKey(x)]); if (isNaN(s)) continue;
+    const d = n - s; if (d < -NOW_SVC_PRE || d > NOW_SVC_POST) continue; if (Math.abs(d) < bd) { bd = Math.abs(d); best = x; } }
+  if (!best) return null;
+  const k = nowSvcKey(best), nm = best.side === 'fri' ? (/금요/.test(best.name || '') ? best.name : '금요' + (best.name ? ' ' + best.name : '')) : '주일 ' + (GS_SVC_NAME[best.svc] || best.svc);
+  const sv = gsBriefParts({ serve: best.serve || {}, rl: { team: [], serve: best.rl.serve } }).parts, tm = gsBriefParts({ team: best.team || {}, rl: { team: best.rl.team, serve: [] } }).parts;
+  return { id: best.id, k, label: nm, start: BA_START[k], started: n >= nowMin(BA_START[k]), serve: sv, team: tm, relay: !!best.relay, rr: gsRelayRoles(best) };
+}
+// '지금' 화면 한 장 — o = { book, pid, today, hm, tl(mtDocModel), team, serve } → null(오늘 부산 아님) 또는
+//   { v, sec:{ si, name, date } | null, ahead(오늘 묶음이 없어 다음 묶음 — 금요일이면 토요일), items:[{ …일, i, st }], ci(크게 펼칠 일 · -1), head('지금 · 10:40' | '다음 · 10:00'), svc }
+function nowModel(o) {
+  o = o || {}; const v = nowVisit(o.book, o.pid, o.today); if (!v) return null;
+  const days = mtTlDays(o.tl, o.today, o.hm), ds = stayDates(v); let d = days.find(x => x.date === o.today) || null, ahead = false;
+  if (!d) { d = days.filter(x => x.date && x.date > o.today && ds.includes(x.date)).sort((a, b) => (a.date < b.date ? -1 : 1))[0] || null; ahead = !!d; }
+  const items = d ? o.tl.secs[d.si].items.map((it, i) => Object.assign({}, it, { i, st: d.st[i] })) : [];
+  let ci = -1, head = '';
+  if (d && !ahead) { if (d.cur >= 0) { ci = d.cur; head = '지금 · ' + mtHm(items[ci].t); } else { const f = items.findIndex(mtTimed); if (f >= 0) { ci = f; head = '다음 · ' + mtHm(items[f].t); } } }
+  return { v, sec: d ? { si: d.si, name: d.name, date: d.date } : null, ahead, items, ci, head, svc: nowSvc(gsWeek(o.team, o.serve, visitSun(o.today)), o.today, o.hm) };
+}
 
 /* ---- 시트(폼 응답) → 카드 ----
    응답 한 줄 = 카드 한 장, 최근부터. 칸은 사람이 읽는 차례로(시안 ④): 날짜 · 진도 → 출석(알약) → 암송(인용) → 전한 말씀 → 잘 받음 · 어려움 → 간식 · 제안.
