@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1212-19';
+const APP_VERSION = 'v. 26-1212-20';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3627,6 +3627,16 @@ function mtDocModel(doc, ids) {
   each((o, line) => { for (const lk of o.ln) { lk.go = mtGoOf(lk, line, ids); const id = mtFileId(lk.u); if (lk.go && id && !seen['@' + id]) seen['@' + id] = lk.go; } });
   each(o => { for (const lk of o.ln) if (!lk.go) { const id = mtFileId(lk.u); if (id && seen['@' + id]) lk.go = seen['@' + id]; } });
   return { name, secs: out };
+}
+// 사역 타임라인 보여 줄 때 다듬기(1212-20, HB 12/12) — 문서 원문은 그대로 두고(저장된 사본 · 문서 건드리지 않음) 그릴 때만:
+//   '적당히 점심 식사' → '점심 식사' · 끝이 '(쉬는 중)' 인 일(예: 14:00 전도팀 (쉬는 중))은 뺀다. 한 곳에서 해서 사역 자료 타임라인 · 부산 '지금' 판 · 지금 띠 · 타일 얼굴이 같다.
+const MT_TL_LUNCH = /적당히\s*점심\s*식사/g, MT_TL_REST = /\(\s*쉬는\s*중\s*\)\s*$/;
+function mtTlTidy(m) {
+  if (!m || !Array.isArray(m.secs)) return m;
+  const fx = x => typeof x === 'string' ? x.replace(MT_TL_LUNCH, '점심 식사') : x;
+  return Object.assign({}, m, { secs: m.secs.map(s => Object.assign({}, s, {
+    intro: (s.intro || []).map(n => Object.assign({}, n, { x: fx(n.x) })),
+    items: (s.items || []).filter(it => !MT_TL_REST.test(String(it.title || '').trim())).map(it => Object.assign({}, it, { title: fx(it.title), notes: (it.notes || []).map(n => Object.assign({}, n, { x: fx(n.x) })) })) })) });
 }
 // 그 날의 묶음 — 토요일(6) · 주일(0). 이름에 '토' · '주일' · '일요' 가 든 묶음
 function mtSecOf(m, dow) { const re = dow === 6 ? /토/ : dow === 0 ? /주일|일요/ : null; const i = re ? (m.secs || []).findIndex(s => re.test(s.name)) : -1; return i; }

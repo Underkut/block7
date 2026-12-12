@@ -1434,7 +1434,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // 화면 코드 — 판은 HB 만 · 네 탭 같은 판 · 옛 알림 자리 걷음 · 접기는 이 기기에만 · 표 · 숙소 판 기한도 같은 기준
   sc.eq('㊶ (1117-Z 2c 에서 바뀜) 교역자 판은 따로 거른 판 — ㊷', /function alertData\(over\) \{[^\n]*\n\s*return alertsOf\(/.test(HTML), true);
   sc.eq('㊶ 네 탭이 같은 판(topBanner) — 탭마다 그리던 alertList · choreList · 취소 기한 줄 · 그다음 줄은 없다',
-    [(HTML.match(/\$\{topBanner\((?:gsBandHtml\([^`]*?\))?\)\}/g) || []).length, /function alertList\(|function choreList\(|class="wafter"|\$\{alertList\(/.test(HTML)], [4, false]);   // 부산 탭은 일정 · 자료가 위 영역 `bsTopHtml` 한 곳을 나눠 쓴다(1212-18 — 옛 다섯째 = viewMat)
+    [(HTML.match(/\$\{topBanner\((?:gsFixSun\(\) === bsun \? '' : gsBandHtml\(bsun\))?\)\}/g) || []).length, /function alertList\(|function choreList\(|class="wafter"|\$\{alertList\(/.test(HTML)], [4, false]);   // 부산 탭은 일정 · 자료가 위 영역 `bsTopHtml` 한 곳을 나눠 쓴다(1212-18 — 옛 다섯째 = viewMat)
   sc.eq('㊶ 접기는 이 기기(PREF — localStorage)에만, 책 · 계정에 넣지 않음', [/PREF\.afold = !PREF\.afold; savePref\(\);/.test(HTML), /afold/.test(HTML.slice(HTML.indexOf('function cloudSave('), HTML.indexOf('function cloudSave(') + 1500))], [true, false]);
   sc.eq('㊶ 알림 줄은 줄어들지 않는다(flex:none) — 폰에서 목록 높이를 막으면 줄이 눌려 글자가 겹쳤다(v. 26-1118-2)', /\.arow\{flex:none;/.test(HTML), true);
   sc.eq('㊶ 부산 요약 표 · 숙소 판의 취소 기한도 같은 기준(cancelSoon)', (HTML.match(/cancelSoon\(/g) || []).length >= 4, true);
@@ -2135,7 +2135,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [{ trip: '2026-11-29', week: '' }, { trip: '', week: '' }, { trip: '', week: '2026-11-29' }, { trip: '2026-12-13', week: '2026-12-06' }]);
   const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
   sc.eq('(64) 화면: 주간 맨 위 띠(알림 판 위) · 누르면 사람별 · 내 일정 명단 + 모두 보기 · 판단은 core',
-    [/topBanner\(gsBandHtml\(/.test(ui), !/data-act="gsweek"[^>]*data-view="ppl"/.test(ui), /gsWeekBrief\(/.test(ui) && /모두 보기/.test(ui), /gsMyWeeks\(S\.book/.test(ui), /function gsBrief\(|function gsBand\(|function gsMyWeeks\(/.test(ui)],
+    [/topBanner\(gsFixSun\(\) === bsun \? '' : gsBandHtml\(bsun\)\)/.test(ui), !/data-act="gsweek"[^>]*data-view="ppl"/.test(ui), /gsWeekBrief\(/.test(ui) && /모두 보기/.test(ui), /gsMyWeeks\(S\.book/.test(ui), /function gsBrief\(|function gsBand\(|function gsMyWeeks\(/.test(ui)],
     [true, true, true, true, false]);
 }
 
@@ -5043,6 +5043,51 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /html:has\(#pane\) #tdback,html:has\(#menu\) #tdback\{visibility:hidden\}/.test(css), /prefers-reduced-motion:reduce\)\{#tdback\{animation:none/.test(css), /z-index:15/.test(css) && !/z-index:(2[1-9]|[3-9]\d)/.test(css.slice(css.indexOf('#tdback'), css.indexOf('@keyframes tdbin')))], [true, true, true, true, true, true, true]);
   sc.eq('(1212-19) 돌아가기 알약 복원: 누르면 지금 탭으로 돌아오는 기존 슬라이드(goTab) · 보던 스크롤 자리로(goTab 의 after → scrollTo) · 자국 지움 · 성도 · 교역자 · 미리보기도 누를 수 있음(serveOk · STAFF_ACTS) · vaClickNo 는 막지 않음',
     [/function tdBackGo\(\) \{ const y = TDB\.y; TDB\.to = ''; TDB\.pend = 0; tdBackPaint\(\); S\.navd = true; goTab\('today', \(\) => setTimeout\(\(\) => window\.scrollTo\(0, y\), 0\)\); \}/.test(bk), /function goTab\(id, after\)[\s\S]{0,420}if \(after\) after\(\); \}\); \}/.test(HTML), /'upd', 'tdback'\]\.includes\(d\.act\)/.test(HTML), /STAFF_ACTS = new Set\([^\]]*'tdback'\]/.test(HTML), /d\.act === 'tdback'\) return tdBackGo\(\)/.test(HTML)], [true, true, true, true, true]);
+}
+
+// (1212-20) 예배위원 알약 역할별 · 타임라인 다듬기 · 이번 주 내 부산 띠 붙박이 · 섬기는 분 표 머리 고정 (HB 12/12). 이름은 모두 지어낸 것.
+{
+  const cc = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(cc);
+  vm.runInContext(m[1] + ';this.M = { mtTlTidy, mtTlDays, mtDocModel, mtNow };', cc);
+  const M = cc.M, J = x => JSON.parse(JSON.stringify(x));
+  const it = (t, title, notes) => ({ t, title, notes: (notes || []).map(x => ({ k: '', x, lv: 1, ln: [] })), ln: [] });
+  const orig = { name: '타임라인', secs: [{ name: '토요일', intro: [{ k: '', x: '적당히 점심 식사', lv: 1, ln: [] }], items: [it('12:00', '적당히 점심 식사', ['적당히 점심 식사 후 이동']), it('14:00', '전도팀 (쉬는 중)'), it('15:00', '전도팀 모임'), it('16:00', '쉬는 중 확인 (쉬는 중) 안내'), it('17:00', '적당히 점심식사 준비')] }] };
+  const keep = JSON.stringify(orig), t = M.mtTlTidy(orig);
+  sc.eq('(1212-20) 타임라인: 적당히 점심 식사 → 점심 식사(제목 · 메모 · 소개) · 끝이 (쉬는 중) 인 일은 뺌 · 가운데 낀 (쉬는 중) · 다른 일은 그대로 · 띄어쓰기 달라도',
+    [t.secs[0].items.map(x => x.title), t.secs[0].items[0].notes[0].x, t.secs[0].intro[0].x], [['점심 식사', '전도팀 모임', '쉬는 중 확인 (쉬는 중) 안내', '점심 식사 준비'], '점심 식사 후 이동', '점심 식사']);
+  sc.eq('(1212-20) 타임라인: 원본(저장된 사본)은 그대로 — 새 모양만 돌려줌 · 모르는 꼴은 그대로 통과', [JSON.stringify(orig) === keep, M.mtTlTidy(null), M.mtTlTidy({ a: 1 }).a], [true, null, 1]);
+  const d = M.mtTlDays(t, '2026-12-12', '14:30');
+  sc.eq('(1212-20) 타임라인: 다듬은 뒤의 한 줄 시간표 · 지금 판 계산은 빠진 일 없이 이어짐(14:30 → 12:00 점심 · 15:00 전도팀 모임 · 16:00 · 17:00)', [t.secs[0].items.length, d.length], [4, 1]);
+  const mtS = HTML.slice(HTML.indexOf('function mtData(k) {'), HTML.indexOf('function mtIds()'));
+  sc.eq('(1212-20) 타임라인 배선: mtData 한 곳에서 타임라인(mtl · 문서)만 다듬어 돌려줌(사역 자료 판 · 부산 지금 판 · 지금 띠 · 타일 얼굴이 모두 mtData) · 사본 객체를 고치지 않고 WeakMap 에 새 모양 · 미리보기도 같은 길',
+    [/k !== 'mtl' \|\| !d \|\| d\.type !== 'doc'/.test(mtS), /Object\.assign\(\{\}, d, \{ m: mtTlTidy\(d\.m\) \}\)/.test(mtS), /new WeakMap\(\)/.test(mtS), /DEMO \? \(MTS\.demo\[k\] \|\| null\)/.test(mtS), /const MT_TL_LUNCH = \/적당히\\s\*점심\\s\*식사\/g, MT_TL_REST = /.test(HTML)], [true, true, true, true, true]);
+
+  // 예배위원 알약
+  const vs = HTML.slice(HTML.indexOf('function viewServe() {'), HTML.indexOf('// 예배위원 탭 \'카톡 글\'(1212'));
+  sc.eq('(1212-20) 예배위원 알약: 관리자 = 날짜별 · 예배별 · 사람별 · 성도 화면 · 카톡 글 / 교역자 = 날짜별 · 예배별만 / 성도(승인된 예배위원) = 내 섬김 · 배치표(그대로) · 관리자 판단은 svCan 한 곳(미리보기는 그 교역자 기준 = 교역자)',
+    [/sv \? \[\['me', '내 섬김'\], \['board', '배치표'\]\] : adm \? \[\['date', '날짜별'\], \['svc', '예배별'\], \['who', '사람별'\], \['me', '성도 화면'\], \['kt', '카톡 글'\]\] : \[\['date', '날짜별'\], \['svc', '예배별'\]\]/.test(vs), /adm = svCan\(\)/.test(vs), /function svCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML)], [true, true, true]);
+  sc.eq('(1212-20) 예배위원 알약: 교역자에게 숨긴 보기가 저장돼 있어도(PREF.svv = who · me · kt) 배치표로 · 첫 보기는 날짜별(svbmOf — 예배별을 골라 저장한 기기는 그대로)',
+    [/const vk = sv \? [^\n]*: \(vs\.some\(\(\[k\]\) => k === PREF\.svv\) \? PREF\.svv : 'board'\), vv = sv \? vk : vOf\(vk\)/.test(vs), /function svbmOf\(\) \{ return PREF\.svbm === 'svc' \? 'svc' : 'date'; \}/.test(HTML), (HTML.match(/PREF\.svbm/g) || []).length, /PREF\.svbm === 'date'/.test(HTML)], [true, true, (HTML.match(/PREF\.svbm/g) || []).length, false]);
+  const sf = new Function('PREF', HTML.match(/function svbmOf\(\) \{[^\n]*\}/)[0] + '; return svbmOf;');
+  sc.eq('(1212-20) svbmOf: 처음(없음) = 날짜별 · 저장된 date = 날짜별 · 저장된 svc = 예배별(저장값 호환)', [sf({})(), sf({ svbm: 'date' })(), sf({ svbm: 'svc' })(), sf({ svbm: 'x' })()], ['date', 'date', 'svc', 'date']);
+  const clk = HTML.slice(HTML.indexOf('  // 분당 예배위원 열람 (1122-V S2)\n  if (d.svv) {'), HTML.indexOf("  if (d.svdn) return slide"));
+  sc.eq('(1212-20) 누름: 날짜별 · 예배별 = 보기 board + PREF.svbm · 교역자는 사람별 · 성도 화면 · 카톡 글 누름이 막힘(관리자 · 성도만) · 사람 이름 누름(svk)도 교역자 막힘',
+    [/d\.svv === 'date' \|\| d\.svv === 'svc'\) \{ PREF\.svv = 'board'; PREF\.svbm = d\.svv; \}/.test(clk), /else if \(!svCan\(\) && !isServe\(\) && d\.svv !== 'board'\) return;/.test(clk), /if \(d\.svk\) \{ if \(!svCan\(\) && !isServe\(\)\) return;/.test(HTML)], [true, true, true]);
+  sc.eq('(1212-20) 다른 길: 지금 탭 명단 · 캠퍼스 카드는 보기 board 로만 가고(교역자도 같은 알약) · 카톡 글 목록(svKtHtml)은 보기 kt 일 때만 그려지므로 교역자 화면에 없음',
+    [/k === 'roster' \|\| k === 'bd' \|\| k === 'bs'\) \{ PREF\.svv = 'board'/.test(HTML), /vv === 'kt' \? svKtHtml/.test(vs)], [true, true]);
+
+  // 이번 주 내 부산 띠 붙박이
+  const gf = HTML.slice(HTML.indexOf('function gsFixSun()'), HTML.indexOf("setInterval(() => { if (document.visibilityState === 'visible') nowFixPaint()"));
+  sc.eq('(1212-20) 이번 주 내 부산 띠 붙박이: 머무는 날(nowOf)이고 표가 올 때만 · 기다리는 중엔 없음 · 같은 #nowfix 안 부산 지금 띠 아래 · 누르면 기존 섬기는 분 판(data-band="1" → gsweek) · 새 저장 칸 없음',
+    [/function gsFixSun\(\) \{ if \(gsBandWaiting\(\) \|\| !nowOf\(\)\) return '';/.test(gf), /visitSun\(nowClock\(\)\.today\)/.test(gf), /data-act="gsweek" data-sun="\$\{sun\}" data-band="1"/.test(gf), /h = nowBandHtml\(\) \+ gsFixHtml\(\)/.test(gf), /saveUi|saveBook|cloudSave|FB\.db|savePref|localStorage/.test(gf)], [true, true, true, true, false]);
+  sc.eq('(1212-20) 띠 중복 정리: 주간 맨 위의 같은 주 띠는 붙박이 띠가 대신하므로 뺌(다른 주 · 붙박이가 없을 때는 그대로) · 판 안내 규칙(예배별만 · 알약 숨김 · 1212-Y)은 gsWeekOpen band 그대로',
+    [/topBanner\(gsFixSun\(\) === bsun \? '' : gsBandHtml\(bsun\)\)/.test(HTML), /band \? \{ band: 1 \} : \{\}/.test(HTML), /const vw = band \? ''/.test(HTML)], [true, true, true]);
+  sc.eq('(1212-20) 띠 모양: 붙박이 안 gsband 는 좁은 여백 · 한 줄 높이(부산 지금 띠 아래 6px) · 미리보기는 nowOf(selfPid = 그분) 기준 그대로',
+    [/#nowfix \.banner\.gsband\{margin:6px 0 0;padding:8px 14px/.test(HTML), /function nowOf\(\) \{[\s\S]{0,300}selfPid\(\)/.test(HTML)], [true, true]);
+
+  // 표 머리 고정
+  sc.eq('(1212-20) 섬기는 분 표 머리 고정: 머리 칸 sticky(top = 제목줄 높이 --phh) · 배경 막힘(var(--paper)) · 테두리 대신 inset 그림자(collapse 표에서 붙박이 때 사라지지 않게) · 가로 굴림 상자(overflow-x:auto)는 세로로도 굴림 상자가 돼 붙박이를 막으므로 이 표만 clip',
+    [/\.gswt\{overflow-x:clip\}/.test(HTML), /\.gswt thead th\{position:sticky;top:var\(--phh,64px\);z-index:1;background:var\(--paper\);border-bottom:0;box-shadow:inset 0 -1\.5px 0 var\(--tx3\)\}/.test(HTML), /el\.style\.setProperty\('--phh', ph\.offsetHeight \+ 'px'\)/.test(HTML), /\.phead\{position:sticky;top:0;z-index:2;background:var\(--paper\)/.test(HTML)], [true, true, true, true]);
 }
 
 sc.done();
