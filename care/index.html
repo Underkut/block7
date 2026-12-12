@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1207-7 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1212-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -269,6 +269,14 @@ svg.qb{width:14px;height:14px;stroke:var(--ac);fill:none;stroke-width:1.6;stroke
 .dt-name{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.25}
 .dt-when{font-size:14px;color:var(--tx2);margin-top:4px}
 .pe-hd{display:block;width:100%;text-align:left;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pe-top{display:flex;align-items:center;gap:4px}
+.pe-hd.pe-nm{width:auto;min-width:0;flex:0 1 auto}
+.pe-ph{flex:none;width:34px;height:34px;display:grid;place-items:center;background:none;border:0;padding:0;color:var(--tx3);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pe-ph svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.6;fill:none}
+.pc-row{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.pc-num{flex:1;min-width:0;display:flex;flex-direction:column;font-size:15px}.pc-num small{font-size:12px;color:var(--tx3)}
+.pc-b{padding:8px 16px;border-radius:999px;font-size:13.5px;border:1px solid var(--line2);background:var(--paper);color:var(--tx);text-decoration:none;cursor:pointer}
+.pc-man{display:flex;align-items:center;gap:6px;padding:10px 12px 0;border-top:1px solid var(--line);margin-top:8px}.pc-man .inp{flex:1;min-width:0}
 .pe-ic svg{width:15px;height:15px;stroke:var(--tx3);stroke-width:1.6;fill:none;margin-left:8px;vertical-align:2px}
 .attrs{display:grid;gap:0;margin:16px 0 4px;border-top:1px solid var(--line)}
 .attrs div{display:grid;grid-template-columns:62px 1fr;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
@@ -1223,7 +1231,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1207-7';
+const APP_VERSION = 'v. 26-1212-1';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3687,6 +3695,16 @@ function rosterCheck(saved, groups) {
 }
 // 계정 문서의 roster 칸 → { groups, at } (쓸 수 없으면 null)
 function rosterUse(r) { if (!r || !Array.isArray(r.groups)) return null; const groups = rosterClean(r.groups); return groups.length ? { groups, at: +r.at || 0 } : null; }
+// 1212 사람 페이지 전화 · 문자 — 셀 inside 가 계정 cellbook/{uid}.phones 에 둔 번호를 읽기만 한다(쓰지 않음 · 심방 노트에는 저장하지 않음).
+//   phones = { 셀원id: { n 이름, c 셀 이름, p 번호, at } } · 이름이 꼭 같은 것만(짐작 ✗ · 빈칸 무시) · 같은 번호는 한 번만
+function phoneTel(p) { const s = String(p == null ? '' : p).trim(), d = s.replace(/[^\d]/g, ''); return d.length < 5 ? '' : (s[0] === '+' ? '+' : '') + d; }
+function phoneFind(phones, name) {
+  const k = nameKey(name); if (!k || !phones || typeof phones !== 'object') return [];
+  const seen = new Set(), out = [];
+  Object.keys(phones).map(id => phones[id]).filter(e => e && typeof e === 'object' && nameKey(e.n) === k)
+    .sort((x, y) => (+y.at || 0) - (+x.at || 0)).forEach(e => { const tel = phoneTel(e.p); if (!tel || seen.has(tel)) return; seen.add(tel); out.push({ n: String(e.n), c: String(e.c || ''), p: String(e.p).trim(), tel }); });
+  return out;
+}
 function attDays(today) { return [[ymdAdd(today, -2), '그제'], [ymdAdd(today, -1), '어제'], [today, '오늘']]; }
 
 // ───────── C1 열람 (읽기만) ─────────
@@ -5069,6 +5087,7 @@ const IC = {
   cal: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2.5"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>',
   trash: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>',
   pen: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',
+  phone: '<svg viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2L16 13.5l4 1.5v3a2 2 0 0 1-2.2 2A15 15 0 0 1 4 6.2 2 2 0 0 1 6 4z"/></svg>',
   seat: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="12" width="8" height="8" rx="1.5"/><rect x="13" y="12" width="8" height="8" rx="1.5"/></svg>',   // 1115-4 ③ 자리 배치
   out: '<svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg>',
   n_list: '<svg viewBox="0 0 24 24"><path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5"/></svg>',   // 심방 = 커피잔 (1108-C2)
@@ -5445,10 +5464,31 @@ function vPeople() {
   }
   return h + '</div></div>' + nav();
 }
+// ── 1212 사람 페이지 전화 · 문자 팝업 — 번호는 셀 inside 가 둔 것(cellbook/{uid}.phones)을 읽기만. 이 앱에는 저장하지 않는다 ──
+const PHN = { state: 'idle', phones: null };
+async function phoneLoad() {
+  if (!USER || !DB) { PHN.state = 'none'; render(); return; }
+  if (PHN.state !== 'ok') { PHN.state = 'load'; render(); }
+  try { const d = await DB.doc('cellbook/' + USER.uid).get(); PHN.phones = d && d.exists ? ((d.data() || {}).phones || {}) : {}; PHN.state = 'ok'; }
+  catch (e) { PHN.state = PHN.phones ? 'ok' : 'err'; }
+  render();
+}
+function callPopHtml(L) {
+  const n = L.name, st = PHN.state, list = st === 'ok' ? phoneFind(PHN.phones, n) : [];
+  let h = '<div class="omenu-bg" data-act="pcallx"></div><div class="apop" role="dialog" aria-label="전화 · 문자"><div class="apop-h"><span></span><b>' + nm(n) + '</b><button class="ic" data-act="pcallx" aria-label="닫기">' + IC.x + '</button></div>';
+  if (st === 'idle' || st === 'load') h += '<p class="muted apop-e" style="margin:10px 0">번호를 찾는 중…</p>';
+  else if (st === 'none') h += '<p class="muted apop-e" style="margin:10px 0">로그인한 뒤에 쓸 수 있습니다.</p>';
+  else if (st === 'err') h += '<p class="muted apop-e" style="margin:10px 0">번호를 읽지 못했습니다.<br>잠시 뒤 다시 눌러 주세요.</p>';
+  else if (!list.length) h += '<p class="muted apop-e" style="margin:10px 0">저장된 번호가 없습니다.<br>셀 inside 에서 이 분 번호를 연결하면 여기에 나옵니다.</p>';
+  h += list.map(e => '<div class="pc-row"><div class="pc-num"><b>' + esc(e.p) + '</b>' + (e.c ? '<small>' + esc(e.c) + '</small>' : '') + '</div><a class="pc-b" href="tel:' + esc(e.tel) + '">전화</a><a class="pc-b" href="sms:' + esc(e.tel) + '">문자</a></div>').join('');
+  if (st !== 'idle' && st !== 'load') h += '<div class="pc-man"><input class="inp" id="pcnum" inputmode="tel" autocomplete="off" placeholder="다른 번호 (저장 안 함)" aria-label="번호 직접 입력"><button class="pc-b" data-act="pcgo" data-v="tel">전화</button><button class="pc-b" data-act="pcgo" data-v="sms">문자</button></div>';
+  return h + '</div>';
+}
 function lPerson(L) {
   const n = L.name, t = today(), all = M().visits.filter(v => hasPerson(v, n)), vs = all.filter(v => S.showArch || !v.archived), p = { roles: rolesOf(n) };   // 1115-5 ④ 출석만 있는 분도 그분 구분
   let h = lhead('', L) + '<div class="ph-body">';
-  h += '<button class="pe-hd" data-act="pedit" data-v="' + esc(n) + '" aria-label="' + esc(n) + ' 이름 · 소속 · 역할 고치기"><div class="dt-name">' + nm(n) + '<span class="pe-ic">' + IC.pen + '</span></div><div class="dt-when">' + esc(p.roles.join(' · ')) + '</div></button>';   // 1122-C 눌러 이름 · 소속 · 역할 고치기
+  h += '<div class="pe-top"><button class="pe-hd pe-nm" data-act="pedit" data-v="' + esc(n) + '" aria-label="' + esc(n) + ' 이름 · 소속 · 역할 고치기"><div class="dt-name">' + nm(n) + '<span class="pe-ic">' + IC.pen + '</span></div></button><button class="pe-ph" data-act="pcall" data-v="' + esc(n) + '" aria-label="' + esc(n) + ' 전화 · 문자">' + IC.phone + '</button></div>' +
+    '<button class="pe-hd" data-act="pedit" data-v="' + esc(n) + '" aria-label="' + esc(n) + ' 이름 · 소속 · 역할 고치기"><div class="dt-when">' + esc(p.roles.join(' · ')) + '</div></button>';   // 1122-C 눌러 이름 · 소속 · 역할 고치기 · 1212 연필 오른쪽 전화 수화기
   if (isGone(n)) h += '<div class="gone-note"><span>성도 목록에서 숨긴 분입니다<small>기록은 그대로 있습니다</small></span><button class="send" data-act="pshow" data-v="' + esc(n) + '">다시 보이기</button></div>';   // 1128-P1
   const live = all.filter(v => !v.archived), deep = live.filter(v => v.depthN === 3).length, lv = live[0];
   h += '<p class="sentence" style="margin-top:12px">' + (!all.length ? '아직 심방 기록이 없습니다.' : live.length ? '심방 <b>' + live.length + '번</b>, 그중 깊은 대화 <b>' + deep + '번</b>. 마지막은 <b>' + relDay(lv.ymd, t) + '</b>' + (lv.methodLabel ? '(' + esc(lv.methodLabel) + ')' : '') + '입니다.' : '보관된 기록만 있습니다.') + '</p>';
@@ -5475,7 +5515,7 @@ function lPerson(L) {
   if (ment.length) h += '<div class="h-sec">다른 기록에서 언급됨<small>' + ment.length + '번</small></div><div class="tl">' + ment.map(x => tlRow(x)).join('') + '</div>';
   if (sm.src.length) h += '<div class="h-sec">원본</div>' + sm.src.map(x => '<div class="nx-src">' + (x.url && /^https:\/\//.test(x.url) ? '<a href="' + esc(x.url) + '" target="_blank" rel="noopener">' + esc(x.id) + ' ↗</a>' : esc(x.id)) + ' <small>' + md(x.ymd) + '</small></div>').join('');
   h += '<div class="h-sec">다른 앱으로</div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="send" data-act="b7person" data-v="' + esc(n) + '">BLOCK7으로</button><button class="send" data-act="praysend" data-v="' + esc(n) + '">기도노트앱으로</button></div>';   // 1115-5 5-D
-  return h + '</div>';
+  return h + '</div>' + (L.cmenu ? callPopHtml(L) : '');   // 1212 전화 · 문자 팝업
 }
 
 // ── 1122-C 성도 고치기 — 이름 · 소속 · 역할 (HB 2026-11-22) ──
@@ -8847,6 +8887,9 @@ document.addEventListener('click', e => {
   if (a === 'open') { openLayer('detail', { key: v }); return; }
   if (a === 'person') { openLayer('person', { name: v }); return; }
   if (a === 'pedit') { openPEdit(v); return; }   // 1122-C
+  if (a === 'pcall') { const L = topLayer(); if (!L || L.type !== 'person') return; L.cmenu = true; render(); phoneLoad(); return; }   // 1212 전화 · 문자 팝업
+  if (a === 'pcallx') { const L = topLayer(); if (L) { L.cmenu = false; render(); } return; }
+  if (a === 'pcgo') { const t = phoneTel(($('pcnum') || {}).value); if (!t) { toast('번호를 적어 주세요'); return; } location.href = (v === 'sms' ? 'sms:' : 'tel:') + t; return; }
   if (a === 'evadd') { openSigiEdit(v); return; }   // 1128-P2
   if (a === 'evopen') { openSigiEdit('', v); return; }
   if (a === 'evseg') { const L = topLayer(); if (!L || L.type !== 'evedit') return; if (k === 'mode' && L.form.mode === 'day') { const i = document.querySelector('.layer:last-child [data-f="evymd"]'); if (i) L.form.ymd = i.value; } L.form[k] = v; L.dirty = true; render(); return; }
@@ -9361,7 +9404,7 @@ document.addEventListener('touchcancel', () => sdEnd(true));
 document.addEventListener('keydown', e => {   // 1113-E 2 PC: 열람 화면에서 ← → 로 이전 · 다음 기록
   if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !isField(document.activeElement)) { const L = topLayer(); if (L && L.type === 'detail') { const nb = detNeighbors(), d = e.key === 'ArrowRight' ? 1 : -1, to = d > 0 ? nb.next : nb.prev; if (to) detGo($('layers').lastElementChild, to, d); return; } }
   if (e.key !== 'Escape') return;
-  if (S.newBox) { S.newBox = false; render(); } else if (S.attPop) { S.attPop = null; render(); } else if (S.sheet) { S.sheet = false; render(); } else if (S.menu) { S.menu = null; render(); } else if (S.layers.length) closeLayer();
+  if (S.newBox) { S.newBox = false; render(); } else if (topLayer() && topLayer().cmenu) { topLayer().cmenu = false; render(); } else if (S.attPop) { S.attPop = null; render(); } else if (S.sheet) { S.sheet = false; render(); } else if (S.menu) { S.menu = null; render(); } else if (S.layers.length) closeLayer();
 });
 applyTheme();
 render();
