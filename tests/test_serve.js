@@ -271,7 +271,7 @@ sc.eq("⑬ 명단(sv/people) · 고른 파일(sv/src)은 읽지 않음 · 실시
 sc.eq('⑬ 월 판은 팀 문서에서(교역자 · 성도 = FB.team · HB = 자기 uid)', [/FB\.role === 'staff' \|\| FB\.role === 'serve' \? \(FB\.team \|\| ''\) : FB\.role === 'owner' \? FB\.user\.uid/.test(v2), /collection\('rota'\)\.doc\(SVV\.team\)\.collection\('svm'\)/.test(v2)], [true, true]);
 sc.eq('⑬ 설정(sv/cfg)은 HB · 교역자 · 성도 모두 팀 문서에서 읽음(S3 — 규칙이 엶) · 못 읽으면 조용히 빈 설정', [/cfg = force \|\| !fresh\(SVV\.cfgAt\)/.test(v2), /collection\('rota'\)\.doc\(SVV\.team\)\.collection\('sv'\)\.doc\('cfg'\)\.get\(\)/.test(v2)], [true, true]);
 sc.eq("⑬ 탭: 교역자 = '예배위원' 탭(교역자 탭 없음) · HB = '교역자' · '예배위원' 탭이 따로(1130 ③) · 성도 = 예배위원 한 탭(S3)", [/ALL_TABS\.filter\(t => t\.id !== \(isStaff\(\) \? 'people' : ''\)\)/.test(HTML), /TABS = isServe\(\) \? ALL_TABS\.filter\(t => t\.id === 'serve'\)/.test(HTML)], [true, true]);
-sc.eq('⑬ 교역자 누름 허락(staffOk)에 보기 단추만(+ 분당 · 부산 · 예배위원 · 예배팀, 1130 ③-B) · 설정 단추는 없음', [/d\.svv \|\| d\.svm \|\| d\.svp \|\| d\.svk \|\| d\.svday \|\| d\.svboard \|\| d\.svcamp \|\| d\.svpart\) return true;/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'svcfg/.test(HTML)], [true, false]);
+sc.eq('⑬ 교역자 누름 허락(staffOk)에 보기 단추만(+ 분당 · 부산 · 예배위원 · 예배팀, 1130 ③-B) · 설정 단추는 없음', [/d\.svv \|\| d\.svm \|\| d\.svdn \|\| d\.svp \|\| d\.svk \|\| d\.svday \|\| d\.svboard \|\| d\.svcamp \|\| d\.svpart\) return true;/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'svcfg/.test(HTML)], [true, false]);
 sc.eq('⑬ 열람 구역 화면 글에 HB 없음(성도 화면 = 담당 교역자)', /['"`][^'"`\n]*\bHB\b[^'"`\n]*['"`]/.test(v2.replace(/\/\/[^\n]*/g, '').replace(/\/\*[\s\S]*?\*\//g, '')), false);
 
 // ⑯ 1122-V S2e — 연락처 맞추기에 더할 이름(계정 명단 sv/people). 이름은 지어낸 것
