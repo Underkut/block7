@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1212-12';
+const APP_VERSION = 'v. 26-1212-13';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3735,6 +3735,13 @@ function tdLast(o) {
   o = o || {}; const n = nowMin(o.hm), today = o.today;
   const done = (o.evs || []).filter(e => e.d < today || (e.d === today && tdEnded(e, n))).sort(tdOrd);
   return done.length ? done[done.length - 1] : null;
+}
+// 그 날의 자리 줄 — 책의 자리 + 인도(2부 · LL)는 leadEff 우선순위(앱에서 적은 값 > 예배팀 > 옛 시트 값, 1202-U ②)로 — 예배팀에만 있는 인도자도 줄이 생긴다 (1212 Codex 리뷰 #1417 P1)
+function tdDaySlots(book, ext, date) {
+  const out = live(book.slots).filter(s => s.date === date && !(s.role === 'lead' && (s.svc === 'sun2' || s.svc === 'll')));
+  for (const svc of ['sun2', 'll']) { if (dowOf(date) !== 0 || svcDate(sunOf(date), svc) !== date) continue;
+    const e = leadEff(book, ext, date, svc); if (e.pids.length || e.txt) out.push({ id: slotId(date, svc, 'lead'), date, svc, role: 'lead', who: e.pids.slice(), txt: e.txt, ws: e.src === 'ws' }); }
+  return out.sort((a, b) => GRID.findIndex(g => g[0] === a.svc && g[1] === a.role) - GRID.findIndex(g => g[0] === b.svc && g[1] === b.role));
 }
 // 카드 고르기 — o = { role: 'owner' | 'staff' | 'serve', mode, f: { alert(급함 + 미정 개수), side(넓은 화면 옆 기둥이 이미 챙길 것을 보임), busan, seat, visit, now, last, att, serve, roster } } → 카드 열쇠(최대 3장)
 // 묶음(배열)은 앞에서부터 있는 첫 것 하나만. 자료가 없는 카드는 건너뛴다 · 성도에게는 관리자 · 교역자 카드를 절대 주지 않는다
