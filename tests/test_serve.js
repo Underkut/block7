@@ -259,7 +259,7 @@ sc.eq('⑪ 시트에 쓰지 않음(method · update · append · batchUpdate · 
 sc.eq('⑪ 계정에 쓰는 곳: svmRef · svRef 의 set 뿐 · update · delete 없음 · 책(b16) · 교역자 칸 안 건드림',
   [(ui.match(/\.(set|update|delete)\(/g) || []).length === (ui.match(/(svmRef\([^)]*\)|svRef\([^)]*\))\.set\(/g) || []).length, /\.update\(|\.delete\(/.test(ui), /WRITE_FIELD|saveBook|cloudSave|collection\('staff'\)/.test(ui)], [true, false, false]);
 sc.eq('⑪ HB 만(svCan = 미리보기 또는 주인)', /function svCan\(\) \{ return \(DEMO && !VA\.on\) \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(ui), true);
-sc.eq('⑪ 메뉴 단추는 svCan 일 때만', /svCan\(\) \? '<button class="btn ghost" data-act="svopen">/.test(HTML), true);
+sc.eq('⑪ 메뉴 단추는 svCan 일 때만', /svCan\(\) \? dv\('svopen', 'gent'/.test(HTML), true);
 
 // ⑬ 열람 화면(S2) — 코드에서 지킬 것
 const v2 = HTML.slice(HTML.indexOf('/* ---------- 분당 예배위원 열람 (1122-V S2)'), HTML.indexOf('/* ---------- 구글 자료 (1121-G G1'));
