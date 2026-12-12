@@ -1527,7 +1527,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㊺ 세 탭 이름 · 교역자 · 성도는 보기 · 계정만', [/const MTAB_NAME = \{ view: '보기', acct: '계정', dev: '개발' \}/.test(HTML), /function menuTabs\(\) \{ return isStaff\(\) \|\| isServe\(\) \? \['view', 'acct'\] : \['view', 'acct', 'dev'\]; \}/.test(HTML)], [true, true]);   // S3: 성도도 보기 · 계정
   sc.eq('㊺ 보기 = 밝기 테마 · 첫 화면 정하기', [/data-theme=/.test(view), /data-act="home"/.test(view), /data-act="wpull"|data-act="login"/.test(view)], [true, true, false]);
   sc.eq('㊺ 계정 = 로그인 · 로그아웃 · 내 부재', [/data-act="glogin"/.test(acct), /data-act="login"/.test(acct), /data-act="logout"/.test(acct), /data-act="myavail"/.test(acct), /data-act="wpull"|data-theme/.test(acct)], [true, true, true, true, false]);
-  sc.eq('㊺ 개발 = 예배팀 받기 · 시트 가져오기 · 버전', [/data-act="wpull"/.test(dev), /data-act="importpick"/.test(dev), /data-act="upd"/.test(dev), /data-theme|data-act="login"/.test(dev)], [true, true, true, false]);
+  sc.eq('㊺ 개발 = 예배팀 받기 · 시트 가져오기 · 버전', [/dv\('wpull'/.test(dev), /dv\('importpick'/.test(dev), /data-act="upd"/.test(dev), /data-theme|data-act="login"/.test(dev)], [true, true, true, false]);
   sc.eq('㊺ 로그인 전엔 계정 탭부터 · 고른 탭은 이 기기(PREF) — 계정 ui 에 넣지 않음', [/S\.mtab = !DEMO && !FB\.user \? 'acct'/.test(HTML), /PREF\.mtab = id; savePref\(\)/.test(HTML), /saveUi\(\{ mtab/.test(HTML)], [true, true, false]);
   sc.eq('㊺ 탭 넘김: 손가락을 따라가고 quiet() 이면 끔 · 닫기는 × 하나', [/function menuSwipe\(sh\)/.test(HTML), /if \(quiet\(\) \|\| !pg \|\| !pg\.animate\)/.test(HTML), /data-act="close" aria-label="닫기"/.test(HTML.slice(HTML.indexOf('function menuHead('), HTML.indexOf('function renderMenu(')))], [true, true, true]);
   sc.eq('㊺ 교역자도 탭은 넘긴다(staffOk) · 지난 일정 단추도', [/if \(d\.tab \|\| d\.mtab \|\|/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'menu', 'pastmore', 'pastless',/.test(HTML)], [true, true]);
@@ -1748,7 +1748,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(58) E 네 예배 같은 헌금인도도 1, 2, 3부, LL 작게', /role === 'offer' && x\.text \? ' <span class="muted tiny">1, 2, 3부, LL<\/span>'/.test(vw), true);
   sc.eq('(58) F 부산 요약 머리 첫 칸은 붙지 않음', /table\.tsheet\.bt th:first-child\{position:static\}/.test(HTML), true);
   sc.eq('(58) G · H 표 상자는 화면 폭 안(grid minmax 0) — 가로 스크롤', /\.sheets\{display:grid;gap:14px;grid-template-columns:minmax\(0,1fr\)\}/.test(HTML), true);
-  sc.eq('(58) I 메일에서 숙소 예약 찾기는 메뉴 개발 탭으로(부산 탭 줄에 없음)', [/data-act="mailscan"/.test(HTML.slice(HTML.indexOf('function menuPage('), HTML.indexOf('function menuPage(') + 2500)), /data-act="mailscan"/.test(HTML.slice(HTML.indexOf('function viewBusan('), HTML.indexOf('function busanRow(')))], [true, false]);
+  sc.eq('(58) I 메일에서 숙소 예약 찾기는 메뉴 개발 탭으로(부산 탭 줄에 없음)', [/dv\('mailscan'/.test(HTML.slice(HTML.indexOf('function menuPage('), HTML.indexOf('function menuHead('))), /data-act="mailscan"/.test(HTML.slice(HTML.indexOf('function viewBusan('), HTML.indexOf('function busanRow(')))], [true, false]);
   sc.eq('(58) J 간략히가 처음 값(PREF.bdet 가 true 일 때만 자세히) · 날짜 · 요일 · 이름 · 요일 묶음만 · 교역자도 누름', [/if \(PREF\.bdet !== true\) return `<button class="vrow brief/.test(row), /<span class="vbd">\$\{daysHtml\(sortDays/.test(row), /'bdet'/.test(HTML.slice(HTML.indexOf('const STAFF_ACTS'), HTML.indexOf('const STAFF_ACTS') + 300))], [true, true, true]);
 }
 
@@ -1902,7 +1902,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(60) 로그아웃 · 계정 바뀜이면 표 · 읽은 것 · 자동 시각을 비움(남의 표를 들고 있지 않게)', /function stopListen\(\) \{[^\n]*'unsubG'[^\n]*S\.gs = \{\}; GS\.res = \{\}; GS\.autoAt = 0; ktReset\(\); \}/.test(HTML), true);   // ktReset = 카톡 글 프리셋도(1123-B B3)
   sc.eq('(59) 열쇠: 캘린더 · 심방 노트와 한 벌(/token 메일 아님) · 연결은 care:true(고른 파일만) · 돌아올 자리 ?g=src · 드라이브 전체 권한 없음', [/gfn\('\/token'\)/.test(gs), /gfn\('\/start', \{ ret: GS_RET, care: true \}\)/.test(gs), /GS_RET = 'https:\/\/sweeter\.my\/rotation\/\?g=src'/.test(gs), /auth\/drive['"\s]|drive\.readonly|spreadsheets['"]\s*\]/.test(HTML)], [true, true, true, false]);
   sc.eq('(59) 고르기 창: 심방 노트와 같은 공개 키 · 프로젝트 번호 · 시트만', [/GS_PICKER_KEY = 'AIzaSyAOLbBCajy6vF33xN1PQWk1qnU7VoynuC8'/.test(gs), /GS_PICKER_APP = '517626689480'/.test(gs), /ViewId\.SPREADSHEETS/.test(gs)], [true, true, true]);
-  sc.eq('(59) HB 만: gsCan = 주인(owner) · 메뉴 개발 탭 단추 · 교역자 누름 목록에 없음', [/function gsCan\(\) \{ return \(DEMO && !VA\.on\) \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(gs), /gsCan\(\) \? '<button class="btn ghost" data-act="gsopen">부산 예배위원 \/ 예배팀 \/ 교역자/.test(HTML.slice(HTML.indexOf('function menuPage('), HTML.indexOf('function menuHead('))), /'gsopen'|'gsread'|'gsconnect'/.test(HTML.slice(HTML.indexOf('const STAFF_ACTS'), HTML.indexOf('const STAFF_ACTS') + 800))], [true, true, false]);
+  sc.eq('(59) HB 만: gsCan = 주인(owner) · 메뉴 개발 탭 단추 · 교역자 누름 목록에 없음', [/function gsCan\(\) \{ return \(DEMO && !VA\.on\) \|\| \(!!FB\.user && FB\.role === 'owner'\); \}/.test(gs), /gsCan\(\) \? dv\('gsopen', 'sheet', '구글 자료'/.test(HTML.slice(HTML.indexOf('function menuPage('), HTML.indexOf('function menuHead('))), /'gsopen'|'gsread'|'gsconnect'/.test(HTML.slice(HTML.indexOf('const STAFF_ACTS'), HTML.indexOf('const STAFF_ACTS') + 800))], [true, true, false]);
   sc.eq('(59) 고른 파일은 이 기기(미리보기는 다른 칸) + 계정 src · 읽은 표는 이 기기에 안 둠(GS.res)', [/GS_KEY = DEMO \? 'rota_demo_gsrc_v1' : 'rota_gsrc_v1'/.test(gs), /lsSet\(GS_KEY/.test(gs), !/lsSet\([^)]*GS\.res/.test(gs), /gsCloudSrc\(o\)/.test(gs)], [true, true, true, true]);
   sc.eq('(59) 판: 판 목록에 gsrc · 돌아오면(?g=src) 구글 자료 판을 다시 엶 · 읽은 것 보기', [/gsrc: paneGsrc/.test(HTML), /const src = q\.get\('g'\) === 'src'/.test(HTML) && /gsOpen\(\); \} \}, 500\); return; \}/.test(HTML), /읽은 것 보기/.test(gs)], [true, true, true]);
 }
@@ -2233,7 +2233,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(67) 손으로 고른 것이 저절로 맞춘 것을 이김 · 시트 이름 그대로(김미선A) 저장', [A.phOf(m.doc, '김미선A'), A.phOf(m.doc, '김미선B')], ['051-200-0001', '']);
   const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
   sc.eq('(67) 화면: 메뉴 개발 탭 구글 자료 아래 \'연락처 가져오기\' · 구글 자료 판에서는 뺌 · 고르기 칸 · 찾기는 결과만 다시 그림 · 저장은 맞춘 것 + 고른 것',
-    [/data-act="gsopen">부산 예배위원 \/ 예배팀 \/ 교역자[^\n]*\n\s*\$\{phCan\(\) \? '<button class="btn ghost" data-act="phones">전화번호/.test(ui), /class="gsline" data-act="phones"/.test(ui), /data-phopen="/.test(ui) && /data-phpick="/.test(ui), /r\.innerHTML = t\.value\.trim\(\) \? phCandHtml\(/.test(ui), /function phAll\(\) \{ return Object\.assign\(\{\}, PH\.res \? PH\.res\.hit : \{\}, PH\.pick\); \}/.test(ui)],
+    [/dv\('gsopen', 'sheet', '구글 자료'/.test(ui) && /phCan\(\) \? dv\('phones', 'phone', '연락처 가져오기'/.test(ui), /class="gsline" data-act="phones"/.test(ui), /data-phopen="/.test(ui) && /data-phpick="/.test(ui), /r\.innerHTML = t\.value\.trim\(\) \? phCandHtml\(/.test(ui), /function phAll\(\) \{ return Object\.assign\(\{\}, PH\.res \? PH\.res\.hit : \{\}, PH\.pick\); \}/.test(ui)],
     [true, false, true, true, true]);
 }
 
@@ -2535,9 +2535,11 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(77) 화면: phRun 이 예배위원 명단을 more 로 · 연락처 판을 열 때 명단을 읽음 · 예배위원 하루 판에도 이름 누르기',
     [/S\.book, \[svPhNames\(SV\.people\)\]\)/.test(run), /svPhLoad\(\)/.test(ui.slice(ui.indexOf('async function phOpen('), ui.indexOf('function phRun('))), /P\.kind === 'svday'/.test(ui.slice(ui.indexOf('function phPaintPane('), ui.indexOf('function phPaintPane(') + 300))],
     [true, true, true]);
-  sc.eq('(77) 개발 메뉴 이름(S2e ②, HB 11/26): 숙소 예약 · 전화번호 · 부산 예배위원/예배팀/교역자 · 분당 예배위원 · 분당 예배팀 — 하는 일(data-act)은 그대로',
-    ['mailscan">숙소 예약', 'phones">전화번호', 'gsopen">부산 예배위원 / 예배팀 / 교역자', 'svopen">분당 예배위원 <', 'wpull">분당 예배팀 <'].map(x => ui.slice(ui.indexOf('function menuPage('), ui.indexOf('function menuPage(') + 3000).includes('data-act="' + x)),
-    [true, true, true, true, true]);
+  sc.eq('(1212-M) 개발 메뉴 이름 = 여는 판 제목(HB 12/12): 구글 자료 · 연락처 가져오기 · 분당 예배위원 배치표 · 분당 예배팀 일정 받기 · 메일에서 숙소 예약 찾기 · 불가한 날 현황 — 하는 일(data-act)은 그대로, 단추마다 그림',
+    [["'mailscan', 'mailf', '메일에서 숙소 예약 찾기'", "'phones', 'phone', '연락처 가져오기'", "'gsopen', 'sheet', '구글 자료'", "'svopen', 'gent', '분당 예배위원 배치표'", "'wpull', 'harp', '분당 예배팀 일정 받기'", "'nobwin', 'calx', '불가한 날 현황'"].map(x => ui.slice(ui.indexOf('function menuPage('), ui.indexOf('function menuPage(') + 4500).includes('dv(' + x)),
+      ['<b>구글 자료<', '<b>연락처 가져오기<', '<b>분당 예배위원 배치표<', '<b>불가한 날 현황<'].map(x => ui.includes(x)),
+      !/메뉴 → 개발 → (부산 예배위원|전화번호|불가 체크)/.test(ui)],
+    [[true, true, true, true, true, true], [true, true, true, true], true]);
 }
 
 // (78) 1122-V S2f — HB 11/26 사진: 연락처에 다 있는데 '못 찾음 · 후보가 없습니다'. 까닭 = 그 창에 연락처 파일이 안 들어가 있었음(셀 inside 번호만으로 맞춤).
@@ -3805,7 +3807,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     sc.eq('(⑨-3b) 사본 읽기: 깨진 글 · 12주 지난 것 빼고 · hand 는 목록 · 갱신 때 = 읽은 것 중 가장 늦은 때', [f.reps.map(r => r.id), f.hand.length, f.at], [['a'], 1, 7]);
     sc.eq('(⑨-3b) 자리: 고른 분(chp)은 문서 맨 위 · 이메일(chm)은 cloudSave 가 책에서 · 목록 받기 전엔 chm 안 건드림 · 교역자는 chm 에 든 분만 사본(chCopyCan) · 화면 사본 띠 · 사본에선 이어받았음 단추 없음 · 메뉴 개발(HB 만)',
       [/FB\.chp = d\.exists && Array\.isArray\(d\.data\(\)\.chp\)/.test(HTML), /if \(Array\.isArray\(FB\.chp\)\) data\.chm = chmOf\(S\.book, FB\.chp\);/.test(HTML), /FB\.chIn = !!\(d\.exists && FB\.user && \(d\.data\(\)\.chm \|\| \[\]\)\.includes\(FB\.user\.email\)\)/.test(HTML),
-        /\(FB\.role === 'staff' && !!FB\.chIn\)/.test(HTML), /업데이트 멈춤<\/b> · \$\{esc\(gsAgoU\(cp\.at\)\)\}/.test(HTML), /\$\{ok \? `<button class="btn" data-act="chdone"/.test(HTML), /\$\{own \? `<button class="btn ghost" data-act="chpopen">/.test(HTML)], [true, true, true, true, true, true, true]);
+        /\(FB\.role === 'staff' && !!FB\.chIn\)/.test(HTML), /업데이트 멈춤<\/b> · \$\{esc\(gsAgoU\(cp\.at\)\)\}/.test(HTML), /\$\{ok \? `<button class="btn" data-act="chdone"/.test(HTML), /own \? dv\('chpopen', 'eye', '부산 보고 볼 분'/.test(HTML)], [true, true, true, true, true, true, true]);
     const RU = fs.readFileSync(path.join(__dirname, 'rules', 'rota.rules'), 'utf8');
     sc.eq('(⑨-3b) 규칙: chr 은 HB · chm 에 든 분만 읽고 쓰고 지움 · 정한 칸(j · week · u · at)만 · 글 크기 상한', [/function inCh\(\)/.test(RU), /match \/chr\/\{id\} \{\n\s+allow read, delete: if isOwner\(\) \|\| inCh\(\);/.test(RU), /hasOnly\(\['j', 'week', 'u', 'at'\]\)/.test(RU), /j\.size\(\) <= 200000/.test(RU)], [true, true, true, true]);
   }
