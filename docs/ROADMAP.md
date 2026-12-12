@@ -28,12 +28,12 @@ BLOCK7 은 여러 대화창(클로드 코드 여럿 · GPT Codex)이 번갈아 �
 
 ---
 
-## 1212-K — 카톡 캡처 → 심방 기록 (HB 2026-12-12 '카톡 대화를 캡쳐한 이미지를 업로드해서 … 심방기록으로 자동 등록' · '2단계로 진행') — **✅ care v. 26-1212-1 · ⏳ HB 서버 올리기(`docs/care/capture-setup.md`)**
+## 1212-K — 카톡 캡처 → 심방 기록 (HB 2026-12-12 '카톡 대화를 캡쳐한 이미지를 업로드해서 … 심방기록으로 자동 등록' · '2단계로 진행') — **✅ care v. 26-1212-2 · ⏳ HB 서버 올리기(`docs/care/capture-setup.md`)**
 
 | 단계 | 무엇 | 상태 · 근거 |
 |---|---|---|
 | 1 | ChatGPT 에 캡처를 올려 JSON 을 붙여넣는 길(코드 없음) | HB 가 2단계를 고름 — 지시문 추가는 안 함 |
-| 2 | 심방 노트 '붙여넣어 채우기' 맨 위 '카톡 캡처 올리기' → 서버 `careCapture`(gcal 묶음) → OpenAI → hb-care.v1 → 기존 미리보기 | ✅ care v. 26-1212-1 · `capture-core.js` · `capture.js` · `tests/test_capture.js` |
+| 2 | 심방 노트 '붙여넣어 채우기' 맨 위 '카톡 캡처 올리기' → 서버 `careCapture`(gcal 묶음) → OpenAI → hb-care.v1 → 기존 미리보기 | ✅ care v. 26-1212-2 · `capture-core.js` · `capture.js` · `tests/test_capture.js` |
 
 **정한 것 · 까닭**: 사진 · 대화는 저장하지 않고 보내고 버림(숫자 횟수만 `carecap/{uid}`, 하루 40번) · 방식은 앱이 '카톡, 문자' 로 고정 · 사건 종류 message · **자동 저장 없음**(미리보기 → 이름 연결 → 저장은 기존 그대로).
 OpenAI 를 고른 까닭 = Plaud 전사에서 허락한 선례 · 제미나이 무료는 입력이 서비스 개선에 쓰일 수 있어 뺌. 열쇠는 폰이 아니라 서버 Secret(`OPENAI_API_KEY`) · 모델 이름은 코드에 박지 않고 배포 때 `CAPTURE_MODEL`.
