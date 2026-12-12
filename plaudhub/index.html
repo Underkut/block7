@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1212-1 -->
+<!-- PLAUDHUB v. 26-1212-2 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -120,6 +120,22 @@ select.field{appearance:auto}
 .seg button{flex:1;font-size:12px;padding:6px 0;border-radius:9px;color:var(--sub);white-space:nowrap}
 .seg button.on{background:var(--chip);color:var(--chip-ink);font-weight:600}
 .seg button i{font-style:normal;font-size:10px;opacity:.75;margin-left:3px}
+.seg.tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
+.seg.tabs::-webkit-scrollbar{display:none}
+.seg.tabs button{flex:1 0 auto;padding:6px 9px}
+.seg.tabs.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.seg.tabs.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.seg.tabs.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.selall{display:flex;justify-content:flex-end;margin:-2px 4px 6px}
+.selall .lnk,.day .lnk{font-size:12px;color:var(--ac);font-weight:500}
+.day .dr2{display:flex;gap:10px;align-items:baseline}
+h2 .h2fold{font:inherit;color:inherit;display:flex;gap:6px;align-items:baseline}
+h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
+.macsum{display:flex;flex-wrap:wrap;gap:6px 16px;width:100%;text-align:left;font-size:13px;color:var(--ink)}
+.macsum>span{display:inline-flex;align-items:center;gap:6px}
+.macsum em{font-style:normal;color:var(--sub)} .macsum .warn{color:var(--bad)}
+.pwrow{margin:0 4px 8px}
+.pwrow>span:first-child{white-space:nowrap}
 .seg.rseg{margin:0;flex:none;width:216px;background:var(--line)}
 .seg.rseg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .rnote{font-size:12px;margin:4px 0 0}
@@ -205,9 +221,9 @@ select.field{appearance:auto}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1212-1";
+const APP_VERSION = "v. 26-1212-2";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1212-1';
+const HELPER_LATEST = 'h. 26-1212-2';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -472,7 +488,7 @@ function tapPick2(st, long, job) {
 function settingsOf(doc) {
   const d = doc && typeof doc === 'object' ? doc : {};
   const kw = normKw(d.kw), lo = new Set(kw.map(w => w.toLowerCase()));
-  return { kw, kwt: kwtOf(d.kwt).filter(w => !lo.has(w.toLowerCase())), days: DAY_CHOICES.includes(d.days) ? d.days : DEFAULT_DAYS, model: modelOf(d.model).id };
+  return { kw, kwt: kwtOf(d.kwt).filter(w => !lo.has(w.toLowerCase())), days: DAY_CHOICES.includes(d.days) ? d.days : DEFAULT_DAYS, model: modelOf(d.model).id, pw: d.pw !== false };   // pw(1212) = PLAUD 전사 기다림 — 적힌 것이 없으면 켜짐(지금처럼)
 }
 // 전사 어림(분) — 그 모델을 잰 빠르기(speeds, 모델 시험)가 있으면 그것, 없으면 어림값
 function estMin(sec, modelId, speeds) { const m = modelOf(modelId), x = speeds && +speeds[m.id] > 0 ? +speeds[m.id] : m.speed; return Math.max(1, Math.ceil((+sec || 0) / 60 / x) + 1); }
@@ -485,7 +501,7 @@ function listView(recs, jobs, settings, nowMs, speeds) {
       return { id: r.id, name: r.n || '', when: kstLabel(r.t, nowMs), t: r.t, dur: durLabel(r.d), d: r.d || 0, st, picked: isPicked(st), hit: kh ? kh.w : '',
         job: j && j.st ? j.st : '', step: j && j.step ? j.step : '', mac: j && j.mac ? j.mac : '', err: j && j.st === 'fail' && j.err ? j.err : '', gone: !!(j && j.st === 'done' && j.gone), src: j && j.st === 'done' ? (j.src === 'p' ? 'p' : 'w') : '', odd: !!(j && j.odd), p: !!r.p, dr: j && DR_ST.includes(j.dr) ? j.dr : '', dre: j && j.dre ? String(j.dre) : '',
         full: st === 'in' ? !!(j && DR_ST.includes(j.dr)) : st === 'auto' ? drAuto(r, j, settings) : false,   // 초안까지 고른 줄(가득 찬 체크)
-        wait: !(j && j.st === 'work' || j && j.st === 'done') && isPicked(st) && waitPlaud(r, nowMs) ? plaudWaitUntil(r) : 0, est: estMin(r.d, s.model, speeds),
+        wait: !(j && j.st === 'work' || j && j.st === 'done') && isPicked(st) && s.pw && waitPlaud(r, nowMs) ? plaudWaitUntil(r) : 0, est: estMin(r.d, s.model, speeds),
         retry: j && j.st === 'fail' && Number.isFinite(j.at) ? j.at + FAIL_WAIT_MS : 0 }; })
     .map(x => Object.assign(x, { tab: tabOf(x), rest: titleRest(x.name), tm: hhmm(x.t), day: dayKey(x.t) }))
     .sort((a, b) => (b.t || 0) - (a.t || 0) || (a.id < b.id ? -1 : 1));
@@ -611,7 +627,7 @@ function kickPrune(kicks, recs, jobs, settings, now) {
 function wantNow(recs, jobs, settings, mac, now, kicks) {
   const s = settingsOf(settings), J = jobs || {}, K = kicks || {};
   return Object.values(recs || {}).filter(r => { if (!r || !ID_RE.test(r.id || '')) return false; const k = r.id in K;
-      return isPicked(pickState(r, J[r.id], s.kw, s.kwt)) && claimCheck(J[r.id] || null, mac, now, k).ok && (k || !waitPlaud(r, now)); })
+      return isPicked(pickState(r, J[r.id], s.kw, s.kwt)) && claimCheck(J[r.id] || null, mac, now, k).ok && (k || !s.pw || !waitPlaud(r, now)); })
     .sort((a, b) => ((a.id in K) ? 0 : 1) - ((b.id in K) ? 0 : 1) || ((a.id in K) ? K[a.id] - K[b.id] : 0) || (a.t || 0) - (b.t || 0)).map(r => r.id);
 }
 
@@ -750,15 +766,19 @@ function workSizes(macs) {
 }
 
 /* ---------- P3c 녹음 목록(시안 B2 · D1, HB 11/24) ---------- */
-// 탭(HB 11/28): new = 고르지도 빼지도 않은(키워드도 안 걸린) 것 · todo('전사 중') = 고름 · 기다림 · 전사 중 · 실패 · 드라이브에 없음 ·
-// done('전사 완료') = 드라이브에 있고 초안은 아직 · draft('초안 완료') = 드라이브에 있고 AI 초안이 만들어짐(ok · sent) · out = 작업안함(전체에만)
-const TABS = [['new', '새 녹음'], ['todo', '전사 중'], ['done', '전사 완료'], ['draft', '초안 완료'], ['all', '전체']];
+// 탭(HB 11/28 · 12/9): new = 고르지도 빼지도 않은(키워드도 안 걸린) 것 · wait('전사 대기') = 고름 · PLAUD 기다림 · 실패 · 드라이브에 없음 ·
+// todo('전사 중') = Mac 이 지금 받기 · 전사 · 드라이브 쓰기 중(job work) · done('전사 완료') = 드라이브에 있고 초안은 아직(만드는 중 · 실패 포함) ·
+// draft('초안 완료') = AI 초안이 만들어짐(ok) · sent('보냄 완료') = 승인해 대기함에 넣음(sent) · out = 작업안함(전체에만)
+const TABS = [['new', '새 녹음'], ['wait', '전사 대기'], ['todo', '전사 중'], ['done', '전사 완료'], ['draft', '초안 완료'], ['sent', '보냄 완료'], ['all', '전체']];
 function tabOf(x) {
-  if (x.job === 'done') return x.gone ? 'todo' : x.dr === 'ok' || x.dr === 'sent' ? 'draft' : 'done';
-  if (x.picked) return 'todo';
+  if (x.job === 'done') return x.gone ? 'wait' : x.dr === 'sent' ? 'sent' : x.dr === 'ok' ? 'draft' : 'done';
+  if (x.job === 'work') return 'todo';
+  if (x.picked) return 'wait';
   if (x.st === 'out') return 'out';
-  return x.job ? 'todo' : 'new';
+  return x.job ? 'wait' : 'new';
 }
+// (1212) 체크할 수 있는 줄 = 아직 고르지도 맡지도 않은 것(새 녹음 · 작업안함) — selPrune 과 같은 기준
+function selectable(x) { return !!x && !x.picked && !x.job; }
 function inTab(x, tab) { return tab === 'all' || x.tab === tab; }
 // 제목 앞의 PLAUD 날짜 · 시각('2026-11-23 16:55:33 ')을 뗀 덧붙인 글 — 날짜 · 시각은 묶음 · 시각 칸에 따로 보인다
 function titleRest(n) { return stripMd(String(n || '').trim().replace(/^\d{4}-\d{2}-\d{2}[ T_]+\d{1,2}[:;.]\d{2}(?:[:;.]\d{2})?(?=\s|$)\s*/, '').trim()); }
@@ -1062,7 +1082,7 @@ var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS
   WORK_NEEDS, workBlock, txtName, kstIso, cleanText, txtOf, workLabel, TEST_SEC, speedsOf, perMinLabel, testView, FAIL_WAIT_MS,
   NAME_MAX, safeName, txtBase, uniqueName, nameFits, idFromTxt, txtBody, autoOn, canRemoveModel,
   KDF_IT, KEY_CHECK, TXT_MAX, PASS_MIN, b64e, b64d, deriveKey, encText, decText, newKdf, checkKey, unlockKey, bytesLabel, workSizes,
-  TABS, tabOf, inTab, titleRest, hhmm, dayKey, dayLabel, LONG_SEC, GONE_CAP, gonePlan, locateTxt,
+  TABS, tabOf, inTab, selectable, titleRest, hhmm, dayKey, dayLabel, LONG_SEC, GONE_CAP, gonePlan, locateTxt,
   stripMd, isPName, PLAUD_WAIT_MS, plaudWaitUntil, waitPlaud, looksStuck,
   AI_URL, DR_ST, DR_LEASE_MS, DRAFT_MAX, GUIDE_MAX, FB_MAX, AI_KEY_RE, INBOX_TAB_NAME, PK_VERSION, INBOX_COLS, aiOf, aiModels, AI_NEED, PRICE_MAX, priceOf, aiModelFor, monthKey, MONTH_RE, useOf, fieldKey, useWrite, useView, usdLabel, krwLabel, tokLabel, useLine, RULES_OLD, MAC_NEW, AI_GUIDE, AI_PACKET, aiSystem,
   aiMessages, aiRetry, aiParse, aiErr, drAuto, drTake, inboxRow, inboxHas, drLabel,
@@ -1088,12 +1108,12 @@ const FB_CFG = { apiKey: 'AIzaSyDeMIzExHqyeqHQrqpPbcOJqYO9a7qmrkE', authDomain: 
   storageBucket: 'block7-8f24e.firebasestorage.app', messagingSenderId: '517626689480', appId: '1:517626689480:web:92ea52eeebc24277ef72fd' };
 const FB_JS = ['app', 'auth', 'firestore'].map(n => 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '-compat.js');
 const FB = { app: null, auth: null, db: null, user: null, ready: false, err: '', busy: false, unsubs: [] };
-const S = { settings: null, recs: {}, jobs: {}, macs: {}, cmds: {}, pane: null, here: null, hereErr: '', pairBusy: false, tab: 'new', sel: new Set(), open: new Set(), seenPrev: 0, newVer: '', use: null, useMonth: '' };
+const S = { settings: null, recs: {}, jobs: {}, macs: {}, cmds: {}, pane: null, here: null, hereErr: '', pairBusy: false, tab: 'new', sel: new Set(), open: new Set(), macsFold: false, seenPrev: 0, newVer: '', use: null, useMonth: '' };
 // 이 기기에 기억하는 화면 취향(P3c): 마지막 탭 · 펼친 Mac 카드 · 지난번 연 때(새 녹음 파란 점)
 const UI_LS = 'plaudhub_ui_v1';
-(function () { try { const o = JSON.parse(localStorage.getItem(UI_LS) || '{}'); if (TABS.some(t => t[0] === o.tab)) S.tab = o.tab; if (Array.isArray(o.open)) S.open = new Set(o.open); S.seenPrev = +o.seen || 0;
+(function () { try { const o = JSON.parse(localStorage.getItem(UI_LS) || '{}'); if (TABS.some(t => t[0] === o.tab)) S.tab = o.tab; if (Array.isArray(o.open)) S.open = new Set(o.open); S.macsFold = o.mf === true; S.seenPrev = +o.seen || 0;
   localStorage.setItem(UI_LS, JSON.stringify(Object.assign(o, { seen: Date.now() }))); } catch (_) { } })();
-function uiSave() { try { const o = JSON.parse(localStorage.getItem(UI_LS) || '{}'); o.tab = S.tab; o.open = [...S.open]; localStorage.setItem(UI_LS, JSON.stringify(o)); } catch (_) { } }
+function uiSave() { try { const o = JSON.parse(localStorage.getItem(UI_LS) || '{}'); o.tab = S.tab; o.open = [...S.open]; o.mf = S.macsFold; localStorage.setItem(UI_LS, JSON.stringify(o)); } catch (_) { } }
 // 새 버전 확인 — 계기판 파일의 APP_VERSION 을 읽어 지금 판과 다르면 '새 버전 받기'
 async function verCheck(byHand) {
   if (DEMO) return;
@@ -1495,8 +1515,12 @@ function render() {
   let h = FB.err ? '<div class="card msg bad">' + esc(FB.err) + '</div>' : '';
   const uv = useView(S.use, S.settings), ul = useLine(uv);   // (P4e) 머리줄 아래 이번 달 AI 금액 한 줄
   if (ul) h += '<button class="useline" data-act="' + (uv.miss.length ? 'menu' : 'usepane') + '">' + esc(ul) + '</button>';
-  h += '<h2>Mac <small>' + (macs.filter(x => x.alive).length) + ' / ' + macs.length + ' 켜짐</small></h2>';
-  h += macs.length ? '<div class="macs">' + macs.map(macHtml).join('') + '</div>' : '<div class="card msg">아직 연결된 Mac 이 없습니다.\nMac 크롬에서 이 화면을 열고 메뉴 › \'이 Mac 연결\' 을 눌러 주세요.</div>';
+  // (1212 ①) Mac 카드 통째로 접기 · 펴기 — 제목줄을 누름 · 접으면 한 줄 요약(이 기기에만 기억)
+  const mf = S.macsFold && macs.length > 0;
+  h += '<h2><button class="h2fold" data-act="macsfold" aria-expanded="' + !mf + '">Mac <small>' + (macs.filter(x => x.alive).length) + ' / ' + macs.length + ' 켜짐</small></button>'
+    + (macs.length ? '<button class="h2chev" data-act="macsfold">' + (mf ? '펴기 ›' : '접기 ‹') + '</button>' : '') + '</h2>';
+  if (mf) h += '<button class="card macsum" data-act="macsfold">' + macs.map(x => '<span><span class="dot' + (x.alive ? ' on' : '') + '"></span>' + esc(x.name) + ' <em>' + esc(x.alive ? x.doing : '꺼짐') + '</em>' + (x.alive && (x.err || x.old || x.ready.some(r => r.ok === false)) ? ' <b class="warn">!</b>' : '') + '</span>').join('') + '</button>';
+  else h += macs.length ? '<div class="macs">' + macs.map(macHtml).join('') + '</div>' : '<div class="card msg">아직 연결된 Mac 이 없습니다.\nMac 크롬에서 이 화면을 열고 메뉴 › \'이 Mac 연결\' 을 눌러 주세요.</div>';
   h += hereHtml();
   // 녹음 — 시안 B2(탭 · 날짜 묶음) · D1(지금 · 모두 지금 시작)
   const lst = Object.values(S.macs).filter(d => Number.isFinite(d.listed) && d.listed > 0).sort((a, b) => b.listed - a.listed)[0];
@@ -1505,21 +1529,47 @@ function render() {
   if (S.sel.size) h += '<div class="bar selbar"><span class="grow">' + S.sel.size + '개 체크</span><button class="btn sm bt" data-act="commit" data-d="0" title="전사만 합니다">전사까지</button><button class="btn sm bd" data-act="commit" data-d="1" title="전사 뒤 AI 초안까지 만듭니다">초안까지</button><button class="btn sm bn" data-act="skipsel" title="이 녹음들은 하지 않습니다 — 새 녹음에서 빠지고 전체에만 남습니다">작업안함</button></div>';
   const wait = rows.filter(r => r.picked && !r.job || r.picked && r.job === 'fail');
   if (wait.length) h += '<div class="bar"><span class="grow">고른 ' + wait.length + '개 기다림 · 어림 ' + durLabel(wait.reduce((a, r) => a + r.est, 0) * 60) + '</span><button class="btn sm" data-act="kickall">모두 지금 시작</button></div>';
+  h += pwHtml();
   if (ws.total) h += '<div class="tmpline"><span>임시 소리 파일 합계 <b>' + bytesLabel(ws.total) + '</b> · ' + esc(ws.macs.join(' · ')) + ' Mac</span><button class="act" data-act="cleanask">비우기</button></div>';
   else h += '<div class="tmpline"><span>임시 소리 파일 합계 <b>0KB</b></span></div>';
   const cnt = k => rows.filter(r => inTab(r, k)).length;
-  h += '<div class="seg" role="tablist">' + TABS.map(([k, n]) => '<button role="tab" aria-selected="' + (S.tab === k) + '" class="' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-k="' + k + '">' + n + '<i>' + cnt(k) + '</i></button>').join('') + '</div>';
-  const vis = rows.filter(r => inTab(r, S.tab));
+  h += '<div class="seg tabs" role="tablist">' + TABS.map(([k, n]) => '<button role="tab" aria-selected="' + (S.tab === k) + '" class="' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-k="' + k + '">' + n + '<i>' + cnt(k) + '</i></button>').join('') + '</div>';
+  const vis = rows.filter(r => inTab(r, S.tab)), vsel = vis.filter(selectable);
+  // (1212 ⑤) 지금 보이는 목록의 체크할 수 있는 줄 모두 체크 · 해제
+  if (vsel.length) { const allOn = vsel.every(r => S.sel.has(r.id));
+    h += '<div class="selall"><button class="lnk" data-act="selall" data-on="' + (allOn ? 0 : 1) + '">' + (allOn ? '모두 체크 해제' : '보이는 ' + vsel.length + '개 모두 체크') + '</button></div>'; }
   if (!rows.length) h += '<div class="card empty">' + (macs.length ? '이 기간에 녹음이 없거나 아직 도우미가 목록을 읽지 않았습니다.' : 'Mac 도우미가 목록을 읽으면 여기에 나옵니다.') + '</div>';
-  else if (!vis.length) h += '<div class="card empty">' + ({ new: '새로 들어온 녹음이 없습니다.', todo: '전사 중인 녹음이 없습니다.', done: '전사만 끝난 녹음이 없습니다.', draft: '초안까지 끝난 녹음이 없습니다.' }[S.tab] || '없습니다.') + '</div>';
+  else if (!vis.length) h += '<div class="card empty">' + ({ new: '새로 들어온 녹음이 없습니다.', wait: '전사를 기다리는 녹음이 없습니다.', todo: '지금 전사 중인 녹음이 없습니다.', done: '전사만 끝난 녹음이 없습니다.', draft: '초안까지 끝나고 아직 안 보낸 녹음이 없습니다.', sent: '대기함에 보낸 녹음이 없습니다.' }[S.tab] || '없습니다.') + '</div>';
   else {
     let day = '', out = '';
-    for (const r of vis) { if (r.day !== day) { day = r.day; out += '<div class="day">' + esc(dayLabel(r.t, t)) + '<small>' + vis.filter(x => x.day === day).length + '개</small></div>'; } out += recHtml(r); }
+    for (const r of vis) { if (r.day !== day) { day = r.day; const dv = vis.filter(x => x.day === day), ds = dv.filter(selectable), dOn = ds.length && ds.every(x => S.sel.has(x.id));
+      out += '<div class="day"><span>' + esc(dayLabel(r.t, t)) + '</span><span class="dr2"><small>' + dv.length + '개</small>'
+        + (ds.length ? '<button class="lnk" data-act="selday" data-day="' + esc(day) + '" data-on="' + (dOn ? 0 : 1) + '">' + (dOn ? '해제' : '이 날 모두 체크') + '</button>' : '') + '</span></div>'; } out += recHtml(r); }
     h += '<div class="recs">' + out + '</div>';
   }
   h += '<div class="ver">길이 칸: 청록 · 노랑은 한 칸 15분(네 칸 = 1시간), 빨강은 한 칸 1시간(4시간 넘으면 +) · 마지막 칸이 반보다 짧으면 옅게<br>동그라미: 눌러 체크 → 위에 뜨는 [전사까지](누런색) · [초안까지](녹색)를 눌러야 고름<br>고른 녹음은 자동 전사가 켜진 Mac 이 하나씩 받아 전사해 드라이브 \'' + esc(DRIVE_DIR) + '\' 에 \'26-1122 15;05 제목.txt\' 꼴로 둡니다</div>';
+  const sx = (m.querySelector('.seg.tabs') || {}).scrollLeft || 0;
   m.innerHTML = h;
+  const tb = m.querySelector('.seg.tabs'); if (tb) { tb.scrollLeft = sx; tabEdge(tb); }
 }
+// (1212 ③-3) 탭이 폰 폭보다 넓으면 옆으로 밀기 — 고른 탭이 가려져 있으면 보이게, 넘친 쪽 끝을 옅게
+function tabEdge(tb) { tb.classList.toggle('fl', tb.scrollLeft > 2); tb.classList.toggle('fr', tb.scrollLeft + tb.clientWidth < tb.scrollWidth - 2); }
+document.addEventListener('scroll', e => { const t = e.target; if (t && t.classList && t.classList.contains('tabs')) tabEdge(t); }, true);
+function tabShow() { const tb = $('.seg.tabs'), b = tb && tb.querySelector('button.on'); if (!b) return;
+  const l = b.offsetLeft - tb.offsetLeft, r = l + b.offsetWidth; if (l < tb.scrollLeft + 24) tb.scrollLeft = Math.max(0, l - 24); else if (r > tb.scrollLeft + tb.clientWidth - 24) tb.scrollLeft = r - tb.clientWidth + 24; tabEdge(tb); }
+// (1212 ②) PLAUD 전사 기다림 켜기 · 끄기 — 계정 설정 pw(두 Mac 이 함께 따름). 끄면 PLAUD 전사가 없을 때 바로 Mac 전사(whisper)
+function pwHtml() {
+  const on = settings().pw;
+  return '<div class="autorow pwrow"><span>PLAUD 전사 기다림</span><button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="PLAUD 전사 기다림" data-act="pw" data-on="' + (on ? 1 : 0) + '"><i></i></button>'
+    + '<span class="msg">' + (on ? '켜짐 — 녹음 뒤 ' + durLabel(PLAUD_WAIT_MS / 1e3) + '은 PLAUD 전사를 기다림' : '꺼짐 — 바로 Mac 전사(whisper)') + '</span></div>';
+}
+async function setPw(on) {
+  const prev = S.settings && 'pw' in S.settings ? S.settings.pw : undefined;
+  if (await saveSettings({ pw: on })) return toast('PLAUD 전사 기다림 ' + (on ? '켬' : '끔') + '\n' + (on ? 'PLAUD 전사가 없으면 녹음 뒤 ' + durLabel(PLAUD_WAIT_MS / 1e3) + ' 기다렸다 Mac 전사' : 'PLAUD 전사가 없으면 바로 Mac 전사(whisper)') + (aliveMacs().some(x => x.old) ? '\n(Mac 카드의 \'도우미 새로 받기\' 를 누른 뒤부터 Mac 이 따릅니다)' : ''));
+  S.settings = Object.assign({}, S.settings); if (prev === undefined) delete S.settings.pw; else S.settings.pw = prev; render();
+}
+function selMany(ids, on) { for (const id of ids) on ? S.sel.add(id) : S.sel.delete(id); render(); }
+function visRows() { return listView(S.recs, S.jobs, settings(), now(), speedsOf(Object.values(S.macs))).filter(r => inTab(r, S.tab)); }
 function loginHtml() {
   return '<div class="card" style="margin-top:20px"><div style="font-weight:600;margin-bottom:6px">BLOCK7 계정으로 로그인</div>'
     + '<input class="field" id="fb-em" type="email" autocomplete="username" placeholder="이메일">'
@@ -2021,7 +2071,11 @@ document.addEventListener('click', e => {
       return;
     }
     case 'mtestpane': return openPane({ kind: 'mtest', mac: d.mac, rec: '' });
-    case 'tab': S.tab = d.k; uiSave(); return render();
+    case 'tab': S.tab = d.k; uiSave(); render(); return tabShow();
+    case 'macsfold': S.macsFold = !S.macsFold; uiSave(); return render();
+    case 'pw': return setPw(d.on !== '1');
+    case 'selall': return selMany(visRows().filter(selectable).map(r => r.id), d.on === '1');
+    case 'selday': return selMany(visRows().filter(r => r.day === d.day && selectable(r)).map(r => r.id), d.on === '1');
     case 'fold': { if (S.open.has(d.mac)) S.open.delete(d.mac); else S.open.add(d.mac); uiSave(); return render(); }
     case 'ver': return S.newVer ? verGet() : verCheck(true);
     case 'kick': return kick(d.id);
