@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1212-4 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1212-5 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1153,6 +1153,12 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
 .imp-act .ck,.imp-q .ck{flex:none;width:18px;height:18px;border:1.5px solid var(--line2);border-radius:5px;margin-top:1px}
 .imp-act .ck.on,.imp-q .ck.on{background:var(--deep);border-color:var(--deep)}
 .imp-act small{display:block;color:var(--tx3);font-size:11px}
+.imp-act .imp-ckb,.imp-q .imp-ckb{flex:none;padding:0;margin:0;background:none;border:0}
+.imp-tx{flex:1;min-width:0;cursor:text}.imp-pen{flex:none;width:28px;height:28px;padding:5px;color:var(--tx3);background:none;border:0}.imp-pen svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.imp-mod{font-style:normal;font-size:10px;margin-left:6px;padding:1px 6px;border-radius:99px;background:var(--s2);color:var(--ac-tx)}
+.imp-ed{flex:1;min-width:0;display:flex;gap:6px;align-items:center}.imp-ed textarea{flex:1;min-width:0;resize:none;overflow:hidden;font-size:13px;line-height:1.5;padding:6px 8px}
+.imp-edok{flex:none;width:34px;height:34px;border-radius:50%;background:var(--deep);color:var(--paper);display:grid;place-items:center;padding:7px;border:0}.imp-edok svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.imp-edno{flex:none;width:28px;height:34px;color:var(--tx3);background:none;border:0}
 .imp-auth{font-size:10px;padding:1px 6px;border-radius:99px;background:var(--s2);color:var(--tx2)}.imp-auth.a0,.imp-auth.a1{background:var(--warn-soft);color:var(--warn)}
 .imp-attr{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:13px}.imp-attr .opts{margin:8px 0 0}.imp-attr .row{display:flex;gap:12px;margin-top:8px}
 .lk-row{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0}
@@ -1234,7 +1240,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1212-4';
+const APP_VERSION = 'v. 26-1212-5';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -8147,10 +8153,11 @@ function lImp(L) {
         (f.longObs ? '<div class="imp-sub"><span>장기 관찰</span>' + esc(f.longObs) + '</div>' : '') +
         (f.tags.length || f.roles.length ? '<div class="imp-sub"><span>소속 · 역할 · 태그</span>' + esc(f.roles.join(' · ')) + (f.roles.length && f.tags.length ? ' · ' : '') + f.tags.map(t => '#' + esc(t)).join(' ') + '</div>' : '') +
         (norm(f.qn) ? '<div class="imp-qs"><div class="imp-k">다음 질문 — 체크한 것만 \'다음 질문\' 탭에</div>' + qnParse(f.qn).map((q, j) => { const on = !(r.qoff || []).includes(j);
-          return '<button class="imp-q' + (on ? ' on' : '') + '" data-act="impq" data-v="' + i + ':' + j + '" aria-pressed="' + on + '"><span class="ck' + (on ? ' on' : '') + '"></span><span>' + esc(q) + '</span></button>'; }).join('') + '</div>' : '');
+          const ed = L.ed && L.ed.k === 'q' && L.ed.i === i && L.ed.j === j;
+          return impRowHtml('imp-q', 'impq', 'q', i, j, on, esc(q), ed ? L.ed.v : null, (r.qedit || []).includes(j)); }).join('') + '</div>' : '');
       if (r.acts.length) h += '<div class="imp-acts"><div class="imp-k">할 일 — 체크한 것만 \'액션\' 탭에. 나머지는 상세 기록 끝에 글로만</div>' + r.acts.map((a, j) =>
-        '<button class="imp-act' + (a.on ? ' on' : '') + '" data-act="impact" data-v="' + i + ':' + j + '" aria-pressed="' + a.on + '"><span class="ck' + (a.on ? ' on' : '') + '"></span><span><span class="imp-auth a' + PK_AUTH.indexOf(a.auth) + '">' + esc(a.auth) + '</span> ' + esc(a.text) +
-        '<small>' + [a.kind, a.due ? '기한 ' + md(a.due) : '', a.owner ? '담당 ' + a.owner : '', a.prio && a.prio !== '일반' ? a.prio : ''].filter(Boolean).map(esc).join(' · ') + '</small></span></button>').join('') + '</div>';
+        impRowHtml('imp-act', 'impact', 'a', i, j, a.on, '<span class="imp-auth a' + PK_AUTH.indexOf(a.auth) + '">' + esc(a.auth) + '</span> ' + esc(a.text), L.ed && L.ed.k === 'a' && L.ed.i === i && L.ed.j === j ? L.ed.v : null, !!a.edited,
+          '<small>' + [a.kind, a.due ? '기한 ' + md(a.due) : '', a.owner ? '담당 ' + a.owner : '', a.prio && a.prio !== '일반' ? a.prio : ''].filter(Boolean).map(esc).join(' · ') + '</small>')).join('') + '</div>';
       if (errs.length) h += '<div class="review" style="margin:8px 0 0"><b>고쳐야 저장됩니다</b><br>' + errs.map(esc).join('<br>') + '</div>';
       h += '</div>';
     });
@@ -8164,6 +8171,35 @@ function lImp(L) {
   }
   return h + '</div>' + (foot ? '<div class="ph-foot imp-foot">' + foot + '</div>' : '');
 }
+// 들어온 기록 — 다음 질문 · 할 일 글 고치기(1212, HB '글자를 눌러도 · 연필을 눌러도' C 안). 체크 네모는 체크만, 글자 · 연필은 그 자리 입력창
+function impRowHtml(cls, act, k, i, j, on, txHtml, editVal, edited, sub) {
+  const v = k + ':' + i + ':' + j, ck = '<button class="imp-ckb" data-act="' + act + '" data-v="' + i + ':' + j + '" aria-pressed="' + !!on + '" aria-label="체크"><span class="ck' + (on ? ' on' : '') + '"></span></button>';
+  if (editVal != null) return '<div class="' + cls + ' ed' + (on ? ' on' : '') + '">' + ck + '<div class="imp-ed"><textarea class="inp" data-f="imped" rows="1" aria-label="글 고치기">' + esc(editVal) + '</textarea>' +
+    '<button class="imp-edok" data-act="impedok" aria-label="완료">' + IC.n_att + '</button><button class="imp-edno" data-act="impedno" aria-label="취소">✕</button></div></div>';
+  return '<div class="' + cls + (on ? ' on' : '') + '">' + ck + '<span class="imp-tx" data-act="impedit" data-v="' + v + '"><span>' + txHtml + (edited ? '<em class="imp-mod">고침</em>' : '') + '</span>' + (sub || '') + '</span>' +
+    '<button class="imp-pen" data-act="impedit" data-v="' + v + '" aria-label="글 고치기">' + IC.pen + '</button></div>';
+}
+function impEdTarget(L, k, i, j) { const r = L.d.recs[i]; return k === 'q' ? (r && qnParse(r.form.qn)[j]) : (r && r.acts[j] && r.acts[j].text); }
+function impEdCommit(L) {   // 입력창을 닫으며 적용 — 빈 글은 버리고 옛 글 그대로
+  const e = L.ed; L.ed = null; if (!e) return;
+  const t = String(e.v || '').replace(/\s+/g, ' ').trim(), r = L.d.recs[e.i]; if (!t || !r) return;
+  if (e.k === 'q') { const list = qnParse(r.form.qn); if (list[e.j] == null || list[e.j] === t) return; list[e.j] = t; r.form.qn = list.join('\n'); r.qedit = (r.qedit || []).concat(e.j); }
+  else { const a = r.acts[e.j]; if (!a || a.text === t) return; a.text = t; a.edited = true; }
+}
+function impEdOpen(L, v) {
+  const [k, i, j] = v.split(':'), cur = impEdTarget(L, k, +i, +j); if (cur == null) return;
+  if (L.ed) impEdCommit(L);
+  L.ed = { k, i: +i, j: +j, v: cur }; render();
+  setTimeout(() => { const t = document.querySelector('.layer:last-child [data-f="imped"]'); if (t) { impEdFit(t); t.focus(); t.setSelectionRange(t.value.length, t.value.length); } }, 0);
+}
+function impEdFit(t) { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }
+function impLayerEd() { const L = topLayer(); return L && L.type === 'imp' && L.ed ? L : null; }
+document.addEventListener('keydown', e => {
+  if (!e.target.dataset || e.target.dataset.f !== 'imped' || e.isComposing) return;
+  const L = impLayerEd(); if (!L) return;
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); impEdCommit(L); render(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); L.ed = null; render(); }
+}, true);
 function prayCan() { return !!(DATA.pray && !DATA.pray.err && !trialOn() && DB && USER); }
 function prayHas(name) { const k = nameKey(name); return ((DATA.pray && DATA.pray.people) || []).some(n => nameKey(n) === k); }
 function lkRowHtml(L, x) {
@@ -8221,6 +8257,7 @@ function impResultHtml(L) {
   return h;
 }
 function impLink(L) {
+  if (L.ed) impEdCommit(L);
   const open = L.issues.filter(x => !x.done);
   if (open.length) { toast("'속성' 에 없는 값을 먼저 골라 주세요\n" + open.map(x => x.attr + ' · ' + x.val).join('\n')); return; }
   const bad = L.d.recs.map((r, i) => [i, validateRecord(r.form)]).filter(x => x[1].length);
@@ -8368,9 +8405,13 @@ function impClick(a, v) {
   const L = topLayer(); if (!L || L.type !== 'imp') return false;
   if (a === 'impgo') { const t = document.querySelector('.layer:last-child [data-f="ipaste"]'); if (t) L.paste = t.value; impParse(L); return true; }
   if (a === 'capopen') { capPick(L); return true; }
+  if (a === 'impback') { L.ed = null; }
   if (a === 'impback') { if (L.step === 'link') L.step = 'review'; else if (L.step === 'review' && !L.inbox) L.step = 'paste'; render(); return true; }
   if (a === 'impinfo') { L.info = !L.info; render(); return true; }
   if (a === 'impfold') { L.open[v] = !L.open[v]; render(); return true; }
+  if (a === 'impedit') { impEdOpen(L, v); return true; }
+  if (a === 'impedok') { impEdCommit(L); render(); return true; }
+  if (a === 'impedno') { L.ed = null; render(); return true; }
   if (a === 'impq') { const [i, j] = v.split(':').map(Number), r = L.d.recs[i]; if (r) { const o = r.qoff = r.qoff || [], k = o.indexOf(j); if (k >= 0) o.splice(k, 1); else o.push(j); render(); } return true; }
   if (a === 'impact') { const [i, j] = v.split(':').map(Number), x = L.d.recs[i] && L.d.recs[i].acts[j]; if (x) { x.on = !x.on; render(); } return true; }
   if (a === 'impattr') {
@@ -8990,7 +9031,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('input', e => {
   const f = e.target.dataset && e.target.dataset.f, L = topLayer();
-  if (f && L && L.type === 'imp') { if (f === 'ipaste') L.paste = e.target.value; if (f === 'lkq') { L.lkq = e.target.value; const sg = $('lkSugg'); if (sg) sg.innerHTML = lkSuggHtml(L); } return; }
+  if (f && L && L.type === 'imp') { if (f === 'ipaste') L.paste = e.target.value; if (f === 'imped' && L.ed) { L.ed.v = e.target.value; impEdFit(e.target); } if (f === 'lkq') { L.lkq = e.target.value; const sg = $('lkSugg'); if (sg) sg.innerHTML = lkSuggHtml(L); } return; }
   if (!f || !L || (L.type !== 'edit' && L.type !== 'planedit' && L.type !== 'b7send' && L.type !== 'attedit')) return;
   if (f === 'roleAdd') { if (L.rk) { L.rk.typed = e.target.value; L.dirty = true; } return; }   // 1122-K 직접 적기 — Enter · 칸을 떠날 때 알약으로
   if (L.type === 'attedit') {
