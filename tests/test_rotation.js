@@ -4830,4 +4830,35 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
 }
 
 
+// (1212-10) 나온 분 찾기 — 판(P.find)에 사는 상태 · 막대는 paneCh 가 그림 · 칠 · 횟수는 그린 뒤마다 · 같은 알약 = 다음 곳 · 가짜 DOM 으로 실제로 돌림
+{
+  const a = HTML.indexOf('function chBarHtml(F)'), b = HTML.indexOf('function paneCh(P, t) {'), code = HTML.slice(a, b);
+  const mkEl = (nm) => { const cls = new Set(); return { dataset: { nm }, classList: { add: (...c) => c.forEach(x => cls.add(x)), remove: (...c) => c.forEach(x => cls.delete(x)), toggle: (c, on) => on ? cls.add(c) : cls.delete(c), has: c => cls.has(c) }, offsetWidth: 1, getBoundingClientRect: () => ({ top: 400 }), insertAdjacentHTML() { this.cnt = true; }, querySelector: () => null }; };
+  const wnm = ['가온누', '장누리', '가온누', '가온누'].map(mkEl), pills = ['가온누', '장누리'].map(mkEl);
+  const spanEl = { textContent: '' }, barEl = { style: {}, offsetHeight: 48, removed: false, remove() { this.removed = true; }, querySelector: () => spanEl };
+  const pane = { scrollTop: 0, clientHeight: 600, to: null, getBoundingClientRect: () => ({ top: 0 }), scrollTo(o) { this.to = o; },
+    querySelectorAll: q => q === '.wnm' ? wnm : q === '.wwho button' ? pills : [], querySelector: q => q === '.phead' ? { offsetHeight: 52 } : q === '.wfbar' && !barEl.removed ? barEl : null };
+  const S = { pane: { kind: 'mat', id: 'wrep', all: false, find: null } }; let renders = 0;
+  const ctx = { S, $: () => pane, document: { querySelectorAll: () => wnm }, esc: x => x, renderPane() { renders++; ctx.chFindPaint(false); }, matchMedia: () => ({ matches: true }), console };
+  vm.createContext(ctx); vm.runInContext(code, ctx);
+  const cur = () => wnm.map((x, k) => x.classList.has('wcur') ? k : -1).filter(k => k >= 0), lit = () => wnm.filter(x => x.classList.has('wfind')).length;
+  ctx.chGoName('가온누');
+  sc.eq('(1212-10) 알약 → 그 이름이 나온 모든 곳(3곳)이 칠해지고 첫 곳으로 · 판은 모두 펼침 · 막대 \'1 / 3\' · 막대는 머리 줄 아래(top 52) · 판 안에서만 굴림(scrollTo)',
+    [lit(), cur(), S.pane.all, spanEl.textContent, barEl.style.top, !!pane.to, renders, pills[0].classList.has('on'), pills[1].classList.has('on')], [3, [0], true, '1 / 3', '52px', true, 1, true, false]);
+  ctx.chGoName('가온누'); ctx.chGoName('가온누');
+  sc.eq('(1212-10) 같은 알약을 또 누르면 다시 시작하지 않고 다음 곳(1 → 2 → 3) · 다시 그리지 않음', [cur(), spanEl.textContent, renders], [[3], '3 / 3', 1]);
+  ctx.chFindStep(1); sc.eq('(1212-10) 다음 → 끝에서 처음으로 돌아옴(순환)', [cur(), spanEl.textContent], [[0], '1 / 3']);
+  ctx.chFindStep(-1); sc.eq('(1212-10) 이전 → 처음에서 끝으로 돌아옴(순환)', [cur(), spanEl.textContent], [[3], '3 / 3']);
+  ctx.chFindStep(-1); ctx.renderPane();
+  sc.eq('(1212-10) 다시 그려도(자료 갱신) 찾기 · 지금 자리 · 칠이 그대로 — 상태는 판에 있다', [JSON.stringify(S.pane.find), cur(), lit()], [JSON.stringify({ nm: '가온누', i: 1 }), [2], 3]);
+  ctx.chGoName('장누리');
+  sc.eq('(1212-10) 다른 알약 = 그 이름으로 새로 시작(한 곳뿐이면 1 / 1)', [S.pane.find.nm, S.pane.find.i, lit(), cur(), spanEl.textContent], ['장누리', 0, 1, [1], '1 / 1']);
+  ctx.chFindEnd();
+  sc.eq('(1212-10) 닫기 = 칠 · 막대 · 알약 눌림이 모두 사라지고 찾기 끝', [S.pane.find, lit(), barEl.removed, pills.some(p => p.classList.has('on'))], [null, 0, true, false]);
+  sc.eq('(1212-10) 막대 글 — 이전 · 다음 · 닫기 단추(chfn · chfx) · 터치 44px · 머리 줄 아래 붙박이 · 칠은 노랑(칼라 꺼짐 값 없음) · 횟수 알약 · 주 넘김은 찾기를 끝냄 · 막대는 판 그리기에서',
+    [/data-act="chfn" data-d="-1"/.test(code) && /data-act="chfn" data-d="1"/.test(code) && /data-act="chfx"/.test(code), /\.wfbar\{position:sticky;top:52px/.test(HTML) && /\.wfbar button\{[^}]*min-width:44px;min-height:44px/.test(HTML),
+      /\.wnm\.wfind\{background:rgba\(236,178,40/.test(HTML), /\.wcn\{/.test(HTML), (HTML.match(/P\.wk = i; P\.all = false; P\.find = null;/g) || []).length, /chBarHtml\(P\.find\) \+ body/.test(HTML), /host\.prepend|createElement\('div'\)\.*wfbar/.test(code), /mtFocus\(\); chFindPaint\(false\);/.test(HTML)],
+    [true, true, true, true, 2, true, false, true]);
+}
+
 sc.done();
