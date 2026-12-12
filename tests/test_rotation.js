@@ -4910,6 +4910,9 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1212-T2) 카드 차례: 성도 = 내 섬김 · 명단 두 장뿐(교역자 자료 열쇠 없음 · 모르는 역할도 성도) · 교역자 = 내 섬김 · 분당 · 부산(급함 없음) · 관리자 = 교역자 + 급함(맨 아래) · 급함 0 · 넓은 화면(옆 기둥)이면 급함 없음',
     [plan('serve'), plan('모름'), plan(''), plan('staff'), plan('owner'), plan('owner', { alert: 0 }), plan('owner', { side: true })], ['serve,roster', 'serve,roster', 'serve,roster', 'my,bd,bs', 'my,bd,bs,alert', 'my,bd,bs', 'my,bd,bs']);
   const hero = (role, o) => M.tdHero({ keys: M.tdPlan({ role, f: f(o) }), f: f(o) });
+  sc.eq('(1212-19) 카드 차례: 내가 지금 부산에 머무는 중(bsFirst)이면 부산 성도 섬김이 분당보다 위 — 교역자 · 관리자 모두(급함은 그대로 맨 아래) · 아니면 분당 먼저 · 성도는 영향 없음 · 가장 큰 카드는 그대로 내 섬김 · 내 섬김이 비면 위에 놓인 부산',
+    [plan('staff', { bsFirst: true }), plan('owner', { bsFirst: true }), plan('owner', { bsFirst: true, alert: 0 }), plan('staff', { bsFirst: false }), plan('serve', { bsFirst: true }), hero('staff', { bsFirst: true }), hero('staff', { bsFirst: true, my: false })],
+    ['my,bs,bd', 'my,bs,bd,alert', 'my,bs,bd', 'my,bd,bs', 'serve,roster', 'my', 'bs']);
   sc.eq('(1212-T2) 가장 큰 카드: 성도 = 내 섬김 · 교역자 · 관리자 = 내 섬김 · 내 섬김이 비면 분당 → 부산 · 급함 · 명단은 주인공이 되지 않음 · 아무 자료도 없으면 없음',
     [hero('serve'), hero('staff'), hero('owner'), hero('staff', { my: false }), hero('staff', { my: false, bd: false }), hero('owner', { my: false, bd: false, bs: false }), hero('owner', { alert: 9 })], ['serve', 'my', 'my', 'bd', 'bs', '', 'my']);
   sc.eq('(1212-T2) 시기 알약 · 모드 판단은 없음(tdMode · tdLast · tdCards · TD_MODES · TD_PLAN · S.tm · data-tdmode · tdAuto)', ['tdMode', 'tdLast', 'tdCards', 'TD_MODES', 'TD_PLAN', 'S.tm', 'data-tdmode', 'tdmodes', 'tdAuto', 'tdWhy'].filter(w => HTML.includes(w)), []);
@@ -5018,6 +5021,28 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1212-18) 손가락: 일정 ↔ 자료 밀기는 #bsbody 만 따라오고(tgt) 놓으면 같은 bsSwap · 다른 탭으로 넘기기는 #panel 그대로',
     [/const tgt = \(dir\) => \(bsSub\(dir\) && \$\('#bsbody'\)\) \|\| \$\('#panel'\)/.test(sp), /p\.id === 'bsbody'\) \{[^}]*bsSwap\(dir > 0 \? 'mat' : 'list', dir, dx, op\)/.test(sp), /PREF\.tab = TABS\[j\]\.id/.test(sp)], [true, true, true]);
   sc.eq('(1212-18) 다른 탭 → 부산 · 첫 진입은 그대로(goTab 의 slide) · 판단 · 저장 칸 새로 만들지 않음', [/function goTab\([^]*?slide\(to > from/.test(HTML)], [true]);
+}
+
+// (1212-19) 지금 탭 다듬기 — 부산 머무는 날 카드 차례 · 카드 칼라 · '← 지금' 돌아가기 알약 (HB 12/12)
+{
+  const tdS = HTML.slice(HTML.indexOf('function tdRole()'), HTML.indexOf('function tdSig(X)'));
+  const bk = HTML.slice(HTML.indexOf('const TDB = {'), HTML.indexOf('function tdGo(k)'));
+  const css = HTML.slice(HTML.indexOf('.tdc{--kc:var(--tx2)}'), HTML.indexOf('.stage{overflow:hidden}'));
+  sc.eq('(1212-19) 카드 차례 배선: tdFacts 가 내 섬김이 지금 + 부산이면 bsFirst · 미리보기는 selfPid(그분) 기준 그대로 · 차례는 core tdPlan 한 곳',
+    [/f\.bsFirst = X\.my\.state === 'now' && !!X\.my\.busan/.test(tdS), /f\.bsFirst \? \['my', 'bs', 'bd'\] : \['my', 'bd', 'bs'\]/.test(HTML), /function tdRender[\s\S]*tdPlan\(\{ role: X\.role, f \}\)/.test(tdS)], [true, true, true]);
+  sc.eq('(1212-19) 칼라: 카드 색 이름은 기존 변수만(--sun · --bs · --fri · --wed · --tue · --ll · --sp) · 새 색(#) 없음 · 꺼짐 모드는 변수가 네이비라 점 모양(.dot.bs 네모 · .dot.fri 마름모 · .dot.wed 고리)이 그대로 가름 · 큰 카드 윗선 · 때 · 자리 글자색 · 미정 = 경고색',
+    [['sun', 'bs', 'fri', 'wed', 'tue', 'll', 'sp'].filter(k => !new RegExp('\\.tdc\\.kc-' + k + '\\{--kc:var\\(--' + k + '\\)\\}').test(css)), /#[0-9a-fA-F]{3,8}\b/.test(css.slice(0, css.indexOf('#tdback'))), /:root\[data-color="off"\] \.dot\.bs/.test(HTML) && /:root\[data-color="off"\] \.dot\.fri/.test(HTML) && /:root\[data-color="off"\] \.dot\.wed/.test(HTML),
+     /\.tdc\[class\*="kc-"\]\.hero\{box-shadow:inset 0 3px 0 var\(--kc\)\}/.test(css), /\.tdc\[class\*="kc-"\] \.tdwhen,\.tdc\[class\*="kc-"\] \.tdsub\{color:var\(--kc\)\}/.test(css), /\.tdun\{color:var\(--warn\)\}/.test(css)], [[], false, true, true, true, true]);
+  sc.eq('(1212-19) 칼라 배선: tdCard 가 kc 클래스 · 같은 이름 점(.dot) · 그림 색 --kc 를 입힘 · 내 섬김 = 부산이면 bs · 예배면 종류(주일 sun · LL ll · 금 fri · 수 wed · 특별 sp) · 캠퍼스 카드 = 분당 sun · 부산 bs + 예배 종류 점 · 성도 카드 · 명단 · 명단 미정 칸',
+    [/' kc-' \+ kc/.test(tdS), /vpi\(ic, kc \? '--' \+ kc : '--tx2'\)/.test(tdS), /hero, kc\)/.test(tdS), /key === 'bd' \? 'sun' : 'bs'\)/.test(tdS), /<i class="dot \$\{ek\}"/.test(tdS), /kcS = bsn \? 'bs' : 'sun'/.test(tdS), /'', false, 'sun'\)/.test(tdS), /class="tdun">미정/.test(tdS)], [true, true, true, true, true, true, true, true]);
+  // 돌아가기 알약 — 표시 · 소멸 · 복원
+  sc.eq('(1212-19) 돌아가기 알약 배선: 지금 탭 카드(.tdcards)에서 가는 탭 · 명단 이동만 자국(위 탭 줄 누름 ✗) · tdGo 도 자국 · 자국은 화면 메모리(저장 · 서버 · PREF ✗)',
+    [/if \(d\.tab\) \{ S\.navd = true; if \(t\.closest\('\.tdcards'\)\) tdBackSet\(d\.tab\); return goTab\(d\.tab\); \}/.test(HTML), /savePref\(\); tdBackSet\('serve'\); return goTab\('serve'\)/.test(HTML), /saveUi|saveBook|cloudSave|FB\.db|lsSet|savePref|\.set\(/.test(bk)], [true, true, false]);
+  sc.eq('(1212-19) 돌아가기 알약 표시 · 소멸: 온 탭에 있는 동안만 보임(render 끝에서 tdBackPaint) · 다른 탭으로 가면 자국 지움(가는 중 1.5초는 봐 줌) · 지금 탭에서는 숨김 · 5초 뒤 화살표만(.sm) · 판 · 메뉴가 열리면 숨김(CSS :has) · 모션 줄이기',
+    [/ {2}tdBackPaint\(\);/.test(HTML.slice(HTML.indexOf('function render() {'), HTML.indexOf("addEventListener('resize', () => edgePlace"))), /PREF\.tab !== TDB\.to && !\(PREF\.tab === 'today' && TDB\.pend && Date\.now\(\) - TDB\.pend < 1500\)\) \{ TDB\.to = ''/.test(bk), /if \(!TDB\.to \|\| PREF\.tab !== TDB\.to\) \{ if \(el && !el\.hidden\) \{ el\.hidden = true/.test(bk), /setTimeout\(\(\) => el\.classList\.add\('sm'\), 5000\)/.test(bk),
+     /html:has\(#pane\) #tdback,html:has\(#menu\) #tdback\{visibility:hidden\}/.test(css), /prefers-reduced-motion:reduce\)\{#tdback\{animation:none/.test(css), /z-index:15/.test(css) && !/z-index:(2[1-9]|[3-9]\d)/.test(css.slice(css.indexOf('#tdback'), css.indexOf('@keyframes tdbin')))], [true, true, true, true, true, true, true]);
+  sc.eq('(1212-19) 돌아가기 알약 복원: 누르면 지금 탭으로 돌아오는 기존 슬라이드(goTab) · 보던 스크롤 자리로(goTab 의 after → scrollTo) · 자국 지움 · 성도 · 교역자 · 미리보기도 누를 수 있음(serveOk · STAFF_ACTS) · vaClickNo 는 막지 않음',
+    [/function tdBackGo\(\) \{ const y = TDB\.y; TDB\.to = ''; TDB\.pend = 0; tdBackPaint\(\); S\.navd = true; goTab\('today', \(\) => setTimeout\(\(\) => window\.scrollTo\(0, y\), 0\)\); \}/.test(bk), /function goTab\(id, after\)[\s\S]{0,420}if \(after\) after\(\); \}\); \}/.test(HTML), /'upd', 'tdback'\]\.includes\(d\.act\)/.test(HTML), /STAFF_ACTS = new Set\([^\]]*'tdback'\]/.test(HTML), /d\.act === 'tdback'\) return tdBackGo\(\)/.test(HTML)], [true, true, true, true, true]);
 }
 
 sc.done();
