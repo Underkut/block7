@@ -152,6 +152,8 @@ await t('(1128 ①) 예전 지침(cfg/guide)은 그대로 읽힘 — 옮기지 �
 await t('(1128 ①) 설정에 더한 지침 목록(gd)', hb.doc('plaud/hb').set({ gd: [{ id: 'g_cell0001', n: '셀모임', kw: ['셀모임'] }] }, { merge: true }), true);
 await t('(1128 ①) gd 는 12개까지', hb.doc('plaud/hb').set({ gd: Array.from({ length: 13 }, (_, i) => ({ id: 'g_many' + String(i).padStart(4, '0'), n: 'n' + i, kw: [] })) }, { merge: true }), false);
 await t('(1128 ①) gd 는 목록 꼴만', hb.doc('plaud/hb').set({ gd: { a: 1 } }, { merge: true }), false);
+await t('(1212 ②) PLAUD 전사 기다림 끄기(pw)', hb.doc('plaud/hb').set({ pw: false }, { merge: true }), true);
+await t('(1212 ②) pw 는 참 · 거짓만', hb.doc('plaud/hb').set({ pw: 'off' }, { merge: true }), false);
 await t('(1128 ①) 더한 지침 본문(cfg/g_…) — 잠근 글', hb.doc('plaud/hb/cfg/g_cell0001').set({ c: 'QUJD', iv: 'aXY=', v: 1 }), true);
 await t('(1128 ①) 더한 지침에도 평문(text)은 못 넣는다', hb.doc('plaud/hb/cfg/g_cell0001').set({ c: 'QUJD', iv: 'aXY=', text: '지침 본문' }), false);
 await t('(1128 ①) 더한 지침에 이름 · 키워드 칸도 없다(설정 gd 에만)', hb.doc('plaud/hb/cfg/g_cell0001').set({ c: 'QUJD', iv: 'aXY=', n: '셀모임' }), false);
