@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1212-15';
+const APP_VERSION = 'v. 26-1212-16';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3678,7 +3678,10 @@ function nowSvc(wk, today, hm) {
   const n = nowMin(mtHm(hm)); let best = null, bd = Infinity; if (isNaN(n)) return null;
   for (const x of wk || []) { if (x.date !== today) continue; const s = nowMin(BA_START[nowSvcKey(x)]); if (isNaN(s)) continue;
     const d = n - s; if (d < -NOW_SVC_PRE || d > NOW_SVC_POST) continue; if (Math.abs(d) < bd) { bd = Math.abs(d); best = x; } }
-  if (!best) return null;
+  return best ? nowSvcOf(best, n) : null;
+}
+// 한 부산 예배의 섬기는 분 한 덩어리 — 지금 판 · 지금 탭(가장 가까운 앞날 예배 포함)이 같이 씀. n = 지금 분(그 날이 아니면 NaN → started 거짓)
+function nowSvcOf(best, n) {
   const k = nowSvcKey(best), nm = best.side === 'fri' ? (/금요/.test(best.name || '') ? best.name : '금요' + (best.name ? ' ' + best.name : '')) : '주일 ' + (GS_SVC_NAME[best.svc] || best.svc);
   const sv = gsBriefParts({ serve: best.serve || {}, rl: { team: [], serve: best.rl.serve } }).parts, tm = gsBriefParts({ team: best.team || {}, rl: { team: best.rl.team, serve: [] } }).parts;
   return { id: best.id, k, label: nm, start: BA_START[k], started: n >= nowMin(BA_START[k]), serve: sv, team: tm, relay: !!best.relay, rr: gsRelayRoles(best) };
@@ -3695,20 +3698,20 @@ function nowModel(o) {
   return { v, sec: d ? { si: d.si, name: d.name, date: d.date } : null, ahead, items, ci, head, svc: nowSvc(gsWeek(o.team, o.serve, visitSun(o.today)), o.today, o.hm) };
 }
 
-/* ---- 오늘 탭 (1212-T 1단계, HB 12/12 '추천 혼합안으로 1단계부터') ----
-   맨 앞 탭 — 역할(관리자 · 교역자 · 성도) × 시기(준비 · 확인 · 지금 · 기록)로 카드 최대 3장. 카드는 기존 판 · 탭으로 가는 길일 뿐(새 편집 화면 · 새 저장 칸 없음).
-   시기 판단 = 오늘 앞뒤 하루의 예배 목록(tdEvents) → tdMode. 규칙(HB 'ROADMAP 1212-T' 정한 것):
-     지금 = 예배 시작 2시간 전(TD_PRE) ~ 시작 + 100분(NOW_SVC_POST) · 확인 = 오늘 아직 안 끝난 예배가 있거나 '큰 예배'(주일 · 부산)가 내일 · 기록 = 오늘 예배가 다 끝났거나 큰 예배가 어제 · 그 밖 = 준비.
-     수요 · 금요(분당)는 당일만 본다(내일 · 어제로는 안 셈) — 셋을 모두 세면 '준비' 가 한 번도 안 뜬다.
-     예배 시각을 모르면(설정에 없음) 그 날 끝까지 안 끝난 것으로 본다(svNow 와 같은 규칙). 부산에 머무는 날은 분당 예배를 안 세고 부산 예배(BA_START)만.
-   ⛔ 판단은 여기 한 곳(화면은 그리기만) · 아무것도 저장하지 않는다. 수동 전환은 화면 메모리(S.tm)뿐. */
-const TD_MODES = [['prep', '준비'], ['chk', '확인'], ['now', '지금'], ['rec', '기록']];
+/* ---- 지금 탭 (1212-T 1단계 '오늘' → 1212-T2 '지금', HB 12/12 "알약 없애고 탭 이름도 그냥 '지금'") ----
+   맨 앞 탭(저장 이름 today 는 그대로 — 첫 화면에 '오늘' 을 저장한 기기가 그대로 열림). 시기 알약(준비 · 확인 · 지금 · 기록)은 없앴다.
+   규칙(HB): 현시간 기준 '지금에 해당하는' 정보가 가장 크게, 없으면 미래에서 가장 가까운 정보가 가장 크게.
+     지금 = 예배 시작 2시간 전(TD_PRE) ~ 시작 + 100분(NOW_SVC_POST) — 겹치면 이미 시작한 것 중 가장 최근 것 · 시작 전이면 가장 가까운 것. 없으면 오늘 아직 안 끝난 예배 → 앞날 예배 중 가장 이른 것(최대 TD_SPAN 일).
+     예배 시각을 모르면(설정에 없음) 그 날 끝까지 안 끝난 것으로 본다(svNow 와 같은 규칙) — '지금' 으로는 치지 않음.
+   카드 = 성도: 내 섬김(가장 큼) · 이번 주 명단 / 교역자: 내 섬김 · 분당 섬기는 분 · 부산 섬기는 분 / 관리자: 교역자 + 챙길 것 급함(맨 아래, 작게).
+   ⛔ 판단은 여기 한 곳(화면은 그리기만) · 아무것도 저장하지 않는다 · 새 편집 화면 없음. */
 const TD_PRE = 120;
 const TD_SVC_DOW = { 0: ['1', '2', '3', 'LL'], 3: ['W'], 5: ['F'] };   // 분당 예배 열쇠(예배위원 설정 times 의 열쇠) — 주일 · 수 · 금
 const TD_HM = /^\d\d:\d\d$/;
 function tdEvents(o) {
   o = o || {}; const today = o.today, book = o.book || {}, times = o.times || {}, pid = o.pid || '', out = [];
-  for (let i = -1; i <= 1; i++) {
+  const from = Number.isInteger(o.from) ? o.from : -1, to = Number.isInteger(o.to) ? o.to : 1;   // 지금 탭은 오늘부터 TD_SPAN 일 앞까지(가장 가까운 앞날 예배를 찾으려고)
+  for (let i = from; i <= to; i++) {
     const d = addDays(today, i), dw = dowOf(d);
     const vs = o.bsAll ? [{ evs: [] }] : pid ? live(book.visits || []).filter(v => (v.who || []).includes(pid) && stayDates(v).includes(d)) : [];   // bsAll = 부산 성도(부산 예배만)
     if (vs.length) {   // 부산에 머무는 날 = 부산 예배 기준(금 · 주일 · 더한 예배)
@@ -3732,25 +3735,6 @@ function tdEvLabel(e) {
 const tdKnown = e => TD_HM.test((e && e.t) || '');
 const tdEnded = (e, n) => tdKnown(e) && !isNaN(n) && n > nowMin(e.t) + NOW_SVC_POST;
 const tdOrd = (a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : (a.t || '99') < (b.t || '99') ? -1 : (a.t || '99') > (b.t || '99') ? 1 : 0);
-// o = { today, hm, evs } → { mode: 'prep' | 'chk' | 'now' | 'rec', ev(그 시기를 만든 예배 · 없으면 null) }
-function tdMode(o) {
-  o = o || {}; const n = nowMin(o.hm), today = o.today, evs = (o.evs || []).slice().sort(tdOrd);
-  const T = evs.filter(e => e.d === today), nxt = evs.filter(e => e.d === addDays(today, 1) && e.main), prv = evs.filter(e => e.d === addDays(today, -1) && e.main);
-  const hit = T.find(e => tdKnown(e) && !isNaN(n) && n >= nowMin(e.t) - TD_PRE && n <= nowMin(e.t) + NOW_SVC_POST);
-  if (hit) return { mode: 'now', ev: hit };
-  const pend = T.filter(e => !tdEnded(e, n));
-  if (pend.length) return { mode: 'chk', ev: pend[0] };
-  if (nxt.length) return { mode: 'chk', ev: nxt[0] };
-  if (T.length) return { mode: 'rec', ev: T[T.length - 1] };
-  if (prv.length) return { mode: 'rec', ev: prv[prv.length - 1] };
-  return { mode: 'prep', ev: null };
-}
-// 지난 예배 한 줄 — 어제 이전이거나 오늘 이미 끝난 것 중 가장 늦은 것(수동으로 '기록' 을 골랐을 때도)
-function tdLast(o) {
-  o = o || {}; const n = nowMin(o.hm), today = o.today;
-  const done = (o.evs || []).filter(e => e.d < today || (e.d === today && tdEnded(e, n))).sort(tdOrd);
-  return done.length ? done[done.length - 1] : null;
-}
 // 그 날의 자리 줄 — 책의 자리 + 인도(2부 · LL)는 leadEff 우선순위(앱에서 적은 값 > 예배팀 > 옛 시트 값, 1202-U ②)로 — 예배팀에만 있는 인도자도 줄이 생긴다 (1212 Codex 리뷰 #1417 P1)
 function tdDaySlots(book, ext, date) {
   const out = live(book.slots).filter(s => s.date === date && !(s.role === 'lead' && (s.svc === 'sun2' || s.svc === 'll')));
@@ -3758,19 +3742,53 @@ function tdDaySlots(book, ext, date) {
     const e = leadEff(book, ext, date, svc); if (e.pids.length || e.txt) out.push({ id: slotId(date, svc, 'lead'), date, svc, role: 'lead', who: e.pids.slice(), txt: e.txt, ws: e.src === 'ws' }); }
   return out.sort((a, b) => GRID.findIndex(g => g[0] === a.svc && g[1] === a.role) - GRID.findIndex(g => g[0] === b.svc && g[1] === b.role));
 }
-// 카드 고르기 — o = { role: 'owner' | 'staff' | 'serve', mode, f: { alert(급함 + 미정 개수), side(넓은 화면 옆 기둥이 이미 챙길 것을 보임), busan, seat, visit, now, last, att, serve, roster } } → 카드 열쇠(최대 3장)
-// 묶음(배열)은 앞에서부터 있는 첫 것 하나만. 자료가 없는 카드는 건너뛴다 · 성도에게는 관리자 · 교역자 카드를 절대 주지 않는다
-const TD_PLAN = {
-  owner: { prep: ['alert', 'busan', 'seat'], chk: ['alert', 'seat', 'busan'], now: ['now', 'seat', 'alert'], rec: ['last', 'att', 'alert'] },
-  staff: { prep: [['visit', 'seat'], 'alert', 'busan', 'seat'], chk: [['visit', 'seat'], 'alert', 'busan', 'seat'], now: ['now', 'seat', 'alert'], rec: ['last', 'att', 'alert'] },
-  serve: { prep: ['serve', 'roster'], chk: ['serve', 'roster'], now: ['serve', 'roster'], rec: ['serve', 'roster'] },
-};
-const TD_MAX = 3;
-function tdCards(o) {
-  o = o || {}; const f = o.f || {}, role = TD_PLAN[o.role] ? o.role : 'serve', plan = (TD_PLAN[role][o.mode] || TD_PLAN[role].prep);
-  const has = k => k === 'alert' ? (+f.alert > 0 && !f.side) : !!f[k], out = [];
-  for (const it of plan) { const k = Array.isArray(it) ? it.find(has) : has(it) ? it : ''; if (k && !out.includes(k)) out.push(k); if (out.length >= TD_MAX) break; }
-  return out;
+const TD_SPAN = 14;   // 가까운 앞날 예배를 찾는 날 수
+const TD_SVC_KEY = { sun1: '1', sun2: '2', sun3: '3', ll: 'LL', wed: 'W', fri: 'F' };   // 책 자리의 예배 이름 → 예배위원 설정 times 의 열쇠
+const TD_SLOT_SVC = { '1': 'sun1', '2': 'sun2', '3': 'sun3', LL: 'll', W: 'wed', F: 'fri' };
+// 지금 · 가장 가까운 예배 — o = { today, hm, evs } → { state: 'now' | 'next' | '', ev, started? }
+function tdPick(o) {
+  o = o || {}; const n = nowMin(o.hm), today = o.today, evs = (o.evs || []).slice().sort(tdOrd);
+  let hit = null, hk = null;
+  if (!isNaN(n)) for (const e of evs) { if (e.d !== today || !tdKnown(e)) continue; const s = nowMin(e.t); if (n < s - TD_PRE || n > s + NOW_SVC_POST) continue;
+    const k = n >= s ? [0, n - s] : [1, s - n]; if (!hk || k[0] < hk[0] || (k[0] === hk[0] && k[1] < hk[1])) { hit = e; hk = k; } }   // 이미 시작한 예배(가장 최근) 먼저, 없으면 곧 시작할 예배(가장 가까운)
+  if (hit) return { state: 'now', ev: hit, started: hk[0] === 0 };
+  const nx = evs.find(e => e.d > today || (e.d === today && !tdEnded(e, n)));
+  return nx ? { state: 'next', ev: nx } : { state: '', ev: null };
+}
+// 내 섬김 — 지금 · 가장 가까운 것 하나. o = { today, hm, times, rows(myItems 의 줄), busanNow(오늘 내 부산 지금 판이 있음) } → { state: 'now' | 'next' | '', row, ev?, busan? }
+//   지금 = 부산에 머무는 중(visit) · 오늘 내 자리 예배가 지금 창 안. 다음 = 아직 안 끝난 오늘 자리 · 앞날의 자리 · 부산 일정 중 가장 이른 것. 끝난 오늘 자리는 뺀다.
+function tdMyPick(o) {
+  o = o || {}; const today = o.today, n = nowMin(o.hm), times = o.times || {}, rows = o.rows || [];
+  const stay = rows.find(r => r.kind === 'visit' && r.date <= today && (r.end || r.date) >= today);
+  if (stay || o.busanNow) return { state: 'now', row: stay || null, busan: true };
+  let now = null, best = null, bk = '';
+  for (const r of rows) {
+    if (r.date < today) continue;
+    let evs = [];
+    if (r.kind === 'slot') evs = (r.svcs || []).map(sv => { const t = times[TD_SVC_KEY[sv]]; return { d: r.date, t: TD_HM.test(t || '') ? t : '', k: TD_SVC_KEY[sv] || sv }; }).sort(tdOrd);
+    let first = evs[0] || { d: r.date, t: '' };
+    if (r.date === today && r.kind === 'slot' && evs.length) {
+      const p = tdPick({ today, hm: o.hm, evs });
+      if (p.state === 'now') { if (!now) now = { state: 'now', row: r, ev: p.ev, started: p.started }; continue; }
+      if (p.state === '') continue;   // 오늘 자리가 모두 끝남
+      first = p.ev;
+    }
+    const k = r.date + ' ' + (first.t || '99:99') + ' ' + (r.kind === 'visit' ? '0' : '1');
+    if (!best || k < bk) { best = { state: 'next', row: r, ev: first }; bk = k; }
+  }
+  return now || best || { state: '', row: null };
+}
+// 카드 차례 — o = { role: 'owner' | 'staff' | 'serve', f: { alert(급함 개수), side(넓은 화면 옆 기둥이 이미 챙길 것을 보임) } } → 열쇠 목록. 첫 카드가 화면의 주인공(tdHero)
+//   성도 = 내 섬김 · 이번 주 명단 두 장뿐(관리자 · 교역자 자료 열쇠를 절대 주지 않음 · 모르는 역할도 성도) / 교역자 = 내 섬김 · 분당 · 부산 / 관리자 = 교역자 + 급함(맨 아래)
+function tdPlan(o) {
+  o = o || {}; const f = o.f || {};
+  if (o.role !== 'owner' && o.role !== 'staff') return ['serve', 'roster'];
+  const out = ['my', 'bd', 'bs']; if (o.role === 'owner' && +f.alert > 0 && !f.side) out.push('alert'); return out;
+}
+// 가장 크게 그릴 카드 — 자료가 있는 첫 카드(내 섬김이 비면 그다음 캠퍼스 카드). 급함 · 명단은 주인공이 되지 않는다
+function tdHero(o) {
+  o = o || {}; const f = o.f || {};
+  return (o.keys || []).find(k => k === 'serve' ? true : k === 'my' || k === 'bd' || k === 'bs' ? !!f[k] : false) || '';
 }
 
 /* ---- 시트(폼 응답) → 카드 ----

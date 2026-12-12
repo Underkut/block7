@@ -1531,7 +1531,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㊺ 개발 = 예배팀 받기 · 시트 가져오기 · 버전', [/dv\('wpull'/.test(dev), /dv\('importpick'/.test(dev), /data-act="upd"/.test(dev), /data-theme|data-act="login"/.test(dev)], [true, true, true, false]);
   sc.eq('㊺ 로그인 전엔 계정 탭부터 · 고른 탭은 이 기기(PREF) — 계정 ui 에 넣지 않음', [/S\.mtab = !DEMO && !FB\.user \? 'acct'/.test(HTML), /PREF\.mtab = id; savePref\(\)/.test(HTML), /saveUi\(\{ mtab/.test(HTML)], [true, true, false]);
   sc.eq('㊺ 탭 넘김: 손가락을 따라가고 quiet() 이면 끔 · 닫기는 × 하나', [/function menuSwipe\(sh\)/.test(HTML), /if \(quiet\(\) \|\| !pg \|\| !pg\.animate\)/.test(HTML), /data-act="close" aria-label="닫기"/.test(HTML.slice(HTML.indexOf('function menuHead('), HTML.indexOf('function renderMenu(')))], [true, true, true]);
-  sc.eq('㊺ 교역자도 탭은 넘긴다(staffOk) · 지난 일정 단추도', [/if \(d\.tdmode !== undefined \|\| d\.tdgo \|\| d\.tab \|\| d\.mtab \|\|/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'menu', 'pastmore', 'pastless',/.test(HTML)], [true, true]);
+  sc.eq('㊺ 교역자도 탭은 넘긴다(staffOk) · 지난 일정 단추도', [/if \(d\.tdgo \|\| d\.tab \|\| d\.mtab \|\|/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'menu', 'pastmore', 'pastless',/.test(HTML)], [true, true]);
   const vb = HTML.slice(HTML.indexOf('function viewBusan('), HTML.indexOf('function pastMonths('));
   sc.eq('㊺ 부산 탭: \'다가오는 … n번\' 글 없음 · 맨 위에 \'지난 부산 일정 보기\'(숫자 없음) · 맨 아래 펼침 없음', [/다가오는 부산 일정/.test(vb), />지난 부산 일정 보기</.test(vb), /past\.length\}번/.test(vb), /details class="more"/.test(vb)], [false, true, false, false]);
 }
@@ -3102,8 +3102,8 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const tabsOf = (role) => { const c = { ALL_TABS: null, PREF: { tab: 'week', pv: '' }, $: () => null, role, isServe: () => role === 'serve', isStaff: () => role === 'staff', TABS: null };
     vm.createContext(c); const a0 = HTML.indexOf('const ALL_TABS'), a1 = HTML.indexOf('function refreshTabs'), a2 = HTML.indexOf('// 승인된 예배위원(성도, S3)', a1);
     vm.runInContext(HTML.slice(a0, a2).replace(/^const ALL_TABS/, 'ALL_TABS').replace(/^let TABS/m, 'TABS') + ';this.refresh = refreshTabs;', c); c.refresh(); return [c.TABS.map(t => t.id + ':' + t.label).join(','), c.PREF]; };
-  sc.eq('(1130-3) HB 탭 = 오늘 · 주간 · 월간 · 예배위원 · 부산 · 교역자(따로)', tabsOf('owner')[0], 'today:오늘,week:주간,month:월간,serve:예배위원,busan:부산,people:교역자');
-  sc.eq('(1130-3) 교역자 화면 탭은 오늘이 앞에 붙고 교역자 탭 없음 · 성도 = 오늘 + 예배위원 두 탭(1212-T)', [tabsOf('staff')[0], tabsOf('serve')[0]], ['today:오늘,week:주간,month:월간,serve:예배위원,busan:부산', 'today:오늘,serve:예배위원']);
+  sc.eq('(1130-3) HB 탭 = 지금 · 주간 · 월간 · 예배위원 · 부산 · 교역자(따로)', tabsOf('owner')[0], 'today:지금,week:주간,month:월간,serve:예배위원,busan:부산,people:교역자');
+  sc.eq('(1130-3) 교역자 화면 탭은 지금이 앞에 붙고 교역자 탭 없음 · 성도 = 지금 + 예배위원 두 탭(1212-T)', [tabsOf('staff')[0], tabsOf('serve')[0]], ['today:지금,week:주간,month:월간,serve:예배위원,busan:부산', 'today:지금,serve:예배위원']);
   // 옛 알약 자리(교역자들 탭 + pv=serve)에 있던 기기는 예배위원 탭으로
   const mig = (tab, pv) => { const c = { ALL_TABS: null, PREF: { tab, pv }, $: () => null, isServe: () => false, isStaff: () => false }; vm.createContext(c);
     const a0 = HTML.indexOf('const ALL_TABS'), a1 = HTML.indexOf('function refreshTabs'), a2 = HTML.indexOf('// 승인된 예배위원(성도, S3)', a1);
@@ -4864,62 +4864,65 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [true, true, true, true, 2, true, false, true]);
 }
 
-// (1212-T) 오늘 탭 1단계(HB 12/12 '추천 혼합안으로 1단계부터') — 시기 모드 판정 · 카드 고르기 · 역할 경계 · 탭 · 첫 화면. 이름은 지어낸 것
+// (1212-T · T2) 지금 탭(HB 12/12 '알약 없애고 탭이름도 그냥 지금') — 지금 · 가장 가까운 앞날 고르기 · 카드 차례 · 역할 경계 · 탭 · 첫 화면. 이름은 지어낸 것
 {
   const ct = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(ct);
-  vm.runInContext(m[1] + ';this.M = { tdDaySlots, tdEvents, tdMode, tdLast, tdCards, tdEvLabel, TD_MODES, TD_PLAN, TD_MAX, normBook, normUi, HOMES, homeTo, vaClickNo };', ct);
+  vm.runInContext(m[1] + ';this.M = { tdDaySlots, tdEvents, tdPick, tdMyPick, tdPlan, tdHero, tdEvLabel, TD_SPAN, normBook, normUi, HOMES, homeTo, vaClickNo, myItems };', ct);
   const M = ct.M, J = x => JSON.parse(JSON.stringify(x));
   const times = { '1': '09:00', '2': '11:00', '3': '13:30', LL: '16:00', W: '19:30', F: '20:00' };
   const book = M.normBook({ people: [{ id: 'p1', name: '예시갑', at: 1 }], visits: [{ id: 'v|2026-12-13', who: ['p1'], days: '금토일', at: 1 }] });
-  const mode = (today, hm, o) => { const evs = M.tdEvents(Object.assign({ today, times, book: book, pid: '' }, o || {})); return M.tdMode({ today, hm, evs }).mode; };
-  // 분당(내가 부산에 없음): 12/13 주일 · 14 월 · 15 화 · 16 수 · 17 목 · 18 금 · 19 토
-  sc.eq('(1212-T) 주일: 예배 2시간 전부터 = 지금 · 그 전 = 확인 · 마지막 예배(LL 16:00) 끝난 뒤 = 기록',
-    [mode('2026-12-13', '06:30'), mode('2026-12-13', '07:00'), mode('2026-12-13', '12:30'), mode('2026-12-13', '17:39'), mode('2026-12-13', '17:50')], ['chk', 'now', 'now', 'now', 'rec']);
-  sc.eq('(1212-T) 주일 아닌 날: 월 = 기록(어제 주일) · 화 = 준비 · 목 = 준비(수 · 금은 당일만 본다) · 토 = 확인(내일 주일)',
-    [mode('2026-12-14', '10:00'), mode('2026-12-15', '10:00'), mode('2026-12-17', '10:00'), mode('2026-12-19', '10:00')], ['rec', 'prep', 'prep', 'chk']);
-  sc.eq('(1212-T) 수요 · 금요는 당일만: 수 오전 확인 → 17:30 지금 → 끝난 뒤 기록 · 금 20:00 예배', [mode('2026-12-16', '08:00'), mode('2026-12-16', '17:30'), mode('2026-12-16', '22:00'), mode('2026-12-18', '17:59'), mode('2026-12-18', '18:00'), mode('2026-12-18', '22:00')], ['chk', 'now', 'rec', 'chk', 'now', 'rec']);
-  sc.eq('(1212-T) 예배 시각을 설정에서 못 읽으면 그 날 끝까지 확인(지금 · 기록으로 넘기지 않음) · 월 = 기록 · 화 = 준비',
-    [mode('2026-12-13', '03:00', { times: {} }), mode('2026-12-13', '23:00', { times: {} }), mode('2026-12-14', '09:00', { times: {} }), mode('2026-12-15', '09:00', { times: {} })], ['chk', 'chk', 'rec', 'prep']);
-  // 내가 부산에 있는 날(12/11 금 · 12/12 토 · 12/13 주일) = 부산 예배 기준(분당 예배는 안 센다)
-  const bs = (today, hm) => mode(today, hm, { pid: 'p1' });
-  sc.eq('(1212-T) 부산에 머무는 날은 부산 예배(금 20:00 · 주일 1부 08:20 · 2부 10:40 · LL 18:00): 금 19시 = 지금 · 토 = 확인 · 주일 5시 = 확인 · 10시 = 지금 · 21시 = 기록 · 분당 주일 시각(9 · 11시)은 무시',
-    [bs('2026-12-11', '19:00'), bs('2026-12-12', '10:00'), bs('2026-12-13', '05:00'), bs('2026-12-13', '10:00'), bs('2026-12-13', '21:00'), bs('2026-12-13', '08:30')], ['now', 'chk', 'chk', 'now', 'rec', 'now']);
-  sc.eq('(1212-T) 부산 성도(bsAll) = 부산 예배만', [M.tdEvents({ today: '2026-12-13', times, bsAll: true }).filter(e => e.d === '2026-12-13').map(e => e.k + e.t).join(), M.tdEvents({ today: '2026-12-13', times, bsAll: true }).some(e => e.d === '2026-12-13' && /^\d$|^LL$/.test(e.k))], ['bs108:20,bs210:40,bsL18:00', false]);
-  sc.eq('(1212-T) 예배가 없는 날 · 시각 글이 이상해도 깨지지 않음(준비) · 모드 목록은 준비 · 확인 · 지금 · 기록',
-    [M.tdMode({ today: '2026-12-15', hm: 'x', evs: [] }).mode, M.tdMode({ today: '2026-12-15', hm: '', evs: null }).mode, M.TD_MODES.map(x => x[0] + x[1]).join()], ['prep', 'prep', 'prep준비,chk확인,now지금,rec기록']);
-  const ev = (d, t, k, main) => ({ d, t, k, main });
-  sc.eq('(1212-T) 지난 예배 한 줄 = 어제 이전이거나 오늘 끝난 것 중 가장 늦은 것 · 없으면 null · 라벨',
-    [M.tdLast({ today: '2026-12-14', hm: '09:00', evs: [ev('2026-12-13', '09:00', '1', true), ev('2026-12-13', '16:00', 'LL', true)] }).k, M.tdLast({ today: '2026-12-13', hm: '12:30', evs: [ev('2026-12-13', '09:00', '1', true), ev('2026-12-13', '11:00', '2', true)] }).k, M.tdLast({ today: '2026-12-13', hm: '08:00', evs: [ev('2026-12-13', '09:00', '1', true)] }),
-      M.tdEvLabel(ev('', '', 'LL')) + '|' + M.tdEvLabel(ev('', '', 'F')) + '|' + M.tdEvLabel(ev('', '', 'bs2')) + '|' + M.tdEvLabel(ev('', '', 'bsX')) + '|' + M.tdEvLabel(ev('', '', 'W'))], ['LL', '1', null, '주일 라이프라인|금요예배|부산 주일 2부|부산 특별예배|수요예배']);
-  // 카드 고르기
-  const all = { alert: 4, busan: true, seat: true, visit: true, now: true, last: true, att: true, serve: true, roster: true };
-  const C = (role, md, f) => M.tdCards({ role, mode: md, f: Object.assign({}, all, f || {}) }).join();
-  sc.eq('(1212-T) 관리자: 준비 · 확인 = 급함 · 부산 · 내 자리(확인은 내 자리를 앞으로) · 지금 = 지금 먼저, 관리 카드는 뒤로 · 기록 = 지난 예배 · 출석',
-    [C('owner', 'prep'), C('owner', 'chk'), C('owner', 'now'), C('owner', 'rec')], ['alert,busan,seat', 'alert,seat,busan', 'now,seat,alert', 'last,att,alert']);
-  sc.eq('(1212-T) 교역자: ① 내 부산 일정 또는 내 자리 ② 챙길 것 ③ 이번 주 섬기는 분 · 부산 일정이 없으면 내 자리가 ①',
-    [C('staff', 'prep'), C('staff', 'prep', { visit: false }), C('staff', 'now'), C('staff', 'rec')], ['visit,alert,busan', 'seat,alert,busan', 'now,seat,alert', 'last,att,alert']);
-  sc.eq('(1212-T) 성도: 내 섬김 + 이번 주 명단 두 장뿐 — 관리자 · 교역자 자료 열쇠(alert · busan · seat · visit · now · last · att)는 어느 시기에도 없음 · 모르는 역할도 성도 몫',
-    [['prep', 'chk', 'now', 'rec'].map(x => C('serve', x)).join('|'), C('모름', 'now'), C('', 'prep'), M.tdCards({ role: 'serve', mode: 'now', f: all }).length], ['serve,roster|serve,roster|serve,roster|serve,roster', 'serve,roster', 'serve,roster', 2]);
-  sc.eq('(1212-T) 자료가 없는 카드는 건너뜀 · 최대 3장 · 넓은 화면(옆 기둥이 이미 챙길 것을 보임)이면 급함 카드 없음 · 급함 0 = 없음 · 아무것도 없으면 빈 목록',
-    [C('owner', 'prep', { alert: 0 }), C('owner', 'prep', { side: true }), C('owner', 'prep', { busan: false, seat: false }), C('staff', 'prep', { visit: false, seat: false, alert: 0, busan: false }), ['owner', 'staff', 'serve'].every(r => ['prep', 'chk', 'now', 'rec'].every(x => M.tdCards({ role: r, mode: x, f: all }).length <= M.TD_MAX))],
-    ['busan,seat', 'busan,seat', 'alert', '', true]);
-  sc.eq('(1212-T) 첫 화면에 오늘 — 고를 수 있는 값 · 탭 · 처음 값은 모두 오늘(이미 정한 사람은 그대로)', [M.HOMES.includes('today'), J(M.homeTo('today')), M.normUi(null).home, M.normUi(null, true).home, M.normUi({ home: 'week' }, true).home], [true, { tab: 'today' }, 'today', 'today', 'week']);
-  sc.eq('(1212-T) 교역자 화면 미리보기: 시기 알약 · 명단으로 가기는 보기만 — 막지 않음(vaClickNo 빈 값)', [M.vaClickNo({ act: undefined, pane: null }), M.vaClickNo({ act: 'nowopen' }), M.vaClickNo({ act: 'batt' })], ['', '', '']);
+  const bdEv = (today, o) => M.tdEvents(Object.assign({ today, times, from: 0, to: M.TD_SPAN }, o || {}));
+  const pk = (today, hm, o) => { const r = M.tdPick({ today, hm, evs: bdEv(today, o) }); return r.ev ? r.state + ':' + r.ev.d.slice(5) + r.ev.k + (r.started ? '+' : '') : r.state || 'none'; };
+  // 분당: 12/13 주일 · 14 월 · 15 화 · 16 수 · 17 목 · 18 금 · 19 토 · 20 주일
+  sc.eq('(1212-T2) 주일: 예배 2시간 전부터 지금(시작 전 = 곧 시작) · 시작하면 이미 시작한 예배 · 이어지는 예배는 가장 최근에 시작한 것 · 마지막 예배 뒤 = 다음은 앞날',
+    [pk('2026-12-13', '06:30'), pk('2026-12-13', '07:00'), pk('2026-12-13', '09:30'), pk('2026-12-13', '11:30'), pk('2026-12-13', '17:39'), pk('2026-12-13', '17:50')], ['next:12-131', 'now:12-131', 'now:12-131+', 'now:12-132+', 'now:12-13LL+', 'next:12-16W']);
+  sc.eq('(1212-T2) 지금이 아니면 가장 가까운 앞날 예배: 월 → 수요(수) · 목 → 금요 · 금 밤(끝난 뒤) → 주일 1부 · 토 → 주일 1부 · 시각을 모르면(times 빔) 그 날 끝까지 다음 예배(지금으로 안 침)',
+    [pk('2026-12-14', '10:00'), pk('2026-12-17', '10:00'), pk('2026-12-18', '22:00'), pk('2026-12-19', '10:00'), pk('2026-12-13', '10:00', { times: {} }), pk('2026-12-13', '23:00', { times: {} })], ['next:12-16W', 'next:12-18F', 'next:12-201', 'next:12-201', 'next:12-131', 'next:12-131']);
+  sc.eq('(1212-T2) 수요 · 금요 예배는 그 날 시작 2시간 전 ~ 100분 뒤가 지금', [pk('2026-12-16', '17:29'), pk('2026-12-16', '17:30'), pk('2026-12-16', '21:10'), pk('2026-12-16', '21:11'), pk('2026-12-18', '18:00')], ['next:12-16W', 'now:12-16W', 'now:12-16W+', 'next:12-18F', 'now:12-18F']);
+  sc.eq('(1212-T2) 끝없는 앞날 찾기도 TD_SPAN(14일) 안 · 이상한 시각 · 빈 목록에도 깨지지 않음', [M.TD_SPAN, M.tdPick({ today: '2026-12-15', hm: 'x', evs: [] }).state || 'none', M.tdPick({ today: '2026-12-15', hm: '', evs: null }).state || 'none', M.tdPick({ today: '2026-12-15', hm: 'x', evs: bdEv('2026-12-15') }).ev.k], [14, 'none', 'none', 'W']);
+  // 부산(bsAll): 금 20:00 · 주일 1부 08:20 · 2부 10:40 · LL 18:00
+  const bk = (today, hm) => pk(today, hm, { bsAll: true });
+  sc.eq('(1212-T2) 부산 캠퍼스: 금 19시 = 지금(곧 시작) · 금 22시 = 다음 주일 1부 · 주일 10시 = 지금(1부 이어짐) · 10:30 = 2부(곧 시작) · 21시 = 다음 금요 · 분당 주일 시각(9 · 11시)은 무시 · 월 = 다음 금요',
+    [bk('2026-12-11', '19:00'), bk('2026-12-11', '22:00'), bk('2026-12-13', '10:00'), bk('2026-12-13', '10:30'), bk('2026-12-13', '21:00'), bk('2026-12-14', '09:00')], ['now:12-11bsF', 'next:12-13bs1', 'now:12-13bs1+', 'now:12-13bs2', 'next:12-18bsF', 'next:12-18bsF']);
+  sc.eq('(1212-T2) 부산 성도(bsAll)는 부산 예배만 · 내가 부산에 머무는 날(pid) 분당 예배는 빠지고 부산 예배만(예전 판단 그대로)',
+    [M.tdEvents({ today: '2026-12-13', times, bsAll: true }).filter(e => e.d === '2026-12-13').map(e => e.k + e.t).join(), M.tdEvents({ today: '2026-12-13', times, bsAll: true }).some(e => e.d === '2026-12-13' && /^\d$|^LL$/.test(e.k)), M.tdEvents({ today: '2026-12-13', times, book, pid: 'p1' }).filter(e => e.d === '2026-12-13').map(e => e.k).join()], ['bs108:20,bs210:40,bsL18:00', false, 'bs1,bs2,bsL']);
+  sc.eq('(1212-T2) 예배 라벨', [M.tdEvLabel({ k: 'LL' }), M.tdEvLabel({ k: 'F' }), M.tdEvLabel({ k: 'bs2' }), M.tdEvLabel({ k: 'bsX' }), M.tdEvLabel({ k: 'W' }), M.tdEvLabel(null)], ['주일 라이프라인', '금요예배', '부산 주일 2부', '부산 특별예배', '수요예배', '']);
+  // 내 섬김 — 교역자 · 관리자
+  const bkM = M.normBook({ people: [{ id: 'pa', name: '예시갑', at: 1 }], visits: [{ id: 'v|2026-12-27', who: ['pa'], days: '금토일', at: 1 }],
+    slots: [{ id: '2026-12-13|sun2|lead', date: '2026-12-13', svc: 'sun2', role: 'lead', who: ['pa'], at: 5 }, { id: '2026-12-13|sun3|lead', date: '2026-12-13', svc: 'sun3', role: 'lead', who: ['pa'], at: 5 }, { id: '2026-12-20|sun1|preach', date: '2026-12-20', svc: 'sun1', role: 'preach', who: ['pa'], at: 5 }, { id: '2026-12-16|wed|offer', date: '2026-12-16', svc: 'wed', role: 'offer', who: ['pa'], at: 5 }] });
+  const my = (today, hm, o) => { const rows = M.myItems(bkM, 'pa', today, '2027-02-28', null), r = M.tdMyPick(Object.assign({ today, hm, times, rows }, o || {})); return r.state ? r.state + ':' + (r.row ? r.row.id : '-') + (r.ev && r.ev.t ? '@' + r.ev.t : '') + (r.started ? '+' : '') : 'none'; };
+  sc.eq('(1212-T2) 내 섬김: 오늘 자리가 지금 창 안이면 지금(시작 전 · 후) · 창 밖(이른 아침)이면 오늘의 다음 · 모두 끝났으면 다음 날 자리 · 그 뒤는 가장 이른 다음 자리',
+    [my('2026-12-13', '10:00'), my('2026-12-13', '11:30'), my('2026-12-13', '05:00'), my('2026-12-13', '12:50'), my('2026-12-14', '09:00'), my('2026-12-17', '09:00')], ['now:2026-12-13|sun2|lead@11:00', 'now:2026-12-13|sun2|lead@11:00+', 'next:2026-12-13|sun2|lead@11:00', 'next:2026-12-16|wed|offer@19:30', 'next:2026-12-16|wed|offer@19:30', 'next:2026-12-20|sun1|preach@09:00']);
+  sc.eq('(1212-T2) 내 섬김: 부산에 머무는 중이면 지금(부산) · 부산 지금 판이 있으면 그것 · 앞날 부산 일정도 가장 가까운 것이면 다음 · 아무것도 없으면 빈 상태',
+    [J(M.tdMyPick({ today: '2026-12-26', hm: '12:00', times, rows: M.myItems(bkM, 'pa', '2026-12-26', '2027-02-28', null) })).busan, my('2026-12-14', '09:00', { busanNow: true }), my('2026-12-22', '09:00'), my('2027-03-01', '09:00', { rows: [] }), J(M.tdMyPick(null)).state], [true, 'now:-', 'next:v|2026-12-27', 'none', '']);
+  // 카드 차례
+  const f = (o) => Object.assign({ my: true, bd: true, bs: true, alert: 3, side: false }, o || {});
+  const plan = (role, o) => M.tdPlan({ role, f: f(o) }).join();
+  sc.eq('(1212-T2) 카드 차례: 성도 = 내 섬김 · 명단 두 장뿐(교역자 자료 열쇠 없음 · 모르는 역할도 성도) · 교역자 = 내 섬김 · 분당 · 부산(급함 없음) · 관리자 = 교역자 + 급함(맨 아래) · 급함 0 · 넓은 화면(옆 기둥)이면 급함 없음',
+    [plan('serve'), plan('모름'), plan(''), plan('staff'), plan('owner'), plan('owner', { alert: 0 }), plan('owner', { side: true })], ['serve,roster', 'serve,roster', 'serve,roster', 'my,bd,bs', 'my,bd,bs,alert', 'my,bd,bs', 'my,bd,bs']);
+  const hero = (role, o) => M.tdHero({ keys: M.tdPlan({ role, f: f(o) }), f: f(o) });
+  sc.eq('(1212-T2) 가장 큰 카드: 성도 = 내 섬김 · 교역자 · 관리자 = 내 섬김 · 내 섬김이 비면 분당 → 부산 · 급함 · 명단은 주인공이 되지 않음 · 아무 자료도 없으면 없음',
+    [hero('serve'), hero('staff'), hero('owner'), hero('staff', { my: false }), hero('staff', { my: false, bd: false }), hero('owner', { my: false, bd: false, bs: false }), hero('owner', { alert: 9 })], ['serve', 'my', 'my', 'bd', 'bs', '', 'my']);
+  sc.eq('(1212-T2) 시기 알약 · 모드 판단은 없음(tdMode · tdLast · tdCards · TD_MODES · TD_PLAN · S.tm · data-tdmode · tdAuto)', ['tdMode', 'tdLast', 'tdCards', 'TD_MODES', 'TD_PLAN', 'S.tm', 'data-tdmode', 'tdmodes', 'tdAuto', 'tdWhy'].filter(w => HTML.includes(w)), []);
+  sc.eq('(1212-T2) 첫 화면에 지금 — 저장 이름은 today 그대로(예전에 오늘로 저장한 기기가 같은 탭으로 열림) · 처음 값 · 이미 정한 사람은 그대로 · 탭 이름 지금 · 첫 화면 정하기 이름 지금', [M.HOMES.includes('today'), J(M.homeTo('today')), M.normUi(null).home, M.normUi(null, true).home, M.normUi({ home: 'today' }, true).home, M.normUi({ home: 'week' }, true).home, /\{ id: 'today', label: '지금' \}/.test(HTML), /r\('today', '지금', false, '처음 값'\)/.test(HTML), /label: '오늘' \}/.test(HTML)], [true, { tab: 'today' }, 'today', 'today', 'today', 'week', true, true, false]);
+  sc.eq('(1212-T2) 교역자 화면 미리보기: 명단으로 가기 · 부산 지금 열기는 보기만 — 막지 않음(vaClickNo 빈 값)', [M.vaClickNo({ act: undefined, pane: null }), M.vaClickNo({ act: 'nowopen' }), M.vaClickNo({ act: 'batt' })], ['', '', '']);
   // 화면 글: 탭 · 누름 허용 · 저장 없음 · 성도는 책을 읽지 않음 · 아이콘 · 칼라 꺼짐
   const tdSrc = HTML.slice(HTML.indexOf('function tdRole()'), HTML.indexOf('function tdGo(k)'));
-  sc.eq('(1212-T) 탭 첫째 = 오늘 · 성도 탭 = 오늘 + 예배위원 · 그리는 곳에 today · 누름 허용(성도 serveOk · 교역자 staffOk) · 새 판 없음(openPane 안 부름)',
-    [/const ALL_TABS = \[\{ id: 'today', label: '오늘' \}, \{ id: 'week'/.test(HTML), /filter\(t => t\.id === 'today' \|\| t\.id === 'serve'\)/.test(HTML), /\{ today: viewToday, week: viewWeek/.test(HTML), /function serveOk\(t, d\) \{\n  if \(d\.tdmode !== undefined \|\| d\.tdgo\) return true;/.test(HTML), /if \(d\.tdmode !== undefined \|\| d\.tdgo \|\| d\.tab \|\| d\.mtab/.test(HTML), /openPane\(/.test(tdSrc)],
+  sc.eq('(1212-T2) 탭 첫째 = 지금 · 성도 탭 = 지금 + 예배위원 · 그리는 곳에 today · 누름 허용(성도 serveOk · 교역자 staffOk — tdgo) · 새 판 없음(openPane 안 부름)',
+    [/const ALL_TABS = \[\{ id: 'today', label: '지금' \}, \{ id: 'week'/.test(HTML), /filter\(t => t\.id === 'today' \|\| t\.id === 'serve'\)/.test(HTML), /\{ today: viewToday, week: viewWeek/.test(HTML), /function serveOk\(t, d\) \{\n  if \(d\.tdgo\) return true;/.test(HTML), /if \(d\.tdgo \|\| d\.tab \|\| d\.mtab/.test(HTML), /openPane\(/.test(tdSrc)],
     [true, true, true, true, true, false]);
-  sc.eq('(1212-T) 아무것도 저장하지 않음 — 오늘 탭 그리기 · 모드 전환에 saveUi · saveBook · cloudSave · FB.db · lsSet 없음(수동 시기 S.tm 은 화면 메모리) · tdGo 만 이 기기 PREF(탭 · 보기 고르기)',
-    [/saveUi|saveBook|cloudSave|FB\.db|lsSet|staffWrite|\.set\(/.test(tdSrc), /S\.tm = d\.tdmode === 'auto' \? '' : d\.tdmode/.test(HTML), /savePref/.test(HTML.slice(HTML.indexOf('function tdGo(k)'), HTML.indexOf('function tdGo(k)') + 400))], [false, true, true]);
+  sc.eq('(1212-T2) 아무것도 저장하지 않음 — 지금 탭 그리기에 saveUi · saveBook · cloudSave · FB.db · lsSet · staffWrite · .set( 없음 · tdGo 만 이 기기 PREF(탭 · 캠퍼스 · 보기 고르기)',
+    [/saveUi|saveBook|cloudSave|FB\.db|lsSet|staffWrite|\.set\(/.test(tdSrc), /PREF\.svcamp = k/.test(HTML), /savePref/.test(HTML.slice(HTML.indexOf('function tdGo(k)'), HTML.indexOf('function tdGo(k)') + 500))], [false, true, true]);
   const fi = tdSrc.indexOf("if (X.role === 'serve') { f.serve = true; f.roster = true; return { f }; }");
-  sc.eq('(1212-T) 성도 화면은 책 · 챙길 것 · 부산 자료를 읽지 않음 — tdFacts 가 성도면 alertData · myItems · gsBand 앞에서 돌려줌 · 성도 카드 함수는 S.book · alertData 를 안 부름',
-    [fi > 0, fi < tdSrc.indexOf('alertData('), fi < tdSrc.indexOf('myItems('), fi < tdSrc.indexOf('gsBand('), /function tdServeCard\(\) \{[\s\S]*?\n\}/.exec(tdSrc)[0].match(/S\.book|alertData|myItems|gsBand|nowOf/g)], [true, true, true, true, null]);
-  sc.eq('(1212-T) 선 그림 이름이 모두 VPI 에 있음 · 이름 줄바꿈 금지(.tdn · .mename nowrap) · 급함 느낌표 · 칼라 꺼짐에서도 보이는 테두리(--line2)',
-    [[...new Set([...tdSrc.matchAll(/(?:tdCard\('[a-z]+', |vpi\()'([a-z]+)'/g)].map(x => x[1]))].filter(k => !new RegExp('\\n  ' + k + ': \'').test(HTML)), /\.tdn,\.tdm \.mename\{white-space:nowrap\}/.test(HTML), /class="tdbang"/.test(tdSrc), /\.tdc\{[^}]*border:1px solid var\(--line2\)/.test(HTML)], [[], true, true, true]);
-  sc.eq('(1212-T) 미리보기 · 교역자 화면 미리보기: 성도 미리보기는 오늘 + 예배위원 두 탭(예전 주소는 예배위원부터 · &tab=today 는 오늘부터) · 승인 직후는 예배위원 탭(예전 그대로 — 첫 화면 오늘은 다음에 열 때부터)',
-    [/\['today' \|\| t\.id|t\.id === 'today' \|\| t\.id === 'serve'\);\s*\/\/ 성도/.test(HTML) || /as=sv\\b\/\.test\(location\.search\)\) \{ FB\.role = 'serve'; PREF\.svv = 'me'; TABS = ALL_TABS\.filter\(t => t\.id === 'today'/.test(HTML), /tab=today/.test(HTML), /PREF\.tab = 'serve'; PREF\.svv = 'me'; S\.svym/.test(HTML)], [true, true, true]);
-  sc.eq('(1212-T) 시기가 흘러 바뀌면 다시 그림(1분 · 오늘 탭 · 판 · 메뉴 · 글 치는 중 아님) · 설정 times 를 읽기 위해 svvLoad([]) · svvShowing 이 오늘도', [/setInterval\(\(\) => \{ if \(PREF\.tab !== 'today'/.test(HTML), /svvLoad\(\[\]\)/.test(tdSrc), /svvShowing\(\) \{ return PREF\.tab === 'serve' \|\| PREF\.tab === 'today'/.test(HTML)], [true, true, true]);
+  sc.eq('(1212-T2) 성도 화면은 책 · 챙길 것 · 부산 자료를 읽지 않음 — tdCtx · tdFacts 가 성도면 myItems · nowOf · alertData · gsBand 앞에서 돌려줌 · 성도 카드 함수는 S.book · alertData · gsWeek 를 안 부름',
+    [fi > 0, fi < tdSrc.indexOf('alertData('), /if \(role === 'serve'\) return X;/.test(tdSrc) && tdSrc.indexOf("if (role === 'serve') return X;") < tdSrc.indexOf('myItems('), tdSrc.indexOf("if (role === 'serve') return X;") < tdSrc.indexOf('nowOf('), /function tdServeCard\(\) \{[\s\S]*?\n\}/.exec(tdSrc)[0].match(/S\.book|alertData|myItems|gsBand|gsWeek|nowOf|gsData/g)], [true, true, true, true, null]);
+  sc.eq('(1212-T2) 교역자 캠퍼스 카드는 볼 수 있는 자료만 — 분당 = 예배위원 배치표(svvBoards) · 책 자리(tdDaySlots) · 부산 = 구글 자료 사본(gsData bteam · bserve) · 새 저장 칸 · 서버 호출 없음',
+    [/svService\(svvBoards\(\), e\.d, e\.k\)/.test(tdSrc), /tdDaySlots\(S\.book, wsExt\(\), e\.d\)/.test(tdSrc), /gsData\('bteam'\)[\s\S]{0,40}gsData\('bserve'\)/.test(tdSrc), /fetch\(|XMLHttpRequest|\.get\(\)/.test(tdSrc), /campus|캠퍼스/.test(tdSrc)], [true, true, true, false, true]);
+  sc.eq('(1212-T2) 선 그림 이름이 모두 VPI 에 있음 · 이름 줄바꿈 금지(.tdn · .mename nowrap) · 급함 느낌표 · 칼라 꺼짐에서도 보이는 테두리(--line2) · 큰 카드는 굵은 테두리(--tx) + 큰 글자(.tdmain)',
+    [[...new Set([...tdSrc.matchAll(/(?:tdCard\('[a-z]+', |vpi\()'([a-z]+)'/g)].map(x => x[1]))].filter(k => !new RegExp('\\n  ' + k + ': \'').test(HTML)), /\.tdn,\.tdm \.mename\{white-space:nowrap\}/.test(HTML), /class="tdbang"/.test(tdSrc), /\.tdc\{[^}]*border:1px solid var\(--line2\)/.test(HTML), /\.tdc\.hero\{border:2px solid var\(--tx\)/.test(HTML), /\.tdmain\{font-size:clamp\(25px/.test(HTML)], [[], true, true, true, true, true]);
+  sc.eq('(1212-T2) 미리보기: 성도 미리보기는 지금 + 예배위원 두 탭(예전 주소는 예배위원부터 · &tab=today 는 지금부터) · 승인 직후는 예배위원 탭(예전 그대로)',
+    [/as=sv\\b\/\.test\(location\.search\)\) \{ FB\.role = 'serve'; PREF\.svv = 'me'; TABS = ALL_TABS\.filter\(t => t\.id === 'today'/.test(HTML), /tab=today/.test(HTML), /PREF\.tab = 'serve'; PREF\.svv = 'me'; S\.svym/.test(HTML)], [true, true, true]);
+  sc.eq('(1212-T2) 예배 시각이 지나면 다시 그림(1분 · 지금 탭 · 판 · 메뉴 · 글 치는 중 아님) · 설정 times 와 배치표를 읽기 위해 svvLoad(svvYms()) · svvShowing 이 지금도', [/setInterval\(\(\) => \{ if \(PREF\.tab !== 'today'/.test(HTML), /svvLoad\(svvYms\(\)\)/.test(tdSrc), /svvShowing\(\) \{ return PREF\.tab === 'serve' \|\| PREF\.tab === 'today'/.test(HTML)], [true, true, true]);
   // (1212-T 보강) Codex 자동 리뷰 여섯 건(HB '다 고쳐줘' 12/12)
   {
     const bk = M.normBook({ people: [{ id: 'pa', name: '예시갑', at: 1 }, { id: 'pb', name: '예시을', at: 1 }, { id: 'pc', name: '예시병', at: 1 }],
@@ -4931,11 +4934,11 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     sc.eq('(1212 #1) 인도 글만 있는 자리도 줄(txt) · 주일 아닌 날은 인도 줄을 만들지 않음', [M.tdDaySlots(M.normBook({ slots: [{ id: '2026-12-13|ll|lead', date: '2026-12-13', svc: 'll', role: 'lead', who: [], txt: '외부 인도', at: 9e11 }] }), null, '2026-12-13').map(r => r.svc + r.txt), M.tdDaySlots(bk, wsx, '2026-12-16').length], [['ll외부 인도'], 0]);
   }
   const tdSrc2 = HTML.slice(HTML.indexOf('function tdRole()'), HTML.indexOf('function tdGo(k)'));
-  sc.eq('(1212 #1) 지금 · 지난 예배 카드와 지금 판단이 dayItems 옛 자리가 아니라 tdDaySlots(wsExt()) 를 씀',
-    [/dayItems\(/.test(tdSrc2), (tdSrc2.match(/tdDaySlots\(S\.book, wsExt\(\), /g) || []).length], [false, 3]);
+  sc.eq('(1212 #1) 지금 · 지난 예배 카드와 지금 판단이 dayItems 옛 자리가 아니라 tdDaySlots(wsExt()) 를 씀(지금 탭은 분당 캠퍼스 카드 한 곳)',
+    [/dayItems\(/.test(tdSrc2), (tdSrc2.match(/tdDaySlots\(S\.book, wsExt\(\), /g) || []).length], [false, 1]);
   const tdTick = HTML.slice(HTML.indexOf('function tdSig(X)'), HTML.indexOf('/* ---------- 화면: 이번 주'));
   sc.eq('(1212 #2) 1분마다 시기뿐 아니라 현재 예배 · 날짜 · 지금 일 · 다음 섬김 서명(tdSig)이 바뀌어도 다시 그림 · 판 · 메뉴 · 글 치는 중 제외 유지 · 그릴 때 서명 기억',
-    [/g !== S\.tdSig/.test(tdTick), /S\.pane \|\| \$\('#menu'\) \|\| editing\(\)/.test(tdTick), /nowOf\(\)/.test(tdTick), /svNow\(/.test(tdTick), /S\.tdSig = tdSig\(X\)/.test(HTML)], [true, true, true, true, true]);
+    [/g !== S\.tdSig/.test(tdTick), /S\.pane \|\| \$\('#menu'\) \|\| editing\(\)/.test(tdTick), /X\.nowM/.test(tdTick), /svNow\(/.test(tdTick), /S\.tdSig = tdSig\(X\)/.test(HTML)], [true, true, true, true, true]);
   const vaS = HTML.slice(HTML.indexOf('function vaEnter('), HTML.indexOf('function vaPaint('));
   sc.eq('(1212 #3) 셀 케어 · 부산 보고 사본 읽기는 시작 때 VA.gen 을 잡고 답이 온 뒤 다르면 버림 · 들어갈 때 · 나올 때 · 걷을 때 gen 이 오르고 나오면 사본 읽기를 다시 함',
     [/async function chCopyRead[\s\S]{0,400}const g = VA\.gen;[\s\S]{0,200}if \(g !== VA\.gen\) return;/.test(HTML), /async function ccCopyRead[\s\S]{0,400}const g = VA\.gen;[\s\S]{0,200}if \(g !== VA\.gen\) return;/.test(HTML), (vaS.match(/VA\.gen\+\+/g) || []).length, /if \(!DEMO\) \{ chCopyRead\(\); ccCopyRead\(\); \}/.test(vaS)], [true, true, 3, true]);

@@ -67,7 +67,7 @@ const ga = await device('교역자');
 await google(ga, 'ga-sub-1', 'ga@example.com');
 await until(() => ga.evaluate(() => FB.role === 'staff' && FB.synced));
 ok('② 교역자(staff) · 사람 탭 없음(예배위원 탭은 있음 — 1122-V S2 · 차례 주간 · 월간 · 예배위원 · 부산 — 1128 A) · HB 자료가 보인다', await state(ga), { role: 'staff', synced: true, tabs: ['today', 'week', 'month', 'serve', 'busan'], people: 2, err: '' });
-ok('② 처음 화면은 오늘 탭(1212-T 처음 값) · 나는 가나다', await ga.evaluate(() => [PREF.tab, myPid()]), ['today', 'pa']);
+ok('② 처음 화면은 지금 탭(1212-T 처음 값) · 나는 가나다', await ga.evaluate(() => [PREF.tab, myPid()]), ['today', 'pa']);
 const GA = await ga.evaluate(() => FB.user.uid);
 ok('② 교역자 기기는 자기 책 문서를 만들지 않았다', await getDoc('rota/' + GA), null);
 // 남의 방문 — 고치지 못한다
