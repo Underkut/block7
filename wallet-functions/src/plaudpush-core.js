@@ -4,7 +4,8 @@
  * 앞 글자 셋을 만드는 판단은 계기판 plaudhub-core 의 pushFrag 한 곳이다 — 서버는 녹음 칸을 읽지 않고 길이 · 꼴만 본다.
  * ⚠️ 갈래 열쇠는 plaudhub-core 의 PUSH_KINDS 와 같게(test_plaudpush ③). 전사 글 · 초안 · 전체 제목을 싣지 않는다.
  */
-const KINDS = ["get", "stt", "done", "fail", "drun", "drok", "drfail", "sent"];
+// (1212) new = 새 녹음 · wait = 전사 대기 를 더함 — 계기판 PUSH_KINDS 와 같은 차례
+const KINDS = ["new", "wait", "get", "stt", "done", "fail", "drun", "drok", "drfail", "sent"];
 const APP_URL = "https://block7.my/plaudhub/";
 const ID_RE = /^[A-Za-z0-9_]{8,64}$/;
 const T_MAX = 40, F_MAX = 12;

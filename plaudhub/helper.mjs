@@ -23,7 +23,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 // h. 26-1206-1 — 코드는 그대로. '도우미 새로 받기' 로 판단 덩어리(답 꼴 story_about, 1129-2)와 심방 노트 규격(care-core)을 함께 새로 받게 판만 올림
 // h. 26-1206-2 — (1206-2) 단계마다 알림 서버에 한 건(pushSend)
-export const HELPER_VERSION = 'h. 26-1206-2';
+// h. 26-1212-1 — (1212) 새 녹음 · 전사 대기(키워드) 알림 — 목록에서 처음 본 녹음(core newPushes)
+export const HELPER_VERSION = 'h. 26-1212-1';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -299,6 +300,8 @@ async function refreshList(settings) {
   st.lastList = Date.now(); st.listed = serverNow();   // 계기판 '목록 읽은 때'
   st.recFp = plan.held ? '' : fp; st.recFull = Date.now();
   // (1204) '끝난 것' 기억을 목록마다 비우지 않는다 — 다른 Mac 의 다시 전사 · 지우기는 일감 '바뀐 것만' 읽기(readJobs)가 알려 준다(그 쓰기도 at 을 새로 찍음)
+  // (1212) 새 녹음 알림 — 계정에 처음 쓴 줄 중 하루 안의 것(첫 목록 · 한꺼번에 많이는 core newPushes 가 거름). 키워드에 걸리면 전사 대기도
+  if (PH.newPushes) for (const x of PH.newPushes(old, plan.put, s, serverNow())) { const p = pushSend('new', x.id, now[x.id]); if (x.wait) Promise.resolve(p).then(() => pushSend('wait', x.id, now[x.id])); }   // 차례대로 — 늦게 닿은 '새 녹음' 이 '전사 대기' 를 닫지 않게
   log('목록', rows.length + '개 · 새로 씀 ' + plan.put.length + ' · 지움 ' + plan.del.length);
 }
 async function doCmds(settings) {
@@ -382,11 +385,11 @@ function stopJob(J, why) { if (J.stop) return; J.stop = why; if (J.child) { try 
 const alive = J => { if (J.stop) throw new Error('멈춤'); };
 // (1206-2) 단계 알림 — 단계를 바꾼 그 자리에서 알림 서버에 한 건(갈래 · 제목 앞 글자 셋 · 녹음 번호만, core pushEv).
 //   기다리지 않고, 못 보내도 일은 그대로. 기록에는 갈래 · 상태 번호만(제목 ✗)
-function pushSend(k, id, rec) {
+function pushSend(k, id, rec) {   // 보낸 뒤 끝나는 약속을 돌려준다(차례가 필요한 곳만 기다림)
   const url = PUSH_ENV != null ? PUSH_ENV : PH.PUSH_URL;
   if (!url || url === 'off' || !PH.pushEv) return;
   const ev = PH.pushEv(k, id, rec || (st.recs && st.recs[id])); if (!ev) return;
-  (async () => {
+  return (async () => {
     const t = await idToken(), ctl = new AbortController(), tm = setTimeout(() => ctl.abort(), 20e3);
     try { const r = await fetch(url + '/ev', { method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify(ev), signal: ctl.signal });
       if (!r.ok && r.status !== 404) log('알림 못 보냄', k, r.status); } finally { clearTimeout(tm); }
