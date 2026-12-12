@@ -67,7 +67,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   groupCanon, parseWho, whoKeys, whoMerge, whoRemove, whoShort, splitNotes, joinNotes, visitPreview, personNote, cellFind, cellPeople, groupFromHistory,
   NX_COLS, NX_TABS, ACT_NX, NX_PRIO, NX_BASIS, CELL_MAX, NX_LIVE, nxReady, nxPlan, qnMerge, qnText, cfgView, nameCands, newRowValues, editPatch, recordCells, qnEncode,
   PK_VER, PK_AI_HEAD, pkValidate, pkJsonText, pkParse, mdToPacket, pkDate, pkCleanName, pkNormText, pkHash, pkDraft, pkAttrIssues, pkApplyAttrs, pkLinkCands, pkBodyNames, pkLinkRows, pkLinkOpen, pkResolve, pkNewPeople, pkDups, pkMeetDup, parseMeetTab, parseRosterTab, pkEtcText, pkActRows, pkUnadopted, pkRecordOut, pkMeetRow, pkActTabRow, importRowValues,
-  INBOX_TAB, INBOX_ST, parseInbox, inboxCheck, inboxFind, inboxDoneCells, chatgptGuide, pkContext, prayNote, mdSafe, personSummary, planForRecord, actLineText, actLinesOf, actLinesPlan, actLineRow, ACT_HINT, kstOf, inboxRecAt, clockOf, cellGroups, rosterClean, rosterCount, rosterSig, rosterCheck, rosterUse, ROSTER_MAX_G, ROSTER_MAX_N,
+  phoneTel, phoneFind, INBOX_TAB, INBOX_ST, parseInbox, inboxCheck, inboxFind, inboxDoneCells, chatgptGuide, pkContext, prayNote, mdSafe, personSummary, planForRecord, actLineText, actLinesOf, actLinesPlan, actLineRow, ACT_HINT, kstOf, inboxRecAt, clockOf, cellGroups, rosterClean, rosterCount, rosterSig, rosterCheck, rosterUse, ROSTER_MAX_G, ROSTER_MAX_N,
   PROLE_NONE, PROLE_MAX, proleSplit, proleCell, parsePeopleTab, roleUnion, personRoleMap, applyPersonRoles, roleDiff, roleApply, roleCarry, personRoleChanges, peopleRolePlan, roleMerge, roleState, roleTogAll, roleTogOne, rolePerChanges, attrOrderPlan, attrOrderCells, attWithAuto, attPerRows,
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
@@ -2008,6 +2008,19 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
   sc.eq('(72) 화면: 안 맞는 알약 흐림 · 누르면 막고 토스트 · 아이콘 = 체크 + 가로줄 두 벌',
     [/bulkDayOk\(L\.d, x\[0\]\) \? '' : ' class="off"'/.test(UI), /a === 'bkkind' && v !== L\.k && !bulkDayOk\(L\.d, v\)\) \{[^\n]*toast\(/.test(UI), /bulk: '<svg viewBox="0 0 24 24"><path d="M3\.6 7\.3l2\.3 2\.3 4\.3-4\.5"\/><path d="M13\.8 7\.6h6\.6"\/>/.test(UI)], [true, true, true]);
+}
+
+// (73) 1212 사람 페이지 전화 · 문자 — 셀 inside 가 둔 번호(cellbook phones)를 읽기만 · 이름이 꼭 같을 때만. 지어낸 이름 · 번호만
+{
+  const PH = { m1: { n: '가온', c: '청년1', p: '010-0000-0001', at: 1 }, m2: { n: '나래', c: '청년2', p: '010-0000-0002', at: 2 },
+    m3: { n: '가온', c: '청년1', p: '010 0000 0001', at: 5 }, m4: { n: '가온', c: '여장년1', p: '+82 10-0000-0009', at: 3 }, m5: { n: '다온', c: '', p: '' }, m6: null };
+  sc.eq('(73) 이름이 꼭 같은 번호만 · 같은 번호는 한 번 · 늦게 둔 것 먼저 · 띄어쓰기 무시', A.phoneFind(PH, '가 온').map(e => e.tel), ['01000000001', '+821000000009']);
+  sc.eq('(73) 이름 · 셀 이름 · 번호 글은 그대로', A.phoneFind(PH, '나래'), [{ n: '나래', c: '청년2', p: '010-0000-0002', tel: '01000000002' }]);
+  sc.eq('(73) 번호가 비었거나 이름이 다르면(짐작 ✗) · 자료가 없으면 빈 목록', [A.phoneFind(PH, '다온'), A.phoneFind(PH, '라온'), A.phoneFind(null, '가온'), A.phoneFind(PH, '')], [[], [], [], []]);
+  sc.eq('(73) 전화 걸 글 — 숫자(앞의 + 만) · 너무 짧으면 빈 글', [A.phoneTel('010-0000-0001'), A.phoneTel('+82 10 0000 0009'), A.phoneTel('12'), A.phoneTel(null)], ['01000000001', '+821000000009', '', '']);
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
+  sc.eq('(73) 화면: 연필 오른쪽 수화기 · 번호는 읽기만(쓰기 없음) · 이 앱 어디에도 저장하지 않음 · tel / sms 링크',
+    [/class="pe-ph" data-act="pcall"/.test(UI), /async function phoneLoad[\s\S]{0,600}?(\.set\(|\.update\(|localStorage|save\()/.test(UI), /href="tel:/.test(UI) && /href="sms:/.test(UI)], [true, false, true]);
 }
 
 sc.done();
