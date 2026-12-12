@@ -4945,6 +4945,9 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [/n >= 80\) clearInterval/.test(nowS), /NOW_ST\.touched/.test(nowS), /!S\.pane && !\$\('#menu'\)/.test(nowS), (HTML.match(/nowTry\(\)/g) || []).length >= 3, /FB\.unsub = FB\.db\.collection\('rota'\)\.doc\(u\.uid\)[\s\S]{0,2200}nowTry\(\)/.test(HTML)], [true, true, true, true, true]);
   sc.eq('(1212 #6) 메일 판 제목 = 개발 탭 단추 이름(메일에서 숙소 예약 찾기) — 옛 제목 없음', [/<b>메일에서 숙소 예약 찾기<span class="sub">/.test(HTML), HTML.includes('메일에서 찾은 숙소 예약')], [true, false]);
 
+  sc.eq('(1212-14) 설정 메뉴 긴 탭은 판 안에서 굴림 — 판 높이 제한 + 본문 overflow-y:auto · overscroll contain(뒷화면만 굴리던 것, HB 12/12) · 탭 바꾸면 맨 위로',
+    [/\.sheet\{[^}]*max-height:calc\(100dvh/.test(HTML), /\.mbody\{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain/.test(HTML), (HTML.match(/bd\.scrollTop = 0/g) || []).length], [true, true, 2]);
+
 }
 
 sc.done();
