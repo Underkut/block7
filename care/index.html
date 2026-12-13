@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1213-10 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1213-11 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -408,8 +408,8 @@ body.dragging{cursor:grabbing}
 .planbadge.att{border-style:solid}
 /* 1115-4 ③ 자리 배치 — 가로 6칸 격자. 알약을 끌어 옮기고(칸에 맞춰 붙음), 고른 알약의 오른쪽 아래 모서리를 당겨 크기를 바꾼다.
    블록은 누르자마자 끌린다(touch-action:none) — 화면 굴리기는 블록 밖에서. 줄 높이 46px 은 JS 의 SEAT_CH 와 같은 값 */
-.fld .lb .seatgo{float:right;display:inline-flex;align-items:center;gap:5px;margin:-3px 0 0 10px;padding:3px 0 3px 8px;color:var(--ac);font-size:12px}
-.seatgo svg{width:16px;height:16px;stroke:currentColor;stroke-width:1.6;fill:none}
+.fld .lb .seatgo{float:right;display:inline-flex;align-items:center;justify-content:center;width:40px;height:34px;margin:-8px -8px 0 10px;padding:0;color:var(--ac)}
+.seatgo svg{width:20px;height:20px}
 .smap{max-width:520px;margin:0 auto}
 .sfront{height:22px;margin-bottom:6px;border-radius:8px;background:var(--s2);color:var(--tx3);font-size:11px;letter-spacing:.12em;display:grid;place-items:center}
 .sgrid{position:relative;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:4px;
@@ -1195,13 +1195,12 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
 /* 1206-E 출석 한꺼번에 — 미리 눌린 무리(초록 테두리 · 초록 굵은 글자 · 바탕)와 안 누른 무리(바탕 없음 · 옅은 회색 글자)가 확연히 갈리게 · ✓ 표시는 없음(이름마다 붙으면 어지러움, HB 12/6) */
 .bk{padding-bottom:110px}
 .bktop{position:sticky;top:calc(58px + env(safe-area-inset-top,0px));z-index:4;background:var(--bg);margin:0 -18px;padding:2px 18px 8px;border-bottom:1px solid var(--line)}
-.bkdt{display:flex;align-items:center;justify-content:center;gap:6px}.bkdt b{font-weight:600;font-size:15px;min-width:0;text-align:center}.bkdt .ic{width:40px;height:36px;display:grid;place-items:center;color:var(--tx2)}.bkdt .ic svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none}.bkdt .ic:disabled{opacity:.25}
+.bkdt{position:relative;display:flex;align-items:center;justify-content:center;gap:6px}.bkdt .bkmapgo{position:absolute;right:-8px;top:50%;transform:translateY(-50%);width:40px;height:36px;display:grid;place-items:center;color:var(--tx2);opacity:.55}.bkdt .bkmapgo[aria-expanded="true"]{color:var(--ac);opacity:1}.bkdt .bkmapgo svg{width:20px;height:20px}.bkdt b{font-weight:600;font-size:15px;min-width:0;text-align:center}.bkdt .ic{width:40px;height:36px;display:grid;place-items:center;color:var(--tx2)}.bkdt .ic svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.8;fill:none}.bkdt .ic:disabled{opacity:.25}
 .bksvc{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;margin:4px -18px 0;padding:0 18px}.bksvc::-webkit-scrollbar{display:none}
 .bksvc button{flex:none;padding:6px 12px;border-radius:999px;background:var(--s2);font-size:13px;color:var(--tx2);white-space:nowrap;text-align:center}
 .bksvc button[aria-pressed="true"]{background:var(--ac-f);color:var(--on-ac,#fff);font-weight:600}.bksvc button.off{opacity:.38}
-.bkseat button.seatin{box-shadow:inset 0 0 0 1.5px var(--ac)}.bkseat button.seatin[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--on-ac,#fff)}
+.bksvc.bkseat button{border-radius:10px}.bkseat button.seatin{box-shadow:inset 0 0 0 1.5px var(--ac)}.bkseat button.seatin[aria-pressed="true"]{box-shadow:inset 0 0 0 1.5px var(--on-ac,#fff)}
 /* 1213-10 자리 배치도 — 알약과 같은 bkseat 로 고름 · 아래 핸들로 높이 조절(이 기기에만) */
-.bksvc button.bkmapgo{background:none;color:var(--ac);box-shadow:inset 0 0 0 1px var(--line)}.bksvc button.bkmapgo[aria-expanded="true"]{background:var(--s2);font-weight:600}
 .bkmap{margin-top:6px}.bkmapbox{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:8px;border-radius:12px 12px 0 0;border:1px solid var(--line);border-bottom:0;background:var(--s1)}
 .bkmapbox .sfront{height:16px;font-size:10px}
 .bkb{min-width:0;padding:2px 4px;border-radius:9px;border:1px solid var(--line);background:var(--paper);color:var(--tx2);font-size:12px;line-height:1.2;text-align:center;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;-webkit-user-select:none;user-select:none;touch-action:manipulation}
@@ -1251,7 +1250,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1213-10';
+const APP_VERSION = 'v. 26-1213-11';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5177,6 +5176,7 @@ const IC = {
   trash: '<svg viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>',
   pen: '<svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',
   phone: '<svg viewBox="0 0 24 24"><path d="M6 4h3l1.5 4-2 1.3a10 10 0 0 0 6.2 6.2L16 13.5l4 1.5v3a2 2 0 0 1-2.2 2A15 15 0 0 1 4 6.2 2 2 0 0 1 6 4z"/></svg>',
+  mappin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 2a6 6 0 0 0-6 6c0 4.2 6 9.5 6 9.5s6-5.3 6-9.5a6 6 0 0 0-6-6zm0 8.4a2.4 2.4 0 1 1 0-4.8 2.4 2.4 0 0 1 0 4.8z"/><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" d="M8.2 15.6 4 21.2h16l-4.2-5.6"/></svg>',   // 1213-11 MAP 핀 — 채운 핀(구멍 evenodd) + 사다리꼴 지도 선
   seat: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="5" rx="1.5"/><rect x="3" y="12" width="8" height="8" rx="1.5"/><rect x="13" y="12" width="8" height="8" rx="1.5"/></svg>',   // 1115-4 ③ 자리 배치
   out: '<svg viewBox="0 0 24 24"><path d="M14 5h5v5M19 5l-8 8M10 6H6a1 1 0 0 0-1 1v11a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-4"/></svg>',
   n_list: '<svg viewBox="0 0 24 24"><path d="M5 10h11v4a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 11.5h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3.5c0 1 1 1.5 1 2.5M12 3.5c0 1 1 1.5 1 2.5"/></svg>',   // 심방 = 커피잔 (1108-C2)
@@ -6312,7 +6312,7 @@ function attFieldHtml(L, k, noEtc) {
     return h + '</div>';
   }
   if (k === 'seat' && L.type === 'attedit' && !noEtc) { const sf = seatFieldHtml(L, opts, cur, open); if (sf) return sf; }   // 1122-S 배치가 있으면 작은 지도 + 앉았던 자리
-  const seatGo = k === 'seat' && L.type === 'attedit' ? '<button class="seatgo" data-act="seatmap" aria-label="자리 배치">' + IC.seat + '배치</button>' : '';   // 1115-4 ③
+  const seatGo = k === 'seat' && L.type === 'attedit' ? '<button class="seatgo" data-act="seatmap" aria-label="MAP">' + IC.mappin + '</button>' : '';   // 1115-4 ③
   let h = '<div class="fld"><span class="lb">' + esc(C.label(k)) + seatGo + '</span><div class="opts pills" data-k="' + k + '">';
   const tm = (k === 'svc' && C.opts().svcTime) || {};   // 1115 예배 · 모임 — 1129-3 D 알약 옆엔 예배 시작 하나만 작게(커버 시간은 길게 눌러 '요일 · 시간')
   const fd = attFold(L, k, opts, cur), hid = fd && !fd.open ? new Set(fd.rest) : null;   // 1129-3 D 지금 예배 · 미리 고른 알약 밖은 접기
@@ -6331,7 +6331,7 @@ function seatFieldHtml(L, opts, cur, open) {
   const rows = v.items.reduce((m, i) => Math.max(m, i.y + i.h), 0), big = !!L.seatBig;
   const pos = i => 'grid-column:' + (i.x + 1) + '/span ' + i.w + ';grid-row:' + (i.y + 1) + '/span ' + i.h;
   const names = roleNames(L), rec = seatRecent(AT().filter(a => !L.id || a.id !== L.id), names).map(r => ({ seat: byKey[nameKey(r.seat)] || r.seat, n: r.n }));
-  let h = '<div class="fld seatf"><span class="lb">자리<span class="sfv" data-sfv="' + esc(ck) + '">' + esc(cur) + '</span><button class="seatgo" data-act="seatmap" aria-label="자리 배치">' + IC.seat + '배치</button></span>';
+  let h = '<div class="fld seatf"><span class="lb">자리<span class="sfv" data-sfv="' + esc(ck) + '">' + esc(cur) + '</span><button class="seatgo" data-act="seatmap" aria-label="MAP">' + IC.mappin + '</button></span>';
   h += '<div class="sfrow"><button class="sfmap" data-act="seatbig" aria-expanded="' + big + '" aria-label="배치도 ' + (big ? '접기' : '펴기') + '"><i class="sfst"></i><span class="sfg" style="grid-template-rows:repeat(' + rows + ',' + SF_ROW + 'px)">' +
     v.items.map(i => '<i class="sfd' + (nameKey(i.n) === ck ? ' on' : '') + '" data-sk="' + esc(nameKey(i.n)) + '" style="' + pos(i) + '"></i>').join('') + '</span></button>';
   h += '<div class="sfrc" data-sig="' + esc(names.map(nameKey).join('|') + '/' + rec.map(r => nameKey(r.seat)).join('|')) + '"><div class="sfh">' + (names.length > 1 ? '함께 적은 분들이 앉았던 자리' : '이 분이 앉았던 자리') + '</div>';
@@ -7102,12 +7102,21 @@ function bkSeatCounts(L) {   // 자리별 이미 적힌 인원(결석 제외) ·
   Object.keys(L.seatOf || {}).forEach(k => { if (L.st[k] === 'me' && L.seatOf[k]) at(nameKey(L.seatOf[k])).m++; });
   return o;
 }
+function bkMapOn(L) { const ss = bkSeats(L); return !!ss.length && seatView(saved().seats, ss.map(x => x.n)).items.length > 0; }   // 1213-11 MAP 핀을 보일지(배치가 없으면 핀 · 맵 없음)
+function bkSeatCenter(v) {   // 1213-11 맵에서 고른 자리 알약을 줄 가운데로 — 줄의 scrollLeft 만 움직여 세로로 안 튐 · 모션 줄이기면 즉시
+  const k = nameKey(v), rows = document.querySelectorAll('#layers > .layer:last-child .bkseat');
+  for (let i = 0; i < rows.length; i++) {
+    const row = rows[i], p = [].slice.call(row.querySelectorAll('button[data-act="bkseat"]')).find(x => x.dataset.v !== '*' && x.dataset.v !== '' && nameKey(x.dataset.v) === k); if (!p) continue;
+    const rr = row.getBoundingClientRect(), pr = p.getBoundingClientRect();
+    row.scrollTo({ left: Math.max(0, row.scrollLeft + (pr.left - rr.left) - (rr.width - pr.width) / 2), behavior: RM.matches ? 'auto' : 'smooth' }); return;
+  }
+}
 function bkSeatHtml(L) {
   const ss = bkSeats(L); if (!ss.length) return '';
   const f = L.seatF, inK = nameKey(L.seatIn), pill = x => '<button data-act="bkseat" data-v="' + esc(x.n) + '" aria-pressed="' + !!(f && f.includes(x.k)) + '"' + (x.k === inK ? ' class="seatin"' : '') + '>' + esc(x.n) + '</button>';
   const v = seatView(saved().seats, ss.map(x => x.n)), open = !!v.items.length && saved().bulkSeatMap === true;   // 1213-10 배치가 없으면 '배치' 단추 · 맵 없음
   let h = '<div class="bksvc bkseat" role="group" aria-label="자리"><button data-act="bkseat" data-v="*" aria-pressed="' + !f + '">자리 전체</button><button data-act="bkseat" data-v="" aria-pressed="' + !!(f && f.includes('')) + '">자리 없음</button>' +
-    ss.map(pill).join('') + (v.items.length ? '<button class="bkmapgo" data-act="bkseatmap" aria-expanded="' + open + '">배치</button>' : '') + '</div>';
+    ss.map(pill).join('') + '</div>';
   if (!open) return h;
   const rows = v.items.reduce((m, i) => Math.max(m, i.y + i.h), 0), cn = bkSeatCounts(L), kn = {}; ss.forEach(x => { kn[x.k] = x; });
   const pos = i => 'grid-column:' + (i.x + 1) + '/span ' + i.w + ';grid-row:' + (i.y + 1) + '/span ' + i.h;
@@ -7145,7 +7154,7 @@ function lBulk(L) {
   const prevFold = nameKey(L.q) ? [] : rest0.filter(n => c.prev[nameKey(n)] && !c.done[nameKey(n)]), rest = rest0.filter(n => !prevFold.includes(n));   // 1213-5 앞 부 참석자는 아래 접힌 묶음으로(검색 중 · 자주 온 순 · 이미 적힌 분은 그대로)
   const have = new Set(rest.map(bkCho)), nDone = c.names.filter(n => c.done[nameKey(n)]).length;
   let h = lhead('출석 한꺼번에', L) + '<div class="ph-body bk"><div class="bktop">' +
-    '<div class="bkdt"><button class="ic" data-act="bkday" data-v="-1" aria-label="앞 날">' + IC.l + '</button><b>' + esc(dayLabel(L.d)) + '</b><button class="ic" data-act="bkday" data-v="1" aria-label="다음 날"' + (L.d >= t ? ' disabled' : '') + '>' + IC.r + '</button></div>' +
+    '<div class="bkdt"><button class="ic" data-act="bkday" data-v="-1" aria-label="앞 날">' + IC.l + '</button><b>' + esc(dayLabel(L.d)) + '</b><button class="ic" data-act="bkday" data-v="1" aria-label="다음 날"' + (L.d >= t ? ' disabled' : '') + '>' + IC.r + '</button>' + (bkMapOn(L) ? '<button class="bkmapgo" data-act="bkseatmap" aria-label="MAP" aria-expanded="' + (saved().bulkSeatMap === true) + '">' + IC.mappin + '</button>' : '') + '</div>' +
     '<div class="bksvc" role="group" aria-label="예배">' + BULK_KINDS.map(x => '<button data-act="bkkind" data-v="' + x[0] + '" aria-pressed="' + (L.k === x[0]) + '"' + (bulkDayOk(L.d, x[0]) ? '' : ' class="off"') + '>' + x[1] + '</button>').join('') + '</div>' +
     bkSeatHtml(L) +
     '<div class="bkcnt"><span>새로 <b>' + c.picked.length + '</b>' + (c.absPick.length ? ' · 결석 <b>' + c.absPick.length + '</b>' : '') + ' · 이미 <b>' + nDone + '</b> / ' + c.names.length + '명</span><span class="bkbt"><button data-act="bknb" aria-pressed="' + bulkNoBusanOn() + '">부산 제외</button><button data-act="bkdtop" aria-pressed="' + bulkDoneTopOn() + '">출석 위로</button>' + (L.k === 'date' ? '' : '<button data-act="bktop" aria-pressed="' + bulkTopOn() + '">자주 온 분 위로</button>') + '</span></div>' +
@@ -7229,7 +7238,8 @@ function bulkAct(a, v, b) {
     if (v === '') { if (at < 0) L.seatIn = ''; }
     else if (at < 0) L.seatIn = v;
     else if (nameKey(L.seatIn) === k) { const last = f.filter(x => x).pop(); L.seatIn = last ? (bkSeats(L).find(x => x.k === last) || {}).n || '' : ''; }
-    render(); return;
+    const fromMap = !!(b && b.closest && b.closest('.bkb')); render();
+    if (fromMap) bkSeatCenter(v); return;   // 1213-11 맵에서 고를 때만 — 위 알약을 가운데로 부드럽게
   }
   if (a === 'bkdnfold') { bkFold(b, 'bulkDnFold', b.dataset.t); return; }
   if (a === 'bkprevfold') { bkFold(b, 'bulkPrevFold', '앞 부에 오신 분'); return; }
