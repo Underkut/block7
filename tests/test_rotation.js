@@ -5098,4 +5098,18 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1212-21) 섬기는 분 표 갈래 머리: 이름만 · 오른쪽 N자리 없음(HTML · CSS 모두)', [/class="gh"><th colspan="\$\{nc\}"><span>\$\{esc\(g\.name\)\}<\/span><\/th>/.test(g), /rows\.length\}자리/.test(HTML), /\.gswt \.gh th small/.test(HTML)], [true, false, false]);
 }
 
+// (1213-2) 지금 탭 예배 카드 — 기도 · 안내 시간 한 줄 (HB 12/13)
+{
+  const f = HTML.slice(HTML.indexOf('const TD_PREP_SVC'), HTML.indexOf('function tdSeatLabel'));
+  const svPrepSrc = HTML.match(/function svPrep\([\s\S]*?\n\}/)[0], svHmSrc = HTML.match(/function svHm\([^\n]*\}/)[0];
+  const build = (cfg) => new Function('svCfg', 'esc', svHmSrc + svPrepSrc + f + '; return { tdPrepTxt, tdPrepLine };')(() => cfg, x => x);
+  const A = build({ pray: {}, guide: {} }), B = build({ pray: { '2': '10:30' }, guide: { '2': '10:40' } });
+  sc.eq('(1213-2) 기도 · 안내 글: 규칙대로(주일 20 · 15분 전 · 시작 9:00 → 8:40 · 8:45) · 설정 값이 앞섬 · LL 30 · 20분 전 · 수요는 안내만 · 시각 모르면 줄 없음 · 특별예배(bsX) 없음 · 성도가 안내위원이 아니면 기도만 · 부산 예배 이름도 같은 설정',
+    [A.tdPrepTxt('1', '09:00'), B.tdPrepTxt('2', '11:00'), A.tdPrepTxt('LL', '16:00'), A.tdPrepTxt('W', '10:00'), A.tdPrepTxt('1', ''), A.tdPrepTxt('bsX', '14:00'), A.tdPrepTxt('1', '9:00', false), A.tdPrepTxt('bsF', '20:00')],
+    ['기도 8:40 · 안내 8:45', '기도 10:30 · 안내 10:40', '기도 15:30 · 안내 15:40', '안내 9:40', '', '', '기도 8:40', '기도 19:30 · 안내 19:40']);
+  const td = HTML.slice(HTML.indexOf('function tdCampusCard'), HTML.indexOf('function tdRender')), sv = HTML.slice(HTML.indexOf('function tdServeCard'), HTML.indexOf('function viewToday'));
+  sc.eq('(1213-2) 배선: 캠퍼스 카드(분당 · 부산)는 예배 머리 아래 · 성도 내 섬김 카드는 큰 글 아래(안내위원일 때만 안내) · 줄은 새 상자 · 테두리 없이 작은 옅은 글(--tx3) · 새 저장 칸 없음',
+    [/tdPrepLine\(tdPrepTxt\(e\.k, e\.t\)\)/.test(td), /tdPrepTxt\(c\.svc, st < 24 \* 60 \? svHm\(st\) : '', g\.items\.some\(x => x\.role === 'gd'\)\)/.test(sv), /\.tdprep\{display:block;[^}]*color:var\(--tx3\)[^}]*\}/.test(HTML), !/\.tdprep\{[^}]*(border|background)/.test(HTML)], [true, true, true, true]);
+}
+
 sc.done();
