@@ -42,8 +42,8 @@ async function allowed(owner, t) {
 const RD = require("./attread")({ db, core: C, cid: () => CLIENT_ID.value(), csec: () => CLIENT_SECRET.value() });
 const { SH, access, g, sheet } = RD;
 
-// 2-3-2 (1204 ⑤) — 교역자가 적으면 HB 기기로 '○○ 교역자 · 예배 출석을 작성했습니다'. 같은 분 · 날 · 예배 6시간 안 다시는 ✗ · HB 가 알림을 안 켰으면 조용히
-async function hbDone(owner, uid, b) {
+// 2-3-2 (1204 ⑤) — 교역자가 적으면 HB 기기로 '○○ 교역자 · 예배 출석을 작성했습니다 · 총 N명'(N = 그 줄의 전체 명단 수). 같은 분 · 날 · 예배 6시간 안 다시는 ✗ · HB 가 알림을 안 켰으면 조용히
+async function hbDone(owner, uid, b, total) {
   const ref = db().doc(`rotapush/${owner}`), now = Date.now();
   const d = await db().runTransaction(async (tx) => {
     const s = await tx.get(ref); if (!s.exists) return null;
@@ -51,7 +51,7 @@ async function hbDone(owner, uid, b) {
     tx.update(ref, { attw: r.attw }); return r.skip ? null : x;
   });
   const toks = d && d.on !== false ? Object.keys(d.tokens || {}) : [];
-  if (toks.length) await getMessaging().sendEachForMulticast(C.pushOf(toks, C.doneMsg(b.who, b.d, b.k)));
+  if (toks.length) await getMessaging().sendEachForMulticast(C.pushOf(toks, C.doneMsg(b.who, b.d, b.k, total)));
 }
 
 const MSG = {
@@ -104,7 +104,7 @@ exports.rotaAtt = onRequest({ region: REGION, cors: true, secrets: [CLIENT_ID, C
       await g(tok, SH + s.id + ":batchUpdate", { requests: reqs });
       const id = crypto.randomBytes(12).toString("hex");
       await db().doc(`attlog/${id}`).set({ owner, uid: t.uid, sheet: s.id, ts, d: b.d, k: b.k, who: String(b.who || "").slice(0, C.MAX.who), at: Date.now() });
-      if (!isOwner) await hbDone(owner, t.uid, b).catch((e) => console.warn("rotaAtt done", String(e.message || e).slice(0, 120)));   // 알림이 안 가도 적은 것은 그대로
+      if (!isOwner) await hbDone(owner, t.uid, b, plan.count).catch((e) => console.warn("rotaAtt done", String(e.message || e).slice(0, 120)));   // 알림이 안 가도 적은 것은 그대로
       res.json({ ok: true, id, n: plan.count, made: plan.newCols.map((c) => c.n), dup: plan.dup, noNote: !!note && s.hi.fix.note < 0 });
       return;
     }

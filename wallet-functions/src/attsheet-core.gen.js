@@ -171,9 +171,10 @@ function doneSkip(attw, k, now) {
   const skip = k in o; if (!skip) o[k] = now;
   return { skip, attw: o };
 }
-function doneMsg(who, d, k) {
+// total = 그 줄에 적힌 그 예배 전체 출석(앱이 늘 전체 명단을 보냄 · planAdd.count) — 숫자 하나만, 이름 ✗. 모르면 옛 글 그대로
+function doneMsg(who, d, k, total) {
   const w = cell(who).slice(0, MAX.who) || "교역자", md = +d.slice(5, 7) + "/" + +d.slice(8, 10);
-  return { title: "출석을 작성했습니다", body: w + (/교역자$/.test(w) ? "" : " 교역자") + " · " + md + " " + (SVC[k] || "예배") + " 출석을 작성했습니다.", link: APP + "?attv=1", tag: "rota-attv-" + d + k };
+  return { title: "출석을 작성했습니다", body: w + (/교역자$/.test(w) ? "" : " 교역자") + " · " + md + " " + (SVC[k] || "예배") + " 출석을 작성했습니다" + (Number.isInteger(total) && total > 0 ? " · 총 " + total + "명" : "") + ".", link: APP + "?attv=1", tag: "rota-attv-" + d + k };
 }
 // FCM 메시지 — 섬김 로테이션 알림(rotapush-core fcmOf)과 같은 꼴 · 같은 등록 번호(rotapush/{HB}.tokens)
 function pushOf(tokens, s) {
