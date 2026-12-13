@@ -306,6 +306,14 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   await touch('touchStart', h0.x, h0.y); await wait(650); await touch('touchEnd'); await wait(300);
   P = await pills();
   eq('⑬ 터치 길게 누름 — 결석 표시 · 화면 그대로', [P['나래'].split(':')[0], await sy()], ['sab', s2]);
+  // ⑭ (1213-3) 이미 적힌 분 알약도 쓸어서 뺄 예정을 켜고 푼다(가온 · 다솜은 이미 적힌 분)
+  await page.evaluate(() => { const L = topLayer(); L.q = ''; L.k = 'sun'; L.d = ymdAdd(today(), -7); L.st = {}; L.dirty = false; render(); }); await wait();
+  const sweep = async (a, b) => { const A = await bx(a); await page.mouse.move(A.x + 12, A.y + 12); await page.mouse.down(); const B2 = await bx(b); await page.mouse.move(A.x + 40, A.y + 12, { steps: 4 }); await page.mouse.move(B2.x + 12, B2.y + 12, { steps: 12 }); await page.mouse.up(); await wait(300); };
+  await sweep('가온', '다솜'); P = await pills();
+  eq('⑭ 이미 적힌 분에서 쓸기 — 가온 · 다솜 뺄 예정', [P['가온'], P['다솜']], ['done del:뺄 예정', 'done del:뺄 예정']);
+  await sweep('가온', '다솜'); P = await pills();
+  eq('⑭ 뺄 예정에서 다시 쓸기 — 둘 다 풀림', [/del/.test(P['가온']), /del/.test(P['다솜'])], [false, false]);
+  eq('⑭ 오류 없음', page.errs, []);
   eq('⑬ 오류 없음', page.errs, []);
   eq('⑪ 오류 없음', page.errs, []);
   await b.close();

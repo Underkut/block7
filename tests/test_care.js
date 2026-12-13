@@ -2065,6 +2065,9 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(74) 화면: 미리 눌러 두지 않음(bulkTap 에 빈 pre) · 전체 선택 네모 · 접기는 이 기기에만 · 알약 touch-action:pan-y · 길게 누름 0.45초 · 우클릭 결석 · 찾기는 nameHit',
     [/L\.st\[k\] = bulkTap\(k, \{\}, L\.st, c\.done\)/.test(UI), /data-act="bkall"/.test(UI), /save\(\{ bulkDnFold: shut \}\)/.test(UI), /\.bkp\{[^}]*touch-action:pan-y/.test(HTML), /const BK_HOLD = 450/.test(UI), /document\.addEventListener\('contextmenu'[\s\S]{0,400}bkAbsToggle/.test(UI), /nameHit\(n, L\.q\)/.test(UI), /CFG_FIELDS[^;]*bulkDnFold/.test(UI)],
     [true, true, true, true, true, true, true, false]);
+  sc.eq('(74) 1213-3 쓸기 — 이미 적힌 출석도 뺄 예정 켜고 풀기 · 결석으로 적힌 분 · 결석 브러시는 제외 · 건너뛰던 done 검사 없음',
+    [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /!c \|\| c\.done\[k\] \|\| topLayer\(\) !== L\) return;/.test(UI)],
+    [true, true, true, true, true]);
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
 }
 

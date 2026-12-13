@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1213-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1213-3 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1240,7 +1240,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1213-2';
+const APP_VERSION = 'v. 26-1213-3';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -7088,7 +7088,7 @@ function lBulk(L) {
   h += rest.length ? bkGroups(L, rest, true) : top.length || dn.length ? '' : '<p class="empty" style="text-align:center">' + (nameKey(L.q) ? '찾는 이름이 없습니다' : '아직 명단이 없습니다') + '</p>' + bkAddHtml(L);
   if (L.k === 'date') h += '<p class="muted bkhint">날짜만 — 예배 칸을 비워 적습니다.</p>';
   else if (!Object.keys(c.pre).length && bulkWin() !== 'off' && bulkTopOn()) h += '<p class="muted bkhint">지난 기간 이 예배 기록이 없어 \'자주 온 분\' 모음이 없습니다.</p>';
-  h += '<p class="muted bkhint">이름을 누르면 출석 · 길게 누르거나 오른쪽 단추(우클릭)를 누르면 결석입니다.<br>알약 위를 좌우로 끌면 한꺼번에 출석 · 길게 누른 채 끌면 한꺼번에 결석입니다.</p>';
+  h += '<p class="muted bkhint">이름을 누르면 출석 · 길게 누르거나 오른쪽 단추(우클릭)를 누르면 결석입니다.<br>알약 위를 좌우로 끌면 한꺼번에 출석(이미 적힌 분은 빼기 · 되돌리기) · 길게 누른 채 끌면 한꺼번에 결석입니다.</p>';
   const n = c.picked.length, a = c.absPick.length, m = c.del.length, lab = [n ? n + '명 출석 저장' : '', a ? a + '명 결석 저장' : '', m ? m + '명 빼기' : ''].filter(Boolean).join(' · ');
   return h + '</div><div class="ph-foot"><button class="btn pri" data-act="bksave"' + (n || a || m ? '' : ' disabled') + '>' + (lab || '이름을 눌러 체크') + '</button></div>';
 }
@@ -7215,11 +7215,13 @@ document.addEventListener('input', e => {   // 찾기 칸
 });
 // 1212 손짓(HB 12/12) — 알약 위를 좌우로 끌면 지나간 알약이 첫 알약과 같은 '출석' · 위아래로 밀면 화면 스크롤(알약 CSS touch-action:pan-y — 가로는 브라우저가 안 가져가 우리가 받는다).
 //   길게 누르면(0.45초) 그 알약이 '결석' — 그대로 끌면 지나간 알약도 결석(예전 '홀드 후 끌기 = 출석' 을 결석으로 바꿈). 마우스 오른쪽 단추도 결석. 손가락 아래 알약은 elementFromPoint 로 찾는다.
-//   브러시가 이미 적힌 알약(회색)은 건드리지 않는다. 문지르는 동안은 다시 그리지 않고 글자 · 모양만 바꾼다(bkPaint, 1206-5 들린 알약 규칙).
+//   1213-3 출석 브러시는 이미 적힌 출석(회색)도 쓸어 '뺄 예정'을 켜고 푼다(결석으로 적힌 분 · 결석 브러시는 건드리지 않음). 문지르는 동안은 다시 그리지 않고 글자 · 모양만 바꾼다(bkPaint, 1206-5 들린 알약 규칙).
 BK.hold = 0;
 const BK_HOLD = 450;
 function bkBrushSet(B, k, c) {   // 첫 알약이 켜졌으면 지나간 알약을 켜고(출석 · 결석 같은 갈래), 꺼졌으면 같은 갈래만 끔
-  if (c.done[k]) return;
+  const d = c.done[k];
+  if (d && (d.abs || B.mode !== 'me')) return;   // 결석으로 적힌 분 · 결석 브러시는 이미 적힌 분을 건드리지 않음
+  if (d) { if (B.v) { if (B.L.st[k] === 'del') delete B.L.st[k]; } else B.L.st[k] = 'del'; return; }   // 1213-3 이미 적힌 출석 — 체크 방향 = 뺄 예정 풀기 · 언체크 방향 = 뺄 예정
   if (B.v) B.L.st[k] = B.mode; else if (B.L.st[k] === B.mode) delete B.L.st[k];
 }
 document.addEventListener('pointerdown', e => {
@@ -7235,13 +7237,13 @@ document.addEventListener('pointermove', e => {
   if (BK.t && Math.hypot(e.clientX - BK.x, e.clientY - BK.y) > 8) {   // 누르는 중 움직임 — 길게 누름은 취소, 좌우면 출석 문지르기 시작 · 위아래면 스크롤에 맡김
     clearTimeout(BK.t); BK.t = 0;
     const L = topLayer(), b = BK.start, k = b && nameKey(b.dataset.v), c = L && L._c;
-    if (!BK.brush && L && L.type === 'bulk' && c && !c.done[k] && Math.abs(e.clientX - BK.x) > Math.abs(e.clientY - BK.y)) {
-      L.st[k] = bulkTap(k, {}, L.st); BK.brush = { L, mode: 'me', v: L.st[k] === 'me', seen: new Set([k]) }; bkDirty(L); bkPaint(L);
+    if (!BK.brush && L && L.type === 'bulk' && c && !(c.done[k] && c.done[k].abs) && Math.abs(e.clientX - BK.x) > Math.abs(e.clientY - BK.y)) {
+      L.st[k] = bulkTap(k, {}, L.st, c.done); BK.brush = { L, mode: 'me', v: c.done[k] ? L.st[k] !== 'del' : L.st[k] === 'me', seen: new Set([k]) }; bkDirty(L); bkPaint(L);
     } else if (!BK.brush) BK.start = null;
   }
   const B = BK.brush; if (!B) return;
   const el = document.elementFromPoint(e.clientX, e.clientY), p = el && el.closest && el.closest('.bkp'); if (!p) return;
-  const k = nameKey(p.dataset.v), c = B.L._c; if (B.seen.has(k) || c.done[k]) return;
+  const k = nameKey(p.dataset.v), c = B.L._c; if (B.seen.has(k)) return;
   B.seen.add(k); bkBrushSet(B, k, c); bkDirty(B.L); bkPaint(B.L);
 });
 document.addEventListener('touchmove', e => { if (BK.brush) e.preventDefault(); }, { passive: false });   // 문지르는 동안 화면이 굴러가지 않게
