@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1213-7';
+const APP_VERSION = 'v. 26-1213-8';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -4176,7 +4176,11 @@ function baKindOf(d) { const w = dowOf(d); return w === 5 ? 'F' : w === 0 ? '1' 
 //   지금 창에 든 예배가 없으면 오늘 남은 예배 중 가장 가까운 것 → 다 끝났으면 다음 금 · 주일 예배(날짜도 함께). 특별예배는 이 기본 고르기에 넣지 않는다(시각이 일정마다 다름). → { d, k }
 function baNowPick(today, hm) {
   const evs = []; for (let i = 0; i <= 7; i++) { const d = addDays(today, i), w = dowOf(d); if (w === 5) evs.push({ d, t: BA_START.F, k: 'F' }); if (w === 0) ['1', '2', 'L'].forEach(k => evs.push({ d, t: BA_START[k], k })); }
-  const r = tdPick({ today, hm, evs }); return r.ev ? { d: r.ev.d, k: r.ev.k } : { d: today, k: baKindOf(today) };
+  const r = tdPick({ today, hm, evs });
+  if (r.ev && r.ev.d <= today) return { d: r.ev.d, k: r.ev.k };
+  // 오늘 안에 고를 예배가 없으면 **가장 최근에 끝난 예배**(앞날 ✗ — 출석은 지난 · 오늘 것만 적고 판의 다음 꺽쇠도 오늘이 끝이다. 앞날로 열면 이전 꺽쇠가 막혔던 사고, 1213-8)
+  const past = []; for (let i = -7; i <= 0; i++) { const d = addDays(today, i), w = dowOf(d); if (w === 5) past.push({ d, t: BA_START.F, k: 'F' }); if (w === 0) ['1', '2', 'L'].forEach(k => past.push({ d, t: BA_START[k], k })); }
+  past.sort(tdOrd); const last = past[past.length - 1]; return last ? { d: last.d, k: last.k } : { d: today, k: baKindOf(today) };
 }
 function baLabel(k) { return (BA_SVC.find(x => x.k === k) || {}).l || ''; }
 // 이미 적힌 분 — recs(/state 의 줄들 { d, k, n, ts })에서 그 날짜 · 예배의 가장 늦은 줄 → { m: { 열쇠: 이름 }, has }
