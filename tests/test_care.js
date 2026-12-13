@@ -2132,6 +2132,10 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [true, true, true]);
   sc.eq('(77) 출석 한꺼번에 — 자리 옮김만 있어도 저장 버튼 활성화',
     /data-act="bksave"' \+ \(n \|\| a \|\| m \|\| mo \? '' : ' disabled'\)/.test(UI), true);
+  sc.eq('(74) 출석 탭 — 예배 라벨 열은 제목 · 인원 · 맵핀 세로 · 둘 다 seatsee',
+    [/<div class="asv-n"><button class="asv-t" data-act="seatsee"[^>]*>' \+ esc\(nmv[^<]*<\/button><small>' \+ pr\.length \+ '<\/small><button class="asv-m" data-act="seatsee"[^>]*aria-label="' \+ esc\(nmv \|\| '출석'\) \+ ' 자리 보기">' \+ IC\.mappin \+ '<\/button><\/div>/.test(UI),
+      /\.asv-n\{display:flex;flex-direction:column/.test(HTML), !/\.asv-n\{[^}]*min-width:6\.5em/.test(HTML)],
+    [true, true, true]);
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
 }
 
