@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1213-14 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1213-15 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1250,7 +1250,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1213-14';
+const APP_VERSION = 'v. 26-1213-15';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -7122,7 +7122,7 @@ function bkSeatHtml(L) {
   if (!open) return h;
   const rows = v.items.reduce((m, i) => Math.max(m, i.y + i.h), 0), cn = bkSeatCounts(L), kn = {}; ss.forEach(x => { kn[x.k] = x; });
   const pos = i => 'grid-column:' + (i.x + 1) + '/span ' + i.w + ';grid-row:' + (i.y + 1) + '/span ' + i.h;
-  const blk = i => { const k = nameKey(i.n), c = cn[k] || { d: 0, m: 0 }, t = [c.d ? '이미 ' + c.d + '명' : '', c.m ? '체크 ' + c.m : ''].filter(Boolean).join(' · ');
+  const blk = i => { const k = nameKey(i.n), c = cn[k] || { d: 0, m: 0 }, t = [c.d ? c.d + '명' : '', c.m ? '체크 ' + c.m : ''].filter(Boolean).join(' · ');
     return '<button class="bkb' + (k === inK ? ' seatin' : '') + '" data-act="bkseat" data-v="' + esc(i.n) + '" aria-pressed="' + !!(f && f.includes(k)) + '" style="' + pos(i) + '"><span>' + esc(i.n) + '</span>' + (t ? '<small>' + t + '</small>' : '') + '</button>'; };
   h += '<div class="bkmap"><div class="bkmapbox" style="height:' + bkMapH(rows) + 'px"><div class="sfront">앞 · 강단</div><div class="sbg" style="grid-template-rows:repeat(' + rows + ',' + BK_MAP_ROW + 'px)">' + v.items.map(blk).join('') + '</div></div>' +
     '<div class="bkmaph" role="separator" aria-orientation="horizontal" aria-label="배치도 높이 조절 · 두 번 누르면 처음 높이" data-rows="' + rows + '"><i></i></div></div>';

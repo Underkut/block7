@@ -2076,7 +2076,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [true, true, true]);
   sc.eq('(74) 1213-10 자리 배치도 — 배치 단추(bkseatmap · aria-expanded) · 블록이 bkseat 액션 · 높이 핸들(touch-action:none · 포인터 잡기 · 두 번 누르면 처음) · 이 기기에만(CFG_FIELDS ✗)',
     [/class="bkdt">[^\n]*class="bkmapgo" data-act="bkseatmap" aria-label="MAP" aria-expanded="[^\n]*IC\.mappin/.test(UI) && !/>배치<\/button>/.test(UI), /class="bkb[^\n]*data-act="bkseat" data-v="/.test(UI), /\.bkmaph\{[^}]*touch-action:none/.test(HTML) && /setPointerCapture/.test(UI) && /e\.timeStamp - BKMH\.last < 350/.test(UI),
-      /save\(\{ bulkSeatMapH: h \}\)/.test(UI) && /save\(\{ bulkSeatMap: !open \}\)/.test(UI), !/CFG_FIELDS\s*=[^;]*bulkSeatMap/.test(UI), /이미 ' \+ c\.d \+ '명' : ''[^\n]*'체크 ' \+ c\.m/.test(UI), /\.bkmapbox\{overflow-y:auto/.test(HTML)],
+      /save\(\{ bulkSeatMapH: h \}\)/.test(UI) && /save\(\{ bulkSeatMap: !open \}\)/.test(UI), !/CFG_FIELDS\s*=[^;]*bulkSeatMap/.test(UI), /c\.d \? c\.d \+ '명' : ''[^\n]*'체크 ' \+ c\.m/.test(UI), /\.bkmapbox\{overflow-y:auto/.test(HTML)],
     [true, true, true, true, true, true, true]);
   sc.eq('(74) 1213-11 MAP 핀 — 날짜 줄 우측 핀 · 입력창 두 곳은 핀만(글자 없음) · 맵에서 고르면 알약 줄 가운데로 부드럽게 · 자리 알약은 네모(예배 알약은 둥글게)',
     [/mappin: '<svg[^\n]*fill-rule="evenodd"/.test(UI), (UI.match(/data-act="seatmap" aria-label="MAP">' \+ IC\.mappin \+ '<\/button>/g) || []).length === 2, /\.bkdt \.bkmapgo\{position:absolute/.test(HTML), /function bkMapOn\(L\)/.test(UI) && /bkMapOn\(L\) \? '<button class="bkmapgo"/.test(UI),
