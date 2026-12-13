@@ -2075,9 +2075,13 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/const TAP_PICK = [^\n]*\[data-act="bktap"\],\[data-act="bkadd"\]/.test(UI), /if \(BK\.brush\) return;[^\n]*\n\s*TP\.eat = Date\.now\(\); b\.click\(\);/.test(UI), /if \(b\.dataset\.act !== 'abpick' && b\.dataset\.act !== 'bktap' && b\.dataset\.act !== 'bkadd'\) \{ const ae/.test(UI)],
     [true, true, true]);
   sc.eq('(74) 1213-10 자리 배치도 — 배치 단추(bkseatmap · aria-expanded) · 블록이 bkseat 액션 · 높이 핸들(touch-action:none · 포인터 잡기 · 두 번 누르면 처음) · 이 기기에만(CFG_FIELDS ✗)',
-    [/data-act="bkseatmap" aria-expanded="/.test(UI), /class="bkb[^\n]*data-act="bkseat" data-v="/.test(UI), /\.bkmaph\{[^}]*touch-action:none/.test(HTML) && /setPointerCapture/.test(UI) && /e\.timeStamp - BKMH\.last < 350/.test(UI),
+    [/class="bkdt">[^\n]*class="bkmapgo" data-act="bkseatmap" aria-label="MAP" aria-expanded="[^\n]*IC\.mappin/.test(UI) && !/>배치<\/button>/.test(UI), /class="bkb[^\n]*data-act="bkseat" data-v="/.test(UI), /\.bkmaph\{[^}]*touch-action:none/.test(HTML) && /setPointerCapture/.test(UI) && /e\.timeStamp - BKMH\.last < 350/.test(UI),
       /save\(\{ bulkSeatMapH: h \}\)/.test(UI) && /save\(\{ bulkSeatMap: !open \}\)/.test(UI), !/CFG_FIELDS\s*=[^;]*bulkSeatMap/.test(UI), /이미 ' \+ c\.d \+ '명' : ''[^\n]*'체크 ' \+ c\.m/.test(UI), /\.bkmapbox\{overflow-y:auto/.test(HTML)],
     [true, true, true, true, true, true, true]);
+  sc.eq('(74) 1213-11 MAP 핀 — 날짜 줄 우측 핀 · 입력창 두 곳은 핀만(글자 없음) · 맵에서 고르면 알약 줄 가운데로 부드럽게 · 자리 알약은 네모(예배 알약은 둥글게)',
+    [/mappin: '<svg[^\n]*fill-rule="evenodd"/.test(UI), (UI.match(/data-act="seatmap" aria-label="MAP">' \+ IC\.mappin \+ '<\/button>/g) || []).length === 2, /\.bkdt \.bkmapgo\{position:absolute/.test(HTML), /function bkMapOn\(L\)/.test(UI) && /bkMapOn\(L\) \? '<button class="bkmapgo"/.test(UI),
+      /const fromMap = !!\(b && b\.closest && b\.closest\('\.bkb'\)\); render\(\);\s*\n\s*if \(fromMap\) bkSeatCenter\(v\)/.test(UI), /row\.scrollTo\(\{ left:[^\n]*behavior: RM\.matches \? 'auto' : 'smooth'/.test(UI), /\.bksvc\.bkseat button\{border-radius:10px\}/.test(HTML), /\.bksvc button\{flex:none;padding:6px 12px;border-radius:999px/.test(HTML)],
+    [true, true, true, true, true, true, true, true]);
   {
     const d = '2026-12-06', r = (id, date, name, svc, abs) => ({ id, date, name, svc, abs });
     const pr = [r('a', d, '가온', '주일 1부'), r('b', d, '가온', '주일 2부'), r('c', d, '나래', '주일 1부'), r('d', d, '다솜', '주일 2부'), r('e', d, '라온', '주일 오전'), r('f', '2026-11-29', '마루', '주일 1부'), r('g', d, '바다', '금요예배'), r('h', d, '아라', '주일 1부', true)];
