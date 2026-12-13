@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1213-6 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1213-7 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1240,7 +1240,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1213-6';
+const APP_VERSION = 'v. 26-1213-7';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -7058,7 +7058,9 @@ function bulkCalc(L) {
   const done = bulkDone(AT(), AB(), L.d, L.k), pre = bulkPre(AT(), L.d, L.k, bulkFrom(L.d, bulkWin(), prefs().cutoff));   // 1212 pre = 자주 온 분 표시(위 모음 · 작은 글)일 뿐 — 미리 눌러 두지 않는다(HB 12/12)
   const base = ngNames().concat(ATTO().fav || [], ngCellNames(), L.add || []).filter(n => !isGone(n)), nb = bulkNoBusanOn(), ex = a => nb ? bulkExcl(a, rolesOf, '부산') : a;   // L.add = 찾기에서 새로 더한 분(1206-E6)
   const prev = bulkPrev(AT(), L.d, L.k);   // 1213-5 앞 부 참석자 — 명단에 없던 분도 접힌 묶음에 보이게
-  const all = bulkNames(base, Object.assign({}, prev, pre), done), names = ex(all), q = nameKey(L.q), nk = new Set(names.map(nameKey));
+  const all0 = bulkNames(base, Object.assign({}, prev, pre), done), ak = new Set(all0.map(nameKey));
+  const extra = Object.keys(L.st).filter(k => (L.st[k] === 'me' || L.st[k] === 'abs') && !ak.has(k)).map(k => attNames().find(x => nameKey(x) === k)).filter(Boolean);   // 1213-7 명단 밖에서 검색해 체크한 분도 ㄱㄴㄷ 그룹에 보이게
+  const all = bulkNames(all0.concat(extra), {}, {}), names = ex(all), q = nameKey(L.q), nk = new Set(names.map(nameKey));
   const shown = q ? ex(bulkNames(all.concat(attNames().filter(n => nameHit(n, L.q))), {}, {}).filter(n => nameHit(n, L.q))) : names;   // 1212 초성으로도
   const mark = st => { const out = names.filter(n => { const k = nameKey(n); return !done[k] && L.st[k] === st; });
     Object.keys(L.st).forEach(k => { if (L.st[k] === st && !done[k] && !nk.has(k)) { const n = ex(attNames()).find(x => nameKey(x) === k); if (n) out.push(n); } }); return out; };   // 찾아서 누른 분(명단 밖)도
@@ -7078,8 +7080,10 @@ function bkGroups(L, list, jump) {
 }
 function lBulk(L) {
   const c = bulkCalc(L), t = today(), topOn = bulkTopOn() && !nameKey(L.q) && L.k !== 'date';
-  const dnOn = bulkDoneTopOn() && !nameKey(L.q), dn = dnOn ? c.shown.filter(n => c.done[nameKey(n)]) : [];   // 1206-E3 '출석 위로' — 이미 적힌 분(출석 · 결석)을 맨 위에 모음
-  const top = topOn ? bulkTop(c.names, c.pre, c.done) : [], rest0 = c.shown.filter(n => !top.includes(n) && !dn.includes(n));
+  const dnOn = bulkDoneTopOn() && !nameKey(L.q);
+  const dn = dnOn ? c.shown.filter(n => c.done[nameKey(n)] || (!BK.brush && (L.st[nameKey(n)] === 'me' || L.st[nameKey(n)] === 'abs'))) : [];   // 1213-7 '출석 위로' = 이미 적힌 분 + 새로 체크한 분(쓸기 중에는 알약이 손 밑에서 안 움직이게 손 뗀 뒤 위로)
+  const dnNew = dn.some(n => !c.done[nameKey(n)]), dnT = dnNew ? '체크 · 이미 적힌 분' : '이미 적힌 분';
+  const top = (topOn ? bulkTop(c.names, c.pre, c.done) : []).filter(n => !dn.includes(n)), rest0 = c.shown.filter(n => !top.includes(n) && !dn.includes(n));
   const prevFold = nameKey(L.q) ? [] : rest0.filter(n => c.prev[nameKey(n)] && !c.done[nameKey(n)]), rest = rest0.filter(n => !prevFold.includes(n));   // 1213-5 앞 부 참석자는 아래 접힌 묶음으로(검색 중 · 자주 온 순 · 이미 적힌 분은 그대로)
   const have = new Set(rest.map(bkCho)), nDone = c.names.filter(n => c.done[nameKey(n)]).length;
   let h = lhead('출석 한꺼번에', L) + '<div class="ph-body bk"><div class="bktop">' +
@@ -7089,7 +7093,7 @@ function lBulk(L) {
     '<div class="bksrch"><input data-f="bkq" type="search" placeholder="이름 찾기" value="' + esc(L.q) + '" autocomplete="off">' + (L.q ? '<button class="bkx" data-act="bkclr" aria-label="찾기 지우기">' + IC.x + '</button>' : '') + '</div>' +
     '<div class="bkjump">' + BK_JUMP.split('').map(x => '<button data-act="bkjump" data-v="' + x + '"' + (have.has(x) ? '' : ' disabled') + '>' + x + '</button>').join('') + '</div></div>';
   const shut = saved().bulkDnFold === true;   // 1212 6-1 '이미 적힌 분' 접기 — 이 기기에만(계정 CFG_FIELDS ✗)
-  if (dn.length) h += '<div class="bkgh dn bkfold" data-act="bkdnfold" role="button" tabindex="0" aria-expanded="' + !shut + '" aria-label="이미 적힌 분 ' + (shut ? '펴기' : '접기') + '"><span class="bkch">' + BK_CHEV + '</span><span class="bkgl">이미 적힌 분</span><small>' + dn.length + '명</small></div><div class="bkgrid' + (shut ? ' shut' : '') + '">' + dn.map(n => bkPill(L, n)).join('') + '</div>';
+  if (dn.length) h += '<div class="bkgh dn bkfold" data-act="bkdnfold" role="button" tabindex="0" aria-expanded="' + !shut + '" aria-label="' + dnT + ' ' + (shut ? '펴기' : '접기') + '" data-t="' + dnT + '"><span class="bkch">' + BK_CHEV + '</span><span class="bkgl">' + dnT + '</span><small>' + dn.length + '명</small></div><div class="bkgrid' + (shut ? ' shut' : '') + '">' + dn.map(n => bkPill(L, n)).join('') + '</div>';
   if (top.length) {   // 1212 6-4 미리 눌러 두지 않는다 · 제목 오른쪽 네모 = 이 모음 전체 선택
     const tp = top.filter(n => L.st[nameKey(n)] !== 'abs'), nSel = tp.filter(n => L.st[nameKey(n)] === 'me').length, st = tp.length && nSel === tp.length ? 'true' : nSel ? 'mixed' : 'false';
     h += '<div class="bkgh top' + (dn.length ? ' sep' : '') + '"><span class="bkgl">지난번 · 자주 온 순<button class="bkall" data-act="bkall" role="checkbox" aria-checked="' + st + '" aria-label="자주 온 분 전체 선택">' + (st === 'true' ? BK_CKON : st === 'mixed' ? BK_CKMIX : BK_CKOFF) + '</button></span><small>' + top.length + '명</small></div><div class="bkgrid">' + top.map(n => bkPill(L, n)).join('') + '</div>';
@@ -7148,7 +7152,7 @@ function bulkAct(a, v, b) {
     const c = L._c || bulkCalc(L), t = bulkTop(c.names, c.pre, c.done).filter(n => L.st[nameKey(n)] !== 'abs'), all = t.length && t.every(n => L.st[nameKey(n)] === 'me');
     t.forEach(n => { const k = nameKey(n); if (all) delete L.st[k]; else L.st[k] = 'me'; }); bkDirty(L); render(); return;
   }
-  if (a === 'bkdnfold') { bkFold(b); return; }
+  if (a === 'bkdnfold') { bkFold(b, 'bulkDnFold', b.dataset.t); return; }
   if (a === 'bkprevfold') { bkFold(b, 'bulkPrevFold', '앞 부에 오신 분'); return; }
   if (a === 'bkkind' && v !== L.k && !bulkDayOk(L.d, v)) { const nm = (BULK_KINDS.find(x => x[0] === v) || [])[1] || ''; toast(nm + ' 예배는 ' + (v === 'fri' ? '금요일' : v === 'wed' ? '수요일' : '주일') + '에만 고를 수 있습니다\n날짜를 먼저 바꿔 주세요', 3000); return; }
   if (a === 'bkkind' || a === 'bkday') {
