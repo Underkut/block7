@@ -2125,6 +2125,13 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
       [/function bkSeatNow\(L, k, d\) \{ return d && !d\.abs && L\.st\[k\] === 'mv' && L\.seatOf && L\.seatOf\[k\] \? L\.seatOf\[k\] : d && d\.seat; \}/.test(UI), /sf\.has\(nameKey\(bkSeatNow\(L, k, d\)\)\)/.test(UI)],
       [true, true]);
   }
+  sc.eq('(77) 출석 한꺼번에 — 아래로 끌기는 머리줄에서만 · 왼쪽 가장자리 밀기와 맵 높이 조절 유지',
+    [/head = e\.target\.closest\('\.ph-head'\)/.test(UI),
+      /const mode = t\.clientX <= 24 \? 'x' : \(head \|\| \(\(!top \|\| top\.type !== 'bulk'\) && el\.scrollTop <= 0\)\) && !e\.target\.closest\('\.sugg,\[data-noswipe\]'\) \? \(nav \? 'hy' : 'y'\)/.test(UI),
+      /\.bkmaph\{[^}]*touch-action:none/.test(HTML)],
+    [true, true, true]);
+  sc.eq('(77) 출석 한꺼번에 — 자리 옮김만 있어도 저장 버튼 활성화',
+    /data-act="bksave"' \+ \(n \|\| a \|\| m \|\| mo \? '' : ' disabled'\)/.test(UI), true);
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
 }
 
