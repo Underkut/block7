@@ -2004,6 +2004,25 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const K = ['sun', 'll', 'fri', 'wed', 'date'];
   sc.eq('(72) 주일 오전 · 라이프라인 = 주일 · 금요 = 금 · 수요 = 수 · 날짜만 = 아무 날', [K.map(k => A.bulkDayOk('2026-12-06', k)), K.map(k => A.bulkDayOk('2026-12-04', k)), K.map(k => A.bulkDayOk('2026-12-09', k)), K.map(k => A.bulkDayOk('2026-12-08', k))],
     [[true, true, false, false, true], [false, false, true, false, true], [false, false, false, true, true], [false, false, false, false, true]]);
+  // 1213 '1부 · 2부 · 3부' 알약 — 주일 오전 알약은 그대로 · 기존 '주일 N부' 값에 잇는다
+  sc.eq('(72) 1213 알약 차례 — 1부 · 2부 · 3부 · 주일 오전 · 라이프라인 · 금요 · 수요 · 날짜만', A.BULK_KINDS.map(x => x[0] + ':' + x[1]), ['sun1:1부', 'sun2:2부', 'sun3:3부', 'sun:주일 오전', 'll:라이프라인', 'fri:금요', 'wed:수요', 'date:날짜만']);
+  sc.eq('(72) 1213 부 알약은 주일에만', [['2026-12-06', true], ['2026-12-04', false], ['2026-12-09', false]].map(([d, v]) => ['sun1', 'sun2', 'sun3'].every(k => A.bulkDayOk(d, k) === v)), [true, true, true]);
+  sc.eq('(72) 1213 처음 고를 예배는 그대로 주일 = 주일 오전', A.bulkKindOf('2026-12-06'), 'sun');
+  sc.eq('(72) 1213 적을 예배 이름 — 선택지의 기존 주일 N부 값 · 없으면 기본', [A.bulkSvcName('sun2', ['주일 1부', '주일2부', '라이프라인']), A.bulkSvcName('sun1', []), A.bulkSvcName('sun3', ['주일 1부'])], ['주일 2부', '주일 1부', '주일 3부']);
+  sc.eq('(72) 1213 이미 적힌 것 — 그 부 + 주일 오전 · 다른 부 ✗ · 예배 칸 빈 줄은 그날 하루 · 주일 오전 알약은 전부',
+    [['주일 2부', 'sun2'], ['주일 오전', 'sun2'], ['주일 1부', 'sun2'], ['주일 3부', 'sun2'], ['', 'sun2'], ['금요예배', 'sun2'], ['주일 1부', 'sun'], ['주일 3부', 'sun']].map(([s, k]) => A.bulkHit(s, k)),
+    [true, true, false, false, true, false, true, true]);
+  {
+    const d = '2026-12-06', pr = [{ id: 'p1', date: d, name: '가온', svc: '주일 2부' }, { id: 'p2', date: d, name: '나래', svc: '주일 1부' }, { id: 'p3', date: d, name: '다솜', svc: '주일 오전' }];
+    sc.eq('(72) 1213 이미 적힌 분 — 2부 알약은 2부 · 오전만(라벨 2부 · 오전)', Object.keys(A.bulkDone(pr, [], d, 'sun2')).sort().map(k => k + A.bulkDone(pr, [], d, 'sun2')[k].label), ['가온2부', '다솜오전']);
+    const old = [['2026-11-29', '가온', '주일 2부'], ['2026-11-22', '가온', '주일 2부'], ['2026-11-29', '나래', '주일 1부'], ['2026-11-29', '다솜', '주일 오전']].map(([dt, n, s], i) => ({ id: 'o' + i, date: dt, name: n, svc: s }));
+    const P2 = A.bulkPre(old, d, 'sun2', '2026-09-13');
+    sc.eq('(72) 1213 지난번 · 자주 온 순 — 2부 기록만으로(오전 · 1부 제외)', Object.keys(P2).map(k => k + P2[k].n + '/' + P2[k].of), ['가온2/2']);
+    sc.eq('(72) 1213 주일 오전 알약 셈은 그대로(1·2·3부·오전 전부)', Object.keys(A.bulkPre(old, d, 'sun', '2026-09-13')).sort(), ['가온', '나래', '다솜']);
+    const pl = A.bulkPlan(['가온', '라온'], d, 'sun2', pr, [], ['주일 2부']);
+    sc.eq('(72) 1213 저장 줄 — 기존 값 주일 2부 · 이미 적힌 분은 건너뜀', [pl.svc, pl.rows.map(r => r.name + r.svc), pl.skip.map(x => x.name)], ['주일 2부', ['라온주일 2부'], ['가온']]);
+    sc.eq('(72) 1213 결석도 같은 예배 이름', A.bulkAbsPlan(['라온'], d, 'sun3', pr, [], []).rows.map(r => r.svc), ['주일 3부']);
+  }
   sc.eq('(72) 처음 고르는 예배는 늘 요일에 맞음', ['2026-12-06', '2026-12-04', '2026-12-09', '2026-12-08'].every(d => A.bulkDayOk(d, A.bulkKindOf(d))), true);
   const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
   sc.eq('(72) 화면: 안 맞는 알약 흐림 · 누르면 막고 토스트 · 아이콘 = 체크 + 가로줄 두 벌',
