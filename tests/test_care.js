@@ -73,7 +73,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
-  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
+  BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
   BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
@@ -2063,7 +2063,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(74) 날짜만 결석 — 그날 같은 분 출석이 있으면 막음(예배 칸 비면 그날 하루)', [R2.rows.length, R2.skip.map(x => x.name)], [0, ['가온']]);
   const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
   sc.eq('(74) 화면: 미리 눌러 두지 않음(bulkTap 에 빈 pre) · 전체 선택 네모 · 접기는 이 기기에만 · 알약 touch-action:pan-y · 길게 누름 0.45초 · 우클릭 결석 · 찾기는 nameHit',
-    [/L\.st\[k\] = bulkTap\(k, \{\}, L\.st, c\.done\)/.test(UI), /data-act="bkall"/.test(UI), /save\(\{ bulkDnFold: shut \}\)/.test(UI), /\.bkp\{[^}]*touch-action:pan-y/.test(HTML), /const BK_HOLD = 450/.test(UI), /document\.addEventListener\('contextmenu'[\s\S]{0,400}bkAbsToggle/.test(UI), /nameHit\(n, L\.q\)/.test(UI), /CFG_FIELDS[^;]*bulkDnFold/.test(UI)],
+    [/L\.st\[k\] = bulkTap\(k, \{\}, L\.st, c\.done\)/.test(UI), /data-act="bkall"/.test(UI), /save\(\{ \[key \|\| 'bulkDnFold'\]: shut \}\)/.test(UI), /\.bkp\{[^}]*touch-action:pan-y/.test(HTML), /const BK_HOLD = 450/.test(UI), /document\.addEventListener\('contextmenu'[\s\S]{0,400}bkAbsToggle/.test(UI), /nameHit\(n, L\.q\)/.test(UI), /CFG_FIELDS[^;]*bulkDnFold/.test(UI)],
     [true, true, true, true, true, true, true, false]);
   sc.eq('(74) 1213-3 쓸기 — 이미 적힌 출석도 뺄 예정 켜고 풀기 · 결석으로 적힌 분 · 결석 브러시는 제외 · 건너뛰던 done 검사 없음',
     [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /!c \|\| c\.done\[k\] \|\| topLayer\(\) !== L\) return;/.test(UI)],
@@ -2071,6 +2071,16 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(74) 1213-4 찾기 결과에서 고르면 찾기 칸 자동 초기화 — 누르기 · 없는 이름 추가 · 체크 방향 쓸기, 커서는 찾기 칸에',
     [/const clr = L\.st\[k\] === 'me' && bkClearQ\(L\); render\(\); if \(clr\) bkFocusQ\(\);/.test(UI), /L\.st\[k\] = 'me'; bkDirty\(L\); const clr = bkClearQ\(L\);/.test(UI), /B\.mode === 'me' && B\.v && bkClearQ\(B\.L\)/.test(UI), /function bkClearQ\(L\) \{ if \(!L\.q\) return false; L\.q = ''; return true; \}/.test(UI)],
     [true, true, true, true]);
+  {
+    const d = '2026-12-06', r = (id, date, name, svc, abs) => ({ id, date, name, svc, abs });
+    const pr = [r('a', d, '가온', '주일 1부'), r('b', d, '가온', '주일 2부'), r('c', d, '나래', '주일 1부'), r('d', d, '다솜', '주일 2부'), r('e', d, '라온', '주일 오전'), r('f', '2026-11-29', '마루', '주일 1부'), r('g', d, '바다', '금요예배'), r('h', d, '아라', '주일 1부', true)];
+    const f = k => { const o = A.bulkPrev(pr, d, k); return Object.keys(o).sort().map(x => x + ':' + o[x].label); };
+    sc.eq('(74) 1213-5 앞 부 참석자 — 2부는 1부만 · 3부는 1·2부 합쳐 표시', [f('sun2'), f('sun3')], [['가온:1부', '나래:1부'], ['가온:1·2부', '나래:1부', '다솜:2부']]);
+    sc.eq('(74) 1213-5 앞 부 — 오전 · 다른 날 · 금요 · 결석 제외 · 1부 · 오전 · 그 밖은 빈 객체', [f('sun1'), f('sun'), f('ll'), f('fri'), f('wed'), f('date'), Object.keys(A.bulkPrev(pr, '2026-12-13', 'sun2')).length], [[], [], [], [], [], [], 0]);
+    sc.eq('(74) 1213-5 화면: 접힌 묶음 제목 · 이 기기에만 · 검색 중 접지 않음 · 명단에 prev 포함',
+      [/'1·2부' : '1부'\) \+ '에 오신 분/.test(UI), /bkprevfold/.test(UI), /bulkPrevFold/.test(UI), /CFG_FIELDS[^;]*bulkPrevFold/.test(UI), /const prevFold = nameKey\(L\.q\) \? \[\]/.test(UI), /bulkNames\(base, Object\.assign\(\{\}, prev, pre\), done\)/.test(UI)],
+      [true, true, true, false, true, true]);
+  }
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
 }
 
