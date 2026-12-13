@@ -2087,6 +2087,16 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(74) 1213-7 출석 위로 — 새로 체크한 분도 위로(쓸기 중 제외) · 명단 밖 체크한 분도 명단에',
     [/!BK\.brush && \(L\.st\[nameKey\(n\)\] === 'me'/.test(UI), /dnNew \? '체크 · 이미 적힌 분'/.test(UI), /const extra = Object\.keys\(L\.st\)/.test(UI)],
     [true, true, true]);
+  {
+    const sp = [{ name: '가온', date: '2026-12-13', svc: '주일 2부', seat: ' 앞자리 ' }, { name: '나래', date: '2026-12-13', svc: '주일 2부' }], sab = [{ name: '다솜', date: '2026-12-13', svc: '주일 2부', abs: true, seat: '뒷자리' }];
+    const dn = A.bulkDone(sp, sab, '2026-12-13', 'sun'), P1 = A.bulkPlan(['라온', '마루'], '2026-12-13', 'sun', [], [], [], undefined, { 라온: '앞자리' }), P2 = A.bulkPlan(['라온'], '2026-12-13', 'sun', [], [], []);
+    sc.eq('(74) 1213-8 자리 — bulkDone 이 자리를 돌려줌(결석은 빈 자리) · bulkPlan 은 seatOf 가 있으면 자리를 붙이고 없으면 빈 자리',
+      [dn['가온'].seat, dn['나래'].seat, dn['다솜'].seat, P1.rows.map(r => r.seat), P2.rows.map(r => r.seat)], ['앞자리', '', '', ['앞자리', ''], ['']]);
+    sc.eq('(74) 1213-8 자리만 적힌 줄은 simple · 언제 왔나 · 메모는 detail', [A.bulkSimple({ seat: '앞자리' }), A.bulkSimple({ seat: '앞자리', memo: '글' }), A.bulkSimple({ from: '집' })], [true, false, false]);
+    sc.eq('(74) 1213-8 화면: 자리 줄 · bkseat · 검색 중 거르지 않음 · 결석에는 자리 안 붙음 · 저장에 seatOf',
+      [/class="bksvc bkseat"/.test(UI), /a === 'bkseat'/.test(UI), /const sf = !nameKey\(L\.q\) && L\.seatF/.test(UI), /L\.seatOf\[k\] = L\.seatIn/.test(UI), /bulkPlan\(c\.picked, L\.d, L\.k, pres, abss, ATTO\(\)\.svc, undefined, L\.seatOf\)/.test(UI), /svc: r\.svc, seat: r\.seat/.test(UI)],
+      [true, true, true, true, true, true]);
+  }
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
 }
 
