@@ -63,7 +63,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   ATTR_MANAGED, FORM_REMOVE_MAX, parseAttrRows, planAttrSync, formUpdateRequests, placeQuestionRequest, etcCandidates, rowHasId, trashHeadState, backupMatches,
   ymdAdd, daysBetween, weekStartOf, monthCells, relDay, buildModel, filterVisits, filterOptions, peopleList, strip10, weeklyDepth, roleHeat, splitPeriods, countBy, ARCHIVE_DEFAULT, glanceModel, absInsight, attMark,
   ATT_TAB, ATT_HEAD, ATT_SVC, parseAttend, attendOf, attHabit, seatRecent, attRow, attPatch, validateAttend, attendOnlyPeople, prayMarkIndex, prayPeople, prayJoin, attQuiet, ATT_QUIET_DAYS,
-  ATT_OPT_TAB, ATT_OPT_FIELDS, ATT_OPT_MAX, attOptDefaults, attWithText, attWithList, attWithJoin, attWithToggle, attRoleList, attOptsParse, attOptsUse, attOptsRows, attOptAdd, attOptRemove, attOptRename, attOptMove, svcTimeParse, svcTimeText, svcTimeHit, svcPick, attOptSetTime, SVC_PRE, svcKind, svcOffset, svcPreOf, svcPreFill, svcNowList, pillFold, NG_TABS, nameCho, nameGroupOf, nameGroups, splitNames, attDays, formQOf, PAY_DEFAULT, verNum, isNewer, isDevEmail, optsParse, optsRows, VIS_OPT_TAB, VIS_OPT_FIELDS, visOptDefaults, visOptsUse, recentNames, cellToken, cellGroups, CELL_SB_KEY, QN_TAB, QN_HEAD, QN_MAX, qnParse, qnEncode, qnDecode, parseQnTab, qnPlan, qnB7Text, qnSubs,
+  ATT_OPT_TAB, ATT_OPT_FIELDS, ATT_OPT_MAX, attOptDefaults, attWithText, attWithList, attWithJoin, attWithToggle, attRoleList, attOptsParse, attOptsUse, attOptsRows, attOptAdd, attOptRemove, attOptRename, attOptMove, svcTimeParse, svcTimeText, svcTimeHit, svcPick, attOptSetTime, SVC_PRE, svcKind, svcOffset, svcPreOf, svcPreFill, svcNowList, pillFold, bulkNowKind, NG_TABS, nameCho, nameGroupOf, nameGroups, splitNames, attDays, formQOf, PAY_DEFAULT, verNum, isNewer, isDevEmail, optsParse, optsRows, VIS_OPT_TAB, VIS_OPT_FIELDS, visOptDefaults, visOptsUse, recentNames, cellToken, cellGroups, CELL_SB_KEY, QN_TAB, QN_HEAD, QN_MAX, qnParse, qnEncode, qnDecode, parseQnTab, qnPlan, qnB7Text, qnSubs,
   groupCanon, parseWho, whoKeys, whoMerge, whoRemove, whoShort, splitNotes, joinNotes, visitPreview, personNote, cellFind, cellPeople, groupFromHistory,
   NX_COLS, NX_TABS, ACT_NX, NX_PRIO, NX_BASIS, CELL_MAX, NX_LIVE, nxReady, nxPlan, qnMerge, qnText, cfgView, nameCands, newRowValues, editPatch, recordCells, qnEncode,
   PK_VER, PK_AI_HEAD, pkValidate, pkJsonText, pkParse, mdToPacket, pkDate, pkCleanName, pkNormText, pkHash, pkDraft, pkAttrIssues, pkApplyAttrs, pkLinkCands, pkBodyNames, pkLinkRows, pkLinkOpen, pkResolve, pkNewPeople, pkDups, pkMeetDup, parseMeetTab, parseRosterTab, pkEtcText, pkActRows, pkUnadopted, pkRecordOut, pkMeetRow, pkActTabRow, importRowValues,
@@ -2008,6 +2008,14 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(72) 1213 알약 차례 — 1부 · 2부 · 3부 · 주일 오전 · 라이프라인 · 금요 · 수요 · 날짜만', A.BULK_KINDS.map(x => x[0] + ':' + x[1]), ['sun1:1부', 'sun2:2부', 'sun3:3부', 'sun:주일 오전', 'll:라이프라인', 'fri:금요', 'wed:수요', 'date:날짜만']);
   sc.eq('(72) 1213 부 알약은 주일에만', [['2026-12-06', true], ['2026-12-04', false], ['2026-12-09', false]].map(([d, v]) => ['sun1', 'sun2', 'sun3'].every(k => A.bulkDayOk(d, k) === v)), [true, true, true]);
   sc.eq('(72) 1213 처음 고를 예배는 그대로 주일 = 주일 오전', A.bulkKindOf('2026-12-06'), 'sun');
+  {
+    const T = (s, e) => ({ days: [0], s, e }), at = (h, m) => new Date(2026, 11, 6, h, m);   // 2026-12-06 = 일요일
+    const O = { svc: ['부서 모임', '주일 1부', '주일 2부', '주일 3부', '주일 오전', '라이프라인'], svcTime: { '부서 모임': T('09:00', '15:00'), '주일 1부': T('08:00', '10:00'), '주일 2부': T('10:30', '12:30'), '주일 3부': T('13:00', '14:30'), '주일 오전': T('07:00', '09:00'), '라이프라인': T('15:30', '18:00') } };
+    sc.eq('(72) 1213-2 지금 시간으로 열 알약 — 2부 시간 sun2 · 3부 sun3 · 라이프라인 ll · 시간 밖 ""',
+      [at(11, 0), at(13, 30), at(16, 0), at(19, 0)].map(n => A.bulkNowKind(O, n)), ['sun2', 'sun3', 'll', '']);
+    sc.eq('(72) 1213-2 부서 모임만 걸리면 "" · 주일 오전 이름이면 sun', [A.bulkNowKind({ svc: ['부서 모임'], svcTime: { '부서 모임': T('09:00', '15:00') } }, at(11, 0)), A.bulkNowKind({ svc: ['주일 오전'], svcTime: { '주일 오전': T('07:00', '09:00') } }, at(8, 0))], ['', 'sun']);
+    sc.eq('(72) 1213-2 겹치면 앞 차례(부서 모임은 건너뜀)', A.bulkNowKind(O, at(9, 30)), 'sun1');
+  }
   sc.eq('(72) 1213 적을 예배 이름 — 선택지의 기존 주일 N부 값 · 없으면 기본', [A.bulkSvcName('sun2', ['주일 1부', '주일2부', '라이프라인']), A.bulkSvcName('sun1', []), A.bulkSvcName('sun3', ['주일 1부'])], ['주일 2부', '주일 1부', '주일 3부']);
   sc.eq('(72) 1213 이미 적힌 것 — 그 부 + 주일 오전 · 다른 부 ✗ · 예배 칸 빈 줄은 그날 하루 · 주일 오전 알약은 전부',
     [['주일 2부', 'sun2'], ['주일 오전', 'sun2'], ['주일 1부', 'sun2'], ['주일 3부', 'sun2'], ['', 'sun2'], ['금요예배', 'sun2'], ['주일 1부', 'sun'], ['주일 3부', 'sun']].map(([s, k]) => A.bulkHit(s, k)),
