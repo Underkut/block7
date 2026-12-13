@@ -199,15 +199,15 @@ console.log('\n⑤ ⑥ ⑦ 서버');
     await call('/add', 'tokST2', Object.assign({ d: today, k: '1', names: ['가온'], who: '박교역' }, O));
     const md = +today.slice(5, 7) + '/' + +today.slice(8, 10);
     sc.eq('⑨ 교역자가 적으면 HB 기기로 한 통 · 같은 분 같은 예배 다시는 ✗ · HB 자신 ✗ · 다른 분은 따로', [p1.code, pushes.length, pushes.map(m => m.tokens.join() + '|' + m.notification.title + '|' + m.notification.body)],
-      [200, 2, ['tkHB|출석을 작성했습니다|이교역 교역자 · ' + md + ' 주일 1부 대예배 출석을 작성했습니다.', 'tkHB|출석을 작성했습니다|박교역 교역자 · ' + md + ' 주일 1부 대예배 출석을 작성했습니다.']]);
+      [200, 2, ['tkHB|출석을 작성했습니다|이교역 교역자 · ' + md + ' 주일 1부 대예배 출석을 작성했습니다 · 총 1명.', 'tkHB|출석을 작성했습니다|박교역 교역자 · ' + md + ' 주일 1부 대예배 출석을 작성했습니다 · 총 1명.']]);
     sc.eq('⑨ 누르면 3-3 출석 현황(?attv=1) · 기록 열쇠는 날 · 예배 · uid(이름 ✗)', [pushes[0].webpush.fcmOptions.link, Object.keys(store['rotapush/hbUID0001'].attw).sort()],
       ['https://sweeter.my/rotation/?attv=1', [today + '|1|st2UID001', today + '|1|stUID0001']]);
     store['rotapush/hbUID0001'].on = false; pushes.length = 0;
     await call('/add', 'tokST', Object.assign({ d: today, k: 'F', names: ['가온'], who: '이교역' }, O));
     sc.eq('⑨ HB 가 알림을 껐으면 ✗', pushes.length, 0);
     const n0 = Date.parse('2026-12-13T12:00:00+09:00');
-    sc.eq('⑨ core — 6시간 지나면 다시 · 오래된 열쇠 걷음 · 글 (교역자 붙임 한 번)', [C.doneSkip({ 'a|1|u': n0 - 7 * 3600e3 }, 'a|1|u', n0).skip, J(C.doneSkip({ x: n0 - 7 * 3600e3, y: n0 - 60e3 }, 'z', n0).attw), C.doneMsg('김교역자', '2026-12-11', 'F').body],
-      [false, { y: n0 - 60e3, z: n0 }, '김교역자 · 12/11 금요 예배 출석을 작성했습니다.']);
+    sc.eq('⑨ core — 6시간 지나면 다시 · 오래된 열쇠 걷음 · 글 (교역자 붙임 한 번)', [C.doneSkip({ 'a|1|u': n0 - 7 * 3600e3 }, 'a|1|u', n0).skip, J(C.doneSkip({ x: n0 - 7 * 3600e3, y: n0 - 60e3 }, 'z', n0).attw), C.doneMsg('김교역자', '2026-12-11', 'F').body, C.doneMsg('김교역자', '2026-12-11', 'F', 32).body],
+      [false, { y: n0 - 60e3, z: n0 }, '김교역자 · 12/11 금요 예배 출석을 작성했습니다.', '김교역자 · 12/11 금요 예배 출석을 작성했습니다 · 총 32명.']);
     sc.eq('⑦ 다른 주소 · 다른 시트는 부르지 않음', calls.some(c => c.startsWith('OTHER')), false);
     sc.eq('⑦ 서버 글에 쓰는 요청은 정해 둔 다섯뿐', [...new Set([...SRV.matchAll(/\{ (\w+): \{/g)].map(m => m[1]).filter(k => /Dimension|Cells|Range/.test(k)))].sort(), ['appendCells', 'appendDimension', 'deleteDimension', 'sortRange', 'updateCells']);
     sc.eq('⑦ values 쓰기 길(update · append · clear)이 없다', /values[^\n]*:(append|clear|batchUpdate)|insertDimension|deleteRange/.test(SRV), false);
