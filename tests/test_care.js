@@ -2068,6 +2068,9 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(74) 1213-3 쓸기 — 이미 적힌 출석도 뺄 예정 켜고 풀기 · 결석으로 적힌 분 · 결석 브러시는 제외 · 건너뛰던 done 검사 없음',
     [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /!c \|\| c\.done\[k\] \|\| topLayer\(\) !== L\) return;/.test(UI)],
     [true, true, true, true, true]);
+  sc.eq('(74) 1213-4 찾기 결과에서 고르면 찾기 칸 자동 초기화 — 누르기 · 없는 이름 추가 · 체크 방향 쓸기, 커서는 찾기 칸에',
+    [/const clr = L\.st\[k\] === 'me' && bkClearQ\(L\); render\(\); if \(clr\) bkFocusQ\(\);/.test(UI), /L\.st\[k\] = 'me'; bkDirty\(L\); const clr = bkClearQ\(L\);/.test(UI), /B\.mode === 'me' && B\.v && bkClearQ\(B\.L\)/.test(UI), /function bkClearQ\(L\) \{ if \(!L\.q\) return false; L\.q = ''; return true; \}/.test(UI)],
+    [true, true, true, true]);
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
 }
 
