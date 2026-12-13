@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1213-5 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1213-6 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1240,7 +1240,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1213-5';
+const APP_VERSION = 'v. 26-1213-6';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -6128,7 +6128,7 @@ function srchHtml() {
 // 펼치기 · 접기 — 높이가 스르륵(접을 때 끝에서 덜컥 안 하게 padding · margin 도 함께)
 // 1206-3 ⑤ '요즘 안 보이는 분' 머리를 누르면 목록 접기 · 다시 누르면 펴기(높이 스르륵) · 이 기기에만(save)
 function quietToggle() {
-  const fold = !saved().quietFold, hd = document.querySelector('.qhd'), b = document.querySelector('.qbody');
+  const fold = !saved().quietFold, hd = document.querySelector('.h-sec.qhd'), b = document.querySelector('.qbody');
   const done = () => { save({ quietFold: fold }); render(); if (fold || RM.matches) return; const nb = document.querySelector('.qbody'); if (!nb) return; nb.animate([{ height: 0, opacity: 0 }, { height: nb.offsetHeight + 'px', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
   if (hd) hd.setAttribute('aria-expanded', String(!fold));
   if (fold && b && !RM.matches) { b.animate([{ height: b.offsetHeight + 'px', opacity: 1 }, { height: 0, opacity: 0 }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = done; return; }
@@ -6179,7 +6179,7 @@ function vAttend() {
   h += '<div class="acard">' + ngHtml(null) + '</div>' + omenuHtml(S.attTab);   // 1129-4c 시안 A — 구역마다 바탕 카드(HB 12/6)
     // 1129-4 F 이름 알약 묶음 — ★(바로 적을 분) · 셀 · 초성 넷. 누르면 그 이름이 든 출석 입력
   const quiet = attQuiet(all, today()).filter(o => !isGone(o.name));
-  if (quiet.length) h += '<div class="acard"><div class="h-sec qhd" data-act="quietfold" role="button" tabindex="0" aria-expanded="' + !saved().quietFold + '">요즘 안 보이는 분<small>' + ATT_QUIET_DAYS / 7 + '주 넘게 · 늘 오던 분</small></div>' + (saved().quietFold ? '' : '<div class="qbody">') + quiet.map(o => '<div class="todo" style="grid-template-columns:1fr auto"><button class="lab" data-act="person" data-v="' + esc(o.name) + '">' + nm(o.name) + '<small>마지막 ' + md(o.last) + (o.svc ? ' ' + esc(o.svc) : '') + ' · ' + Math.floor(o.days / 7) + '주째 · 출석 ' + o.n + '번</small></button><button class="send" data-act="b7person" data-v="' + esc(o.name) + '">BLOCK7</button></div>').join('') + (saved().quietFold ? '' : '</div>') + '</div>';
+  if (quiet.length) h += '<div class="acard"><div class="h-sec qhd" data-act="quietfold" role="button" tabindex="0" aria-expanded="' + !saved().quietFold + '">요즘 안 보이는 분<small>' + ATT_QUIET_DAYS / 7 + '주 넘게 · 늘 오던 분</small></div>' + (saved().quietFold ? '' : '<div class="qbody">' + quiet.map(o => '<div class="todo" style="grid-template-columns:1fr auto"><button class="lab" data-act="person" data-v="' + esc(o.name) + '">' + nm(o.name) + '<small>마지막 ' + md(o.last) + (o.svc ? ' ' + esc(o.svc) : '') + ' · ' + Math.floor(o.days / 7) + '주째 · 출석 ' + o.n + '번</small></button><button class="send" data-act="b7person" data-v="' + esc(o.name) + '">BLOCK7</button></div>').join('') + '</div>') + '</div>';   // 1213-6 접히면 목록 줄을 아예 안 그림(전에는 qbody 껍데기만 빠져 줄이 그대로 보였음)
   if (!mixed.length) h += '<p class="empty">아직 출석 기록이 없습니다. 아래 "+" 로 한 분씩 적어 보세요.<br>예배 · 부서 모임 · 개인 기도에 온 분을 적습니다. 시트의 \'출석\' 탭에만 저장됩니다.</p>';
   // 1115-4 ② 날짜는 머리줄에만 — 그 아래는 예배 · 모임마다 한 줄, 이름은 적은 차례대로 가로로(빈칸으로 가름). 이름을 누르면 정보 팝업
   const days = []; list.forEach(a => { const d = days[days.length - 1]; if (d && d.date === a.date) d.items.push(a); else days.push({ date: a.date, items: [a] }); });
