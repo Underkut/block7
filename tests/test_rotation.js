@@ -101,7 +101,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   NOB_LEAD_D, NOB_TRAIN_M, PNO_WIN, ymEnd, pnoId, bnokId, normPno, normBnok, normPnw, pnoRec, pnoOn, pnoTargets, nobHorizon, nobThru, nobAhead, nobThruPut, pnoWin, pnoOpen, pnoDue, pnoState, pnoStatus, pnoBand, pnoWinPut, nobDowAll,
   STAY_URGENT_D, staySoon, ALERT_SOON, soonIn, alertSoonDays, alertCatOf, ALERT_NOW, gsAlertText, BKM_DEFAULTS, bkmId, normBkm, bkmList, bkmEnsure, bkmAdd, sbkId, normSbk, stayBks, stayBkName, setStayBk, optEdit, optAdd, ensureOpts, optStore, normStay,
   BELL_DAYS, BELL_MAX, BELL_NEW, bellCard, bellNorm, bellAdd, bellShort, bellCards, bellUnread, bellBadge, bellTabs, bellNewOf, bellRead,
-  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baNote, baNoteSend, BA_NOTE_MAX, baPre, baOn, baTap, baSet, baDelta, baDayOk, baLast, BA_WIN_DEF, baNames, baTop, baPlan, baSvcs, baHave, baMissing, BA_START, BA_REM, BA_AFTER, BA_ALATE, BA_TICK, baStartMs, baStarted, baGap, baSlots, baAlarm, baNextAlarm, baAlarmMiss, baAlarmMsg, baHbMsg, baLinkRead, baWhenTxt, rpMs, attReadResp, attModel, attDemo, stayDates };`, ctx);
+  BA_SVC, BA_BIT, BA_MAX, BA_WIN, BA_BACK, baKindOf, baLabel, baDone, baNote, baNoteSend, BA_NOTE_MAX, baPre, baOn, baTap, baSet, baDelta, baDayOk, baLast, BA_WIN_DEF, baNames, baTop, baPlan, baSvcs, baHave, baMissing, BA_START, BA_REM, BA_AFTER, BA_ALATE, BA_TICK, baStartMs, baStarted, baGap, baSlots, baAlarm, baNextAlarm, baAlarmMiss, baAlarmMsg, baHbMsg, baLinkRead, baWhenTxt, rpMs, attReadResp, attModel, attDemo, stayDates, BX_WEEKS, BX_LONG, BX_SHORT, bxCols, bxActive, bxRight, bxModel, bxDays };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 한 주
@@ -5123,6 +5123,49 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1213-3) 중계 예배 예배팀 이름이 없으면 예배위원이 큰 줄 · 아무도 없으면 "분당 중계" 만(빈 안내 글 없음)', [/npr"><small>헌금/.test(noTeam), /시트에 아직/.test(only), /분당 중계/.test(only)], [true, false, true]);
   const normal = nowPpl({ label: '주일 2부', start: '11:00', relay: false, rr: [], team: [P('음향', '가온')], serve: [P('헌금', '나래')] });
   sc.eq('(1213-3) 중계 아닌 예배는 그대로: 예배위원 큰 줄 · 예배팀 작은 줄 · 분당 중계 줄 없음', [/npr"><small>헌금/.test(normal), /nteam"><span>음향/.test(normal), /분당 중계/.test(normal)], [true, true, false]);
+}
+
+// (1213-5) 부산 출석부 표 · 이름 보기 + 출석 현황 돌아가기 알약 (HB 12/13)
+{
+  const today = '2026-12-13';
+  const recs = [   // 지어낸 이름만 · 12/6(일) 1부 · 2부(같은 줄 두 번 = 늦은 것) · 11/29 1부 · 11/27(금) · 너무 옛날 · 미래
+    { d: '2026-12-06', k: '1', n: ['가온', '나래', '다솜'], ts: 5 }, { d: '2026-12-06', k: '2', n: ['가온', '라온'], ts: 6 }, { d: '2026-12-06', k: '2', n: ['가온', '라온', '마루'], ts: 9 },
+    { d: '2026-11-29', k: '1', n: ['가온', '나래', ' 바다 '], ts: 3 }, { d: '2026-11-22', k: '1', n: ['가온', '나래'], ts: 3 }, { d: '2026-11-27', k: 'F', n: ['가온'], ts: 4 },
+    { d: '2026-09-27', k: '1', n: ['사라'], ts: 1 }, { d: '2026-12-20', k: '1', n: ['가온'], ts: 1 }];
+  const cols = A.bxCols(recs, '2026-10-18', today);
+  sc.eq('(1213-5) 표 열: 기간 안 · 날짜 · 예배마다 가장 늦은 줄 · 최근이 앞(왼쪽) · 같은 날은 예배 차례 · 날 첫 열 표시',
+    [cols.map(c => c.d.slice(5) + c.k), cols.map(c => c.cnt), cols.map(c => c.first), cols[1].names], [['12-061', '12-062', '11-29' + '1', '11-27F', '11-221'].map(x => x).map((x, i) => ['12-061', '12-062', '11-291', '11-27F', '11-221'][i]), [3, 3, 3, 1, 2], [true, false, true, true, true], ['가온', '라온', '마루']]);
+  // 사본: 최근 26주 안에 온 분 = 가온 · 나래 · 다솜 · 라온 · 마루 · 바다 / 오래 전에만 = 아라 · 자두(시트 오른쪽)
+  const copy = { wk0: '2026-01-04', held: '1'.repeat(52), last: '2026-12-27', ppl: [
+    { n: '가온', a: '0'.repeat(51) + '2' }, { n: '나래', a: '0'.repeat(30) + '2' + '0'.repeat(21) }, { n: '다솜', a: '0'.repeat(40) + '2' + '0'.repeat(11) }, { n: '라온', a: '0'.repeat(51) + '4' }, { n: '마루', a: '0'.repeat(51) + '4' }, { n: '바다', a: '0'.repeat(51) + '2' },
+    { n: '아라', a: '2' + '0'.repeat(51) }, { n: '자두', a: '0'.repeat(52), g: 1 }, { n: '차미', a: '0'.repeat(52) }, { n: '파랑', a: '0'.repeat(30) + '2' + '0'.repeat(21) }] };
+  const st = { recs, all: ['가온', '나래', '다솜', '라온', '마루', '바다', '아라', '카이', '자두', '차미', '파랑'], main: ['가온', '나래', '다솜', '라온', '마루', '바다', '아라'] };
+  const M = A.bxModel(st, copy, today);
+  sc.eq('(1213-5) 제외 판단: 표 기간 기록 있으면 표에 · 왼쪽 칸이어도 사본 26주 기록 없으면 quiet · 오른쪽 칸 + 기록 없음 = right(사본에 최근 기록 있어도) · 명단 탭 안오는 성도 표시 · 둘 다면 both(사본에 없는 새 이름도 quiet)',
+    [M.rows.map(r => r.n), M.ex.map(r => r.n + ':' + r.why)], [['가온', '나래', '다솜', '라온', '마루', '바다'], ['아라:quiet', '카이:both', '자두:both', '차미:both', '파랑:right']]);
+  sc.eq('(1213-5) 오른쪽 칸 이름이어도 표 기간에 오셨으면 제외하지 않음(앱이 맨 오른쪽에 새로 더한 분) · 사본이 없으면 오래 안 온 분은 판단하지 않음(오른쪽 칸 + 기록 없음만)',
+    [A.bxModel({ recs, all: st.all.concat('다온'), main: st.main }, copy, today).ex.map(r => r.n).includes('다온'), A.bxModel({ recs: recs.concat([{ d: '2026-12-06', k: 'L', n: ['카이'], ts: 1 }]), all: st.all, main: st.main }, copy, today).rows.some(r => r.n === '카이'),
+      A.bxModel(st, null, today).ex.map(r => r.n)], [true, true, ['카이', '자두', '차미', '파랑']]);
+  sc.eq('(1213-5) 오른쪽 영역 판단: 특이 사항 칸이 없으면(main = all) 오른쪽 없음 · main 이 비면 판단 안 함 · 사본 g 표시만 따로', [[...A.bxRight(['가', '나'], ['가', '나'], null)], [...A.bxRight(['가', '나'], [], null)], [...A.bxRight(['가', '나', '다'], ['가'], null)], [...A.bxRight(['가'], ['가'], { ppl: [{ n: '나 나', g: 1 }] })]], [[], [], ['나', '다'], ['나나']]);
+  sc.eq('(1213-5) 꾸준한 분 = 표 기간 기록 있는 주의 3/4 이상(주가 3번 넘게 있을 때) · 이름 앞뒤 빈칸 무시 · 표 칸 O 자리', [[...M.reg], J(M.rows.find(r => r.n === '나래').marks), J(M.rows.find(r => r.n === '바다').marks)], [['가온', '나래'], [1, 0, 1, 0, 1], [0, 0, 1, 0, 0]]);
+  const days = A.bxDays(M.cols, M.reg);
+  sc.eq('(1213-5) 이름 보기: 날짜 묶음(최근이 위) → 예배 줄(이름 · 인원) → 이름 가나다 · 꾸준한 분 표시', [days.map(x => x.d), J(days[0].svcs.map(v => [v.label, v.cnt])), days[0].svcs[1].names.map(o => o.n + (o.reg ? '*' : '')), days[1].svcs[0].names.map(o => o.n + (o.reg ? '*' : ''))],
+    [['2026-12-06', '2026-11-29', '2026-11-27', '2026-11-22'], [['주일 1부', 3], ['주일 2부', 3]], ['가온*', '라온', '마루'], ['가온*', '나래*', '바다']]);
+  sc.eq('(1213-5) 빈 기록 · 자료 없음도 안 깨짐', [J(A.bxCols(null, '2026-10-18', today)), A.bxModel(null, null, today).rows.length, A.bxDays([], null).length], [[], 0, 0]);
+  // 화면 배선
+  const ui = HTML.slice(HTML.indexOf('function baxRange'), HTML.indexOf('function baClick')), head = HTML.slice(HTML.indexOf('function paneBatt'), HTML.indexOf('function baSaveBtn'));
+  sc.eq('(1213-5) 입력 판 좌상단 단추 둘(표 · 막대) · 머리 칸이 넓어도 제목은 가운데(l2) · 읽기만 하는 판은 저장하지 않음(save · fetch · bafn 없음)',
+    [/class="phead l2"><span class="bkhb"><button class="iconbtn" data-act="bagrid"[^>]*>\$\{BX_GRID\}<\/button><button class="iconbtn" data-act="bagraph"[^>]*>\$\{BX_BARS\}<\/button><\/span><b>부산 캠퍼스 출석/.test(head), /\.phead\.l2\{grid-template-columns:76px 1fr 76px\}/.test(HTML), !/saveBook|cloudSave|bafn\(|fetch\(|gsRef/.test(ui.slice(ui.indexOf('function paneBatab'), ui.indexOf('function baxClick'))), /PREF\.baView = v; savePref\(\)/.test(ui), !/baView/.test(HTML.slice(HTML.indexOf('const CFG_FIELDS') > 0 ? HTML.indexOf('const CFG_FIELDS') : 0, (HTML.indexOf('const CFG_FIELDS') > 0 ? HTML.indexOf('const CFG_FIELDS') : 0) + 1))],
+    [true, true, true, true, true]);
+  sc.eq('(1213-5) 표 판 닫으면 출석 기록 화면 · 보던 자리로(closePane · paneStays · 제목줄 끌어내리기도 ×와 같음) · 교역자도 보기만(staffOk) · 미리보기에서도 열림(VA_BA_VIEW)',
+    [/S\.pane\.kind === 'batab' && S\.pane\.back\) \{ const bp = S\.pane\.back; S\.pane = bp; renderPane\(\); const e2 = \$\('#pane'\); if \(e2\) e2\.scrollTop = bp\.top/.test(HTML), /\|\| \(P\.kind === 'batab' && P\.back\)\)\); \}/.test(HTML), /S\.pane\.kind === 'batt' \|\| S\.pane\.kind === 'batab'\)\) return true/.test(HTML), /const VA_BA_VIEW = \['bagrid', 'bagraph'\]/.test(HTML), /VA_BA_VIEW\.includes\(a\)/.test(HTML), /batab: paneBatab/.test(HTML)], [true, true, true, true, true, true]);
+  sc.eq('(1213-5) 보기(표 / 이름)는 이 기기에만(PREF.baView — 계정 · 책 ✗) · 제외 명단은 표 보기 맨 아래 접힌 묶음 · 이름 색은 기존 변수(--bs)만 + 굵기',
+    [/PREF\.baView === 'name' \? 'name' : 'grid'/.test(ui), /view === 'grid' && M\.cols\.length \? bxExHtml\(P, M\)/.test(ui), /aria-expanded="\$\{!!P\.exOpen\}"/.test(ui), /\.bxn \.reg\{color:var\(--bs\);font-weight:600\}/.test(HTML), !/\.bx[a-z]*\{[^}]*#[0-9a-f]{3,6}/i.test(HTML)], [true, true, true, true, true]);
+  sc.eq('(1213-5) 막대 단추 → 출석 현황: 사본이 있을 때만 · 현황 판에 돌아갈 판(fromBa)을 달고 · 알약은 그 길로 온 출석 현황에서만(#baback) · 5초 뒤 화살표만 · 판이 닫히거나 메뉴가 열리면 숨김 · 현황의 좌상단 출석 단추는 새 판을 쌓지 않고 돌아감',
+    [/function baGraph\(P\) \{\s*if \(!mtTile\('att'\) \|\| !mtData\('att'\)\) return toast/.test(ui), /Q\.kind === 'mat' && Q\.id === 'att'\) \{ Q\.fromBa = P;/.test(ui), /const P = S\.pane, on = !!\(P && P\.kind === 'mat' && P\.id === 'att' && P\.fromBa\)/.test(ui), /classList\.add\('sm'\)/.test(ui) && /BAB_T = setTimeout\(.*5000\)/.test(ui),
+      /html:not\(:has\(#pane\)\) #baback,html:has\(#menu\) #baback\{display:none\}/.test(HTML), /d\.act === 'batt' && S\.pane && S\.pane\.kind === 'mat' && S\.pane\.fromBa\) return baBackGo\(\)/.test(HTML), /d\.act === 'baback'\) return baBackGo\(\)/.test(HTML), /'batt', 'baback', 'tdback'\]\)/.test(HTML),
+      /el\.classList\.toggle\('hasback', !!\(S\.pane\.kind === 'mat' && S\.pane\.fromBa\)\)/.test(HTML), /baBackPaint\(\);   \/\/ 출석 현황 → 출석 기록/.test(HTML), /S\.pane = null; baBackPaint\(\)/.test(HTML)], Array(11).fill(true));
+  sc.eq('(1213-5) 다른 길(attOpen · 3-3 타일 · 알림)로 출석 현황에 들어오면 fromBa 가 없다 = 알약 없음(fromBa 를 쓰는 곳은 baGraph 한 곳)', [(HTML.match(/\.fromBa\s*=/g) || []).length, /function attOpen\(\)[^\n]*\n[^\n]*\n[^\n]*fromBa/.test(HTML)], [1, false]);
 }
 
 sc.done();

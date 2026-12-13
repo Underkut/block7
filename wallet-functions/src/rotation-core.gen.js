@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1213-4';
+const APP_VERSION = 'v. 26-1213-5';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -4235,6 +4235,65 @@ function baPlan(done, picked, st) {
   keep.forEach(k => push(done[k])); let add = 0; (picked || []).forEach(n => { const k = attKey(n); if (k && !seen.has(k)) { add++; push(n); } });
   return { names, add, del, same: !add && !del, over: names.length > BA_MAX };
 }
+/* ---- 부산 출석부 표 · 이름 보기 (1213-5, HB 12/13) — 출석 입력 판 좌상단 '표' 단추가 여는 **읽기만** 하는 판. 아무것도 저장하지 않는다(보기 고른 것만 이 기기 PREF.baView).
+   표 = 이름 행 × (날짜 · 예배) 열 — 시트 첫 탭을 옆으로 눕힌 꼴(열 = 서버 /state 의 줄, 최근 BX_WEEKS 주, 기록 있는 예배만 · 없는 예배를 짐작해 넣지 않는다).
+   이름 보기 = 날짜 묶음 → 예배 줄(이름 · 인원) → 온 분 이름만(심방 노트 출석 탭 결). 이름 색: 표 기간 동안 대부분의 주에 오신 분(꾸준)만 --bs + 굵게(칼라 꺼짐에서도 굵기로 구분).
+   제외 명단(HB 12/13 추천안) = 표 본문에서 빼 맨 아래 접힌 묶음에: ① 시트 '오른쪽' 이름(머리줄에서 '특이 사항' 칸 오른쪽 · 명단 탭 '안오는 성도' 표시) 이면서 표 기간 기록이 없음
+   ② 사본 지문 최근 BX_LONG 주 기록이 없고 표 기간에도 없음. 둘 중 하나. 표 기간에 한 번이라도 오신 분은 오른쪽 칸이어도 표에 둔다(앱이 맨 오른쪽에 새로 더한 분이 숨지 않게).
+   ⛔ 사본(gs/att)이 없으면 ② 는 판단하지 않는다(모르는 것을 '안 오는 분' 으로 짐작하지 않음). 이름은 시험 · 문서에 지어낸 것만. */
+const BX_WEEKS = 8, BX_LONG = 26, BX_REG = 0.75, BX_REG_MIN = 3;   // 표 기간(주) · 오래 안 온 분(주) · 꾸준 = 기록 있는 주의 3/4 이상(주가 3번 넘게 있을 때)
+const BX_SHORT = { F: '금', 1: '1부', 2: '2부', L: 'LL', X: '특별' };
+// 열 — recs 에서 from ~ to 날짜 · 예배마다 가장 늦은 줄. 오른쪽으로 갈수록 옛날(최근이 이름 옆). → [{ d, k, names:[이름], keys:Set, cnt, first }]
+function bxCols(recs, from, to) {
+  const best = new Map();
+  for (const r of recs || []) { if (!r || !isYmd(r.d) || r.d < from || r.d > to || !BX_SHORT[r.k]) continue; const q = r.d + '|' + r.k, o = best.get(q); if (!o || (+r.ts || 0) > (+o.ts || 0)) best.set(q, r); }
+  const ord = k => BA_SVC.findIndex(x => x.k === k), out = [];
+  [...best.values()].sort((a, b) => (a.d < b.d ? 1 : a.d > b.d ? -1 : ord(a.k) - ord(b.k))).forEach(r => {
+    const seen = new Set(), names = []; (r.n || []).forEach(n => { n = String(n == null ? '' : n).trim(); const k = attKey(n); if (k && !seen.has(k)) { seen.add(k); names.push(n); } });
+    out.push({ d: r.d, k: r.k, names, keys: seen, cnt: names.length, first: !out.length || out[out.length - 1].d !== r.d });
+  });
+  return out;
+}
+// 사본 지문에서 최근 w 주(사본 마지막 주까지) 한 번이라도 온 분 열쇠 — 사본이 없으면 null(판단하지 않음)
+function bxActive(copy, w) {
+  if (!copy || !Array.isArray(copy.ppl) || typeof copy.held !== 'string' || !copy.held.length) return null;
+  const W = copy.held.length, set = new Set();
+  for (const p of copy.ppl) { const a = String(p.a || ''); for (let j = Math.max(0, W - w); j < W; j++) if ((parseInt(a[j], 16) || 0) > 0) { set.add(attKey(p.n)); break; } }
+  return set;
+}
+// 시트 '오른쪽' 이름 열쇠 — all(머리줄 이름 전부 · 열 차례) 중 main(= '특이 사항' 앞 이름)에 없는 분 + 사본 명단 탭 '안오는 성도' 표시(g). 특이 사항 칸이 없으면(main = all) 오른쪽은 없음
+function bxRight(all, main, copy) {
+  const set = new Set(), mk = new Set((main || []).map(attKey));
+  if ((main || []).length && (all || []).length > (main || []).length) (all || []).forEach(n => { if (!mk.has(attKey(n))) set.add(attKey(n)); });
+  ((copy && copy.ppl) || []).forEach(p => { if (p && p.g) set.add(attKey(p.n)); });
+  return set;
+}
+// 표 자료 — st = { recs, all, main }(서버 /state) · copy = 사본(attModel) · today. → { from, to, cols, rows(표에 둘 분), ex(제외 명단), reg:Set, weeks }
+//   rows 차례 = 시트 열 차례(머리줄) · 시트 이름이 없으면 열에 나온 이름 → 그래도 없으면 사본 명단
+function bxModel(st, copy, today) {
+  st = st || {}; const from = addDays(today, -7 * BX_WEEKS), cols = bxCols(st.recs, from, today);
+  const seen = new Set(), names = [], add = n => { n = String(n == null ? '' : n).trim(); const k = attKey(n); if (k && !seen.has(k)) { seen.add(k); names.push(n); } };
+  (st.all && st.all.length ? st.all : st.main || []).forEach(add); cols.forEach(c => c.names.forEach(add));
+  if (!names.length) ((copy && copy.ppl) || []).forEach(p => add(p.n));
+  const act = bxActive(copy, BX_LONG), right = bxRight(st.all, st.main, copy), wks = new Set(cols.map(c => visitSun(c.d))), reg = new Set(), rows = [], ex = [];
+  for (const n of names) {
+    const k = attKey(n), marks = cols.map(c => (c.keys.has(k) ? 1 : 0)), cnt = marks.reduce((a, b) => a + b, 0), my = new Set();
+    cols.forEach((c, i) => { if (marks[i]) my.add(visitSun(c.d)); });
+    const isReg = wks.size >= BX_REG_MIN && my.size / wks.size >= BX_REG; if (isReg) reg.add(k);
+    const far = right.has(k) && !cnt, quiet = !!act && !act.has(k) && !cnt, row = { n, k, marks, cnt, reg: isReg };
+    if (far || quiet) { row.why = far && quiet ? 'both' : far ? 'right' : 'quiet'; ex.push(row); } else rows.push(row);
+  }
+  return { from, to: today, cols, rows, ex, reg, weeks: wks.size };
+}
+// 이름 보기 — 날짜 묶음(최근이 위) → 예배 줄 → 온 분 가나다. reg = 꾸준한 분 열쇠. → [{ d, svcs:[{ k, label, cnt, names:[{ n, reg }] }] }]
+function bxDays(cols, reg) {
+  const out = [];
+  for (const c of cols || []) {
+    let day = out[out.length - 1]; if (!day || day.d !== c.d) { day = { d: c.d, svcs: [] }; out.push(day); }
+    day.svcs.push({ k: c.k, label: baLabel(c.k), cnt: c.cnt, names: c.names.slice().sort((a, b) => a.localeCompare(b, 'ko')).map(n => ({ n, reg: !!(reg && reg.has(attKey(n))) })) });
+  }
+  return out;
+}
 // 그 부산 일정 안 예배 — 금요(금1~3 주 · 그 금요일에 머물 때) · 주일 1부 · 2부 · LL(주일에 머물 때) · 더한 예배(특별) → [{ d, k, n }]
 function baSvcs(book, v) {
   if (!v) return []; const sun = visitSun(v.date), ds = stayDates(v), out = [], f = addDays(sun, -2);
@@ -4983,6 +5042,7 @@ function ccDemo(today) {
    만든 책은 깊은 사본이라 화면 쪽 어디서 고쳐도 HB 책(원본)에 닿지 않는다. 판단은 여기 한 곳 · 배선(저장 막기)은 앱 VA. */
 const VA_SELF = ['bell', 'rpopen', 'notion', 'chlogin', 'chsend', 'chverify', 'chread', 'ccread', 'chout', 'login', 'glogin', 'logout'];   // 본인만 쓰는 것 — 미리보기에서는 열지 않는다(logout 은 앱이 '미리보기 나가기' 로 바꾼다)
 const VA_WRITE = ['avadd', 'ktnew', 'ktedit', 'ktsave', 'ktdel', 'kttok', 'chdone', 'chundo', 'adtxedit', 'adtxreset', 'baadd', 'basave', 'baundo'];   // 쓰는 것
+const VA_BA_VIEW = ['bagrid', 'bagraph'];   // 출석 입력 판 안에서도 읽기만 하는 표 · 현황 단추(1213-5)
 const VA_PANE_VIEW = ['myavail', 'nob', 'rpush', 'batt', 'home', 'namefmt', 'alset'];   // 열어서 보기만 — 안에서는 닫기뿐
 function vaStaffDoc(staffs, person) {
   const em = String((person && person.email) || '').toLowerCase(); if (!em) return null;
@@ -4999,7 +5059,7 @@ function vaClickNo(o) {
   if (VA_SELF.includes(a)) return 'self';
   if (VA_WRITE.includes(a) || o.adsbs) return 'write';
   const shut = ['closepane', 'close', 'closelb', 'vback'].includes(a);
-  if (o.inPane && VA_PANE_VIEW.includes(pk)) return shut ? '' : 'write';
+  if (o.inPane && VA_PANE_VIEW.includes(pk)) return shut || (pk === 'batt' && VA_BA_VIEW.includes(a)) ? '' : 'write';
   if (o.inPane && pk === 'visit') { if (o.edit) return shut ? '' : 'write'; if (o.vsec) return 'write'; }   // 방문 판 — 고치기에 들어가는 것(vsec)부터 막는다
   return '';
 }
