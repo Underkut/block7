@@ -2084,6 +2084,9 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(74) 1213-6 요즘 안 보이는 분 접기 — 접히면 목록 줄을 아예 안 그림 · 머리 선택자는 .h-sec.qhd',
     [/saved\(\)\.quietFold \? '' : '<div class="qbody">' \+ quiet\.map/.test(UI), /querySelector\('\.h-sec\.qhd'\)/.test(UI)],
     [true, true]);
+  sc.eq('(74) 1213-7 출석 위로 — 새로 체크한 분도 위로(쓸기 중 제외) · 명단 밖 체크한 분도 명단에',
+    [/!BK\.brush && \(L\.st\[nameKey\(n\)\] === 'me'/.test(UI), /dnNew \? '체크 · 이미 적힌 분'/.test(UI), /const extra = Object\.keys\(L\.st\)/.test(UI)],
+    [true, true, true]);
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
 }
 
