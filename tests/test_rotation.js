@@ -4995,6 +4995,8 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   // 교역자 판: 내 급함도 · 관리자와 같이 받은 급함도 내 옮김대로(내 칸) — HB 가 옮긴 것은 교역자 칸에 안 간다(ui 는 사람마다)
   const G = A.alertsOf(bk, TD, { staff: 'pa', chk: [k1] }), G0 = A.alertsOf(bk, TD, { staff: 'pa' });
   sc.eq('(1212-C) 교역자 판(나눠 받은 줄 포함)도 자기 옮김대로 · 안 옮긴 교역자는 그대로', [G0.items.some(x => x.cat === 'urgent' && x.hb && A.alKey(x) === k1), G.items.some(x => A.alKey(x) === k1 && x.cat === 'urgent'), G.items.filter(x => A.alKey(x) === k1).length <= 1], [true, false, true]);
+  const Gm = G.items.find(x => A.alKey(x) === k1), Gb = A.alertsOf(bk, TD, { staff: 'pa', chk: A.chkSet([k1], k1, false) }).items.find(x => A.alKey(x) === k1);
+  sc.eq('(1212-C) 교역자가 같이 받은 급함을 옮기면 사라지지 않고 확인 갈래에 \'급함에서 옮김\' · 되돌리면 급함으로', [!!Gm, Gm && Gm.cat, Gm && Gm.mv, Gm && Gm.hb, G.n.urgent + G.n.chk, G0.n.urgent + G0.n.chk, Gb && Gb.cat, Gb && !Gb.mv], [true, 'chk', true, true, G0.n.urgent + G0.n.chk, G0.n.urgent + G0.n.chk, 'urgent', true]);
   // 화면 배선
   const ui = HTML.slice(HTML.indexOf('function alRowOf('), HTML.indexOf('function alGo(x)'));
   sc.eq('(1212-C) 화면: 길게 누름(0.45초) + 우클릭 + 움직이면 취소 + 딸려 온 누름 버림 + 미리보기 막음 + 저장은 saveUi 한 곳(책 · 서버 ✗)',

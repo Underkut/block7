@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1212-21';
+const APP_VERSION = 'v. 26-1213-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1734,7 +1734,8 @@ function alertsOf(book, today, o) {
   // 교역자 판(R4b, HB 12/7 '해당 주 해당 교역자는 그 주의 모든 급함을 관리자와 공유'): 내가 든 부산 일정의 주(월 ~ 주일)에 HB 판의 급함을 모두 — 같은 줄은 한 번.
   //   교역자 책은 hidePriv 를 거쳐 취소 기한 · 금액이 없으니 그 줄은 생기지 않는다.
   if (st && !o._hb) { const wk = new Set(vs.filter(v => v.who.includes(st)).map(v => visitSun(v.date))), seen = new Set(out.map(x => x.kind + '|' + x.date + '|' + x.main));
-    if (wk.size) for (const x of alertsOf(book, today, Object.assign({}, o, { staff: '', _hb: 1, gs: null })).items) if (x.cat === 'urgent' && wk.has(visitSun(x.date)) && !seen.has(x.kind + '|' + x.date + '|' + x.main)) { seen.add(x.kind + '|' + x.date + '|' + x.main); out.push(Object.assign({ hb: true }, x)); } }
+    if (wk.size) for (const x of alertsOf(book, today, Object.assign({}, o, { staff: '', _hb: 1, gs: null, chk: null })).items) if (x.cat === 'urgent' && wk.has(visitSun(x.date)) && !seen.has(x.kind + '|' + x.date + '|' + x.main)) { seen.add(x.kind + '|' + x.date + '|' + x.main); out.push(Object.assign({ hb: true }, x)); } }
+  //   ⚠️ 위 재귀 호출에는 옮김 목록을 넘기지 않는다 — 넘기면 공유 줄이 먼저 '확인'이 돼 수집 조건(urgent)에서 빠져 목록에서 사라진다(Codex #1421). 옮김은 합친 결과에만.
   if (Array.isArray(o.chk) && o.chk.length) { const mv = new Set(o.chk); for (const x of out) if (x.cat === 'urgent' && mv.has(alKey(x))) { x.cat = 'chk'; x.mv = true; } }   // 사람이 급함 → 확인으로 옮긴 줄(1212-C) — 원래 갈래(from)는 그대로
   const rk = (x) => (x.up && !x.mv ? 1 : 0);   // 급함 안에서 올린 미정은 겹침 · 취소 기한 · 늦은 도착 아래(HB '나')
   const items = out.map((x, k) => [x, k]).sort((a, b) => rk(a[0]) !== rk(b[0]) ? rk(a[0]) - rk(b[0]) : (a[0].date !== b[0].date ? (a[0].date < b[0].date ? -1 : 1) : evTKey(a[0].t) !== evTKey(b[0].t) ? (evTKey(a[0].t) < evTKey(b[0].t) ? -1 : 1) : a[1] - b[1])).map(x => x[0]);
