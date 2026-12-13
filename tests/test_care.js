@@ -2121,6 +2121,9 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     sc.eq('(75) 화면: 누름이 seatIn 을 넘기고 mv 때 seatOf 고정 · 자리 셈 · 저장 단추',
       [/L\.seatOf\[k\] = L\.seatIn; \} else if \(c\.done\[k\]\)/.test(UI), /L\.st\[k\] !== 'mv'\) at\(nameKey\(d\.seat\)\)\.d\+\+/.test(UI), /dl = bulkDelAll\(pres, c\.del\.concat\(c\.mv\)/.test(UI), /\.bkp\.me\{/.test(HTML)],
       [true, true, true, true]);
+    sc.eq('(76) 1213-13 자리 거르기 — 옮길 분은 새 자리 기준(bkSeatNow) · 거르기가 그것을 씀',
+      [/function bkSeatNow\(L, k, d\) \{ return d && !d\.abs && L\.st\[k\] === 'mv' && L\.seatOf && L\.seatOf\[k\] \? L\.seatOf\[k\] : d && d\.seat; \}/.test(UI), /sf\.has\(nameKey\(bkSeatNow\(L, k, d\)\)\)/.test(UI)],
+      [true, true]);
   }
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
 }
