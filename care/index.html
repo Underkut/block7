@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1213-8 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1213-9 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1241,7 +1241,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1213-8';
+const APP_VERSION = 'v. 26-1213-9';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -9524,7 +9524,7 @@ document.addEventListener('pointerdown', e => {
 //   예전엔 누르는 순간 칸을 먼저 풀어(위 blur) 자판이 내려가며 화면이 움직였고, 아이폰이 그 '누름' 을 버려 두 번 눌러야 들어갔다.
 //   이제 후보를 누를 땐 칸을 풀지 않고(자판 그대로), 뗄 때(10px 안에서) 그 단추의 일을 하고 → 뒤따르는 진짜 '누름' 은 먹는다.
 //   넣은 뒤엔 자판을 내린다 — 이야기 대상(abpick)만 다음 이름을 이어 적게 칸에 남는다(원래대로).
-const TAP_PICK = '[data-act="pickname"],[data-act="attpick"],[data-act="abpick"],[data-act="ngpick"],[data-act="ngtab"],[data-act="ngcellall"]';   // 1129-4 F 이름 알약 묶음도
+const TAP_PICK = '[data-act="pickname"],[data-act="attpick"],[data-act="abpick"],[data-act="ngpick"],[data-act="ngtab"],[data-act="ngcellall"],[data-act="bktap"],[data-act="bkadd"]';   // 1129-4 F 이름 알약 묶음도 · 1213-9 출석 한꺼번에 이름 알약 · '+ 추가' 도(자판이 내려가며 첫 누름을 버리던 것)
 const TP = { b: null, x: 0, y: 0, pid: 0, eat: 0 };
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest(TAP_PICK), ae = document.activeElement;
@@ -9535,8 +9535,9 @@ document.addEventListener('pointercancel', () => { TP.b = null; }, true);
 document.addEventListener('pointerup', e => {
   const b = TP.b; TP.b = null;
   if (!b || e.pointerId !== TP.pid || Math.hypot(e.clientX - TP.x, e.clientY - TP.y) > 10 || !document.contains(b)) return;
+  if (BK.brush) return;   // 1213-9 길게 눌러 결석 · 쓸기가 선 누름은 bkEnd 가 처리(뒤따르는 click 은 BK.eat 가 먹음) — 여기서 click 을 보내지 않는다
   TP.eat = Date.now(); b.click();
-  if (b.dataset.act !== 'abpick') { const ae = document.activeElement; if (isField(ae) && ae.closest('.layer')) { try { ae.blur(); } catch (_) {} } }
+  if (b.dataset.act !== 'abpick' && b.dataset.act !== 'bktap' && b.dataset.act !== 'bkadd') { const ae = document.activeElement; if (isField(ae) && ae.closest('.layer')) { try { ae.blur(); } catch (_) {} } }   // 1213-9 한꺼번에는 다음 이름을 이어 찾게 칸 · 자판 그대로
 }, true);
 // 뒤따르는 진짜 '누름' 은 그 자리(30px 안) · 0.8초 안이면 어디에 떨어지든 먹는다 — 넣고 다시 그려 후보 줄이 걷히면 그 자리에 다른 단추(셀 · 알약)가 올라와 있다
 document.addEventListener('click', e => { if (TP.eat && e.isTrusted && Date.now() - TP.eat < 800 && Math.hypot(e.clientX - TP.x, e.clientY - TP.y) < 30) { TP.eat = 0; e.preventDefault(); e.stopPropagation(); } }, true);

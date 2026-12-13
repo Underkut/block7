@@ -2071,6 +2071,9 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(74) 1213-4 찾기 결과에서 고르면 찾기 칸 자동 초기화 — 누르기 · 없는 이름 추가 · 체크 방향 쓸기, 커서는 찾기 칸에',
     [/const clr = L\.st\[k\] === 'me' && bkClearQ\(L\); render\(\); if \(clr\) bkFocusQ\(\);/.test(UI), /L\.st\[k\] = 'me'; bkDirty\(L\); const clr = bkClearQ\(L\);/.test(UI), /B\.mode === 'me' && B\.v && bkClearQ\(B\.L\)/.test(UI), /function bkClearQ\(L\) \{ if \(!L\.q\) return false; L\.q = ''; return true; \}/.test(UI)],
     [true, true, true, true]);
+  sc.eq('(74) 1213-9 찾기 결과 · \'+ 추가\' 첫 누름에 자판을 안 내림 — TAP_PICK 에 bktap · bkadd, 뗄 때 칸을 안 풂, 쓸기 · 길게 누름이 선 누름은 click 을 안 보냄',
+    [/const TAP_PICK = [^\n]*\[data-act="bktap"\],\[data-act="bkadd"\]/.test(UI), /if \(BK\.brush\) return;[^\n]*\n\s*TP\.eat = Date\.now\(\); b\.click\(\);/.test(UI), /if \(b\.dataset\.act !== 'abpick' && b\.dataset\.act !== 'bktap' && b\.dataset\.act !== 'bkadd'\) \{ const ae/.test(UI)],
+    [true, true, true]);
   {
     const d = '2026-12-06', r = (id, date, name, svc, abs) => ({ id, date, name, svc, abs });
     const pr = [r('a', d, '가온', '주일 1부'), r('b', d, '가온', '주일 2부'), r('c', d, '나래', '주일 1부'), r('d', d, '다솜', '주일 2부'), r('e', d, '라온', '주일 오전'), r('f', '2026-11-29', '마루', '주일 1부'), r('g', d, '바다', '금요예배'), r('h', d, '아라', '주일 1부', true)];
