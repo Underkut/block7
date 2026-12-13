@@ -203,7 +203,9 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   // ⑪ 1206-E6 없는 이름 추가 · 찾기 × · 부산 제외
   await page.evaluate(() => { const L = topLayer(); L.d = today(); L.k = 'sun'; L.st = {}; L.q = ''; L.dirty = false; render(); }); await wait();
   const sg = () => tab('성도').rows.filter(r => r[1] === '새싹');
+  await page.evaluate(() => { const el = document.getElementById('layers').lastElementChild; el.scrollTop = el.scrollHeight; }); await wait(100);   // 1213-2 아래로 내린 채 찾아도
   await page.fill(LY + ' [data-f="bkq"]', '새싹'); await wait(200);
+  eq('⑪ 1213-2 아래로 스크롤한 뒤 찾으면 맨 위로 · 추가 단추가 붙박이 윗줄 아래에 보임', await page.evaluate(() => { const el = document.getElementById('layers').lastElementChild, a = el.querySelector('.bkadd'), t = el.querySelector('.bktop'); return el.scrollTop === 0 && !!a && a.getBoundingClientRect().top >= t.getBoundingClientRect().bottom; }), true);
   eq('⑪ 없는 이름 — 찾는 이름이 없습니다 + 추가 단추', [await page.$$eval(LY + ' .empty', x => x.map(e => e.textContent)), await page.$eval(LY + ' .bkadd', e => e.textContent)], [['찾는 이름이 없습니다'], '+ 새싹 추가']);
   eq('⑪ 찾기 칸 × 가 보임 · 누르면 지움', [await page.$$eval(LY + ' .bkx', x => x.length), (await page.click(LY + ' .bkx'), await wait(200), await page.$eval(LY + ' [data-f="bkq"]', e => e.value)), await page.$$eval(LY + ' .bkx', x => x.length)], [1, '', 0]);
   await page.fill(LY + ' [data-f="bkq"]', '가 온'); await wait(200);

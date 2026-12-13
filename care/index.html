@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1213-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1213-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1240,7 +1240,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1213-1';
+const APP_VERSION = 'v. 26-1213-2';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3265,6 +3265,15 @@ function bulkSvcName(k, svcList) {   // 적을 예배 이름 — 주일 오전�
 function bulkPart(k) { const m = /^sun([123])$/.exec(k || ''); return m ? m[1] : ''; }   // 1213 sun1 · sun2 · sun3 → '1' · '2' · '3'
 function bulkDayOk(date, k) { const d = dowOf(date); return k === 'sun' || !!bulkPart(k) || k === 'll' ? d === 0 : k === 'fri' ? d === 5 : k === 'wed' ? d === 3 : k === 'date'; }
 function bulkKindOf(date) { const d = dowOf(date); return d === 0 ? 'sun' : d === 3 ? 'wed' : d === 5 ? 'fri' : 'date'; }   // 처음 고를 예배 — 주일 · 수 · 금, 그 밖은 날짜만
+// 1213-2 지금 시간에 드는 예배로 열기(HB 12/13) — 출석 선택지의 커버 시간에 드는 모임을 차례로 보아 알약으로 바꿀 수 있는 첫 것. 부서 모임 · 개인 기도 등은 건너뜀. 없으면 ''
+function bulkNowKind(o, now) {
+  for (const v of svcNowList(o, now)) {
+    const n = attSvcNorm(v), m = /^주일 ([123])부$/.exec(n);
+    if (m) return 'sun' + m[1]; if (n === '주일 오전') return 'sun';
+    const k = svcKind(v); if (k === 'll' || k === 'fri' || k === 'wed') return k;
+  }
+  return '';
+}
 function bulkHit(svc, k) {   // 1213 1 · 2 · 3부 알약 = 그 부 + '주일 오전'(부 구분 없는 기록)만 — 다른 부는 안 봄
   if (k === 'date' || !nameKey(svc)) return true;
   const p = bulkPart(k); if (!p) return svcKind(svc) === k;
@@ -7033,7 +7042,10 @@ function bulkTopOn() { return saved().bulkTop !== false; }
 function bulkNoBusanOn() { return saved().bulkNoBusan === true; }   // 1206-E6 '부산 제외' — 이 기기에만(계정 CFG_FIELDS ✗) · 처음엔 꺼짐 · 순서가 아니라 명단에서 빼는 필터
 function bulkDoneTopOn() { return saved().bulkDoneTop === true; }   // 1206-E3 '출석 위로' — 이 기기에만(계정 CFG_FIELDS ✗) · 처음엔 꺼짐
 function bkCho(n) { const c = nameCho(n); if (c == null || c < 0) return '#'; return 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ'[c]; }
-function openBulk() { const d = today(); openLayer('bulk', { d, k: bulkKindOf(d), st: {}, q: '', add: [] }); }
+function bulkOpenKind(d) {   // 1213-2 오늘이면 지금 시간 알약 우선(요일이 어긋나면 날짜 기본값) · 오늘이 아니면 날짜 기본값
+  const k = d === today() ? bulkNowKind(ATTO(), new Date()) : ''; return k && bulkDayOk(d, k) ? k : bulkKindOf(d);
+}
+function openBulk() { const d = today(); openLayer('bulk', { d, k: bulkOpenKind(d), st: {}, q: '', add: [] }); }
 function bulkCalc(L) {
   const done = bulkDone(AT(), AB(), L.d, L.k), pre = bulkPre(AT(), L.d, L.k, bulkFrom(L.d, bulkWin(), prefs().cutoff));   // 1212 pre = 자주 온 분 표시(위 모음 · 작은 글)일 뿐 — 미리 눌러 두지 않는다(HB 12/12)
   const base = ngNames().concat(ATTO().fav || [], ngCellNames(), L.add || []).filter(n => !isGone(n)), nb = bulkNoBusanOn(), ex = a => nb ? bulkExcl(a, rolesOf, '부산') : a;   // L.add = 찾기에서 새로 더한 분(1206-E6)
@@ -7128,11 +7140,11 @@ function bulkAct(a, v, b) {
   if (a === 'bkkind' || a === 'bkday') {
     if (a === 'bkkind' && v === L.k) return;
     if (L.dirty && !confirm('누른 것을 저장하지 않고 넘어갈까요?')) return;
-    if (a === 'bkkind') L.k = v; else { const d = ymdAdd(L.d, +v); if (d > today()) return; L.d = d; L.k = bulkKindOf(d); }
+    if (a === 'bkkind') L.k = v; else { const d = ymdAdd(L.d, +v); if (d > today()) return; L.d = d; L.k = bulkOpenKind(d); }
     fresh(); render(); const el = $('layers').lastElementChild; if (el) el.scrollTop = 0; return;
   }
   if (a === 'bknb') { const on = !bulkNoBusanOn(); save({ bulkNoBusan: on }); render(); toast(on ? '구분이 부산인 분을\n명단에서 뺍니다' : '부산 분도\n명단에 보입니다', 2500); return; }
-  if (a === 'bkclr') { L.q = ''; render(); const i = document.querySelector('#layers > .layer:last-child [data-f="bkq"]'); if (i) i.focus(); return; }
+  if (a === 'bkclr') { L.q = ''; render(); bkTop(); const i = document.querySelector('#layers > .layer:last-child [data-f="bkq"]'); if (i) i.focus(); return; }
   if (a === 'bkadd') {
     const r = bulkNewOk(v, [], DATA.alias, null, peditBad); if (!r || !r.name) return;
     const k = nameKey(r.name); L.add = L.add || []; if (!L.add.some(x => nameKey(x) === k)) L.add.push(r.name);
@@ -7196,9 +7208,10 @@ async function bulkUndo(ids, back, kept) {   // 방금 적은 줄(출석ID 로 �
   await loadData(true);
   toast('되돌렸습니다' + (u.miss ? '\n' + u.miss + '줄은 찾지 못해 그대로 둡니다' : '') + ((kept || []).length ? '\n' + kept.join(', ') + ' 님의 성도 탭 줄은 그대로 남습니다' : ''));
 }
+function bkTop() { const el = $('layers').lastElementChild; if (el) el.scrollTop = 0; }   // 1213-2 찾기 결과 · '+ 추가' 가 붙박이 윗줄(.bktop) 아래 가려지지 않게 맨 위로 — 포커스는 건드리지 않음
 document.addEventListener('input', e => {   // 찾기 칸
   if (!e.target.dataset || e.target.dataset.f !== 'bkq') return; const L = topLayer(); if (!L || L.type !== 'bulk') return;
-  L.q = e.target.value; render();
+  L.q = e.target.value; render(); bkTop();
 });
 // 1212 손짓(HB 12/12) — 알약 위를 좌우로 끌면 지나간 알약이 첫 알약과 같은 '출석' · 위아래로 밀면 화면 스크롤(알약 CSS touch-action:pan-y — 가로는 브라우저가 안 가져가 우리가 받는다).
 //   길게 누르면(0.45초) 그 알약이 '결석' — 그대로 끌면 지나간 알약도 결석(예전 '홀드 후 끌기 = 출석' 을 결석으로 바꿈). 마우스 오른쪽 단추도 결석. 손가락 아래 알약은 elementFromPoint 로 찾는다.
