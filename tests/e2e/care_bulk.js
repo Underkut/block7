@@ -53,7 +53,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   const icons = await page.$$eval('#app .ph-head .acts button', x => x.map(e => e.dataset.act));
   eq('① 출석 탭 머리 — 출석 한꺼번에 · 사람 찾기 · 설정 차례', icons, ['bulk', 'search', 'layer']);
   await page.click('#app [data-act="bulk"]'); await wait();
-  eq('① 겹 화면 제목 · 예배 다섯', [await page.$eval(LY + ' .ph-head h3', e => e.textContent), await page.$$eval(LY + ' .bksvc button', x => x.map(e => e.textContent))], ['출석 한꺼번에', ['주일 오전', '라이프라인', '금요', '수요', '날짜만']]);
+  eq('① 겹 화면 제목 · 예배 여덟', [await page.$eval(LY + ' .ph-head h3', e => e.textContent), await page.$$eval(LY + ' .bksvc button', x => x.map(e => e.textContent))], ['출석 한꺼번에', ['1부', '2부', '3부', '주일 오전', '라이프라인', '금요', '수요', '날짜만']]);
 
   // ② 주일 오전
   // 1207-3 ⑥ 요일에 안 맞는 예배 알약은 막고 토스트 — 오늘 요일에 안 맞는 것 하나를 눌러 봄
