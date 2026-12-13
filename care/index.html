@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1213-12 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1213-13 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1250,7 +1250,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1213-12';
+const APP_VERSION = 'v. 26-1213-13';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -7097,6 +7097,7 @@ function bkMapFull(rows) { return 22 + 6 + rows * BK_MAP_ROW + Math.max(0, rows 
 function bkMapMax() { return Math.max(BK_MAP_MIN, Math.round(innerHeight * 0.65)); }
 function bkMapDef(rows) { return Math.max(BK_MAP_MIN, Math.min(260, bkMapFull(rows))); }
 function bkMapH(rows) { const h = +saved().bulkSeatMapH; return Math.max(BK_MAP_MIN, Math.min(bkMapMax(), h > 0 ? h : bkMapDef(rows))); }   // 이 기기에만(계정 CFG_FIELDS ✗)
+function bkSeatNow(L, k, d) { return d && !d.abs && L.st[k] === 'mv' && L.seatOf && L.seatOf[k] ? L.seatOf[k] : d && d.seat; }   // 1213-13 옮길 분은 옮긴 뒤 자리(새 자리) 기준으로 거른다
 function bkSeatCounts(L) {   // 자리별 이미 적힌 인원(결석 제외) · 체크 중 인원
   const o = {}, at = k => (o[k] = o[k] || { d: 0, m: 0 });
   Object.keys((L._c && L._c.done) || {}).forEach(k => { const d = L._c.done[k]; if (d && !d.abs && d.seat && L.st[k] !== 'mv') at(nameKey(d.seat)).d++; });   // 1213-12 옮기는 분은 기존 자리 '이미' 에서 빠지고 새 자리 '체크' 에 듦
@@ -7148,7 +7149,7 @@ function bkGroups(L, list, jump) {
 function lBulk(L) {
   const c = bulkCalc(L), t = today(), topOn = bulkTopOn() && !nameKey(L.q) && L.k !== 'date';
   const dnOn = bulkDoneTopOn() && !nameKey(L.q);
-  const sf = !nameKey(L.q) && L.seatF ? new Set(L.seatF) : null, shown = sf ? c.shown.filter(n => { const d = c.done[nameKey(n)]; return !d || sf.has(nameKey(d.seat)); }) : c.shown;   // 1213-8 자리 알약은 '이미 적힌 분'만 거른다 · 검색 중에는 안 거름 · 아직 안 적힌 분은 그대로
+  const sf = !nameKey(L.q) && L.seatF ? new Set(L.seatF) : null, shown = sf ? c.shown.filter(n => { const k = nameKey(n), d = c.done[k]; return !d || sf.has(nameKey(bkSeatNow(L, k, d))); }) : c.shown;   // 1213-8 자리 알약은 '이미 적힌 분'만 거른다 · 검색 중에는 안 거름 · 아직 안 적힌 분은 그대로
   const dn = dnOn ? shown.filter(n => c.done[nameKey(n)] || (!BK.brush && (L.st[nameKey(n)] === 'me' || L.st[nameKey(n)] === 'abs'))) : [];   // 1213-7 '출석 위로' = 이미 적힌 분 + 새로 체크한 분(쓸기 중에는 알약이 손 밑에서 안 움직이게 손 뗀 뒤 위로)
   const dnNew = dn.some(n => !c.done[nameKey(n)]), dnT = dnNew ? '체크 · 이미 적힌 분' : '이미 적힌 분';
   const top = (topOn ? bulkTop(c.names, c.pre, c.done) : []).filter(n => !dn.includes(n)), rest0 = shown.filter(n => !top.includes(n) && !dn.includes(n));
