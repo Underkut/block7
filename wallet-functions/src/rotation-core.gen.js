@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1213-5';
+const APP_VERSION = 'v. 26-1213-6';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -4235,9 +4235,9 @@ function baPlan(done, picked, st) {
   keep.forEach(k => push(done[k])); let add = 0; (picked || []).forEach(n => { const k = attKey(n); if (k && !seen.has(k)) { add++; push(n); } });
   return { names, add, del, same: !add && !del, over: names.length > BA_MAX };
 }
-/* ---- 부산 출석부 표 · 이름 보기 (1213-5, HB 12/13) — 출석 입력 판 좌상단 '표' 단추가 여는 **읽기만** 하는 판. 아무것도 저장하지 않는다(보기 고른 것만 이 기기 PREF.baView).
+/* ---- 부산 출석부 표 · 이름 보기 (1213-5, HB 12/13) — 출석 입력 판 좌상단 '표' 단추가 여는 **읽기만** 하는 판. 아무것도 저장하지 않는다.
    표 = 이름 행 × (날짜 · 예배) 열 — 시트 첫 탭을 옆으로 눕힌 꼴(열 = 서버 /state 의 줄, 최근 BX_WEEKS 주, 기록 있는 예배만 · 없는 예배를 짐작해 넣지 않는다).
-   이름 보기 = 날짜 묶음 → 예배 줄(이름 · 인원) → 온 분 이름만(심방 노트 출석 탭 결). 이름 색: 표 기간 동안 대부분의 주에 오신 분(꾸준)만 --bs + 굵게(칼라 꺼짐에서도 굵기로 구분).
+   이름 보기 = 날짜 묶음 → 예배 줄(이름 · 인원) → 온 분 이름만(심방 노트 출석 탭 결). 이름 색: 표 기간 꾸준히 오신 분만 --bs + 굵게(칼라 꺼짐에서도 굵기로 구분).
    제외 명단(HB 12/13 추천안) = 표 본문에서 빼 맨 아래 접힌 묶음에: ① 시트 '오른쪽' 이름(머리줄에서 '특이 사항' 칸 오른쪽 · 명단 탭 '안오는 성도' 표시) 이면서 표 기간 기록이 없음
    ② 사본 지문 최근 BX_LONG 주 기록이 없고 표 기간에도 없음. 둘 중 하나. 표 기간에 한 번이라도 오신 분은 오른쪽 칸이어도 표에 둔다(앱이 맨 오른쪽에 새로 더한 분이 숨지 않게).
    ⛔ 사본(gs/att)이 없으면 ② 는 판단하지 않는다(모르는 것을 '안 오는 분' 으로 짐작하지 않음). 이름은 시험 · 문서에 지어낸 것만. */
@@ -5042,7 +5042,7 @@ function ccDemo(today) {
    만든 책은 깊은 사본이라 화면 쪽 어디서 고쳐도 HB 책(원본)에 닿지 않는다. 판단은 여기 한 곳 · 배선(저장 막기)은 앱 VA. */
 const VA_SELF = ['bell', 'rpopen', 'notion', 'chlogin', 'chsend', 'chverify', 'chread', 'ccread', 'chout', 'login', 'glogin', 'logout'];   // 본인만 쓰는 것 — 미리보기에서는 열지 않는다(logout 은 앱이 '미리보기 나가기' 로 바꾼다)
 const VA_WRITE = ['avadd', 'ktnew', 'ktedit', 'ktsave', 'ktdel', 'kttok', 'chdone', 'chundo', 'adtxedit', 'adtxreset', 'baadd', 'basave', 'baundo'];   // 쓰는 것
-const VA_BA_VIEW = ['bagrid', 'bagraph'];   // 출석 입력 판 안에서도 읽기만 하는 표 · 현황 단추(1213-5)
+const VA_BA_VIEW = ['bagrid', 'baname', 'bagraph'];   // 출석 입력 판 안에서도 읽기만 하는 표 · 현황 단추(1213-5)
 const VA_PANE_VIEW = ['myavail', 'nob', 'rpush', 'batt', 'home', 'namefmt', 'alset'];   // 열어서 보기만 — 안에서는 닫기뿐
 function vaStaffDoc(staffs, person) {
   const em = String((person && person.email) || '').toLowerCase(); if (!em) return null;
