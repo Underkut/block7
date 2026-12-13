@@ -5170,4 +5170,23 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [/function baGraph\(P\) \{\s*if \(!mtTile\('att'\) \|\| !mtData\('att'\)\) return toast/.test(ui), /Q\.kind === 'mat' && Q\.id === 'att'\) \{ Q\.fromBa = P;/.test(ui), (HTML.match(/\.fromBa\s*=/g) || []).length, /function attOpen\(\)[^\n]*\n[^\n]*\n[^\n]*fromBa/.test(HTML)], [true, true, 1, false]);
 }
 
+// (1213-7) 부산 출석 입력 판을 열 때 지금 시각에 맞는 날짜 · 예배(HB 12/13) — 지금 탭과 같은 기준(tdPick)을 부산 예배 시각(금 20:00 · 주일 08:20 · 10:40 · 18:00)에 쓴다
+{
+  const ct = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(ct);
+  vm.runInContext(m[1] + ';this.M = { baNowPick, baKindOf };', ct);
+  const M = ct.M, pk = (d, hm) => { const r = M.baNowPick(d, hm); return r.d.slice(5) + r.k; };
+  // 12/13 주일 · 14 월 · 18 금 · 19 토 · 20 주일
+  sc.eq('(1213-7) 주일: 1부 2시간 전(06:20)부터 1부 · 시작 뒤에도 100분(10:00)까지 1부 · 10:01 부터 2부(곧 시작) · 2부 끝(12:20) 뒤 = 오늘 남은 라이프라인',
+    [pk('2026-12-13', '06:19'), pk('2026-12-13', '06:20'), pk('2026-12-13', '09:00'), pk('2026-12-13', '10:00'), pk('2026-12-13', '10:01'), pk('2026-12-13', '11:00'), pk('2026-12-13', '12:20'), pk('2026-12-13', '12:21'), pk('2026-12-13', '17:00')],
+    ['12-131', '12-131', '12-131', '12-131', '12-132', '12-132', '12-132', '12-13L', '12-13L']);
+  sc.eq('(1213-7) 라이프라인 끝(19:40) 뒤 · 평일 · 토요일 = 다음 예배 날짜까지 함께(금요 → 주일) · 금요는 그 날 창(18:00 ~ 21:40)',
+    [pk('2026-12-13', '19:40'), pk('2026-12-13', '19:41'), pk('2026-12-14', '10:00'), pk('2026-12-17', '23:59'), pk('2026-12-18', '09:00'), pk('2026-12-18', '19:00'), pk('2026-12-18', '21:40'), pk('2026-12-18', '21:41'), pk('2026-12-19', '10:00')],
+    ['12-13L', '12-18F', '12-18F', '12-18F', '12-18F', '12-18F', '12-18F', '12-201', '12-201']);
+  sc.eq('(1213-7) 시각이 이상해도 깨지지 않고 오늘(주일 1부) · 다음 예배로 · 고른 값은 바탕(baKindOf)과 같은 길을 쓴다',
+    [pk('2026-12-13', 'x'), pk('2026-12-14', ''), M.baKindOf('2026-12-13'), M.baKindOf('2026-12-14')], ['12-131', '12-18F', '1', 'X']);
+  const ui2 = HTML.slice(HTML.indexOf('function baOpen('), HTML.indexOf('function baCovers('));
+  sc.eq('(1213-7) 배선: 날짜를 안 준 길만 지금 시각(nowClock) · 준 길(알림 · 챙길 것)은 그대로 · 열 때만 판단(고른 뒤 되돌리지 않음 — bakind · baday 는 P.k 만 바꿈) · 저장 칸 없음',
+    [/const np = isYmd\(d\) \? null : baNowPick\(nowClock\(\)\.today, nowClock\(\)\.hm\)/.test(ui2), /k: np \? np\.k : k && baLabel\(k\)/.test(ui2), /baNowPick/.test(HTML.slice(HTML.indexOf("if (a === 'bakind' || a === 'baday')"), HTML.indexOf("if (a === 'baretry')"))), /PREF\.\w*[Nn]ow/.test(ui2)], [true, true, false, false]);
+}
+
 sc.done();

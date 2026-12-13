@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1213-6';
+const APP_VERSION = 'v. 26-1213-7';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -4172,6 +4172,12 @@ const BA_SVC = [{ k: 'F', l: '금요' }, { k: '1', l: '주일 1부' }, { k: '2',
 const BA_BIT = { F: 1, 1: 2, 2: 4, L: 8 };   // 사본(attModel) 비트 — 특별은 사본에 없다
 const BA_MAX = 150, BA_WIN = 12, BA_WIN_DEF = 4, BA_BACK = 56;   // 한 번에 적는 사람 · 미리 눌러 두기 주 수 · '출석 미입력' 을 돌아보는 날 수
 function baKindOf(d) { const w = dowOf(d); return w === 5 ? 'F' : w === 0 ? '1' : 'X'; }   // 처음 고를 예배 — 금 · 주일, 그 밖은 특별
+// 출석 입력 판을 열 때 처음 고를 날짜 · 예배 (1213-7, HB 12/13) — 지금 탭과 같은 기준(tdPick: 시작 2시간 전 ~ 시작 + 100분, 겹치면 이미 시작한 것 중 가장 최근)을 부산 예배 시각(BA_START)에 그대로 쓴다.
+//   지금 창에 든 예배가 없으면 오늘 남은 예배 중 가장 가까운 것 → 다 끝났으면 다음 금 · 주일 예배(날짜도 함께). 특별예배는 이 기본 고르기에 넣지 않는다(시각이 일정마다 다름). → { d, k }
+function baNowPick(today, hm) {
+  const evs = []; for (let i = 0; i <= 7; i++) { const d = addDays(today, i), w = dowOf(d); if (w === 5) evs.push({ d, t: BA_START.F, k: 'F' }); if (w === 0) ['1', '2', 'L'].forEach(k => evs.push({ d, t: BA_START[k], k })); }
+  const r = tdPick({ today, hm, evs }); return r.ev ? { d: r.ev.d, k: r.ev.k } : { d: today, k: baKindOf(today) };
+}
 function baLabel(k) { return (BA_SVC.find(x => x.k === k) || {}).l || ''; }
 // 이미 적힌 분 — recs(/state 의 줄들 { d, k, n, ts })에서 그 날짜 · 예배의 가장 늦은 줄 → { m: { 열쇠: 이름 }, has }
 function baDone(recs, d, k) {
