@@ -5112,4 +5112,17 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [/tdPrepLine\(tdPrepTxt\(e\.k, e\.t\)\)/.test(td), /tdPrepTxt\(c\.svc, st < 24 \* 60 \? svHm\(st\) : '', g\.items\.some\(x => x\.role === 'gd'\)\)/.test(sv), /\.tdprep\{display:block;[^}]*color:var\(--tx3\)[^}]*\}/.test(HTML), !/\.tdprep\{[^}]*(border|background)/.test(HTML)], [true, true, true, true]);
 }
 
+// (1213-3) 지금 탭 부산 카드 — 분당 중계 예배는 음향 크게 · 헌금 광고 작게 · '분당 중계' 옆 나열 없음 (HB 12/13)
+{
+  const nowPpl = new Function('esc', HTML.match(/function nowPpl\(svc\) \{[\s\S]*?\n\}/)[0] + '; return nowPpl;')(x => x);
+  const P = (role, ...names) => ({ role, names }), base = { label: '주일 1부', start: '09:00', rr: ['예배 인도', '싱어', '건반'] };
+  const relay = nowPpl(Object.assign({}, base, { relay: true, team: [P('음향', '가온')], serve: [P('헌금', '나래'), P('광고', '다온')] }));
+  sc.eq('(1213-3) 중계 예배: 음향이 큰 줄(.npr) · 헌금 · 광고는 작은 줄(.nteam) · "분당 중계" 만(나열 없음) · 큰 줄에 헌금 없음',
+    [/<div class="npr"><small>음향<\/small><b>가온<\/b>/.test(relay), /<div class="nteam"><span>헌금<\/span> 나래 · <span>광고<\/span> 다온<\/div>/.test(relay), /<div class="nteam">분당 중계<\/div>/.test(relay), /예배 인도|싱어|건반/.test(relay), /npr"><small>헌금/.test(relay)], [true, true, true, false, false]);
+  const noTeam = nowPpl(Object.assign({}, base, { relay: true, team: [], serve: [P('헌금', '나래')] })), only = nowPpl(Object.assign({}, base, { relay: true, team: [], serve: [] }));
+  sc.eq('(1213-3) 중계 예배 예배팀 이름이 없으면 예배위원이 큰 줄 · 아무도 없으면 "분당 중계" 만(빈 안내 글 없음)', [/npr"><small>헌금/.test(noTeam), /시트에 아직/.test(only), /분당 중계/.test(only)], [true, false, true]);
+  const normal = nowPpl({ label: '주일 2부', start: '11:00', relay: false, rr: [], team: [P('음향', '가온')], serve: [P('헌금', '나래')] });
+  sc.eq('(1213-3) 중계 아닌 예배는 그대로: 예배위원 큰 줄 · 예배팀 작은 줄 · 분당 중계 줄 없음', [/npr"><small>헌금/.test(normal), /nteam"><span>음향/.test(normal), /분당 중계/.test(normal)], [true, true, false]);
+}
+
 sc.done();
