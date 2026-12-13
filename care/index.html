@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1213-11 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1213-12 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1250,7 +1250,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1213-11';
+const APP_VERSION = 'v. 26-1213-12';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3321,9 +3321,9 @@ function bulkPrev(present, date, k) {   // 1213-5 앞 부 참석자 — sun2 = �
 }
 // 누름 상태 st = { 열쇠: 'me'(내가 누름) | 'off'(미리 눌린 것을 뺌) } — 화면 메모리에만
 function bulkOn(key, pre, st) { const s = (st || {})[key]; return s === 'me' || (!!(pre || {})[key] && s !== 'off'); }
-function bulkTap(key, pre, st, done) {   // 1206-E4 이미 적힌 출석(done) = '뺄 예정'(del) 켜고 끔 · 결석은 그대로
-  const s = (st || {})[key], d = (done || {})[key];
-  if (d) return d.abs ? s : s === 'del' ? undefined : 'del';
+function bulkTap(key, pre, st, done, seatIn) {   // 1206-E4 이미 적힌 출석(done) = '뺄 예정'(del) 켜고 끔 · 결석은 그대로
+  const s = (st || {})[key], d = (done || {})[key];   // 1213-12 고른 자리(seatIn)가 있고 그분 자리와 다르면 없음 → del → mv(고른 자리로 옮김) → 없음 · 아니면 del → 없음
+  if (d) return d.abs ? s : s === 'mv' ? undefined : s === 'del' ? (nameKey(seatIn) && nameKey(seatIn) !== nameKey(d.seat) ? 'mv' : undefined) : 'del';
   return (pre || {})[key] ? (s === 'off' ? 'me' : 'off') : (s === 'me' ? undefined : 'me');
 }
 function bulkSet(key, pre, v) { return v ? 'me' : (pre || {})[key] ? 'off' : undefined; }   // 문지르기 — 첫 알약과 같은 상태로
@@ -3336,10 +3336,10 @@ function bulkTop(names, pre, done) {   // 위 모음(C) — 미리 눌린 분(�
   return (names || []).filter(n => { const k = nameKey(n); return pre[k] && !(done || {})[k]; }).sort((a, b) => pre[nameKey(b)].n - pre[nameKey(a)].n || a.localeCompare(b, 'ko'));
 }
 // 저장 계획 — 고른 이름(누른 · 미리 눌린) → 쓸 줄. 이미 적힌 분(출석 · 결석)은 빼고 · 같은 분 두 번 ✗ · 상한 넘으면 over
-function bulkPlan(names, date, k, present, absent, svcList, max, seatOf) {   // 1213-8 seatOf = { 이름 열쇠: 자리 } — 체크한 분마다 체크한 때의 자리(없으면 빈 자리)
-  const svc = bulkSvcName(k, svcList), done = bulkDone(present, absent, date, k), seen = new Set(), rows = [], skip = [];
+function bulkPlan(names, date, k, present, absent, svcList, max, seatOf, mv) {   // 1213-8 seatOf = { 이름 열쇠: 자리 } — 체크한 분마다 체크한 때의 자리(없으면 빈 자리)
+  const svc = bulkSvcName(k, svcList), done = bulkDone(present, absent, date, k), seen = new Set(), rows = [], skip = [], mvK = new Set((mv || []).map(nameKey));   // 1213-12 mv = 자리 옮길 분 — 이미 출석이어도 새 자리 줄을 더함(기존 줄은 bulkDelAll 이 뺌)
   (names || []).forEach(n0 => { const n = norm(n0), key = nameKey(n); if (!key || seen.has(key)) return; seen.add(key);
-    if (done[key]) skip.push({ name: n, abs: done[key].abs }); else rows.push({ name: n, date, svc, seat: norm((seatOf || {})[key]) }); });
+    if (done[key] && !(mvK.has(key) && !done[key].abs)) skip.push({ name: n, abs: done[key].abs }); else rows.push({ name: n, date, svc, seat: norm((seatOf || {})[key]) }); });
   return { rows, skip, svc, over: rows.length > (max || BULK_MAX) };
 }
 // 1212 결석 저장 계획 — 이미 적힌 분(그 예배 갈래의 출석 · 결석)은 빼고, 같은 날 같은 예배(예배 칸이 비면 그날 하루)에 출석 · 결석이 겹치면 막는다(attClashPlan). 예배 칸은 출석과 같은 이름
@@ -7076,16 +7076,17 @@ function bulkCalc(L) {
   const mark = st => { const out = names.filter(n => { const k = nameKey(n); return !done[k] && L.st[k] === st; });
     Object.keys(L.st).forEach(k => { if (L.st[k] === st && !done[k] && !nk.has(k)) { const n = ex(attNames()).find(x => nameKey(x) === k); if (n) out.push(n); } }); return out; };   // 찾아서 누른 분(명단 밖)도
   const picked = mark('me'), absPick = mark('abs');
-  L.seatOf = L.seatOf || {}; Object.keys(L.seatOf).forEach(k => { if (L.st[k] !== 'me') delete L.seatOf[k]; }); Object.keys(L.st).forEach(k => { if (L.st[k] === 'me' && !(k in L.seatOf)) L.seatOf[k] = L.seatIn || ''; });   // 1213-8 체크한 분마다 체크한 때의 자리(풀면 같이 풀림)   // 'me' = 출석으로 누름 · 'abs' = 결석으로 누름(1212 길게 누름 · 우클릭)
+  L.seatOf = L.seatOf || {}; Object.keys(L.seatOf).forEach(k => { if (L.st[k] !== 'me' && L.st[k] !== 'mv') delete L.seatOf[k]; }); Object.keys(L.st).forEach(k => { if (L.st[k] === 'me' && !(k in L.seatOf)) L.seatOf[k] = L.seatIn || ''; });   // 1213-8 체크한 분마다 체크한 때의 자리(풀면 같이 풀림)   // 'me' = 출석으로 누름 · 'abs' = 결석으로 누름(1212 길게 누름 · 우클릭)
   const del = Object.keys(L.st).filter(k => L.st[k] === 'del' && done[k] && !done[k].abs && nk.has(k)).map(k => done[k].name);   // 1206-E4 뺄 예정
-  return (L._c = { done, pre, prev, names, shown, picked, absPick, del, me: picked.length });
+  const mv = Object.keys(L.st).filter(k => L.st[k] === 'mv' && done[k] && !done[k].abs && nk.has(k) && L.seatOf[k]).map(k => done[k].name);   // 1213-12 고른 자리로 옮길 분
+  return (L._c = { done, pre, prev, names, shown, picked, absPick, del, mv, me: picked.length });
 }
 function bkPill(L, n) {
-  const c = L._c, k = nameKey(n), d = c.done[k], p = c.pre[k], pv = c.prev[k], on = !d && L.st[k] === 'me', ab = !d && L.st[k] === 'abs';
-  const cls = d ? 'done' + (d.abs ? ' ab' : L.st[k] === 'del' ? ' del' : '') : on ? 'me' : ab ? 'sab' : 'no';
+  const c = L._c, k = nameKey(n), d = c.done[k], p = c.pre[k], pv = c.prev[k], on = !d && L.st[k] === 'me', ab = !d && L.st[k] === 'abs', mvd = !!d && !d.abs && L.st[k] === 'mv' && !!(L.seatOf && L.seatOf[k]);
+  const cls = mvd ? 'me mv' : d ? 'done' + (d.abs ? ' ab' : L.st[k] === 'del' ? ' del' : '') : on ? 'me' : ab ? 'sab' : 'no';
   const mySeat = on && L.seatOf && L.seatOf[k];   // 1213-8 자리가 있으면 같이 보임
-  const sm = d ? (L.st[k] === 'del' ? '뺄 예정' : d.label + (d.seat ? ' · ' + d.seat : '')) : ab ? '결석' : mySeat ? mySeat : [pv && pv.label, p && p.n + '/' + p.of].filter(Boolean).join(' · ');
-  return '<button class="bkp ' + cls + '" data-act="bktap" data-v="' + esc(n) + '" aria-pressed="' + (on || ab) + '"' + (d && d.abs ? ' aria-disabled="true"' : '') + '>' + nm(n) + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</button>';
+  const sm = mvd ? d.label + ' · ' + L.seatOf[k] + ' 옮김' : d ? (L.st[k] === 'del' ? '뺄 예정' : d.label + (d.seat ? ' · ' + d.seat : '')) : ab ? '결석' : mySeat ? mySeat : [pv && pv.label, p && p.n + '/' + p.of].filter(Boolean).join(' · ');
+  return '<button class="bkp ' + cls + '" data-act="bktap" data-v="' + esc(n) + '" aria-pressed="' + (on || ab || mvd) + '"' + (d && d.abs ? ' aria-disabled="true"' : '') + '>' + nm(n) + (sm ? '<small>' + esc(sm) + '</small>' : '') + '</button>';
 }
 function bkSeats(L) {   // 1213-8 자리 알약 = 일반 입력과 같은 선택지 + 오늘 이미 적힌 분의 자리 중 선택지에 없는 값
   const out = [], seen = new Set(), add = x => { const n = norm(x), k = nameKey(n); if (k && !seen.has(k)) { seen.add(k); out.push({ k, n }); } };
@@ -7098,8 +7099,8 @@ function bkMapDef(rows) { return Math.max(BK_MAP_MIN, Math.min(260, bkMapFull(ro
 function bkMapH(rows) { const h = +saved().bulkSeatMapH; return Math.max(BK_MAP_MIN, Math.min(bkMapMax(), h > 0 ? h : bkMapDef(rows))); }   // 이 기기에만(계정 CFG_FIELDS ✗)
 function bkSeatCounts(L) {   // 자리별 이미 적힌 인원(결석 제외) · 체크 중 인원
   const o = {}, at = k => (o[k] = o[k] || { d: 0, m: 0 });
-  Object.keys((L._c && L._c.done) || {}).forEach(k => { const d = L._c.done[k]; if (d && !d.abs && d.seat) at(nameKey(d.seat)).d++; });
-  Object.keys(L.seatOf || {}).forEach(k => { if (L.st[k] === 'me' && L.seatOf[k]) at(nameKey(L.seatOf[k])).m++; });
+  Object.keys((L._c && L._c.done) || {}).forEach(k => { const d = L._c.done[k]; if (d && !d.abs && d.seat && L.st[k] !== 'mv') at(nameKey(d.seat)).d++; });   // 1213-12 옮기는 분은 기존 자리 '이미' 에서 빠지고 새 자리 '체크' 에 듦
+  Object.keys(L.seatOf || {}).forEach(k => { if ((L.st[k] === 'me' || L.st[k] === 'mv') && L.seatOf[k]) at(nameKey(L.seatOf[k])).m++; });
   return o;
 }
 function bkMapOn(L) { const ss = bkSeats(L); return !!ss.length && seatView(saved().seats, ss.map(x => x.n)).items.length > 0; }   // 1213-11 MAP 핀을 보일지(배치가 없으면 핀 · 맵 없음)
@@ -7157,7 +7158,7 @@ function lBulk(L) {
     '<div class="bkdt"><button class="ic" data-act="bkday" data-v="-1" aria-label="앞 날">' + IC.l + '</button><b>' + esc(dayLabel(L.d)) + '</b><button class="ic" data-act="bkday" data-v="1" aria-label="다음 날"' + (L.d >= t ? ' disabled' : '') + '>' + IC.r + '</button>' + (bkMapOn(L) ? '<button class="bkmapgo" data-act="bkseatmap" aria-label="MAP" aria-expanded="' + (saved().bulkSeatMap === true) + '">' + IC.mappin + '</button>' : '') + '</div>' +
     '<div class="bksvc" role="group" aria-label="예배">' + BULK_KINDS.map(x => '<button data-act="bkkind" data-v="' + x[0] + '" aria-pressed="' + (L.k === x[0]) + '"' + (bulkDayOk(L.d, x[0]) ? '' : ' class="off"') + '>' + x[1] + '</button>').join('') + '</div>' +
     bkSeatHtml(L) +
-    '<div class="bkcnt"><span>새로 <b>' + c.picked.length + '</b>' + (c.absPick.length ? ' · 결석 <b>' + c.absPick.length + '</b>' : '') + ' · 이미 <b>' + nDone + '</b> / ' + c.names.length + '명</span><span class="bkbt"><button data-act="bknb" aria-pressed="' + bulkNoBusanOn() + '">부산 제외</button><button data-act="bkdtop" aria-pressed="' + bulkDoneTopOn() + '">출석 위로</button>' + (L.k === 'date' ? '' : '<button data-act="bktop" aria-pressed="' + bulkTopOn() + '">자주 온 분 위로</button>') + '</span></div>' +
+    '<div class="bkcnt"><span>새로 <b>' + c.picked.length + '</b>' + (c.mv.length ? ' · 옮김 <b>' + c.mv.length + '</b>' : '') + (c.absPick.length ? ' · 결석 <b>' + c.absPick.length + '</b>' : '') + ' · 이미 <b>' + nDone + '</b> / ' + c.names.length + '명</span><span class="bkbt"><button data-act="bknb" aria-pressed="' + bulkNoBusanOn() + '">부산 제외</button><button data-act="bkdtop" aria-pressed="' + bulkDoneTopOn() + '">출석 위로</button>' + (L.k === 'date' ? '' : '<button data-act="bktop" aria-pressed="' + bulkTopOn() + '">자주 온 분 위로</button>') + '</span></div>' +
     '<div class="bksrch"><input data-f="bkq" type="search" placeholder="이름 찾기" value="' + esc(L.q) + '" autocomplete="off">' + (L.q ? '<button class="bkx" data-act="bkclr" aria-label="찾기 지우기">' + IC.x + '</button>' : '') + '</div>' +
     '<div class="bkjump">' + BK_JUMP.split('').map(x => '<button data-act="bkjump" data-v="' + x + '"' + (have.has(x) ? '' : ' disabled') + '>' + x + '</button>').join('') + '</div></div>';
   const shut = saved().bulkDnFold === true;   // 1212 6-1 '이미 적힌 분' 접기 — 이 기기에만(계정 CFG_FIELDS ✗)
@@ -7174,7 +7175,7 @@ function lBulk(L) {
   else if (!Object.keys(c.pre).length && bulkWin() !== 'off' && bulkTopOn()) h += '<p class="muted bkhint">지난 기간 이 예배 기록이 없어 \'자주 온 분\' 모음이 없습니다.</p>';
   if (L.seatIn) h += '<p class="muted bkhint">새로 체크하는 분은 ' + esc(L.seatIn) + ' 자리로 저장됩니다.</p>';
   h += '<p class="muted bkhint">이름을 누르면 출석 · 길게 누르거나 오른쪽 단추(우클릭)를 누르면 결석입니다.<br>알약 위를 좌우로 끌면 한꺼번에 출석(이미 적힌 분은 빼기 · 되돌리기) · 길게 누른 채 끌면 한꺼번에 결석입니다.</p>';
-  const n = c.picked.length, a = c.absPick.length, m = c.del.length, lab = [n ? n + '명 출석 저장' : '', a ? a + '명 결석 저장' : '', m ? m + '명 빼기' : ''].filter(Boolean).join(' · ');
+  const n = c.picked.length, a = c.absPick.length, m = c.del.length, mo = c.mv.length, lab = [n ? n + '명 출석 저장' : '', mo ? mo + '명 자리 옮김' : '', a ? a + '명 결석 저장' : '', m ? m + '명 빼기' : ''].filter(Boolean).join(' · ');
   return h + '</div><div class="ph-foot"><button class="btn pri" data-act="bksave"' + (n || a || m ? '' : ' disabled') + '>' + (lab || '이름을 눌러 체크') + '</button></div>';
 }
 function bkAddHtml(L) {   // 1206-E6 찾는 이름이 어디에도 없으면 '+ ○○ 추가' — 누르면 '내가 누름' · 저장 때 성도 탭에도 그분 줄
@@ -7214,8 +7215,9 @@ function bulkAct(a, v, b) {
     if (Date.now() - BK.eat < 600) return;   // 문지르기 · 길게 누름 끝의 누름
     const k = nameKey(v), c = L._c || bulkCalc(L), d = c.done[k];
     if (d && d.abs) { toast(v + ' 님은\n이 날 결석으로 적혀 있습니다\n결석은 출석 탭에서 고쳐 주세요', 3000); return; }
-    L.st[k] = bulkTap(k, {}, L.st, c.done); bkDirty(L);
-    const clr = L.st[k] === 'me' && bkClearQ(L); render(); if (clr) bkFocusQ(); return;   // 1206-E4 이미 출석 = 뺄 예정 · 1213-4 찾기 결과에서 골라 출석 체크하면 찾기 칸을 비워 다음 이름을 바로 찾게
+    L.st[k] = bulkTap(k, {}, L.st, c.done, L.seatIn); if (!L.st[k]) delete L.st[k]; bkDirty(L);
+    if (L.st[k] === 'mv') { L.seatOf = L.seatOf || {}; L.seatOf[k] = L.seatIn; } else if (c.done[k]) delete (L.seatOf || {})[k];   // 1213-12 옮김은 누른 때의 자리로 고정
+    const clr = (L.st[k] === 'me' || L.st[k] === 'mv') && bkClearQ(L); render(); if (clr) bkFocusQ(); return;   // 1206-E4 이미 출석 = 뺄 예정 · 1213-4 찾기 결과에서 골라 출석 체크하면 찾기 칸을 비워 다음 이름을 바로 찾게
   }
   if (a === 'bkall') {   // 1212 6-4 '지난번 · 자주 온 순' 전체 선택 · 모두 눌려 있으면 모두 풀기(결석으로 눌린 분은 건드리지 않음)
     const c = L._c || bulkCalc(L), t = bulkTop(c.names, c.pre, c.done).filter(n => L.st[nameKey(n)] !== 'abs'), all = t.length && t.every(n => L.st[nameKey(n)] === 'me');
@@ -7267,10 +7269,12 @@ function bulkAct(a, v, b) {
 }
 async function bulkSave(L) {   // 1206-E4 더하기 · 빼기를 한 번에 — 시트를 한 번 읽고, 빼기(아래 줄부터) → 더하기
   if (!(await waitData())) return;
-  const c = bulkCalc(L); if (!c.picked.length && !c.absPick.length && !c.del.length) return;
+  const c = bulkCalc(L); if (!c.picked.length && !c.absPick.length && !c.del.length && !c.mv.length) return;
   const s = saved().sheet, { v } = await attTab(s), all = attParseAll(v);   // 쓰기 직전 시트를 다시 읽어 그사이 적힌 분을 한 번 더 거른다
   const pres = attAlias(all.filter(a => !a.abs), DATA.alias), abss = attAlias(all.filter(a => a.abs), DATA.alias);
-  const pl = bulkPlan(c.picked, L.d, L.k, pres, abss, ATTO().svc, undefined, L.seatOf), dl = bulkDelAll(pres, c.del, L.d, L.k);
+  const pl = bulkPlan(c.picked.concat(c.mv), L.d, L.k, pres, abss, ATTO().svc, undefined, L.seatOf, c.mv), dl = bulkDelAll(pres, c.del.concat(c.mv), L.d, L.k);
+  const mvK = new Set(c.mv.map(nameKey)), mvBad = new Set(dl.skip.filter(x => x.why !== 'none').map(x => nameKey(x.name)));
+  pl.rows = pl.rows.filter(r => !(mvK.has(nameKey(r.name)) && mvBad.has(nameKey(r.name))));   // 1213-12 옛 줄을 못 빼는 분은 새 줄도 더하지 않음(두 줄이 되지 않게)
   const al = bulkAbsPlan(c.absPick, L.d, L.k, pres, abss, ATTO().svc);   // 1212 결석 — 이미 적힌 분(출석 · 결석)은 빼고 · 출석과 겹치면 막음
   if (pl.over || pl.rows.length + al.rows.length > BULK_MAX) { toast('한 번에 ' + BULK_MAX + '명까지 적습니다\n지금 ' + (pl.rows.length + al.rows.length) + '명 — 나눠 저장해 주세요'); return; }
   if (dl.over) { toast('한 번에 ' + BULK_MAX + '줄까지 뺍니다\n나눠 저장해 주세요'); return; }
@@ -7291,10 +7295,13 @@ async function bulkSave(L) {   // 1206-E4 더하기 · 빼기를 한 번에 — 
   L.st = {}; L.dirty = false;
   await loadData(true);
   const skip = dl.skip.filter(x => x.why !== 'none'), lines = [what];
-  if (pl.rows.length) lines.push(pl.rows.length + '명 출석을 적었습니다');
+  const movedK = new Set(pl.rows.filter(r => mvK.has(nameKey(r.name)) && dl.rows.some(x => nameKey(x.name) === nameKey(r.name))).map(r => nameKey(r.name)));   // 1213-12 빼고 더한 분 = 자리를 옮김
+  if (pl.rows.length - movedK.size) lines.push((pl.rows.length - movedK.size) + '명 출석을 적었습니다');
+  if (movedK.size) lines.push(movedK.size + '명 자리를 옮겼습니다');
   if (al.rows.length) lines.push(al.rows.length + '명 결석을 적었습니다');
   if (al.skip.length) lines.push(al.skip.map(x => x.name).join(', ') + ' 님은 그사이 적혀 있어 결석을 뺐습니다');
-  if (cur.length) lines.push(new Set(dl.rows.map(r => r.name)).size + '명 출석을 뺐습니다');
+  const nDel = new Set(dl.rows.map(r => nameKey(r.name)).filter(k => !movedK.has(k))).size;
+  if (cur.length && nDel) lines.push(nDel + '명 출석을 뺐습니다');
   if (pp && pp.names.length) lines.push(pp.names.join(', ') + ' 님을 성도 탭에도 더했습니다');
   if (pnote) lines.push(pnote);
   if (pl.skip.length) lines.push(pl.skip.length + '명은 그사이 적혀 있어 뺐습니다');
