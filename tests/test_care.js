@@ -2063,13 +2063,13 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(74) 날짜만 결석 — 그날 같은 분 출석이 있으면 막음(예배 칸 비면 그날 하루)', [R2.rows.length, R2.skip.map(x => x.name)], [0, ['가온']]);
   const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
   sc.eq('(74) 화면: 미리 눌러 두지 않음(bulkTap 에 빈 pre) · 전체 선택 네모 · 접기는 이 기기에만 · 알약 touch-action:pan-y · 길게 누름 0.45초 · 우클릭 결석 · 찾기는 nameHit',
-    [/L\.st\[k\] = bulkTap\(k, \{\}, L\.st, c\.done\)/.test(UI), /data-act="bkall"/.test(UI), /save\(\{ \[key \|\| 'bulkDnFold'\]: shut \}\)/.test(UI), /\.bkp\{[^}]*touch-action:pan-y/.test(HTML), /const BK_HOLD = 450/.test(UI), /document\.addEventListener\('contextmenu'[\s\S]{0,400}bkAbsToggle/.test(UI), /nameHit\(n, L\.q\)/.test(UI), /CFG_FIELDS[^;]*bulkDnFold/.test(UI)],
+    [/L\.st\[k\] = bulkTap\(k, \{\}, L\.st, c\.done, L\.seatIn\)/.test(UI), /data-act="bkall"/.test(UI), /save\(\{ \[key \|\| 'bulkDnFold'\]: shut \}\)/.test(UI), /\.bkp\{[^}]*touch-action:pan-y/.test(HTML), /const BK_HOLD = 450/.test(UI), /document\.addEventListener\('contextmenu'[\s\S]{0,400}bkAbsToggle/.test(UI), /nameHit\(n, L\.q\)/.test(UI), /CFG_FIELDS[^;]*bulkDnFold/.test(UI)],
     [true, true, true, true, true, true, true, false]);
   sc.eq('(74) 1213-3 쓸기 — 이미 적힌 출석도 뺄 예정 켜고 풀기 · 결석으로 적힌 분 · 결석 브러시는 제외 · 건너뛰던 done 검사 없음',
     [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /!c \|\| c\.done\[k\] \|\| topLayer\(\) !== L\) return;/.test(UI)],
     [true, true, true, true, true]);
   sc.eq('(74) 1213-4 찾기 결과에서 고르면 찾기 칸 자동 초기화 — 누르기 · 없는 이름 추가 · 체크 방향 쓸기, 커서는 찾기 칸에',
-    [/const clr = L\.st\[k\] === 'me' && bkClearQ\(L\); render\(\); if \(clr\) bkFocusQ\(\);/.test(UI), /L\.st\[k\] = 'me'; bkDirty\(L\); const clr = bkClearQ\(L\);/.test(UI), /B\.mode === 'me' && B\.v && bkClearQ\(B\.L\)/.test(UI), /function bkClearQ\(L\) \{ if \(!L\.q\) return false; L\.q = ''; return true; \}/.test(UI)],
+    [/const clr = \(L\.st\[k\] === 'me' \|\| L\.st\[k\] === 'mv'\) && bkClearQ\(L\); render\(\); if \(clr\) bkFocusQ\(\);/.test(UI), /L\.st\[k\] = 'me'; bkDirty\(L\); const clr = bkClearQ\(L\);/.test(UI), /B\.mode === 'me' && B\.v && bkClearQ\(B\.L\)/.test(UI), /function bkClearQ\(L\) \{ if \(!L\.q\) return false; L\.q = ''; return true; \}/.test(UI)],
     [true, true, true, true]);
   sc.eq('(74) 1213-9 찾기 결과 · \'+ 추가\' 첫 누름에 자판을 안 내림 — TAP_PICK 에 bktap · bkadd, 뗄 때 칸을 안 풂, 쓸기 · 길게 누름이 선 누름은 click 을 안 보냄',
     [/const TAP_PICK = [^\n]*\[data-act="bktap"\],\[data-act="bkadd"\]/.test(UI), /if \(BK\.brush\) return;[^\n]*\n\s*TP\.eat = Date\.now\(\); b\.click\(\);/.test(UI), /if \(b\.dataset\.act !== 'abpick' && b\.dataset\.act !== 'bktap' && b\.dataset\.act !== 'bkadd'\) \{ const ae/.test(UI)],
@@ -2105,8 +2105,22 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
       [dn['가온'].seat, dn['나래'].seat, dn['다솜'].seat, P1.rows.map(r => r.seat), P2.rows.map(r => r.seat)], ['앞자리', '', '', ['앞자리', ''], ['']]);
     sc.eq('(74) 1213-8 자리만 적힌 줄은 simple · 언제 왔나 · 메모는 detail', [A.bulkSimple({ seat: '앞자리' }), A.bulkSimple({ seat: '앞자리', memo: '글' }), A.bulkSimple({ from: '집' })], [true, false, false]);
     sc.eq('(74) 1213-8 화면: 자리 줄 · bkseat · 검색 중 거르지 않음 · 결석에는 자리 안 붙음 · 저장에 seatOf',
-      [/class="bksvc bkseat"/.test(UI), /a === 'bkseat'/.test(UI), /const sf = !nameKey\(L\.q\) && L\.seatF/.test(UI), /L\.seatOf\[k\] = L\.seatIn/.test(UI), /bulkPlan\(c\.picked, L\.d, L\.k, pres, abss, ATTO\(\)\.svc, undefined, L\.seatOf\)/.test(UI), /svc: r\.svc, seat: r\.seat/.test(UI)],
+      [/class="bksvc bkseat"/.test(UI), /a === 'bkseat'/.test(UI), /const sf = !nameKey\(L\.q\) && L\.seatF/.test(UI), /L\.seatOf\[k\] = L\.seatIn/.test(UI), /bulkPlan\(c\.picked\.concat\(c\.mv\), L\.d, L\.k, pres, abss, ATTO\(\)\.svc, undefined, L\.seatOf, c\.mv\)/.test(UI), /svc: r\.svc, seat: r\.seat/.test(UI)],
       [true, true, true, true, true, true]);
+  }
+  {   // (75) 1213-12 이미 다른 자리로 적힌 분 — 고른 자리로 옮김(mv)
+    const D2 = { 마루: { name: '마루', abs: false, seat: '앞자리' }, 보람: { name: '보람', abs: true, seat: '' }, 나무: { name: '나무', abs: false, seat: '' } };
+    const cyc = (k, seat) => { const o = []; let s = {}; for (let i = 0; i < 3; i++) { const v = A.bulkTap(k, {}, s, D2, seat); o.push(v); s = v ? { [k]: v } : {}; } return o; };
+    sc.eq('(75) 순환 — 다른 자리를 골랐으면 del → mv → 없음 · 자리 없음 · 같은 자리 · 자리 비던 분은 del → 없음(자리를 골랐으면 mv)',
+      [cyc('마루', '뒷자리'), cyc('마루', ''), cyc('마루', ' 앞자리 '), A.bulkTap('나무', {}, { 나무: 'del' }, D2, '앞자리'), A.bulkTap('보람', {}, {}, D2, '뒷자리')],
+      [['del', 'mv', undefined], ['del', undefined, 'del'], ['del', undefined, 'del'], 'mv', undefined]);
+    const pr = [{ id: 'a1', date: '2026-12-13', name: '마루', svc: '주일 2부', seat: '앞자리' }, { id: 'a2', date: '2026-12-13', name: '나래', svc: '주일 2부' }];
+    const P = A.bulkPlan(['마루', '나래', '라온'], '2026-12-13', 'sun', pr, [], [], undefined, { 마루: '뒷자리', 라온: '앞자리' }, ['마루']);
+    const P0 = A.bulkPlan(['마루'], '2026-12-13', 'sun', pr, [], [], undefined, { 마루: '뒷자리' });
+    sc.eq('(75) bulkPlan — mv 분은 이미 적혀 있어도 새 자리 줄 · 아닌 분은 그대로 건너뜀', [P.rows.map(r => r.name + ':' + r.seat), P.skip.map(x => x.name), P0.rows.length], [['마루:뒷자리', '라온:앞자리'], ['나래'], 0]);
+    sc.eq('(75) 화면: 누름이 seatIn 을 넘기고 mv 때 seatOf 고정 · 자리 셈 · 저장 단추',
+      [/L\.seatOf\[k\] = L\.seatIn; \} else if \(c\.done\[k\]\)/.test(UI), /L\.st\[k\] !== 'mv'\) at\(nameKey\(d\.seat\)\)\.d\+\+/.test(UI), /dl = bulkDelAll\(pres, c\.del\.concat\(c\.mv\)/.test(UI), /\.bkp\.me\{/.test(HTML)],
+      [true, true, true, true]);
   }
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
 }
