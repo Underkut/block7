@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1213-8 — 부산 출석 입력 판 이전 날짜 꺽쇠가 앞날로 열린 판에서 막히던 것을 고침 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1214-1 — 교통 판 카톡 글(미래 두 달 일정) · 교통편 관리 안전 시간 설정 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -593,6 +593,11 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:22px;background
 /* 판이 열린 동안 뒤 화면 잠금(pageLock) — 보던 자리만큼 body 를 위로 올려 고정 */
 html.plock body{position:fixed;left:0;right:0;width:100%}
 .phead b{text-align:center;font-weight:500;font-size:16px}
+.phead.kt{grid-template-columns:auto 1fr 36px}   /* 교통 판 머리(1214-1): ‹ 오른쪽에 '카톡 글' 단추(관리자만) */
+.phead .ktleft{display:flex;align-items:center;gap:2px}
+.phead .ktbtn{border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500;color:var(--tx);background:var(--paper);white-space:nowrap}
+.tsafe{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:6px}   /* 교통편 관리 안전 시간(1214-1) */
+.tsafe .tsh{display:flex;align-items:baseline;gap:8px}.tsafe .tsh b{font-size:14px}.tsafe .tsh .tot{margin-left:auto;font-weight:600;font-variant-numeric:tabular-nums}
 .phead .sub{display:block;text-align:center;font-size:12px;color:var(--tx3);font-weight:400}
 .modal-x svg{width:18px;height:18px;stroke-width:1.8}
 .pbody{display:grid;gap:14px;padding-bottom:6px}
@@ -1658,7 +1663,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1213-8';
+const APP_VERSION = 'v. 26-1214-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -2188,7 +2193,78 @@ const ARRIVE_H = 4;   // 교통편 이름을 모르거나 비었을 때(옛 기�
 // 교통편별 이동 시간(분, 1212 HB) — 도착 = 출발 + 이동. 여유 30분은 모임마다 pad. KTX = 기차 2.5 + 택시 1 · 버스 = 5 + 택시 1 · 자차 5. 바뀌면 이 표 하나만
 const ARRIVE_BY = [{ k: 'KTX', min: 210, re: /KTX|SRT|기차|열차|철도|train/i }, { k: '버스', min: 360, re: /버스|bus/i }, { k: '자차', min: 300, re: /자차|자가용|내 ?차/ }];
 const arriveHow = (mode) => ARRIVE_BY.find(x => x.re.test(String(mode || ''))) || null;
-const arriveMin = (mode) => { const x = arriveHow(mode); return x ? x.min : ARRIVE_H * 60; };
+/* ---- 교통 안전 시간 설정 (1214-1, HB 12/14) ----
+   교통편 관리에서 KTX · 자차 · 버스마다 이동 · 택시 · 여유(분)를 정한다. 기본값 = 지금까지의 값
+   (KTX 150+60+30=240 · 자차 300+0+30=330 · 버스 300+60+30=390)이라 설정이 없으면 옛 동작 그대로.
+   저장은 책의 새 목록 trvs 한 줄(id 'w', pnw 와 같은 결 — 낡은 앱이 안 쓰는 열쇠라 남고 WRITE_FIELD 그대로). HB 만 쓴다.
+   ⚠️ 여유 이중 계산 금지: 도착 = 출발 + (이동+택시)만. 여유는 모임 pad(기본 30)가 이미 세므로,
+   점검에서는 pad 에 (설정 여유 − 30)만 더한다 — 기본 30이면 옛 셈과 같고, 여유를 늘리면 그만큼 일찍 와야 한다. */
+const TRV_SAFE_DEF = { ktx: { travel: 150, taxi: 60, buffer: 30 }, car: { travel: 300, taxi: 0, buffer: 30 }, bus: { travel: 300, taxi: 60, buffer: 30 } };
+const TRV_SAFE_KEYS = ['ktx', 'car', 'bus'];
+const TRV_SAFE_NAME = { ktx: 'KTX', car: '자차', bus: '버스' };
+const trvMinOk = (x, fb, zero) => { x = Math.round(Number(x)); return isFinite(x) && x >= (zero ? 0 : 1) && x <= 1440 ? x : fb; };
+function normTrvs(o) {
+  if (!o || typeof o !== 'object' || o.id !== 'w') return null;
+  const b = base(o); if (b.del) return b;
+  for (const k of TRV_SAFE_KEYS) { const r = o[k] && typeof o[k] === 'object' ? o[k] : {}, d = TRV_SAFE_DEF[k];
+    b[k] = { travel: trvMinOk(r.travel, d.travel, false), taxi: trvMinOk(r.taxi, d.taxi, true), buffer: trvMinOk(r.buffer, d.buffer, true) }; }
+  return b;
+}
+// 지금 설정 — 저장된 줄이 없으면 기본값(깊은 사본이라 고쳐도 기본값이 안 바뀜)
+function trvSafe(book) {
+  const r = ((book && book.trvs) || []).find(x => x.id === 'w' && !x.del), out = {};
+  for (const k of TRV_SAFE_KEYS) out[k] = r && r[k] ? { travel: r[k].travel, taxi: r[k].taxi, buffer: r[k].buffer } : { ...TRV_SAFE_DEF[k] };
+  return out;
+}
+const trvSafeTotal = (c) => c.travel + c.taxi + c.buffer;
+// 설정 저장(HB) — 같은 값이면 false. 이상한 값은 기본값으로 다듬어 넣는다(normTrvs)
+function trvSafePut(book, cfg, by, now) {
+  if (!book.trvs) book.trvs = [];
+  const n = normTrvs(Object.assign({ id: 'w' }, cfg)), cur = trvSafe(book);
+  if (TRV_SAFE_KEYS.every(k => ['travel', 'taxi', 'buffer'].every(f => n[k][f] === cur[k][f]))) return false;
+  return put(book, 'trvs', { id: 'w', ktx: n.ktx, car: n.car, bus: n.bus }, by, now);
+}
+// 교통편 이름 → 설정 열쇠(ktx · car · bus) · 모르면 ''
+const trvSafeKey = (mode) => { const x = arriveHow(mode); return x ? { KTX: 'ktx', '버스': 'bus', '자차': 'car' }[x.k] : ''; };
+// 도착까지 걸리는 분 = 이동 + 택시(여유는 여기 넣지 않음 — 위 ⚠️). 모르는 이름은 옛 4시간
+const arriveMin = (mode, book) => { const k = trvSafeKey(mode); if (!k) return ARRIVE_H * 60; const c = trvSafe(book)[k]; return c.travel + c.taxi; };
+// 그 교통편의 여유(분) — 모르는 이름은 기본 30
+const arriveBuf = (mode, book) => { const k = trvSafeKey(mode); return k ? trvSafe(book)[k].buffer : SAT_PAD; };
+/* ---- 교통 확인 카톡 글 (1214-1, HB 12/14) ----
+   관리자가 교통 판에서 복사해 교역자에게 보내는 문구. 그 화면의 일정만이 아니라 오늘부터 달력 기준
+   두 달 이내(진행 중 포함) 그 교역자의 모든 부산 일정. 날짜 M/D-D · 달 걸치면 M/D-M/D, 요일은 붙여 씀.
+   기차 = 기차표 · 버스 = 버스표 · 자차 = 자차 이동 · 교통 미정 = 교통편 미정 · 그 밖 이름은 그대로. */
+function trvKtRange(ds) {
+  const a = ds[0], b = ds[ds.length - 1], dow = ds.map(d => DOW[dowOf(d)]).join('');
+  const md = (d) => +d.slice(5, 7) + '/' + +d.slice(8);
+  const dt = a === b ? md(a) : a.slice(0, 7) === b.slice(0, 7) ? md(a) + '-' + +b.slice(8) : md(a) + '-' + md(b);
+  return dt + ' ' + dow;
+}
+function trvKtLabel(mode) {
+  const k = trvSafeKey(mode);
+  if (k === 'ktx') return '기차표'; if (k === 'bus') return '버스표'; if (k === 'car') return '자차 이동';
+  return String(mode || '').trim() || '교통편 미정';
+}
+// → { text, n } · 두 달 안에 일정이 없으면 n = 0, text = ''
+function trvKtMsg(book, pid, today) {
+  if (!pid || !isYmd(today)) return { text: '', n: 0 };
+  const ym = addMonths(today.slice(0, 7), 2), end0 = ym + '-' + today.slice(8), end = end0 > ymEnd(ym) ? ymEnd(ym) : end0;
+  const rows = live(book && book.visits).filter(v => (v.who || []).includes(pid))
+    .map(v => { const ds = stayDates(v); return { ds, v }; })
+    .filter(x => x.ds.length && x.ds[x.ds.length - 1] >= today && x.ds[0] <= end)
+    .sort((a, b) => (a.ds[0] < b.ds[0] ? -1 : 1));
+  if (!rows.length) return { text: '', n: 0 };
+  const parts = rows.map(({ ds, v }) => { const dn = (v.travel || []).find(t => t.dir === 'down' && String(t.mode || '').trim()), up = (v.travel || []).find(t => t.dir === 'up' && String(t.mode || '').trim());
+    return { label: trvKtLabel(dn ? dn.mode : up ? up.mode : ''), key: trvSafeKey(dn ? dn.mode : up ? up.mode : ''), txt: trvKtRange(ds) }; });
+  const detail = parts.map(x => x.txt + ' ' + x.label).join(', ');
+  const allTicket = parts.every(x => x.key === 'ktx' || x.key === 'bus'), allCar = parts.every(x => x.key === 'car');
+  const hasUnknown = parts.some(x => x.label === '교통편 미정');
+  const text = allTicket ? `부산 ${detail} ${parts.length === 1 ? '샀지요~?' : '다 샀지요~?'}`
+    : allCar ? `부산 ${detail} 준비되셨지요~?`
+    : hasUnknown ? `부산 ${detail}. 미정 일정의 교통편을 확인 부탁드려요~`
+    : `부산 ${detail} 모두 확인하셨지요~?`;
+  return { text, n: parts.length };
+}
 const arriveBasis = (ar) => '출발 + ' + arriveHText(ar.mv) + (ar.how ? '(' + ar.how + ')' : '');   // 화면 글 — 도착을 어떻게 셌나
 function arriveHText(min) { const h = Math.floor(min / 60), m = min % 60; return m ? h + '시간 ' + m + '분' : h + '시간'; }
 const SAT_PAD = 30;   // 모임 시작 몇 분 전까지는 와 있어야 하나 — 처음 값(모임마다 고침)
@@ -2471,14 +2547,14 @@ function satEdit(book, id, patch, by, now) {
 }
 // 내려가는 교통편으로 센 도착 — { abs(분, 날 수 × 1440 + 분), date, t('HH:MM'), dep('토 14:38') } · 시각이 적힌 내려감이 없으면 null.
 //   교통편 시각 글: '토 14:38' (요일 + 시각) · 요일이 없으면 머무는 첫날 · '주일' 도 읽는다. 내려감이 여럿이면 가장 이른 도착(먼저 닿는 분이 맡는다)
-function arriveOf(v) {
+function arriveOf(v, book) {
   const ds = stayDates(v); let best = null;
   for (const t of (v && v.travel) || []) {
     if (t.dir !== 'down') continue;
     const m = /^(주일|[일월화수목금토])?\s*(\d{1,2}):(\d\d)/.exec(String(t.time || '').trim()); if (!m || +m[2] > 23 || +m[3] > 59) continue;
     const ch = m[1] === '주일' ? '일' : m[1], date = ch ? addDays(v.date, dayOff(v.date, ch)) : ds[0];
-    const mv = arriveMin(t.mode), abs = dayNum(date) * 1440 + +m[2] * 60 + +m[3] + mv;
-    if (!best || abs < best.abs) best = { abs, mv, how: (arriveHow(t.mode) || {}).k || '', dep: (ch ? ch + ' ' : '') + String(+m[2]).padStart(2, '0') + ':' + m[3] };
+    const mv = arriveMin(t.mode, book), abs = dayNum(date) * 1440 + +m[2] * 60 + +m[3] + mv;
+    if (!best || abs < best.abs) best = { abs, mv, buf: arriveBuf(t.mode, book), how: (arriveHow(t.mode) || {}).k || '', dep: (ch ? ch + ' ' : '') + String(+m[2]).padStart(2, '0') + ':' + m[3] };
   }
   if (!best) return null;
   const dn = Math.floor(best.abs / 1440), mm = best.abs - dn * 1440;
@@ -2508,8 +2584,8 @@ function satAsk(m, staff) {
 // 그 부산 일정의 토요 모임 판단 — 모임마다 { m, sat, need(늦지 않으려면 이 시각까지), late, rec, done } · 도착을 모르면 late 는 null(짐작하지 않음)
 function satCheck(book, v) {
   const sat = satDayOf(v); if (!sat) return { sat: '', arrive: null, rows: [] };
-  const ar = arriveOf(v);
-  const rows = satList(book).map(m => { const need = dayNum(sat) * 1440 + hmMin(m.t) - m.pad, rec = satRec(book, v.date, m.id);
+  const ar = arriveOf(v, book);
+  const rows = satList(book).map(m => { const need = dayNum(sat) * 1440 + hmMin(m.t) - m.pad - (ar ? ar.buf - SAT_PAD : 0), rec = satRec(book, v.date, m.id);   // 여유는 pad 가 이미 셈 — 설정 여유와 기본 30의 차이만(1214-1)
     return { m, sat, need, late: ar ? ar.abs > need : null, rec, done: satDone(m, rec) }; });
   return { sat, arrive: ar, rows };
 }
@@ -2585,7 +2661,7 @@ function bulOf(book, ym) {
   if (at < 0) { const a = live(book.people).find(p => p.id === set.p); if (!a) return ''; at = ord.filter(p => p.name.localeCompare(a.name, 'ko') < 0).length - 1; }   // 순번에서 빠진 분이면 그 이름 다음 분부터
   return ord[(((at + monthDiff(set.ym, ym)) % ord.length) + ord.length) % ord.length].id;
 }
-const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend, bnos: normBno, bkm: normBkm, sbk: normSbk, pnos: normPno, bnok: normBnok, pnw: normPnw };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②) · bnos = 부산 불가한 날(1130 ⑨-2) · bkm · sbk = 숙소 예약처 목록 · 고른 값(1207-R R4) · pnos · bnok · pnw = 분당 불가한 날 · 부산 '어디까지 봤나' · 분당 받는 기간(1207-R R7)
+const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend, bnos: normBno, bkm: normBkm, sbk: normSbk, pnos: normPno, bnok: normBnok, pnw: normPnw, trvs: normTrvs };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②) · bnos = 부산 불가한 날(1130 ⑨-2) · bkm · sbk = 숙소 예약처 목록 · 고른 값(1207-R R4) · pnos · bnok · pnw = 분당 불가한 날 · 부산 '어디까지 봤나' · 분당 받는 기간(1207-R R7) · trvs = 교통 안전 시간(1214-1)
 function normBook(o) {
   const b = { v: 1, at: num(o && o.at) };
   for (const [k, fn] of Object.entries(LISTS)) {
@@ -10896,7 +10972,7 @@ function satBody(v, d) {
     const memo = f ? `<input class="inp" data-df="recs.${h}.memo" value="${esc(x.memo || '')}" maxlength="300" placeholder="${f.memo ? '메모 — 꼭 적어 주세요 (예: 주일 아침으로)' : '메모 (적지 않아도 됩니다)'}" autocomplete="off" aria-label="${esc(m.name)} 메모">` : '';
     return `<div class="field" data-focus="sat-${h}"><span class="flabel"><b>${esc(m.name)}</b> ${esc(m.t)} · 여유 ${m.pad}분${m.note ? ' · ' + esc(m.note) : ''} ${pill}</span>${chips}${names}${memo}</div>`; }).join('');
   const gone = satNotes(S.book, v).filter(x => x.gone);
-  const trv = sc.sat && d.rows ? trvPartH(v, d, 'down', '내려가는 교통 — 도착 시각은 여기 출발 시각 + 이동 시간으로 셉니다(KTX 3시간 30분 · 버스 6시간 · 자차 5시간 · 그 밖 4시간)', false) : '';
+  const trv = sc.sat && d.rows ? trvPartH(v, d, 'down', '내려가는 교통 — 도착 시각은 여기 출발 시각 + 이동 · 택시 시간으로 셉니다(교통편 관리 안전 시간 설정 · 그 밖 4시간)', false) : '';
   return `<div class="frow">${top}<span class="spacer"></span>${isStaff() ? '' : '<button class="txtbtn" data-vmanage="satm">모임 관리</button>'}</div>
     ${trv}
     ${blocks || '<p class="muted small" style="margin:0">모임 목록이 비어 있습니다 — \'모임 관리\' 에서 더해 주세요.</p>'}
@@ -11185,7 +11261,8 @@ function paneVEdit(v) {
       ${all.filter(c => c !== d.cat && (d.map[c] || '').trim()).map(c => `<p class="small" style="margin:0"><span class="pill">${esc(c)}</span> ${esc(d.map[c])}</p>`).join('')}`;
   } else body = `<div class="field"><label for="df-hot">중요 <span class="muted">— 빨간 글자로 부산 목록 · 표에도 보입니다</span></label><textarea class="inp hot" id="df-hot" data-df="hot" maxlength="1000" style="min-height:90px">${esc(d.hot || '')}</textarea></div>
       <div class="field"><label for="df-note">일반 <span class="muted">— 이 부산 일정을 눌러 들어와야 보입니다</span></label><textarea class="inp" id="df-note" data-df="note" maxlength="1000" style="min-height:120px">${esc(d.note)}</textarea></div>`;   // 메모 중요 · 일반 (1117-Z 5b, HB 11/18)
-  return `<div class="phead"><button class="iconbtn" data-act="vback" aria-label="요약으로">‹</button><b>${VSEC_NAME[ed.sec]}<span class="sub">${mdd(v.date)} · ${esc(dayS(sortDays(v.date, v.days || defaultDays(v.date))))} · 저장을 눌러야 저장됩니다</span></b>${xBtn}</div>
+  const ktBtn = ed.sec === 'travel' && !isStaff() ? `<button class="ktbtn" data-act="trvkt">카톡 글</button>` : '';   // 교통 확인 카톡 글(1214-1) — 관리자만
+  return `<div class="phead${ktBtn ? ' kt' : ''}">${ktBtn ? `<span class="ktleft"><button class="iconbtn" data-act="vback" aria-label="요약으로">‹</button>${ktBtn}</span>` : '<button class="iconbtn" data-act="vback" aria-label="요약으로">‹</button>'}<b>${VSEC_NAME[ed.sec]}<span class="sub">${mdd(v.date)} · ${esc(dayS(sortDays(v.date, v.days || defaultDays(v.date))))} · 저장을 눌러야 저장됩니다</span></b>${xBtn}</div>
   <div class="pbody">${body}</div>
   <div class="pfoot"><button class="btn" data-act="vsave">저장</button></div>`;
 }
@@ -11254,13 +11331,21 @@ function paneManage() {
         <div class="frow"><span class="flabel">같은 곳이면</span><select class="inp" id="mg-merge" style="width:auto;flex:1" aria-label="합칠 숙소"><option value="">합칠 곳 고르기</option>${all.filter(x => x.id !== o.id).map(x => `<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select><button class="btn ghost" data-act="mgmerge">합치기</button></div>` : ''}
       <div class="btnrow"><button class="btn danger" data-act="mgdel">지우기</button><span class="spacer"></span><button class="btn" data-act="mgsave">이름 저장</button></div></div>` : ''}</div>`).join('') + (stay && list.length && cut === list.length ? moreRow : '');
   const stray = type === 'stay' ? strayStays(S.book).filter(x => x.kind === m.kind) : [];
+  // 안전 시간 설정(1214-1) — 교통편 관리 맨 아래. 초안(m.safe)을 5분씩 고치고 '안전 시간 저장' 때 한 번 저장
+  const safeHtml = type !== 'mode' ? '' : (() => { const cfg = m.safe || trvSafe(S.book);
+    const row = (k, f, lb) => `<div class="frow"><span class="flabel">${lb}</span><span class="stepper"><button data-tsafe="${k}.${f}" data-d="-5" aria-label="${TRV_SAFE_NAME[k]} ${lb} 5분 줄이기">−</button><b>${arriveHText(cfg[k][f])}</b><button data-tsafe="${k}.${f}" data-d="5" aria-label="${TRV_SAFE_NAME[k]} ${lb} 5분 늘리기">+</button></span></div>`;
+    return `<div class="field"><span class="flabel">안전 시간 — 토요 모임에 늦는지 점검할 때 씁니다 (이동 + 택시 + 여유)</span>
+    ${TRV_SAFE_KEYS.map(k => `<div class="tsafe"><div class="tsh"><b>${TRV_SAFE_NAME[k]}</b><span class="tot">합계 ${arriveHText(trvSafeTotal(cfg[k]))}</span></div>${row(k, 'travel', '이동시간')}${row(k, 'taxi', '택시시간')}${row(k, 'buffer', '여유시간')}</div>`).join('')}
+    <div class="btnrow"><button class="txtbtn" data-act="tsafedef">기본값으로</button><span class="spacer"></span><button class="btn" data-act="tsafesave">안전 시간 저장</button></div>
+    <p class="note tiny" style="margin:0">도착 = 내려가는 교통편 출발 + 이동 + 택시. 여유는 모임마다 정한 여유(기본 30분)에 설정 여유와의 차이만큼 더해 셉니다 — 기본값이면 지금까지와 같습니다.</p></div>`; })();
   return `<div class="phead"><button class="iconbtn" data-act="vmback" aria-label="뒤로">‹</button><b>${MG_NAME[type]}<span class="sub">누르면 고칩니다 · 손잡이를 끌어 순서${stay ? ' · \'더 보기\' 아래는 접힘' : ''}</span></b>${xBtn}</div>
   <div class="pbody">
     ${type === 'stay' ? `<div class="seg3"><button data-mkind="hotel" aria-pressed="${m.kind === 'hotel'}">호텔</button><button data-mkind="home" aria-pressed="${m.kind === 'home'}">성도님 댁</button></div>` : ''}
     <div id="mglist">${rows || '<p class="muted small">아직 없습니다. 아래에서 더해 주세요.</p>'}</div>
     <div class="minirow"><input class="inp" id="mg-new" placeholder="새로 더하기" maxlength="60" autocomplete="off"><button class="btn ghost" data-act="mgadd">더하기</button></div>
     ${stray.length ? `<div class="field"><span class="flabel">목록에는 없고 지난 기록에만 있는 이름 — 누르면 목록에 넣습니다(넣은 뒤 고치거나 합칠 수 있습니다)</span><div class="toggles">${stray.map((x, i) => `<button class="tg sm" data-mstray="${i}" aria-pressed="false">${esc(x.name)} <span class="muted">${x.c}</span></button>`).join('')}</div></div>` : ''}
-    <p class="note tiny" style="margin:0">${type === 'satm' ? `토요일에 머무는 부산 일정에서 도착(내려가는 교통편 출발 + 이동 시간 — KTX 3시간 30분 · 버스 6시간 · 자차 5시간 · 그 밖 4시간)이 '시작 − 여유' 보다 늦으면 챙길 것 '급함' 에 모임마다 한 줄. 지워도 지난 대처 기록의 글은 남습니다.` : type === 'bkm' ? '숙소 판의 예약처 알약입니다. 이름을 고치면 고른 숙소에도 새 이름으로 보입니다. 지우면 그 예약처를 고른 숙소에서도 빠집니다.' : '이름을 고치면 지난 부산 일정 기록도 같이 바뀝니다. 지워도 지난 기록의 글은 남습니다.'}</p>
+    ${safeHtml}
+    <p class="note tiny" style="margin:0">${type === 'satm' ? `토요일에 머무는 부산 일정에서 도착(내려가는 교통편 출발 + 이동 · 택시 시간 — 교통편 관리 안전 시간 설정 · 그 밖 4시간)이 '시작 − 여유' 보다 늦으면 챙길 것 '급함' 에 모임마다 한 줄. 지워도 지난 대처 기록의 글은 남습니다.` : type === 'bkm' ? '숙소 판의 예약처 알약입니다. 이름을 고치면 고른 숙소에도 새 이름으로 보입니다. 지우면 그 예약처를 고른 숙소에서도 빠집니다.' : '이름을 고치면 지난 부산 일정 기록도 같이 바뀝니다. 지워도 지난 기록의 글은 남습니다.'}</p>
   </div>`;
 }
 /* ---- 숙소 알약: 꾹 눌러 고침 · 꾹 누른 채 끌어 차례 바꾸기 (1116-2 C, HB 11/16) ----
@@ -11385,6 +11470,19 @@ function mgInit() {
   document.addEventListener('pointercancel', e => up(e, true));
 }
 mgInit();
+// 교통 확인 카톡 글 복사(1214-1) — 이 부산 일정의 교역자마다 오늘부터 두 달 이내 모든 부산 일정. 여럿이면 이름 붙여 한 번에
+function trvKtCopy() {
+  const v = curVisit(); if (!v) return true;
+  const pm = peopleMap(S.book), today = todayYmd();
+  const lines = (v.who || []).map(pid => ({ pid, r: trvKtMsg(S.book, pid, today) })).filter(x => x.r.n);
+  if (!lines.length) { toast('앞으로 두 달 이내에\n예정된 부산 일정이 없습니다'); return true; }
+  const tx = lines.map(x => (lines.length > 1 && pm[x.pid] ? pm[x.pid].name + ': ' : '') + x.r.text).join('\n\n');
+  const fall = () => { const ta = document.createElement('textarea'); ta.value = tx; ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch (_) {} ta.remove();
+    toast(ok ? '복사했습니다\n카톡에 붙여 넣으세요' : '자동 복사가 막혔습니다\n' + tx); };
+  try { navigator.clipboard.writeText(tx).then(() => toast('복사했습니다\n카톡에 붙여 넣으세요'), fall); } catch (_) { fall(); }
+  return true;
+}
 // 방문 판 안에서 누른 것 — 처리했으면 true
 function visitClick(t, d) {
   const a = d.act, ed = S.pane.edit, now = Date.now(), by = byNow();
@@ -11394,8 +11492,14 @@ function visitClick(t, d) {
   }
   const dd = ed.d, re = () => { renderPane(); return true; };
   if (a === 'vback') { S.pane.direct = false; closeVEdit(false); return true; }   // ‹ = 요약 판으로 (표에서 바로 열었어도)
+  if (a === 'trvkt') { if (isStaff()) return true; return trvKtCopy(); }   // 교통 확인 카톡 글(1214-1) — 관리자만
   if (ed.manage) { const m = ed.manage, type = m.type;
     if (a === 'vmback') { ed.manage = null; return re(); }
+    if (type === 'mode' && (d.tsafe || a === 'tsafedef' || a === 'tsafesave')) { if (isStaff()) return true;   // 안전 시간(1214-1) — HB 만
+      if (!m.safe) m.safe = trvSafe(S.book);
+      if (d.tsafe) { const [k, f] = d.tsafe.split('.'); if (m.safe[k]) m.safe[k][f] = Math.max(f === 'travel' ? 5 : 0, Math.min(1440, m.safe[k][f] + +d.d)); return re(); }
+      if (a === 'tsafedef') { m.safe = trvSafe(null); return re(); }
+      const ch = trvSafePut(S.book, m.safe, by, now); if (ch) saveBook(); m.safe = trvSafe(S.book); toast(ch ? '안전 시간을 저장했습니다' : '바뀐 것이 없습니다'); return re(); }
     if (d.mkind) { m.kind = d.mkind; m.open = null; return re(); }
     if (type === 'satm') {   // 토요 모임 목록 (1128 D) — 책의 satm 목록 · 지워도 sats 의 지난 기록은 남음
       if (d.mopen) { const o = satList(S.book).find(x => x.id === d.mopen); m.open = m.open === d.mopen ? null : d.mopen; if (o) Object.assign(m, { nm: o.name, t: o.t, pad: o.pad, fix: o.fix.slice(), note: o.note || '' }); return re(); }
@@ -11421,7 +11525,7 @@ function visitClick(t, d) {
       m.open = null; saveBook(); toast(`'${cur.name}' 을 '${tgt ? tgt.name : ''}' 로 합쳤습니다\n지난 부산 일정 ${Math.max(0, n)}건을 바꿨습니다`); return re(); }
     return false;
   }
-  if (d.vmanage) { ed.manage = { type: d.vmanage, kind: dd.kind || 'hotel', open: null, cost: 0 }; renderPane(); const el = $('#pane'); if (el) el.scrollTop = 0; return true; }
+  if (d.vmanage) { ed.manage = { type: d.vmanage, kind: dd.kind || 'hotel', open: null, cost: 0, safe: d.vmanage === 'mode' ? trvSafe(S.book) : null }; renderPane(); const el = $('#pane'); if (el) el.scrollTop = 0; return true; }
   if (a === 'vsave') { saveVEdit(); return true; }
   if (d.dset) { const cur = getPath(dd, d.dset); setPath(dd, d.dset, d.tog && String(cur) === d.v ? '' : d.v);
     if (d.dset === 'kind') { dd.name = ''; dd._new = false; if (d.v !== 'hotel') dd.cost = 0; dd.status = stayStOf(dd.kind, dd.status); } return re(); }
@@ -14206,7 +14310,7 @@ function staffOk(t, d) {
     const ed = S.pane.edit; if (!myVisit(curVisit())) return false;
     if (!ed) return d.vsec === 'stay' || d.vsec === 'travel' || d.vsec === 'meet';   // 모임도 그 방문 교역자가 고친다 (1116-2 B, HB 11/16)
     if (ed.sec === 'stay' && (d.dstep === 'cost' || ['dnofree', 'dnocancel', 'dimg', 'dread', 'dbknew'].includes(d.act) || d.delimg || d.dbk)) return false;   // 금액 · 취소 기한 · 환불 불가 · 예약 화면 · 예약처(1207-R R4)는 HB 전용 (1117-Z 1)
-    return !ed.manage && (ed.sec === 'stay' || ed.sec === 'travel' || ed.sec === 'meet') && d.vmanage === undefined;
+    return !ed.manage && (ed.sec === 'stay' || ed.sec === 'travel' || ed.sec === 'meet') && d.vmanage === undefined && d.act !== 'trvkt' && !d.tsafe;   // 카톡 글 · 안전 시간은 관리자만(1214-1)
   }
   if (t.closest('#pane') && S.pane && (S.pane.kind === 'myavail' || S.pane.kind === 'nob' || S.pane.kind === 'namefmt' || S.pane.kind === 'home' || S.pane.kind === 'alset' || S.pane.kind === 'rpush')) return true;   // 기간 설정(2b)도 자기 계정 것 · 내 알림(B4)도 자기 것(서버 rotapush/{자기 uid})
   if (t.closest('#pane') && S.pane && S.pane.kind === 'slotv') return d.act === 'closepane' || d.act === 'myavail';
