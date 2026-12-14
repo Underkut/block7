@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1214-2 — 교통 카톡 글 양식 편집 · 교통편 고르기 팝업 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1214-3 — 카톡 글 메뉴 버튼 자리 · 교통편별 양식 저장 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -598,7 +598,7 @@ html.plock body{position:fixed;left:0;right:0;width:100%}
 .phead .ktbtn{border:1px solid var(--line2);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500;color:var(--tx);background:var(--paper);white-space:nowrap}
 .ktpop-bg{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px}   /* 카톡 글 팝업(1214-2) */
 .ktpop{background:var(--paper);border-radius:16px;width:100%;max-width:480px;max-height:calc(100dvh - 40px);overflow-y:auto;padding:18px;display:grid;gap:12px;box-shadow:0 16px 44px rgba(0,0,0,.2)}
-.ktmenu{position:fixed;top:calc(env(safe-area-inset-top,0px) + 64px);left:max(14px,env(safe-area-inset-left));background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px;width:190px;display:grid;box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.ktmenu{position:fixed;top:64px;left:14px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:6px;width:190px;display:grid;box-shadow:0 12px 32px rgba(0,0,0,.16)}
 .ktmenu button{display:flex;justify-content:space-between;align-items:center;padding:11px 10px;border-radius:8px;font-size:14px;text-align:left}
 .ktmenu button small{color:var(--tx3);font-size:11px}
 .ktpop h3{margin:0;font-size:16px;font-weight:600}
@@ -1679,7 +1679,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1214-2';
+const APP_VERSION = 'v. 26-1214-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -2224,8 +2224,8 @@ function normTrvs(o) {
   const b = base(o); if (b.del) return b;
   for (const k of TRV_SAFE_KEYS) { const r = o[k] && typeof o[k] === 'object' ? o[k] : {}, d = TRV_SAFE_DEF[k];
     b[k] = { travel: trvMinOk(r.travel, d.travel, false), taxi: trvMinOk(r.taxi, d.taxi, true), buffer: trvMinOk(r.buffer, d.buffer, true) }; }
-  const tp = o.tpl && typeof o.tpl === 'object' ? o.tpl : null;   // 카톡 글 양식(1214-2) — 같은 줄에 함께(HB 만)
-  if (tp && !trvKtTplErr(tp.outer, tp.item)) b.tpl = { outer: String(tp.outer).slice(0, 300), item: String(tp.item).slice(0, 200) };
+  const tp = trvKtTplNorm(o.tpl);   // 카톡 글 양식(1214-2 · 교통편별 1214-3) — 같은 줄에 함께(HB 만)
+  if (tp) b.tpl = tp;
   return b;
 }
 // 지금 설정 — 저장된 줄이 없으면 기본값(깊은 사본이라 고쳐도 기본값이 안 바뀜)
@@ -2240,7 +2240,7 @@ function trvSafePut(book, cfg, by, now) {
   if (!book.trvs) book.trvs = [];
   const n = normTrvs(Object.assign({ id: 'w' }, cfg)), cur = trvSafe(book);
   if (TRV_SAFE_KEYS.every(k => ['travel', 'taxi', 'buffer'].every(f => n[k][f] === cur[k][f]))) return false;
-  const row = { id: 'w', ktx: n.ktx, car: n.car, bus: n.bus }; const tp = trvKtTpl(book); if (tp.saved) row.tpl = tp; return put(book, 'trvs', row, by, now);
+  const row = { id: 'w', ktx: n.ktx, car: n.car, bus: n.bus }; const tp = trvKtTpls(book); if (tp) row.tpl = tp; return put(book, 'trvs', row, by, now);
 }
 // 교통편 이름 → 설정 열쇠(ktx · car · bus) · 모르면 ''
 const trvSafeKey = (mode) => { const x = arriveHow(mode); return x ? { KTX: 'ktx', '버스': 'bus', '자차': 'car' }[x.k] : ''; };
@@ -2251,8 +2251,8 @@ const arriveBuf = (mode, book) => { const k = trvSafeKey(mode); return k ? trvSa
 /* ---- 교통 확인 카톡 글 (1214-1 · 양식 1214-2, HB 12/14) ----
    관리자가 교통 판에서 복사해 교역자에게 보내는 문구. 오늘부터 달력 기준 두 달 이내(진행 중 포함)
    그 교역자의 모든 부산 일정. 교통편은 팝업에서 고른 하나를 모든 항목에 적용한다.
-   양식은 HB 가 편집 — 전체 `부산 {{items}} 다 샀지요~?` · 항목 `{{date}} {{weekday}} {{transport}}` 가 기본.
-   저장은 안전 시간과 같은 책 목록 trvs 한 줄의 tpl(HB 만). 필수 토큰이 빠지면 저장 거부. */
+   양식은 교통편마다 HB 가 편집(1214-3) — 전체 `부산 {{items}} 다 샀지요~?` · 항목 `{{date}} {{weekday}} {{transport}}` 가 기본.
+   저장은 안전 시간과 같은 책 목록 trvs 한 줄의 tpl 교통편별(ktx·bus·car, HB 만). 옛 단일 양식은 셋 모두의 초기값으로 이어받는다. 필수 토큰이 빠지면 저장 거부. */
 const TRV_KT_DEF = { outer: '부산 {{items}} 다 샀지요~?', item: '{{date}} {{weekday}} {{transport}}' };
 const TRV_KT_MODES = [['기차표', 'KTX'], ['버스표', '버스'], ['자차', '자가용']];
 // 양식 검사 — 필수 토큰이 없으면 까닭 글, 있으면 ''
@@ -2262,21 +2262,37 @@ function trvKtTplErr(outer, item) {
   for (const t of ['{{date}}', '{{weekday}}', '{{transport}}']) if (!item.includes(t)) return '항목 양식에 ' + t + ' 가 있어야 합니다';
   return '';
 }
-// 지금 양식 — 저장된 것이 없거나 이상하면 기본값(saved = 저장된 양식인지)
-function trvKtTpl(book) {
+// 교통편 이름 → 양식 열쇠(기차표 ktx · 버스표 bus · 자차 car)
+const trvKtKey = (mode) => ({ '기차표': 'ktx', '버스표': 'bus', '자차': 'car' })[mode] || 'ktx';
+// 저장된 양식 다듬기 — 교통편별 { ktx, bus, car } 만 남기고, 옛 단일 양식 { outer, item } 은 셋 모두의 초기값으로 이어받는다(1214-3)
+function trvKtTplNorm(tp) {
+  if (!tp || typeof tp !== 'object') return null;
+  const one = (x) => x && typeof x === 'object' && !trvKtTplErr(x.outer, x.item)
+    ? { outer: String(x.outer).slice(0, 300), item: String(x.item).slice(0, 200) } : null;
+  const legacy = one(tp); if (legacy) return { ktx: legacy, bus: { ...legacy }, car: { ...legacy } };
+  const out = {}; for (const k of ['ktx', 'bus', 'car']) { const v = one(tp[k]); if (v) out[k] = v; }
+  return Object.keys(out).length ? out : null;
+}
+// 저장된 교통편별 양식 전부 — 없으면 null
+function trvKtTpls(book) {
   const r = ((book && book.trvs) || []).find(x => x.id === 'w' && !x.del);
-  const tp = r && r.tpl && typeof r.tpl === 'object' ? r.tpl : null;
-  if (tp && !trvKtTplErr(tp.outer, tp.item)) return { outer: String(tp.outer), item: String(tp.item), saved: true };
+  return r ? trvKtTplNorm(r.tpl) : null;
+}
+// 지금 양식(그 교통편) — 저장된 것이 없거나 이상하면 기본값(saved = 저장된 양식인지)
+function trvKtTpl(book, mode) {
+  const all = trvKtTpls(book), tp = all && all[trvKtKey(mode)];
+  if (tp) return { ...tp, saved: true };
   return { ...TRV_KT_DEF, saved: false };
 }
-// 양식 저장(HB) — 필수 토큰이 빠지면 { err } 로 거부, 같은 값이면 { same: true }
-function trvKtTplPut(book, outer, item, by, now) {
+// 양식 저장(HB, 그 교통편만) — 필수 토큰이 빠지면 { err } 로 거부, 같은 값이면 { same: true }
+function trvKtTplPut(book, mode, outer, item, by, now) {
   const err = trvKtTplErr(outer, item); if (err) return { err };
   outer = String(outer).slice(0, 300); item = String(item).slice(0, 200);
-  const cur = trvKtTpl(book); if (cur.saved && cur.outer === outer && cur.item === item) return { same: true };
+  const cur = trvKtTpl(book, mode); if (cur.saved && cur.outer === outer && cur.item === item) return { same: true };
   if (!book.trvs) book.trvs = [];
-  const cfg = trvSafe(book);
-  return { ok: put(book, 'trvs', { id: 'w', ktx: cfg.ktx, car: cfg.car, bus: cfg.bus, tpl: { outer, item } }, by, now) };
+  const cfg = trvSafe(book), tpl = trvKtTpls(book) || {};
+  tpl[trvKtKey(mode)] = { outer, item };
+  return { ok: put(book, 'trvs', { id: 'w', ktx: cfg.ktx, car: cfg.car, bus: cfg.bus, tpl }, by, now) };
 }
 function trvKtParts(ds) {
   const a = ds[0], b = ds[ds.length - 1], dow = ds.map(d => DOW[dowOf(d)]).join('');
@@ -11505,16 +11521,19 @@ mgInit();
 // 교통 확인 카톡 글(1214-1 · 흐름 1214-2) — 관리자만: 교통편 고르기 메뉴 → 중앙 팝업(문구 · 연필 수정 · 복사 · 양식 편집)
 function trvKtBuild(mode) {
   const v = curVisit(); if (!v) return { text: '', n: 0 };
-  const pm = peopleMap(S.book), today = todayYmd(), tpl = trvKtTpl(S.book);
+  const pm = peopleMap(S.book), today = todayYmd(), tpl = trvKtTpl(S.book, mode);
   const lines = (v.who || []).map(pid => ({ pid, r: trvKtMsg(S.book, pid, today, mode, tpl) })).filter(x => x.r.n);
   const n = lines.reduce((a, x) => a + x.r.n, 0);
   return { text: lines.map(x => (lines.length > 1 && pm[x.pid] ? pm[x.pid].name + ': ' : '') + x.r.text).join('\n\n'), n };
 }
 function trvKtPopHtml(ed) {
   const kt = ed.kt; if (!kt) return '';
-  if (kt.step === 'menu') return `<div class="ktpop-bg" data-act="trvktclose"><div class="ktmenu" role="menu" aria-label="교통편 고르기">
-    ${TRV_KT_MODES.map(([lb, sub]) => `<button data-act="trvktmode" data-v="${lb}" role="menuitem"><span>${lb}</span><small>${sub}</small></button>`).join('')}</div></div>`;
-  const tpl = trvKtTpl(S.book), none = !kt.n;
+  if (kt.step === 'menu') { const mw = 190, mh = 150, vw = window.innerWidth || 390, vh = window.innerHeight || 700;
+    const x = Math.max(8, Math.min(kt.x || 14, vw - mw - 8));
+    let y = (kt.y || 64) + 6; if (y + mh > vh - 8) y = Math.max(8, (kt.y0 || y) - mh - 6);
+    return `<div class="ktpop-bg" data-act="trvktclose" style="background:transparent;padding:0"><div class="ktmenu" role="menu" aria-label="교통편 고르기" style="left:${x}px;top:${y}px">
+    ${TRV_KT_MODES.map(([lb, sub]) => `<button data-act="trvktmode" data-v="${lb}" role="menuitem"><span>${lb}</span><small>${sub}</small></button>`).join('')}</div></div>`; }
+  const tpl = trvKtTpl(S.book, kt.mode), none = !kt.n;
   const pencil = '<svg viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.5-1 10.8-10.8a2.1 2.1 0 0 0-3-3L5.5 16 4 20Z"/></svg>';
   const copyIc = '<svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v11a2 2 0 0 0 2 2h3"/></svg>';
   return `<div class="ktpop-bg"><section class="ktpop" role="dialog" aria-modal="true" aria-label="카톡 문구">
@@ -11525,7 +11544,7 @@ function trvKtPopHtml(ed) {
     <div class="row2"><span class="sub2">${kt.edit ? '고친 뒤 복사하세요' : '연필을 누르면 고칠 수 있습니다'}</span><span class="spacer"></span>
       <button class="iconb" data-act="trvktedit" aria-label="문구 수정" ${none ? 'disabled' : ''}>${pencil}</button>
       <button class="iconb" data-act="trvktcopy" aria-label="복사" ${none ? 'disabled' : ''}>${copyIc}</button></div>
-    <div class="tpl"><span class="flabel">문구 양식 — 저장하면 다음에도 유지됩니다</span>
+    <div class="tpl"><span class="flabel">${esc(kt.mode)} 양식 — 교통편마다 따로 저장됩니다</span>
       <label>전체 양식<input id="kt-tpl-outer" value="${esc(tpl.outer)}" maxlength="300" autocomplete="off" spellcheck="false"></label>
       <label>항목 양식<input id="kt-tpl-item" value="${esc(tpl.item)}" maxlength="200" autocomplete="off" spellcheck="false"></label>
       <p class="note tiny" style="margin:0">자리 표시자: 전체 {{items}} · 항목 {{date}} {{weekday}} {{transport}}</p>
@@ -11549,7 +11568,7 @@ function visitClick(t, d) {
   const dd = ed.d, re = () => { renderPane(); return true; };
   if (a === 'vback') { S.pane.direct = false; closeVEdit(false); return true; }   // ‹ = 요약 판으로 (표에서 바로 열었어도)
   if (a && a.startsWith('trvkt')) { if (isStaff()) return true;   // 교통 확인 카톡 글(1214-2) — 관리자만
-    if (a === 'trvkt') { ed.kt = { step: 'menu' }; return re(); }
+    if (a === 'trvkt') { const r = t.getBoundingClientRect(); ed.kt = { step: 'menu', x: r.left, y: r.bottom, y0: r.top }; return re(); }
     if (a === 'trvktclose') { if (t.closest('.ktmenu') && !t.closest('[data-act="trvktmode"]') && t.dataset.act !== 'trvktclose') return true; ed.kt = null; return re(); }
     if (a === 'trvktmode') { const b = trvKtBuild(d.v); ed.kt = { step: 'msg', mode: d.v, text: b.text, n: b.n, edit: false }; return re(); }
     const kt = ed.kt; if (!kt || kt.step !== 'msg') return true;
@@ -11558,7 +11577,7 @@ function visitClick(t, d) {
     if (a === 'trvktcopy') { if (!kt.n) return true; trvKtCopyText(cur()); return true; }
     if (a === 'trvkttpldef') { const o = $('#kt-tpl-outer'), i = $('#kt-tpl-item'); if (o) o.value = TRV_KT_DEF.outer; if (i) i.value = TRV_KT_DEF.item; return true; }
     if (a === 'trvkttplsave') { const o = ($('#kt-tpl-outer') || {}).value || '', i = ($('#kt-tpl-item') || {}).value || '';
-      const r = trvKtTplPut(S.book, o, i, by, now);
+      const r = trvKtTplPut(S.book, kt.mode, o, i, by, now);
       if (r.err) { toast('양식을 저장하지 않았습니다\n' + r.err); return true; }
       if (r.ok) saveBook(); const b = trvKtBuild(kt.mode); kt.text = b.text; kt.n = b.n; kt.edit = false;
       toast(r.same ? '바뀐 것이 없습니다' : '양식을 저장했습니다'); return re(); }
