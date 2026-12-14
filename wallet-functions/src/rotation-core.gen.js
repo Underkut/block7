@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1214-2';
+const APP_VERSION = 'v. 26-1214-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -565,8 +565,8 @@ function normTrvs(o) {
   const b = base(o); if (b.del) return b;
   for (const k of TRV_SAFE_KEYS) { const r = o[k] && typeof o[k] === 'object' ? o[k] : {}, d = TRV_SAFE_DEF[k];
     b[k] = { travel: trvMinOk(r.travel, d.travel, false), taxi: trvMinOk(r.taxi, d.taxi, true), buffer: trvMinOk(r.buffer, d.buffer, true) }; }
-  const tp = o.tpl && typeof o.tpl === 'object' ? o.tpl : null;   // 카톡 글 양식(1214-2) — 같은 줄에 함께(HB 만)
-  if (tp && !trvKtTplErr(tp.outer, tp.item)) b.tpl = { outer: String(tp.outer).slice(0, 300), item: String(tp.item).slice(0, 200) };
+  const tp = trvKtTplNorm(o.tpl);   // 카톡 글 양식(1214-2 · 교통편별 1214-3) — 같은 줄에 함께(HB 만)
+  if (tp) b.tpl = tp;
   return b;
 }
 // 지금 설정 — 저장된 줄이 없으면 기본값(깊은 사본이라 고쳐도 기본값이 안 바뀜)
@@ -581,7 +581,7 @@ function trvSafePut(book, cfg, by, now) {
   if (!book.trvs) book.trvs = [];
   const n = normTrvs(Object.assign({ id: 'w' }, cfg)), cur = trvSafe(book);
   if (TRV_SAFE_KEYS.every(k => ['travel', 'taxi', 'buffer'].every(f => n[k][f] === cur[k][f]))) return false;
-  const row = { id: 'w', ktx: n.ktx, car: n.car, bus: n.bus }; const tp = trvKtTpl(book); if (tp.saved) row.tpl = tp; return put(book, 'trvs', row, by, now);
+  const row = { id: 'w', ktx: n.ktx, car: n.car, bus: n.bus }; const tp = trvKtTpls(book); if (tp) row.tpl = tp; return put(book, 'trvs', row, by, now);
 }
 // 교통편 이름 → 설정 열쇠(ktx · car · bus) · 모르면 ''
 const trvSafeKey = (mode) => { const x = arriveHow(mode); return x ? { KTX: 'ktx', '버스': 'bus', '자차': 'car' }[x.k] : ''; };
@@ -592,8 +592,8 @@ const arriveBuf = (mode, book) => { const k = trvSafeKey(mode); return k ? trvSa
 /* ---- 교통 확인 카톡 글 (1214-1 · 양식 1214-2, HB 12/14) ----
    관리자가 교통 판에서 복사해 교역자에게 보내는 문구. 오늘부터 달력 기준 두 달 이내(진행 중 포함)
    그 교역자의 모든 부산 일정. 교통편은 팝업에서 고른 하나를 모든 항목에 적용한다.
-   양식은 HB 가 편집 — 전체 `부산 {{items}} 다 샀지요~?` · 항목 `{{date}} {{weekday}} {{transport}}` 가 기본.
-   저장은 안전 시간과 같은 책 목록 trvs 한 줄의 tpl(HB 만). 필수 토큰이 빠지면 저장 거부. */
+   양식은 교통편마다 HB 가 편집(1214-3) — 전체 `부산 {{items}} 다 샀지요~?` · 항목 `{{date}} {{weekday}} {{transport}}` 가 기본.
+   저장은 안전 시간과 같은 책 목록 trvs 한 줄의 tpl 교통편별(ktx·bus·car, HB 만). 옛 단일 양식은 셋 모두의 초기값으로 이어받는다. 필수 토큰이 빠지면 저장 거부. */
 const TRV_KT_DEF = { outer: '부산 {{items}} 다 샀지요~?', item: '{{date}} {{weekday}} {{transport}}' };
 const TRV_KT_MODES = [['기차표', 'KTX'], ['버스표', '버스'], ['자차', '자가용']];
 // 양식 검사 — 필수 토큰이 없으면 까닭 글, 있으면 ''
@@ -603,21 +603,37 @@ function trvKtTplErr(outer, item) {
   for (const t of ['{{date}}', '{{weekday}}', '{{transport}}']) if (!item.includes(t)) return '항목 양식에 ' + t + ' 가 있어야 합니다';
   return '';
 }
-// 지금 양식 — 저장된 것이 없거나 이상하면 기본값(saved = 저장된 양식인지)
-function trvKtTpl(book) {
+// 교통편 이름 → 양식 열쇠(기차표 ktx · 버스표 bus · 자차 car)
+const trvKtKey = (mode) => ({ '기차표': 'ktx', '버스표': 'bus', '자차': 'car' })[mode] || 'ktx';
+// 저장된 양식 다듬기 — 교통편별 { ktx, bus, car } 만 남기고, 옛 단일 양식 { outer, item } 은 셋 모두의 초기값으로 이어받는다(1214-3)
+function trvKtTplNorm(tp) {
+  if (!tp || typeof tp !== 'object') return null;
+  const one = (x) => x && typeof x === 'object' && !trvKtTplErr(x.outer, x.item)
+    ? { outer: String(x.outer).slice(0, 300), item: String(x.item).slice(0, 200) } : null;
+  const legacy = one(tp); if (legacy) return { ktx: legacy, bus: { ...legacy }, car: { ...legacy } };
+  const out = {}; for (const k of ['ktx', 'bus', 'car']) { const v = one(tp[k]); if (v) out[k] = v; }
+  return Object.keys(out).length ? out : null;
+}
+// 저장된 교통편별 양식 전부 — 없으면 null
+function trvKtTpls(book) {
   const r = ((book && book.trvs) || []).find(x => x.id === 'w' && !x.del);
-  const tp = r && r.tpl && typeof r.tpl === 'object' ? r.tpl : null;
-  if (tp && !trvKtTplErr(tp.outer, tp.item)) return { outer: String(tp.outer), item: String(tp.item), saved: true };
+  return r ? trvKtTplNorm(r.tpl) : null;
+}
+// 지금 양식(그 교통편) — 저장된 것이 없거나 이상하면 기본값(saved = 저장된 양식인지)
+function trvKtTpl(book, mode) {
+  const all = trvKtTpls(book), tp = all && all[trvKtKey(mode)];
+  if (tp) return { ...tp, saved: true };
   return { ...TRV_KT_DEF, saved: false };
 }
-// 양식 저장(HB) — 필수 토큰이 빠지면 { err } 로 거부, 같은 값이면 { same: true }
-function trvKtTplPut(book, outer, item, by, now) {
+// 양식 저장(HB, 그 교통편만) — 필수 토큰이 빠지면 { err } 로 거부, 같은 값이면 { same: true }
+function trvKtTplPut(book, mode, outer, item, by, now) {
   const err = trvKtTplErr(outer, item); if (err) return { err };
   outer = String(outer).slice(0, 300); item = String(item).slice(0, 200);
-  const cur = trvKtTpl(book); if (cur.saved && cur.outer === outer && cur.item === item) return { same: true };
+  const cur = trvKtTpl(book, mode); if (cur.saved && cur.outer === outer && cur.item === item) return { same: true };
   if (!book.trvs) book.trvs = [];
-  const cfg = trvSafe(book);
-  return { ok: put(book, 'trvs', { id: 'w', ktx: cfg.ktx, car: cfg.car, bus: cfg.bus, tpl: { outer, item } }, by, now) };
+  const cfg = trvSafe(book), tpl = trvKtTpls(book) || {};
+  tpl[trvKtKey(mode)] = { outer, item };
+  return { ok: put(book, 'trvs', { id: 'w', ktx: cfg.ktx, car: cfg.car, bus: cfg.bus, tpl }, by, now) };
 }
 function trvKtParts(ds) {
   const a = ds[0], b = ds[ds.length - 1], dow = ds.map(d => DOW[dowOf(d)]).join('');

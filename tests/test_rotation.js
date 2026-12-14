@@ -94,7 +94,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   gsWhoMap, gsPid, gsDiff, gsFix, gsSkipNorm, GS_SKIP_MAX, gsWeekPeople, gsPartsText, gsBrief, gsWeekBrief, gsInWeek, gsBand, gsMyWeeks, GS_BRIEF, gsBriefParts, gsWeekTable, phSpans, phParseVcf, phKey, phNames, phMatch, phFromCell, phDoc, phMerge, phOf, phFmt, PH_MAX, phCands, phSearch, phPrepAll, phPlan,
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
-  ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtTpl, trvKtTplPut, trvKtTplErr, TRV_KT_DEF, TRV_KT_MODES, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
+  ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtTpl, trvKtTpls, trvKtTplPut, trvKtTplErr, TRV_KT_DEF, TRV_KT_MODES, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
@@ -5218,17 +5218,17 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   // 양식 편집 · 저장 · 필수 토큰 거부
   const bt = mk([V('2026-12-27', '토일', 'KTX')]);
   sc.eq('(1214-2) 양식 기본값 · 필수 토큰 빠지면 저장 거부 · 저장하면 문구에 반영 · 책 왕복에도 남음',
-    [A.trvKtTpl(bt), !!A.trvKtTplPut(bt, '부산 다 샀지요~?', A.TRV_KT_DEF.item, 'u', 20).err,
-     !!A.trvKtTplPut(bt, A.TRV_KT_DEF.outer, '{{date}} {{transport}}', 'u', 20).err,
-     A.trvKtTplPut(bt, '부산 일정: {{items}} 확인 부탁해요', '{{date}}({{weekday}}) {{transport}}', 'u', 21).ok,
-     A.trvKtMsg(bt, 'p1', '2026-12-14', '기차표', A.trvKtTpl(bt)).text,
-     A.trvKtTpl(A.normBook(JSON.parse(JSON.stringify(bt)))).outer],
+    [A.trvKtTpl(bt, '기차표'), !!A.trvKtTplPut(bt, '기차표', '부산 다 샀지요~?', A.TRV_KT_DEF.item, 'u', 20).err,
+     !!A.trvKtTplPut(bt, '기차표', A.TRV_KT_DEF.outer, '{{date}} {{transport}}', 'u', 20).err,
+     A.trvKtTplPut(bt, '기차표', '부산 일정: {{items}} 확인 부탁해요', '{{date}}({{weekday}}) {{transport}}', 'u', 21).ok,
+     A.trvKtMsg(bt, 'p1', '2026-12-14', '기차표', A.trvKtTpl(bt, '기차표')).text,
+     A.trvKtTpl(A.normBook(JSON.parse(JSON.stringify(bt))), '기차표').outer],
     [{ ...A.TRV_KT_DEF, saved: false }, true, true, true,
      '부산 일정: 12/26-27(토일) 기차표 확인 부탁해요', '부산 일정: {{items}} 확인 부탁해요']);
   sc.eq('(1214-2) 안전 시간 저장해도 양식 안 지워짐 · 양식 저장해도 안전 시간 그대로',
     [A.trvSafePut(bt, (() => { const c = A.trvSafe(bt); c.ktx.buffer = 60; return c; })(), 'u', 22),
-     A.trvKtTpl(bt).saved, A.trvSafe(bt).ktx.buffer,
-     A.trvKtTplPut(bt, A.TRV_KT_DEF.outer, A.TRV_KT_DEF.item, 'u', 23).ok, A.trvSafe(bt).ktx.buffer],
+     A.trvKtTpl(bt, '기차표').saved, A.trvSafe(bt).ktx.buffer,
+     A.trvKtTplPut(bt, '기차표', A.TRV_KT_DEF.outer, A.TRV_KT_DEF.item, 'u', 23).ok, A.trvSafe(bt).ktx.buffer],
     [true, true, 60, true, 60]);
   // 안전 시간 기본값 · 저장 · 다듬기
   sc.eq('(1214-1) 안전 시간 기본값 = 지금까지 값(KTX 240 · 자차 330 · 버스 390) · 설정 없으면 arriveMin 옛 값 그대로',
@@ -5248,6 +5248,30 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1214-1) 이상한 설정값은 기본값으로 다듬음 · 모르는 교통편은 옛 4시간 · 여유 30',
     [A.normTrvs({ id: 'w', ktx: { travel: -1, taxi: 'x', buffer: 99999 } }).ktx, A.arriveMin('비행기', b3), A.arriveBuf('비행기', b3), A.normTrvs({ id: 'x' })],
     [{ travel: 150, taxi: 60, buffer: 30 }, 240, 30, null]);
+  // (1214-3) 교통편별 양식 분리 · 옛 단일 양식 이어받기
+  const bp = mk([V('2026-12-27', '토일', 'KTX')]);
+  sc.eq('(1214-3) 양식은 교통편마다 따로: 기차표만 바꿔도 버스표·자차는 기본값 그대로 · 책 왕복에도 분리 유지',
+    [A.trvKtTplPut(bp, '기차표', '기차 {{items}} 샀지요~?', A.TRV_KT_DEF.item, 'u', 30).ok,
+     A.trvKtTpl(bp, '기차표').outer, A.trvKtTpl(bp, '버스표'), A.trvKtTpl(bp, '자차').saved,
+     A.trvKtTplPut(bp, '자차', '자차 {{items}} 오시지요~?', A.TRV_KT_DEF.item, 'u', 31).ok,
+     A.trvKtTpl(bp, '기차표').outer, A.trvKtTpl(bp, '자차').outer,
+     Object.keys(A.trvKtTpls(A.normBook(JSON.parse(JSON.stringify(bp))))).sort()],
+    [true, '기차 {{items}} 샀지요~?', { ...A.TRV_KT_DEF, saved: false }, false,
+     true, '기차 {{items}} 샀지요~?', '자차 {{items}} 오시지요~?', ['car', 'ktx']]);
+  const bl = mk([V('2026-12-27', '토일', 'KTX')]);
+  A.put(bl, 'trvs', { id: 'w', tpl: { outer: '옛 양식 {{items}} 다 샀지요~?', item: A.TRV_KT_DEF.item } }, 'u', 32);
+  sc.eq('(1214-3) 옛 단일 양식은 셋 모두의 초기값으로 이어받음 · 한 교통편만 고치면 나머지는 옛 양식 유지',
+    [['기차표', '버스표', '자차'].map(m => A.trvKtTpl(bl, m).outer),
+     A.trvKtTplPut(bl, '버스표', '버스 {{items}} 샀지요~?', A.TRV_KT_DEF.item, 'u', 33).ok,
+     ['기차표', '버스표', '자차'].map(m => A.trvKtTpl(bl, m).outer)],
+    [['옛 양식 {{items}} 다 샀지요~?', '옛 양식 {{items}} 다 샀지요~?', '옛 양식 {{items}} 다 샀지요~?'],
+     true, ['옛 양식 {{items}} 다 샀지요~?', '버스 {{items}} 샀지요~?', '옛 양식 {{items}} 다 샀지요~?']]);
+  sc.eq('(1214-3) 배선: 메뉴는 카톡 글 단추 자리(버튼 rect) 아래 · 화면 밖 보정 · 양식 칸에 교통편 이름 표시',
+    [/getBoundingClientRect\(\)/.test(HTML), /step: 'menu', x: r\.left, y: r\.bottom/.test(HTML),
+     /style="left:\$\{x\}px;top:\$\{y\}px"/.test(HTML), /vw - mw - 8/.test(HTML),
+     /양식 — 교통편마다 따로 저장됩니다/.test(HTML), /trvKtTplPut\(S\.book, kt\.mode/.test(HTML),
+     /trvKtTpl\(S\.book, mode\)/.test(HTML)],
+    [true, true, true, true, true, true, true]);
   // 화면 배선
   sc.eq('(1214-2) 배선: 카톡 글 단추 관리자만 · 교통편 메뉴 셋 · 중앙 팝업(연필 · 복사 · 양식) · 교역자 누름 막음(staffOk trvkt*)',
     [/ed\.sec === 'travel' && !isStaff\(\) \? `<button class="ktbtn" data-act="trvkt">카톡 글<\/button>`/.test(HTML),
