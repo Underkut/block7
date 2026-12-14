@@ -94,7 +94,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   gsWhoMap, gsPid, gsDiff, gsFix, gsSkipNorm, GS_SKIP_MAX, gsWeekPeople, gsPartsText, gsBrief, gsWeekBrief, gsInWeek, gsBand, gsMyWeeks, GS_BRIEF, gsBriefParts, gsWeekTable, phSpans, phParseVcf, phKey, phNames, phMatch, phFromCell, phDoc, phMerge, phOf, phFmt, PH_MAX, phCands, phSearch, phPrepAll, phPlan,
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
-  ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtLabel, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
+  ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtTpl, trvKtTplPut, trvKtTplErr, TRV_KT_DEF, TRV_KT_MODES, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
@@ -5199,28 +5199,37 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     A.put(b, 'people', { id: 'p2', name: '라마바', roles: ['busan'] }, 'u', 10);
     for (const v of visits) A.put(b, 'visits', v, 'u', 10); return b; };
   const V = (date, days, mode, who) => ({ id: 'v|' + date, who: who || ['p1'], days, travel: mode === undefined ? [] : [{ dir: 'down', mode, time: '토 10:00', who: '' }] });
-  // HB 예시 그대로 + 두 달 밖 · 남의 일정 · 지난 일정은 빠짐
+  // HB 예시 그대로 + 두 달 밖 · 남의 일정 · 지난 일정은 빠짐 (1214-2: 고른 교통편을 모든 항목에)
   const b1 = mk([V('2026-12-27', '토일', 'KTX'), V('2027-01-17', '금토일', 'KTX'), V('2027-03-07', '토일', 'KTX'), V('2026-12-20', '토일', '버스', ['p2']), V('2026-12-06', '토일', 'KTX')]);
-  sc.eq('(1214-1) 카톡 글: 오늘부터 두 달 이내 그 교역자 일정 모두 · HB 예시 문구 그대로',
-    A.trvKtMsg(b1, 'p1', '2026-12-14'), { text: '부산 12/26-27 토일 기차표, 1/15-17 금토일 기차표 다 샀지요~?', n: 2 });
-  sc.eq('(1214-1) 하나면 다 없이 · 버스표 · 자차 · 미정 · 섞임 · 달 걸침 · 일정 없음',
-    [A.trvKtMsg(mk([V('2026-12-27', '토일', 'KTX')]), 'p1', '2026-12-14').text,
-     A.trvKtMsg(mk([V('2026-12-27', '토일', '버스')]), 'p1', '2026-12-14').text,
-     A.trvKtMsg(mk([V('2026-12-27', '토일', '자차')]), 'p1', '2026-12-14').text,
-     A.trvKtMsg(mk([V('2026-12-27', '토일', '')]), 'p1', '2026-12-14').text,
-     A.trvKtMsg(mk([V('2026-12-27', '토일', 'KTX'), V('2027-01-10', '토일', '자차')]), 'p1', '2026-12-14').text,
-     A.trvKtMsg(mk([V('2027-01-02', '목금토', 'KTX')]), 'p1', '2026-12-14').text,
-     A.trvKtMsg(mk([]), 'p1', '2026-12-14')],
-    ['부산 12/26-27 토일 기차표 샀지요~?', '부산 12/26-27 토일 버스표 샀지요~?', '부산 12/26-27 토일 자차 이동 준비되셨지요~?',
-     '부산 12/26-27 토일 교통편 미정. 미정 일정의 교통편을 확인 부탁드려요~',
-     '부산 12/26-27 토일 기차표, 1/9-10 토일 자차 이동 모두 확인하셨지요~?',
-     '부산 12/31-1/2 목금토 기차표 샀지요~?', { text: '', n: 0 }]);
-  sc.eq('(1214-1) 진행 중 일정 포함 · 두 달 경계(시작이 경계일이면 포함, 다음 날이면 제외) · 올라옴만 있어도 그 교통편',
-    [A.trvKtMsg(mk([V('2026-12-13', '금토일', 'KTX')]), 'p1', '2026-12-12').n,
-     A.trvKtMsg(mk([V('2027-02-14', '일', 'KTX')]), 'p1', '2026-12-14').n,
-     A.trvKtMsg(mk([V('2027-02-15', '월', 'KTX')]), 'p1', '2026-12-14').n,
-     A.trvKtMsg(mk([{ id: 'v|2026-12-27', who: ['p1'], days: '토일', travel: [{ dir: 'up', mode: '버스', time: '주일 19:00', who: '' }] }]), 'p1', '2026-12-14').text],
-    [1, 1, 0, '부산 12/26-27 토일 버스표 샀지요~?']);
+  sc.eq('(1214-2) 카톡 글: 오늘부터 두 달 이내 그 교역자 일정 모두 · HB 예시 문구 그대로',
+    A.trvKtMsg(b1, 'p1', '2026-12-14', '기차표'), { text: '부산 12/26-27 토일 기차표, 1/15-17 금토일 기차표 다 샀지요~?', n: 2 });
+  sc.eq('(1214-2) 고른 교통편을 모든 항목에 · 하나여도 양식 그대로 · 달 걸침 · 일정 없음 · 옛 끝맺음 변형 없음',
+    [A.trvKtMsg(mk([V('2026-12-27', '토일', '버스')]), 'p1', '2026-12-14', '기차표').text,
+     A.trvKtMsg(mk([V('2026-12-27', '토일', 'KTX')]), 'p1', '2026-12-14', '버스표').text,
+     A.trvKtMsg(mk([V('2026-12-27', '토일', '')]), 'p1', '2026-12-14', '자차').text,
+     A.trvKtMsg(mk([V('2027-01-02', '목금토', 'KTX')]), 'p1', '2026-12-14', '기차표').text,
+     A.trvKtMsg(mk([]), 'p1', '2026-12-14', '기차표')],
+    ['부산 12/26-27 토일 기차표 다 샀지요~?', '부산 12/26-27 토일 버스표 다 샀지요~?', '부산 12/26-27 토일 자차 다 샀지요~?',
+     '부산 12/31-1/2 목금토 기차표 다 샀지요~?', { text: '', n: 0 }]);
+  sc.eq('(1214-2) 진행 중 일정 포함 · 두 달 경계(시작이 경계일이면 포함, 다음 날이면 제외)',
+    [A.trvKtMsg(mk([V('2026-12-13', '금토일', 'KTX')]), 'p1', '2026-12-12', '기차표').n,
+     A.trvKtMsg(mk([V('2027-02-14', '일', 'KTX')]), 'p1', '2026-12-14', '기차표').n,
+     A.trvKtMsg(mk([V('2027-02-15', '월', 'KTX')]), 'p1', '2026-12-14', '기차표').n], [1, 1, 0]);
+  // 양식 편집 · 저장 · 필수 토큰 거부
+  const bt = mk([V('2026-12-27', '토일', 'KTX')]);
+  sc.eq('(1214-2) 양식 기본값 · 필수 토큰 빠지면 저장 거부 · 저장하면 문구에 반영 · 책 왕복에도 남음',
+    [A.trvKtTpl(bt), !!A.trvKtTplPut(bt, '부산 다 샀지요~?', A.TRV_KT_DEF.item, 'u', 20).err,
+     !!A.trvKtTplPut(bt, A.TRV_KT_DEF.outer, '{{date}} {{transport}}', 'u', 20).err,
+     A.trvKtTplPut(bt, '부산 일정: {{items}} 확인 부탁해요', '{{date}}({{weekday}}) {{transport}}', 'u', 21).ok,
+     A.trvKtMsg(bt, 'p1', '2026-12-14', '기차표', A.trvKtTpl(bt)).text,
+     A.trvKtTpl(A.normBook(JSON.parse(JSON.stringify(bt)))).outer],
+    [{ ...A.TRV_KT_DEF, saved: false }, true, true, true,
+     '부산 일정: 12/26-27(토일) 기차표 확인 부탁해요', '부산 일정: {{items}} 확인 부탁해요']);
+  sc.eq('(1214-2) 안전 시간 저장해도 양식 안 지워짐 · 양식 저장해도 안전 시간 그대로',
+    [A.trvSafePut(bt, (() => { const c = A.trvSafe(bt); c.ktx.buffer = 60; return c; })(), 'u', 22),
+     A.trvKtTpl(bt).saved, A.trvSafe(bt).ktx.buffer,
+     A.trvKtTplPut(bt, A.TRV_KT_DEF.outer, A.TRV_KT_DEF.item, 'u', 23).ok, A.trvSafe(bt).ktx.buffer],
+    [true, true, 60, true, 60]);
   // 안전 시간 기본값 · 저장 · 다듬기
   sc.eq('(1214-1) 안전 시간 기본값 = 지금까지 값(KTX 240 · 자차 330 · 버스 390) · 설정 없으면 arriveMin 옛 값 그대로',
     [A.TRV_SAFE_KEYS.map(k => A.trvSafeTotal(A.trvSafe(null)[k])), ['KTX', '버스', '자차', ''].map(m => A.arriveMin(m, null))],
@@ -5240,13 +5249,13 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [A.normTrvs({ id: 'w', ktx: { travel: -1, taxi: 'x', buffer: 99999 } }).ktx, A.arriveMin('비행기', b3), A.arriveBuf('비행기', b3), A.normTrvs({ id: 'x' })],
     [{ travel: 150, taxi: 60, buffer: 30 }, 240, 30, null]);
   // 화면 배선
-  sc.eq('(1214-1) 배선: 카톡 글 단추는 교통 판 머리 ‹ 오른쪽 · 관리자만(!isStaff) · 교역자 누름 막음(staffOk) · 교통편 관리에 안전 시간 칸 · 저장은 trvSafePut 한 곳',
+  sc.eq('(1214-2) 배선: 카톡 글 단추 관리자만 · 교통편 메뉴 셋 · 중앙 팝업(연필 · 복사 · 양식) · 교역자 누름 막음(staffOk trvkt*)',
     [/ed\.sec === 'travel' && !isStaff\(\) \? `<button class="ktbtn" data-act="trvkt">카톡 글<\/button>`/.test(HTML),
-     /class="ktleft"><button class="iconbtn" data-act="vback"[^>]*>‹<\/button>\$\{ktBtn\}/.test(HTML),
-     /d\.act !== 'trvkt' && !d\.tsafe/.test(HTML), /function trvKtCopy\(\)/.test(HTML), /trvKtMsg\(S\.book, pid, today\)/.test(HTML),
-     /type !== 'mode' \? '' :/.test(HTML), /data-tsafe="\$\{k\}\.\$\{f\}"/.test(HTML), /data-act="tsafesave"/.test(HTML),
-     (HTML.match(/trvSafePut\(S\.book/g) || []).length, /safe: d\.vmanage === 'mode' \? trvSafe\(S\.book\) : null/.test(HTML)],
-    [true, true, true, true, true, true, true, true, 1, true]);
+     /TRV_KT_MODES\.map/.test(HTML), /data-act="trvktmode"/.test(HTML), /class="ktpop"/.test(HTML),
+     /data-act="trvktedit"/.test(HTML), /data-act="trvktcopy"/.test(HTML), /id="kt-tpl-outer"/.test(HTML), /id="kt-tpl-item"/.test(HTML),
+     /data-act="trvkttplsave"/.test(HTML), /startsWith\('trvkt'\)/.test(HTML), /trvKtTplPut\(S\.book/.test(HTML),
+     /앞으로 두 달 이내에 예정된 부산 일정이 없습니다/.test(HTML), !/준비되셨지요|모두 확인하셨지요|교통편 미정/.test(HTML)],
+    [true, true, true, true, true, true, true, true, true, true, true, true, true]);
 }
 
 sc.done();
