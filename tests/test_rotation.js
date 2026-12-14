@@ -94,7 +94,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   gsWhoMap, gsPid, gsDiff, gsFix, gsSkipNorm, GS_SKIP_MAX, gsWeekPeople, gsPartsText, gsBrief, gsWeekBrief, gsInWeek, gsBand, gsMyWeeks, GS_BRIEF, gsBriefParts, gsWeekTable, phSpans, phParseVcf, phKey, phNames, phMatch, phFromCell, phDoc, phMerge, phOf, phFmt, PH_MAX, phCands, phSearch, phPrepAll, phPlan,
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
-  ARRIVE_H, ARRIVE_BY, arriveMin, arriveBasis, arriveHText, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
+  ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtLabel, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
@@ -132,7 +132,7 @@ sc.eq('③ 자리: 모르는 역할 · 수요일이 아닌 수요 자리 · 시�
 sc.eq('③ 방문: 없는 날짜 · 모르는 머리글은 버림 · 숙소 모르는 값은 기본값 · 수요일 방문도 된다', J(raw.visits.map(v => [v.id, v.stay])), [['v|2026-11-15', [{ kind: 'hotel', name: '호텔 A', status: '', cost: 0, nights: 0, for: '' }]], ['v|2026-12-31', []]]);
 sc.eq('③ 머무는 날은 요일 글자만', raw.visits[1].days, '수목');
 sc.eq('③ 교회 일정 표시: 같은 표시 한 번 · 빈 것 버림', raw.marks[0].tags, ['성찬주']);
-sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [], bnos: [], bkm: [], sbk: [], pnos: [], bnok: [], pnw: [] });
+sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [], bnos: [], bkm: [], sbk: [], pnos: [], bnok: [], pnw: [], trvs: [] });
 
 // ④ 맞추기
 const base = A.normBook(null);
@@ -5190,6 +5190,63 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   const dayH = HTML.slice(HTML.indexOf("if (a === 'bakind' || a === 'baday')"), HTML.indexOf("if (a === 'baretry')"));
   sc.eq('(1213-8) 날짜 꺽쇠: 앞(+1)만 오늘에서 멈추고 이전(-1)은 막지 않음 · 옮기면 예배 · 누름 · 글 비우고 다시 읽음(baEnsure) · 다음 꺽쇠 disabled 는 오늘 이후만',
     [/\+d\.v > 0 && nd > todayYmd\(\)/.test(dayH), /P\.k = baKindOf\(nd\)/.test(dayH), /P\.sel = \{\}/.test(dayH), /baEnsure\(\)/.test(dayH), /data-v="1" aria-label="다음 날"\$\{P\.d >= t \? ' disabled' : ''\}/.test(HTML)], [true, true, true, true, true]);
+}
+
+// (1214-1) 교통 카톡 글 · 안전 시간 설정(HB 12/14) — 이름은 지어낸 것
+{
+  const mk = (visits) => { const b = A.normBook(null);
+    A.put(b, 'people', { id: 'p1', name: '가나다', roles: ['busan'] }, 'u', 10);
+    A.put(b, 'people', { id: 'p2', name: '라마바', roles: ['busan'] }, 'u', 10);
+    for (const v of visits) A.put(b, 'visits', v, 'u', 10); return b; };
+  const V = (date, days, mode, who) => ({ id: 'v|' + date, who: who || ['p1'], days, travel: mode === undefined ? [] : [{ dir: 'down', mode, time: '토 10:00', who: '' }] });
+  // HB 예시 그대로 + 두 달 밖 · 남의 일정 · 지난 일정은 빠짐
+  const b1 = mk([V('2026-12-27', '토일', 'KTX'), V('2027-01-17', '금토일', 'KTX'), V('2027-03-07', '토일', 'KTX'), V('2026-12-20', '토일', '버스', ['p2']), V('2026-12-06', '토일', 'KTX')]);
+  sc.eq('(1214-1) 카톡 글: 오늘부터 두 달 이내 그 교역자 일정 모두 · HB 예시 문구 그대로',
+    A.trvKtMsg(b1, 'p1', '2026-12-14'), { text: '부산 12/26-27 토일 기차표, 1/15-17 금토일 기차표 다 샀지요~?', n: 2 });
+  sc.eq('(1214-1) 하나면 다 없이 · 버스표 · 자차 · 미정 · 섞임 · 달 걸침 · 일정 없음',
+    [A.trvKtMsg(mk([V('2026-12-27', '토일', 'KTX')]), 'p1', '2026-12-14').text,
+     A.trvKtMsg(mk([V('2026-12-27', '토일', '버스')]), 'p1', '2026-12-14').text,
+     A.trvKtMsg(mk([V('2026-12-27', '토일', '자차')]), 'p1', '2026-12-14').text,
+     A.trvKtMsg(mk([V('2026-12-27', '토일', '')]), 'p1', '2026-12-14').text,
+     A.trvKtMsg(mk([V('2026-12-27', '토일', 'KTX'), V('2027-01-10', '토일', '자차')]), 'p1', '2026-12-14').text,
+     A.trvKtMsg(mk([V('2027-01-02', '목금토', 'KTX')]), 'p1', '2026-12-14').text,
+     A.trvKtMsg(mk([]), 'p1', '2026-12-14')],
+    ['부산 12/26-27 토일 기차표 샀지요~?', '부산 12/26-27 토일 버스표 샀지요~?', '부산 12/26-27 토일 자차 이동 준비되셨지요~?',
+     '부산 12/26-27 토일 교통편 미정. 미정 일정의 교통편을 확인 부탁드려요~',
+     '부산 12/26-27 토일 기차표, 1/9-10 토일 자차 이동 모두 확인하셨지요~?',
+     '부산 12/31-1/2 목금토 기차표 샀지요~?', { text: '', n: 0 }]);
+  sc.eq('(1214-1) 진행 중 일정 포함 · 두 달 경계(시작이 경계일이면 포함, 다음 날이면 제외) · 올라옴만 있어도 그 교통편',
+    [A.trvKtMsg(mk([V('2026-12-13', '금토일', 'KTX')]), 'p1', '2026-12-12').n,
+     A.trvKtMsg(mk([V('2027-02-14', '일', 'KTX')]), 'p1', '2026-12-14').n,
+     A.trvKtMsg(mk([V('2027-02-15', '월', 'KTX')]), 'p1', '2026-12-14').n,
+     A.trvKtMsg(mk([{ id: 'v|2026-12-27', who: ['p1'], days: '토일', travel: [{ dir: 'up', mode: '버스', time: '주일 19:00', who: '' }] }]), 'p1', '2026-12-14').text],
+    [1, 1, 0, '부산 12/26-27 토일 버스표 샀지요~?']);
+  // 안전 시간 기본값 · 저장 · 다듬기
+  sc.eq('(1214-1) 안전 시간 기본값 = 지금까지 값(KTX 240 · 자차 330 · 버스 390) · 설정 없으면 arriveMin 옛 값 그대로',
+    [A.TRV_SAFE_KEYS.map(k => A.trvSafeTotal(A.trvSafe(null)[k])), ['KTX', '버스', '자차', ''].map(m => A.arriveMin(m, null))],
+    [[240, 330, 390], [210, 360, 300, 240]]);
+  const b2 = mk([V('2026-12-06', '토일', 'KTX')]);
+  const lateN = (b) => A.satCheck(b, b.visits[0]).rows.filter(r => r.late).length;
+  sc.eq('(1214-1) 여유 이중 계산 없음: 기본 설정 저장해도 늦음 판단 그대로(KTX 토 11:30 출발 = 오벧에돔 경계 안 늦음)',
+    [A.trvSafePut(b2, A.trvSafe(null), 'u', 20), lateN(mk([{ id: 'v|2026-12-06', who: ['p1'], days: '토일', travel: [{ dir: 'down', mode: 'KTX', time: '토 11:30', who: '' }] }]))], [false, 0]);
+  const b3 = mk([{ id: 'v|2026-12-06', who: ['p1'], days: '토일', travel: [{ dir: 'down', mode: 'KTX', time: '토 11:30', who: '' }] }]);
+  const cfg = A.trvSafe(null); cfg.ktx.buffer = 60;
+  sc.eq('(1214-1) 여유 30→60이면 30분 일찍 와야 해서 경계 출발이 늦음이 됨 · 이동시간을 줄이면 도착이 빨라짐',
+    [A.trvSafePut(b3, cfg, 'u', 20), lateN(b3), A.arriveMin('KTX', b3), A.arriveBuf('KTX', b3)], [true, 1, 210, 60]);
+  const cfg2 = A.trvSafe(b3); cfg2.ktx.travel = 120; cfg2.ktx.buffer = 30; A.trvSafePut(b3, cfg2, 'u', 21);
+  sc.eq('(1214-1) 이동 150→120이면 도착 30분 빨라져 다시 안 늦음 · 책 왕복(normBook)에도 설정 남음',
+    [A.arriveMin('KTX', b3), lateN(b3), A.trvSafe(A.normBook(JSON.parse(JSON.stringify(b3)))).ktx], [180, 0, { travel: 120, taxi: 60, buffer: 30 }]);
+  sc.eq('(1214-1) 이상한 설정값은 기본값으로 다듬음 · 모르는 교통편은 옛 4시간 · 여유 30',
+    [A.normTrvs({ id: 'w', ktx: { travel: -1, taxi: 'x', buffer: 99999 } }).ktx, A.arriveMin('비행기', b3), A.arriveBuf('비행기', b3), A.normTrvs({ id: 'x' })],
+    [{ travel: 150, taxi: 60, buffer: 30 }, 240, 30, null]);
+  // 화면 배선
+  sc.eq('(1214-1) 배선: 카톡 글 단추는 교통 판 머리 ‹ 오른쪽 · 관리자만(!isStaff) · 교역자 누름 막음(staffOk) · 교통편 관리에 안전 시간 칸 · 저장은 trvSafePut 한 곳',
+    [/ed\.sec === 'travel' && !isStaff\(\) \? `<button class="ktbtn" data-act="trvkt">카톡 글<\/button>`/.test(HTML),
+     /class="ktleft"><button class="iconbtn" data-act="vback"[^>]*>‹<\/button>\$\{ktBtn\}/.test(HTML),
+     /d\.act !== 'trvkt' && !d\.tsafe/.test(HTML), /function trvKtCopy\(\)/.test(HTML), /trvKtMsg\(S\.book, pid, today\)/.test(HTML),
+     /type !== 'mode' \? '' :/.test(HTML), /data-tsafe="\$\{k\}\.\$\{f\}"/.test(HTML), /data-act="tsafesave"/.test(HTML),
+     (HTML.match(/trvSafePut\(S\.book/g) || []).length, /safe: d\.vmanage === 'mode' \? trvSafe\(S\.book\) : null/.test(HTML)],
+    [true, true, true, true, true, true, true, true, 1, true]);
 }
 
 sc.done();
