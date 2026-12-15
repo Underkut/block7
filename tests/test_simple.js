@@ -97,7 +97,7 @@ has('⑬ 설정 오른쪽 시트', '#settingsBackdrop{align-items:stretch;justif
 // ⑭ 버전 버튼 최신 확인·헤더 아이콘 균형 (GPT 패치)
 has('⑭ 최신 버전 토스트', 'notify("최신 버전입니다")');
 has('⑭ 버전 확인 캐시 우회', '_version_check');
-has('⑭ 헤더 아이콘 축소', 'transform="translate(12 12.2) scale(.8) translate(-12 -12)"');
+has('⑭ 아이콘 축소', 'transform="translate(12 12) scale(.8) translate(-12 -12)"');
 
 // ⑮ 백업 내보내기·불러오기 (GPT 패치)
 has('⑮ 내보내기 버튼', 'aria-label="백업 내보내기"');
@@ -112,5 +112,10 @@ sc.eq('⑮ 전체 데이터 글자 제거', HTML.includes('전체 데이터'), f
 has('⑯ 푸터 링크 버튼', '#app > .app-footer > #transferButton');
 has('⑯ 푸터 44px', '#app > .app-footer{flex:0 0 44px');
 sc.eq('⑯ transferButton 하나만', (HTML.match(/id="transferButton"/g)||[]).length, 1);
+
+// ⑰ 푸터 높이·굵기 균형 (GPT 패치)
+has('⑰ 버전 중앙 정렬', 'justify-self:center;align-self:center');
+has('⑰ 버전 굵기 500', 'font-weight:500;letter-spacing:0;color:var(--muted);opacity:1');
+has('⑰ 링크 선 굵기 조정', 'stroke-width="1.35"');
 
 sc.done();
