@@ -1452,7 +1452,7 @@ svg {
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-9</div>
+    <div class="login-footer">v. 26-1215-10</div>
   </div>
 </section>
 
@@ -1533,7 +1533,7 @@ svg {
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-9
+        v. 26-1215-10
       </button>
     </div>
   </header>
@@ -1586,7 +1586,7 @@ svg {
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-9";
+  const APP_VERSION = "v. 26-1215-10";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -1606,10 +1606,8 @@ svg {
   };
 
 
-  const WEEKDAYS = [
-    "일요일", "월요일", "화요일", "수요일",
-    "목요일", "금요일", "토요일"
-  ];
+  /* 본체와 같은 요일 표기 — 일요일은 L(Lord's Day) */
+  const WEEKDAYS = ["L", "M", "T", "W", "T", "F", "S"];
 
   const REDUCED_MOTION = window.matchMedia(
     "(prefers-reduced-motion: reduce)"
@@ -1883,7 +1881,9 @@ svg {
   function formatDate(key) {
     const date = parseDate(key);
 
-    return `${date.getMonth() + 1}월 ${date.getDate()}일 ` +
+    /* 본체와 같은 날짜 표기: 1215 T (월 + 두 자리 일 + 요일 한 글자) */
+    return `${date.getMonth() + 1}` +
+      `${String(date.getDate()).padStart(2, "0")} ` +
       WEEKDAYS[date.getDay()];
   }
 
