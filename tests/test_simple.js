@@ -108,4 +108,9 @@ has('⑮ 복원 검증', 'function validateBackupRestore');
 has('⑮ 복원 시 연결 제거', 'delete restoredItem.link');
 sc.eq('⑮ 전체 데이터 글자 제거', HTML.includes('전체 데이터'), false);
 
+// ⑯ 링크 버튼 우하단 (GPT 패치)
+has('⑯ 푸터 링크 버튼', '#app > .app-footer > #transferButton');
+has('⑯ 푸터 44px', '#app > .app-footer{flex:0 0 44px');
+sc.eq('⑯ transferButton 하나만', (HTML.match(/id="transferButton"/g)||[]).length, 1);
+
 sc.done();
