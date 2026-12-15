@@ -94,4 +94,9 @@ has('⑬ 연한 연동 색', '--card-link-mark:#8295A3');
 has('⑬ 버전 푸터', 'class="app-footer"');
 has('⑬ 설정 오른쪽 시트', '#settingsBackdrop{align-items:stretch;justify-content:flex-end;');
 
+// ⑭ 버전 버튼 최신 확인·헤더 아이콘 균형 (GPT 패치)
+has('⑭ 최신 버전 토스트', 'notify("최신 버전입니다")');
+has('⑭ 버전 확인 캐시 우회', '_version_check');
+has('⑭ 헤더 아이콘 축소', 'transform="translate(12 12.2) scale(.8) translate(-12 -12)"');
+
 sc.done();

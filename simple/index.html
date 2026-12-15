@@ -1555,7 +1555,7 @@ input, textarea, select { font-size: 16px !important; }
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-23</div>
+    <div class="login-footer">v. 26-1215-24</div>
   </div>
 </section>
 
@@ -1624,7 +1624,7 @@ input, textarea, select { font-size: 16px !important; }
       <span id="saveIndicator" class="save-indicator"
         aria-label="저장 중" hidden></span>
 
-      <button id="transferButton" class="profile-button" type="button" aria-label="BLOCK7 들여다보기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="5.8" cy="17.1" r="3.55"/><path d="M8.65 15.35 C11.6 11.1 13.65 10.45 16.15 8.65"/><circle cx="18.2" cy="6.9" r="3.55"/></g></svg></button>
+      <button id="transferButton" class="profile-button" type="button" aria-label="BLOCK7 들여다보기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="translate(12 12.2) scale(.8) translate(-12 -12)"><circle cx="5.8" cy="17.1" r="3.55"/><path d="M8.65 15.35 C11.6 11.1 13.65 10.45 16.15 8.65"/><circle cx="18.2" cy="6.9" r="3.55"/></g></svg></button>
       <button id="profileButton" class="profile-button" type="button"
         aria-label="설정">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
@@ -1645,8 +1645,8 @@ input, textarea, select { font-size: 16px !important; }
 
   <footer class="app-footer">
     <button id="versionButton" class="version" type="button"
-      aria-label="새로고침">
-      v. 26-1215-23
+      aria-label="최신 버전 확인">
+      v. 26-1215-24
     </button>
   </footer>
 </main>
@@ -1697,7 +1697,7 @@ input, textarea, select { font-size: 16px !important; }
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-23";
+  const APP_VERSION = "v. 26-1215-24";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -3414,8 +3414,69 @@ input, textarea, select { font-size: 16px !important; }
     changeDate(todayKey(state));
   });
 
-  $("versionButton").addEventListener("click", () => {
-    window.location.reload();
+  let checkingAppVersion = false;
+
+  $("versionButton").addEventListener("click", async () => {
+    if (checkingAppVersion) return;
+    checkingAppVersion = true;
+
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 6000);
+
+    try {
+      const url = new URL(window.location.href);
+      url.hash = "";
+      url.searchParams.set("_version_check", String(Date.now()));
+
+      const response = await fetch(url.href, {
+        method: "GET",
+        cache: "no-store",
+        credentials: "same-origin",
+        signal: controller.signal,
+        headers: { "Cache-Control": "no-cache" }
+      });
+      if (!response.ok) throw new Error("Version check failed");
+
+      const html = await response.text();
+      const match = html.match(
+        /^[ \t]*const\s+APP_VERSION\s*=\s*["'](v\.\s*\d{2}-\d{4}-\d+)["']/m
+      );
+      if (!match) throw new Error("APP_VERSION not found");
+
+      const parseVersion = value => {
+        const m = value.match(/^v\.\s*(\d{2})-(\d{4})-(\d+)$/);
+        if (!m) throw new Error("Invalid version format");
+        return m.slice(1).map(Number);
+      };
+
+      const current = parseVersion(APP_VERSION);
+      const latest = parseVersion(match[1]);
+      let comparison = 0;
+      for (let i = 0; i < current.length; i++) {
+        if (latest[i] !== current[i]) {
+          comparison = latest[i] > current[i] ? 1 : -1;
+          break;
+        }
+      }
+
+      if (comparison === 0) {
+        notify("최신 버전입니다");
+      } else if (comparison > 0) {
+        window.location.reload();
+      } else {
+        notify("최신 버전을 확인하지 못했습니다");
+      }
+    } catch (error) {
+      console.warn("Version check:", error);
+      notify(
+        navigator.onLine === false
+          ? "오프라인 상태입니다"
+          : "버전을 확인하지 못했습니다"
+      );
+    } finally {
+      clearTimeout(timeout);
+      checkingAppVersion = false;
+    }
   });
 
   document.addEventListener("keydown", event => {
