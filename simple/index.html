@@ -1395,6 +1395,12 @@ html, body { max-width: 100dvw; }
 .profile-button { width: 28px; height: 28px; }
 .board-viewport, .board { max-width: 100%; }
 
+
+/* 오른쪽 여백 확보 — 버전 끝자리 잘림 방지 */
+#app { padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.header-meta { margin-right: 2px; }
+.version { letter-spacing: -.06em; }
+
 </style>
 </head>
 
@@ -1464,7 +1470,7 @@ html, body { max-width: 100dvw; }
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-12</div>
+    <div class="login-footer">v. 26-1215-13</div>
   </div>
 </section>
 
@@ -1545,7 +1551,7 @@ html, body { max-width: 100dvw; }
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-12
+        v. 26-1215-13
       </button>
     </div>
   </header>
@@ -1598,7 +1604,7 @@ html, body { max-width: 100dvw; }
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-12";
+  const APP_VERSION = "v. 26-1215-13";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
