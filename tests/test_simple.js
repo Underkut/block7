@@ -85,4 +85,6 @@ has('⑫ 좌우 여백 대칭', 'padding-right: max(7px, env(safe-area-inset-rig
 has('⑫ 로고 중앙 고정', '.header-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }');
 sc.eq('⑫ 오른쪽만 넓힌 옛 여백 없음', HTML.includes('padding-right: max(16px'), false);
 
+has('⑫ 고정 화면 자체 배경색(iOS 상단 흐림 방지)', 'background: var(--bg);\n}\n.header { background: var(--bg); }');
+
 sc.done();
