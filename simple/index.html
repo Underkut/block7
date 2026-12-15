@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#F7F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111820" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1413,7 +1413,7 @@ svg {
 @media(max-width:350px){#transferButton{width:28px}.header-meta{gap:2px}}
 
 
-/* 26-1215-15: 헤더 너비 제한 및 버전 9px 고정 */
+/* 26-1215-16: 헤더 너비 제한 및 버전 9px 고정 */
 .header { width: 100%; max-width: 100%; min-width: 0; gap: 3px; }
 .header-meta { flex: 0 0 auto; min-width: 0; gap: 1px; }
 .header-meta > * { flex-shrink: 0; }
@@ -1447,6 +1447,10 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 
 
 #app.lifted { transform: translateY(calc(var(--lift, 0px) * -1)); }
+
+
+/* iOS 자동 확대 방지 — 모든 입력칸 글자 16px 이상 */
+input, textarea, select { font-size: 16px !important; }
 
 </style>
 </head>
@@ -1517,7 +1521,7 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-15</div>
+    <div class="login-footer">v. 26-1215-16</div>
   </div>
 </section>
 
@@ -1599,7 +1603,7 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-15
+        v. 26-1215-16
       </button>
     </div>
   </header>
@@ -1656,7 +1660,7 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-15";
+  const APP_VERSION = "v. 26-1215-16";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
