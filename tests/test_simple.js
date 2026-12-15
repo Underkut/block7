@@ -61,7 +61,7 @@ has('⑨ 찌그러뜨리지 않고 들어 올리기', 'transform: translateY(cal
 
 // ⑩ 로고·설정 — 파비콘/PWA 아이콘, 중앙 로고, 시스템/라이트/다크, 테마, 백업
 has('⑩ 파비콘', 'href="favicon.svg"');
-has('⑩ 애플 터치 아이콘', 'href="apple-touch-icon.png"');
+has('⑩ 애플 터치 아이콘', 'rel="apple-touch-icon" href="favicon.svg"');
 has('⑩ 헤더 중앙 로고', 'header-logo');
 has('⑩ 남은 개수 숨김 스위치', 'const SHOW_REMAINING = false;');
 has('⑩ 프로필 버튼', 'id="profileButton"');
