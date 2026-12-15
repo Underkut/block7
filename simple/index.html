@@ -148,8 +148,8 @@ svg {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  /* 키보드가 올라오면 찌그러뜨리지 않고 화면을 그대로 들어 올린다 */
-  transform: translateY(calc(var(--lift, 0px) * -1));
+  /* 키보드가 올라오면 찌그러뜨리지 않고 화면을 그대로 들어 올린다.
+     평소에는 transform을 걸지 않아야 iOS에서 글자가 흐려지지 않는다 */
   transition: transform 240ms cubic-bezier(.22,.8,.24,1);
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -1444,6 +1444,9 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 .login-panel { width: 100%; max-width: min(340px, 100%); }
 .login-input, .login-primary, .login-google { max-width: 100%; box-sizing: border-box; }
 .header, .board-viewport, .board { max-width: 100%; }
+
+
+#app.lifted { transform: translateY(calc(var(--lift, 0px) * -1)); }
 
 </style>
 </head>
@@ -4957,6 +4960,7 @@ typeof firebase === "undefined"
     document.documentElement.style.setProperty(
       "--lift", `${Math.round(lift)}px`
     );
+    $("app").classList.toggle("lifted", lift > 0);
   }
 
   if (window.visualViewport) {
