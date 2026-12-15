@@ -79,4 +79,10 @@ has('⑪ 5% 단위', 'Math.round(raw / 5) * 5');
 has('⑪ 100% 자동 완료', 'item.done = next >= 100;');
 has('⑪ 진행률 해제', '진행률 해제');
 
+// ⑫ 헤더 — 좌우 여백 대칭, 로고 중앙 고정, 상태바 흐림 방지
+has('⑫ 상태바 스타일 지정', 'apple-mobile-web-app-status-bar-style" content="default"');
+has('⑫ 좌우 여백 대칭', 'padding-right: max(7px, env(safe-area-inset-right, 0px));');
+has('⑫ 로고 중앙 고정', '.header-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }');
+sc.eq('⑫ 오른쪽만 넓힌 옛 여백 없음', HTML.includes('padding-right: max(16px'), false);
+
 sc.done();

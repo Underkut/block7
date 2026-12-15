@@ -6,6 +6,7 @@
 <meta name="theme-color" content="#F7F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111820" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>BLOCK7 Simple</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -1421,7 +1422,7 @@ svg {
 .date-group { flex: 0 1 auto; min-width: 0; }
 .date-label { display: block; flex: 0 1 auto; min-width: 0; line-height: 34px; overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 430px) {
-  .header-logo { position: static; transform: none; flex: 0 0 auto; margin-inline: auto; }
+  .header-logo { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
   .header .profile-button { width: 28px; padding: 0; }
   .header .date-nav { width: 18px; }
 }
@@ -1433,8 +1434,15 @@ svg {
 }
 
 
-/* 오른쪽 여백 확보 — 버전 끝자리 잘림 방지 */
-#app { padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+/* 좌우 여백 대칭 + 상단 흐림 구간 아래로 헤더 내리기 */
+#app {
+  padding-left: max(7px, env(safe-area-inset-left, 0px));
+  padding-right: max(7px, env(safe-area-inset-right, 0px));
+  padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+}
+@media (min-width: 600px) {
+  #app { padding-left: 14px; padding-right: 14px; }
+}
 
 
 /* iOS 웹앱 화면 너비 초과 수정 — dvw 대신 % 기준 */
@@ -1527,7 +1535,7 @@ input, textarea, select { font-size: 16px !important; }
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-19</div>
+    <div class="login-footer">v. 26-1215-20</div>
   </div>
 </section>
 
@@ -1609,7 +1617,7 @@ input, textarea, select { font-size: 16px !important; }
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-19
+        v. 26-1215-20
       </button>
     </div>
   </header>
@@ -1666,7 +1674,7 @@ input, textarea, select { font-size: 16px !important; }
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-19";
+  const APP_VERSION = "v. 26-1215-20";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
