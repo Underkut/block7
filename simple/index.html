@@ -88,7 +88,7 @@ body {
 }
 
 body {
-  height: 100dvh;
+  height: var(--vvh, 100dvh);
   -webkit-text-size-adjust: 100%;
 }
 
@@ -130,7 +130,8 @@ svg {
 #errorScreen,
 #loadingScreen {
   width: 100%;
-  height: 100dvh;
+  height: var(--vvh, 100dvh);
+  transition: height 240ms cubic-bezier(.22,.8,.24,1);
 }
 
 #app {
@@ -596,6 +597,7 @@ svg {
   min-width: 0;
   min-height: 0;
   height: 100%;
+  overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -1199,7 +1201,7 @@ svg {
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-3</div>
+    <div class="login-footer">v. 26-1215-4</div>
   </div>
 </section>
 
@@ -1262,7 +1264,7 @@ svg {
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-3
+        v. 26-1215-4
       </button>
     </div>
   </header>
@@ -1283,7 +1285,7 @@ svg {
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-3";
+  const APP_VERSION = "v. 26-1215-4";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -5207,6 +5209,29 @@ svg {
    * 인증 설정·보안 규칙이 필요하다.
    * 본 파일은 별도 컬렉션이나 Firestore 스키마를 생성하지 않는다.
    */
+
+  /*
+   * 키보드가 올라오면 보이는 높이가 줄어든다(visualViewport).
+   * 앱 높이를 그 높이에 맞춰 줄여, 아래쪽 카드 편집 화면이
+   * 키보드에 가려지지 않고 함께 올라오게 한다.
+   */
+  function syncViewportHeight() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    document.documentElement.style.setProperty(
+      "--vvh", `${Math.round(vv.height)}px`
+    );
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener(
+      "resize", syncViewportHeight
+    );
+    window.visualViewport.addEventListener(
+      "scroll", syncViewportHeight
+    );
+    syncViewportHeight();
+  }
 
   initialize();
 

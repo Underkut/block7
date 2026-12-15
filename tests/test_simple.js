@@ -59,4 +59,8 @@ has('⑧ 하위 편집 입력칸', 'sub-input');
 has('⑧ 하위 추가 버튼', '＋ 하위');
 has('⑧ 기존 하위 칸 물려받기', 'return { ...old, text: sub.text.trim() };');
 
+// ⑨ 키보드 — 보이는 높이에 앱 높이를 맞춰 편집 화면이 가려지지 않는다
+has('⑨ visualViewport 높이 동기화', 'syncViewportHeight');
+has('⑨ 앱 높이 변수 사용', 'height: var(--vvh, 100dvh);');
+
 sc.done();
