@@ -1508,9 +1508,11 @@ input, textarea, select { font-size: 16px !important; }
 .header { background: var(--bg); }
 
 /* ── 하단 버전 표시 ── */
-#app > .app-footer{flex:0 0 18px;width:100%;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--bg)}
-#app > .app-footer .version{display:block;width:auto;height:18px;margin:0;padding:0 12px;border:0;background:transparent;font-size:9px;line-height:18px;font-weight:400;letter-spacing:0;color:var(--muted);opacity:.75;white-space:nowrap;touch-action:manipulation}
+#app > .app-footer{flex:0 0 44px;width:100%;min-width:0;min-height:44px;display:grid;grid-template-columns:minmax(44px,1fr) auto minmax(44px,1fr);grid-template-rows:44px;align-items:center;background:var(--bg);position:relative}
+#app > .app-footer .version{grid-column:2;grid-row:1;justify-self:center;align-self:end;display:block;width:auto;height:18px;margin:0;padding:0 12px;border:0;background:transparent;font-size:9px;line-height:18px;font-weight:400;letter-spacing:0;color:var(--muted);opacity:.75;white-space:nowrap;touch-action:manipulation}
 #app > .app-footer .version:active{opacity:1}
+#app > .app-footer > #transferButton{grid-column:3;grid-row:1;position:static;justify-self:end;align-self:center;width:44px;height:44px;min-width:44px;min-height:44px;margin:0;padding:0;display:grid;place-items:center;border:0;background:transparent;border-radius:10px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#app > .app-footer > #transferButton > svg{display:block;width:21px;height:21px;flex-shrink:0}
 #app > .board-viewport{flex:1 1 auto;min-height:0}
 
 /* ── 프로필 설정: 오른쪽 슬라이드 패널 ── */
@@ -1590,7 +1592,7 @@ input, textarea, select { font-size: 16px !important; }
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-25</div>
+    <div class="login-footer">v. 26-1215-26</div>
   </div>
 </section>
 
@@ -1659,7 +1661,6 @@ input, textarea, select { font-size: 16px !important; }
       <span id="saveIndicator" class="save-indicator"
         aria-label="저장 중" hidden></span>
 
-      <button id="transferButton" class="profile-button" type="button" aria-label="BLOCK7 들여다보기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="translate(12 12.2) scale(.8) translate(-12 -12)"><circle cx="5.8" cy="17.1" r="3.55"/><path d="M8.65 15.35 C11.6 11.1 13.65 10.45 16.15 8.65"/><circle cx="18.2" cy="6.9" r="3.55"/></g></svg></button>
       <button id="profileButton" class="profile-button" type="button"
         aria-label="설정">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
@@ -1681,8 +1682,9 @@ input, textarea, select { font-size: 16px !important; }
   <footer class="app-footer">
     <button id="versionButton" class="version" type="button"
       aria-label="최신 버전 확인">
-      v. 26-1215-25
+      v. 26-1215-26
     </button>
+    <button id="transferButton" class="profile-button" type="button" aria-label="BLOCK7 들여다보기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" transform="translate(12 12.2) scale(.8) translate(-12 -12)"><circle cx="5.8" cy="17.1" r="3.55"/><path d="M8.65 15.35 C11.6 11.1 13.65 10.45 16.15 8.65"/><circle cx="18.2" cy="6.9" r="3.55"/></g></svg></button>
   </footer>
 </main>
 
@@ -1752,7 +1754,7 @@ input, textarea, select { font-size: 16px !important; }
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-25";
+  const APP_VERSION = "v. 26-1215-26";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
