@@ -1434,11 +1434,11 @@ svg {
 }
 
 
-/* 좌우 여백 대칭 + 상단 흐림 구간 아래로 헤더 내리기 */
+/* 좌우 여백 대칭 + 위 여백 최소 */
 #app {
   padding-left: max(7px, env(safe-area-inset-left, 0px));
   padding-right: max(7px, env(safe-area-inset-right, 0px));
-  padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+  padding-top: calc(env(safe-area-inset-top, 0px) + 2px);
 }
 @media (min-width: 600px) {
   #app { padding-left: 14px; padding-right: 14px; }
@@ -1538,7 +1538,7 @@ input, textarea, select { font-size: 16px !important; }
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-21</div>
+    <div class="login-footer">v. 26-1215-22</div>
   </div>
 </section>
 
@@ -1620,7 +1620,7 @@ input, textarea, select { font-size: 16px !important; }
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-21
+        v. 26-1215-22
       </button>
     </div>
   </header>
@@ -1677,7 +1677,7 @@ input, textarea, select { font-size: 16px !important; }
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-21";
+  const APP_VERSION = "v. 26-1215-22";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
