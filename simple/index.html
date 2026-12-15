@@ -636,6 +636,60 @@ svg {
   font-weight: 400;
 }
 
+.sub-editor {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sub-edit-row {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.sub-input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 27px;
+  border: 0;
+  border-radius: 6px;
+  outline: none !important;
+  padding: 0 8px;
+  background: var(--input-bg);
+  color: var(--text);
+  font-size: 13px;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.sub-input::placeholder {
+  color: var(--muted);
+}
+
+.sub-remove {
+  flex: 0 0 auto;
+  width: 26px;
+  height: 27px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 15px;
+  touch-action: manipulation;
+}
+
+.sub-add {
+  align-self: flex-start;
+  min-height: 24px;
+  padding: 0 6px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 650;
+  touch-action: manipulation;
+}
+
 .editor-actions {
   flex: 0 0 auto;
   display: flex;
@@ -2368,7 +2422,12 @@ svg {
     });
   }
 
-  function updateTaskText(target, text) {
+  /*
+   * subsEdit: [{ text, origIndex }] — 편집 화면의 하위 항목 목록.
+   * origIndex가 있으면 기존 하위 항목의 done과 모르는 칸을 물려받고,
+   * 목록에서 빠진 하위 항목은 지운다. null이면 하위 항목은 건드리지 않는다.
+   */
+  function updateTaskText(target, text, subsEdit = null) {
     if (!validText(text)) {
       return Promise.resolve({ ok: false });
     }
@@ -2376,11 +2435,42 @@ svg {
     return mutate(root => {
       const { item } = resolveTask(root, target);
 
-      if (item.text === text) return false;
+      let changed = false;
 
-      item.text = text;
+      if (item.text !== text) {
+        item.text = text;
+        changed = true;
+      }
 
-      return true;
+      if (Array.isArray(subsEdit)) {
+        const oldSubs = Array.isArray(item.subs) ? item.subs : [];
+
+        const nextSubs = subsEdit
+          .filter(sub => validText(sub.text))
+          .map(sub => {
+            const old = sub.origIndex != null
+              ? oldSubs[sub.origIndex]
+              : null;
+
+            if (isObject(old)) {
+              return { ...old, text: sub.text.trim() };
+            }
+
+            return { text: sub.text.trim(), done: false };
+          });
+
+        if (JSON.stringify(nextSubs) !== JSON.stringify(oldSubs)) {
+          if (nextSubs.length) {
+            item.subs = nextSubs;
+          } else {
+            delete item.subs;
+          }
+
+          changed = true;
+        }
+      }
+
+      return changed;
     });
   }
 
@@ -2411,7 +2501,7 @@ svg {
     )?.id || "am";
   }
 
-  function addTask(key, text) {
+  function addTask(key, text, subsEdit = null) {
     if (!validText(text)) {
       return Promise.resolve({ ok: false });
     }
@@ -2425,11 +2515,21 @@ svg {
         root, key, "big", sectionId
       );
 
-      array.push({
+      const item = {
         text,
         done: false,
         ct
-      });
+      };
+
+      if (Array.isArray(subsEdit)) {
+        const subs = subsEdit
+          .filter(sub => validText(sub.text))
+          .map(sub => ({ text: sub.text.trim(), done: false }));
+
+        if (subs.length) item.subs = subs;
+      }
+
+      array.push(item);
 
       return true;
     });
@@ -3157,8 +3257,103 @@ svg {
       finishEdit("save");
     });
 
+    /*
+     * 하위 항목 편집 — 한 줄에 하나씩 입력칸으로.
+     * 비우면 지워지고, '＋ 하위' 로 새 줄을 더한다.
+     */
+    const subEditor = createElement("div", "sub-editor");
+    editing.subRows = [];
+
+    const addSubRow = (text, origIndex) => {
+      const row = createElement("div", "sub-edit-row");
+
+      const subInput = createElement("input", "sub-input");
+      subInput.type = "text";
+      subInput.value = text || "";
+      subInput.placeholder = "하위 항목";
+      subInput.spellcheck = false;
+      subInput.setAttribute("aria-label", "하위 항목 입력");
+      subInput.setAttribute("enterkeyhint", "done");
+
+      subInput.addEventListener("keydown", event => {
+        if (event.isComposing || event.keyCode === 229) return;
+
+        if (event.key === "Enter") {
+          event.preventDefault();
+          event.stopPropagation();
+          finishEdit("save");
+        }
+
+        if (event.key === "Escape") {
+          event.preventDefault();
+          event.stopPropagation();
+          finishEdit("cancel");
+        }
+      });
+
+      const removeButton = createElement(
+        "button", "sub-remove", "×"
+      );
+
+      removeButton.type = "button";
+      removeButton.setAttribute("aria-label", "하위 항목 지우기");
+
+      const record = { input: subInput, origIndex, row };
+
+      removeButton.addEventListener("pointerdown", event => {
+        event.preventDefault();
+      });
+
+      removeButton.addEventListener("click", event => {
+        event.stopPropagation();
+        row.remove();
+
+        if (editing) {
+          editing.subRows = editing.subRows.filter(
+            item => item !== record
+          );
+        }
+      });
+
+      row.append(subInput, removeButton);
+      subEditor.append(row);
+      editing.subRows.push(record);
+
+      return subInput;
+    };
+
+    const existingSubs = Array.isArray(entry?.item.subs)
+      ? entry.item.subs
+      : [];
+
+    existingSubs.forEach((sub, index) => {
+      if (isObject(sub) && validText(sub.text)) {
+        addSubRow(sub.text, index);
+      }
+    });
+
+    const addSubButton = createElement(
+      "button", "sub-add", "＋ 하위"
+    );
+
+    addSubButton.type = "button";
+
+    addSubButton.addEventListener("pointerdown", event => {
+      event.preventDefault();
+    });
+
+    addSubButton.addEventListener("click", event => {
+      event.stopPropagation();
+
+      const subInput = addSubRow("", null);
+      subEditor.append(addSubButton);
+      subInput.focus();
+    });
+
+    subEditor.append(addSubButton);
+
     actions.append(cancelButton, saveButton);
-    editor.append(input, actions);
+    editor.append(input, subEditor, actions);
     card.replaceChildren(editor);
 
     input.addEventListener("compositionstart", () => {
@@ -3251,12 +3446,15 @@ svg {
 
     if (action !== "save" || !text) return;
 
+    const subsEdit = (current.subRows || []).map(row => ({
+      text: row.input.value,
+      origIndex: row.origIndex
+    }));
+
     if (current.target) {
-      if (text !== current.initialText) {
-        updateTaskText(current.target, text);
-      }
+      updateTaskText(current.target, text, subsEdit);
     } else {
-      addTask(current.date, text);
+      addTask(current.date, text, subsEdit);
     }
   }
 

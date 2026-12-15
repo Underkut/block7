@@ -54,4 +54,9 @@ has('⑦ 첫 줄/본문 분리', 'const lines = String(item.text).split("\\n");'
 has('⑦ 본문 줄바꿈 유지', 'white-space: pre-line;');
 has('⑦ 본문 작은 글자', '.task-body-text {');
 
+// ⑧ 하위 항목 편집 — 편집 화면에서 고치고, done·모르는 칸은 물려받는다
+has('⑧ 하위 편집 입력칸', 'sub-input');
+has('⑧ 하위 추가 버튼', '＋ 하위');
+has('⑧ 기존 하위 칸 물려받기', 'return { ...old, text: sub.text.trim() };');
+
 sc.done();
