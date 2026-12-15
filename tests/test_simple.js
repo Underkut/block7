@@ -99,4 +99,13 @@ has('⑭ 최신 버전 토스트', 'notify("최신 버전입니다")');
 has('⑭ 버전 확인 캐시 우회', '_version_check');
 has('⑭ 헤더 아이콘 축소', 'transform="translate(12 12.2) scale(.8) translate(-12 -12)"');
 
+// ⑮ 백업 내보내기·불러오기 (GPT 패치)
+has('⑮ 내보내기 버튼', 'aria-label="백업 내보내기"');
+has('⑮ 불러오기 버튼', 'aria-label="백업 불러오기"');
+has('⑮ 위 화살표 내보내기', 'M12 16V4M7.5 8.5 12 4l4.5 4.5M4.5 20h15');
+has('⑮ 아래 화살표 불러오기', 'M12 4v12m-4.5-4.5L12 16l4.5-4.5M4.5 20h15');
+has('⑮ 복원 검증', 'function validateBackupRestore');
+has('⑮ 복원 시 연결 제거', 'delete restoredItem.link');
+sc.eq('⑮ 전체 데이터 글자 제거', HTML.includes('전체 데이터'), false);
+
 sc.done();
