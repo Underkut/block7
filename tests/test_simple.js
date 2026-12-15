@@ -1,12 +1,10 @@
-// 심플(simple/index.html) — 본체와 같은 상태 문서를 다루는 앱이라
-// 데이터 안전 규칙이 코드에 그대로 있는지를 정적으로 지킨다.
-//
+// 심플(simple/index.html) — BLOCK7 본체와 분리된 자체 데이터를 쓴다.
 // 지키는 것:
 //  ① 7칸 그리드 — 2열 4행, 첫 칸이 좌우를 합친다
 //  ② 쓰기는 트랜잭션 안에서 최신 문서를 다시 읽고 rev+1 로 쓴다
-//  ③ jz 를 풀지 못하면 빈 상태로 취급하지 않고 멈춘다
-//  ④ 순서 변경은 sOrd 숫자만 기록한다
-//  ⑤ 반복 실체 삭제는 원본 repeat.ex 에 그 날짜를 더한다
+//  ③ 본체 문서(data/state)는 절대 읽거나 쓰지 않는다 — 자기 문서(data/simple)만
+//  ④ 하루 최대 7개
+//  ⑤ 순서 변경은 배열 순서 자체를 바꾼다
 //  ⑥ 버전 형식 · 자리표시자(apiKey)가 남아 있지 않다
 const fs = require('fs'), path = require('path');
 const { makeScorer } = require('./_load');
@@ -26,20 +24,18 @@ has('② runTransaction', 'db.runTransaction');
 has('② 트랜잭션 안에서 문서 다시 읽기', 'const snapshot = await transaction.get(ref);');
 has('② rev+1', 'const nextRev = rev + 1;');
 has('② 상태 문서 경로', '.collection("users")');
-has('② data/state', '.doc("state")');
+has('② 자기 문서 data/simple', '.doc("simple")');
 
-// ③ 압축 해제 실패 시 중단
-has('③ inflateSync', 'fflate.inflateSync');
-has('③ 실패하면 오류로 멈춤', 'throw new CorruptStateError(');
-has('③ 옛 json 모양도 읽음', 'own(data, "json")');
-has('③ 쓸 때는 jz 만 (json 칸 삭제)', 'json: firebase.firestore.FieldValue.delete()');
+// ③ 본체 문서 분리 — 이게 깨지면 BLOCK7 데이터가 위험하다
+sc.eq('③ 본체 문서(data/state) 접근 없음', HTML.includes('.doc("state")'), false);
+sc.eq('③ 압축(jz) 코드 없음', HTML.includes('fflate'), false);
+has('③ 읽기 실패하면 오류로 멈춤', 'throw new CorruptStateError(');
 
-// ④ sOrd 순서
-has('④ sOrd 기록', 'item.sOrd = index;');
-has('④ sOrd 정렬', 'a.item.sOrd - b.item.sOrd');
+// ④ 하루 최대 7개
+has('④ 7개 상한', 'array.length >= SLOT_COUNT');
 
-// ⑤ 반복 실체 삭제 → 원본 ex
-has('⑤ 원본 repeat.ex 에 날짜 추가', 'candidate.repeat.ex.push(target.date);');
+// ⑤ 순서 변경은 배열 순서 교체
+has('⑤ 배열 순서 교체', 'root.days[key] = reorderedItems;');
 
 // ⑥ 버전·자리표시자
 const m = HTML.match(/const APP_VERSION = "(v\. \d{2}-\d{4}-\d+)";/);
