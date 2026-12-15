@@ -1322,6 +1322,67 @@ svg {
 }
 .task-card { padding-top: 12px; }
 
+
+/* ── 설정 시트 등장/퇴장 애니메이션 ── */
+.settings-backdrop {
+  background: rgba(0, 0, 0, 0);
+  transition: background-color 320ms ease;
+}
+.settings-backdrop.open { background: rgba(0, 0, 0, .38); }
+.settings-sheet {
+  transform: translateY(28px);
+  opacity: 0;
+  transition:
+    transform 380ms cubic-bezier(.22, .9, .28, 1),
+    opacity 300ms ease;
+  will-change: transform, opacity;
+}
+.settings-backdrop.open .settings-sheet {
+  transform: translateY(0);
+  opacity: 1;
+}
+.theme-list {
+  overflow: hidden;
+  max-height: 0;
+  opacity: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+  transition:
+    max-height 420ms cubic-bezier(.22, .9, .28, 1),
+    opacity 300ms ease,
+    padding 320ms ease;
+}
+.theme-list.open {
+  max-height: 52dvh;
+  overflow-y: auto;
+  opacity: 1;
+  padding-top: 6px;
+  padding-bottom: 10px;
+}
+.mode-row button {
+  transition:
+    background-color 240ms ease,
+    color 240ms ease,
+    box-shadow 240ms ease;
+}
+.settings-item { transition: background-color 180ms ease; }
+.settings-item:active { background: var(--accent-soft); }
+@media (prefers-reduced-motion: reduce) {
+  .settings-backdrop, .settings-sheet, .theme-list { transition: none; }
+}
+
+
+/* 헤더 오른쪽 잘림 방지 */
+.header { overflow: hidden; }
+.date-group { flex: 0 1 auto; min-width: 0; }
+.date-nav { width: 19px; }
+.date-label { font-size: clamp(11px, 3.1vw, 14px); }
+.today-button { padding: 0 3px; flex-shrink: 0; }
+.header-meta { flex: 0 0 auto; gap: 1px; }
+.profile-button { width: 30px; height: 30px; }
+.version { padding: 8px 0 8px 2px; }
+.brand-mark-small { width: 15px; height: 16.5px; }
+
 </style>
 </head>
 
@@ -1391,7 +1452,7 @@ svg {
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-8</div>
+    <div class="login-footer">v. 26-1215-9</div>
   </div>
 </section>
 
@@ -1472,7 +1533,7 @@ svg {
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-8
+        v. 26-1215-9
       </button>
     </div>
   </header>
@@ -1525,7 +1586,7 @@ svg {
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-8";
+  const APP_VERSION = "v. 26-1215-9";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -4994,15 +5055,32 @@ const THEME_PRESETS = [
     }
   }
 
+  let settingsCloseTimer = null;
+
   function openSettings() {
     applyAppearance();
     buildThemeList();
-    $("settingsBackdrop").hidden = false;
+
+    const backdrop = $("settingsBackdrop");
+    clearTimeout(settingsCloseTimer);
+    backdrop.hidden = false;
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        backdrop.classList.add("open");
+      });
+    });
   }
 
   function closeSettings() {
-    $("settingsBackdrop").hidden = true;
-    $("themeList").hidden = true;
+    const backdrop = $("settingsBackdrop");
+    backdrop.classList.remove("open");
+    $("themeList").classList.remove("open");
+
+    clearTimeout(settingsCloseTimer);
+    settingsCloseTimer = setTimeout(() => {
+      backdrop.hidden = true;
+    }, 340);
   }
 
   $("profileButton").addEventListener("click", openSettings);
@@ -5028,34 +5106,129 @@ const THEME_PRESETS = [
 
   $("themeToggle").addEventListener("click", () => {
     const list = $("themeList");
-    list.hidden = !list.hidden;
-    if (!list.hidden) buildThemeList();
+    const opening = !list.classList.contains("open");
+
+    if (opening) {
+      buildThemeList();
+      list.hidden = false;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => list.classList.add("open"));
+      });
+    } else {
+      list.classList.remove("open");
+    }
   });
 
-  /* 백업 — 오늘 하루가 아니라 가진 모든 데이터 */
-  $("backupButton").addEventListener("click", () => {
+  /*
+   * 백업 — 오늘 하루가 아니라 가진 모든 데이터.
+   * 파일명 규칙은 BLOCK7 본체와 같은 양식:
+   * {앱}-{이메일 앞 3글자}-{기기}-{YY}-{MMDD}-{그날의 백업번호}.json
+   * 심플 앱 태그는 B7s, 기기는 pad/phn/pc.
+   * 오프라인이면 번호 대신 off+HHMM.
+   */
+  function backupDeviceTag() {
+    const ua = navigator.userAgent || "";
+    const touch = (navigator.maxTouchPoints || 0) > 1;
+
+    if (/iPad/.test(ua) || (/Macintosh/.test(ua) && touch)) return "pad";
+    if (/iPhone|iPod/.test(ua)) return "phn";
+    if (/Android/.test(ua)) return /Mobile/.test(ua) ? "phn" : "pad";
+
+    if (touch && !/Windows|Macintosh|X11|CrOS/.test(ua)) {
+      const short = Math.min(screen.width || 0, screen.height || 0);
+      if (short) return short < 600 ? "phn" : "pad";
+    }
+
+    return "pc";
+  }
+
+  async function buildBackupFilename() {
+    const now = new Date();
+    const yy = String(now.getFullYear()).slice(-2);
+    const mmdd =
+      String(now.getMonth() + 1).padStart(2, "0") +
+      String(now.getDate()).padStart(2, "0");
+
+    const email = auth?.currentUser?.email || "";
+    const emailTag = (
+      (email.split("@")[0] || "usr")
+        .replace(/[^a-zA-Z0-9]/g, "")
+        .slice(0, 3) || "usr"
+    ).toLowerCase();
+
+    const head =
+      `B7s-${emailTag}-${backupDeviceTag()}-${yy}-${mmdd}`;
+
+    const online = Boolean(auth?.currentUser) &&
+      navigator.onLine !== false;
+
+    if (!online) {
+      const hhmm =
+        String(now.getHours()).padStart(2, "0") +
+        String(now.getMinutes()).padStart(2, "0");
+      return `${head}-off${hhmm}.json`;
+    }
+
+    /* 그날의 백업번호는 심플 데이터에 함께 저장해 기기끼리 맞춘다 */
+    let number = 1;
+    const counterKey = `B7s-${emailTag}-${yy}${mmdd}`;
+
+    await mutate(root => {
+      if (!isObject(root.backupCounts)) root.backupCounts = {};
+      number = (root.backupCounts[counterKey] || 0) + 1;
+      root.backupCounts[counterKey] = number;
+      return true;
+    });
+
+    return `${head}-${number}.json`;
+  }
+
+  $("backupButton").addEventListener("click", async () => {
     if (!state) {
       notify("아직 불러온 데이터가 없어요.");
       return;
     }
 
     const payload = {
-      app: "BLOCK7 Simple",
-      version: APP_VERSION,
       exportedAt: new Date().toISOString(),
-      data: state
+      app: "BLOCK7 Simple",
+      scope: "all",
+      version: APP_VERSION,
+      days: state.days || {}
     };
 
+    const json = JSON.stringify(payload, null, 2);
+    const name = await buildBackupFilename();
+
+    /* 아이폰은 내려받기 미리보기 대신 공유 시트로 (본체와 같은 방식) */
+    const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) ||
+      (navigator.platform === "MacIntel" &&
+       navigator.maxTouchPoints > 1);
+
+    if (isIOS && navigator.canShare && navigator.share) {
+      try {
+        const file = new File(
+          [json], name, { type: "application/json" }
+        );
+
+        if (navigator.canShare({ files: [file] })) {
+          await navigator.share({ files: [file] });
+          notify("백업 파일을 저장했어요.");
+          return;
+        }
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+      }
+    }
+
     const blob = new Blob(
-      [JSON.stringify(payload, null, 2)],
-      { type: "application/json" }
+      [json], { type: "application/json" }
     );
 
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download =
-      `block7-simple-backup-${dateKey(new Date())}.json`;
+    link.download = name;
     document.body.append(link);
     link.click();
     link.remove();

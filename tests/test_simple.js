@@ -67,7 +67,7 @@ has('⑩ 남은 개수 숨김 스위치', 'const SHOW_REMAINING = false;');
 has('⑩ 프로필 버튼', 'id="profileButton"');
 has('⑩ 모드 저장', 'BLOCK7_SIMPLE_MODE');
 has('⑩ 본체 테마 목록', 'Bold Berry');
-has('⑩ 백업 전체 데이터', 'data: state');
+has('⑩ 백업 전체 데이터', 'days: state.days');
 
 // ⑪ 진행률 B안 — 배경 채움, 상하 슬라이드, 조용한 체크
 has('⑪ 배경 채움', '.task-card.has-progress::before');
