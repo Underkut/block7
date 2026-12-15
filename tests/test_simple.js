@@ -69,4 +69,11 @@ has('⑩ 모드 저장', 'BLOCK7_SIMPLE_MODE');
 has('⑩ 본체 테마 목록', 'Bold Berry');
 has('⑩ 백업 전체 데이터', 'data: state');
 
+// ⑪ 진행률 B안 — 배경 채움, 상하 슬라이드, 조용한 체크
+has('⑪ 배경 채움', '.task-card.has-progress::before');
+has('⑪ 진행률 제스처', 'current.mode = "progress";');
+has('⑪ 5% 단위', 'Math.round(raw / 5) * 5');
+has('⑪ 100% 자동 완료', 'item.done = next >= 100;');
+has('⑪ 진행률 해제', '진행률 해제');
+
 sc.done();

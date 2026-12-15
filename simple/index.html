@@ -1263,6 +1263,65 @@ svg {
 }
 .theme-check { margin-left: auto; color: var(--accent); font-weight: 700; }
 
+
+/* ── 진행률 B안: 배경 채움 + 조용한 체크 ── */
+.task-card.has-progress::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--progress, 0%);
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+  transition: height 120ms ease-out;
+  pointer-events: none;
+}
+.task-card.has-progress.done::before {
+  background: color-mix(in srgb, var(--success) 16%, transparent);
+}
+.task-card .task-body,
+.task-card .sub-list { position: relative; z-index: 1; }
+.progress-label {
+  position: absolute;
+  top: 8px;
+  left: 11px;
+  z-index: 3;
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.progress-label.show { opacity: 1; transition: opacity 80ms ease; }
+
+/* 체크: 동그라미 없이 우하단 작은 표시만, 터치 영역은 넓게 */
+.check-button {
+  top: auto;
+  left: auto;
+  right: 0;
+  bottom: 0;
+  width: 42px;
+  height: 42px;
+}
+.check-circle {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--faint);
+  opacity: .55;
+}
+.check-circle svg { width: 15px; height: 15px; }
+.task-card.done .check-circle {
+  color: var(--success);
+  background: transparent;
+  border-color: transparent;
+  opacity: 1;
+}
+.task-card { padding-top: 12px; }
+
 </style>
 </head>
 
@@ -1332,7 +1391,7 @@ svg {
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-7</div>
+    <div class="login-footer">v. 26-1215-8</div>
   </div>
 </section>
 
@@ -1413,7 +1472,7 @@ svg {
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-7
+        v. 26-1215-8
       </button>
     </div>
   </header>
@@ -1466,7 +1525,7 @@ svg {
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-7";
+  const APP_VERSION = "v. 26-1215-8";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -2238,8 +2297,45 @@ svg {
     return mutate(root => {
       const { item } = resolveTask(root, target);
 
-      item.done = !Boolean(item.done);
+      if (typeof item.progress === "number") {
+        if (item.done) {
+          item.done = false;
+          item.progress = 0;
+        } else {
+          item.done = true;
+          item.progress = 100;
+        }
+      } else {
+        item.done = !Boolean(item.done);
+      }
 
+      return true;
+    });
+  }
+
+  function setProgress(target, progress) {
+    return mutate(root => {
+      const { item } = resolveTask(root, target);
+
+      const next = Math.max(0, Math.min(100, Math.round(progress)));
+
+      if (item.progress === next && item.done === (next >= 100)) {
+        return false;
+      }
+
+      item.progress = next;
+      item.done = next >= 100;
+      return true;
+    });
+  }
+
+  function clearProgress(target) {
+    return mutate(root => {
+      const { item } = resolveTask(root, target);
+
+      if (typeof item.progress !== "number") return false;
+
+      delete item.progress;
       return true;
     });
   }
@@ -2399,6 +2495,14 @@ svg {
 
     card.classList.toggle("done", Boolean(item.done));
 
+    if (typeof item.progress === "number") {
+      card.classList.add("has-progress");
+      card.style.setProperty(
+        "--progress",
+        `${Math.max(0, Math.min(100, item.progress))}%`
+      );
+    }
+
 
 
     const checkButton = createElement(
@@ -2456,7 +2560,11 @@ svg {
       taskBody.append(bodyText);
     }
 
-    card.append(checkButton, taskBody);
+        const progressLabel = createElement(
+      "span", "progress-label"
+    );
+
+    card.append(checkButton, progressLabel, taskBody);
 
     if (Array.isArray(item.subs) && item.subs.length) {
       const subList = createElement("div", "sub-list");
@@ -2645,6 +2753,30 @@ svg {
       });
 
       actions.append(deleteButton);
+    }
+
+    if (
+      entry &&
+      typeof entry.item.progress === "number"
+    ) {
+      const clearButton = createElement(
+        "button", "editor-button", "진행률 해제"
+      );
+
+      clearButton.type = "button";
+
+      clearButton.addEventListener("pointerdown", event => {
+        event.preventDefault();
+      });
+
+      clearButton.addEventListener("click", event => {
+        event.stopPropagation();
+        const target = editing?.target;
+        finishEdit("cancel");
+        if (target) clearProgress(target);
+      });
+
+      actions.append(clearButton);
     }
 
     const cancelButton = createElement(
@@ -3254,6 +3386,25 @@ svg {
         capturePointer(current.pointerId);
         buildPreviews();
 
+      } else if (
+        current.entry &&
+        Math.abs(dy) > Math.abs(dx) * 1.25
+      ) {
+        current.mode = "progress";
+        current.startProgress =
+          typeof current.entry.item.progress === "number"
+            ? current.entry.item.progress
+            : current.entry.item.done ? 100 : 0;
+        current.progressValue = current.startProgress;
+
+        const cardHeight =
+          current.card.getBoundingClientRect().height;
+        current.progressRange =
+          Math.max(85, Math.min(150, cardHeight * 0.8));
+
+        capturePointer(current.pointerId);
+        updateProgressGesture(current, dy);
+
       } else {
         current.mode = "cancelled";
         suppressClickUntil = performance.now() + 250;
@@ -3277,6 +3428,11 @@ svg {
       if (event.cancelable) event.preventDefault();
 
       updateDrag(current, event.clientX, event.clientY);
+
+    } else if (current.mode === "progress") {
+      if (event.cancelable) event.preventDefault();
+
+      updateProgressGesture(current, dy);
     }
   }, {
     passive: false
@@ -3323,6 +3479,9 @@ svg {
     } else if (current.mode === "drag") {
       finishDrag(current, false);
 
+    } else if (current.mode === "progress") {
+      finishProgress(current, false);
+
     } else if (current.mode === "cancelled") {
       gesture = null;
       requestRender();
@@ -3350,6 +3509,9 @@ svg {
     } else if (current.mode === "drag") {
       finishDrag(current, true);
 
+    } else if (current.mode === "progress") {
+      finishProgress(current, true);
+
     } else {
       gesture = null;
       requestRender();
@@ -3361,6 +3523,50 @@ svg {
       event.preventDefault();
     }
   });
+
+  function updateProgressGesture(current, dy) {
+    const raw = current.startProgress +
+      (-dy / current.progressRange) * 100;
+
+    const value = Math.max(
+      0, Math.min(100, Math.round(raw / 5) * 5)
+    );
+
+    current.progressValue = value;
+
+    const card = current.card;
+    card.classList.add("has-progress");
+    card.classList.toggle("done", value >= 100);
+    card.style.setProperty("--progress", `${value}%`);
+
+    const label = card.querySelector(".progress-label");
+
+    if (label) {
+      label.textContent = `${value}%`;
+      label.classList.add("show");
+    }
+  }
+
+  function finishProgress(current, cancelled) {
+    gesture = null;
+
+    const label =
+      current.card.querySelector(".progress-label");
+
+    if (cancelled) {
+      requestRender();
+      return;
+    }
+
+    if (label) {
+      setTimeout(() => label.classList.remove("show"), 650);
+    }
+
+    setProgress(
+      locator(current.entry),
+      current.progressValue
+    );
+  }
 
   async function finishSwipe(current, cancelled) {
     if (gesture !== current) return;
@@ -4428,7 +4634,7 @@ svg {
               { text: "핵심 내용 확인", done: false }
             ]
           },
-          { text: "산책하기", done: false },
+          { text: "산책하기", done: false, progress: 35 },
           { text: "내일 준비", done: false }
         ]
       }
