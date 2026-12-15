@@ -2,7 +2,7 @@
 // 지키는 것:
 //  ① 7칸 그리드 — 2열 4행, 첫 칸이 좌우를 합친다
 //  ② 쓰기는 트랜잭션 안에서 최신 문서를 다시 읽고 rev+1 로 쓴다
-//  ③ 본체 문서(data/state)는 절대 읽거나 쓰지 않는다 — 자기 문서(data/simple)만
+//  ③ 본체 문서는 연동 브리지로만, 트랜잭션+rev+1+jz로 해당 항목만 갱신
 //  ④ 하루 최대 7개
 //  ⑤ 순서 변경은 배열 순서 자체를 바꾼다
 //  ⑥ 버전 형식 · 자리표시자(apiKey)가 남아 있지 않다
@@ -26,9 +26,12 @@ has('② rev+1', 'const nextRev = rev + 1;');
 has('② 상태 문서 경로', '.collection("users")');
 has('② 자기 문서 data/simple', '.doc("simple")');
 
-// ③ 본체 문서 분리 — 이게 깨지면 BLOCK7 데이터가 위험하다
-sc.eq('③ 본체 문서(data/state) 접근 없음', HTML.includes('.doc("state")'), false);
-sc.eq('③ 압축(jz) 코드 없음', HTML.includes('fflate'), false);
+// ③ 연동 브리지 안전 규칙 — 이게 깨지면 BLOCK7 데이터가 위험하다
+has('③ 본체 쓰기 rev+1', 'rev:meta.rev+1');
+has('③ 본체 jz 재압축', 'fflate.deflateSync');
+has('③ 본체 읽기 실패 시 중단', '본체 데이터를 읽지 못했어요');
+has('③ 연동 아이콘 mirror', 'cx="10.15" cy="14" r="7.1"');
+has('③ 연동 아이콘 alias', 'cx="5.8" cy="17.1" r="3.55"');
 has('③ 읽기 실패하면 오류로 멈춤', 'throw new CorruptStateError(');
 
 // ④ 하루 최대 7개

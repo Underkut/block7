@@ -26,6 +26,7 @@ try {
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 
 <style>
 :root {
@@ -1385,21 +1386,55 @@ svg {
 .brand-mark-small { width: 15px; height: 16.5px; }
 
 
-/* 오른쪽 잘림 근본 수정 */
-html, body { max-width: 100dvw; }
-#app { width: 100dvw; max-width: 100dvw; }
-.header { width: 100%; max-width: 100%; padding-right: 1px; }
-.date-group { flex: 1 1 auto; overflow: hidden; }
-.header-meta { flex: 0 1 auto; min-width: 0; }
-.version { font-size: 9px; }
-.profile-button { width: 28px; height: 28px; }
-.board-viewport, .board { max-width: 100%; }
+/* BLOCK7 transfer: existing sheet motion and theme tokens. */
+:root{--link-mark:#617889}
+:root[data-mode="dark"]{--link-mark:#A4B6C4}
+.tr-link-button{position:absolute;bottom:0;right:42px;width:40px;height:40px;display:grid;place-items:center;z-index:2;color:var(--link-mark);touch-action:manipulation}
+.tr-link-button svg{width:19px;height:19px}
+.task-card.has-link:not(.editing){padding-bottom:35px}
+#transferSheet{display:flex;flex-direction:column;gap:8px;max-height:min(92dvh,var(--transfer-vh,92dvh));overflow:hidden}
+#transferSheet .settings-head{flex:none;margin-bottom:0}
+.tr-scroll{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.tr-seg{display:flex;gap:3px;background:var(--input-bg);padding:3px;border-radius:10px;flex:none}
+.tr-seg button{display:flex;align-items:center;justify-content:center;gap:5px;flex:1;min-height:35px;font-size:13px;color:var(--muted);border-radius:8px}
+.tr-seg button.on{background:var(--surface);color:var(--text);font-weight:650;box-shadow:0 1px 4px var(--shadow)}
+.tr-seg svg{width:16px;height:16px;color:var(--link-mark)}
+.tr-panel{background:var(--input-bg);border-radius:11px;padding:10px 12px;flex:none}
+.tr-date{display:flex;align-items:center;gap:5px;min-height:31px;font-size:12px;color:var(--muted)}
+.tr-date span:first-child{flex:1}.tr-date strong{color:var(--text);font-size:12px}.tr-date button{width:25px;height:31px;font-size:20px}.tr-date input{font-size:13px;max-width:145px;background:transparent;border:0;color:var(--text)}
+.tr-meter{display:flex;gap:4px;margin-top:6px}.tr-meter i{flex:1;height:5px;border-radius:3px;background:var(--border)}.tr-meter i.used{background:var(--accent)}
+.tr-search{display:block;width:100%;padding:9px 11px;border:0;border-radius:9px;background:var(--input-bg);color:var(--text);font-size:16px;margin-bottom:7px}
+.tr-chips{display:flex;flex-wrap:wrap;gap:4px}.tr-chips button{font-size:11px;background:var(--input-bg);padding:6px 9px;border-radius:20px;color:var(--muted)}.tr-chips button.on{background:var(--accent);color:var(--surface)}
+.tr-group{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted);padding:12px 0 4px}.tr-group i{width:6px;height:6px;border-radius:50%}
+.tr-row{display:flex;align-items:center;gap:9px;text-align:left;width:100%;min-height:49px;padding:9px 2px;border-bottom:1px solid var(--border)}.tr-grow{flex:1;min-width:0}.tr-row strong{display:block;font-size:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.tr-row small,.tr-panel small{display:block;font-size:11px;color:var(--muted);margin-top:4px}.tr-tick{width:19px;height:19px;border:1px solid var(--muted);border-radius:5px;display:grid;place-items:center;flex:none;color:var(--surface)}.tr-row.chosen .tr-tick{background:var(--accent);border-color:var(--accent)}
+.tr-mark{color:var(--link-mark);display:grid;place-items:center;flex:none}.tr-mark svg{width:19px;height:19px}.tr-detail-head{display:flex;align-items:center;gap:10px;padding:5px 0}.tr-detail-head .tr-mark svg,.tr-bridge svg{width:24px;height:24px}.tr-bridge{padding:3px}.tr-title{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;margin-top:5px}.tr-meta{display:flex;gap:6px;justify-content:space-between;color:var(--muted);font-size:12px;align-items:center}.tr-meta strong{font-weight:600;color:var(--text)}
+.tr-foot{flex:none;display:grid;gap:7px;border-top:1px solid var(--border);padding-top:9px}.tr-primary,.tr-secondary{width:100%;min-height:43px;border-radius:10px;font-size:13px;font-weight:650;flex:none}.tr-primary{background:var(--accent);color:var(--surface)}.tr-secondary{background:var(--input-bg)}.tr-secondary.danger{color:var(--danger)}.tr-note{font-size:13px;line-height:1.5;color:var(--muted);padding:10px 0}
+.tr-memo{flex:0 0 auto;width:100%;height:34px;border:0;border-radius:6px;background:var(--input-bg);color:var(--text);font:inherit;font-size:12px;resize:vertical;padding:6px;touch-action:auto;user-select:text}
+@media(max-width:350px){#transferButton{width:28px}.header-meta{gap:2px}}
+
+
+/* 26-1215-14: 헤더 너비 제한 및 버전 9px 고정 */
+.header { width: 100%; max-width: 100%; min-width: 0; gap: 3px; }
+.header-meta { flex: 0 0 auto; min-width: 0; gap: 1px; }
+.header-meta > * { flex-shrink: 0; }
+.header .version { font-size: 9px; line-height: 1.2; white-space: nowrap; }
+.date-group { flex: 0 1 auto; min-width: 0; }
+.date-label { display: block; flex: 0 1 auto; min-width: 0; line-height: 34px; overflow: hidden; text-overflow: ellipsis; }
+@media (max-width: 430px) {
+  .header-logo { position: static; transform: none; flex: 0 0 auto; margin-inline: auto; }
+  .header .profile-button { width: 28px; padding: 0; }
+  .header .date-nav { width: 18px; }
+}
+@media (max-width: 350px) {
+  .header { gap: 2px; }
+  .header-meta { gap: 1px; }
+  .header .date-nav { width: 16px; }
+  .header .today-button { padding-inline: 2px; }
+}
 
 
 /* 오른쪽 여백 확보 — 버전 끝자리 잘림 방지 */
 #app { padding-right: max(16px, env(safe-area-inset-right, 0px)); }
-.header-meta { margin-right: 2px; }
-.version { letter-spacing: -.06em; }
 
 </style>
 </head>
@@ -1470,7 +1505,7 @@ html, body { max-width: 100dvw; }
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-13</div>
+    <div class="login-footer">v. 26-1215-14</div>
   </div>
 </section>
 
@@ -1539,6 +1574,7 @@ html, body { max-width: 100dvw; }
       <span id="saveIndicator" class="save-indicator"
         aria-label="저장 중" hidden></span>
 
+      <button id="transferButton" class="profile-button" type="button" aria-label="BLOCK7 들여다보기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/></svg></button>
       <button id="profileButton" class="profile-button" type="button"
         aria-label="설정">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
@@ -1551,7 +1587,7 @@ html, body { max-width: 100dvw; }
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-13
+        v. 26-1215-14
       </button>
     </div>
   </header>
@@ -1561,6 +1597,10 @@ html, body { max-width: 100dvw; }
     <div id="board" class="board"></div>
   </section>
 </main>
+
+<div id="transferBackdrop" class="settings-backdrop" hidden>
+  <section id="transferSheet" class="settings-sheet" role="dialog" aria-modal="true" aria-label="BLOCK7 연동"></section>
+</div>
 
 <div id="settingsBackdrop" class="settings-backdrop" hidden>
   <section class="settings-sheet" role="dialog" aria-label="설정">
@@ -1604,7 +1644,7 @@ html, body { max-width: 100dvw; }
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-13";
+  const APP_VERSION = "v. 26-1215-14";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -1804,6 +1844,7 @@ html, body { max-width: 100dvw; }
   }
 
   function showFatalError(message) {
+    transferClose();
     halted = true;
 
     cancelGestureImmediately();
@@ -1950,7 +1991,8 @@ html, body { max-width: 100dvw; }
   /* ════════════════════════════════════
      심플 자체 데이터
      BLOCK7 본체 데이터(users/{uid}/data/state)와 완전히 분리됐다.
-     심플은 자기 문서(users/{uid}/data/simple)만 읽고 쓴다.
+     기본 작업은 자기 문서(users/{uid}/data/simple)만 읽고 쓴다.
+    명시적 연결에 한해서 두 문서를 같은 트랜잭션으로 처리한다.
      형태: { days: { "YYYY-MM-DD": [ {text, done, subs?, ct}, ... ] } }
      하루 최대 7개.
      ════════════════════════════════════ */
@@ -1965,8 +2007,9 @@ html, body { max-width: 100dvw; }
   }
 
   function ensureDayItems(root, key) {
-    if (!isObject(root.days)) root.days = {};
-    if (!Array.isArray(root.days[key])) root.days[key] = [];
+    if (!own(root,"days")) root.days = {};
+    if (!isObject(root.days) || (own(root.days,key) && !Array.isArray(root.days[key]))) throw new CorruptStateError("심플 날짜 데이터 형식이 올바르지 않습니다.");
+    if (!own(root.days,key)) root.days[key] = [];
     return root.days[key];
   }
 
@@ -2031,9 +2074,9 @@ html, body { max-width: 100dvw; }
 
   function getEntries(root, key) {
     return dayItems(root, key)
-      .filter(item => isObject(item) && validText(item.text))
-      .slice(0, SLOT_COUNT)
-      .map((item, index) => ({ date: key, index, item }));
+      .map((item, index) => ({ date: key, index, item }))
+      .filter(e => isObject(e.item) && validText(e.item.text))
+      .slice(0, SLOT_COUNT);
   }
 
   function visibleEntries(root, key) {
@@ -2044,7 +2087,12 @@ html, body { max-width: 100dvw; }
     return {
       date: entry.date,
       index: entry.index,
-      text: entry.item.text
+      text: entry.item.text,
+      ct: entry.item.ct,
+      done: Boolean(entry.item.done),
+      link: entry.item.link ? clone(entry.item.link) : null,
+      subs: Array.isArray(entry.item.subs) ? clone(entry.item.subs) : [],
+      memo: entry.item.memo || ""
     };
   }
 
@@ -2054,18 +2102,11 @@ html, body { max-width: 100dvw; }
 
   function resolveTask(root, target) {
     const array = dayItems(root, target.date);
-    const direct = array[target.index];
-
-    if (isObject(direct) && direct.text === target.text) {
-      return { array, index: target.index, item: direct };
-    }
-
     const matches = [];
-
     array.forEach((item, index) => {
-      if (isObject(item) && item.text === target.text) {
-        matches.push(index);
-      }
+      if (isObject(item) && item.text === target.text &&
+          (target.ct == null || item.ct === target.ct) &&
+          same(item.link || null, target.link || null)) matches.push(index);
     });
 
     if (matches.length !== 1) {
@@ -2189,7 +2230,7 @@ html, body { max-width: 100dvw; }
      모든 영구 변경은 이 함수만 통과한다.
      ════════════════════════════════════ */
 
-  function mutate(mutator) {
+  function mutate(mutator, bridge = null) {
     const token = sessionToken;
 
     if (halted || !state) {
@@ -2209,13 +2250,11 @@ html, body { max-width: 100dvw; }
 
         if (DEMO) {
           const latest = clone(state);
-          const changed = mutator(latest);
-
-          result = {
-            root: latest,
-            rev: changed ? stateRev + 1 : stateRev,
-            changed: Boolean(changed)
-          };
+          const useMain = bridge && bridge.needs(latest);
+          const main = useMain ? clone(demoMain) : null;
+          const outcome = useMain ? bridge.run(latest, main) : {changed:mutator(latest)};
+          if (outcome.mainChanged) demoMain = main;
+          result = { ...outcome, root: latest, rev: outcome.changed ? stateRev + 1 : stateRev, mainRoot: main };
 
         } else {
           if (!stateRef || !currentUid) {
@@ -2235,11 +2274,25 @@ html, body { max-width: 100dvw; }
 
             const { root, rev } = decodeDocument(snapshot);
 
-            // 재시도될 때마다 서버 최신 상태에서 다시 실행한다.
-            const changed = mutator(root);
+            // Both documents are read before any write. The bridge only modifies
+            // explicitly targeted fields; unrelated Simple operations need no main read.
+            const useMain = bridge && bridge.needs(root);
+            const mainRef = useMain ? ref.parent.doc("state") : null;
+            let mainMeta = null;
+            if (useMain) {
+              try { mainMeta = decodeMain(await transaction.get(mainRef)); }
+              catch(e) { if(e instanceof ConflictError) throw e; throw mainFailure("본체 연결에 실패했어요. 저장하지 않았습니다."); }
+            }
+            if (token !== sessionToken || halted) throw new ConflictError();
+            const outcome = useMain ? bridge.run(root, mainMeta.root) : {changed:mutator(root)};
+            const changed = outcome.changed;
+            const extra = {...outcome, mainRoot:mainMeta?.root || null};
+            // Prepare both payloads before scheduling either write.
+            const mainPayload = outcome.mainChanged ? encodeMain(mainMeta.root,mainMeta) : null;
+            if (mainPayload && !changed) throw mainFailure("연동 저장 오류. 저장하지 않았습니다.");
 
             if (!changed) {
-              return { root, rev, changed: false };
+              return { ...extra, root, rev, changed: false };
             }
 
             if (rev >= Number.MAX_SAFE_INTEGER) {
@@ -2257,11 +2310,11 @@ html, body { max-width: 100dvw; }
              * 다른 문서 필드와 기존 JSON 내부의 미지 필드를 보존한다.
              * 구형 json 필드는 삭제하지 않으며 읽을 때 jz가 우선한다.
              */
-            transaction.set(ref, payload, {
-              merge: true
-            });
+            transaction.set(ref, payload, {merge:true});
+            if (mainPayload) transaction.set(mainRef, mainPayload, {merge:true});
 
             return {
+              ...extra,
               root,
               rev: nextRev,
               changed: true
@@ -2285,7 +2338,9 @@ html, body { max-width: 100dvw; }
 
         return {
           ok: true,
-          changed: result.changed
+          changed: result.changed,
+          mainRoot: result.mainRoot,
+          removed: result.removed || 0
         };
 
       } catch (error) {
@@ -2373,7 +2428,7 @@ html, body { max-width: 100dvw; }
      ════════════════════════════════════ */
 
   function toggleTask(target) {
-    return mutate(root => {
+    return mutateTask(target, root => {
       const { item } = resolveTask(root, target);
 
       if (typeof item.progress === "number") {
@@ -2389,11 +2444,11 @@ html, body { max-width: 100dvw; }
       }
 
       return true;
-    });
+    }, ["done"]);
   }
 
   function setProgress(target, progress) {
-    return mutate(root => {
+    return mutateTask(target, root => {
       const { item } = resolveTask(root, target);
 
       const next = Math.max(0, Math.min(100, Math.round(progress)));
@@ -2405,7 +2460,7 @@ html, body { max-width: 100dvw; }
       item.progress = next;
       item.done = next >= 100;
       return true;
-    });
+    }, ["done"]);
   }
 
   function clearProgress(target) {
@@ -2420,13 +2475,14 @@ html, body { max-width: 100dvw; }
   }
 
   function toggleSubtask(target, subIndex, expectedText) {
-    return mutate(root => {
+    return mutateTask(target, root => {
       const { item } = resolveTask(root, target);
 
       if (!Array.isArray(item.subs)) {
         throw new ConflictError();
       }
 
+      if (!same(item.subs.map(x=>x?.text),target.subs.map(x=>x?.text))) throw new ConflictError();
       let index = subIndex;
       let sub = item.subs[index];
 
@@ -2453,7 +2509,7 @@ html, body { max-width: 100dvw; }
       sub.done = !Boolean(sub.done);
 
       return true;
-    });
+    }, ["subs"]);
   }
 
   /*
@@ -2461,15 +2517,19 @@ html, body { max-width: 100dvw; }
    * origIndex가 있으면 기존 하위 항목의 done과 모르는 칸을 물려받고,
    * 목록에서 빠진 하위 항목은 지운다. null이면 하위 항목은 건드리지 않는다.
    */
-  function updateTaskText(target, text, subsEdit = null) {
+  function updateTaskText(target, text, subsEdit = null, memoEdit = null) {
     if (!validText(text)) {
       return Promise.resolve({ ok: false });
     }
 
-    return mutate(root => {
+    return mutateTask(target, root => {
       const { item } = resolveTask(root, target);
 
       let changed = false;
+      if (memoEdit !== null && (item.memo || "") !== memoEdit) {
+        if ((item.memo || "") !== target.memo) throw new ConflictError();
+        item.memo = memoEdit; changed = true;
+      }
 
       if (item.text !== text) {
         item.text = text;
@@ -2478,6 +2538,7 @@ html, body { max-width: 100dvw; }
 
       if (Array.isArray(subsEdit)) {
         const oldSubs = Array.isArray(item.subs) ? item.subs : [];
+        if (!same(oldSubs.map(x=>x?.text),target.subs.map(x=>x?.text))) throw new ConflictError();
 
         const nextSubs = subsEdit
           .filter(sub => validText(sub.text))
@@ -2505,7 +2566,7 @@ html, body { max-width: 100dvw; }
       }
 
       return changed;
-    });
+    }, ["text","subs","memo"]);
   }
 
   function addTask(key, text, subsEdit = null) {
@@ -2645,6 +2706,14 @@ html, body { max-width: 100dvw; }
 
     card.append(checkButton, progressLabel, taskBody);
 
+    if (item.link && LINK_SVG[item.link.mode]) {
+      card.classList.add("has-link");
+      const linkButton = createElement("button","tr-link-button");
+      linkButton.type="button";
+      linkButton.setAttribute("aria-label",linkName(item.link.mode)+" 연결 정보");
+      linkButton.innerHTML=linkIcon(item.link.mode);
+      card.append(linkButton);
+    }
     if (Array.isArray(item.subs) && item.subs.length) {
       const subList = createElement("div", "sub-list");
 
@@ -2984,7 +3053,14 @@ html, body { max-width: 100dvw; }
     subEditor.append(addSubButton);
 
     actions.append(cancelButton, saveButton);
-    editor.append(input, subEditor, actions);
+    editor.append(input, subEditor);
+    if (entry?.item.link?.mode === "mirror" || typeof entry?.item.memo === "string") {
+      const memo = createElement("textarea","tr-memo");
+      memo.placeholder="메모"; memo.setAttribute("aria-label","메모");
+      memo.value=entry.item.memo || ""; editing.memoInput=memo;
+      editor.append(memo);
+    }
+    editor.append(actions);
     card.replaceChildren(editor);
 
     input.addEventListener("compositionstart", () => {
@@ -3083,7 +3159,7 @@ html, body { max-width: 100dvw; }
     }));
 
     if (current.target) {
-      updateTaskText(current.target, text, subsEdit);
+      updateTaskText(current.target, text, subsEdit, current.memoInput ? current.memoInput.value : null);
     } else {
       addTask(current.date, text, subsEdit);
     }
@@ -3120,6 +3196,10 @@ html, body { max-width: 100dvw; }
 
     const entry = cardEntries.get(card);
 
+    if (event.target.closest(".tr-link-button")) {
+      if (entry) openLinkDetail(locator(entry)).catch(e=>{transferClose();notify(e.message||"연결 정보를 읽지 못했어요.");});
+      return;
+    }
     if (event.target.closest(".check-button")) {
       if (entry) toggleTask(locator(entry));
       return;
@@ -3317,6 +3397,7 @@ html, body { max-width: 100dvw; }
     if (
       app.hidden ||
       halted ||
+      !transferBackdrop.hidden ||
       gesture ||
       editing ||
       dateAnimation ||
@@ -3389,7 +3470,7 @@ html, body { max-width: 100dvw; }
 
     if (
       event.target.closest(
-        ".check-button, .sub-button, .editor"
+        ".check-button, .sub-button, .editor, .tr-link-button"
       )
     ) {
       return;
@@ -4469,6 +4550,7 @@ html, body { max-width: 100dvw; }
 
   function resetSession() {
     sessionToken++;
+    transferClose(); initialLinkSync=false; demoMain=null;
 
     cancelGestureImmediately();
     cancelEditorImmediately();
@@ -4582,8 +4664,10 @@ html, body { max-width: 100dvw; }
            */
           adoptState(decoded.root, decoded.rev);
 
-          if (authoritative) {
-                  }
+          if (authoritative && !initialLinkSync) {
+            initialLinkSync=true;
+            if (allLinks(decoded.root).length) syncLinks();
+          }
 
         } catch (error) {
           console.error("Snapshot decode:", error);
@@ -4719,8 +4803,12 @@ html, body { max-width: 100dvw; }
       }
     };
 
+    demoMain={secs:clone(defaultMainSecs),settings:{keep:true},days:{[key]:{big:{dawn:[{id:"d1",text:"아침 독서",done:false}],am:[{id:"d2",text:"주간 업무 계획 작성 및 검토",done:false,memo:"자료 확인"},{id:"d3",text:"회의 준비 및 자료 취합",done:false,subs:[{text:"자료 분류",done:true},{text:"내용 검토",done:false}]}],pm:[{id:"d4",text:"문서 초안 작성\n목차 및 내용 정리",done:false,memo:"첫 초안",subs:[{text:"목차 확인",done:true},{text:"초안 작성",done:false}]},{id:"d5",text:"읽을 자료 정리",done:false,subs:[{text:"자료 분류",done:true},{text:"핵심 내용 확인",done:false}]}],night:[{text:"내일 일정 및 준비사항 점검",done:false}]},small:{am:[{id:"d6",text:"이메일 확인",done:true}],pm:[{id:"d7",text:"파일 정리",done:false}]},events:{am:[{text:"표시하지 않는 일정"}]}}}};
+    root.days[key].forEach((t,i)=>t.ct=Date.now()+i);
+    const rows=mainEntries(demoMain,key);
+    root.days[key][0].link=makeLink(rows.find(e=>e.item.id==="d2"),"alias");
+    root.days[key][2].link=makeLink(rows.find(e=>e.item.id==="d5"),"mirror");
     serverReady = true;
-
     adoptState(root, 0);
   }
 
@@ -4839,6 +4927,11 @@ typeof firebase === "undefined"
     const keyboard = Math.max(
       0, window.innerHeight - vv.height - vv.offsetTop
     );
+    const tr = $("transferBackdrop");
+    if (tr && !tr.hidden) {
+      tr.style.bottom = keyboard ? `${keyboard}px` : "";
+      tr.style.setProperty("--transfer-vh", `${Math.round(vv.height*.96)}px`);
+    }
 
     let lift = 0;
 
@@ -5266,6 +5359,314 @@ const THEME_PRESETS = [
       await signOut();
     }
   });
+
+  /* BLOCK7 bridge — all writes share the existing transaction queue. */
+  const LINK_SVG = {
+    mirror: '<g fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><circle cx="10.15" cy="14" r="7.1"/><path d="M13.258 3.239 A7.1 7.1 0 0 1 20.536 13.074"/></g>',
+    alias: '<g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="5.8" cy="17.1" r="3.55"/><path d="M8.65 15.35 C11.6 11.1 13.65 10.45 16.15 8.65"/><circle cx="18.2" cy="6.9" r="3.55"/></g>'
+  };
+  const linkIcon = (mode) => `<svg viewBox="0 0 24 24" aria-hidden="true">${LINK_SVG[mode] || ''}</svg>`;
+  const linkName = mode => mode === 'mirror' ? '그대로 연동' : '이름 다르게 이어주기';
+  const same = (a,b) => JSON.stringify(a) === JSON.stringify(b);
+  let demoMain = null, transferRoot = null, transferDay = null, transferLocalDay = null;
+  let transferMode = 'mirror', transferFilter = '', transferQuery = '', transferSelected = null;
+  let transferBusy = false, transferEpoch = 0, initialLinkSync = false;
+  let aliasTargets = [];
+  const transferBackdrop = $('transferBackdrop'), transferSheet = $('transferSheet');
+  function mainFailure(message) { return new ConflictError(message); }
+  function decodeMain(snapshot) {
+    try {
+      if (!snapshot.exists) throw Error('본체 문서 없음');
+      const data = snapshot.data();
+      let json;
+      if (own(data,'jz')) {
+        if (!data.jz || typeof data.jz.toUint8Array !== 'function' || typeof fflate === 'undefined') throw Error('압축 데이터 형식');
+        json = new TextDecoder('utf-8',{fatal:true}).decode(fflate.inflateSync(data.jz.toUint8Array()));
+      } else if (typeof data.json === 'string') json = data.json;
+      else throw Error('jz/json 없음');
+      const root = JSON.parse(json), rev = own(data,'rev') ? data.rev : 0;
+      if (!isObject(root) || !isObject(root.days) || !Number.isSafeInteger(rev) || rev < 0) throw Error('본체 데이터 구조');
+      return {root,rev,ts:data.ts};
+    } catch(e) {
+      console.error('BLOCK7 decode failed',e);
+      throw mainFailure('본체 데이터를 읽지 못했어요. 데이터를 변경하지 않았습니다.');
+    }
+  }
+  function encodeMain(root, meta) {
+    if (!Number.isSafeInteger(meta.rev+1) || typeof fflate === 'undefined') throw mainFailure('본체 압축 또는 버전 오류. 저장하지 않았어요.');
+    return {jz:firebase.firestore.Blob.fromUint8Array(fflate.deflateSync(fflate.strToU8(JSON.stringify(root)),{level:6})),rev:meta.rev+1,
+      ts: typeof meta.ts === 'number' ? Date.now() : firebase.firestore.FieldValue.serverTimestamp(), dev:DEVICE_ID,devLabel:DEV_LABEL};
+  }
+  function mainArray(root, l) {
+    if (!isValidDateKey(l.date) || !['big','small'].includes(l.type) || typeof l.sec !== 'string' || !l.sec) throw mainFailure('연결 식별 정보가 올바르지 않아요.');
+    if (!own(root.days,l.date)) return [];
+    const day = root.days[l.date];
+    if (!isObject(day)) throw mainFailure('본체 날짜 데이터 형식이 올바르지 않아요.');
+    if (!own(day,l.type)) return [];
+    const group = day[l.type];
+    if (!isObject(group)) throw mainFailure('본체 할 일 데이터 형식이 올바르지 않아요.');
+    if (!own(group,l.sec)) return [];
+    if (!Array.isArray(group[l.sec])) throw mainFailure('본체 구간 데이터 형식이 올바르지 않아요.');
+    return group[l.sec];
+  }
+  const hasMainId = l => (typeof l.id === 'string' && l.id !== '') || (typeof l.id === 'number' && Number.isFinite(l.id));
+  function resolveMain(root,l) {
+    if (!isObject(l) || !['mirror','alias'].includes(l.mode)) throw mainFailure('연결 정보가 올바르지 않아요.');
+    const matches = mainArray(root,l).filter(t=>isObject(t) && (hasMainId(l) ? t.id===l.id : t.text===l.text));
+    if (matches.length>1) throw mainFailure('본체에 같은 식별자의 할 일이 여러 개 있어요. 변경하지 않았습니다.');
+    if (matches.length && typeof matches[0].text !== 'string') throw mainFailure('본체 제목 형식을 확인해 주세요.');
+    return matches[0] || null;
+  }
+  function allLinks(root) {
+    return Object.values(root.days || {}).flatMap(items=>Array.isArray(items)?items.filter(t=>isObject(t)&&isObject(t.link)):[]);
+  }
+  function sameMainLink(a,b) {
+    if (!a||!b||a.date!==b.date||a.sec!==b.sec||a.type!==b.type) return false;
+    if (hasMainId(a)&&hasMainId(b)) return a.id===b.id;
+    return a.text===b.text;
+  }
+  function makeLink(entry,mode) {
+    const l={mode,date:entry.date,sec:entry.sec,type:entry.type,text:entry.item.text};
+    if (hasMainId(entry.item)) l.id=entry.item.id;
+    return l;
+  }
+  function mainSubs(t) {
+    if (!own(t,'subs')) return [];
+    if (!Array.isArray(t.subs)||t.subs.some(s=>!isObject(s)||typeof s.text!=='string')) throw mainFailure('본체 하위 항목 형식이 올바르지 않아요.');
+    return t.subs;
+  }
+  function mainMemo(t) {
+    if (!own(t,'memo')) return '';
+    if (typeof t.memo!=='string') throw mainFailure('본체 메모 형식이 올바르지 않아요.');
+    return t.memo;
+  }
+  function sharedValue(t, field) {
+    if (field==='done') return Boolean(t.done);
+    if (field==='subs') return mainSubs(t).map(s=>({text:s.text,done:Boolean(s.done)}));
+    if (field==='memo') return mainMemo(t);
+    return t.text;
+  }
+  function pullDone(t,done) {
+    t.done=Boolean(done);
+    if (typeof t.progress==='number') {
+      if (done) t.progress=100;
+      else if (t.progress>=100) t.progress=0;
+    }
+  }
+  function pullMirror(t,m) {
+    t.text=m.text;
+    if (own(m,'memo')) t.memo=mainMemo(m); else delete t.memo;
+    if (own(m,'subs')) t.subs=clone(mainSubs(m)); else delete t.subs;
+  }
+  function reconcileLinks(root, main) {
+    const links=allLinks(root), seen=new Set();
+    let changed=false, removed=0;
+    for (const t of links) {
+      const old=JSON.stringify(t), m=resolveMain(main,t.link);
+      if (!m) { delete t.link; removed++; changed=true; continue; }
+      if (seen.has(m)) throw mainFailure('같은 본체 할 일에 연결이 중복되어 있어요. 변경하지 않았습니다.');
+      seen.add(m);
+      if (t.link.mode==='mirror') pullMirror(t,m);
+      pullDone(t,m.done);
+      t.link.text=m.text;
+      changed=changed||old!==JSON.stringify(t);
+    }
+    return {changed,removed};
+  }
+  /* The main read is conditional on the latest Simple item, not a stale card. */
+  function mutateTask(target, op, fields) {
+    return mutate(op,{
+      needs(root) {
+        const t=resolveTask(root,target).item;
+        if (!same(t.link||null,target.link||null)) throw new ConflictError();
+        return !!t.link && fields.some(f=>f==='done'||t.link.mode==='mirror');
+      },
+      run(root,main) {
+        const t=resolveTask(root,target).item, l=t.link, m=resolveMain(main,l);
+        if (!m) throw mainFailure('상대 할 일이 없어졌거나 이름이 바뀌었어요. 본체 들여다보기에서 연결을 확인해 주세요.');
+        if (allLinks(root).filter(x=>sameMainLink(x.link,l)).length!==1) throw mainFailure('중복 연결이 있어요. 저장하지 않았습니다.');
+        const active=fields.filter(f=>f==='done'||l.mode==='mirror');
+        for (const f of active) {
+          if (!same(sharedValue(t,f),sharedValue(m,f))) throw mainFailure('본체에서 먼저 변경되었어요. 들여다보기에서 갱신한 뒤 다시 시도해 주세요.');
+        }
+        const before=Object.fromEntries(active.map(f=>[f,sharedValue(t,f)]));
+        // Preserve the latest unknown metadata on each existing main subtask.
+        if (active.includes('subs') && own(m,'subs')) t.subs=clone(mainSubs(m));
+        const changed=op(root);
+        let mainChanged=false;
+        for (const f of active) {
+          const value=sharedValue(t,f);
+          if (same(before[f],value)) continue;
+          if (f==='text' && !hasMainId(l) && mainArray(main,l).some(x=>x!==m&&isObject(x)&&x.text===value)) throw mainFailure('같은 제목의 본체 할 일이 있어 이름을 바꿀 수 없어요.');
+          if (f==='subs') m.subs=clone(mainSubs(t));
+          else m[f]=value;
+          mainChanged=true;
+        }
+        if (l.mode==='mirror'&&mainChanged) l.text=m.text;
+        return {changed:changed||mainChanged,mainChanged};
+      }
+    });
+  }
+  async function syncLinks(force=false) {
+    if (!state || (!force&&!allLinks(state).length)) return {ok:true};
+    const result=await mutate(()=>false,{needs:()=>true,run(root,main){const r=reconcileLinks(root,main);return {changed:r.changed,mainChanged:false,removed:r.removed};}});
+    if (result.ok&&result.removed) notify('상대가 없거나 식별할 수 없는 연결을 해제했어요. 할 일은 그대로 유지됩니다.');
+    return result;
+  }
+  const defaultMainSecs=[['dawn','새벽','#8c78f0'],['am','오전','#28d880'],['morn','점심','#f0aa28'],['pm','오후','#3eaaf8'],['eve','저녁','#f060a0'],['night','밤','#a880f8']].map(([id,name,color])=>({id,name,color}));
+  function mainSections(root,day) {
+    const result=[], seen=new Set();
+    for (const s of Array.isArray(root.secs)?root.secs:defaultMainSecs) {
+      if (isObject(s)&&typeof s.id==='string'&&!seen.has(s.id)) {seen.add(s.id);result.push(s);}
+    }
+    const d=root.days[day];
+    if (d!==undefined&&!isObject(d)) throw mainFailure('본체 날짜 데이터 형식이 올바르지 않아요.');
+    for (const type of ['big','small']) {
+      if (d&&own(d,type)&&!isObject(d[type])) throw mainFailure('본체 할 일 데이터 형식이 올바르지 않아요.');
+      for (const id of Object.keys(d?.[type]||{})) if (!seen.has(id)) {seen.add(id);result.push({id,name:id});}
+    }
+    return result;
+  }
+  function mainEntries(root,day) {
+    return mainSections(root,day).flatMap(sec=>['big','small'].flatMap(type=>mainArray(root,{date:day,sec:sec.id,type}).filter(t=>isObject(t)&&validText(t.text)&&!t.repeat?.ex?.includes?.(day)&&!(typeof t.repeat?.until==='string'&&t.repeat.until&&t.repeat.until<day)).map(item=>({date:day,sec:sec.id,type,item}))));
+  }
+  const escLink=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function transferOpen(html) {
+    transferSheet.innerHTML=html;
+    transferBackdrop.hidden=false;
+    syncViewportHeight();
+    requestAnimationFrame(()=>{if(!transferBackdrop.hidden)transferBackdrop.classList.add('open');});
+  }
+  function transferClose() {
+    transferEpoch++;
+    transferBackdrop.classList.remove('open');
+    transferBackdrop.hidden=true;
+    transferRoot=null; transferSelected=null; transferBusy=false; aliasTargets=[];
+  }
+  const trHead=title=>`<div class="settings-head"><span class="settings-title">${title}</span><button class="settings-close" data-tr="close" aria-label="닫기">×</button></div>`;
+  function transferLoading(title='BLOCK7 들여다보기') { transferOpen(trHead(title)+'<div class="tr-note">본체 데이터를 불러오는 중…</div>'); }
+  function transferError(message) {transferOpen(trHead('BLOCK7 들여다보기')+`<div class="tr-note">${escLink(message)}</div><button class="tr-primary" data-tr="reload">다시 불러오기</button>`);}
+  async function openTransfer() {
+    if (!state||halted||gesture||dateAnimation||!transferBackdrop.hidden) return;
+    if (editing) finishEdit('save');
+    transferLocalDay=selectedDate; transferDay=selectedDate; transferMode='mirror'; transferFilter=''; transferQuery=''; transferSelected=null;
+    await refreshTransfer();
+  }
+  async function refreshTransfer() {
+    const epoch=++transferEpoch, token=sessionToken;
+    transferBusy=true; transferLoading();
+    const r=await syncLinks(true);
+    if (epoch!==transferEpoch||token!==sessionToken) return;
+    transferBusy=false;
+    if (!r.ok||!r.mainRoot) {transferError('본체 데이터를 안전하게 읽지 못했어요. 다시 시도해 주세요.');return;}
+    transferRoot=r.mainRoot; transferSelected=null; renderTransfer();
+  }
+  function transferRows() {
+    const sections=mainSections(transferRoot,transferDay), entries=mainEntries(transferRoot,transferDay);
+    const links=allLinks(state), q=transferQuery.trim().toLowerCase();
+    const filtered=entries.filter(e=>(!transferFilter||transferFilter===e.sec)&&(!q||[e.item.text,typeof e.item.memo==='string'?e.item.memo:'',...(Array.isArray(e.item.subs)?e.item.subs.map(s=>s?.text||''):[])].join(' ').toLowerCase().includes(q)));
+    let html='';
+    for (const s of sections) {
+      const rows=filtered.filter(e=>e.sec===s.id); if(!rows.length)continue;
+      html+=`<div class="tr-group"><i style="background:${safeColor(s.color)}"></i>${escLink(s.name||s.id)}</div>`;
+      for (const e of rows) {
+        const l=makeLink(e,transferMode), linked=links.find(t=>sameMainLink(t.link,l));
+        let ambiguous=false; try {resolveMain(transferRoot,l);}catch(_){ambiguous=true;}
+        const index=entries.indexOf(e), selected=transferSelected&&sameMainLink(transferSelected,l);
+        html+=`<button class="tr-row ${selected?'chosen':''}" data-tr="pick" data-i="${index}" ${linked||ambiguous?'disabled':''}><span class="tr-tick">${selected?'✓':''}</span><span class="tr-grow"><strong>${escLink(e.item.text.split('\n')[0])}</strong><small>${e.type==='big'?'큰':'작은'} 할 일${e.item.done?' · 완료':''}${e.item.repeat?' · 반복':''}${Array.isArray(e.item.subs)&&e.item.subs.length?' · 하위 '+e.item.subs.length+'개':''}</small></span>${linked?`<span class="tr-mark">${linkIcon(linked.link.mode)}</span><small>연동 중</small>`:ambiguous?'<small>식별 중복</small>':''}</button>`;
+      }
+    }
+    return html||'<div class="tr-note">해당하는 할 일이 없어요.</div>';
+  }
+  function renderTransfer() {
+    try {
+      const n=dayItems(state,transferLocalDay).length, secs=mainSections(transferRoot,transferDay);
+      transferOpen(trHead('BLOCK7 들여다보기')+`<div class="tr-seg"><button data-tr="mode" data-mode="mirror" class="${transferMode==='mirror'?'on':''}">${linkIcon('mirror')}그대로 연동</button><button data-tr="mode" data-mode="alias" class="${transferMode==='alias'?'on':''}">${linkIcon('alias')}이어주기</button></div><div class="tr-panel"><div class="tr-date"><span>BLOCK7</span><button data-tr="day" data-step="-1" aria-label="전날">‹</button><input id="trDate" type="date" aria-label="본체 날짜" value="${transferDay}"><button data-tr="day" data-step="1" aria-label="다음날">›</button></div><div class="tr-date"><span>Simple</span><strong>${escLink(formatDate(transferLocalDay))}</strong><small>${n}/7</small></div><div class="tr-meter">${Array.from({length:7},(_,i)=>`<i class="${i<n?'used':''}"></i>`).join('')}</div></div><div class="tr-scroll"><input id="trSearch" class="tr-search" type="search" placeholder="할 일 검색" aria-label="할 일 검색" value="${escLink(transferQuery)}"><div class="tr-chips">${[{id:'',name:'전체'},...secs].map(s=>`<button data-tr="filter" data-sec="${escLink(s.id)}" class="${transferFilter===s.id?'on':''}">${escLink(s.name||s.id)}</button>`).join('')}</div><div id="trRows">${transferRows()}</div></div><div id="trFoot" class="tr-foot"></div>`);
+      renderTransferFooter();
+    } catch(e) {notify(e.message);transferError(e.message);}
+  }
+  function renderTransferFooter() {
+    const f=$('trFoot');if(!f)return;
+    const n=dayItems(state,transferLocalDay).length;
+    f.innerHTML=`<div class="tr-meta"><span>${transferSelected?'1개 선택':'할 일 선택'}</span><span>${transferMode==='mirror'?`빈 칸 ${Math.max(0,7-n)}개`:'완료 상태만 공유'}</span></div><button class="tr-primary" data-tr="next" ${transferSelected?'':'disabled'}>${transferMode==='mirror'?'그대로 가져와 연동':'Simple 할 일 선택'}</button>`;
+  }
+  function renderAliasPicker() {
+    const rows=getEntries(state,transferLocalDay);
+    aliasTargets=rows.map(locator);
+    transferOpen(trHead('이어주기')+`<div class="tr-panel"><small>BLOCK7</small><strong class="tr-title">${escLink(transferSelected.text)}</strong></div><div class="tr-note">이어줄 Simple 할 일 선택</div><div class="tr-scroll">${rows.map((e,i)=>`<button class="tr-row" data-tr="aliasPick" data-i="${i}" ${e.item.link?'disabled':''}><span class="tr-grow"><strong>${escLink(e.item.text.split('\n')[0])}</strong><small>${e.item.done?'완료':'미완료'}</small></span>${e.item.link?'<small>연동 중</small>':'›'}</button>`).join('')||'<div class="tr-note">Simple에 먼저 할 일을 추가해 주세요.</div>'}</div><button class="tr-secondary" data-tr="back">돌아가기</button>`);
+  }
+  async function commitLink(target=null) {
+    if (transferBusy||!transferSelected)return;
+    const l=clone(transferSelected), day=transferLocalDay, epoch=transferEpoch, token=sessionToken;
+    if (l.mode==='mirror'&&dayItems(state,day).length>=7) {notify('하루 7칸이 모두 찼어요. 먼저 빈 칸을 만들어 주세요.');return;}
+    const source=resolveMain(transferRoot,l);
+    if (!source) {notify('상대 할 일이 없어요. 다시 불러와 주세요.');return;}
+    if (target) {
+      const local=resolveTask(state,target).item;
+      if (Boolean(local.done)!==Boolean(source.done)&&!confirm(`완료 상태가 다릅니다. 본체의 ${source.done?'완료':'미완료'} 상태로 이어줄까요?`))return;
+    }
+    transferBusy=true; transferSheet.querySelectorAll('button').forEach(b=>b.disabled=true);
+    const ct=Date.now();
+    const r=await mutate(()=>false,{needs:()=>true,run(root,main){
+      const m=resolveMain(main,l);
+      if(!m||!validText(m.text)||!mainEntries(main,l.date).some(e=>e.item===m&&e.sec===l.sec&&e.type===l.type))throw mainFailure('상대 할 일이 변경되었어요. 다시 선택해 주세요.');
+      if(allLinks(root).some(t=>sameMainLink(t.link,l)))throw mainFailure('이미 연동된 할 일이에요.');
+      if(!same(sharedValue(m,'done'),sharedValue(source,'done'))||m.text!==source.text)throw mainFailure('본체가 변경되었어요. 다시 선택해 주세요.');
+      const link={...l,text:m.text};
+      if(l.mode==='mirror') {
+        if(dayItems(root,day).length>=7)throw mainFailure('하루 7칸이 모두 찼어요.');
+        const t={text:m.text,done:Boolean(m.done),ct,link};pullMirror(t,m);ensureDayItems(root,day).push(t);
+      } else {
+        const t=resolveTask(root,target).item;
+        if(t.link||Boolean(t.done)!==Boolean(target.done))throw new ConflictError();
+        t.link=link;pullDone(t,m.done);
+      }
+      return {changed:true,mainChanged:false};
+    }});
+    if(epoch!==transferEpoch||token!==sessionToken)return;
+    transferBusy=false;
+    if(r.ok){transferClose();notify('할 일을 연동했어요.');}else await refreshTransfer();
+  }
+  async function openLinkDetail(target) {
+    if(transferBusy||!transferBackdrop.hidden)return;
+    const epoch=++transferEpoch, token=sessionToken; transferBusy=true;transferLoading('연결 정보');
+    const r=await syncLinks(true);
+    if(epoch!==transferEpoch||token!==sessionToken)return;
+    transferBusy=false;
+    // A mirror title may have changed during the refresh. Match the same link.
+    const candidates=dayItems(state,target.date).filter(t=>t.link&&sameMainLink(t.link,target.link));
+    if(!r.ok||candidates.length!==1){transferClose();if(r.ok)notify('연결이 해제되었어요.');return;}
+    const t=candidates[0], l=t.link, m=resolveMain(r.mainRoot,l);
+    if(!m){transferClose();return;}
+    transferSelected=locator({date:target.date,index:dayItems(state,target.date).indexOf(t),item:t});
+    transferOpen(trHead('연결 정보')+`<div class="tr-detail-head"><span class="tr-mark">${linkIcon(l.mode)}</span><strong>${linkName(l.mode)}</strong></div><div class="tr-panel"><small>Simple · ${escLink(formatDate(target.date))}</small><strong class="tr-title">${escLink(t.text)}</strong></div><div class="tr-bridge tr-mark">${linkIcon(l.mode)}</div><div class="tr-panel"><small>BLOCK7 · ${escLink(formatDate(l.date))} · ${escLink(mainSections(r.mainRoot,l.date).find(s=>s.id===l.sec)?.name||l.sec)}</small><strong class="tr-title">${escLink(m.text)}</strong></div><div class="tr-meta"><span>함께 바뀌는 속성</span><strong>${l.mode==='mirror'?'제목 · 본문 · 메모 · 하위 · 완료':'완료 상태'}</strong></div><button class="tr-secondary danger" data-tr="unlink">연결 해제</button>`);
+  }
+  $('transferButton').addEventListener('click',openTransfer);
+  transferBackdrop.addEventListener('click',async e=>{
+    if(e.target===transferBackdrop){if(!transferBusy)transferClose();return;}
+    const b=e.target.closest('[data-tr]');if(!b||b.disabled)return;
+    const a=b.dataset.tr;
+    if(a==='close'){transferClose();return;}
+    if(transferBusy)return;
+    try {
+      if(a==='reload')await refreshTransfer();
+      else if(a==='mode'){transferMode=b.dataset.mode;transferSelected=null;renderTransfer();}
+      else if(a==='day'){transferDay=shiftDate(transferDay,Number(b.dataset.step));transferSelected=null;renderTransfer();}
+      else if(a==='filter'){transferFilter=b.dataset.sec;renderTransfer();}
+      else if(a==='pick'){const entry=mainEntries(transferRoot,transferDay)[Number(b.dataset.i)];if(!entry)return;const l=makeLink(entry,transferMode);transferSelected=transferSelected&&sameMainLink(transferSelected,l)?null:l; $('trRows').innerHTML=transferRows();renderTransferFooter();}
+      else if(a==='next'){if(transferMode==='mirror')await commitLink();else renderAliasPicker();}
+      else if(a==='back')renderTransfer();
+      else if(a==='aliasPick'){const target=aliasTargets[Number(b.dataset.i)];if(target)await commitLink(target);}
+      else if(a==='unlink'){
+        if(!confirm('연결만 해제할까요? 양쪽 할 일은 유지됩니다.'))return;
+        const target=transferSelected;transferBusy=true;
+        const r=await mutate(root=>{const t=resolveTask(root,target).item;if(!same(t.link,target.link))throw new ConflictError();delete t.link;return true;});
+        transferBusy=false;if(r.ok){transferClose();notify('연결을 해제했어요.');}
+      }
+    }catch(err){notify(err.message||'연동할 수 없어요.');}
+  });
+  transferBackdrop.addEventListener('input',e=>{if(e.target.id==='trSearch'){transferQuery=e.target.value;try{$('trRows').innerHTML=transferRows();}catch(err){notify(err.message);}}});
+  transferBackdrop.addEventListener('change',e=>{if(e.target.id==='trDate'&&isValidDateKey(e.target.value)){transferDay=e.target.value;transferSelected=null;renderTransfer();}});
 
   applyAppearance();
 
