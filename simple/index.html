@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F8F7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#111820" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -148,8 +148,8 @@ svg {
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  /* 키보드가 올라오면 찌그러뜨리지 않고 화면을 그대로 들어 올린다 */
-  transform: translateY(calc(var(--lift, 0px) * -1));
+  /* 키보드가 올라오면 찌그러뜨리지 않고 화면을 그대로 들어 올린다.
+     평소에는 transform을 걸지 않아야 iOS에서 글자가 흐려지지 않는다 */
   transition: transform 240ms cubic-bezier(.22,.8,.24,1);
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -1413,7 +1413,7 @@ svg {
 @media(max-width:350px){#transferButton{width:28px}.header-meta{gap:2px}}
 
 
-/* 26-1215-14: 헤더 너비 제한 및 버전 9px 고정 */
+/* 26-1215-15: 헤더 너비 제한 및 버전 9px 고정 */
 .header { width: 100%; max-width: 100%; min-width: 0; gap: 3px; }
 .header-meta { flex: 0 0 auto; min-width: 0; gap: 1px; }
 .header-meta > * { flex-shrink: 0; }
@@ -1435,6 +1435,18 @@ svg {
 
 /* 오른쪽 여백 확보 — 버전 끝자리 잘림 방지 */
 #app { padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+
+
+/* iOS 웹앱 화면 너비 초과 수정 — dvw 대신 % 기준 */
+html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+#app { width: 100%; max-width: 100%; }
+.screen-center { width: 100%; max-width: 100%; box-sizing: border-box; }
+.login-panel { width: 100%; max-width: min(340px, 100%); }
+.login-input, .login-primary, .login-google { max-width: 100%; box-sizing: border-box; }
+.header, .board-viewport, .board { max-width: 100%; }
+
+
+#app.lifted { transform: translateY(calc(var(--lift, 0px) * -1)); }
 
 </style>
 </head>
@@ -1505,7 +1517,7 @@ svg {
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-14</div>
+    <div class="login-footer">v. 26-1215-15</div>
   </div>
 </section>
 
@@ -1587,7 +1599,7 @@ svg {
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-14
+        v. 26-1215-15
       </button>
     </div>
   </header>
@@ -1644,7 +1656,7 @@ svg {
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-14";
+  const APP_VERSION = "v. 26-1215-15";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -4948,6 +4960,7 @@ typeof firebase === "undefined"
     document.documentElement.style.setProperty(
       "--lift", `${Math.round(lift)}px`
     );
+    $("app").classList.toggle("lifted", lift > 0);
   }
 
   if (window.visualViewport) {
