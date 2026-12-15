@@ -1390,7 +1390,10 @@ svg {
 /* BLOCK7 transfer: existing sheet motion and theme tokens. */
 :root{--link-mark:#617889}
 :root[data-mode="dark"]{--link-mark:#A4B6C4}
-.tr-link-button{position:absolute;bottom:0;right:42px;width:40px;height:40px;display:grid;place-items:center;z-index:2;color:var(--link-mark);touch-action:manipulation}
+:root{--card-link-mark:#8295A3}
+:root[data-mode="dark"]{--card-link-mark:#748897}
+.tr-link-button{position:absolute;bottom:0;right:0;width:40px;height:40px;padding:0;display:grid;place-items:center;z-index:2;color:var(--card-link-mark);touch-action:manipulation;transition:color 180ms ease,transform 180ms ease}
+.tr-link-button:active{transform:scale(.92);color:var(--link-mark)}
 .tr-link-button svg{width:19px;height:19px}
 .task-card.has-link:not(.editing){padding-bottom:35px}
 #transferSheet{display:flex;flex-direction:column;gap:8px;max-height:min(92dvh,var(--transfer-vh,92dvh));overflow:hidden}
@@ -1469,6 +1472,20 @@ input, textarea, select { font-size: 16px !important; }
 }
 .header { background: var(--bg); }
 
+/* ── 하단 버전 표시 ── */
+#app > .app-footer{flex:0 0 18px;width:100%;min-width:0;min-height:0;display:flex;align-items:center;justify-content:center;background:var(--bg)}
+#app > .app-footer .version{display:block;width:auto;height:18px;margin:0;padding:0 12px;border:0;background:transparent;font-size:9px;line-height:18px;font-weight:400;letter-spacing:0;color:var(--muted);opacity:.75;white-space:nowrap;touch-action:manipulation}
+#app > .app-footer .version:active{opacity:1}
+#app > .board-viewport{flex:1 1 auto;min-height:0}
+
+/* ── 프로필 설정: 오른쪽 슬라이드 패널 ── */
+#settingsBackdrop{align-items:stretch;justify-content:flex-end;overflow:hidden;background:rgba(0,0,0,0);transition:background-color 300ms ease}
+#settingsBackdrop.open{background:rgba(0,0,0,.32)}
+#settingsBackdrop > .settings-sheet{box-sizing:border-box;width:min(88%,380px);max-width:380px;height:100%;max-height:100%;min-height:0;border-radius:18px 0 0 18px;padding-top:calc(16px + env(safe-area-inset-top,0px));padding-right:calc(18px + env(safe-area-inset-right,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));padding-left:18px;background:var(--surface);box-shadow:-12px 0 40px var(--shadow);overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;transform:translate3d(100%,0,0);opacity:0;transition:transform 380ms cubic-bezier(.22,.9,.28,1),opacity 240ms ease;will-change:transform,opacity}
+#settingsBackdrop.open > .settings-sheet{transform:translate3d(0,0,0);opacity:1}
+#settingsBackdrop:not(.open) > .settings-sheet{transition:transform 320ms cubic-bezier(.4,0,.2,1),opacity 280ms ease}
+@media (prefers-reduced-motion:reduce){#settingsBackdrop,#settingsBackdrop > .settings-sheet,#settingsBackdrop:not(.open) > .settings-sheet{transition:none}}
+
 </style>
 </head>
 
@@ -1538,7 +1555,7 @@ input, textarea, select { font-size: 16px !important; }
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-22</div>
+    <div class="login-footer">v. 26-1215-23</div>
   </div>
 </section>
 
@@ -1607,7 +1624,7 @@ input, textarea, select { font-size: 16px !important; }
       <span id="saveIndicator" class="save-indicator"
         aria-label="저장 중" hidden></span>
 
-      <button id="transferButton" class="profile-button" type="button" aria-label="BLOCK7 들여다보기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h16m-4-4 4 4-4 4M20 16H4m4-4-4 4 4 4"/></svg></button>
+      <button id="transferButton" class="profile-button" type="button" aria-label="BLOCK7 들여다보기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"><circle cx="5.8" cy="17.1" r="3.55"/><path d="M8.65 15.35 C11.6 11.1 13.65 10.45 16.15 8.65"/><circle cx="18.2" cy="6.9" r="3.55"/></g></svg></button>
       <button id="profileButton" class="profile-button" type="button"
         aria-label="설정">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
@@ -1618,10 +1635,6 @@ input, textarea, select { font-size: 16px !important; }
         </svg>
       </button>
 
-      <button id="versionButton" class="version" type="button"
-        aria-label="새로고침">
-        v. 26-1215-22
-      </button>
     </div>
   </header>
 
@@ -1629,6 +1642,13 @@ input, textarea, select { font-size: 16px !important; }
     aria-label="오늘의 할 일">
     <div id="board" class="board"></div>
   </section>
+
+  <footer class="app-footer">
+    <button id="versionButton" class="version" type="button"
+      aria-label="새로고침">
+      v. 26-1215-23
+    </button>
+  </footer>
 </main>
 
 <div id="transferBackdrop" class="settings-backdrop" hidden>
@@ -1677,7 +1697,7 @@ input, textarea, select { font-size: 16px !important; }
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-22";
+  const APP_VERSION = "v. 26-1215-23";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -2678,30 +2698,6 @@ input, textarea, select { font-size: 16px !important; }
 
 
 
-    const checkButton = createElement(
-      "button", "check-button"
-    );
-
-    checkButton.type = "button";
-
-    checkButton.setAttribute(
-      "aria-label",
-      item.done ? "완료 취소" : "완료"
-    );
-
-    checkButton.setAttribute(
-      "aria-pressed",
-      String(Boolean(item.done))
-    );
-
-    const checkCircle = createElement(
-      "span", "check-circle"
-    );
-
-    checkCircle.innerHTML = ICONS.check;
-    checkButton.append(checkCircle);
-
-
     const taskBody = createElement(
       "button", "task-body"
     );
@@ -2737,7 +2733,7 @@ input, textarea, select { font-size: 16px !important; }
       "span", "progress-label"
     );
 
-    card.append(checkButton, progressLabel, taskBody);
+    card.append(progressLabel, taskBody);
 
     if (item.link && LINK_SVG[item.link.mode]) {
       card.classList.add("has-link");
@@ -3231,10 +3227,6 @@ input, textarea, select { font-size: 16px !important; }
 
     if (event.target.closest(".tr-link-button")) {
       if (entry) openLinkDetail(locator(entry)).catch(e=>{transferClose();notify(e.message||"연결 정보를 읽지 못했어요.");});
-      return;
-    }
-    if (event.target.closest(".check-button")) {
-      if (entry) toggleTask(locator(entry));
       return;
     }
 
