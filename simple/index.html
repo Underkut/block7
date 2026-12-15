@@ -88,7 +88,7 @@ body {
 }
 
 body {
-  height: var(--vvh, 100dvh);
+  height: 100dvh;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -130,14 +130,16 @@ svg {
 #errorScreen,
 #loadingScreen {
   width: 100%;
-  height: var(--vvh, 100dvh);
-  transition: height 240ms cubic-bezier(.22,.8,.24,1);
+  height: 100dvh;
 }
 
 #app {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  /* 키보드가 올라오면 찌그러뜨리지 않고 화면을 그대로 들어 올린다 */
+  transform: translateY(calc(var(--lift, 0px) * -1));
+  transition: transform 240ms cubic-bezier(.22,.8,.24,1);
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   padding-left: max(7px, env(safe-area-inset-left, 0px));
@@ -342,6 +344,7 @@ svg {
   border-color: var(--accent);
 }
 
+
 .section-dot {
   position: absolute;
   top: 13px;
@@ -503,7 +506,7 @@ svg {
 }
 
 .task-card.has-subs .task-body {
-  flex: 0 1 auto;
+  flex: 0 0 auto;
   min-height: 0;
   padding: 3px 0;
 }
@@ -1201,7 +1204,7 @@ svg {
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-4</div>
+    <div class="login-footer">v. 26-1215-5</div>
   </div>
 </section>
 
@@ -1264,7 +1267,7 @@ svg {
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-4
+        v. 26-1215-5
       </button>
     </div>
   </header>
@@ -1285,7 +1288,7 @@ svg {
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-4";
+  const APP_VERSION = "v. 26-1215-5";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -5211,15 +5214,33 @@ svg {
    */
 
   /*
-   * 키보드가 올라오면 보이는 높이가 줄어든다(visualViewport).
-   * 앱 높이를 그 높이에 맞춰 줄여, 아래쪽 카드 편집 화면이
-   * 키보드에 가려지지 않고 함께 올라오게 한다.
+   * 키보드가 올라오면 화면을 찌그러뜨리지 않고 그대로 들어 올린다.
+   * 편집 중인 카드 아래쪽이 키보드 위에 보이도록 필요한 만큼만 올린다.
    */
+  let currentLift = 0;
+
   function syncViewportHeight() {
     const vv = window.visualViewport;
     if (!vv) return;
+
+    const keyboard = Math.max(
+      0, window.innerHeight - vv.height - vv.offsetTop
+    );
+
+    let lift = 0;
+
+    if (keyboard > 0 && editing?.card) {
+      const rect = editing.card.getBoundingClientRect();
+      const unliftedBottom = rect.bottom + currentLift;
+      lift = Math.max(
+        0, Math.min(keyboard, unliftedBottom - vv.height + 7)
+      );
+    }
+
+    currentLift = lift;
+
     document.documentElement.style.setProperty(
-      "--vvh", `${Math.round(vv.height)}px`
+      "--lift", `${Math.round(lift)}px`
     );
   }
 

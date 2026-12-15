@@ -61,6 +61,6 @@ has('⑧ 기존 하위 칸 물려받기', 'return { ...old, text: sub.text.trim(
 
 // ⑨ 키보드 — 보이는 높이에 앱 높이를 맞춰 편집 화면이 가려지지 않는다
 has('⑨ visualViewport 높이 동기화', 'syncViewportHeight');
-has('⑨ 앱 높이 변수 사용', 'height: var(--vvh, 100dvh);');
+has('⑨ 찌그러뜨리지 않고 들어 올리기', 'transform: translateY(calc(var(--lift, 0px) * -1));');
 
 sc.done();
