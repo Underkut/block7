@@ -1384,6 +1384,17 @@ svg {
 .version { padding: 8px 0 8px 2px; }
 .brand-mark-small { width: 15px; height: 16.5px; }
 
+
+/* 오른쪽 잘림 근본 수정 */
+html, body { max-width: 100dvw; }
+#app { width: 100dvw; max-width: 100dvw; }
+.header { width: 100%; max-width: 100%; padding-right: 1px; }
+.date-group { flex: 1 1 auto; overflow: hidden; }
+.header-meta { flex: 0 1 auto; min-width: 0; }
+.version { font-size: 9px; }
+.profile-button { width: 28px; height: 28px; }
+.board-viewport, .board { max-width: 100%; }
+
 </style>
 </head>
 
@@ -1453,7 +1464,7 @@ svg {
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-11</div>
+    <div class="login-footer">v. 26-1215-12</div>
   </div>
 </section>
 
@@ -1534,7 +1545,7 @@ svg {
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-11
+        v. 26-1215-12
       </button>
     </div>
   </header>
@@ -1587,7 +1598,7 @@ svg {
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-11";
+  const APP_VERSION = "v. 26-1215-12";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
