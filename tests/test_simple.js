@@ -87,4 +87,11 @@ sc.eq('⑫ 오른쪽만 넓힌 옛 여백 없음', HTML.includes('padding-right:
 
 has('⑫ 고정 화면 자체 배경색(iOS 상단 흐림 방지)', 'background: var(--bg);\n}\n.header { background: var(--bg); }');
 
+// ⑬ 카드 우하단 연동 표시·헤더 아이콘·버전 푸터·설정 오른쪽 시트 (GPT 패치)
+sc.eq('⑬ 체크 버튼 없음', HTML.includes('card.append(checkButton'), false);
+has('⑬ 연동 표시 우하단·연한 색', '.tr-link-button{position:absolute;bottom:0;right:0;');
+has('⑬ 연한 연동 색', '--card-link-mark:#8295A3');
+has('⑬ 버전 푸터', 'class="app-footer"');
+has('⑬ 설정 오른쪽 시트', '#settingsBackdrop{align-items:stretch;justify-content:flex-end;');
+
 sc.done();
