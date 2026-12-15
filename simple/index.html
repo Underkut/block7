@@ -14,7 +14,6 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
 
 <style>
 :root {
@@ -1204,7 +1203,7 @@ svg {
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-5</div>
+    <div class="login-footer">v. 26-1215-6</div>
   </div>
 </section>
 
@@ -1267,7 +1266,7 @@ svg {
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-5
+        v. 26-1215-6
       </button>
     </div>
   </header>
@@ -1288,7 +1287,7 @@ svg {
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-5";
+  const APP_VERSION = "v. 26-1215-6";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -1307,32 +1306,6 @@ svg {
     appId: "1:517626689480:web:92ea52eeebc24277ef72fd"
   };
 
-  const DEFAULT_SECTIONS = [
-    {
-      id: "dawn", name: "새벽", color: "#8c78f0",
-      startTime: "03:00", endTime: "06:00"
-    },
-    {
-      id: "am", name: "오전", color: "#28d880",
-      startTime: "06:00", endTime: "12:00"
-    },
-    {
-      id: "morn", name: "점심", color: "#f0aa28",
-      startTime: "12:00", endTime: "13:00"
-    },
-    {
-      id: "pm", name: "오후", color: "#3eaaf8",
-      startTime: "13:00", endTime: "18:00"
-    },
-    {
-      id: "eve", name: "저녁", color: "#f060a0",
-      startTime: "18:00", endTime: "20:00"
-    },
-    {
-      id: "night", name: "밤", color: "#a880f8",
-      startTime: "20:00", endTime: "03:00"
-    }
-  ];
 
   const WEEKDAYS = [
     "일요일", "월요일", "화요일", "수요일",
@@ -1399,7 +1372,6 @@ svg {
   let serverReady = false;
 
   let viewToken = 0;
-  let repeatAttemptedView = -1;
 
   let pendingWrites = 0;
   let writeQueue = Promise.resolve();
@@ -1420,14 +1392,6 @@ svg {
 
   const cardEntries = new WeakMap();
 
-  /*
-   * 반복 실체 삭제는 명세대로 해당 배열에서만 제거한다.
-   * 원본 repeat.ex를 변경하지 않으므로 실체 삭제에 대한 영구 예외는
-   * 저장하지 않는다. 현재 세션에서는 삭제한 실체가 재생성되지 않도록
-   * 메모리에서만 제외한다.
-   * 새로고침 또는 다른 기기에서는 원본 반복 규칙에 따라 재생성될 수 있다.
-   */
-  const sessionRepeatExclusions = new Set();
 
   class ConflictError extends Error {
     constructor(message = "다른 기기에서 바뀌었어요") {
@@ -1437,7 +1401,7 @@ svg {
   }
 
   class CorruptStateError extends Error {
-    constructor(message = "BLOCK7 상태 데이터를 읽을 수 없습니다.") {
+    constructor(message = "심플 데이터를 읽을 수 없습니다.") {
       super(message);
       this.name = "CorruptStateError";
     }
@@ -1519,7 +1483,7 @@ svg {
     }
   }
 
-  function showLoading(message = "BLOCK7 연결 중") {
+  function showLoading(message = "연결 중") {
     $("loadingMessage").textContent = message;
     showScreen("loadingScreen");
   }
@@ -1662,226 +1626,62 @@ svg {
     return now.getHours() * 60 + now.getMinutes();
   }
 
-  function todayKey(root = state) {
-    const now = new Date();
-
-    const configured = timeToMinutes(
-      root?.settings?.dayStartHour
-    );
-
-    const start = configured === null
-      ? 0
-      : configured % 1440;
-
-    if (now.getHours() * 60 + now.getMinutes() < start) {
-      now.setDate(now.getDate() - 1);
-    }
-
-    return dateKey(now);
-  }
-
-  function weekOfMonth(key) {
-    return Math.ceil(parseDate(key).getDate() / 7);
+  function todayKey() {
+    return dateKey(new Date());
   }
 
   /* ════════════════════════════════════
-     State access
-     읽기 시 기본값을 실제 상태에 추가하지 않는다.
+     심플 자체 데이터
+     BLOCK7 본체 데이터(users/{uid}/data/state)와 완전히 분리됐다.
+     심플은 자기 문서(users/{uid}/data/simple)만 읽고 쓴다.
+     형태: { days: { "YYYY-MM-DD": [ {text, done, subs?, ct}, ... ] } }
+     하루 최대 7개.
      ════════════════════════════════════ */
 
-  function getSections(root) {
-    if (
-      !Array.isArray(root?.secs) ||
-      root.secs.length === 0
-    ) {
-      return DEFAULT_SECTIONS;
-    }
-
-    const sections = [];
-    const seen = new Set();
-
-    for (const section of root.secs) {
-      if (
-        !isObject(section) ||
-        typeof section.id !== "string" ||
-        !section.id ||
-        seen.has(section.id)
-      ) {
-        continue;
-      }
-
-      seen.add(section.id);
-      sections.push(section);
-    }
-
-    return sections.length
-      ? sections
-      : DEFAULT_SECTIONS;
+  function emptyState() {
+    return { days: {} };
   }
 
-  function getSection(root, id) {
-    return getSections(root).find(section => section.id === id) ||
-      DEFAULT_SECTIONS.find(section => section.id === id) ||
-      null;
+  function dayItems(root, key) {
+    const items = root?.days?.[key];
+    return Array.isArray(items) ? items : [];
   }
 
-  function sectionIds(root, kindData) {
-    const ids = getSections(root).map(section => section.id);
-    const seen = new Set(ids);
-
-    /*
-     * secs에 없는 기존 구간도 삭제하거나 무시하지 않는다.
-     * 정의된 구간 뒤에 기존 객체 순서대로 표시한다.
-     */
-    if (isObject(kindData)) {
-      for (const id of Object.keys(kindData)) {
-        if (!seen.has(id)) {
-          ids.push(id);
-          seen.add(id);
-        }
-      }
-    }
-
-    return ids;
-  }
-
-  function getDay(root, key) {
-    if (!isObject(root?.days)) return null;
-    if (!own(root.days, key)) return null;
-
-    const day = root.days[key];
-
-    return isObject(day) ? day : null;
-  }
-
-  function getArray(root, key, kind, sectionId) {
-    const day = getDay(root, key);
-
-    if (!day || !isObject(day[kind])) return null;
-    if (!own(day[kind], sectionId)) return null;
-
-    const array = day[kind][sectionId];
-
-    return Array.isArray(array) ? array : null;
-  }
-
-  /*
-   * 추가에 필요한 경로만 생성한다.
-   * small, events, trash, secs, settings 등의
-   * 비어 있는 기본 필드를 임의로 생성하지 않는다.
-   */
-  function ensureOwnObject(parent, key) {
-    if (!own(parent, key)) {
-      Object.defineProperty(parent, key, {
-        value: {},
-        enumerable: true,
-        configurable: true,
-        writable: true
-      });
-    }
-
-    if (!isObject(parent[key])) {
-      throw new CorruptStateError(
-        `기존 데이터 구조가 올바르지 않습니다: ${key}`
-      );
-    }
-
-    return parent[key];
-  }
-
-  function ensureArray(root, key, kind, sectionId) {
-    const days = ensureOwnObject(root, "days");
-    const day = ensureOwnObject(days, key);
-    const kindData = ensureOwnObject(day, kind);
-
-    if (!own(kindData, sectionId)) {
-      Object.defineProperty(kindData, sectionId, {
-        value: [],
-        enumerable: true,
-        configurable: true,
-        writable: true
-      });
-    }
-
-    if (!Array.isArray(kindData[sectionId])) {
-      throw new CorruptStateError(
-        `기존 할 일 배열이 올바르지 않습니다: ${sectionId}`
-      );
-    }
-
-    return kindData[sectionId];
+  function ensureDayItems(root, key) {
+    if (!isObject(root.days)) root.days = {};
+    if (!Array.isArray(root.days[key])) root.days[key] = [];
+    return root.days[key];
   }
 
   function validateState(root) {
     if (!isObject(root)) {
       throw new CorruptStateError(
-        "상태 JSON의 최상위 형식이 올바르지 않습니다."
+        "심플 데이터 형식이 올바르지 않습니다."
       );
     }
 
     if (own(root, "days") && !isObject(root.days)) {
       throw new CorruptStateError(
-        "기존 days 데이터 형식이 올바르지 않습니다."
+        "심플 days 데이터 형식이 올바르지 않습니다."
       );
     }
 
     return root;
   }
 
-  /* ════════════════════════════════════
-     Compression / Firestore document
-     ════════════════════════════════════ */
-
   function decodeDocument(snapshot) {
     if (!snapshot.exists) {
-      /*
-       * 문서가 실제로 존재하지 않는 경우에만 빈 객체 허용.
-       * 최초 할 일 추가 시 필요한 경로만 생성한다.
-       */
-      return {
-        root: {},
-        rev: 0
-      };
+      return { root: emptyState(), rev: 0 };
     }
 
     const data = snapshot.data();
 
     try {
-      let json;
-
-      if (own(data, "jz")) {
-        if (
-          !data.jz ||
-          typeof data.jz.toUint8Array !== "function"
-        ) {
-          throw new Error("jz가 Firestore Bytes 형식이 아닙니다.");
-        }
-
-        const compressed = data.jz.toUint8Array();
-
-        if (!compressed.length) {
-          throw new Error("jz 데이터가 비어 있습니다.");
-        }
-
-        const bytes = fflate.inflateSync(compressed);
-
-        json = new TextDecoder("utf-8", {
-          fatal: true
-        }).decode(bytes);
-
-      } else if (own(data, "json")) {
-        if (typeof data.json !== "string") {
-          throw new Error("기존 json 필드가 문자열이 아닙니다.");
-        }
-
-        json = data.json;
-
-      } else {
-        throw new Error("jz 또는 json 필드가 없습니다.");
+      if (typeof data.json !== "string") {
+        throw new Error("json 필드가 문자열이 아닙니다.");
       }
 
-      const root = validateState(JSON.parse(json));
-
+      const root = validateState(JSON.parse(data.json));
       const rev = own(data, "rev") ? data.rev : 0;
 
       if (!Number.isSafeInteger(rev) || rev < 0) {
@@ -1889,14 +1689,12 @@ svg {
       }
 
       return { root, rev };
-
     } catch (error) {
-      console.error("BLOCK7 decode error:", error);
+      console.error("Simple decode error:", error);
 
       throw new CorruptStateError(
-        "기존 데이터를 해제하거나 읽는 데 실패했습니다. " +
-        "데이터 보호를 위해 읽기와 저장을 중단했습니다. " +
-        "빈 상태로 초기화하지 않았습니다."
+        "심플 데이터를 읽는 데 실패했습니다. " +
+        "데이터 보호를 위해 읽기와 저장을 중단했습니다."
       );
     }
   }
@@ -1904,129 +1702,32 @@ svg {
   function encodeState(root, revision) {
     validateState(root);
 
-    const json = JSON.stringify(root);
-    const utf8 = fflate.strToU8(json);
-
-    /*
-     * deflateSync: raw DEFLATE.
-     * zlibSync / gzipSync를 사용하지 않는다.
-     */
-    const compressed = fflate.deflateSync(utf8, {
-      level: 6
-    });
-
     return {
-      jz: firebase.firestore.Blob.fromUint8Array(compressed),
+      json: JSON.stringify(root),
       rev: revision,
       dev: DEVICE_ID,
       devLabel: DEV_LABEL,
       appVer: APP_VERSION,
-      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
-      json: firebase.firestore.FieldValue.delete()
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     };
   }
 
-  /* ════════════════════════════════════
-     Display order
-     ════════════════════════════════════ */
-
-  function repeatVisible(item, key) {
-    if (!validText(item?.text)) return false;
-
-    const repeat = item.repeat;
-
-    if (!isObject(repeat)) return true;
-
-    if (
-      Array.isArray(repeat.ex) &&
-      repeat.ex.includes(key)
-    ) {
-      return false;
-    }
-
-    if (
-      typeof repeat.until === "string" &&
-      repeat.until &&
-      repeat.until < key
-    ) {
-      return false;
-    }
-
-    return true;
-  }
-
-  function hasSimpleOrder(item) {
-    return typeof item?.sOrd === "number" &&
-      Number.isFinite(item.sOrd);
-  }
-
   function getEntries(root, key) {
-    const day = getDay(root, key);
-
-    if (!day) return [];
-
-    const result = [];
-    let naturalOrder = 0;
-
-    // 전체 big 구간을 먼저 순회한 후 전체 small 구간을 순회.
-    for (const kind of ["big", "small"]) {
-      if (!isObject(day[kind])) continue;
-
-      for (const sectionId of sectionIds(root, day[kind])) {
-        const array = getArray(root, key, kind, sectionId);
-
-        if (!array) continue;
-
-        array.forEach((item, index) => {
-          if (!isObject(item)) return;
-          if (!repeatVisible(item, key)) return;
-
-          result.push({
-            date: key,
-            kind,
-            sectionId,
-            index,
-            item,
-            naturalOrder: naturalOrder++
-          });
-        });
-      }
-    }
-
-    result.sort((a, b) => {
-      const aOrdered = hasSimpleOrder(a.item);
-      const bOrdered = hasSimpleOrder(b.item);
-
-      if (aOrdered !== bOrdered) {
-        return aOrdered ? -1 : 1;
-      }
-
-      if (
-        aOrdered &&
-        bOrdered &&
-        a.item.sOrd !== b.item.sOrd
-      ) {
-        return a.item.sOrd - b.item.sOrd;
-      }
-
-      return a.naturalOrder - b.naturalOrder;
-    });
-
-    return result;
+    return dayItems(root, key)
+      .filter(item => isObject(item) && validText(item.text))
+      .slice(0, SLOT_COUNT)
+      .map((item, index) => ({ date: key, index, item }));
   }
 
   function visibleEntries(root, key) {
-    return getEntries(root, key).slice(0, SLOT_COUNT);
+    return getEntries(root, key);
   }
 
   function locator(entry) {
     return {
       date: entry.date,
-      kind: entry.kind,
-      sectionId: entry.sectionId,
       index: entry.index,
-      text: entry.item.text,
-      rid: entry.item.rid
+      text: entry.item.text
     };
   }
 
@@ -2034,55 +1735,28 @@ svg {
      Transaction-safe task lookup
      ════════════════════════════════════ */
 
-  function matchesLocator(item, target) {
-    return isObject(item) &&
-      item.text === target.text &&
-      item.rid === target.rid;
-  }
-
   function resolveTask(root, target) {
-    const array = getArray(
-      root,
-      target.date,
-      target.kind,
-      target.sectionId
-    );
-
-    if (!array) throw new ConflictError();
-
+    const array = dayItems(root, target.date);
     const direct = array[target.index];
 
-    if (matchesLocator(direct, target)) {
-      return {
-        array,
-        index: target.index,
-        item: direct
-      };
+    if (isObject(direct) && direct.text === target.text) {
+      return { array, index: target.index, item: direct };
     }
 
     const matches = [];
 
-    for (let index = 0; index < array.length; index++) {
-      if (matchesLocator(array[index], target)) {
+    array.forEach((item, index) => {
+      if (isObject(item) && item.text === target.text) {
         matches.push(index);
       }
-    }
+    });
 
-    /*
-     * 순서가 바뀐 뒤 text + rid가 같은 후보가 여럿이면
-     * 임의의 항목을 수정하지 않는다.
-     */
     if (matches.length !== 1) {
       throw new ConflictError();
     }
 
     const index = matches[0];
-
-    return {
-      array,
-      index,
-      item: array[index]
-    };
+    return { array, index, item: array[index] };
   }
 
   /* ════════════════════════════════════
@@ -2301,7 +1975,7 @@ svg {
           return { ok: false };
         }
 
-        console.error("BLOCK7 transaction error:", error);
+        console.error("Simple transaction error:", error);
 
         if (error instanceof CorruptStateError) {
           showFatalError(error.message);
@@ -2479,33 +2153,6 @@ svg {
     });
   }
 
-  function chooseAddSection(root, key) {
-    if (key !== todayKey(root)) {
-      return "am";
-    }
-
-    const minutes = nowMinutes();
-
-    for (const section of getSections(root)) {
-      const start = timeToMinutes(section.startTime);
-      const end = timeToMinutes(section.endTime);
-
-      if (start === null || end === null) continue;
-
-      const inside = start < end
-        ? minutes >= start && minutes < end
-        : start > end
-          ? minutes >= start || minutes < end
-          : false;
-
-      if (inside) return section.id;
-    }
-
-    return getSections(root).find(
-      section => section.id === "am"
-    )?.id || "am";
-  }
-
   function addTask(key, text, subsEdit = null) {
     if (!validText(text)) {
       return Promise.resolve({ ok: false });
@@ -2514,17 +2161,14 @@ svg {
     const ct = Date.now();
 
     return mutate(root => {
-      const sectionId = chooseAddSection(root, key);
+      const array = ensureDayItems(root, key);
 
-      const array = ensureArray(
-        root, key, "big", sectionId
-      );
+      if (array.length >= SLOT_COUNT) {
+        notify("하루 최대 7개까지 넣을 수 있어요.");
+        return false;
+      }
 
-      const item = {
-        text,
-        done: false,
-        ct
-      };
+      const item = { text, done: false, ct };
 
       if (Array.isArray(subsEdit)) {
         const subs = subsEdit
@@ -2535,419 +2179,17 @@ svg {
       }
 
       array.push(item);
-
       return true;
     });
-  }
-
-  function repeatExclusionKey(
-    key,
-    kind,
-    sectionId,
-    rid
-  ) {
-    return JSON.stringify([
-      key, kind, sectionId, rid
-    ]);
   }
 
   async function deleteTask(target) {
-    let exclusion = null;
-
-    const result = await mutate(root => {
-      // 트랜잭션 재시도 시 이전 시도의 결과를 재사용하지 않는다.
-      exclusion = null;
-
-      const { array, index, item } =
-        resolveTask(root, target);
-
-      if (isObject(item.repeat)) {
-        if (!own(item.repeat, "ex")) {
-          item.repeat.ex = [];
-        }
-
-        if (!Array.isArray(item.repeat.ex)) {
-          throw new CorruptStateError(
-            "기존 반복 예외 데이터가 배열 형식이 아닙니다."
-          );
-        }
-
-        if (!item.repeat.ex.includes(target.date)) {
-          item.repeat.ex.push(target.date);
-          return true;
-        }
-
-        return false;
-      }
-
-      if (item.rid !== undefined && item.rid !== null) {
-        exclusion = repeatExclusionKey(
-          target.date,
-          target.kind,
-          target.sectionId,
-          item.rid
-        );
-
-        /*
-         * 반복 실체를 지우면 원본 repeat.ex에 그 날짜를 더해
-         * 새로고침·다른 기기에서도 다시 생기지 않게 한다.
-         * (본체가 그날만 빼는 방식과 같다)
-         */
-        if (isObject(root.days)) {
-          for (const dayKey of Object.keys(root.days)) {
-            const day = getDay(root, dayKey);
-            if (!day) continue;
-
-            for (const kind of ["big", "small"]) {
-              if (!isObject(day[kind])) continue;
-
-              for (const sectionId of sectionIds(root, day[kind])) {
-                const source = getArray(root, dayKey, kind, sectionId);
-                if (!source) continue;
-
-                for (const candidate of source) {
-                  if (
-                    isObject(candidate) &&
-                    isObject(candidate.repeat) &&
-                    candidate.rid === item.rid &&
-                    Array.isArray(candidate.repeat.ex) &&
-                    !candidate.repeat.ex.includes(target.date)
-                  ) {
-                    candidate.repeat.ex.push(target.date);
-                  } else if (
-                    isObject(candidate) &&
-                    isObject(candidate.repeat) &&
-                    candidate.rid === item.rid &&
-                    !own(candidate.repeat, "ex")
-                  ) {
-                    candidate.repeat.ex = [target.date];
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
+    return mutate(root => {
+      const { array, index } = resolveTask(root, target);
       array.splice(index, 1);
-
       return true;
     });
-
-    if (result.ok && result.changed && exclusion) {
-      sessionRepeatExclusions.add(exclusion);
-    }
-
-    return result;
   }
-
-  /* ════════════════════════════════════
-     Repeat materialization
-     ════════════════════════════════════ */
-
-  function includesNumber(array, number) {
-    return Array.isArray(array) &&
-      array.some(value => {
-        if (
-          typeof value !== "number" &&
-          typeof value !== "string"
-        ) {
-          return false;
-        }
-
-        if (
-          typeof value === "string" &&
-          value.trim() === ""
-        ) {
-          return false;
-        }
-
-        return Number(value) === number;
-      });
-  }
-
-  function repeatApplies(item, sourceDate, targetDate) {
-    if (!validText(item?.text)) return false;
-
-    const repeat = item.repeat;
-
-    if (!isObject(repeat)) return false;
-
-    if (targetDate <= sourceDate) return false;
-
-    if (
-      typeof repeat.until === "string" &&
-      repeat.until &&
-      targetDate > repeat.until
-    ) {
-      return false;
-    }
-
-    if (
-      Array.isArray(repeat.ex) &&
-      repeat.ex.includes(targetDate)
-    ) {
-      return false;
-    }
-
-    const weekday = parseDate(targetDate).getDay();
-    const nthWeek = weekOfMonth(targetDate);
-
-    if (repeat.daily) {
-      if (
-        !includesNumber(repeat.daysOfWeek, weekday)
-      ) {
-        return false;
-      }
-
-      if (
-        repeat.weekly &&
-        !includesNumber(repeat.weeksOfMonth, nthWeek)
-      ) {
-        return false;
-      }
-
-      return true;
-    }
-
-    if (repeat.weekly) {
-      const originalWeekday =
-        parseDate(sourceDate).getDay();
-
-      return weekday === originalWeekday &&
-        includesNumber(
-          repeat.weeksOfMonth,
-          nthWeek
-        );
-    }
-
-    return false;
-  }
-
-  function stableHash(text) {
-    let h1 = 2166136261;
-    let h2 = 2246822519;
-
-    for (let i = 0; i < text.length; i++) {
-      const code = text.charCodeAt(i);
-
-      h1 = Math.imul(h1 ^ code, 16777619);
-      h2 = Math.imul(h2 ^ code, 3266489917);
-    }
-
-    return (h1 >>> 0).toString(36) +
-      (h2 >>> 0).toString(36);
-  }
-
-  function repeatRid(item, sourceDate, kind, sectionId, index) {
-    if (
-      item.rid !== undefined &&
-      item.rid !== null &&
-      item.rid !== ""
-    ) {
-      return item.rid;
-    }
-
-    /*
-     * 구형 반복 원본에 rid가 없는 경우 원본을 변경하지 않고
-     * 기기 간 동일하게 계산되는 대체 rid를 사용한다.
-     * ct도 없는 원본은 배열 위치 및 원본 text에 의존한다.
-     */
-    const identity = own(item, "ct")
-      ? ["ct", item.ct]
-      : ["index", index, item.text];
-
-    return "simple-repeat-" + stableHash(
-      JSON.stringify([
-        sourceDate,
-        kind,
-        sectionId,
-        identity
-      ])
-    );
-  }
-
-  function createRepeatInstance(item, rid) {
-    const instance = {
-      text: item.text,
-      done: false,
-      daily: true,
-      rid
-    };
-
-    for (const field of ["flag", "contactTask", "memo"]) {
-      if (own(item, field)) {
-        instance[field] = clone(item[field]);
-      }
-    }
-
-    if (Array.isArray(item.subs)) {
-      instance.subs = item.subs.map(sub => {
-        if (!isObject(sub)) return clone(sub);
-
-        return {
-          ...clone(sub),
-          done: false
-        };
-      });
-    }
-
-    // repeat, sOrd, ct는 반복 실체에 복제하지 않는다.
-    return instance;
-  }
-
-  function materializeRepeats(root, targetDate) {
-    if (targetDate < todayKey(root)) return false;
-    if (!isObject(root.days)) return false;
-
-    const dates = Object.keys(root.days)
-      .filter(key =>
-        isValidDateKey(key) && key < targetDate
-      )
-      .sort()
-      .reverse();
-
-    let changed = false;
-
-    /*
-     * 동일한 rid의 반복 원본이 여러 날짜에 있다면
-     * 같은 종류·구간 내 가장 최근 원본을 기준으로 한다.
-     */
-    const handled = new Set();
-
-    for (const sourceDate of dates) {
-      const day = getDay(root, sourceDate);
-
-      if (!day) continue;
-
-      for (const kind of ["big", "small"]) {
-        if (!isObject(day[kind])) continue;
-
-        for (
-          const sectionId of sectionIds(root, day[kind])
-        ) {
-          const source = getArray(
-            root,
-            sourceDate,
-            kind,
-            sectionId
-          );
-
-          if (!source) continue;
-
-          source.forEach((item, index) => {
-            if (
-              !isObject(item) ||
-              !isObject(item.repeat) ||
-              !validText(item.text)
-            ) {
-              return;
-            }
-
-            const rid = repeatRid(
-              item,
-              sourceDate,
-              kind,
-              sectionId,
-              index
-            );
-
-            const identity = JSON.stringify([
-              kind, sectionId, rid
-            ]);
-
-            if (handled.has(identity)) return;
-
-            handled.add(identity);
-
-            if (
-              !repeatApplies(item, sourceDate, targetDate)
-            ) {
-              return;
-            }
-
-            if (
-              sessionRepeatExclusions.has(
-                repeatExclusionKey(
-                  targetDate,
-                  kind,
-                  sectionId,
-                  rid
-                )
-              )
-            ) {
-              return;
-            }
-
-            const existing = getArray(
-              root,
-              targetDate,
-              kind,
-              sectionId
-            );
-
-            if (
-              existing &&
-              existing.some(candidate =>
-                isObject(candidate) &&
-                candidate.rid === rid
-              )
-            ) {
-              return;
-            }
-
-            const destination = ensureArray(
-              root,
-              targetDate,
-              kind,
-              sectionId
-            );
-
-            destination.push(
-              createRepeatInstance(item, rid)
-            );
-
-            changed = true;
-          });
-        }
-      }
-    }
-
-    return changed;
-  }
-
-  function materializeCurrentView() {
-    if (
-      !state ||
-      !selectedDate ||
-      halted ||
-      (!DEMO && !serverReady)
-    ) {
-      return;
-    }
-
-    if (selectedDate < todayKey(state)) return;
-
-    if (repeatAttemptedView === viewToken) return;
-
-    repeatAttemptedView = viewToken;
-
-    const key = selectedDate;
-
-    if (DEMO) return;
-
-    /*
-     * 날짜 진입 시 한 번 처리한다.
-     * onSnapshot마다 반복 실체를 재생성하지 않는다.
-     * 실제 추가 여부는 트랜잭션의 최신 상태에서 결정한다.
-     */
-    mutate(root => materializeRepeats(root, key));
-  }
-
-  /* ════════════════════════════════════
-     Render task card
-     사용자 입력은 textContent로만 삽입한다.
-     ════════════════════════════════════ */
 
   function createCard(entry, slot) {
     const card = createElement("article", "task-card");
@@ -2977,12 +2219,7 @@ svg {
 
     card.classList.toggle("done", Boolean(item.done));
 
-    const section = getSection(state, entry.sectionId);
 
-    card.style.setProperty(
-      "--section-color",
-      safeColor(section?.color)
-    );
 
     const checkButton = createElement(
       "button", "check-button"
@@ -3007,8 +2244,6 @@ svg {
     checkCircle.innerHTML = ICONS.check;
     checkButton.append(checkCircle);
 
-    const dot = createElement("span", "section-dot");
-    dot.title = section?.name || entry.sectionId;
 
     const taskBody = createElement(
       "button", "task-body"
@@ -3041,7 +2276,7 @@ svg {
       taskBody.append(bodyText);
     }
 
-    card.append(checkButton, dot, taskBody);
+    card.append(checkButton, taskBody);
 
     if (Array.isArray(item.subs) && item.subs.length) {
       const subList = createElement("div", "sub-list");
@@ -3542,7 +2777,6 @@ svg {
     }
 
     requestRender();
-    materializeCurrentView();
   }
 
   function removePreviews() {
@@ -4334,78 +3568,39 @@ svg {
 
   function persistSimpleOrder(key, original, reordered) {
     return mutate(root => {
-      const latestVisible = visibleEntries(root, key);
+      const array = dayItems(root, key);
 
-      if (latestVisible.length !== original.length) {
+      if (array.length !== original.length) {
         throw new ConflictError();
       }
 
-      const originalResolved = original.map(
+      const originalItems = original.map(
         target => resolveTask(root, target).item
       );
 
-      const visibleItems = new Set(
-        latestVisible.map(entry => entry.item)
-      );
-
-      /*
-       * 드래그 중 다른 기기에서 표시 대상 7개가 달라졌거나
-       * 동일 항목을 중복 참조하는 경우 순서 저장을 중단한다.
-       */
-      if (
-        new Set(originalResolved).size !== original.length ||
-        originalResolved.some(
-          item => !visibleItems.has(item)
-        )
-      ) {
+      if (originalItems.some((item, i) => item !== array[i])) {
         throw new ConflictError();
       }
 
-      const reorderedResolved = reordered.map(
+      const reorderedItems = reordered.map(
         target => resolveTask(root, target).item
       );
 
       if (
-        reorderedResolved.length !== originalResolved.length ||
-        new Set(reorderedResolved).size !== reordered.length ||
-        reorderedResolved.some(
-          item => !visibleItems.has(item)
-        )
+        reorderedItems.length !== array.length ||
+        new Set(reorderedItems).size !== array.length
       ) {
         throw new ConflictError();
       }
 
-      /*
-       * 다른 기기에서 이미 표시 순서를 바꿨으면
-       * 그 변경을 임의로 덮어쓰지 않는다.
-       */
-      const latestItems = latestVisible.map(
-        entry => entry.item
+      const changed = reorderedItems.some(
+        (item, i) => item !== array[i]
       );
 
-      const originalOrderStillMatches =
-        originalResolved.every(
-          (item, index) => item === latestItems[index]
-        );
-
-      if (!originalOrderStillMatches) {
-        throw new ConflictError();
+      if (changed) {
+        root.days[key] = reorderedItems;
       }
 
-      let changed = false;
-
-      reorderedResolved.forEach((item, index) => {
-        if (item.sOrd !== index) {
-          item.sOrd = index;
-          changed = true;
-        }
-      });
-
-      /*
-       * 화면 밖 항목의 sOrd는 명세대로 변경하지 않는다.
-       * 기존 화면 밖 sOrd가 비정상적인 값 또는 중복 값을 가진
-       * 경우에도 그 값을 임의로 정규화하지 않는다.
-       */
       return changed;
     });
   }
@@ -4834,10 +4029,8 @@ svg {
     writeQueue = Promise.resolve();
 
     viewToken = 0;
-    repeatAttemptedView = -1;
     needsRender = false;
 
-    sessionRepeatExclusions.clear();
 
     board.replaceChildren();
 
@@ -4863,7 +4056,7 @@ svg {
       .collection("users")
       .doc(user.uid)
       .collection("data")
-      .doc("state");
+      .doc("simple");
 
     unsubscribe = stateRef.onSnapshot(
       {
@@ -4912,8 +4105,7 @@ svg {
             )
           ) {
             if (authoritative) {
-              materializeCurrentView();
-            }
+                      }
 
             return;
           }
@@ -4926,8 +4118,7 @@ svg {
           adoptState(decoded.root, decoded.rev);
 
           if (authoritative) {
-            materializeCurrentView();
-          }
+                  }
 
         } catch (error) {
           console.error("Snapshot decode:", error);
@@ -4952,8 +4143,8 @@ svg {
 
         const message =
           error.code === "permission-denied"
-            ? "BLOCK7 데이터에 접근할 권한이 없습니다. 기존 계정과 Firestore 보안 규칙을 확인해 주세요."
-            : "BLOCK7 데이터 연결에 실패했습니다. 기존 데이터를 변경하지 않았습니다.";
+            ? "심플 데이터에 접근할 권한이 없습니다. 계정과 Firestore 보안 규칙을 확인해 주세요."
+            : "심플 데이터 연결에 실패했습니다.";
 
         showFatalError(message);
       }
@@ -4995,8 +4186,7 @@ svg {
        * 변경되더라도 현재 보고 있던 날짜는 유지한다.
        */
       if (selectedDate >= currentToday) {
-        materializeCurrentView();
-      }
+          }
     }
   }
 
@@ -5043,65 +4233,24 @@ svg {
     const key = dateKey(new Date());
 
     const root = {
-      secs: clone(DEFAULT_SECTIONS),
-
-      settings: {
-        dayStartHour: 0
-      },
-
       days: {
-        [key]: {
-          big: {
-            am: [
-              {
-                text: "오늘의 계획 정리\n오전 자료 먼저 확인\n점심 전에 공유하기",
-                done: false,
-                sOrd: 0
-              },
-              {
-                text: "가볍게 스트레칭",
-                done: true,
-                sOrd: 1
-              }
-            ],
-
-            pm: [
-              {
-                text: "읽을 자료 정리",
-                done: false,
-                sOrd: 2,
-                subs: [
-                  {
-                    text: "자료 분류",
-                    done: true
-                  },
-                  {
-                    text: "핵심 내용 확인",
-                    done: false
-                  }
-                ]
-              }
-            ],
-
-            eve: [
-              {
-                text: "산책하기",
-                done: false,
-                sOrd: 3
-              }
+        [key]: [
+          {
+            text: "오늘의 계획 정리\n오전 자료 먼저 확인\n점심 전에 공유하기",
+            done: false
+          },
+          { text: "가볍게 스트레칭", done: true },
+          {
+            text: "읽을 자료 정리",
+            done: false,
+            subs: [
+              { text: "자료 분류", done: true },
+              { text: "핵심 내용 확인", done: false }
             ]
           },
-
-          small: {
-            night: [
-              {
-                text: "내일 준비",
-                done: false,
-                sOrd: 4
-              }
-            ]
-          }
-        }
+          { text: "산책하기", done: false },
+          { text: "내일 준비", done: false }
+        ]
       }
     };
 
@@ -5132,8 +4281,7 @@ svg {
 
     try {
       if (
-        typeof firebase === "undefined" ||
-        typeof fflate === "undefined"
+typeof firebase === "undefined"
       ) {
         throw new Error(
           "필수 라이브러리를 불러오지 못했습니다."
