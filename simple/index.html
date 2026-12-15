@@ -1,0 +1,4980 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F7F8F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111820" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>BLOCK7 Simple</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="../icon-block7.png">
+<meta name="apple-mobile-web-app-title" content="BLOCK7 Simple">
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/fflate@0.8.2/umd/index.js"></script>
+
+<style>
+:root {
+  color-scheme: light;
+
+  --bg: #F7F8F7;
+  --surface: #FFFFFF;
+  --surface-empty: #F3F5F4;
+  --surface-done: #F0F3F1;
+  --text: #18324B;
+  --muted: #77858D;
+  --faint: #BCC7C9;
+  --border: #DEE5E5;
+  --accent: #1B4F7D;
+  --accent-soft: #EDF2F6;
+  --success: #50896B;
+  --danger: #C05252;
+  --input-bg: #F5F7F8;
+  --shadow: rgba(24, 50, 75, .15);
+
+  --radius: 15px;
+  --gap: 7px;
+
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    "Apple SD Gothic Neo",
+    "Malgun Gothic",
+    "맑은 고딕",
+    sans-serif;
+
+  font-synthesis: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+
+    --bg: #111820;
+    --surface: #19242E;
+    --surface-empty: #151F28;
+    --surface-done: #162129;
+    --text: #E6EDF2;
+    --muted: #91A2AF;
+    --faint: #465864;
+    --border: #2A3A46;
+    --accent: #A0C0D6;
+    --accent-soft: #243747;
+    --success: #79B898;
+    --danger: #E18A8A;
+    --input-bg: #121C25;
+    --shadow: rgba(0, 0, 0, .35);
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  height: 100dvh;
+  -webkit-text-size-adjust: 100%;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button {
+  color: inherit;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  cursor: default;
+  opacity: .4;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+svg {
+  display: block;
+  flex-shrink: 0;
+}
+
+#app,
+#loginScreen,
+#errorScreen,
+#loadingScreen {
+  width: 100%;
+  height: 100dvh;
+}
+
+#app {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  padding-left: max(7px, env(safe-area-inset-left, 0px));
+  padding-right: max(7px, env(safe-area-inset-right, 0px));
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* ──────────────────────────────
+   Header
+   ────────────────────────────── */
+
+.header {
+  flex: 0 0 39px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.date-group {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+}
+
+.date-nav {
+  width: 23px;
+  height: 34px;
+  flex-shrink: 0;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  border-radius: 7px;
+  touch-action: manipulation;
+}
+
+.date-nav:active {
+  background: var(--accent-soft);
+}
+
+.date-label {
+  display: flex;
+  align-items: center;
+  height: 34px;
+  padding: 0 2px;
+  font-size: clamp(11px, 3.35vw, 15px);
+  font-weight: 700;
+  letter-spacing: -.045em;
+  white-space: nowrap;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.date-label.not-today {
+  color: var(--muted);
+}
+
+.today-button {
+  flex-shrink: 0;
+  min-height: 32px;
+  padding: 0 4px;
+  color: var(--accent);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.header-meta {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.remaining {
+  font-size: clamp(10px, 3vw, 13px);
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.remaining strong {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.remaining.all-done {
+  color: var(--success);
+}
+
+.overflow-count {
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.version {
+  flex-shrink: 0;
+  padding: 8px 1px;
+  font-size: clamp(8px, 2.35vw, 10px);
+  font-weight: 500;
+  letter-spacing: -.035em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.save-indicator {
+  flex-shrink: 0;
+  width: 5px;
+  height: 5px;
+  background: var(--muted);
+  border-radius: 50%;
+  animation: saving-pulse 900ms ease-in-out infinite alternate;
+}
+
+@keyframes saving-pulse {
+  from { opacity: .25; }
+  to { opacity: 1; }
+}
+
+/* ──────────────────────────────
+   Board / date transition
+   ────────────────────────────── */
+
+.board-viewport {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
+  padding-bottom: 7px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+}
+
+.board {
+  position: absolute;
+  inset: 0 0 7px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: var(--gap);
+  min-width: 0;
+  min-height: 0;
+  transform: translate3d(0, 0, 0);
+}
+
+.board > .task-card:first-child {
+  grid-column: 1 / -1;
+}
+
+.board.preview {
+  pointer-events: none;
+}
+
+.board.is-sliding {
+  will-change: transform;
+}
+
+/* ──────────────────────────────
+   Task cards
+   ────────────────────────────── */
+
+.task-card {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 29px 13px 10px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  container-type: size;
+  touch-action: none;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.task-card.empty {
+  padding: 0;
+  background: var(--surface-empty);
+  border-color: var(--border);
+}
+
+.task-card.done {
+  background: var(--surface-done);
+}
+
+.task-card.editing {
+  padding: 9px;
+  border-color: var(--accent);
+}
+
+.section-dot {
+  position: absolute;
+  top: 13px;
+  right: 13px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--section-color, var(--muted));
+  opacity: .9;
+  pointer-events: none;
+}
+
+.task-card.done .section-dot {
+  opacity: .35;
+}
+
+/* 체크 원은 작게, 실제 터치 영역은 넓게. */
+
+.check-button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  z-index: 2;
+  border-radius: 12px;
+  touch-action: manipulation;
+}
+
+.check-circle {
+  width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--faint);
+  border-radius: 50%;
+  color: transparent;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 140ms ease;
+}
+
+.check-button:active .check-circle {
+  transform: scale(.86);
+}
+
+.task-card.done .check-circle {
+  color: var(--surface);
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.check-circle svg {
+  width: 12px;
+  height: 12px;
+}
+
+.task-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  width: 100%;
+  padding: 0;
+  text-align: center;
+  touch-action: none;
+}
+
+.task-text {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+
+  font-size: clamp(17px, 15cqh, 25px);
+  line-height: 1.32;
+  font-weight: 650;
+  letter-spacing: -.045em;
+}
+
+.task-card.wide .task-text {
+  font-size: clamp(20px, 18cqh, 32px);
+  -webkit-line-clamp: 3;
+}
+
+.task-card.done .task-text {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  opacity: .62;
+}
+
+.empty-button {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  color: var(--faint);
+  touch-action: none;
+}
+
+.empty-button svg {
+  width: 22px;
+  height: 22px;
+  opacity: .72;
+}
+
+.empty-button:active svg {
+  opacity: 1;
+}
+
+/* ──────────────────────────────
+   Subtasks
+   ────────────────────────────── */
+
+.task-card.has-subs {
+  justify-content: flex-start;
+  gap: 4px;
+  padding-top: 28px;
+  padding-bottom: 7px;
+}
+
+.task-card.has-subs .task-body {
+  flex: 0 1 auto;
+  min-height: 0;
+  padding: 3px 0;
+}
+
+.task-card.has-subs .task-text {
+  font-size: clamp(14px, 11cqh, 21px);
+  -webkit-line-clamp: 2;
+}
+
+.task-card.wide.has-subs .task-text {
+  font-size: clamp(17px, 13cqh, 26px);
+}
+
+.sub-list {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 1px;
+  width: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+.sub-button {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  padding: 3px 1px;
+  text-align: left;
+  color: var(--muted);
+  touch-action: manipulation;
+}
+
+.sub-circle {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--faint);
+  border-radius: 50%;
+}
+
+.sub-circle svg {
+  width: 7px;
+  height: 7px;
+  opacity: 0;
+}
+
+.sub-text {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: var(--sub-font-size, 11px);
+  line-height: 1.2;
+  letter-spacing: -.025em;
+}
+
+.sub-button.sub-done .sub-circle {
+  color: var(--surface);
+  background: var(--success);
+  border-color: var(--success);
+}
+
+.sub-button.sub-done .sub-circle svg {
+  opacity: 1;
+}
+
+.sub-button.sub-done .sub-text {
+  opacity: .55;
+  text-decoration: line-through;
+}
+
+.task-card.done .sub-list {
+  opacity: .65;
+}
+
+/* ──────────────────────────────
+   Inline editor
+   ────────────────────────────── */
+
+.editor {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  justify-content: center;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.task-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  resize: none;
+  overflow: auto;
+
+  border: 0;
+  border-radius: 8px;
+  outline: none !important;
+  padding: 9px;
+  background: var(--input-bg);
+  color: var(--text);
+
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  letter-spacing: -.035em;
+
+  user-select: text;
+  -webkit-user-select: text;
+  touch-action: auto;
+}
+
+.task-input::placeholder {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.editor-actions {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 5px;
+}
+
+.editor-button {
+  min-width: 29px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-size: 11px;
+  color: var(--muted);
+  touch-action: manipulation;
+}
+
+.editor-button:active {
+  background: var(--accent-soft);
+}
+
+.editor-button.save {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.editor-button.delete {
+  margin-right: auto;
+  color: var(--danger);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ──────────────────────────────
+   Drag & drop
+   ────────────────────────────── */
+
+.task-card.drag-placeholder {
+  visibility: hidden;
+}
+
+.drag-ghost {
+  position: fixed !important;
+  z-index: 1000;
+  margin: 0;
+  pointer-events: none;
+  border-color: var(--accent);
+  box-shadow:
+    0 18px 45px var(--shadow),
+    0 4px 12px var(--shadow);
+
+  will-change: left, top, width, height, transform;
+
+  transition:
+    width 230ms cubic-bezier(.2, .8, .2, 1),
+    height 230ms cubic-bezier(.2, .8, .2, 1),
+    box-shadow 180ms ease;
+}
+
+#app.dragging {
+  cursor: grabbing;
+}
+
+#app.dragging .task-card:not(.drag-ghost) {
+  cursor: grabbing;
+}
+
+#app.dragging .board-viewport {
+  overflow: hidden;
+}
+
+/* ──────────────────────────────
+   Login / loading / error
+   ────────────────────────────── */
+
+.screen-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(18px, env(safe-area-inset-top, 0px))
+    24px
+    max(18px, env(safe-area-inset-bottom, 0px));
+}
+
+.login-panel {
+  width: 100%;
+  max-width: 340px;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 30px;
+}
+
+.brand-mark {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  grid-template-rows: repeat(4, 1fr);
+  gap: 2px;
+  width: 36px;
+  height: 39px;
+}
+
+.brand-mark span {
+  background: var(--accent);
+  border-radius: 2px;
+  opacity: .8;
+}
+
+.brand-mark span:first-child {
+  grid-column: 1 / -1;
+  opacity: 1;
+}
+
+.brand-mark span:nth-child(3n) {
+  opacity: .45;
+}
+
+.brand-title {
+  font-size: 25px;
+  font-weight: 750;
+  letter-spacing: -.055em;
+}
+
+.brand-subtitle {
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: .055em;
+  margin-top: 2px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.login-input {
+  width: 100%;
+  height: 49px;
+  padding: 0 14px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 16px;
+}
+
+.login-input::placeholder {
+  color: var(--muted);
+}
+
+.login-primary,
+.login-google,
+.secondary-button {
+  min-height: 46px;
+  padding: 10px 15px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.login-primary {
+  background: var(--text);
+  color: var(--surface);
+}
+
+.login-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.secondary-button {
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.login-separator {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 5px 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.login-separator::before,
+.login-separator::after {
+  content: "";
+  height: 1px;
+  flex: 1;
+  background: var(--border);
+}
+
+.login-error {
+  margin: 0;
+  min-height: 15px;
+  color: var(--danger);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.login-footer {
+  margin-top: 24px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.loading-panel,
+.error-panel {
+  width: 100%;
+  max-width: 340px;
+  text-align: center;
+}
+
+.loading-panel {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.spinner {
+  width: 24px;
+  height: 24px;
+  margin: 0 auto 15px;
+  border: 2px solid var(--border);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 800ms linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.error-symbol {
+  width: 42px;
+  height: 42px;
+  margin: 0 auto 18px;
+  color: var(--danger);
+}
+
+.error-panel h1 {
+  margin: 0 0 10px;
+  font-size: 20px;
+  letter-spacing: -.045em;
+}
+
+.error-panel p {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.error-actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+}
+
+/* ──────────────────────────────
+   Toast
+   ────────────────────────────── */
+
+.toast {
+  position: fixed;
+  z-index: 2000;
+  left: 50%;
+  bottom: max(20px, calc(env(safe-area-inset-bottom, 0px) + 12px));
+  max-width: calc(100% - 32px);
+  width: max-content;
+  transform: translate(-50%, 10px);
+  padding: 11px 17px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--surface);
+  box-shadow: 0 5px 20px var(--shadow);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.toast.visible {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+@media (min-width: 600px) {
+  #app {
+    max-width: 850px;
+    margin: 0 auto;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .header {
+    flex-basis: 45px;
+  }
+
+  .date-nav {
+    width: 30px;
+  }
+
+  .header-meta {
+    gap: 10px;
+  }
+
+  .board {
+    gap: 10px;
+  }
+
+  .task-text {
+    font-size: clamp(19px, 16cqh, 30px);
+  }
+
+  .task-card.wide .task-text {
+    font-size: clamp(22px, 19cqh, 36px);
+  }
+}
+
+@media (max-width: 350px) {
+  .header-meta {
+    gap: 3px;
+  }
+
+  .date-nav {
+    width: 18px;
+  }
+
+  .date-label {
+    font-size: 11px;
+  }
+
+  .today-button {
+    font-size: 10px;
+    padding: 0 2px;
+  }
+
+  .version {
+    font-size: 8px;
+  }
+}
+
+@media (max-height: 500px) {
+  :root {
+    --gap: 4px;
+    --radius: 10px;
+  }
+
+  .header {
+    flex-basis: 32px;
+  }
+
+  .task-card {
+    padding: 19px 8px 4px;
+  }
+
+  .task-card.has-subs {
+    padding-top: 18px;
+    padding-bottom: 3px;
+    gap: 0;
+  }
+
+  .check-button {
+    width: 30px;
+    height: 27px;
+  }
+
+  .check-circle {
+    width: 14px;
+    height: 14px;
+  }
+
+  .check-circle svg {
+    width: 9px;
+    height: 9px;
+  }
+
+  .section-dot {
+    top: 8px;
+    right: 8px;
+    width: 5px;
+    height: 5px;
+  }
+
+  .task-text,
+  .task-card.wide .task-text {
+    font-size: clamp(13px, 20cqh, 19px);
+    -webkit-line-clamp: 2;
+  }
+
+  .sub-button {
+    padding: 0 1px;
+  }
+
+  .login-brand {
+    margin-bottom: 13px;
+  }
+
+  .login-form {
+    gap: 6px;
+  }
+
+  .login-input,
+  .login-primary,
+  .login-google {
+    min-height: 36px;
+    height: 36px;
+  }
+
+  .login-footer {
+    margin-top: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    transition-duration: .01ms !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<section id="loadingScreen" class="screen-center">
+  <div class="loading-panel">
+    <div class="spinner" aria-hidden="true"></div>
+    <div id="loadingMessage">BLOCK7 연결 중</div>
+  </div>
+</section>
+
+<section id="loginScreen" class="screen-center" hidden>
+  <div class="login-panel">
+    <div class="login-brand">
+      <div class="brand-mark" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div>
+        <div class="brand-title">BLOCK7</div>
+        <div class="brand-subtitle">SIMPLE</div>
+      </div>
+    </div>
+
+    <form id="loginForm" class="login-form">
+      <input
+        id="emailInput"
+        class="login-input"
+        type="email"
+        placeholder="이메일"
+        autocomplete="email"
+        aria-label="이메일"
+        required
+      >
+
+      <input
+        id="passwordInput"
+        class="login-input"
+        type="password"
+        placeholder="비밀번호"
+        autocomplete="current-password"
+        aria-label="비밀번호"
+        required
+      >
+
+      <button id="emailLoginButton" class="login-primary" type="submit">
+        로그인
+      </button>
+
+      <div class="login-separator">또는</div>
+
+      <button id="googleLoginButton" class="login-google" type="button">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#4285F4"
+            d="M43.61 24.46c0-1.36-.12-2.67-.35-3.94H24v7.45h11a9.4 9.4 0 0 1-4.08 6.17v5.14h6.61c3.87-3.57 6.08-8.82 6.08-14.82z"/>
+          <path fill="#34A853"
+            d="M24 44c5.51 0 10.13-1.83 13.51-4.72l-6.61-5.14c-1.83 1.23-4.18 1.96-6.9 1.96-5.32 0-9.82-3.59-11.43-8.42H5.75v5.3A20 20 0 0 0 24 44z"/>
+          <path fill="#FBBC05"
+            d="M12.57 27.68A12 12 0 0 1 12 24c0-1.28.2-2.52.57-3.68v-5.3H5.75A20 20 0 0 0 4 24c0 3.22.77 6.27 1.75 8.98z"/>
+          <path fill="#EA4335"
+            d="M24 11.9c3 0 5.69 1.03 7.81 3.07l5.86-5.86C34.12 5.81 29.5 4 24 4A20 20 0 0 0 5.75 15.02l6.82 5.3C14.18 15.49 18.68 11.9 24 11.9z"/>
+        </svg>
+        Google 계정으로 로그인
+      </button>
+
+      <p id="loginError" class="login-error" role="alert"></p>
+    </form>
+
+    <div class="login-footer">v. 26-1215-1</div>
+  </div>
+</section>
+
+<section id="errorScreen" class="screen-center" hidden>
+  <div class="error-panel">
+    <svg class="error-symbol" viewBox="0 0 24 24" fill="none"
+      stroke="currentColor" stroke-width="1.4" stroke-linecap="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M12 7v6M12 17h.01"></path>
+    </svg>
+
+    <h1 id="errorTitle">데이터를 불러올 수 없습니다</h1>
+    <p id="errorMessage"></p>
+
+    <div class="error-actions">
+      <button id="errorReloadButton" class="secondary-button" type="button">
+        다시 불러오기
+      </button>
+      <button id="errorLogoutButton" class="secondary-button" type="button">
+        로그아웃
+      </button>
+    </div>
+  </div>
+</section>
+
+<main id="app" hidden>
+  <header class="header">
+    <div class="date-group">
+      <button id="prevButton" class="date-nav" type="button"
+        aria-label="전날">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="m15 6-6 6 6 6"></path>
+        </svg>
+      </button>
+
+      <button id="dateLabel" class="date-label" type="button"
+        aria-label="날짜, 길게 누르면 로그아웃"></button>
+
+      <button id="nextButton" class="date-nav" type="button"
+        aria-label="다음날">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
+          <path d="m9 6 6 6-6 6"></path>
+        </svg>
+      </button>
+
+      <button id="todayButton" class="today-button" type="button" hidden>
+        오늘
+      </button>
+    </div>
+
+    <div class="header-meta">
+      <span id="remainingLabel" class="remaining"></span>
+      <span id="overflowLabel" class="overflow-count" hidden></span>
+      <span id="saveIndicator" class="save-indicator"
+        aria-label="저장 중" hidden></span>
+
+      <button id="versionButton" class="version" type="button"
+        aria-label="새로고침">
+        v. 26-1215-1
+      </button>
+    </div>
+  </header>
+
+  <section id="boardViewport" class="board-viewport"
+    aria-label="오늘의 할 일">
+    <div id="board" class="board"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  /* ════════════════════════════════════
+     Configuration
+     ════════════════════════════════════ */
+
+  const APP_VERSION = "v. 26-1215-1";
+  const DEV_LABEL = "BLOCK7 Simple";
+  const SLOT_COUNT = 7;
+  const HOLD_MS = 250;
+  const LOGOUT_HOLD_MS = 650;
+  const MOVE_THRESHOLD = 9;
+
+  const DEMO =
+    new URLSearchParams(window.location.search).get("demo") === "1";
+
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyDeMIzExHqyeqHQrqpPbcOJqYO9a7qmrkE",
+    authDomain: "block7-8f24e.firebaseapp.com",
+    projectId: "block7-8f24e",
+    storageBucket: "block7-8f24e.firebasestorage.app",
+    messagingSenderId: "517626689480",
+    appId: "1:517626689480:web:92ea52eeebc24277ef72fd"
+  };
+
+  const DEFAULT_SECTIONS = [
+    {
+      id: "dawn", name: "새벽", color: "#8c78f0",
+      startTime: "03:00", endTime: "06:00"
+    },
+    {
+      id: "am", name: "오전", color: "#28d880",
+      startTime: "06:00", endTime: "12:00"
+    },
+    {
+      id: "morn", name: "점심", color: "#f0aa28",
+      startTime: "12:00", endTime: "13:00"
+    },
+    {
+      id: "pm", name: "오후", color: "#3eaaf8",
+      startTime: "13:00", endTime: "18:00"
+    },
+    {
+      id: "eve", name: "저녁", color: "#f060a0",
+      startTime: "18:00", endTime: "20:00"
+    },
+    {
+      id: "night", name: "밤", color: "#a880f8",
+      startTime: "20:00", endTime: "03:00"
+    }
+  ];
+
+  const WEEKDAYS = [
+    "일요일", "월요일", "화요일", "수요일",
+    "목요일", "금요일", "토요일"
+  ];
+
+  const REDUCED_MOTION = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  );
+
+  const $ = id => document.getElementById(id);
+
+  const app = $("app");
+  const board = $("board");
+  const viewport = $("boardViewport");
+
+  const ICONS = {
+    check: `
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2.6"
+        stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true">
+        <path d="m5 12 4 4L19 6"></path>
+      </svg>
+    `,
+
+    plus: `
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="1.35"
+        stroke-linecap="round" aria-hidden="true">
+        <path d="M12 5v14M5 12h14"></path>
+      </svg>
+    `,
+
+    trash: `
+      <svg width="12" height="12" viewBox="0 0 24 24"
+        fill="none" stroke="currentColor" stroke-width="1.6"
+        stroke-linecap="round" stroke-linejoin="round"
+        aria-hidden="true">
+        <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"></path>
+        <path d="M10 11v5M14 11v5"></path>
+      </svg>
+    `
+  };
+
+  /* ════════════════════════════════════
+     Runtime state
+     ════════════════════════════════════ */
+
+  let auth = null;
+  let db = null;
+  let stateRef = null;
+  let unsubscribe = null;
+
+  let state = null;
+  let stateRev = -1;
+
+  let selectedDate = null;
+  let knownToday = null;
+
+  let currentUid = null;
+  let sessionToken = 0;
+  let halted = false;
+  let serverReady = false;
+
+  let viewToken = 0;
+  let repeatAttemptedView = -1;
+
+  let pendingWrites = 0;
+  let writeQueue = Promise.resolve();
+
+  let editing = null;
+  let gesture = null;
+  let dateAnimation = false;
+
+  let suppressClickUntil = 0;
+  let needsRender = false;
+  let toastTimer = null;
+
+  let previewPrev = null;
+  let previewNext = null;
+
+  let logoutPointer = null;
+  let logoutTimer = null;
+
+  const cardEntries = new WeakMap();
+
+  /*
+   * 반복 실체 삭제는 명세대로 해당 배열에서만 제거한다.
+   * 원본 repeat.ex를 변경하지 않으므로 실체 삭제에 대한 영구 예외는
+   * 저장하지 않는다. 현재 세션에서는 삭제한 실체가 재생성되지 않도록
+   * 메모리에서만 제외한다.
+   * 새로고침 또는 다른 기기에서는 원본 반복 규칙에 따라 재생성될 수 있다.
+   */
+  const sessionRepeatExclusions = new Set();
+
+  class ConflictError extends Error {
+    constructor(message = "다른 기기에서 바뀌었어요") {
+      super(message);
+      this.name = "ConflictError";
+    }
+  }
+
+  class CorruptStateError extends Error {
+    constructor(message = "BLOCK7 상태 데이터를 읽을 수 없습니다.") {
+      super(message);
+      this.name = "CorruptStateError";
+    }
+  }
+
+  /* ════════════════════════════════════
+     Utilities
+     ════════════════════════════════════ */
+
+  const own = (obj, key) =>
+    Object.prototype.hasOwnProperty.call(obj, key);
+
+  function isObject(value) {
+    return value !== null &&
+      typeof value === "object" &&
+      !Array.isArray(value);
+  }
+
+  function clone(value) {
+    return JSON.parse(JSON.stringify(value));
+  }
+
+  function validText(value) {
+    return typeof value === "string" && value.trim().length > 0;
+  }
+
+  function makeDeviceId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return "simple-" + window.crypto.randomUUID();
+    }
+
+    return "simple-" +
+      Date.now().toString(36) + "-" +
+      Math.random().toString(36).slice(2);
+  }
+
+  function getDeviceId() {
+    if (DEMO) return "simple-demo";
+
+    const key = "BLOCK7_SIMPLE_DEVICE_ID";
+
+    try {
+      let value = localStorage.getItem(key);
+
+      if (!value) {
+        value = makeDeviceId();
+        localStorage.setItem(key, value);
+      }
+
+      return value;
+    } catch (_) {
+      return makeDeviceId();
+    }
+  }
+
+  const DEVICE_ID = getDeviceId();
+
+  function notify(message, duration = 2300) {
+    clearTimeout(toastTimer);
+
+    $("toast").textContent = message;
+    $("toast").classList.add("visible");
+
+    toastTimer = setTimeout(() => {
+      $("toast").classList.remove("visible");
+    }, duration);
+  }
+
+  function showScreen(name) {
+    const screens = [
+      "loadingScreen",
+      "loginScreen",
+      "errorScreen",
+      "app"
+    ];
+
+    for (const id of screens) {
+      $(id).hidden = id !== name;
+    }
+  }
+
+  function showLoading(message = "BLOCK7 연결 중") {
+    $("loadingMessage").textContent = message;
+    showScreen("loadingScreen");
+  }
+
+  function showFatalError(message) {
+    halted = true;
+
+    cancelGestureImmediately();
+    cancelEditorImmediately();
+    cancelLogoutHold();
+
+    if (unsubscribe) {
+      unsubscribe();
+      unsubscribe = null;
+    }
+
+    $("errorTitle").textContent = "데이터를 불러올 수 없습니다";
+    $("errorMessage").textContent = message;
+    $("errorLogoutButton").hidden = DEMO || !currentUid;
+
+    showScreen("errorScreen");
+  }
+
+  function updateSaveIndicator() {
+    $("saveIndicator").hidden = pendingWrites === 0;
+  }
+
+  function createElement(tag, className = "", text = "") {
+    const el = document.createElement(tag);
+
+    if (className) el.className = className;
+    if (text !== "") el.textContent = text;
+
+    return el;
+  }
+
+  function safeColor(color) {
+    if (
+      typeof color === "string" &&
+      /^#[0-9a-f]{3,8}$/i.test(color)
+    ) {
+      return color;
+    }
+
+    return "#8A9BA5";
+  }
+
+  function animationDuration(ms) {
+    return REDUCED_MOTION.matches ? 0 : ms;
+  }
+
+  function afterAnimation(ms) {
+    return new Promise(resolve => {
+      setTimeout(resolve, animationDuration(ms));
+    });
+  }
+
+  /* ════════════════════════════════════
+     Local calendar dates
+     UTC 변환 없이 기기의 현지 날짜를 사용한다.
+     ════════════════════════════════════ */
+
+  function dateKey(date) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+
+    return `${y}-${m}-${d}`;
+  }
+
+  function parseDate(key) {
+    const parts = String(key).split("-").map(Number);
+
+    return new Date(
+      parts[0],
+      parts[1] - 1,
+      parts[2],
+      12, 0, 0, 0
+    );
+  }
+
+  function isValidDateKey(key) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(key)) return false;
+
+    const parsed = parseDate(key);
+
+    return Number.isFinite(parsed.getTime()) &&
+      dateKey(parsed) === key;
+  }
+
+  function shiftDate(key, amount) {
+    const date = parseDate(key);
+    date.setDate(date.getDate() + amount);
+
+    return dateKey(date);
+  }
+
+  function formatDate(key) {
+    const date = parseDate(key);
+
+    return `${date.getMonth() + 1}월 ${date.getDate()}일 ` +
+      WEEKDAYS[date.getDay()];
+  }
+
+  function timeToMinutes(value) {
+    if (typeof value === "number" && Number.isFinite(value)) {
+      if (value < 0 || value > 24) return null;
+      return Math.round(value * 60);
+    }
+
+    if (typeof value !== "string") return null;
+
+    const str = value.trim();
+
+    if (/^\d{1,2}(?:\.\d+)?$/.test(str)) {
+      const number = Number(str);
+
+      if (number < 0 || number > 24) return null;
+
+      return Math.round(number * 60);
+    }
+
+    const match = /^(\d{1,2}):(\d{2})$/.exec(str);
+
+    if (!match) return null;
+
+    const h = Number(match[1]);
+    const m = Number(match[2]);
+
+    if (h > 24 || m > 59 || (h === 24 && m !== 0)) {
+      return null;
+    }
+
+    return h * 60 + m;
+  }
+
+  function nowMinutes() {
+    const now = new Date();
+
+    return now.getHours() * 60 + now.getMinutes();
+  }
+
+  function todayKey(root = state) {
+    const now = new Date();
+
+    const configured = timeToMinutes(
+      root?.settings?.dayStartHour
+    );
+
+    const start = configured === null
+      ? 0
+      : configured % 1440;
+
+    if (now.getHours() * 60 + now.getMinutes() < start) {
+      now.setDate(now.getDate() - 1);
+    }
+
+    return dateKey(now);
+  }
+
+  function weekOfMonth(key) {
+    return Math.ceil(parseDate(key).getDate() / 7);
+  }
+
+  /* ════════════════════════════════════
+     State access
+     읽기 시 기본값을 실제 상태에 추가하지 않는다.
+     ════════════════════════════════════ */
+
+  function getSections(root) {
+    if (
+      !Array.isArray(root?.secs) ||
+      root.secs.length === 0
+    ) {
+      return DEFAULT_SECTIONS;
+    }
+
+    const sections = [];
+    const seen = new Set();
+
+    for (const section of root.secs) {
+      if (
+        !isObject(section) ||
+        typeof section.id !== "string" ||
+        !section.id ||
+        seen.has(section.id)
+      ) {
+        continue;
+      }
+
+      seen.add(section.id);
+      sections.push(section);
+    }
+
+    return sections.length
+      ? sections
+      : DEFAULT_SECTIONS;
+  }
+
+  function getSection(root, id) {
+    return getSections(root).find(section => section.id === id) ||
+      DEFAULT_SECTIONS.find(section => section.id === id) ||
+      null;
+  }
+
+  function sectionIds(root, kindData) {
+    const ids = getSections(root).map(section => section.id);
+    const seen = new Set(ids);
+
+    /*
+     * secs에 없는 기존 구간도 삭제하거나 무시하지 않는다.
+     * 정의된 구간 뒤에 기존 객체 순서대로 표시한다.
+     */
+    if (isObject(kindData)) {
+      for (const id of Object.keys(kindData)) {
+        if (!seen.has(id)) {
+          ids.push(id);
+          seen.add(id);
+        }
+      }
+    }
+
+    return ids;
+  }
+
+  function getDay(root, key) {
+    if (!isObject(root?.days)) return null;
+    if (!own(root.days, key)) return null;
+
+    const day = root.days[key];
+
+    return isObject(day) ? day : null;
+  }
+
+  function getArray(root, key, kind, sectionId) {
+    const day = getDay(root, key);
+
+    if (!day || !isObject(day[kind])) return null;
+    if (!own(day[kind], sectionId)) return null;
+
+    const array = day[kind][sectionId];
+
+    return Array.isArray(array) ? array : null;
+  }
+
+  /*
+   * 추가에 필요한 경로만 생성한다.
+   * small, events, trash, secs, settings 등의
+   * 비어 있는 기본 필드를 임의로 생성하지 않는다.
+   */
+  function ensureOwnObject(parent, key) {
+    if (!own(parent, key)) {
+      Object.defineProperty(parent, key, {
+        value: {},
+        enumerable: true,
+        configurable: true,
+        writable: true
+      });
+    }
+
+    if (!isObject(parent[key])) {
+      throw new CorruptStateError(
+        `기존 데이터 구조가 올바르지 않습니다: ${key}`
+      );
+    }
+
+    return parent[key];
+  }
+
+  function ensureArray(root, key, kind, sectionId) {
+    const days = ensureOwnObject(root, "days");
+    const day = ensureOwnObject(days, key);
+    const kindData = ensureOwnObject(day, kind);
+
+    if (!own(kindData, sectionId)) {
+      Object.defineProperty(kindData, sectionId, {
+        value: [],
+        enumerable: true,
+        configurable: true,
+        writable: true
+      });
+    }
+
+    if (!Array.isArray(kindData[sectionId])) {
+      throw new CorruptStateError(
+        `기존 할 일 배열이 올바르지 않습니다: ${sectionId}`
+      );
+    }
+
+    return kindData[sectionId];
+  }
+
+  function validateState(root) {
+    if (!isObject(root)) {
+      throw new CorruptStateError(
+        "상태 JSON의 최상위 형식이 올바르지 않습니다."
+      );
+    }
+
+    if (own(root, "days") && !isObject(root.days)) {
+      throw new CorruptStateError(
+        "기존 days 데이터 형식이 올바르지 않습니다."
+      );
+    }
+
+    return root;
+  }
+
+  /* ════════════════════════════════════
+     Compression / Firestore document
+     ════════════════════════════════════ */
+
+  function decodeDocument(snapshot) {
+    if (!snapshot.exists) {
+      /*
+       * 문서가 실제로 존재하지 않는 경우에만 빈 객체 허용.
+       * 최초 할 일 추가 시 필요한 경로만 생성한다.
+       */
+      return {
+        root: {},
+        rev: 0
+      };
+    }
+
+    const data = snapshot.data();
+
+    try {
+      let json;
+
+      if (own(data, "jz")) {
+        if (
+          !data.jz ||
+          typeof data.jz.toUint8Array !== "function"
+        ) {
+          throw new Error("jz가 Firestore Bytes 형식이 아닙니다.");
+        }
+
+        const compressed = data.jz.toUint8Array();
+
+        if (!compressed.length) {
+          throw new Error("jz 데이터가 비어 있습니다.");
+        }
+
+        const bytes = fflate.inflateSync(compressed);
+
+        json = new TextDecoder("utf-8", {
+          fatal: true
+        }).decode(bytes);
+
+      } else if (own(data, "json")) {
+        if (typeof data.json !== "string") {
+          throw new Error("기존 json 필드가 문자열이 아닙니다.");
+        }
+
+        json = data.json;
+
+      } else {
+        throw new Error("jz 또는 json 필드가 없습니다.");
+      }
+
+      const root = validateState(JSON.parse(json));
+
+      const rev = own(data, "rev") ? data.rev : 0;
+
+      if (!Number.isSafeInteger(rev) || rev < 0) {
+        throw new Error("rev 값이 올바르지 않습니다.");
+      }
+
+      return { root, rev };
+
+    } catch (error) {
+      console.error("BLOCK7 decode error:", error);
+
+      throw new CorruptStateError(
+        "기존 데이터를 해제하거나 읽는 데 실패했습니다. " +
+        "데이터 보호를 위해 읽기와 저장을 중단했습니다. " +
+        "빈 상태로 초기화하지 않았습니다."
+      );
+    }
+  }
+
+  function encodeState(root, revision) {
+    validateState(root);
+
+    const json = JSON.stringify(root);
+    const utf8 = fflate.strToU8(json);
+
+    /*
+     * deflateSync: raw DEFLATE.
+     * zlibSync / gzipSync를 사용하지 않는다.
+     */
+    const compressed = fflate.deflateSync(utf8, {
+      level: 6
+    });
+
+    return {
+      jz: firebase.firestore.Blob.fromUint8Array(compressed),
+      rev: revision,
+      dev: DEVICE_ID,
+      devLabel: DEV_LABEL,
+      appVer: APP_VERSION,
+      updatedAt: firebase.firestore.FieldValue.serverTimestamp(),
+      json: firebase.firestore.FieldValue.delete()
+    };
+  }
+
+  /* ════════════════════════════════════
+     Display order
+     ════════════════════════════════════ */
+
+  function repeatVisible(item, key) {
+    if (!validText(item?.text)) return false;
+
+    const repeat = item.repeat;
+
+    if (!isObject(repeat)) return true;
+
+    if (
+      Array.isArray(repeat.ex) &&
+      repeat.ex.includes(key)
+    ) {
+      return false;
+    }
+
+    if (
+      typeof repeat.until === "string" &&
+      repeat.until &&
+      repeat.until < key
+    ) {
+      return false;
+    }
+
+    return true;
+  }
+
+  function hasSimpleOrder(item) {
+    return typeof item?.sOrd === "number" &&
+      Number.isFinite(item.sOrd);
+  }
+
+  function getEntries(root, key) {
+    const day = getDay(root, key);
+
+    if (!day) return [];
+
+    const result = [];
+    let naturalOrder = 0;
+
+    // 전체 big 구간을 먼저 순회한 후 전체 small 구간을 순회.
+    for (const kind of ["big", "small"]) {
+      if (!isObject(day[kind])) continue;
+
+      for (const sectionId of sectionIds(root, day[kind])) {
+        const array = getArray(root, key, kind, sectionId);
+
+        if (!array) continue;
+
+        array.forEach((item, index) => {
+          if (!isObject(item)) return;
+          if (!repeatVisible(item, key)) return;
+
+          result.push({
+            date: key,
+            kind,
+            sectionId,
+            index,
+            item,
+            naturalOrder: naturalOrder++
+          });
+        });
+      }
+    }
+
+    result.sort((a, b) => {
+      const aOrdered = hasSimpleOrder(a.item);
+      const bOrdered = hasSimpleOrder(b.item);
+
+      if (aOrdered !== bOrdered) {
+        return aOrdered ? -1 : 1;
+      }
+
+      if (
+        aOrdered &&
+        bOrdered &&
+        a.item.sOrd !== b.item.sOrd
+      ) {
+        return a.item.sOrd - b.item.sOrd;
+      }
+
+      return a.naturalOrder - b.naturalOrder;
+    });
+
+    return result;
+  }
+
+  function visibleEntries(root, key) {
+    return getEntries(root, key).slice(0, SLOT_COUNT);
+  }
+
+  function locator(entry) {
+    return {
+      date: entry.date,
+      kind: entry.kind,
+      sectionId: entry.sectionId,
+      index: entry.index,
+      text: entry.item.text,
+      rid: entry.item.rid
+    };
+  }
+
+  /* ════════════════════════════════════
+     Transaction-safe task lookup
+     ════════════════════════════════════ */
+
+  function matchesLocator(item, target) {
+    return isObject(item) &&
+      item.text === target.text &&
+      item.rid === target.rid;
+  }
+
+  function resolveTask(root, target) {
+    const array = getArray(
+      root,
+      target.date,
+      target.kind,
+      target.sectionId
+    );
+
+    if (!array) throw new ConflictError();
+
+    const direct = array[target.index];
+
+    if (matchesLocator(direct, target)) {
+      return {
+        array,
+        index: target.index,
+        item: direct
+      };
+    }
+
+    const matches = [];
+
+    for (let index = 0; index < array.length; index++) {
+      if (matchesLocator(array[index], target)) {
+        matches.push(index);
+      }
+    }
+
+    /*
+     * 순서가 바뀐 뒤 text + rid가 같은 후보가 여럿이면
+     * 임의의 항목을 수정하지 않는다.
+     */
+    if (matches.length !== 1) {
+      throw new ConflictError();
+    }
+
+    const index = matches[0];
+
+    return {
+      array,
+      index,
+      item: array[index]
+    };
+  }
+
+  /* ════════════════════════════════════
+     State adoption and rendering
+     ════════════════════════════════════ */
+
+  function adoptState(root, revision) {
+    if (halted) return;
+
+    state = root;
+    stateRev = revision;
+
+    const currentToday = todayKey(root);
+
+    if (!selectedDate) {
+      selectedDate = currentToday;
+      viewToken++;
+    } else if (
+      knownToday &&
+      selectedDate === knownToday &&
+      currentToday !== knownToday
+    ) {
+      selectedDate = currentToday;
+      viewToken++;
+    }
+
+    knownToday = currentToday;
+
+    if (app.hidden) showScreen("app");
+
+    requestRender();
+  }
+
+  function requestRender() {
+    if (halted || !state || !selectedDate) return;
+
+    if (gesture || editing || dateAnimation) {
+      needsRender = true;
+
+      // 편집 중인 DOM 및 드래그 위치는 보존한다.
+      if (editing && !gesture && !dateAnimation) {
+        renderHeader();
+      }
+
+      return;
+    }
+
+    needsRender = false;
+    render();
+  }
+
+  function render() {
+    if (halted || !state || !selectedDate) return;
+
+    renderHeader();
+    populateBoard(board, selectedDate);
+    updateBoardPositions(board);
+  }
+
+  function renderHeader() {
+    if (!state || !selectedDate) return;
+
+    const entries = getEntries(state, selectedDate);
+    const remaining = entries.filter(
+      entry => !entry.item.done
+    ).length;
+
+    const overflow = Math.max(0, entries.length - SLOT_COUNT);
+    const currentToday = todayKey(state);
+    const isToday = selectedDate === currentToday;
+
+    $("dateLabel").textContent = formatDate(selectedDate);
+    $("dateLabel").classList.toggle("not-today", !isToday);
+
+    $("todayButton").hidden = isToday;
+
+    $("remainingLabel").replaceChildren();
+
+    if (entries.length > 0 && remaining === 0) {
+      $("remainingLabel").textContent = "모두 완료";
+      $("remainingLabel").classList.add("all-done");
+    } else {
+      $("remainingLabel").classList.remove("all-done");
+
+      const strong = createElement(
+        "strong", "", String(remaining)
+      );
+
+      $("remainingLabel").append(
+        document.createTextNode("남은 "),
+        strong,
+        document.createTextNode("개")
+      );
+    }
+
+    $("overflowLabel").hidden = overflow === 0;
+    $("overflowLabel").textContent = `+${overflow}`;
+
+    $("overflowLabel").title =
+      `화면에 표시되지 않은 할 일 ${overflow}개`;
+
+    viewport.setAttribute(
+      "aria-label",
+      `${formatDate(selectedDate)} 할 일`
+    );
+
+    updateSaveIndicator();
+  }
+
+  /* ════════════════════════════════════
+     Transaction queue
+     모든 영구 변경은 이 함수만 통과한다.
+     ════════════════════════════════════ */
+
+  function mutate(mutator) {
+    const token = sessionToken;
+
+    if (halted || !state) {
+      return Promise.resolve({ ok: false });
+    }
+
+    pendingWrites++;
+    updateSaveIndicator();
+
+    const job = async () => {
+      if (token !== sessionToken || halted) {
+        return { ok: false };
+      }
+
+      try {
+        let result;
+
+        if (DEMO) {
+          const latest = clone(state);
+          const changed = mutator(latest);
+
+          result = {
+            root: latest,
+            rev: changed ? stateRev + 1 : stateRev,
+            changed: Boolean(changed)
+          };
+
+        } else {
+          if (!stateRef || !currentUid) {
+            throw new Error("로그인이 필요합니다.");
+          }
+
+          const ref = stateRef;
+
+          result = await db.runTransaction(async transaction => {
+            if (token !== sessionToken || halted) {
+              throw new ConflictError(
+                "로그인 상태가 변경되었습니다."
+              );
+            }
+
+            const snapshot = await transaction.get(ref);
+
+            const { root, rev } = decodeDocument(snapshot);
+
+            // 재시도될 때마다 서버 최신 상태에서 다시 실행한다.
+            const changed = mutator(root);
+
+            if (!changed) {
+              return { root, rev, changed: false };
+            }
+
+            if (rev >= Number.MAX_SAFE_INTEGER) {
+              throw new CorruptStateError(
+                "rev 값을 더 이상 안전하게 증가시킬 수 없습니다."
+              );
+            }
+
+            const nextRev = rev + 1;
+
+            const payload = encodeState(root, nextRev);
+
+            /*
+             * 지정된 동기화 필드만 갱신한다.
+             * 다른 문서 필드와 기존 JSON 내부의 미지 필드를 보존한다.
+             * 구형 json 필드는 삭제하지 않으며 읽을 때 jz가 우선한다.
+             */
+            transaction.set(ref, payload, {
+              merge: true
+            });
+
+            return {
+              root,
+              rev: nextRev,
+              changed: true
+            };
+          });
+        }
+
+        if (token !== sessionToken || halted) {
+          return { ok: false };
+        }
+
+        /*
+         * 트랜잭션이 서버에서 성공한 상태만 반영한다.
+         * 그사이 더 높은 rev의 스냅샷을 받았다면 덮어쓰지 않는다.
+         */
+        if (result.rev >= stateRev) {
+          adoptState(result.root, result.rev);
+        } else {
+          requestRender();
+        }
+
+        return {
+          ok: true,
+          changed: result.changed
+        };
+
+      } catch (error) {
+        if (token !== sessionToken) {
+          return { ok: false };
+        }
+
+        console.error("BLOCK7 transaction error:", error);
+
+        if (error instanceof CorruptStateError) {
+          showFatalError(error.message);
+
+        } else if (error instanceof ConflictError) {
+          notify(error.message);
+
+          await restoreServerState(token);
+
+        } else {
+          notify(
+            "저장하지 못했어요. 연결 상태를 확인해 주세요.",
+            3000
+          );
+
+          await restoreServerState(token);
+        }
+
+        requestRender();
+
+        return { ok: false };
+
+      } finally {
+        if (token === sessionToken) {
+          pendingWrites = Math.max(0, pendingWrites - 1);
+          updateSaveIndicator();
+        }
+      }
+    };
+
+    const promise = writeQueue.then(job, job);
+
+    writeQueue = promise.catch(() => {});
+
+    return promise;
+  }
+
+  async function restoreServerState(token) {
+    if (
+      DEMO ||
+      !stateRef ||
+      halted ||
+      token !== sessionToken
+    ) {
+      return;
+    }
+
+    try {
+      const snapshot = await stateRef.get({
+        source: "server"
+      });
+
+      if (token !== sessionToken || halted) return;
+
+      const decoded = decodeDocument(snapshot);
+
+      if (decoded.rev >= stateRev) {
+        adoptState(decoded.root, decoded.rev);
+      }
+
+    } catch (error) {
+      if (error instanceof CorruptStateError) {
+        if (token === sessionToken) {
+          showFatalError(error.message);
+        }
+      }
+
+      /*
+       * 서버 연결도 불가능하면 마지막으로 확인된 상태를 유지한다.
+       * 실패한 로컬 변경으로 화면이나 상태를 덮어쓰지 않는다.
+       */
+    }
+  }
+
+  /* ════════════════════════════════════
+     Task mutations
+     ════════════════════════════════════ */
+
+  function toggleTask(target) {
+    return mutate(root => {
+      const { item } = resolveTask(root, target);
+
+      item.done = !Boolean(item.done);
+
+      return true;
+    });
+  }
+
+  function toggleSubtask(target, subIndex, expectedText) {
+    return mutate(root => {
+      const { item } = resolveTask(root, target);
+
+      if (!Array.isArray(item.subs)) {
+        throw new ConflictError();
+      }
+
+      let index = subIndex;
+      let sub = item.subs[index];
+
+      if (!isObject(sub) || sub.text !== expectedText) {
+        const matches = [];
+
+        item.subs.forEach((candidate, i) => {
+          if (
+            isObject(candidate) &&
+            candidate.text === expectedText
+          ) {
+            matches.push(i);
+          }
+        });
+
+        if (matches.length !== 1) {
+          throw new ConflictError();
+        }
+
+        index = matches[0];
+        sub = item.subs[index];
+      }
+
+      sub.done = !Boolean(sub.done);
+
+      return true;
+    });
+  }
+
+  function updateTaskText(target, text) {
+    if (!validText(text)) {
+      return Promise.resolve({ ok: false });
+    }
+
+    return mutate(root => {
+      const { item } = resolveTask(root, target);
+
+      if (item.text === text) return false;
+
+      item.text = text;
+
+      return true;
+    });
+  }
+
+  function chooseAddSection(root, key) {
+    if (key !== todayKey(root)) {
+      return "am";
+    }
+
+    const minutes = nowMinutes();
+
+    for (const section of getSections(root)) {
+      const start = timeToMinutes(section.startTime);
+      const end = timeToMinutes(section.endTime);
+
+      if (start === null || end === null) continue;
+
+      const inside = start < end
+        ? minutes >= start && minutes < end
+        : start > end
+          ? minutes >= start || minutes < end
+          : false;
+
+      if (inside) return section.id;
+    }
+
+    return getSections(root).find(
+      section => section.id === "am"
+    )?.id || "am";
+  }
+
+  function addTask(key, text) {
+    if (!validText(text)) {
+      return Promise.resolve({ ok: false });
+    }
+
+    const ct = Date.now();
+
+    return mutate(root => {
+      const sectionId = chooseAddSection(root, key);
+
+      const array = ensureArray(
+        root, key, "big", sectionId
+      );
+
+      array.push({
+        text,
+        done: false,
+        ct
+      });
+
+      return true;
+    });
+  }
+
+  function repeatExclusionKey(
+    key,
+    kind,
+    sectionId,
+    rid
+  ) {
+    return JSON.stringify([
+      key, kind, sectionId, rid
+    ]);
+  }
+
+  async function deleteTask(target) {
+    let exclusion = null;
+
+    const result = await mutate(root => {
+      // 트랜잭션 재시도 시 이전 시도의 결과를 재사용하지 않는다.
+      exclusion = null;
+
+      const { array, index, item } =
+        resolveTask(root, target);
+
+      if (isObject(item.repeat)) {
+        if (!own(item.repeat, "ex")) {
+          item.repeat.ex = [];
+        }
+
+        if (!Array.isArray(item.repeat.ex)) {
+          throw new CorruptStateError(
+            "기존 반복 예외 데이터가 배열 형식이 아닙니다."
+          );
+        }
+
+        if (!item.repeat.ex.includes(target.date)) {
+          item.repeat.ex.push(target.date);
+          return true;
+        }
+
+        return false;
+      }
+
+      if (item.rid !== undefined && item.rid !== null) {
+        exclusion = repeatExclusionKey(
+          target.date,
+          target.kind,
+          target.sectionId,
+          item.rid
+        );
+
+        /*
+         * 반복 실체를 지우면 원본 repeat.ex에 그 날짜를 더해
+         * 새로고침·다른 기기에서도 다시 생기지 않게 한다.
+         * (본체가 그날만 빼는 방식과 같다)
+         */
+        if (isObject(root.days)) {
+          for (const dayKey of Object.keys(root.days)) {
+            const day = getDay(root, dayKey);
+            if (!day) continue;
+
+            for (const kind of ["big", "small"]) {
+              if (!isObject(day[kind])) continue;
+
+              for (const sectionId of sectionIds(root, day[kind])) {
+                const source = getArray(root, dayKey, kind, sectionId);
+                if (!source) continue;
+
+                for (const candidate of source) {
+                  if (
+                    isObject(candidate) &&
+                    isObject(candidate.repeat) &&
+                    candidate.rid === item.rid &&
+                    Array.isArray(candidate.repeat.ex) &&
+                    !candidate.repeat.ex.includes(target.date)
+                  ) {
+                    candidate.repeat.ex.push(target.date);
+                  } else if (
+                    isObject(candidate) &&
+                    isObject(candidate.repeat) &&
+                    candidate.rid === item.rid &&
+                    !own(candidate.repeat, "ex")
+                  ) {
+                    candidate.repeat.ex = [target.date];
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      array.splice(index, 1);
+
+      return true;
+    });
+
+    if (result.ok && result.changed && exclusion) {
+      sessionRepeatExclusions.add(exclusion);
+    }
+
+    return result;
+  }
+
+  /* ════════════════════════════════════
+     Repeat materialization
+     ════════════════════════════════════ */
+
+  function includesNumber(array, number) {
+    return Array.isArray(array) &&
+      array.some(value => {
+        if (
+          typeof value !== "number" &&
+          typeof value !== "string"
+        ) {
+          return false;
+        }
+
+        if (
+          typeof value === "string" &&
+          value.trim() === ""
+        ) {
+          return false;
+        }
+
+        return Number(value) === number;
+      });
+  }
+
+  function repeatApplies(item, sourceDate, targetDate) {
+    if (!validText(item?.text)) return false;
+
+    const repeat = item.repeat;
+
+    if (!isObject(repeat)) return false;
+
+    if (targetDate <= sourceDate) return false;
+
+    if (
+      typeof repeat.until === "string" &&
+      repeat.until &&
+      targetDate > repeat.until
+    ) {
+      return false;
+    }
+
+    if (
+      Array.isArray(repeat.ex) &&
+      repeat.ex.includes(targetDate)
+    ) {
+      return false;
+    }
+
+    const weekday = parseDate(targetDate).getDay();
+    const nthWeek = weekOfMonth(targetDate);
+
+    if (repeat.daily) {
+      if (
+        !includesNumber(repeat.daysOfWeek, weekday)
+      ) {
+        return false;
+      }
+
+      if (
+        repeat.weekly &&
+        !includesNumber(repeat.weeksOfMonth, nthWeek)
+      ) {
+        return false;
+      }
+
+      return true;
+    }
+
+    if (repeat.weekly) {
+      const originalWeekday =
+        parseDate(sourceDate).getDay();
+
+      return weekday === originalWeekday &&
+        includesNumber(
+          repeat.weeksOfMonth,
+          nthWeek
+        );
+    }
+
+    return false;
+  }
+
+  function stableHash(text) {
+    let h1 = 2166136261;
+    let h2 = 2246822519;
+
+    for (let i = 0; i < text.length; i++) {
+      const code = text.charCodeAt(i);
+
+      h1 = Math.imul(h1 ^ code, 16777619);
+      h2 = Math.imul(h2 ^ code, 3266489917);
+    }
+
+    return (h1 >>> 0).toString(36) +
+      (h2 >>> 0).toString(36);
+  }
+
+  function repeatRid(item, sourceDate, kind, sectionId, index) {
+    if (
+      item.rid !== undefined &&
+      item.rid !== null &&
+      item.rid !== ""
+    ) {
+      return item.rid;
+    }
+
+    /*
+     * 구형 반복 원본에 rid가 없는 경우 원본을 변경하지 않고
+     * 기기 간 동일하게 계산되는 대체 rid를 사용한다.
+     * ct도 없는 원본은 배열 위치 및 원본 text에 의존한다.
+     */
+    const identity = own(item, "ct")
+      ? ["ct", item.ct]
+      : ["index", index, item.text];
+
+    return "simple-repeat-" + stableHash(
+      JSON.stringify([
+        sourceDate,
+        kind,
+        sectionId,
+        identity
+      ])
+    );
+  }
+
+  function createRepeatInstance(item, rid) {
+    const instance = {
+      text: item.text,
+      done: false,
+      daily: true,
+      rid
+    };
+
+    for (const field of ["flag", "contactTask", "memo"]) {
+      if (own(item, field)) {
+        instance[field] = clone(item[field]);
+      }
+    }
+
+    if (Array.isArray(item.subs)) {
+      instance.subs = item.subs.map(sub => {
+        if (!isObject(sub)) return clone(sub);
+
+        return {
+          ...clone(sub),
+          done: false
+        };
+      });
+    }
+
+    // repeat, sOrd, ct는 반복 실체에 복제하지 않는다.
+    return instance;
+  }
+
+  function materializeRepeats(root, targetDate) {
+    if (targetDate < todayKey(root)) return false;
+    if (!isObject(root.days)) return false;
+
+    const dates = Object.keys(root.days)
+      .filter(key =>
+        isValidDateKey(key) && key < targetDate
+      )
+      .sort()
+      .reverse();
+
+    let changed = false;
+
+    /*
+     * 동일한 rid의 반복 원본이 여러 날짜에 있다면
+     * 같은 종류·구간 내 가장 최근 원본을 기준으로 한다.
+     */
+    const handled = new Set();
+
+    for (const sourceDate of dates) {
+      const day = getDay(root, sourceDate);
+
+      if (!day) continue;
+
+      for (const kind of ["big", "small"]) {
+        if (!isObject(day[kind])) continue;
+
+        for (
+          const sectionId of sectionIds(root, day[kind])
+        ) {
+          const source = getArray(
+            root,
+            sourceDate,
+            kind,
+            sectionId
+          );
+
+          if (!source) continue;
+
+          source.forEach((item, index) => {
+            if (
+              !isObject(item) ||
+              !isObject(item.repeat) ||
+              !validText(item.text)
+            ) {
+              return;
+            }
+
+            const rid = repeatRid(
+              item,
+              sourceDate,
+              kind,
+              sectionId,
+              index
+            );
+
+            const identity = JSON.stringify([
+              kind, sectionId, rid
+            ]);
+
+            if (handled.has(identity)) return;
+
+            handled.add(identity);
+
+            if (
+              !repeatApplies(item, sourceDate, targetDate)
+            ) {
+              return;
+            }
+
+            if (
+              sessionRepeatExclusions.has(
+                repeatExclusionKey(
+                  targetDate,
+                  kind,
+                  sectionId,
+                  rid
+                )
+              )
+            ) {
+              return;
+            }
+
+            const existing = getArray(
+              root,
+              targetDate,
+              kind,
+              sectionId
+            );
+
+            if (
+              existing &&
+              existing.some(candidate =>
+                isObject(candidate) &&
+                candidate.rid === rid
+              )
+            ) {
+              return;
+            }
+
+            const destination = ensureArray(
+              root,
+              targetDate,
+              kind,
+              sectionId
+            );
+
+            destination.push(
+              createRepeatInstance(item, rid)
+            );
+
+            changed = true;
+          });
+        }
+      }
+    }
+
+    return changed;
+  }
+
+  function materializeCurrentView() {
+    if (
+      !state ||
+      !selectedDate ||
+      halted ||
+      (!DEMO && !serverReady)
+    ) {
+      return;
+    }
+
+    if (selectedDate < todayKey(state)) return;
+
+    if (repeatAttemptedView === viewToken) return;
+
+    repeatAttemptedView = viewToken;
+
+    const key = selectedDate;
+
+    if (DEMO) return;
+
+    /*
+     * 날짜 진입 시 한 번 처리한다.
+     * onSnapshot마다 반복 실체를 재생성하지 않는다.
+     * 실제 추가 여부는 트랜잭션의 최신 상태에서 결정한다.
+     */
+    mutate(root => materializeRepeats(root, key));
+  }
+
+  /* ════════════════════════════════════
+     Render task card
+     사용자 입력은 textContent로만 삽입한다.
+     ════════════════════════════════════ */
+
+  function createCard(entry, slot) {
+    const card = createElement("article", "task-card");
+
+    card.classList.toggle("wide", slot === 0);
+    card.dataset.slot = String(slot);
+
+    if (!entry) {
+      card.classList.add("empty");
+
+      const button = createElement(
+        "button", "empty-button"
+      );
+
+      button.type = "button";
+      button.setAttribute("aria-label", "할 일 추가");
+      button.innerHTML = ICONS.plus;
+
+      card.append(button);
+
+      return card;
+    }
+
+    cardEntries.set(card, entry);
+
+    const item = entry.item;
+
+    card.classList.toggle("done", Boolean(item.done));
+
+    const section = getSection(state, entry.sectionId);
+
+    card.style.setProperty(
+      "--section-color",
+      safeColor(section?.color)
+    );
+
+    const checkButton = createElement(
+      "button", "check-button"
+    );
+
+    checkButton.type = "button";
+
+    checkButton.setAttribute(
+      "aria-label",
+      item.done ? "완료 취소" : "완료"
+    );
+
+    checkButton.setAttribute(
+      "aria-pressed",
+      String(Boolean(item.done))
+    );
+
+    const checkCircle = createElement(
+      "span", "check-circle"
+    );
+
+    checkCircle.innerHTML = ICONS.check;
+    checkButton.append(checkCircle);
+
+    const dot = createElement("span", "section-dot");
+    dot.title = section?.name || entry.sectionId;
+
+    const taskBody = createElement(
+      "button", "task-body"
+    );
+
+    taskBody.type = "button";
+    taskBody.setAttribute("aria-label", "할 일 수정");
+
+    const taskText = createElement(
+      "span", "task-text", item.text
+    );
+
+    taskText.title = item.text;
+
+    taskBody.append(taskText);
+
+    card.append(checkButton, dot, taskBody);
+
+    if (Array.isArray(item.subs) && item.subs.length) {
+      const subList = createElement("div", "sub-list");
+
+      const validSubs = item.subs.filter(
+        sub => isObject(sub) && validText(sub.text)
+      );
+
+      if (validSubs.length) {
+        card.classList.add("has-subs");
+
+        /*
+         * 하위 항목을 모두 한 줄씩 배치한다.
+         * 작은 화면에서 항목 수가 많으면 글자 크기를 줄인다.
+         * 화면 높이를 초과하는 부분은 본문 스크롤 없이 잘린다.
+         */
+        const subFontSize = Math.max(
+          9,
+          Math.min(12, 14 - validSubs.length * .65)
+        );
+
+        card.style.setProperty(
+          "--sub-font-size",
+          `${subFontSize}px`
+        );
+
+        item.subs.forEach((sub, index) => {
+          if (!isObject(sub) || !validText(sub.text)) {
+            return;
+          }
+
+          const button = createElement(
+            "button", "sub-button"
+          );
+
+          button.type = "button";
+          button.dataset.subIndex = String(index);
+
+          button.classList.toggle(
+            "sub-done",
+            Boolean(sub.done)
+          );
+
+          button.setAttribute(
+            "aria-pressed",
+            String(Boolean(sub.done))
+          );
+
+          button.setAttribute(
+            "aria-label",
+            `${sub.text}, ${sub.done ? "완료 취소" : "완료"}`
+          );
+
+          const circle = createElement(
+            "span", "sub-circle"
+          );
+
+          circle.innerHTML = ICONS.check;
+
+          const text = createElement(
+            "span", "sub-text", sub.text
+          );
+
+          text.title = sub.text;
+
+          button.append(circle, text);
+          subList.append(button);
+        });
+
+        card.append(subList);
+      }
+    }
+
+    return card;
+  }
+
+  function populateBoard(targetBoard, key) {
+    const entries = visibleEntries(state, key);
+    const fragment = document.createDocumentFragment();
+
+    for (let index = 0; index < SLOT_COUNT; index++) {
+      fragment.append(
+        createCard(entries[index] || null, index)
+      );
+    }
+
+    targetBoard.replaceChildren(fragment);
+  }
+
+  function updateBoardPositions(targetBoard = board) {
+    Array.from(targetBoard.children)
+      .forEach((card, index) => {
+        card.dataset.slot = String(index);
+        card.classList.toggle("wide", index === 0);
+      });
+  }
+
+  /* ════════════════════════════════════
+     Inline edit
+     ════════════════════════════════════ */
+
+  function beginEdit(card) {
+    if (
+      halted ||
+      gesture ||
+      dateAnimation ||
+      !card ||
+      !board.contains(card)
+    ) {
+      return;
+    }
+
+    if (editing) {
+      finishEdit("save");
+
+      // 기존 편집 종료 후 갱신된 동일 슬롯을 사용한다.
+      card = board.children[Number(card.dataset.slot)];
+
+      if (!card) return;
+    }
+
+    const entry = cardEntries.get(card) || null;
+
+    editing = {
+      card,
+      entry,
+      target: entry ? locator(entry) : null,
+      date: selectedDate,
+      initialText: entry?.item.text || "",
+      input: null,
+      finishing: false,
+      composing: false
+    };
+
+    card.classList.add("editing");
+    card.classList.remove("empty", "done", "has-subs");
+
+    const editor = createElement("div", "editor");
+
+    const input = createElement(
+      "textarea", "task-input"
+    );
+
+    input.rows = 2;
+    input.placeholder = "할 일 입력";
+    input.value = editing.initialText;
+    input.spellcheck = false;
+    input.setAttribute("aria-label", "할 일 입력");
+    input.setAttribute("enterkeyhint", "done");
+
+    editing.input = input;
+
+    const actions = createElement(
+      "div", "editor-actions"
+    );
+
+    if (entry) {
+      const deleteButton = createElement(
+        "button", "editor-button delete"
+      );
+
+      deleteButton.type = "button";
+      deleteButton.innerHTML =
+        ICONS.trash + "<span>삭제</span>";
+
+      deleteButton.addEventListener("pointerdown", event => {
+        event.preventDefault();
+      });
+
+      deleteButton.addEventListener("click", event => {
+        event.stopPropagation();
+
+        if (
+          !editing ||
+          editing.card !== card ||
+          editing.finishing
+        ) {
+          return;
+        }
+
+        if (window.confirm("이 할 일을 삭제할까요?")) {
+          finishEdit("delete");
+        } else {
+          input.focus();
+        }
+      });
+
+      actions.append(deleteButton);
+    }
+
+    const cancelButton = createElement(
+      "button", "editor-button", "취소"
+    );
+
+    cancelButton.type = "button";
+
+    cancelButton.addEventListener("pointerdown", event => {
+      event.preventDefault();
+    });
+
+    cancelButton.addEventListener("click", event => {
+      event.stopPropagation();
+      finishEdit("cancel");
+    });
+
+    const saveButton = createElement(
+      "button", "editor-button save", "저장"
+    );
+
+    saveButton.type = "button";
+
+    saveButton.addEventListener("pointerdown", event => {
+      event.preventDefault();
+    });
+
+    saveButton.addEventListener("click", event => {
+      event.stopPropagation();
+      finishEdit("save");
+    });
+
+    actions.append(cancelButton, saveButton);
+    editor.append(input, actions);
+    card.replaceChildren(editor);
+
+    input.addEventListener("compositionstart", () => {
+      if (editing?.input === input) {
+        editing.composing = true;
+      }
+    });
+
+    input.addEventListener("compositionend", () => {
+      if (editing?.input === input) {
+        editing.composing = false;
+      }
+    });
+
+    input.addEventListener("keydown", event => {
+      if (
+        event.isComposing ||
+        event.keyCode === 229 ||
+        editing?.composing
+      ) {
+        return;
+      }
+
+      if (event.key === "Enter" && !event.shiftKey) {
+        event.preventDefault();
+        event.stopPropagation();
+        finishEdit("save");
+      }
+
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        finishEdit("cancel");
+      }
+    });
+
+    editor.addEventListener("focusout", () => {
+      setTimeout(() => {
+        if (
+          !editing ||
+          editing.input !== input ||
+          editing.finishing
+        ) {
+          return;
+        }
+
+        if (!editor.contains(document.activeElement)) {
+          finishEdit("save");
+        }
+      }, 0);
+    });
+
+    try {
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(
+        input.value.length,
+        input.value.length
+      );
+    } catch (_) {
+      input.focus();
+    }
+  }
+
+  function finishEdit(action = "save") {
+    if (!editing || editing.finishing) return;
+
+    const current = editing;
+    current.finishing = true;
+
+    const text = current.input.value.trim();
+
+    editing = null;
+
+    if (
+      action === "save" &&
+      current.target &&
+      !text
+    ) {
+      notify("내용을 비울 수 없어요. 삭제 버튼을 사용해 주세요.");
+    }
+
+    requestRender();
+
+    if (action === "cancel") return;
+
+    if (action === "delete" && current.target) {
+      deleteTask(current.target);
+      return;
+    }
+
+    if (action !== "save" || !text) return;
+
+    if (current.target) {
+      if (text !== current.initialText) {
+        updateTaskText(current.target, text);
+      }
+    } else {
+      addTask(current.date, text);
+    }
+  }
+
+  function cancelEditorImmediately() {
+    if (!editing) return;
+
+    editing.finishing = true;
+    editing = null;
+  }
+
+  /* ════════════════════════════════════
+     Click handling
+     ════════════════════════════════════ */
+
+  board.addEventListener("click", event => {
+    if (
+      halted ||
+      gesture ||
+      dateAnimation ||
+      performance.now() < suppressClickUntil
+    ) {
+      return;
+    }
+
+    if (!(event.target instanceof Element)) return;
+
+    if (event.target.closest(".editor")) return;
+
+    const card = event.target.closest(".task-card");
+
+    if (!card || !board.contains(card)) return;
+
+    const entry = cardEntries.get(card);
+
+    if (event.target.closest(".check-button")) {
+      if (entry) toggleTask(locator(entry));
+      return;
+    }
+
+    const subButton = event.target.closest(".sub-button");
+
+    if (subButton) {
+      if (!entry) return;
+
+      const index = Number(subButton.dataset.subIndex);
+      const sub = entry.item.subs?.[index];
+
+      if (!isObject(sub)) return;
+
+      toggleSubtask(
+        locator(entry),
+        index,
+        sub.text
+      );
+
+      return;
+    }
+
+    beginEdit(card);
+  });
+
+  /* ════════════════════════════════════
+     Date navigation
+     ════════════════════════════════════ */
+
+  function changeDate(key) {
+    if (
+      halted ||
+      !state ||
+      !isValidDateKey(key)
+    ) {
+      return;
+    }
+
+    if (editing) finishEdit("save");
+
+    if (key !== selectedDate) {
+      selectedDate = key;
+      viewToken++;
+    }
+
+    requestRender();
+    materializeCurrentView();
+  }
+
+  function removePreviews() {
+    if (previewPrev) {
+      previewPrev.remove();
+      previewPrev = null;
+    }
+
+    if (previewNext) {
+      previewNext.remove();
+      previewNext = null;
+    }
+  }
+
+  function resetBoardTransform() {
+    board.style.transition = "";
+    board.style.transform = "translate3d(0,0,0)";
+    board.classList.remove("is-sliding");
+
+    removePreviews();
+  }
+
+  function buildPreviews() {
+    removePreviews();
+
+    previewPrev = createElement(
+      "div", "board preview is-sliding"
+    );
+
+    previewNext = createElement(
+      "div", "board preview is-sliding"
+    );
+
+    for (const preview of [previewPrev, previewNext]) {
+      preview.setAttribute("aria-hidden", "true");
+      preview.inert = true;
+    }
+
+    populateBoard(
+      previewPrev,
+      shiftDate(selectedDate, -1)
+    );
+
+    populateBoard(
+      previewNext,
+      shiftDate(selectedDate, 1)
+    );
+
+    viewport.append(previewPrev, previewNext);
+
+    board.classList.add("is-sliding");
+
+    setSwipeOffset(0);
+  }
+
+  function setSwipeOffset(offset) {
+    const width = viewport.clientWidth + 7;
+
+    board.style.transform =
+      `translate3d(${offset}px,0,0)`;
+
+    if (previewPrev) {
+      previewPrev.style.transform =
+        `translate3d(${offset - width}px,0,0)`;
+    }
+
+    if (previewNext) {
+      previewNext.style.transform =
+        `translate3d(${offset + width}px,0,0)`;
+    }
+  }
+
+  async function animateDateSlide(direction) {
+    if (
+      halted ||
+      !state ||
+      dateAnimation ||
+      gesture
+    ) {
+      return;
+    }
+
+    if (editing) finishEdit("save");
+
+    dateAnimation = true;
+
+    const token = sessionToken;
+
+    buildPreviews();
+
+    const nodes = [
+      board,
+      previewPrev,
+      previewNext
+    ].filter(Boolean);
+
+    const width = viewport.clientWidth + 7;
+
+    for (const node of nodes) {
+      node.style.transition = "none";
+    }
+
+    setSwipeOffset(0);
+
+    // 시작 위치를 확정한 후 CSS 전환을 시작한다.
+    void board.offsetWidth;
+
+    const duration = animationDuration(230);
+
+    for (const node of nodes) {
+      node.style.transition =
+        `transform ${duration}ms cubic-bezier(.22,.8,.24,1)`;
+    }
+
+    setSwipeOffset(-direction * width);
+
+    await afterAnimation(235);
+
+    if (token !== sessionToken || halted) return;
+
+    resetBoardTransform();
+    dateAnimation = false;
+
+    changeDate(
+      shiftDate(selectedDate, direction)
+    );
+  }
+
+  $("prevButton").addEventListener("click", () => {
+    animateDateSlide(-1);
+  });
+
+  $("nextButton").addEventListener("click", () => {
+    animateDateSlide(1);
+  });
+
+  $("todayButton").addEventListener("click", () => {
+    if (gesture || dateAnimation) return;
+    changeDate(todayKey(state));
+  });
+
+  $("versionButton").addEventListener("click", () => {
+    window.location.reload();
+  });
+
+  document.addEventListener("keydown", event => {
+    if (
+      app.hidden ||
+      halted ||
+      gesture ||
+      editing ||
+      dateAnimation ||
+      event.isComposing ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey
+    ) {
+      return;
+    }
+
+    const target = event.target;
+
+    if (
+      target instanceof HTMLElement &&
+      (
+        target.matches("input,textarea,select") ||
+        target.isContentEditable
+      )
+    ) {
+      return;
+    }
+
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      animateDateSlide(-1);
+    }
+
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      animateDateSlide(1);
+    }
+  });
+
+  /* ════════════════════════════════════
+     Pointer gestures
+     ─ Swipe
+     ─ Long press drag
+     ════════════════════════════════════ */
+
+  function capturePointer(pointerId) {
+    try {
+      viewport.setPointerCapture(pointerId);
+    } catch (_) {}
+  }
+
+  function releasePointer(pointerId) {
+    try {
+      if (viewport.hasPointerCapture(pointerId)) {
+        viewport.releasePointerCapture(pointerId);
+      }
+    } catch (_) {}
+  }
+
+  viewport.addEventListener("pointerdown", event => {
+    if (
+      halted ||
+      app.hidden ||
+      !state ||
+      gesture ||
+      editing ||
+      dateAnimation ||
+      !event.isPrimary ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    ) {
+      return;
+    }
+
+    if (!(event.target instanceof Element)) return;
+
+    if (
+      event.target.closest(
+        ".check-button, .sub-button, .editor"
+      )
+    ) {
+      return;
+    }
+
+    const card = event.target.closest(".task-card");
+
+    if (!card || !board.contains(card)) return;
+
+    const entry = cardEntries.get(card) || null;
+
+    const current = {
+      mode: "pending",
+      pointerId: event.pointerId,
+      pointerType: event.pointerType,
+      card,
+      entry,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      startedAt: performance.now(),
+      holdTimer: null,
+      moved: false,
+      token: sessionToken
+    };
+
+    gesture = current;
+
+    if (entry) {
+      current.holdTimer = setTimeout(() => {
+        if (
+          gesture === current &&
+          current.mode === "pending" &&
+          !current.moved
+        ) {
+          startDrag(current);
+        }
+      }, HOLD_MS);
+    }
+  });
+
+  window.addEventListener("pointermove", event => {
+    const current = gesture;
+
+    if (
+      !current ||
+      event.pointerId !== current.pointerId
+    ) {
+      return;
+    }
+
+    current.x = event.clientX;
+    current.y = event.clientY;
+
+    const dx = current.x - current.startX;
+    const dy = current.y - current.startY;
+
+    if (current.mode === "pending") {
+      if (
+        Math.abs(dx) < MOVE_THRESHOLD &&
+        Math.abs(dy) < MOVE_THRESHOLD
+      ) {
+        return;
+      }
+
+      clearTimeout(current.holdTimer);
+      current.moved = true;
+
+      if (Math.abs(dx) > Math.abs(dy) * 1.25) {
+        current.mode = "swipe";
+
+        capturePointer(current.pointerId);
+        buildPreviews();
+
+      } else {
+        current.mode = "cancelled";
+        suppressClickUntil = performance.now() + 250;
+
+        return;
+      }
+    }
+
+    if (current.mode === "swipe") {
+      if (event.cancelable) event.preventDefault();
+
+      const width = viewport.clientWidth + 7;
+      const offset = Math.max(
+        -width,
+        Math.min(width, dx)
+      );
+
+      setSwipeOffset(offset);
+
+    } else if (current.mode === "drag") {
+      if (event.cancelable) event.preventDefault();
+
+      updateDrag(current, event.clientX, event.clientY);
+    }
+  }, {
+    passive: false
+  });
+
+  window.addEventListener("pointerup", event => {
+    const current = gesture;
+
+    if (
+      !current ||
+      event.pointerId !== current.pointerId
+    ) {
+      return;
+    }
+
+    clearTimeout(current.holdTimer);
+
+    current.x = event.clientX;
+    current.y = event.clientY;
+
+    if (current.mode === "pending") {
+      gesture = null;
+
+      /*
+       * 일반 탭의 click 이벤트가 기존 카드를 사용하도록
+       * 지연된 스냅샷 렌더링은 click 이후에 실행한다.
+       */
+      setTimeout(() => {
+        if (needsRender && !editing && !gesture) {
+          requestRender();
+        }
+      }, 0);
+
+      return;
+    }
+
+    suppressClickUntil = performance.now() + 350;
+
+    releasePointer(current.pointerId);
+
+    if (current.mode === "swipe") {
+      finishSwipe(current, false);
+
+    } else if (current.mode === "drag") {
+      finishDrag(current, false);
+
+    } else if (current.mode === "cancelled") {
+      gesture = null;
+      requestRender();
+    }
+  });
+
+  window.addEventListener("pointercancel", event => {
+    const current = gesture;
+
+    if (
+      !current ||
+      event.pointerId !== current.pointerId
+    ) {
+      return;
+    }
+
+    clearTimeout(current.holdTimer);
+    suppressClickUntil = performance.now() + 300;
+
+    releasePointer(current.pointerId);
+
+    if (current.mode === "swipe") {
+      finishSwipe(current, true);
+
+    } else if (current.mode === "drag") {
+      finishDrag(current, true);
+
+    } else {
+      gesture = null;
+      requestRender();
+    }
+  });
+
+  viewport.addEventListener("contextmenu", event => {
+    if (!event.target.closest(".editor")) {
+      event.preventDefault();
+    }
+  });
+
+  async function finishSwipe(current, cancelled) {
+    if (gesture !== current) return;
+
+    current.mode = "settling";
+    dateAnimation = true;
+
+    const dx = current.x - current.startX;
+    const dy = current.y - current.startY;
+    const width = viewport.clientWidth + 7;
+
+    const elapsed = Math.max(
+      1,
+      performance.now() - current.startedAt
+    );
+
+    const velocity = Math.abs(dx) / elapsed;
+
+    const threshold = Math.min(
+      110,
+      Math.max(42, width * .22)
+    );
+
+    const accepted =
+      !cancelled &&
+      Math.abs(dx) > Math.abs(dy) * 1.1 &&
+      (
+        Math.abs(dx) >= threshold ||
+        (Math.abs(dx) > 34 && velocity > .5)
+      );
+
+    const direction = accepted
+      ? (dx < 0 ? 1 : -1)
+      : 0;
+
+    const duration = animationDuration(
+      accepted ? 220 : 180
+    );
+
+    for (
+      const node of [board, previewPrev, previewNext]
+    ) {
+      if (!node) continue;
+
+      node.style.transition =
+        `transform ${duration}ms cubic-bezier(.22,.8,.24,1)`;
+    }
+
+    setSwipeOffset(-direction * width);
+
+    await afterAnimation(
+      accepted ? 225 : 185
+    );
+
+    if (
+      gesture !== current ||
+      current.token !== sessionToken ||
+      halted
+    ) {
+      return;
+    }
+
+    resetBoardTransform();
+
+    gesture = null;
+    dateAnimation = false;
+
+    if (direction) {
+      changeDate(shiftDate(selectedDate, direction));
+    } else {
+      requestRender();
+    }
+  }
+
+  /* ════════════════════════════════════
+     Drag & drop
+     FLIP + floating ghost
+     ════════════════════════════════════ */
+
+  function currentCards() {
+    return Array.from(board.children);
+  }
+
+  function stopCardAnimations(card) {
+    if (typeof card.getAnimations !== "function") return;
+
+    for (const animation of card.getAnimations()) {
+      animation.cancel();
+    }
+  }
+
+  function startDrag(current) {
+    if (
+      gesture !== current ||
+      !current.entry ||
+      !board.contains(current.card) ||
+      halted
+    ) {
+      return;
+    }
+
+    const card = current.card;
+    const rect = card.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) {
+      gesture = null;
+      return;
+    }
+
+    current.mode = "drag";
+    current.originalCards = currentCards();
+
+    current.originalEntries = current.originalCards
+      .map(node => cardEntries.get(node))
+      .filter(Boolean)
+      .map(locator);
+
+    current.date = selectedDate;
+
+    current.grabX = Math.max(
+      0, Math.min(1, (current.x - rect.left) / rect.width)
+    );
+
+    current.grabY = Math.max(
+      0, Math.min(1, (current.y - rect.top) / rect.height)
+    );
+
+    current.lastTargetIndex =
+      current.originalCards.indexOf(card);
+
+    current.lastReorderAt = 0;
+    current.orderChanged = false;
+
+    const ghost = card.cloneNode(true);
+
+    ghost.classList.add("drag-ghost");
+    ghost.setAttribute("aria-hidden", "true");
+    ghost.inert = true;
+
+    ghost.style.left = `${current.x}px`;
+    ghost.style.top = `${current.y}px`;
+    ghost.style.width = `${rect.width}px`;
+    ghost.style.height = `${rect.height}px`;
+
+    ghost.style.transformOrigin =
+      `${current.grabX * 100}% ${current.grabY * 100}%`;
+
+    ghost.style.transform =
+      `translate(${-current.grabX * 100}%, ` +
+      `${-current.grabY * 100}%) scale(1.035)`;
+
+    current.ghost = ghost;
+
+    document.body.append(ghost);
+
+    card.classList.add("drag-placeholder");
+    app.classList.add("dragging");
+
+    capturePointer(current.pointerId);
+
+    if (
+      !REDUCED_MOTION.matches &&
+      typeof ghost.animate === "function"
+    ) {
+      const translate =
+        `translate(${-current.grabX * 100}%, ` +
+        `${-current.grabY * 100}%)`;
+
+      ghost.animate([
+        { transform: `${translate} scale(1)` },
+        { transform: `${translate} scale(1.045)`, offset: .68 },
+        { transform: `${translate} scale(1.035)` }
+      ], {
+        duration: 180,
+        easing: "cubic-bezier(.2,.8,.2,1)"
+      });
+    }
+
+    if (navigator.vibrate) {
+      try {
+        navigator.vibrate(7);
+      } catch (_) {}
+    }
+  }
+
+  function getTargetSlot(x, y) {
+    /*
+     * FLIP 애니메이션이 적용된 시각적 위치 대신
+     * 실제 그리드 배치 좌표를 사용한다.
+     * 움직이는 카드 사이의 경계 떨림을 방지한다.
+     */
+    const boardRect = board.getBoundingClientRect();
+
+    const style = getComputedStyle(board);
+
+    const gapX = parseFloat(style.columnGap) || 0;
+    const gapY = parseFloat(style.rowGap) || 0;
+
+    const width = board.clientWidth;
+    const height = board.clientHeight;
+
+    const rowHeight = (height - gapY * 3) / 4;
+    const colWidth = (width - gapX) / 2;
+
+    if (
+      x < boardRect.left - 12 ||
+      x > boardRect.right + 12 ||
+      y < boardRect.top - 12 ||
+      y > boardRect.bottom + 12
+    ) {
+      return -1;
+    }
+
+    const localX = Math.max(
+      0, Math.min(width - .01, x - boardRect.left)
+    );
+
+    const localY = Math.max(
+      0, Math.min(height - .01, y - boardRect.top)
+    );
+
+    const row = Math.max(
+      0,
+      Math.min(
+        3,
+        Math.floor(
+          (localY + gapY / 2) /
+          (rowHeight + gapY)
+        )
+      )
+    );
+
+    if (row === 0) return 0;
+
+    const col = localX < colWidth + gapX / 2
+      ? 0
+      : 1;
+
+    return 1 + (row - 1) * 2 + col;
+  }
+
+  function animateFLIP(nextCards, draggedCard) {
+    const before = new Map();
+
+    for (const node of currentCards()) {
+      if (node === draggedCard) continue;
+
+      before.set(node, node.getBoundingClientRect());
+    }
+
+    /*
+     * 진행 중인 FLIP의 현재 시각 좌표를 먼저 읽고
+     * 이전 애니메이션을 취소한다.
+     */
+    for (const node of currentCards()) {
+      stopCardAnimations(node);
+    }
+
+    for (const node of nextCards) {
+      board.append(node);
+    }
+
+    updateBoardPositions();
+
+    if (REDUCED_MOTION.matches) return;
+
+    for (const node of nextCards) {
+      if (
+        node === draggedCard ||
+        !before.has(node) ||
+        typeof node.animate !== "function"
+      ) {
+        continue;
+      }
+
+      const first = before.get(node);
+      const last = node.getBoundingClientRect();
+
+      if (!last.width || !last.height) continue;
+
+      const dx = first.left - last.left;
+      const dy = first.top - last.top;
+      const sx = first.width / last.width;
+      const sy = first.height / last.height;
+
+      if (
+        Math.abs(dx) < .5 &&
+        Math.abs(dy) < .5 &&
+        Math.abs(sx - 1) < .01 &&
+        Math.abs(sy - 1) < .01
+      ) {
+        continue;
+      }
+
+      node.animate([
+        {
+          transformOrigin: "top left",
+          transform:
+            `translate3d(${dx}px,${dy}px,0) ` +
+            `scale(${sx},${sy})`
+        },
+        {
+          transformOrigin: "top left",
+          transform: "translate3d(0,0,0) scale(1,1)"
+        }
+      ], {
+        duration: 260,
+        easing: "cubic-bezier(.2,.8,.2,1)"
+      });
+    }
+  }
+
+  function updateGhostSize(current) {
+    if (!current.ghost) return;
+
+    const rect = current.card.getBoundingClientRect();
+    const slot = currentCards().indexOf(current.card);
+
+    current.ghost.style.width = `${rect.width}px`;
+    current.ghost.style.height = `${rect.height}px`;
+
+    current.ghost.classList.toggle(
+      "wide",
+      slot === 0
+    );
+  }
+
+  function updateDrag(current, x, y) {
+    if (
+      gesture !== current ||
+      current.mode !== "drag" ||
+      !current.ghost
+    ) {
+      return;
+    }
+
+    current.ghost.style.left = `${x}px`;
+    current.ghost.style.top = `${y}px`;
+
+    const cards = currentCards();
+
+    const from = cards.indexOf(current.card);
+    let target = getTargetSlot(x, y);
+
+    if (target < 0 || from < 0) return;
+
+    const occupiedCount = cards.filter(
+      node => cardEntries.has(node)
+    ).length;
+
+    /*
+     * sOrd 기반 목록은 빈 슬롯 없이 앞에서부터 채워진다.
+     * 빈 슬롯 방향으로 옮길 경우 마지막 할 일 위치로 이동한다.
+     * 빈 칸 자체의 위치는 별도 데이터로 저장하지 않는다.
+     */
+    target = Math.min(
+      target,
+      Math.max(0, occupiedCount - 1)
+    );
+
+    if (from === target) return;
+
+    const now = performance.now();
+
+    if (now - current.lastReorderAt < 65) {
+      return;
+    }
+
+    const reordered = cards.slice();
+
+    reordered.splice(from, 1);
+    reordered.splice(target, 0, current.card);
+
+    current.lastTargetIndex = target;
+    current.lastReorderAt = now;
+
+    animateFLIP(reordered, current.card);
+    updateGhostSize(current);
+
+    current.orderChanged = reordered.some(
+      (node, index) =>
+        node !== current.originalCards[index]
+    );
+  }
+
+  function persistSimpleOrder(key, original, reordered) {
+    return mutate(root => {
+      const latestVisible = visibleEntries(root, key);
+
+      if (latestVisible.length !== original.length) {
+        throw new ConflictError();
+      }
+
+      const originalResolved = original.map(
+        target => resolveTask(root, target).item
+      );
+
+      const visibleItems = new Set(
+        latestVisible.map(entry => entry.item)
+      );
+
+      /*
+       * 드래그 중 다른 기기에서 표시 대상 7개가 달라졌거나
+       * 동일 항목을 중복 참조하는 경우 순서 저장을 중단한다.
+       */
+      if (
+        new Set(originalResolved).size !== original.length ||
+        originalResolved.some(
+          item => !visibleItems.has(item)
+        )
+      ) {
+        throw new ConflictError();
+      }
+
+      const reorderedResolved = reordered.map(
+        target => resolveTask(root, target).item
+      );
+
+      if (
+        reorderedResolved.length !== originalResolved.length ||
+        new Set(reorderedResolved).size !== reordered.length ||
+        reorderedResolved.some(
+          item => !visibleItems.has(item)
+        )
+      ) {
+        throw new ConflictError();
+      }
+
+      /*
+       * 다른 기기에서 이미 표시 순서를 바꿨으면
+       * 그 변경을 임의로 덮어쓰지 않는다.
+       */
+      const latestItems = latestVisible.map(
+        entry => entry.item
+      );
+
+      const originalOrderStillMatches =
+        originalResolved.every(
+          (item, index) => item === latestItems[index]
+        );
+
+      if (!originalOrderStillMatches) {
+        throw new ConflictError();
+      }
+
+      let changed = false;
+
+      reorderedResolved.forEach((item, index) => {
+        if (item.sOrd !== index) {
+          item.sOrd = index;
+          changed = true;
+        }
+      });
+
+      /*
+       * 화면 밖 항목의 sOrd는 명세대로 변경하지 않는다.
+       * 기존 화면 밖 sOrd가 비정상적인 값 또는 중복 값을 가진
+       * 경우에도 그 값을 임의로 정규화하지 않는다.
+       */
+      return changed;
+    });
+  }
+
+  async function finishDrag(current, cancelled) {
+    if (gesture !== current) return;
+
+    current.mode = "settling";
+
+    if (cancelled) {
+      animateFLIP(
+        current.originalCards,
+        current.card
+      );
+
+      current.orderChanged = false;
+    }
+
+    const reordered = currentCards()
+      .map(card => cardEntries.get(card))
+      .filter(Boolean)
+      .map(locator);
+
+    const ghost = current.ghost;
+
+    if (ghost) {
+      const first = ghost.getBoundingClientRect();
+      const last = current.card.getBoundingClientRect();
+
+      stopCardAnimations(ghost);
+
+      ghost.style.transition = "none";
+      ghost.style.transformOrigin = "top left";
+      ghost.style.transform = "none";
+
+      ghost.style.left = `${last.left}px`;
+      ghost.style.top = `${last.top}px`;
+      ghost.style.width = `${last.width}px`;
+      ghost.style.height = `${last.height}px`;
+
+      ghost.classList.toggle(
+        "wide",
+        currentCards().indexOf(current.card) === 0
+      );
+
+      if (
+        !REDUCED_MOTION.matches &&
+        typeof ghost.animate === "function" &&
+        last.width &&
+        last.height
+      ) {
+        const dx = first.left - last.left;
+        const dy = first.top - last.top;
+        const sx = first.width / last.width;
+        const sy = first.height / last.height;
+
+        const animation = ghost.animate([
+          {
+            transform:
+              `translate3d(${dx}px,${dy}px,0) ` +
+              `scale(${sx},${sy})`,
+            opacity: 1,
+            boxShadow:
+              "0 18px 45px var(--shadow), " +
+              "0 4px 12px var(--shadow)"
+          },
+          {
+            offset: .72,
+            transform:
+              "translate3d(0,0,0) scale(.985,.985)",
+            opacity: 1
+          },
+          {
+            transform:
+              "translate3d(0,0,0) scale(1,1)",
+            opacity: 1,
+            boxShadow: "0 0 0 transparent"
+          }
+        ], {
+          duration: 290,
+          easing: "cubic-bezier(.22,.8,.25,1)",
+          fill: "forwards"
+        });
+
+        await animation.finished.catch(() => {});
+      }
+    }
+
+    if (
+      gesture !== current ||
+      current.token !== sessionToken ||
+      halted
+    ) {
+      return;
+    }
+
+    current.card.classList.remove("drag-placeholder");
+
+    if (ghost) {
+      ghost.remove();
+      current.ghost = null;
+    }
+
+    app.classList.remove("dragging");
+
+    if (!cancelled && current.orderChanged) {
+      /*
+       * 저장 중에도 현재 드래그 결과를 유지한다.
+       * 성공·실패 후 서버 기준 상태로 최종 렌더링한다.
+       */
+      await persistSimpleOrder(
+        current.date,
+        current.originalEntries,
+        reordered
+      );
+    }
+
+    if (
+      gesture !== current ||
+      current.token !== sessionToken ||
+      halted
+    ) {
+      return;
+    }
+
+    gesture = null;
+
+    suppressClickUntil = performance.now() + 120;
+
+    requestRender();
+  }
+
+  function cancelGestureImmediately() {
+    if (gesture) {
+      clearTimeout(gesture.holdTimer);
+
+      releasePointer(gesture.pointerId);
+
+      if (gesture.ghost) {
+        stopCardAnimations(gesture.ghost);
+        gesture.ghost.remove();
+      }
+    }
+
+    for (const card of currentCards()) {
+      stopCardAnimations(card);
+      card.classList.remove("drag-placeholder");
+    }
+
+    gesture = null;
+    dateAnimation = false;
+
+    app.classList.remove("dragging");
+    resetBoardTransform();
+  }
+
+  /* ════════════════════════════════════
+     Logout
+     ════════════════════════════════════ */
+
+  function cancelLogoutHold() {
+    clearTimeout(logoutTimer);
+
+    if (logoutPointer) {
+      try {
+        if (
+          $("dateLabel").hasPointerCapture(
+            logoutPointer.id
+          )
+        ) {
+          $("dateLabel").releasePointerCapture(
+            logoutPointer.id
+          );
+        }
+      } catch (_) {}
+    }
+
+    logoutPointer = null;
+  }
+
+  $("dateLabel").addEventListener("pointerdown", event => {
+    if (
+      DEMO ||
+      halted ||
+      !event.isPrimary ||
+      (event.pointerType === "mouse" && event.button !== 0)
+    ) {
+      return;
+    }
+
+    cancelLogoutHold();
+
+    logoutPointer = {
+      id: event.pointerId,
+      x: event.clientX,
+      y: event.clientY
+    };
+
+    try {
+      $("dateLabel").setPointerCapture(event.pointerId);
+    } catch (_) {}
+
+    logoutTimer = setTimeout(async () => {
+      if (!logoutPointer) return;
+
+      cancelLogoutHold();
+
+      if (window.confirm("로그아웃할까요?")) {
+        await signOut();
+      }
+    }, LOGOUT_HOLD_MS);
+  });
+
+  $("dateLabel").addEventListener("pointermove", event => {
+    if (
+      !logoutPointer ||
+      event.pointerId !== logoutPointer.id
+    ) {
+      return;
+    }
+
+    if (
+      Math.abs(event.clientX - logoutPointer.x) > 10 ||
+      Math.abs(event.clientY - logoutPointer.y) > 10
+    ) {
+      cancelLogoutHold();
+    }
+  });
+
+  $("dateLabel").addEventListener(
+    "pointerup",
+    cancelLogoutHold
+  );
+
+  $("dateLabel").addEventListener(
+    "pointercancel",
+    cancelLogoutHold
+  );
+
+  $("dateLabel").addEventListener("contextmenu", event => {
+    event.preventDefault();
+  });
+
+  async function signOut() {
+    if (DEMO || !auth) return;
+
+    if (editing) finishEdit("save");
+
+    try {
+      // 이미 요청된 저장을 먼저 마친다.
+      await writeQueue;
+      await auth.signOut();
+
+    } catch (error) {
+      console.error(error);
+      notify("로그아웃하지 못했어요.");
+    }
+  }
+
+  /* ════════════════════════════════════
+     Authentication
+     ════════════════════════════════════ */
+
+  function authErrorMessage(error) {
+    switch (error?.code) {
+      case "auth/invalid-email":
+        return "이메일 형식을 확인해 주세요.";
+
+      case "auth/invalid-credential":
+      case "auth/invalid-login-credentials":
+      case "auth/wrong-password":
+      case "auth/user-not-found":
+        return "이메일 또는 비밀번호를 확인해 주세요.";
+
+      case "auth/user-disabled":
+        return "사용할 수 없는 계정입니다.";
+
+      case "auth/network-request-failed":
+        return "인터넷 연결을 확인해 주세요.";
+
+      case "auth/too-many-requests":
+        return "로그인 시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.";
+
+      case "auth/popup-closed-by-user":
+      case "auth/cancelled-popup-request":
+        return "Google 로그인이 취소되었습니다.";
+
+      case "auth/unauthorized-domain":
+        return "현재 도메인이 Firebase 로그인 허용 목록에 없습니다.";
+
+      case "auth/operation-not-allowed":
+        return "Firebase에서 해당 로그인 방식이 활성화되어 있지 않습니다.";
+
+      case "auth/account-exists-with-different-credential":
+        return "이미 다른 로그인 방식으로 등록된 이메일입니다.";
+
+      case "auth/invalid-api-key":
+        return "Firebase API 키 설정을 확인해 주세요.";
+
+      default:
+        return "로그인하지 못했어요. 다시 시도해 주세요.";
+    }
+  }
+
+  function setLoginBusy(busy) {
+    $("emailLoginButton").disabled = busy;
+    $("googleLoginButton").disabled = busy;
+    $("emailInput").disabled = busy;
+    $("passwordInput").disabled = busy;
+  }
+
+  $("loginForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!auth) return;
+
+    $("loginError").textContent = "";
+
+    const email = $("emailInput").value.trim();
+    const password = $("passwordInput").value;
+
+    if (!email || !password) return;
+
+    setLoginBusy(true);
+
+    try {
+      await auth.signInWithEmailAndPassword(
+        email,
+        password
+      );
+
+      $("passwordInput").value = "";
+
+    } catch (error) {
+      console.error("Email login:", error);
+
+      $("loginError").textContent =
+        authErrorMessage(error);
+
+    } finally {
+      setLoginBusy(false);
+    }
+  });
+
+  $("googleLoginButton").addEventListener("click", async () => {
+    if (!auth) return;
+
+    $("loginError").textContent = "";
+
+    setLoginBusy(true);
+
+    try {
+      const provider =
+        new firebase.auth.GoogleAuthProvider();
+
+      provider.setCustomParameters({
+        prompt: "select_account"
+      });
+
+      await auth.signInWithPopup(provider);
+
+    } catch (error) {
+      if (
+        error.code === "auth/popup-blocked" ||
+        error.code === "auth/operation-not-supported-in-this-environment"
+      ) {
+        try {
+          const provider =
+            new firebase.auth.GoogleAuthProvider();
+
+          provider.setCustomParameters({
+            prompt: "select_account"
+          });
+
+          await auth.signInWithRedirect(provider);
+
+          return;
+
+        } catch (redirectError) {
+          console.error(redirectError);
+
+          $("loginError").textContent =
+            authErrorMessage(redirectError);
+        }
+
+      } else {
+        console.error("Google login:", error);
+
+        $("loginError").textContent =
+          authErrorMessage(error);
+      }
+
+    } finally {
+      setLoginBusy(false);
+    }
+  });
+
+  /* ════════════════════════════════════
+     Realtime Firestore subscription
+     ════════════════════════════════════ */
+
+  function resetSession() {
+    sessionToken++;
+
+    cancelGestureImmediately();
+    cancelEditorImmediately();
+    cancelLogoutHold();
+
+    if (unsubscribe) {
+      unsubscribe();
+      unsubscribe = null;
+    }
+
+    stateRef = null;
+    state = null;
+    stateRev = -1;
+    currentUid = null;
+
+    selectedDate = null;
+    knownToday = null;
+
+    halted = false;
+    serverReady = false;
+
+    pendingWrites = 0;
+    writeQueue = Promise.resolve();
+
+    viewToken = 0;
+    repeatAttemptedView = -1;
+    needsRender = false;
+
+    sessionRepeatExclusions.clear();
+
+    board.replaceChildren();
+
+    updateSaveIndicator();
+  }
+
+  function connectUser(user) {
+    resetSession();
+
+    if (!user) {
+      $("passwordInput").value = "";
+      showScreen("loginScreen");
+      return;
+    }
+
+    currentUid = user.uid;
+
+    const token = sessionToken;
+
+    showLoading("할 일을 불러오는 중");
+
+    stateRef = db
+      .collection("users")
+      .doc(user.uid)
+      .collection("data")
+      .doc("state");
+
+    unsubscribe = stateRef.onSnapshot(
+      {
+        includeMetadataChanges: true
+      },
+
+      snapshot => {
+        if (
+          token !== sessionToken ||
+          halted
+        ) {
+          return;
+        }
+
+        /*
+         * 캐시 미스의 exists=false를 실제 빈 문서로
+         * 오인하지 않는다. 서버 확인을 기다린다.
+         */
+        if (
+          !snapshot.exists &&
+          snapshot.metadata.fromCache
+        ) {
+          return;
+        }
+
+        try {
+          const decoded = decodeDocument(snapshot);
+
+          const authoritative =
+            !snapshot.metadata.fromCache &&
+            !snapshot.metadata.hasPendingWrites;
+
+          if (authoritative) {
+            serverReady = true;
+          }
+
+          /*
+           * 더 오래된 캐시나 중간 로컬 스냅샷으로
+           * 이미 확인한 최신 상태를 덮어쓰지 않는다.
+           */
+          if (
+            decoded.rev < stateRev &&
+            (
+              snapshot.metadata.fromCache ||
+              snapshot.metadata.hasPendingWrites
+            )
+          ) {
+            if (authoritative) {
+              materializeCurrentView();
+            }
+
+            return;
+          }
+
+          /*
+           * 권위 있는 서버 스냅샷이 낮은 rev라면
+           * 외부 복원 또는 문서 교체 가능성을 고려하여
+           * 서버 상태를 우선한다.
+           */
+          adoptState(decoded.root, decoded.rev);
+
+          if (authoritative) {
+            materializeCurrentView();
+          }
+
+        } catch (error) {
+          console.error("Snapshot decode:", error);
+
+          showFatalError(
+            error instanceof CorruptStateError
+              ? error.message
+              : "기존 데이터를 안전하게 읽을 수 없어 저장을 중단했습니다."
+          );
+        }
+      },
+
+      error => {
+        if (
+          token !== sessionToken ||
+          halted
+        ) {
+          return;
+        }
+
+        console.error("Snapshot listener error:", error);
+
+        const message =
+          error.code === "permission-denied"
+            ? "BLOCK7 데이터에 접근할 권한이 없습니다. 기존 계정과 Firestore 보안 규칙을 확인해 주세요."
+            : "BLOCK7 데이터 연결에 실패했습니다. 기존 데이터를 변경하지 않았습니다.";
+
+        showFatalError(message);
+      }
+    );
+  }
+
+  /* ════════════════════════════════════
+     Day rollover / interruption
+     ════════════════════════════════════ */
+
+  function checkDayRollover() {
+    if (!state || halted || app.hidden) return;
+
+    const currentToday = todayKey(state);
+
+    if (currentToday === knownToday) return;
+
+    const previousToday = knownToday;
+    knownToday = currentToday;
+
+    if (selectedDate === previousToday) {
+      if (
+        gesture ||
+        editing ||
+        dateAnimation
+      ) {
+        // 상호작용 종료 후 날짜 경계를 다시 확인한다.
+        knownToday = previousToday;
+        return;
+      }
+
+      changeDate(currentToday);
+
+    } else {
+      requestRender();
+
+      /*
+       * dayStartHour 경계를 지나면서 과거/오늘 구분이
+       * 변경되더라도 현재 보고 있던 날짜는 유지한다.
+       */
+      if (selectedDate >= currentToday) {
+        materializeCurrentView();
+      }
+    }
+  }
+
+  setInterval(checkDayRollover, 15000);
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      checkDayRollover();
+      return;
+    }
+
+    cancelLogoutHold();
+
+    if (gesture?.mode === "drag") {
+      finishDrag(gesture, true);
+
+    } else if (gesture?.mode === "swipe") {
+      finishSwipe(gesture, true);
+
+    } else if (gesture?.mode === "pending") {
+      clearTimeout(gesture.holdTimer);
+      gesture = null;
+      requestRender();
+    }
+  });
+
+  window.addEventListener("resize", () => {
+    if (
+      gesture?.mode === "drag" &&
+      gesture.ghost
+    ) {
+      updateGhostSize(gesture);
+    }
+  });
+
+  /* ════════════════════════════════════
+     Demo
+     서버 연결 / 영구 저장 / 로그인 없음.
+     ════════════════════════════════════ */
+
+  function initializeDemo() {
+    resetSession();
+
+    const key = dateKey(new Date());
+
+    const root = {
+      secs: clone(DEFAULT_SECTIONS),
+
+      settings: {
+        dayStartHour: 0
+      },
+
+      days: {
+        [key]: {
+          big: {
+            am: [
+              {
+                text: "오늘의 계획 정리",
+                done: false,
+                sOrd: 0
+              },
+              {
+                text: "가볍게 스트레칭",
+                done: true,
+                sOrd: 1
+              }
+            ],
+
+            pm: [
+              {
+                text: "읽을 자료 정리",
+                done: false,
+                sOrd: 2,
+                subs: [
+                  {
+                    text: "자료 분류",
+                    done: true
+                  },
+                  {
+                    text: "핵심 내용 확인",
+                    done: false
+                  }
+                ]
+              }
+            ],
+
+            eve: [
+              {
+                text: "산책하기",
+                done: false,
+                sOrd: 3
+              }
+            ]
+          },
+
+          small: {
+            night: [
+              {
+                text: "내일 준비",
+                done: false,
+                sOrd: 4
+              }
+            ]
+          }
+        }
+      }
+    };
+
+    serverReady = true;
+
+    adoptState(root, 0);
+  }
+
+  /* ════════════════════════════════════
+     Application initialization
+     ════════════════════════════════════ */
+
+  $("errorReloadButton").addEventListener("click", () => {
+    window.location.reload();
+  });
+
+  $("errorLogoutButton").addEventListener("click", async () => {
+    if (window.confirm("로그아웃할까요?")) {
+      await signOut();
+    }
+  });
+
+  async function initialize() {
+    if (DEMO) {
+      initializeDemo();
+      return;
+    }
+
+    try {
+      if (
+        typeof firebase === "undefined" ||
+        typeof fflate === "undefined"
+      ) {
+        throw new Error(
+          "필수 라이브러리를 불러오지 못했습니다."
+        );
+      }
+
+      if (FIREBASE_CONFIG.apiKey === "AIzaSyDeMIzExHqyeqHQrqpPbcOJqYO9a7qmrkE") {
+        throw new Error(
+          "Firebase 설정의 AIzaSyDeMIzExHqyeqHQrqpPbcOJqYO9a7qmrkE를 실제 API 키로 교체해 주세요."
+        );
+      }
+
+      firebase.initializeApp(FIREBASE_CONFIG);
+
+      auth = firebase.auth();
+      db = firebase.firestore();
+
+      /*
+       * 멀티탭 환경에서도 사용할 수 있도록 시도한다.
+       * 지원하지 않거나 실패한 경우 메모리 캐시로 계속 동작한다.
+       */
+      try {
+        await db.enablePersistence({
+          synchronizeTabs: true
+        });
+      } catch (error) {
+        console.info(
+          "Firestore persistence unavailable:",
+          error.code || error.message
+        );
+      }
+
+      try {
+        await auth.setPersistence(
+          firebase.auth.Auth.Persistence.LOCAL
+        );
+      } catch (error) {
+        console.info(
+          "Auth persistence unavailable:",
+          error.code || error.message
+        );
+      }
+
+      auth.onAuthStateChanged(
+        user => {
+          connectUser(user);
+        },
+
+        error => {
+          console.error(error);
+
+          showFatalError(
+            "로그인 상태를 확인하지 못했습니다."
+          );
+        }
+      );
+
+      auth.getRedirectResult().catch(error => {
+        console.error("Redirect login:", error);
+
+        $("loginError").textContent =
+          authErrorMessage(error);
+
+        if (!currentUid && !halted) {
+          showScreen("loginScreen");
+        }
+      });
+
+    } catch (error) {
+      console.error("Initialization error:", error);
+
+      showFatalError(
+        error.message ||
+        "BLOCK7을 시작하지 못했습니다."
+      );
+    }
+  }
+
+  /*
+   * 실제 Firebase 연결은 API 키 교체 및 기존 프로젝트의
+   * 인증 설정·보안 규칙이 필요하다.
+   * 본 파일은 별도 컬렉션이나 Firestore 스키마를 생성하지 않는다.
+   */
+
+  initialize();
+
+})();
+</script>
+
+</body>
+</html>
