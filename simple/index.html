@@ -1117,7 +1117,7 @@ svg {
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-1</div>
+    <div class="login-footer">v. 26-1215-2</div>
   </div>
 </section>
 
@@ -1180,7 +1180,7 @@ svg {
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-1
+        v. 26-1215-2
       </button>
     </div>
   </header>
@@ -1201,7 +1201,7 @@ svg {
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-1";
+  const APP_VERSION = "v. 26-1215-2";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -4893,11 +4893,6 @@ svg {
         );
       }
 
-      if (FIREBASE_CONFIG.apiKey === "AIzaSyDeMIzExHqyeqHQrqpPbcOJqYO9a7qmrkE") {
-        throw new Error(
-          "Firebase 설정의 AIzaSyDeMIzExHqyeqHQrqpPbcOJqYO9a7qmrkE를 실제 API 키로 교체해 주세요."
-        );
-      }
 
       firebase.initializeApp(FIREBASE_CONFIG);
 

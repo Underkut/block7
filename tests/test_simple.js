@@ -45,6 +45,8 @@ has('⑤ 원본 repeat.ex 에 날짜 추가', 'candidate.repeat.ex.push(target.d
 const m = HTML.match(/const APP_VERSION = "(v\. \d{2}-\d{4}-\d+)";/);
 sc.eq('⑥ 버전 형식', !!m, true);
 sc.eq('⑥ apiKey 자리표시자 없음', HTML.includes('__FB_API_KEY__'), false);
+// 자리표시자를 실제 키로 바꿀 때 검사문까지 함께 바뀌면 앱이 스스로를 막는다 (26-1215-1 사고)
+sc.eq('⑥ apiKey 자기 검사 없음', /FIREBASE_CONFIG\.apiKey ===/.test(HTML), false);
 has('⑥ 매니페스트 연결', '<link rel="manifest" href="manifest.json">');
 
 sc.done();
