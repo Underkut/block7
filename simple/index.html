@@ -1413,7 +1413,7 @@ svg {
 @media(max-width:350px){#transferButton{width:28px}.header-meta{gap:2px}}
 
 
-/* 26-1215-17: 헤더 너비 제한 및 버전 9px 고정 */
+/* 26-1215-18: 헤더 너비 제한 및 버전 9px 고정 */
 .header { width: 100%; max-width: 100%; min-width: 0; gap: 3px; }
 .header-meta { flex: 0 0 auto; min-width: 0; gap: 1px; }
 .header-meta > * { flex-shrink: 0; }
@@ -1451,6 +1451,12 @@ html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
 
 /* iOS 자동 확대 방지 — 모든 입력칸 글자 16px 이상 */
 input, textarea, select { font-size: 16px !important; }
+
+
+/* 화면에 고정 — 오른쪽 잘림 근본 차단 */
+#app, #loginScreen, #errorScreen, #loadingScreen {
+  position: fixed; inset: 0; width: auto; max-width: none; height: auto;
+}
 
 </style>
 </head>
@@ -1521,7 +1527,7 @@ input, textarea, select { font-size: 16px !important; }
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-17</div>
+    <div class="login-footer">v. 26-1215-18</div>
   </div>
 </section>
 
@@ -1603,7 +1609,7 @@ input, textarea, select { font-size: 16px !important; }
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-17
+        v. 26-1215-18
       </button>
     </div>
   </header>
@@ -1660,7 +1666,7 @@ input, textarea, select { font-size: 16px !important; }
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-17";
+  const APP_VERSION = "v. 26-1215-18";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
