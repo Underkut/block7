@@ -49,4 +49,9 @@ sc.eq('⑥ apiKey 자리표시자 없음', HTML.includes('__FB_API_KEY__'), fals
 sc.eq('⑥ apiKey 자기 검사 없음', /FIREBASE_CONFIG\.apiKey ===/.test(HTML), false);
 has('⑥ 매니페스트 연결', '<link rel="manifest" href="manifest.json">');
 
+// ⑦ 줄바꿈 — 첫 줄 타이틀, 둘째 줄부터 작은 본문, 줄바꿈 유지
+has('⑦ 첫 줄/본문 분리', 'const lines = String(item.text).split("\\n");');
+has('⑦ 본문 줄바꿈 유지', 'white-space: pre-line;');
+has('⑦ 본문 작은 글자', '.task-body-text {');
+
 sc.done();

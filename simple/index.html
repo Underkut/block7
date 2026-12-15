@@ -404,8 +404,10 @@ svg {
 
 .task-body {
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 4px;
   min-width: 0;
   min-height: 0;
   flex: 1 1 auto;
@@ -440,6 +442,32 @@ svg {
   text-decoration: line-through;
   text-decoration-thickness: 1.5px;
   opacity: .62;
+}
+
+/* 둘째 줄부터는 본문 — 작은 글자, 줄바꿈 그대로 */
+.task-body-text {
+  display: -webkit-box;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+  white-space: pre-line;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+
+  font-size: clamp(11px, 8.5cqh, 14px);
+  line-height: 1.45;
+  font-weight: 450;
+  letter-spacing: -.02em;
+  color: var(--muted);
+}
+
+.task-card.wide .task-body-text {
+  font-size: clamp(12px, 9.5cqh, 16px);
+}
+
+.task-card.done .task-body-text {
+  opacity: .55;
 }
 
 .empty-button {
@@ -1117,7 +1145,7 @@ svg {
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-2</div>
+    <div class="login-footer">v. 26-1215-3</div>
   </div>
 </section>
 
@@ -1180,7 +1208,7 @@ svg {
 
       <button id="versionButton" class="version" type="button"
         aria-label="새로고침">
-        v. 26-1215-2
+        v. 26-1215-3
       </button>
     </div>
   </header>
@@ -1201,7 +1229,7 @@ svg {
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-2";
+  const APP_VERSION = "v. 26-1215-3";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -2884,13 +2912,29 @@ svg {
     taskBody.type = "button";
     taskBody.setAttribute("aria-label", "할 일 수정");
 
+    /*
+     * 첫 줄은 타이틀, 둘째 줄부터는 작은 본문.
+     * 편집에서 Shift+Enter로 넣은 줄바꿈을 그대로 살린다.
+     */
+    const lines = String(item.text).split("\n");
+    const titleLine = lines[0];
+    const bodyLines = lines.slice(1).join("\n").trim();
+
     const taskText = createElement(
-      "span", "task-text", item.text
+      "span", "task-text", titleLine
     );
 
     taskText.title = item.text;
 
     taskBody.append(taskText);
+
+    if (bodyLines) {
+      const bodyText = createElement(
+        "span", "task-body-text", bodyLines
+      );
+
+      taskBody.append(bodyText);
+    }
 
     card.append(checkButton, dot, taskBody);
 
@@ -4807,7 +4851,7 @@ svg {
           big: {
             am: [
               {
-                text: "오늘의 계획 정리",
+                text: "오늘의 계획 정리\n오전 자료 먼저 확인\n점심 전에 공유하기",
                 done: false,
                 sOrd: 0
               },
