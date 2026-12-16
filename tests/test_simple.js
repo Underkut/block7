@@ -38,7 +38,7 @@ has('③ 읽기 실패하면 오류로 멈춤', 'throw new CorruptStateError(');
 has('④ 7개 상한', 'array.length >= SLOT_COUNT');
 
 // ⑤ 순서 변경은 배열 순서 교체
-has('⑤ 배열 순서 교체', 'root.days[key] = reorderedItems;');
+has('⑤ 배열 순서 교체', 'root.tasks = reorderedItems;');
 
 // ⑥ 버전·자리표시자
 const m = HTML.match(/const APP_VERSION = "(v\. \d{2}-\d{4}-\d+)";/);
@@ -70,7 +70,7 @@ has('⑩ 남은 개수 숨김 스위치', 'const SHOW_REMAINING = false;');
 has('⑩ 프로필 버튼', 'id="profileButton"');
 has('⑩ 모드 저장', 'BLOCK7_SIMPLE_MODE');
 has('⑩ 본체 테마 목록', 'Bold Berry');
-has('⑩ 백업 전체 데이터', 'days: state.days');
+has('⑩ 백업 전체 데이터', 'data: clone(state)');
 
 // ⑪ 진행률 B안 — 배경 채움, 상하 슬라이드, 조용한 체크
 has('⑪ 배경 채움', '.task-card.has-progress::before');
@@ -105,7 +105,7 @@ has('⑮ 불러오기 버튼', 'aria-label="백업 불러오기"');
 has('⑮ 위 화살표 내보내기', 'M12 16V4M7.5 8.5 12 4l4.5 4.5M4.5 20h15');
 has('⑮ 아래 화살표 불러오기', 'M12 4v12m-4.5-4.5L12 16l4.5-4.5M4.5 20h15');
 has('⑮ 복원 검증', 'function validateBackupRestore');
-has('⑮ 복원 시 연결 제거', 'delete restoredItem.link');
+has('⑮ 복원 시 연결 제거', 'delete t.link');
 sc.eq('⑮ 전체 데이터 글자 제거', HTML.includes('전체 데이터'), false);
 
 // ⑯ 링크 버튼 우하단 (GPT 패치)
@@ -117,5 +117,24 @@ sc.eq('⑯ transferButton 하나만', (HTML.match(/id="transferButton"/g)||[]).l
 has('⑰ 버전 중앙 정렬', 'justify-self:center;align-self:center');
 has('⑰ 버전 굵기 500', 'font-weight:500;letter-spacing:0;color:var(--muted);opacity:1');
 has('⑰ 링크 선 굵기 조정', 'stroke-width="1.35"');
+
+
+
+// ⑱ 날짜 제거 (v. 26-1217-1, GPT 6.2 Sol Instant 구현 + 뮤즈 보완)
+has('⑱ 새 구조 schema2', 'schema:2,tasks:[]');
+has('⑱ 이전 원본 보존', 'legacy:clone(root.days)');
+has('⑱ 완료분 완료목록 이전', 'n.completed=rows.filter(t=>t.done)');
+has('⑱ 미완료 최근순 7칸', 'n.tasks=rows.filter(t=>!t.done).slice(0,7)');
+has('⑱ 중요일정 페이지', "page?'중요일정");
+has('⑱ 지난 일정 자동 보관', 'pastEvents.push(...past)');
+has('⑱ 드랍존 완료목록', '<div class="dropzone">완료목록</div>');
+has('⑱ 드랍존 휴지통', '<div class="dropzone">휴지통</div>');
+has('⑱ 완료 시 본체도 완료', "original.done=true;mainChanged=true;");
+has('⑱ 휴지통 시 본체 휴지통', '(d.trash??=[]).push(record)');
+has('⑱ 복원 시 본체 휴지통 꺼내기', 'd.trash.splice(d.trash.indexOf(rec),1)');
+has('⑱ 연동 일시정지', 't.link.paused=true');
+has('⑱ 연동 전체 날짜 탐색', 'Object.keys(root.days).flatMap');
+has('⑱ 완료목록 두 줄 버튼', 'id="historyButton"');
+has('⑱ 날짜 버튼 숨김', '#prevButton,#nextButton,#todayButton{display:none!important}');
 
 sc.done();

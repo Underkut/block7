@@ -1524,6 +1524,7 @@ input, textarea, select { font-size: 16px !important; }
 #settingsBackdrop:not(.open) > .settings-sheet{transition:transform 320ms cubic-bezier(.4,0,.2,1),opacity 280ms ease}
 @media (prefers-reduced-motion:reduce){#settingsBackdrop,#settingsBackdrop > .settings-sheet,#settingsBackdrop:not(.open) > .settings-sheet{transition:none}}
 
+#prevButton,#nextButton,#todayButton{display:none!important}.app-footer{display:grid!important;grid-template-columns:1fr auto 1fr;align-items:center;height:44px}.app-footer #historyButton{justify-self:start}.app-footer #transferButton{justify-self:end}.app-footer #versionButton{position:static;transform:none}.dropzones{position:absolute;inset:0;pointer-events:none;z-index:1100}.dropzone{position:absolute;left:50%;transform:translate(-50%,-50%);width:34%;height:16%;border-radius:19px;display:grid;place-items:center;color:white;font-weight:600;backdrop-filter:blur(8px)}.dropzone:first-child{top:50%;background:#26664fce}.dropzone:last-child{top:75%;background:#863d4bcb}.event-date{font-size:13px;color:var(--muted)}.event-dd{font-size:14px;color:var(--accent);font-weight:650}.sub-input{font-size:16px}.new-row{display:flex;gap:8px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}.new-row>div{flex:1;min-width:0;overflow-wrap:anywhere}.new-row small{display:block;color:var(--muted)}.new-row button{color:var(--accent);padding:8px}.new-input{width:100%;font-size:16px;padding:12px;background:var(--input-bg);border:1px solid var(--border);border-radius:8px;color:var(--text)}
 </style>
 </head>
 
@@ -1593,7 +1594,7 @@ input, textarea, select { font-size: 16px !important; }
       <p id="loginError" class="login-error" role="alert"></p>
     </form>
 
-    <div class="login-footer">v. 26-1215-27</div>
+    <div class="login-footer">v. 26-1217-1</div>
   </div>
 </section>
 
@@ -1622,7 +1623,7 @@ input, textarea, select { font-size: 16px !important; }
 <main id="app" hidden>
   <header class="header">
     <div class="date-group">
-      <button id="prevButton" class="date-nav" type="button"
+      <button hidden id="prevButton" class="date-nav" type="button"
         aria-label="전날">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="1.8"
@@ -1634,7 +1635,7 @@ input, textarea, select { font-size: 16px !important; }
       <button id="dateLabel" class="date-label" type="button"
         aria-label="날짜, 길게 누르면 로그아웃"></button>
 
-      <button id="nextButton" class="date-nav" type="button"
+      <button hidden id="nextButton" class="date-nav" type="button"
         aria-label="다음날">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="1.8"
@@ -1662,7 +1663,7 @@ input, textarea, select { font-size: 16px !important; }
       <span id="saveIndicator" class="save-indicator"
         aria-label="저장 중" hidden></span>
 
-      <button id="profileButton" class="profile-button" type="button"
+      <button id="agendaButton" hidden type="button">전체 일정</button><button id="profileButton" class="profile-button" type="button"
         aria-label="설정">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" stroke-width="1.6"
@@ -1680,10 +1681,10 @@ input, textarea, select { font-size: 16px !important; }
     <div id="board" class="board"></div>
   </section>
 
-  <footer class="app-footer">
+  <footer class="app-footer"><button id="historyButton" class="profile-button" aria-label="완료목록"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M4.25 8.7h15.5M4.25 15.3h15.5"/></svg></button>
     <button id="versionButton" class="version" type="button"
       aria-label="최신 버전 확인">
-      v. 26-1215-27
+      v. 26-1217-1
     </button>
     <button id="transferButton" class="profile-button" type="button" aria-label="BLOCK7 들여다보기"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" transform="translate(12 12) scale(.8) translate(-12 -12)"><circle cx="5.8" cy="17.1" r="3.55"/><path d="M8.65 15.35 C11.6 11.1 13.65 10.45 16.15 8.65"/><circle cx="18.2" cy="6.9" r="3.55"/></g></svg></button>
   </footer>
@@ -1755,7 +1756,7 @@ input, textarea, select { font-size: 16px !important; }
      Configuration
      ════════════════════════════════════ */
 
-  const APP_VERSION = "v. 26-1215-27";
+  const APP_VERSION = "v. 26-1217-1";
   const DEV_LABEL = "BLOCK7 Simple";
   const SLOT_COUNT = 7;
   const HOLD_MS = 250;
@@ -2108,36 +2109,19 @@ input, textarea, select { font-size: 16px !important; }
      하루 최대 7개.
      ════════════════════════════════════ */
 
-  function emptyState() {
-    return { days: {} };
-  }
+  function emptyState(){return {schema:2,tasks:[],completed:[],trash:[],events:[],pastEvents:[],legacy:{},imported:[]};}
 
-  function dayItems(root, key) {
-    const items = root?.days?.[key];
-    return Array.isArray(items) ? items : [];
-  }
+  function dayItems(root,key){return root.tasks||[];}
 
-  function ensureDayItems(root, key) {
-    if (!own(root,"days")) root.days = {};
-    if (!isObject(root.days) || (own(root.days,key) && !Array.isArray(root.days[key]))) throw new CorruptStateError("심플 날짜 데이터 형식이 올바르지 않습니다.");
-    if (!own(root.days,key)) root.days[key] = [];
-    return root.days[key];
-  }
+  function ensureDayItems(root,key){return root.tasks;}
 
-  function validateState(root) {
-    if (!isObject(root)) {
-      throw new CorruptStateError(
-        "심플 데이터 형식이 올바르지 않습니다."
-      );
-    }
-
-    if (own(root, "days") && !isObject(root.days)) {
-      throw new CorruptStateError(
-        "심플 days 데이터 형식이 올바르지 않습니다."
-      );
-    }
-
-    return root;
+  function validateState(root){
+    if(!isObject(root))throw new CorruptStateError('데이터 형식 오류');
+    if(root.schema===2){for(const k of ['tasks','completed','trash','events','pastEvents','imported'])if(!Array.isArray(root[k]))throw new CorruptStateError('데이터 형식 오류: '+k);if(root.tasks.length>7||!isObject(root.legacy))throw new CorruptStateError('데이터 형식 오류');return root;}
+    if(!isObject(root.days))throw new CorruptStateError('이전 데이터 형식 오류');
+    const n={...root,...emptyState(),legacy:clone(root.days)};delete n.days;
+    const rows=[];for(const [date,items] of Object.entries(root.days)){if(!isValidDateKey(date)||!Array.isArray(items))throw new CorruptStateError('이전 날짜 오류');items.forEach((t,i)=>{if(!isObject(t)||!validText(t.text))throw new CorruptStateError('이전 항목 오류');rows.push({...clone(t),started:date,legacyKey:date+':'+i});});}
+    rows.sort((a,b)=>b.started.localeCompare(a.started)||(b.ct||0)-(a.ct||0));n.completed=rows.filter(t=>t.done).map(t=>({...t,completedAt:t.completedAt||null,archivedAt:t.ct||null}));n.tasks=rows.filter(t=>!t.done).slice(0,7);n.imported=[...n.tasks,...n.completed].map(t=>t.legacyKey);if(n.imported.length+rows.filter(t=>!t.done).slice(7).length!==rows.length)throw new CorruptStateError('이전 검증 실패');return n;
   }
 
   function decodeDocument(snapshot) {
@@ -2235,7 +2219,8 @@ input, textarea, select { font-size: 16px !important; }
   function adoptState(root, revision) {
     if (halted) return;
 
-    state = root;
+    state = validateState(root);
+    root=state;
     stateRev = revision;
 
     const currentToday = todayKey(root);
@@ -2281,60 +2266,11 @@ input, textarea, select { font-size: 16px !important; }
     if (halted || !state || !selectedDate) return;
 
     renderHeader();
-    populateBoard(board, selectedDate);
+    if(page)renderEvents(board);else populateBoard(board, selectedDate);
     updateBoardPositions(board);
   }
 
-  function renderHeader() {
-    if (!state || !selectedDate) return;
-
-    const entries = getEntries(state, selectedDate);
-    const remaining = entries.filter(
-      entry => !entry.item.done
-    ).length;
-
-    const overflow = Math.max(0, entries.length - SLOT_COUNT);
-    const currentToday = todayKey(state);
-    const isToday = selectedDate === currentToday;
-
-    $("dateLabel").textContent = formatDate(selectedDate);
-    $("dateLabel").classList.toggle("not-today", !isToday);
-
-    $("todayButton").hidden = isToday;
-
-    $("remainingLabel").hidden = !SHOW_REMAINING;
-    $("remainingLabel").replaceChildren();
-
-    if (entries.length > 0 && remaining === 0) {
-      $("remainingLabel").textContent = "모두 완료";
-      $("remainingLabel").classList.add("all-done");
-    } else {
-      $("remainingLabel").classList.remove("all-done");
-
-      const strong = createElement(
-        "strong", "", String(remaining)
-      );
-
-      $("remainingLabel").append(
-        document.createTextNode("남은 "),
-        strong,
-        document.createTextNode("개")
-      );
-    }
-
-    $("overflowLabel").hidden = overflow === 0;
-    $("overflowLabel").textContent = `+${overflow}`;
-
-    $("overflowLabel").title =
-      `화면에 표시되지 않은 할 일 ${overflow}개`;
-
-    viewport.setAttribute(
-      "aria-label",
-      `${formatDate(selectedDate)} 할 일`
-    );
-
-    updateSaveIndicator();
-  }
+  function renderHeader(){ $('dateLabel').textContent=page?'중요일정  · ●':'할 일  ● ·';$('todayButton').hidden=true;$('remainingLabel').hidden=true;$('overflowLabel').hidden=true;$('agendaButton').hidden=!page;updateSaveIndicator(); }
 
   /* ════════════════════════════════════
      Transaction queue
@@ -2710,13 +2646,7 @@ input, textarea, select { font-size: 16px !important; }
     });
   }
 
-  async function deleteTask(target) {
-    return mutate(root => {
-      const { array, index } = resolveTask(root, target);
-      array.splice(index, 1);
-      return true;
-    });
-  }
+  async function deleteTask(target){return archiveTask(target,"trash");}
 
   function createCard(entry, slot) {
     const card = createElement("article", "task-card");
@@ -2902,6 +2832,7 @@ input, textarea, select { font-size: 16px !important; }
      ════════════════════════════════════ */
 
   function beginEdit(card) {
+    if(page){editEvent(Number(card.dataset.slot));return;}
     if (
       halted ||
       gesture ||
@@ -3353,38 +3284,7 @@ input, textarea, select { font-size: 16px !important; }
     removePreviews();
   }
 
-  function buildPreviews() {
-    removePreviews();
-
-    previewPrev = createElement(
-      "div", "board preview is-sliding"
-    );
-
-    previewNext = createElement(
-      "div", "board preview is-sliding"
-    );
-
-    for (const preview of [previewPrev, previewNext]) {
-      preview.setAttribute("aria-hidden", "true");
-      preview.inert = true;
-    }
-
-    populateBoard(
-      previewPrev,
-      shiftDate(selectedDate, -1)
-    );
-
-    populateBoard(
-      previewNext,
-      shiftDate(selectedDate, 1)
-    );
-
-    viewport.append(previewPrev, previewNext);
-
-    board.classList.add("is-sliding");
-
-    setSwipeOffset(0);
-  }
+  function buildPreviews(){removePreviews();const p=createElement('div','board preview is-sliding');p.inert=true;if(page){previewPrev=p;populateBoard(p,selectedDate);}else{previewNext=p;renderEvents(p);}viewport.append(p);board.classList.add('is-sliding');setSwipeOffset(0);}
 
   function setSwipeOffset(offset) {
     const width = viewport.clientWidth + 7;
@@ -3902,9 +3802,7 @@ input, textarea, select { font-size: 16px !important; }
         (Math.abs(dx) > 34 && velocity > .5)
       );
 
-    const direction = accepted
-      ? (dx < 0 ? 1 : -1)
-      : 0;
+    const direction = accepted && ((!page&&dx<0)||(page&&dx>0)) ? (dx<0?1:-1):0;
 
     const duration = animationDuration(
       accepted ? 220 : 180
@@ -3939,7 +3837,7 @@ input, textarea, select { font-size: 16px !important; }
     dateAnimation = false;
 
     if (direction) {
-      changeDate(shiftDate(selectedDate, direction));
+      page=direction===1?1:0;requestRender();
     } else {
       requestRender();
     }
@@ -3963,6 +3861,7 @@ input, textarea, select { font-size: 16px !important; }
   }
 
   function startDrag(current) {
+    if(page)return;
     if (
       gesture !== current ||
       !current.entry ||
@@ -3981,6 +3880,7 @@ input, textarea, select { font-size: 16px !important; }
     }
 
     current.mode = "drag";
+    zones.hidden=false;
     current.originalCards = currentCards();
 
     current.originalEntries = current.originalCards
@@ -4199,6 +4099,7 @@ input, textarea, select { font-size: 16px !important; }
   }
 
   function updateDrag(current, x, y) {
+    zones.hidden=false;
     if (
       gesture !== current ||
       current.mode !== "drag" ||
@@ -4288,7 +4189,7 @@ input, textarea, select { font-size: 16px !important; }
       );
 
       if (changed) {
-        root.days[key] = reorderedItems;
+        root.tasks = reorderedItems;
       }
 
       return changed;
@@ -4296,6 +4197,7 @@ input, textarea, select { font-size: 16px !important; }
   }
 
   async function finishDrag(current, cancelled) {
+    const z=!cancelled&&dropAt(current.x,current.y);zones.hidden=true;if(z){const target=locator(current.entry);cancelGestureImmediately();await archiveTask(target,z);return;}
     if (gesture !== current) return;
 
     current.mode = "settling";
@@ -4424,6 +4326,7 @@ input, textarea, select { font-size: 16px !important; }
   }
 
   function cancelGestureImmediately() {
+    zones.hidden=true;
     if (gesture) {
       clearTimeout(gesture.holdTimer);
 
@@ -4809,6 +4712,7 @@ input, textarea, select { font-size: 16px !important; }
           adoptState(decoded.root, decoded.rev);
 
           if (authoritative && !initialLinkSync) {
+            if(snapshot.exists && JSON.parse(snapshot.data().json).schema!==2) mutate(()=>true);
             initialLinkSync=true;
             if (allLinks(decoded.root).length) syncLinks();
           }
@@ -4849,6 +4753,8 @@ input, textarea, select { font-size: 16px !important; }
      ════════════════════════════════════ */
 
   function checkDayRollover() {
+    if(state&&state.events.some(e=>e.date<dateKey(new Date())))archivePast();
+    return;
     if (!state || halted || app.hidden) return;
 
     const currentToday = todayKey(state);
@@ -4953,7 +4859,7 @@ input, textarea, select { font-size: 16px !important; }
     root.days[key][0].link=makeLink(rows.find(e=>e.item.id==="d2"),"alias");
     root.days[key][2].link=makeLink(rows.find(e=>e.item.id==="d5"),"mirror");
     serverReady = true;
-    adoptState(root, 0);
+    const demo=validateState(root);demo.events=[{id:"demo-event",date:shiftDate(key,2),text:"중요 일정"}];adoptState(demo, 0);
   }
 
   /* ════════════════════════════════════
@@ -5450,7 +5356,7 @@ const THEME_PRESETS = [
       app: "BLOCK7 Simple",
       scope: "all",
       version: APP_VERSION,
-      days: state.days || {}
+      data: clone(state)
     };
 
     const json = JSON.stringify(payload, null, 2);
@@ -5497,96 +5403,7 @@ const THEME_PRESETS = [
   let backupRestoreBusy = false;
   let backupRestoreSession = null;
 
-  function validateBackupRestore(payload) {
-    if (!isObject(payload)) {
-      throw new Error("올바른 백업 파일이 아니에요.");
-    }
-    if (payload.app !== "BLOCK7 Simple" || payload.scope !== "all") {
-      throw new Error("BLOCK7 Simple 전체 백업 파일만 불러올 수 있어요.");
-    }
-    if (!isObject(payload.days)) {
-      throw new Error("백업 데이터 형식이 올바르지 않아요.");
-    }
-
-    const restoredDays = {};
-    let dayCount = 0;
-    let taskCount = 0;
-    let linkCount = 0;
-    const hasField = (object, field) =>
-      Object.prototype.hasOwnProperty.call(object, field);
-
-    for (const [dayKey, items] of Object.entries(payload.days)) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(dayKey)) {
-        throw new Error(`잘못된 날짜 형식이 있어요: ${dayKey}`);
-      }
-      const parsedDate = new Date(`${dayKey}T00:00:00.000Z`);
-      if (!Number.isFinite(parsedDate.getTime()) ||
-          parsedDate.toISOString().slice(0, 10) !== dayKey) {
-        throw new Error(`유효하지 않은 날짜가 있어요: ${dayKey}`);
-      }
-      if (!Array.isArray(items)) {
-        throw new Error(`${dayKey}의 할 일 형식이 올바르지 않아요.`);
-      }
-      if (items.length > 7) {
-        throw new Error(`${dayKey}에 할 일이 7개를 초과해요.`);
-      }
-
-      const restoredItems = [];
-      for (let index = 0; index < items.length; index++) {
-        const item = items[index];
-        const location = `${dayKey}의 ${index + 1}번째 할 일`;
-
-        if (!isObject(item) || !validText(item.text)) {
-          throw new Error(`${location}의 내용이 올바르지 않아요.`);
-        }
-        if (typeof item.done !== "boolean") {
-          throw new Error(`${location}의 완료 상태가 올바르지 않아요.`);
-        }
-        if (hasField(item, "progress")) {
-          if (typeof item.progress !== "number" ||
-              !Number.isInteger(item.progress) ||
-              item.progress < 0 || item.progress > 100) {
-            throw new Error(`${location}의 진행률이 올바르지 않아요.`);
-          }
-          if (item.done !== (item.progress === 100)) {
-            throw new Error(
-              `${location}의 진행률과 완료 상태가 일치하지 않아요.`);
-          }
-        }
-        if (hasField(item, "ct") &&
-            (!Number.isSafeInteger(item.ct) || item.ct < 0)) {
-          throw new Error(`${location}의 생성 시각이 올바르지 않아요.`);
-        }
-        if (hasField(item, "memo") && typeof item.memo !== "string") {
-          throw new Error(`${location}의 메모 형식이 올바르지 않아요.`);
-        }
-        if (hasField(item, "subs")) {
-          if (!Array.isArray(item.subs)) {
-            throw new Error(`${location}의 하위 항목 형식이 올바르지 않아요.`);
-          }
-          for (const sub of item.subs) {
-            if (!isObject(sub) || !validText(sub.text) ||
-                (hasField(sub, "done") && typeof sub.done !== "boolean")) {
-              throw new Error(`${location}에 잘못된 하위 항목이 있어요.`);
-            }
-          }
-        }
-
-        const restoredItem = JSON.parse(JSON.stringify(item));
-        if (hasField(restoredItem, "link")) {
-          if (restoredItem.link != null) linkCount++;
-          delete restoredItem.link;
-        }
-        restoredItems.push(restoredItem);
-        taskCount++;
-      }
-
-      restoredDays[dayKey] = restoredItems;
-      dayCount++;
-    }
-
-    return { days: restoredDays, dayCount, taskCount, linkCount };
-  }
+  function validateBackupRestore(payload){if(payload.app!=="BLOCK7 Simple"||payload.scope!=="all")throw Error('백업 형식 오류');const data=validateState(clone(payload.data||{days:payload.days}));let linkCount=0;for(const list of [data.tasks,data.completed,data.trash])for(const t of list){if(t.link){linkCount++;delete t.link;}}return {data,dayCount:Object.keys(data.legacy).length,taskCount:data.tasks.length+data.completed.length+data.trash.length,linkCount};}
 
   $("restoreBackupButton").addEventListener("click", () => {
     if (DEMO) {
@@ -5655,8 +5472,8 @@ const THEME_PRESETS = [
         return;
       }
 
-      const expectedDays = JSON.stringify(state.days || {});
-      const currentTaskCount = Object.values(state.days || {}).reduce(
+      const expectedDays = JSON.stringify(state);
+      const currentTaskCount = [state.tasks,state.completed,state.trash].reduce(
         (sum, items) => sum + (Array.isArray(items) ? items.length : 0), 0);
 
       const confirmLines = [
@@ -5690,11 +5507,11 @@ const THEME_PRESETS = [
         if (!sameSession()) {
           throw new ConflictError("로그인 상태가 변경되어 복원하지 않았어요.");
         }
-        if (JSON.stringify(root.days || {}) !== expectedDays) {
+        if (JSON.stringify(root) !== expectedDays) {
           throw new ConflictError(
             "다른 기기에서 데이터가 변경되었어요. 다시 시도해 주세요.");
         }
-        root.days = JSON.parse(JSON.stringify(restored.days));
+        if(!restored.taskCount&&!restored.data.events.length&&!restored.data.pastEvents.length&&currentTaskCount)throw new ConflictError("빈 백업으로 덮어쓸 수 없습니다.");for(const k of Object.keys(root))delete root[k];Object.assign(root,clone(restored.data));
         return true;
       });
 
@@ -5774,18 +5591,10 @@ const THEME_PRESETS = [
     return group[l.sec];
   }
   const hasMainId = l => (typeof l.id === 'string' && l.id !== '') || (typeof l.id === 'number' && Number.isFinite(l.id));
-  function resolveMain(root,l) {
-    if (!isObject(l) || !['mirror','alias'].includes(l.mode)) throw mainFailure('연결 정보가 올바르지 않아요.');
-    const matches = mainArray(root,l).filter(t=>isObject(t) && (hasMainId(l) ? t.id===l.id : t.text===l.text));
-    if (matches.length>1) throw mainFailure('본체에 같은 식별자의 할 일이 여러 개 있어요. 변경하지 않았습니다.');
-    if (matches.length && typeof matches[0].text !== 'string') throw mainFailure('본체 제목 형식을 확인해 주세요.');
-    return matches[0] || null;
-  }
-  function allLinks(root) {
-    return Object.values(root.days || {}).flatMap(items=>Array.isArray(items)?items.filter(t=>isObject(t)&&isObject(t.link)):[]);
-  }
+  function resolveMain(root,l){if(!isObject(l)||!['mirror','alias'].includes(l.mode))throw mainFailure('연결 정보 오류');const matches=Object.keys(root.days).flatMap(d=>mainEntries(root,d)).filter(e=>hasMainId(l)?e.item.id===l.id:e.item.text===l.text);if(matches.length!==1)return null;const e=matches[0];Object.assign(l,{date:e.date,sec:e.sec,type:e.type,text:e.item.text});delete l.paused;return e.item;}
+  function allLinks(root){return (root.tasks||[]).filter(t=>isObject(t.link));}
   function sameMainLink(a,b) {
-    if (!a||!b||a.date!==b.date||a.sec!==b.sec||a.type!==b.type) return false;
+    if (!a||!b) return false;
     if (hasMainId(a)&&hasMainId(b)) return a.id===b.id;
     return a.text===b.text;
   }
@@ -5827,7 +5636,7 @@ const THEME_PRESETS = [
     let changed=false, removed=0;
     for (const t of links) {
       const old=JSON.stringify(t), m=resolveMain(main,t.link);
-      if (!m) { delete t.link; removed++; changed=true; continue; }
+      if (!m) { if(!t.link.paused){t.link.paused=true;removed++;changed=true;} continue; }
       if (seen.has(m)) throw mainFailure('같은 본체 할 일에 연결이 중복되어 있어요. 변경하지 않았습니다.');
       seen.add(m);
       if (t.link.mode==='mirror') pullMirror(t,m);
@@ -5874,7 +5683,7 @@ const THEME_PRESETS = [
   async function syncLinks(force=false) {
     if (!state || (!force&&!allLinks(state).length)) return {ok:true};
     const result=await mutate(()=>false,{needs:()=>true,run(root,main){const r=reconcileLinks(root,main);return {changed:r.changed,mainChanged:false,removed:r.removed};}});
-    if (result.ok&&result.removed) notify('상대가 없거나 식별할 수 없는 연결을 해제했어요. 할 일은 그대로 유지됩니다.');
+    if (result.ok&&result.removed) notify('상대가 없거나 식별할 수 없는 연결을 일시정지했어요. 할 일은 그대로 유지됩니다.');
     return result;
   }
   const defaultMainSecs=[['dawn','새벽','#8c78f0'],['am','오전','#28d880'],['morn','점심','#f0aa28'],['pm','오후','#3eaaf8'],['eve','저녁','#f060a0'],['night','밤','#a880f8']].map(([id,name,color])=>({id,name,color}));
@@ -5913,7 +5722,7 @@ const THEME_PRESETS = [
   async function openTransfer() {
     if (!state||halted||gesture||dateAnimation||!transferBackdrop.hidden) return;
     if (editing) finishEdit('save');
-    transferLocalDay=selectedDate; transferDay=selectedDate; transferMode='mirror'; transferFilter=''; transferQuery=''; transferSelected=null;
+    transferLocalDay=selectedDate; transferDay=todayKey(); transferMode='mirror'; transferFilter=''; transferQuery=''; transferSelected=null;
     await refreshTransfer();
   }
   async function refreshTransfer() {
@@ -5945,7 +5754,7 @@ const THEME_PRESETS = [
   function renderTransfer() {
     try {
       const n=dayItems(state,transferLocalDay).length, secs=mainSections(transferRoot,transferDay);
-      transferOpen(trHead('BLOCK7 들여다보기')+`<div class="tr-seg"><button data-tr="mode" data-mode="mirror" class="${transferMode==='mirror'?'on':''}">${linkIcon('mirror')}그대로 연동</button><button data-tr="mode" data-mode="alias" class="${transferMode==='alias'?'on':''}">${linkIcon('alias')}이어주기</button></div><div class="tr-panel"><div class="tr-date"><span>BLOCK7</span><button data-tr="day" data-step="-1" aria-label="전날">‹</button><input id="trDate" type="date" aria-label="본체 날짜" value="${transferDay}"><button data-tr="day" data-step="1" aria-label="다음날">›</button></div><div class="tr-date"><span>Simple</span><strong>${escLink(formatDate(transferLocalDay))}</strong><small>${n}/7</small></div><div class="tr-meter">${Array.from({length:7},(_,i)=>`<i class="${i<n?'used':''}"></i>`).join('')}</div></div><div class="tr-scroll"><input id="trSearch" class="tr-search" type="search" placeholder="할 일 검색" aria-label="할 일 검색" value="${escLink(transferQuery)}"><div class="tr-chips">${[{id:'',name:'전체'},...secs].map(s=>`<button data-tr="filter" data-sec="${escLink(s.id)}" class="${transferFilter===s.id?'on':''}">${escLink(s.name||s.id)}</button>`).join('')}</div><div id="trRows">${transferRows()}</div></div><div id="trFoot" class="tr-foot"></div>`);
+      transferOpen(trHead('BLOCK7 들여다보기')+`<div class="tr-seg"><button data-tr="mode" data-mode="mirror" class="${transferMode==='mirror'?'on':''}">${linkIcon('mirror')}그대로 연동</button><button data-tr="mode" data-mode="alias" class="${transferMode==='alias'?'on':''}">${linkIcon('alias')}이어주기</button></div><div class="tr-panel"><div class="tr-date"><span>BLOCK7</span><button data-tr="day" data-step="-1" aria-label="전날">‹</button><input id="trDate" type="date" aria-label="본체 날짜" value="${transferDay}"><button data-tr="day" data-step="1" aria-label="다음날">›</button></div><div class="tr-date"><span>Simple</span><strong>할 일</strong><small>${n}/7</small></div><div class="tr-meter">${Array.from({length:7},(_,i)=>`<i class="${i<n?'used':''}"></i>`).join('')}</div></div><div class="tr-scroll"><input id="trSearch" class="tr-search" type="search" placeholder="할 일 검색" aria-label="할 일 검색" value="${escLink(transferQuery)}"><div class="tr-chips">${[{id:'',name:'전체'},...secs].map(s=>`<button data-tr="filter" data-sec="${escLink(s.id)}" class="${transferFilter===s.id?'on':''}">${escLink(s.name||s.id)}</button>`).join('')}</div><div id="trRows">${transferRows()}</div></div><div id="trFoot" class="tr-foot"></div>`);
       renderTransferFooter();
     } catch(e) {notify(e.message);transferError(e.message);}
   }
@@ -6003,7 +5812,7 @@ const THEME_PRESETS = [
     const t=candidates[0], l=t.link, m=resolveMain(r.mainRoot,l);
     if(!m){transferClose();return;}
     transferSelected=locator({date:target.date,index:dayItems(state,target.date).indexOf(t),item:t});
-    transferOpen(trHead('연결 정보')+`<div class="tr-detail-head"><span class="tr-mark">${linkIcon(l.mode)}</span><strong>${linkName(l.mode)}</strong></div><div class="tr-panel"><small>Simple · ${escLink(formatDate(target.date))}</small><strong class="tr-title">${escLink(t.text)}</strong></div><div class="tr-bridge tr-mark">${linkIcon(l.mode)}</div><div class="tr-panel"><small>BLOCK7 · ${escLink(formatDate(l.date))} · ${escLink(mainSections(r.mainRoot,l.date).find(s=>s.id===l.sec)?.name||l.sec)}</small><strong class="tr-title">${escLink(m.text)}</strong></div><div class="tr-meta"><span>함께 바뀌는 속성</span><strong>${l.mode==='mirror'?'제목 · 본문 · 메모 · 하위 · 완료':'완료 상태'}</strong></div><button class="tr-secondary danger" data-tr="unlink">연결 해제</button>`);
+    transferOpen(trHead('연결 정보')+`<div class="tr-detail-head"><span class="tr-mark">${linkIcon(l.mode)}</span><strong>${linkName(l.mode)}</strong></div><div class="tr-panel"><small>Simple · 할 일</small><strong class="tr-title">${escLink(t.text)}</strong></div><div class="tr-bridge tr-mark">${linkIcon(l.mode)}</div><div class="tr-panel"><small>BLOCK7 · ${escLink(formatDate(l.date))} · ${escLink(mainSections(r.mainRoot,l.date).find(s=>s.id===l.sec)?.name||l.sec)}</small><strong class="tr-title">${escLink(m.text)}</strong></div><div class="tr-meta"><span>함께 바뀌는 속성</span><strong>${l.mode==='mirror'?'제목 · 본문 · 메모 · 하위 · 완료':'완료 상태'}</strong></div><button class="tr-secondary danger" data-tr="unlink">연결 해제</button>`);
   }
   $('transferButton').addEventListener('click',openTransfer);
   transferBackdrop.addEventListener('click',async e=>{
@@ -6031,6 +5840,26 @@ const THEME_PRESETS = [
   });
   transferBackdrop.addEventListener('input',e=>{if(e.target.id==='trSearch'){transferQuery=e.target.value;try{$('trRows').innerHTML=transferRows();}catch(err){notify(err.message);}}});
   transferBackdrop.addEventListener('change',e=>{if(e.target.id==='trDate'&&isValidDateKey(e.target.value)){transferDay=e.target.value;transferSelected=null;renderTransfer();}});
+
+  let page=0;
+  const zones=createElement('div','dropzones');zones.innerHTML='<div class="dropzone">완료목록</div><div class="dropzone">휴지통</div>';zones.hidden=true;viewport.append(zones);
+  function dropAt(x,y){return [...zones.children].findIndex(e=>{const r=e.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;})===0?'completed':[...zones.children].slice(1).some(e=>{const r=e.getBoundingClientRect();return x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom;})?'trash':null;}
+  $('dateLabel').addEventListener('click',()=>{if(!gesture&&!editing){page=1-page;requestRender();}});
+  function activeEvents(){return state.events.filter(e=>e.date>=dateKey(new Date())).sort((a,b)=>a.date.localeCompare(b.date));}
+  function archivePast(){return mutate(r=>{const past=r.events.filter(e=>e.date<dateKey(new Date()));if(!past.length)return false;r.pastEvents.push(...past);r.events=r.events.filter(e=>!past.includes(e));return true;});}
+  function renderEvents(b){b.replaceChildren();const list=activeEvents();for(let i=0;i<7;i++){const e=list[i],c=createElement('article','task-card'+(e?'':' empty'));c.dataset.slot=i;if(e){const d=Math.round((Date.parse(e.date)-Date.parse(dateKey(new Date())))/86400000);c.innerHTML=`<div class="task-body"><span class="event-dd">${d?'D-'+d:'D-day'}</span><span class="task-text">${escLink(e.text)}</span><span class="event-date">${escLink(e.date.replaceAll('-','/'))}</span></div>`;}else c.innerHTML='<button class="empty-button">＋</button>';b.append(c);}}
+  const panel=createElement('div','settings-backdrop');panel.hidden=true;panel.innerHTML='<section class="settings-sheet" role="dialog" aria-modal="true" id="newPanel"></section>';document.body.append(panel);const sheet=panel.firstChild;
+  function modal(title,html){sheet.innerHTML=`<div class="settings-head"><span class="settings-title">${title}</span><button class="settings-close" id="newClose">×</button></div><div style="overflow:auto;max-height:70vh">${html}</div>`;panel.hidden=false;$('newClose').onclick=()=>panel.hidden=true;}
+  panel.addEventListener('click',e=>{if(e.target===panel)panel.hidden=true;});
+  function editEvent(i,entry){const e=entry||activeEvents()[i];modal('중요일정',`<input id="evDate" class="new-input" type="date" value="${e?.date||dateKey(new Date())}"><input id="evText" class="new-input" placeholder="제목" value="${escLink(e?.text||'')}"><button class="tr-primary" id="evSave">저장</button>${e?'<button id="evDelete" class="tr-secondary danger">삭제</button>':''}`);$('evSave').onclick=async()=>{const date=$('evDate').value,text=$('evText').value.trim();if(!isValidDateKey(date)||!text)return;const result=await mutate(r=>{if(e){const j=r.events.findIndex(x=>x.id===e.id);if(j<0)throw new ConflictError();r.events[j]={...e,date,text};}else r.events.push({id:crypto.randomUUID(),date,text});return true;});if(result.ok){panel.hidden=true;archivePast();}};if(e)$('evDelete').onclick=async()=>{if(confirm('일정을 삭제할까요?')){const r=await mutate(r=>{r.events=r.events.filter(x=>x.id!==e.id);return true;});if(r.ok)panel.hidden=true;}};}
+  function agenda(){const rows=activeEvents();modal('전체 일정',`<button class="tr-primary" id="evAdd">＋ 일정 추가</button>${rows.map((e,i)=>`<div class="new-row"><div>${escLink(e.text)}<small>${e.date}</small></div><button data-event="${i}">편집</button></div>`).join('')}<p>지난 일정</p>${state.pastEvents.map(e=>`<div class="new-row"><div>${escLink(e.text)}<small>${e.date}</small></div></div>`).join('')}`);$('evAdd').onclick=()=>editEvent(-1);sheet.querySelectorAll('[data-event]').forEach(b=>b.onclick=()=>editEvent(+b.dataset.event));}
+  $('agendaButton').onclick=agenda;
+  viewport.addEventListener('click',e=>{if(page&&!gesture){const c=e.target.closest('.task-card');if(c)editEvent(+c.dataset.slot);}},true);
+  async function archiveTask(target,kind){const stamp=Date.now();const op=(r,m)=>{const {array,index,item:t}=resolveTask(r,target);let mainChanged=false;if(t.link&&m){const original=resolveMain(m,t.link);if(!original)throw mainFailure('본체 원본을 확인할 수 없습니다.');if(kind==='completed'){original.done=true;mainChanged=true;}else{const l=t.link,a=mainArray(m,l),d=m.days[l.date];if(d.trash!==undefined&&!Array.isArray(d.trash))throw mainFailure('본체 휴지통 형식 오류');const item=clone(original);delete item.rid;delete item.repeat;const record={type:l.type,secId:l.sec,secName:mainSections(m,l.date).find(s=>s.id===l.sec)?.name||l.sec,text:original.text,done:!!original.done,item,ts:stamp};(d.trash??=[]).push(record);a.splice(a.indexOf(original),1);t.mainTrashTs=stamp;mainChanged=true;}}if(kind==='completed'){pullDone(t,true);t.completedAt=t.completedAt||stamp;t.archivedAt=stamp;}else t.deletedAt=stamp;t.started=t.started|| (t.ct?dateKey(new Date(t.ct)):dateKey(new Date()));r[kind].push(t);array.splice(index,1);return {changed:true,mainChanged};};return mutate(r=>op(r,null).changed,{needs:r=>!!resolveTask(r,target).item.link,run:op});}
+  function history(kind='completed'){const list=state[kind];modal('완료목록 · 휴지통',`<button id="showDone" class="tr-secondary">완료목록 ${state.completed.length}</button><button id="showTrash" class="tr-secondary">휴지통 ${state.trash.length}</button>${list.map((t,i)=>`<div class="new-row"><div data-detail="${i}">${escLink(t.text)}<small>${escLink(t.started||'시작일 미상')} → ${kind==='trash'?(t.deletedAt?dateKey(new Date(t.deletedAt))+' 삭제':'삭제일 미상'):(t.completedAt?dateKey(new Date(t.completedAt)):'완료일 미상')} ${t.link?linkIcon(t.link.mode):''}</small></div><button data-restore="${i}">복원</button></div>`).join('')||'<p>항목이 없습니다.</p>'}`);$('showDone').onclick=()=>history();$('showTrash').onclick=()=>history('trash');sheet.querySelectorAll('[data-restore]').forEach(b=>b.onclick=()=>restoreItem(kind,+b.dataset.restore));sheet.querySelectorAll('[data-detail]').forEach(b=>b.onclick=()=>{const t=list[+b.dataset.detail];modal('상세',`<p>${escLink(t.text)}</p><p>걸린 기간: ${t.started&&t.completedAt?Math.max(0,Math.round((Date.parse(dateKey(new Date(t.completedAt)))-Date.parse(t.started))/86400000))+'일':'확인 불가'}</p><button id="detailBack">목록</button>`);$('detailBack').onclick=()=>history(kind);});}
+  $('historyButton').onclick=()=>history();
+  async function restoreItem(kind,i){const t=clone(state[kind][i]);if(!t)return;let slot=-1;const expected=JSON.stringify(state.tasks);if(state.tasks.length>=7){const answer=prompt('바꿀 칸 번호 (1~7). 기존 항목은 심플 휴지통에 보존됩니다.\n'+state.tasks.map((x,j)=>`${j+1}. ${x.text}`).join('\n'));if(answer===null)return;slot=Number(answer)-1;if(!Number.isInteger(slot)||slot<0||slot>6)return;if(state.tasks[slot].link){notify('연동된 칸은 먼저 이동해 주세요.');return;}}const reconnect=t.link&&confirm('본체 원본을 확인하고 다시 연결할까요? 취소하면 연동을 일시정지한 채 복원합니다.');const op=(r,m)=>{if(JSON.stringify(r.tasks)!==expected||!same(r[kind][i],t))throw new ConflictError();const item=clone(t);let mainChanged=false;if(kind==='completed'&&!item.link){item.done=false;delete item.progress;delete item.completedAt;delete item.archivedAt;}if(item.link&&!reconnect)item.link.paused=true;if(item.link&&reconnect&&m){const l=item.link;let original=resolveMain(m,l);if(!original&&kind==='trash'){const d=m.days[l.date],matches=(d?.trash||[]).filter(x=>x.ts===item.mainTrashTs&&x.type===l.type&&x.secId===l.sec);if(matches.length!==1)throw mainFailure('본체 휴지통 원본을 찾지 못했습니다.');const rec=matches[0];d[l.type]??={};d[l.type][l.sec]??=[];original=clone(rec.item);d[l.type][l.sec].push(original);d.trash.splice(d.trash.indexOf(rec),1);mainChanged=true;}if(!original){l.paused=true;}else{if(allLinks(r).some(x=>sameMainLink(x.link,l)))throw mainFailure('이미 연결된 항목입니다.');if(l.mode==='mirror')pullMirror(item,original);pullDone(item,original.done);}}if(slot>=0){r.trash.push({...r.tasks[slot],deletedAt:Date.now()});r.tasks.splice(slot,1,item);}else r.tasks.push(item);r[kind].splice(i,1);return {changed:true,mainChanged};};const result=await mutate(r=>op(r,null).changed,{needs:()=>!!t.link&&reconnect,run:op});if(result.ok)history(kind);}
+  const legacyButton=createElement('button','tr-secondary','이전 원본에서 가져오기');$('settingsBackdrop').querySelector('.settings-sheet').append(legacyButton);legacyButton.onclick=()=>{closeSettings();const rows=Object.entries(state.legacy).flatMap(([d,a])=>a.map((t,i)=>({t,d,k:d+':'+i}))).filter(e=>!state.imported.includes(e.k));modal('이전 원본',rows.map((e,i)=>`<div class="new-row"><div>${escLink(e.t.text)}<small>${e.d}</small></div><button data-import="${i}">가져오기</button></div>`).join('')||'남은 항목 없음');sheet.querySelectorAll('[data-import]').forEach(b=>b.onclick=async()=>{const e=rows[+b.dataset.import];const result=await mutate(r=>{if(r.tasks.length>=7||r.imported.includes(e.k))throw new ConflictError('빈 칸이 없거나 이미 가져온 항목입니다.');r.tasks.push({...clone(e.t),started:e.d,legacyKey:e.k});r.imported.push(e.k);return true;});if(result.ok)panel.hidden=true;});};
 
   applyAppearance();
 
