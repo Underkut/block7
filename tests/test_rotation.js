@@ -4298,8 +4298,8 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     slots: [{ id: '2026-12-13|sun1|preach', who: ['pa'] }],
     visits: [{ id: 'v|2026-12-13', who: ['pa'], days: '토일', stay: [{ kind: 'hotel', name: '바다', status: 'done', cancelBy: '2026-12-10' }] }, { id: 'v|2026-12-20', who: [], days: '토일' }] });
   const R = A.alertsOf(bk, TD), U = R.items.filter(x => x.cat === 'urgent');
-  sc.eq('(1207-R R4b) 급함 차례(HB 나): 겹침 · 취소 기한이 먼저, 올린 미정은 그 아래 날짜순 · 올린 줄은 원래 갈래(from)를 지님',
-    J(U.map(x => [x.kind, x.date, x.up || false, x.from || ''])).slice(0, 3), [['cancel', '2026-12-10', false, ''], ['overlap', '2026-12-13', false, ''], ['preach', '2026-12-09', true, 'bd']]);
+  sc.eq('(1217-1) 급함 차례: 날짜순 하나(HB 12/17) · 올린 줄은 원래 갈래(from)를 지님',
+    [U.every((x, i) => i === 0 || U[i - 1].date <= x.date), U.find(x => x.kind === 'preach').from], [true, 'bd']);
   sc.eq('(1207-R R4b) 12/20 부산 일정의 교역자 · 숙소 · 교통 · 인도 미정이 급함(2주 · 3주 안) · 12/27 일정 없음은 부산(2주 밖)',
     [['who', 'stay', 'travel', 'lead'].every(k => U.some(x => x.kind === k && x.date === '2026-12-20')), R.items.find(x => x.kind === 'novisit' && x.date === '2026-12-27').cat], [true, 'busan']);
   sc.eq('(1207-R R4b) 개수는 실제 판 갈래로 센다', [R.n.urgent, R.n.urgent === U.length], [U.length, true]);
@@ -4327,7 +4327,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1207-R R4c) 표: ALERT_NOW 둘 · 다른 확인(두 주 연속 · 예배팀 미정 · 시트와 다름)은 그대로',
     [J(A.ALERT_NOW), ['twice', 'worship', 'gs'].map(k => A.alertCatOf('chk', k, '2027-01-03', TD))], [['chk:gone', 'chk:pin'], ['chk', 'chk', 'chk']]);
   const U = R.items.filter(x => x.cat === 'urgent');
-  sc.eq('(1207-R R4c) 급함 차례: 늘 급함 줄은 올린 미정보다 위', U.findIndex(x => x.up) === -1 || U.findIndex(x => x.kind === 'gone') < U.findIndex(x => x.up), true);
+  sc.eq('(1217-1) 급함 차례: 날짜순 — 1/3 고정 조건이 1/10 지운 사람보다 위', U.findIndex(x => x.kind === 'pin') < U.findIndex(x => x.kind === 'gone'), true);
 }
 
 // (1207-R R5) 2-1 숙소 예약 화면 사진을 모든 교역자가 사진 아이콘으로 본다 (HB 12/7) — 지어낸 이름 · 가짜 사진 id
