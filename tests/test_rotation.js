@@ -5272,9 +5272,9 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /양식 — 교통편마다 따로 저장됩니다/.test(HTML), /trvKtTplPut\(S\.book, kt\.mode/.test(HTML),
      /trvKtTpl\(S\.book, mode\)/.test(HTML)],
     [true, true, true, true, true, true, true]);
-  sc.eq('(1217-2) 사진 핀치 확대 배선: 두 손가락 확대 · 확대 중 끌기 · 두 번 누름 · 넘기면 초기화',
+  sc.eq('(1217-3) 사진 확대 배선: 두 손가락 핀치 · 확대 중 끌기 · 한 번 누름 확대/원래대로 · 넘기면 초기화',
     [/pts\.size === 2/.test(HTML), /PV\.z\.s = Math\.max\(1, Math\.min\(5/.test(HTML),
-     /now - lastTap < 320/.test(HTML), /PV\.z = \{ s: 1, x: 0, y: 0 \}; tr\.querySelectorAll/.test(HTML)],
+     /한 번 누름 = 확대\/원래대로/.test(HTML), /PV\.z = \{ s: 1, x: 0, y: 0 \}; tr\.querySelectorAll/.test(HTML)],
     [true, true, true, true]);
   // 화면 배선
   sc.eq('(1214-2) 배선: 카톡 글 단추 관리자만 · 교통편 메뉴 셋 · 중앙 팝업(연필 · 복사 · 양식) · 교역자 누름 막음(staffOk trvkt*)',
