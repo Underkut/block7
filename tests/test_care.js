@@ -59,7 +59,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   joinMulti, splitEtc, blankRecord, parseTalk, talkText, talkTags, talkPreview, talkTopicsOf, talkTagCounts, talkNext, talkCycle, talkPaste, talkTagSync, recordTags, recordFromVisit, validateRecord, recordCells, newRowValues, editPatch, conflictCells, findRowById, a1,
   actionKey, parseActionTab, checkPlan, b7Text, b7Note, b7MarkPlan, parseAddenda, attachExtras, ACT_TAB_HEAD, ID_PATCH_MAX, sheetSerial,
   TRASH_TAB, TRASH_HEAD, trashRow, restoreRow, parseTrash,
-  PLAN_NOCAL, PLAN_ST, CAL_DEL_MAX, REC_CAL_FROM, REC_CREATE_MAX, REC_DEL_MAX, recEventBody, recCalSync, evOurs, evRecId, parsePlans, calTitle, evWhen, calEventBody, evCareId, planCalSync, recordFromPlan, planRow, planWhyFor,
+  PLAN_NOCAL, PLAN_ST, CAL_DEL_MAX, REC_CAL_FROM, REC_CREATE_MAX, REC_DEL_MAX, recEventBody, recCalSync, evOurs, evRecId, parsePlans, calTitle, evWhen, calEventBody, evCareId, evTitleTime, planCalSync, recordFromPlan, planRow, planWhyFor,
   ATTR_MANAGED, FORM_REMOVE_MAX, parseAttrRows, planAttrSync, formUpdateRequests, placeQuestionRequest, etcCandidates, rowHasId, trashHeadState, backupMatches,
   ymdAdd, daysBetween, weekStartOf, monthCells, relDay, buildModel, filterVisits, filterOptions, peopleList, strip10, weeklyDepth, roleHeat, splitPeriods, countBy, ARCHIVE_DEFAULT, glanceModel, absInsight, attMark,
   ATT_TAB, ATT_HEAD, ATT_SVC, parseAttend, attendOf, attHabit, seatRecent, attRow, attPatch, validateAttend, attendOnlyPeople, prayMarkIndex, prayPeople, prayJoin, attQuiet, ATT_QUIET_DAYS,
@@ -478,6 +478,15 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('⑰ 지우기는 한 번에 다섯까지', J([many.del.length, many.n.heldBack]), [A.CAL_DEL_MAX, 2]);
   const other = A.planCalSync([P[0]], [E1, { id: 'Z', status: 'confirmed', summary: '남의 일정', start: { date: '2026-11-10' } }]);
   sc.eq('⑰ 우리 표식이 없는 일정은 절대 안 지운다', J(other.del), []);
+  // 1217 제목 앞 숫자 시간 표기 — 종일 일정에 적어 둔 시간을 읽고, 제목에서 지우지 않는다
+  sc.eq('⑰ 제목 앞 시간 표기 읽기 (12 · 19.3 · 10.10 · 뒤가 우리 제목일 때만)', J([A.evTitleTime('12 가나다', '가나다'), A.evTitleTime('19.3 가나다', '가나다'), A.evTitleTime('10.10 가나다', '가나다'), A.evTitleTime('12 남의 일정', '가나다'), A.evTitleTime('가나다', '가나다')]),
+    [{ tok: '12', time: '12:00' }, { tok: '19.3', time: '19:30' }, { tok: '10.10', time: '10:10' }, null, null]);
+  const PnoT = Object.assign({}, P[0], { time: '' });
+  const tok = A.planCalSync([PnoT], [ev('E1', 'P1', '2026-11-10', { summary: '12 가나다' })]);
+  sc.eq('⑰ 종일 일정 제목 12 → 계획 시간 12:00 으로 따라가고 제목은 안 고친다', J([tok.planCells, tok.patch]), [[{ id: 'P1', row: 2, cells: { '날짜': '2026-11-10', '시간': '12:00' } }], []]);
+  const tokSame = A.planCalSync([Object.assign({}, P[0], { time: '12:00' })], [ev('E1', 'P1', '2026-11-10', { summary: '12 가나다' })]);
+  sc.eq('⑰ 제목 표기와 계획 시간이 같으면 할 일 없음 (시간을 지우지 않는다)', J([tokSame.planCells, tokSame.patch]), [[], []]);
+  sc.eq('⑰ 종일↔시간 전환 PATCH 는 반대 칸을 null 로 비운다', /function evPatchBody[\s\S]{0,300}date: null[\s\S]{0,120}dateTime: null/.test(HTML), true);
   sc.eq('⑰ 제목이 다르면(앞뒤 글자를 바꿈) 일정 제목을 고친다', J(A.planCalSync([P[0]], [E1], '심방 · ', '').patch), [{ evId: 'E1', body: { summary: '심방 · 가나다' } }]);
   const dn = A.planCalSync([P[2]], [ev('E3', 'P3', '2026-11-12', { summary: '✓ 사아자' })]);
   sc.eq('⑰ (1113-E 7) 기록됨도 ✓ 없이 — 예전에 ✓ 를 붙인 일정은 제목을 고쳐 뺀다', J(dn.patch), [{ evId: 'E3', body: { summary: '사아자' } }]);
