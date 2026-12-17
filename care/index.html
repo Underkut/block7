@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1213-16— BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1217-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1251,7 +1251,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1213-16';
+const APP_VERSION = 'v. 26-1217-1';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -2842,6 +2842,7 @@ function etcCandidates(visits, title, rows) {
 // (extendedProperties.private: careApp='care', careId=계획ID)만 둔다 — 장소 · 물어볼 것은 앱(시트)에만 (HB 결정 8).
 // 맞추는 규칙(planCalSync):
 //  · 시간 · 날짜는 **캘린더가 이긴다** — 앱에서 고치면 그 자리에서 일정도 고치므로, 둘이 다르면 캘린더 쪽에서 옮긴 것이다
+//  · 종일 일정 제목 앞 숫자('12' · '19.3')도 캘린더 쪽 시간이다 — 읽어 계획에 반영하고 제목에서 지우지 않는다 (1217)
 //  · 캘린더에서 지움(cancelled) → 계획 '취소됨'. 일정을 못 찾으면(목록에 없음) 아무것도 안 한다
 //  · 일정ID 가 빈 계획 → 같은 표식의 일정이 이미 있으면 그것을 이어 붙이고(만들다 끊긴 경우), 없으면 만든다
 //  · 같은 계획의 일정이 둘 이상(두 기기가 같이 만듦) → 계획이 가리키는 것만 남기고 지운다
@@ -2885,6 +2886,14 @@ function calEventBody(p, pre, suf, tz, done) {
   } else { b.start = { date: p.date }; b.end = { date: ymdAdd(p.date, 1) }; }
   return b;
 }
+// 1217 제목 앞 숫자 = 시간 표기(HB 규약: '12' = 12:00 · '19.3' = 19:30 · '10.10' = 10:10) — 종일 일정 제목에 적어 둔 시간을 읽는다
+function evTitleTime(summary, title) {
+  const m = norm(summary).match(/^(\d{1,2})(?:\.(\d{1,2}))?\s+(.+)$/); if (!m) return null;
+  if (title != null && norm(m[3]) !== norm(title)) return null;   // 뒤가 우리 제목일 때만 시간 표기로 본다
+  const hh = +m[1], mm = m[2] == null ? 0 : (m[2].length === 1 ? +m[2] * 10 : +m[2]);
+  if (hh > 23 || mm > 59) return null;
+  return { tok: m[1] + (m[2] == null ? '' : '.' + m[2]), time: String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0') };
+}
 function evOurs(ev) { const pr = ev && ev.extendedProperties && ev.extendedProperties.private; return !!pr && pr.careApp === 'care'; }
 function evRecId(ev) { const pr = ev && ev.extendedProperties && ev.extendedProperties.private; return pr && pr.careApp === 'care' ? norm(pr.careRec) : ''; }
 function evCareId(ev) { const pr = ev && ev.extendedProperties && ev.extendedProperties.private; return pr && pr.careApp === 'care' ? norm(pr.careId) : ''; }
@@ -2906,11 +2915,12 @@ function planCalSync(plans, events, pre, suf) {
       if (!evId) { if (out.create.length < CAL_CREATE_MAX) { out.create.push(p.id); out.n.created++; } return; }
       if (!ev) return;                                                     // 목록에 없다 — 모르는 일은 하지 않는다
       if (ev.status === 'cancelled') { out.planCells.push({ id: p.id, row: p.row, cells: { '상태': PLAN_ST.cancel } }); out.n.canceled++; return; }
-      const w = evWhen(ev);
-      if (w.date && (w.date !== p.date || w.time !== p.time)) { out.planCells.push({ id: p.id, row: p.row, cells: { '날짜': w.date, '시간': w.time } }); out.n.moved++; }
-      if (norm(ev.summary) !== norm(calTitle(p.name, pre, suf))) { out.patch.push({ evId, body: { summary: calTitle(p.name, pre, suf) } }); out.n.titled++; }
+      const w = evWhen(ev), tt = evTitleTime(ev.summary, calTitle(p.name, pre, suf)), eff = w.time || (tt ? tt.time : '');
+      if (w.date && (w.date !== p.date || eff !== p.time)) { out.planCells.push({ id: p.id, row: p.row, cells: { '날짜': w.date, '시간': eff } }); out.n.moved++; }
+      // 제목 앞 시간 표기는 지우지 않는다 — 종일 일정에 적어 둔 시간이다 (1217)
+      if (!tt && norm(ev.summary) !== norm(calTitle(p.name, pre, suf))) { out.patch.push({ evId, body: { summary: calTitle(p.name, pre, suf) } }); out.n.titled++; }
     } else if (ev && ev.status !== 'cancelled') {
-      if (p.status === PLAN_ST.done && norm(ev.summary) !== norm(DONE_MARK + calTitle(p.name, pre, suf))) { out.patch.push({ evId, body: { summary: DONE_MARK + calTitle(p.name, pre, suf) } }); out.n.titled++; }
+      if (p.status === PLAN_ST.done && !evTitleTime(ev.summary, DONE_MARK + calTitle(p.name, pre, suf)) && norm(ev.summary) !== norm(DONE_MARK + calTitle(p.name, pre, suf))) { out.patch.push({ evId, body: { summary: DONE_MARK + calTitle(p.name, pre, suf) } }); out.n.titled++; }
       if (p.status === PLAN_ST.cancel && evCareId(ev) === p.id) del(evId);   // 앱에서 취소했는데 일정이 남아 있다 → 지운다(우리 표식인 것만)
     }
   });
@@ -4976,7 +4986,13 @@ async function calId() {
 }
 const evUrl = (cid, id) => CAL + 'calendars/' + enc(cid) + '/events' + (id ? '/' + enc(id) : '');
 async function evInsert(p, done) { const cid = await calId(); if (!cid) throw new Error(trialOn() ? '시험 시트에서는 캘린더에 넣지 않습니다' : "'심방' 캘린더가 없습니다"); const sv = saved(); return (await gapi(evUrl(cid), { method: 'POST', body: calEventBody(p, sv.calPre, sv.calSuf, TZ, done) })).id; }
-async function evPatch(id, body) { const cid = await calId(); if (!cid) return; await gapi(evUrl(cid, id), { method: 'PATCH', body }); }
+// 1217 종일 ↔ 시간 일정 전환 — PATCH 는 옛 칸(date/dateTime)을 남기면 구글이 거부한다. 반대 칸을 null 로 비운다
+function evPatchBody(body) {
+  const b = Object.assign({}, body);
+  ['start', 'end'].forEach(k => { if (b[k]) b[k] = b[k].dateTime ? Object.assign({ date: null }, b[k]) : Object.assign({ dateTime: null }, b[k]); });
+  return b;
+}
+async function evPatch(id, body) { const cid = await calId(); if (!cid) return; await gapi(evUrl(cid, id), { method: 'PATCH', body: evPatchBody(body) }); }
 async function evDelete(id) { const cid = await calId(); if (!cid) return; try { await gapi(evUrl(cid, id), { method: 'DELETE' }); } catch (e) { if (e.status !== 404 && e.status !== 410) throw e; } }
 // '심방' 캘린더 — 우리 표식 일정(지운 것 포함, 맞추기용)과 우리 것이 아닌 일정(보기용)
 async function loadCal(noSync) {
