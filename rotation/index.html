@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1217-3 — 사진 한 번 눌러 확대 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1218-1 — 간략히 카드 · 상단 정리 · 예약처 약자 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -119,8 +119,9 @@ input,select,textarea{font:inherit;color:inherit}
 a{color:var(--wed)}
 .wrap{max-width:680px;margin:0 auto}
 header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env(safe-area-inset-top,0px) + 8px) 0 0}
-.topline{display:flex;align-items:center;gap:2px;min-height:36px}   /* 1208-H: 우상단 단추 사이는 모두 같은 2px(예전 8px + 단추마다 다른 안쪽 여백으로 간격이 제각각이었다) */
-.topline h1{font-size:19px;font-weight:500;margin:0;flex:1;letter-spacing:-.2px;display:flex;align-items:center;column-gap:8px;row-gap:0;flex-wrap:wrap;white-space:nowrap;min-width:0;margin-right:6px}   /* 1208-H: 제목은 한 줄 고정 · 폭이 모자라면 버전 표시가 왼쪽 아랫줄로 내려간다(제목이 3줄이 되던 것, HB 12/8) */
+.topline{display:flex;align-items:center;gap:2px;min-height:34px}   /* 1208-H: 우상단 단추 사이는 모두 같은 2px(예전 8px + 단추마다 다른 안쪽 여백으로 간격이 제각각이었다) */
+.topline h1{font-size:19px;font-weight:500;margin:0;flex:1;letter-spacing:-.2px;display:flex;align-items:baseline;column-gap:7px;flex-wrap:nowrap;white-space:nowrap;min-width:0;margin-right:6px;line-height:1.2}   /* 1218 HB: 로고·제목·버전 한 줄, 아래선 수평 맞춤. 버전은 제목 오른쪽 옆 */
+.topline h1 img{align-self:center}
 .topline h1 img{width:24px;height:24px;border-radius:6px}
 .iconbtn{width:32px;height:36px;display:grid;place-items:center;color:var(--tx2);border-radius:10px;flex:none}
 .iconbtn svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -132,7 +133,7 @@ header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env
 html.va-on:has(#pane) header .vabar{visibility:hidden}
 html.va-on:has(#pane) #vapin{display:flex;position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));z-index:30;margin:0;max-width:664px;margin-inline:auto;box-shadow:0 4px 16px rgba(0,0,0,.22);background:var(--paper)}
 html.va-on .pane{max-height:min(82vh,calc(100% - env(safe-area-inset-top,0px) - 74px))}
-.tabs{display:flex;margin:8px 0 0;border-bottom:1px solid var(--line);position:relative}
+.tabs{display:flex;margin:2px 0 0;   /* 1218 HB: 제목 줄과 탭 사이 빈 공간 줄임 */border-bottom:1px solid var(--line);position:relative}
 .tab{flex:1 1 0;min-width:0;padding:9px 4px 10px;font-size:14px;color:var(--tx3)}
 .tab.on{color:var(--tx);font-weight:500}
 .tabbar{position:absolute;bottom:-1px;left:0;height:2px;background:var(--tx);border-radius:2px;transition:transform .3s cubic-bezier(.22,.8,.24,1),width .3s cubic-bezier(.22,.8,.24,1)}
@@ -501,9 +502,20 @@ table.grid tr:last-child td{border-bottom:0}
    색 = 어느 예배(보라 금요 · 황토 LL · 초록 부산/특별 · 빨강 주의, 주일 무채색) · 점 모양 = 누가(● 교역자 · ◐ 성도 · ○ 중계 · 흐린 점 미정) */
 .vrow{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:4px 10px;align-items:start;padding:13px 2px 12px;border-bottom:1px solid var(--line);width:100%;text-align:left}
 .vrow b{font-weight:500}
-.vrow.brief{grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:0 14px;padding:11px 2px}   /* 간략히 한 줄 (1119-2 J) */
-.vrow.brief .vd{grid-row:auto;flex-direction:row;align-items:baseline;gap:6px;min-width:84px}
-.vrow.brief .vbd{font-size:14px;color:var(--tx2);white-space:nowrap} .vrow.brief .vbd .dx{color:var(--bz-day)}
+.vrow.brief{grid-template-columns:40px 30px 44px 44px clamp(68px,17vw,108px) minmax(0,1fr) clamp(76px,23vw,168px);align-items:center;gap:0 5px;padding:10px 2px;font-size:13.5px;line-height:1.4}   /* 간략히 한 줄 (1119-2 J → 1218 HB 열 맞춤: 날짜·인도·빨강 좌, 요일·이름·머무는 요일 중앙, 숙소 우) */
+.vrow.brief>span{min-width:0;white-space:nowrap}
+.vb-date{text-align:left;font-weight:500;font-variant-numeric:tabular-nums}
+.vb-day,.vb-name,.vb-stay{text-align:center}
+.vb-day{color:var(--tx3);font-size:12.5px}.vb-day.x{color:var(--bz-day)}
+.vb-name{font-weight:500;overflow:hidden;text-overflow:ellipsis}
+.vb-stay{color:var(--tx2)} .vb-stay .dx{color:var(--bz-day)}
+.vb-service{text-align:left;color:var(--tx2);overflow:hidden;text-overflow:ellipsis}
+.vb-note{text-align:left;color:var(--bz-bad);overflow:hidden;text-overflow:ellipsis}
+.vb-lodging{display:flex;align-items:center;justify-content:flex-end;gap:4px;overflow:hidden;color:var(--tx2)}
+.vb-lodging .vpic{display:grid;place-items:center;width:24px;height:24px;margin:-4px 0;color:var(--tx2);cursor:zoom-in;flex:none}
+.vb-lodging .vpic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.vb-hotel{overflow:hidden;text-overflow:ellipsis}.vb-nights{flex:none;font-variant-numeric:tabular-nums}
+@media (max-width:420px){.vrow.brief{grid-template-columns:36px 27px 41px 41px 62px minmax(0,1fr) 70px;gap:0 4px;font-size:12.5px}}
 .vrow .vd{grid-column:1;grid-row:1/4;display:flex;flex-direction:column;line-height:1.35}
 .vrow .vd b{font-size:15px;font-variant-numeric:tabular-nums} .vrow .vd .dw{font-size:12px;color:var(--tx3)} .vrow .vd .dw.x{color:var(--bz-day)}
 .vrow .vwho{grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:15px;font-weight:500;min-width:0}
@@ -515,6 +527,8 @@ table.grid tr:last-child td{border-bottom:0}
 .vrow .vsh{display:flex;align-items:center;gap:8px} .vrow .vpic{display:grid;place-items:center;width:28px;height:24px;margin:-4px -2px -4px 0;color:var(--tx2);cursor:zoom-in}
 .vrow .vpic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .vrow .vsd{font-size:12px;color:var(--tx3);line-height:1.45;word-break:keep-all} .vrow .vtrv{margin-top:2px}
+.bkb{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;color:#fff;font-size:9.5px;font-weight:700;line-height:1;vertical-align:-2px;margin-right:4px}   /* 예약처 약자 원 (1218 HB) */
+.bkb.trip{background:#2f6fed}.bkb.agoda{background:#e5484d}.bkb.official{background:#222}.bkb.etc{background:var(--tx3)}
 .vrow .vwk{grid-column:2/4;grid-row:2;display:grid;margin-top:4px;min-width:0}
 .vrow .vwk{grid-auto-flow:row dense;row-gap:3px;font-size:12px}
 .vrow .vdl{grid-row:1;font-size:11px;height:22px;display:flex;align-items:center;padding-left:6px;margin-bottom:2px;color:var(--tx)}
@@ -1506,7 +1520,7 @@ table.bt tr.badrow td{background:var(--bad-soft)}
 .yband{display:flex;align-items:center;gap:10px;margin:14px 2px 4px;color:var(--tx3);font-size:12px;font-weight:500;letter-spacing:.04em}
 .yband::before,.yband::after{content:'';flex:1;height:1px;background:var(--line2)}
 /* 개발자(HB)에게만 보이는 버전 · 새 버전 확인 — 다른 앱(심방 노트 .verbadge)과 같은 결 */
-.verbadge{padding:6px 4px;font-size:10px;line-height:1.2;color:var(--tx3);letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
+.verbadge{padding:2px 2px;align-self:baseline;font-size:10px;line-height:1.2;color:var(--tx3);letter-spacing:.01em;font-variant-numeric:tabular-nums;white-space:nowrap;flex:none}
 .verbadge.busy{opacity:.4}
 .ver{font-size:12px;color:var(--tx3);text-align:center}
 .ver button{color:var(--tx3);text-decoration:underline;text-underline-offset:2px}
@@ -1679,7 +1693,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1217-3';
+const APP_VERSION = 'v. 26-1218-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -5555,7 +5569,7 @@ function tdMyPick(o) {
 function tdPlan(o) {
   o = o || {}; const f = o.f || {};
   if (o.role !== 'owner' && o.role !== 'staff') return ['serve', 'roster'];
-  const out = f.bsFirst ? ['my', 'bs', 'bd'] : ['my', 'bd', 'bs']; if (o.role === 'owner' && +f.alert > 0 && !f.side) out.push('alert'); return out;
+  return f.bsFirst ? ['my', 'bs', 'bd'] : ['my', 'bd', 'bs'];   // 챙길 것 띠는 다른 페이지와 같이 맨 위에(1218 HB) — 아래 급함 카드는 중복이라 뺌
 }
 // 가장 크게 그릴 카드 — 자료가 있는 첫 카드(내 섬김이 비면 그다음 캠퍼스 카드). 급함 · 명단은 주인공이 되지 않는다
 function tdHero(o) {
@@ -7338,7 +7352,7 @@ addEventListener('scroll', () => { if (scrollX) scrollTo(0, scrollY); }, { passi
 const DEV_EMAIL = 'denartist@gmail.com', VER_SPOT = 'top';
 function isDev() { return !VA.on && (DEMO || !!(FB.user && String(FB.user.email || '').toLowerCase() === DEV_EMAIL)); }
 function renderVer() {
-  const html = isDev() ? `<button class="verbadge" data-act="upd" aria-label="새 버전 확인">${esc(APP_VERSION.replace(/^v\.\s*/, 'v'))}</button>` : '';
+  const html = isDev() ? `<button class="verbadge" data-act="upd" aria-label="새 버전 확인">${esc(APP_VERSION.replace(/^v\.\s*/, ''))}</button>` : '';   // 1218 HB: 버전 글자에 v 생략
   const t = $('#ver-top'), b = $('#ver-bottom');
   if (t) t.innerHTML = VER_SPOT === 'top' ? html : '';
   if (b) b.innerHTML = VER_SPOT === 'bottom' ? html : '';
@@ -9316,7 +9330,7 @@ function viewToday() {
   const role = tdRole(); if (role !== 'serve') svvLoad(svvYms());   // 분당 예배 시각(설정) · 이번 · 다음 달 배치표 — 분당 성도 섬김 카드에 씀
   const X = tdCtx(); S.tdSig = tdSig(X);
   const F = tdFacts(X), head = `<div class="tdhello"><b>${mdd(X.c.today).replace(/^(\d+)\/(\d+)/, '$1월 $2일')}</b><span>${esc(X.c.hm)} 기준</span></div>`;
-  return `${syncBanner()}${head}<div class="tdcards">${tdRender(X, F)}</div>`;
+  return `${role === 'serve' ? syncBanner() : topBanner()}${head}<div class="tdcards">${tdRender(X, F)}</div>`;   // 챙길 것 띠를 다른 페이지와 동일하게 맨 위에(1218 HB) · 성도는 없음
 }
 // 돌아가기 알약(1212-19, HB 12/12) — 지금 탭 카드를 눌러 다른 탭에 가면 아래 가운데에 '← 지금'. 누르면 지금 탭 · 보던 자리(스크롤)로.
 //   자국은 이 화면 메모리뿐(TDB — 저장 ✗). 위 탭 줄 · 옆으로 밀기로 다른 탭에 가면 자국이 사라진다(tdBackPaint 가 '온 탭이 아님' 으로 거름). 판 · 메뉴가 열려 있으면 CSS 로 숨김.
@@ -9891,11 +9905,15 @@ function busanCols(v) {
   const cols = []; for (let d = from; d <= to && cols.length < 8; d = addDays(d, 1)) cols.push(d);
   return { cols, ds, ls, sun };
 }
-const PIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="9" cy="9.5" r="1.8"/><path d="M3.5 16.5l5-4.5 3.5 3 3-2.5 5.5 4.5"/></svg>';
+const PIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="16.5" cy="9" r="1.8"/><path d="M3.5 17.5l6.5-6 4 3.7 2-1.7 4.5 4"/></svg>';   // 산 하나(왼쪽)만 — 단순하게 (1218 HB)
 function busanRow(v, cls, pm, bad, bsp) {
   // 간략히(처음 값, 1119-2 J HB): 날짜 · 요일 · 이름 · 머무는 요일 묶음(토일 · 금토일 …)만. '자세히' 는 이 기기에 기억(PREF.bdet)
-  if (PREF.bdet !== true) return `<button class="vrow brief${cls}" data-visit="${esc(v.id)}"><span class="vd"><b>${md(v.date)}</b><span class="dw${dowOf(v.date) === 0 ? '' : ' x'}">${dowOf(v.date) === 0 ? '주일' : DOW[dowOf(v.date)]}</span></span>
-    <span class="vwho"><span>${esc(whoText(S.book, v.who, '', pm)) || '<span class="muted" style="font-weight:400">비어 있음</span>'}</span></span><span class="vbd">${daysHtml(sortDays(v.date, v.days || defaultDays(v.date)))}</span></button>`;
+  if (PREF.bdet !== true) {   // 간략히 (1218 HB): 날짜 · 대표 요일 · 이름 · 머무는 요일 · 예배인도 · 빨강(특이사항·요메모, 넘치면 …) · 숙소(아이콘·이름·n박, 예약처 없이)
+    const lead = visitLeads(S.book, v).filter(x => x.m === 'staff').map(x => x.text).join(' · ');
+    const red = [...(v.issues || []).map(x => x.text), v.hot].filter(Boolean).join(' · ');
+    const picsB = visitPics(v), stB = v.stay.filter(x => x.status !== 'cancel');
+    const lod = stB.length ? `${picsB.length ? `<span class="vpic" data-act="vpics" data-vid="${esc(v.id)}" role="button" aria-label="예약 화면 사진 ${picsB.length}장">${PIC_SVG}</span>` : ''}<span class="vb-hotel">${esc(stB.map(x => (x.for ? x.for + ' ' : '') + (x.name || (x.kind === 'home' ? '성도님 댁' : '호텔'))).join(' · '))}</span><span class="vb-nights">${stB.reduce((a, x) => a + (x.nights || autoNights(v)), 0)}박</span>` : '';
+    return `<button class="vrow brief${cls}" data-visit="${esc(v.id)}"><span class="vb-date">${md(v.date)}</span><span class="vb-day${dowOf(v.date) === 0 ? '' : ' x'}">${dowOf(v.date) === 0 ? '주일' : DOW[dowOf(v.date)]}</span><span class="vb-name">${esc(whoText(S.book, v.who, '', pm)) || '<span class="muted" style="font-weight:400">비어 있음</span>'}</span><span class="vb-stay">${daysHtml(sortDays(v.date, v.days || defaultDays(v.date)))}</span><span class="vb-service">${esc(lead)}</span><span class="vb-note">${esc(red)}</span><span class="vb-lodging">${lod}</span></button>`; }
   const { cols, ds, ls, sun } = busanCols(v), bf = busanFri(sun), fn = friName(sun), fd = addDays(sun, -2);
   const hue = (x) => x.ev ? 'ev' : x.svc, mode = (x) => x.m || 'none';
   const du = (x) => `<span class="du ${mode(x)} h-${hue(x)}"><i></i>${esc(x.ev ? (x.t ? x.t + ' ' : '') + x.bare : x.text)}</span>`;
@@ -9910,7 +9928,7 @@ function busanRow(v, cls, pm, bad, bsp) {
     return `<span class="${['vdl', on ? 'on' : 'off', on && !ds.has(cols[i - 1]) ? 'first' : '', on && !ds.has(cols[i + 1]) ? 'last' : '', on && c !== '토' && c !== '일' ? 'x' : ''].filter(Boolean).join(' ')}" style="grid-column:${i + 1}">${c}</span>`; }).join('');
   const body = items.map((it, k) => it.us.map(h => h.replace('<span class="du ', `<span style="grid-column:${it.i + 1}/${span(k)}" class="du `)).join('')).join('');
   const pics = visitPics(v);   // 그 부산 일정의 숙소 사진 — 누르면 사진 보기 (1119 H · 1207-R R5 교역자도)
-  const st = stayState(v), sxb = sexBadSet(S.book, v), stays = v.stay.map((x, i) => ({ x, i })).filter(o => o.x.status !== 'cancel').map(({ x, i }) => { const h = [esc(stayLineOf(v, x)), staySubH(x)].filter(Boolean).join(' · ').split(' · ').join('<br>'); return sxb.has(i) ? `<span class="badc">${h}</span>` : h; });   // 성별과 안 맞는 숙소는 빨강(1130 ②-2)
+  const st = stayState(v), sxb = sexBadSet(S.book, v), stays = v.stay.map((x, i) => ({ x, i })).filter(o => o.x.status !== 'cancel').map(({ x, i }) => { const h = bkBadge(stayBkName(S.book, v, i)) + [esc(stayLineOf(v, x)), staySubH(x)].filter(Boolean).join(' · ').split(' · ').join('<br>'); return sxb.has(i) ? `<span class="badc">${h}</span>` : h; });   // 성별과 안 맞는 숙소는 빨강(1130 ②-2)
   const sn = satNotes(S.book, v, todayYmd());   // 토요 모임(1128 D) — 늦었는데 대처 미정이면 빨강, 적은 대처는 흐린 줄
   // 카드 아래 챙길 것은 두 칸 표(1129-3 B 시안 3, HB 11/29): 왼쪽 갈래 이름 · 오른쪽 내용. 빨강은 '급함'(늦게 도착 — 대처 미정 · 메모 중요) 한 칸만, 나머지는 기본 글자색 · 흐린 줄
   const late = sn.filter(x => x.late && !x.done), cats = [], byCat = {};
@@ -9970,7 +9988,6 @@ function viewPeople() {
       ${['preach', 'offer', 'lead'].filter(r => p.roles.includes(r)).map(r => `<div class="field"><span class="flabel">${PROLES[r]} — 들어가는 예배 (안 들어가는 예배는 끄세요)</span><div class="toggles">${roleSvcsUI(r).map(sv => `<button class="tg sm" data-nosvc="${sv}|${r}" data-pid="${esc(p.id)}" aria-pressed="${canDo(p, sv, r)}">${esc(svcShortUI(sv))}</button>`).join('')}</div></div>`).join('')}
       ${!p.kind ? `<div class="field"><span class="flabel">주보 담당 — 한 달씩 ㄱㄴㄷ 순으로 돕니다(위 '주보 담당' 줄)</span><div class="toggles"><button class="tg" data-bul="1" data-pid="${esc(p.id)}" aria-pressed="${!!p.bul}">주보 담당 순번에 넣기</button></div></div>` : ''}
       ${personBox(p)}
-      ${!p.kind && !VA.on ? `<div class="field"><button class="btn ghost" data-act="vaon" data-pid="${esc(p.id)}">이분 화면으로 보기 <span class="muted">· 보기만 · 저장되지 않습니다</span></button>${p.email ? '' : '<p class="tiny muted" style="margin:4px 0 0">계정 이메일이 없어 실제로는 아직 로그인할 수 없는 분입니다 — 그래도 화면은 볼 수 있습니다.</p>'}</div>` : ''}
       <div class="btnrow"><button class="btn danger" data-delp="${esc(p.id)}">지우기</button><span class="spacer"></span><button class="btn ghost" data-open="">접기</button></div>
     </div>`;
   const list = (arr) => arr.map(p => `<div class="prow"><button data-open="${esc(p.id)}"><span class="nm">${esc(p.name)}${sexOf(S.book, p.id) ? ` <span class="muted tiny">${SEX_NAME[sexOf(S.book, p.id)]}</span>` : ''}</span><span class="chips">${chips(p)}</span></button>${S.open === p.id ? editor(p) : ''}</div>`).join('');
@@ -10011,6 +10028,11 @@ function bulRow() {
     return `<button class="bulm${ym === ym0 ? ' now' : ''}" data-bulym="${ym}"><small>${+ym.slice(5)}월${own ? ' · 직접' : ''}</small><b>${pid && pm[pid] ? esc(pm[pid].name) : '<span class="muted">—</span>'}</b></button>`; };
   const hint = !ord.length ? "교역자를 눌러 '주보 담당 순번에 넣기' 를 켜 주세요." : !live(S.book.buls || []).length ? '달을 눌러 담당을 고르면 그 뒤 달은 ㄱㄴㄷ 순으로 돕니다.' : `순번 ${ord.map(p => esc(p.name)).join(' → ')} · 달을 누르면 그 달만 바꿉니다.`;
   return `<div class="bulbox"><div class="frow"><b class="small">주보 담당</b><span class="muted tiny">— 그 달 주일의 부산 상영도 보고 고릅니다</span></div><div class="bulms">${months.map(cell).join('')}</div><p class="tiny muted" style="margin:0">${hint}</p></div>`;
+}
+function paneVaPick() {   // 다른 교역자 화면 보기 — 고르면 그분 화면으로 (1218 HB)
+  const ps = live(S.book.people).filter(p => !p.kind).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  return `<div class="phead"><span></span><b>다른 교역자 화면 보기<span class="sub">보기만 · 저장되지 않습니다</span></b>${xBtn}</div>
+  <div class="pbody">${ps.map(p => `<button class="btn ghost" data-act="vaon" data-pid="${esc(p.id)}" style="text-align:left">${esc(p.name)}${p.email ? '' : ' <span class="muted tiny">· 계정 이메일 없음</span>'}</button>`).join('') || '<p class="empty">교역자가 없습니다.</p>'}</div>`;
 }
 function paneBul() {
   const ym = S.pane.ym, cur = bulOf(S.book, ym), own = live(S.book.buls || []).find(x => x.ym === ym);
@@ -10822,7 +10844,7 @@ function renderPane() { atInfoClose();
   el.classList.toggle('mpage', S.pane.kind === 'mat');
   el.classList.toggle('bxpage', S.pane.kind === 'batab');   // 부산 출석부 표 · 이름 보기(1213-5)
   el.classList.toggle('npage', S.pane.kind === 'now');   // 부산 '지금' 화면(1212-N)   // 사역 자료 전체 페이지(1130 ⑨-1)
-  el.innerHTML = ({ pick: panePick, visit: paneVisit, mark: paneMark, imp: paneImport, auto: paneAuto, views: paneViews, exp: paneExport, myavail: paneMyAvail, chp: paneChp, ccl: paneCcl, nob: paneNob, nobst: paneNobSt, slotv: paneSlotView, namefmt: paneNameFmt, home: paneHome, mail: paneMail, gsrc: paneGsrc, phones: panePhones, svimp: paneSvImp, svday: paneSvDay, svcfg: paneSvCfg, joins: paneJoins, gsweek: paneGsWeek, gscheck: paneGsCheck, ads: paneAds, spec: paneSpec, bul: paneBul, alset: paneAlSet, rpush: paneRpush, mat: paneMat, bell: paneBell, batt: paneBatt, batab: paneBatab, atw: paneAtw, now: paneNow }[S.pane.kind])();
+  el.innerHTML = ({ pick: panePick, visit: paneVisit, mark: paneMark, imp: paneImport, auto: paneAuto, views: paneViews, exp: paneExport, myavail: paneMyAvail, chp: paneChp, ccl: paneCcl, nob: paneNob, nobst: paneNobSt, slotv: paneSlotView, namefmt: paneNameFmt, home: paneHome, mail: paneMail, gsrc: paneGsrc, phones: panePhones, svimp: paneSvImp, svday: paneSvDay, svcfg: paneSvCfg, joins: paneJoins, gsweek: paneGsWeek, gscheck: paneGsCheck, ads: paneAds, spec: paneSpec, bul: paneBul, vapick: paneVaPick, alset: paneAlSet, rpush: paneRpush, mat: paneMat, bell: paneBell, batt: paneBatt, batab: paneBatab, atw: paneAtw, now: paneNow }[S.pane.kind])();
   bellPaintNew(el);   // 종 알림 카드에서 연 판 — 그 알림에서 바뀐 칸에 'NEW' (1207-R R6b)
   // ⚠️ 광고 판: '더 보기' 단추는 숨긴 채 그려지고 adsFit 이 보인다 — 높이를 다 맞춘 **뒤에** 보던 자리를 되돌린다.
   //   먼저 되돌리면 짧아진 판에 맞춰 scrollTop 이 깎이고, 단추가 나타나며 글이 아래로 밀린다(아이패드 사파리는 자리 고정이 없어 그대로 튐 — HB 11/16 사진 A → B)
@@ -10962,6 +10984,11 @@ function newVisit(date) {
   openPane({ kind: 'visit', id });
 }
 const stPillOf = (st) => `<span class="pill${st.status === 'done' ? ' ok' : ''}">${stayStName(st)}</span>`;   // 호텔: 예약 전 · 예약 완료 / 댁: 대화 전 · 대화 중 · 대화 완료 (1116-2 C)
+function bkBadge(name) { const n = String(name || '').trim(), low = n.toLowerCase(); if (!n) return '';   // 예약처 약자 (1218 HB): 트립닷컴 파랑 T · 아고다 빨강 a · 공식홈페이지 검정 공
+  if (low.includes('trip') || n.includes('트립')) return '<span class="bkb trip" title="트립닷컴">T</span>';
+  if (low.includes('agoda') || n.includes('아고다')) return '<span class="bkb agoda" title="아고다">a</span>';
+  if (n.includes('공식')) return '<span class="bkb official" title="공식홈페이지">공</span>';
+  return `<span class="bkb etc" title="${esc(n)}">${esc(n[0])}</span>`; }
 function stayLineOf(v, s) { return [(s.for ? s.for + ' ' : '') + (s.name || (s.kind === 'home' ? '성도님 댁' : '호텔')), (s.nights || autoNights(v)) + '박', s.kind === 'hotel' && s.cost ? won(s.cost) : ''].filter(Boolean).join(' · '); }
 function staySub(s) { if (!stayHotel(s)) return '';   // 성도님 댁은 예약 · 취소 기한이 없다
   return s.cancelBy ? '취소 ' + mdd(s.cancelBy) + (s.cancelAt ? ' ' + s.cancelAt : '') + '까지' : s.nofree ? '환불 불가' : ''; }   // 사진 장수는 글 대신 사진 아이콘으로 (1119 H)
@@ -11083,7 +11110,8 @@ const VPI = {   // 선 그림만(테두리 · 박스 없음) — 24 칸, 색은 
   tag: '<path d="M3.5 12.2V4.5h7.7l9.3 9.3-7.7 7.7z"/><circle cx="8" cy="9" r="1.2"/>',
   dl: '<path d="M12 3.5v11M7.5 10.5l4.5 4.5 4.5-4.5"/><path d="M4.5 19.5h15"/>',
   gent: '<path d="M8.4 7.6c0-2.6 1.6-4.1 3.6-4.1s3.6 1.5 3.6 4.1"/><path d="M8.4 7.4c0 2.6 1.6 4.4 3.6 4.4s3.6-1.8 3.6-4.4"/><path d="M8.4 7.4h7.2"/><path d="M4.6 21c.5-3.6 2.6-5.7 5.2-6.3l2.2 2.6 2.2-2.6c2.6.6 4.7 2.7 5.2 6.3"/><path d="M11.3 17.4h1.4l.6 2.4-1.3 1.2-1.3-1.2z"/>',
-  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>'
+  bell: '<path d="M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  monitor: '<rect x="3" y="4" width="18" height="13" rx="3"/><path d="M3 13.5h18M12 17v3.5M8.5 20.5h7"/>'   // 다른 교역자 화면 보기 (1218 HB 첨부 디자인)
 };
 const vpi = (n, c) => `<svg class="vpi" viewBox="0 0 24 24" aria-hidden="true"${c ? ` style="--c:var(${c})"` : ''}>${VPI[n]}</svg>`;
 const VP_KEY = { who: ['who', '--tue'], ev: ['ev', '--fri'], stay: ['home', '--bs'], travel: ['train', '--wed'], sat: ['clock', '--sun'], mate: ['mate', '--tue'], meet: ['meet', '--sp'], issue: ['flag', '--bad'], note: ['note', '--tx2'] };
@@ -11851,7 +11879,7 @@ function pvSwipe(el) {
     if (!on || e.pointerId !== pid) return; on = false;
     if (!moved) { if (e.type !== 'pointerup') return;
       if (e.target.closest('img')) {   // 한 번 누름 = 확대/원래대로(1217-3 HB) · 핀치 유지
-        PV.z = PV.z.s > 1 ? { s: 1, x: 0, y: 0 } : { s: 2.5, x: (el.clientWidth / 2 - e.clientX) * 1.5, y: (el.clientHeight / 2 - e.clientY) * 1.5 }; zApply(); return; }
+        PV.z = PV.z.s > 1 ? { s: 1, x: 0, y: 0 } : { s: 2, x: (el.clientWidth / 2 - e.clientX) * 1, y: (el.clientHeight / 2 - e.clientY) * 1 }; zApply(); return; }
       if (!e.target.closest('button')) closePhotos(); return; }
     if (PV.z.s > 1) return;
     if (axis === 'y') { const h = el.clientHeight || 1, fast = Date.now() - t0 < 250 && dy > 40, from = tr.style.transform;
@@ -14036,6 +14064,7 @@ function menuPage(tab) {
     // 이름 규칙(1212-M): 단추 이름 = 여는 판 제목 · 안내문의 '메뉴 → 개발 → 이름' 과 같은 글자. 그림은 VPI 선 그림(칼라를 꺼도 보임)
     const dv = (act, ic, name, sub) => `<button class="btn ghost mi" data-act="${act}">${vpi(ic)}<span class="mt"><span class="mn">${name}</span>${sub ? `<span class="muted">${sub}</span>` : ''}</span></button>`;
     const adm = [
+      own || DEMO ? dv('vapick', 'monitor', '다른 교역자 화면 보기', '그분 눈으로 미리 보기 · 저장되지 않습니다') : '',   // 1218 HB: 교역자 페이지 하단 버튼을 여기로
       own || DEMO ? dv('nobwin', 'calx', '불가한 날 현황', `분당 받는 기간 앞 달 ${pnoWin(S.book).o}일 ~ ${pnoWin(S.book).c}일`) : '',
       own ? dv('chpopen', 'eye', '부산 보고 볼 분', `${(FB.chp || []).length}명 · 사본 12주`) : '',
       own || DEMO ? dv('cclopen', 'tag', '셀리더 이름(임시)', `${Object.keys(ccLeadMap()).length}셀 · 셀 케어에 칸이 생길 때까지`) : ''].join('');
@@ -14128,7 +14157,8 @@ document.addEventListener('click', (e) => {
   if (t.closest('#gate')) return gateClick(t, d);   // 로그인 문 (S3)
   if (FB.role === 'guest' && !DEMO) return;   // 손님은 문 밖 — 아무것도 누르지 않는다
   if (d.act === 'vaoff' || (VA.on && d.act === 'logout')) return vaExit();   // 교역자 화면 미리보기 나가기 — 로그아웃 단추는 HB 로그아웃이 아니라 미리보기만 나간다(1212-V)
-  if (d.act === 'vaon') return vaEnter(d.pid);
+  if (d.act === 'vapick') return openPane({ kind: 'vapick' });
+  if (d.act === 'vaon') { if (S.pane && S.pane.kind === 'vapick') { S.pane = null; for (const n of [$('#pane'), $('#pane-bg')]) if (n) n.remove(); pageLock(false); } return vaEnter(d.pid); }
   if (isServe() && !serveOk(t, d)) return;
   if (isStaff() && !staffOk(t, d)) return VA.on ? vaToast('write') : toast(staffNoMsg());
   if (VA.on) { const why = vaClickNo({ act: d.act, pane: S.pane && S.pane.kind, inPane: !!t.closest('#pane'), edit: !!(S.pane && S.pane.edit), vsec: d.vsec !== undefined, adsbs: d.adsbs !== undefined }); if (why) return vaToast(why); }   // 보기만 — 쓰는 것 · 본인만 쓰는 것은 막는다(1212-V)
