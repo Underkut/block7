@@ -1678,7 +1678,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const row = HTML.slice(HTML.indexOf('function busanRow('), HTML.indexOf('// 지난 부산 일정 — 달마다 묶음'));
   sc.eq('(52) A 내려가는 날만 색(주말 밖 빨강 · 토 · 주일 기본) · 안 내려가는 날은 옅게(off)', [/on \? 'on' : 'off'/.test(row), /\.vrow \.vdl\.off\{color:var\(--tx3\);opacity/.test(HTML), /\.vrow \.vdl\.x\{color:var\(--bz-day\)\}/.test(HTML)], [true, true, true]);
   sc.eq('(52) B 이름은 줄바꿈 안 함(내 이름 형광이 붙어도)', /\.vrow \.vwho>span:first-child\{white-space:nowrap\}/.test(HTML), true);
-  sc.eq('(52) C 칸 폭은 요일로만 정함(맡은 일 유무로 안 바뀜) · 맡은 일은 다음 요일 앞까지 빈 칸을 씀 · 좁으면 끝까지(계단)', [/grid-template-columns:\$\{cols\.map\(d => wOf\(d\) \+ 'fr'\)/.test(row), /us\.length \? '1\.4fr'|full \? '1\.4fr'/.test(row), /return w >= 1\.1 \? nx \+ 1 : -1;/.test(row), /grid-auto-flow:row dense/.test(HTML)], [true, false, true, true]);
+  sc.eq('(52) C 칸 폭은 요일로만 정함(맡은 일 유무로 안 바뀜) · 맡은 일은 다음 요일 앞까지 빈 칸을 씀 · 좁으면 끝까지(계단)', [/grid-template-columns:\$\{cols\.map\(d => wOf\(d\) \+ 'fr'\)/.test(row), /us\.length \? '1\.4fr'|full \? '1\.4fr'/.test(row), /return w >= 1\.1 \? nx \+ 1 : -1;/.test(row), /\.vrow\.brief>\.vb-lodging\{grid-column:7\}/.test(HTML) && /align-self:stretch/.test(HTML)], [true, false, true, true]);
 }
 
 // (53) 1119 B · E — 광고 읽는 중 토스트 · 숙소 목록 줄 가운데로 끌기 (HB 11/18)
@@ -4998,7 +4998,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   const Gm = G.items.find(x => A.alKey(x) === k1), Gb = A.alertsOf(bk, TD, { staff: 'pa', chk: A.chkSet([k1], k1, false) }).items.find(x => A.alKey(x) === k1);
   sc.eq('(1212-C) 교역자가 같이 받은 급함을 옮기면 사라지지 않고 확인 갈래에 \'급함에서 옮김\' · 되돌리면 급함으로', [!!Gm, Gm && Gm.cat, Gm && Gm.mv, Gm && Gm.hb, G.n.urgent + G.n.chk, G0.n.urgent + G0.n.chk, Gb && Gb.cat, Gb && !Gb.mv], [true, 'chk', true, true, G0.n.urgent + G0.n.chk, G0.n.urgent + G0.n.chk, 'urgent', true]);
   sc.eq('(1218-3) 날짜 기둥 B · 부산 탭 칸막이 A · 간략히 접힘 초기화',
-    [/\.vb-bg\{grid-column:1\/3/.test(HTML) && /grid-auto-flow:row dense/.test(HTML) && /class="vb-bg"/.test(HTML),
+    [/\.vb-bg\{grid-column:1\/3/.test(HTML) && /\.vrow\.brief>\.vb-lodging\{grid-column:7\}/.test(HTML) && /align-self:stretch/.test(HTML) && /class="vb-bg"/.test(HTML),
      /\.vrow \.vd\{[^}]*background:var\(--col\)/.test(HTML),
      /\.tab\.bs::before,\.tab\.bs::after/.test(HTML) && /t\.id === 'busan' \? ' bs'/.test(HTML),
      /if \(PREF\.bdet !== true\) S\.bexp = null/.test(HTML)],
