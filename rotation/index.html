@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1218-2 — 알림 띠 · 예약처 색 · 행 펼치기 · 부산 띠 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1218-3 — 날짜 기둥 · 부산 탭 칸막이 · 간략히 접힘 초기화 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -136,6 +136,10 @@ html.va-on .pane{max-height:min(82vh,calc(100% - env(safe-area-inset-top,0px) - 
 .tabs{display:flex;margin:2px 0 0;   /* 1218 HB: 제목 줄과 탭 사이 빈 공간 줄임 */border-bottom:1px solid var(--line);position:relative}
 .tab{flex:1 1 0;min-width:0;padding:9px 4px 10px;font-size:14px;color:var(--tx3)}
 .tab.on{color:var(--tx);font-weight:500}
+.tab.bs{position:relative}   /* 부산 탭 칸막이 (1218 클로드 시안 A): 양옆 짧은 세로선 — 통합 탭 무리와 부산 전용 탭 구분 */
+.tab.bs::before,.tab.bs::after{content:'';position:absolute;top:13px;bottom:14px;width:1px;background:var(--line2)}
+.tab.bs::before{left:0}.tab.bs::after{right:0}
+.tab.bs.endR::after{display:none}
 .tabbar{position:absolute;bottom:-1px;left:0;height:2px;background:var(--tx);border-radius:2px;transition:transform .3s cubic-bezier(.22,.8,.24,1),width .3s cubic-bezier(.22,.8,.24,1)}
 /* 지금 탭 (1212-T · T2) — 카드는 테두리 + 제목줄 그림으로 가른다(칼라 꺼짐에서도 구분 · 색은 급함 '!' · 미정 글자에만) */
 @media (max-width:420px){.tab{font-size:13px;padding-inline:2px;white-space:nowrap}}
@@ -516,7 +520,14 @@ table.grid tr:last-child td{border-bottom:0}
 .vb-lodging .vpic svg{width:16px;height:16px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .vb-hotel{overflow:hidden;text-overflow:ellipsis}.vb-nights{flex:none;font-variant-numeric:tabular-nums}
 @media (max-width:420px){.vrow.brief{grid-template-columns:36px 27px 41px 41px 62px minmax(0,1fr) 70px;gap:0 4px;font-size:12.5px}}
-.vrow .vd{grid-column:1;grid-row:1/4;display:flex;flex-direction:column;line-height:1.35}
+/* 날짜 기둥 (1218 클로드 시안 B): 첫 두 열(날짜+그 날 요일) 배경 한 기둥 — 이름 오른쪽 기간 요일과 구분. 글자색 4.5% 섞어 켜짐·꺼짐·다크 같은 결 */
+.vrow{--col:color-mix(in srgb,var(--tx) 4.5%,transparent)}
+.vrow.brief{grid-auto-flow:row dense}
+.vrow.brief>.vb-date,.vrow.brief>.vb-day{grid-row:1;position:relative;z-index:1}
+.vrow.brief>.vb-date{padding-left:7px}
+.vb-bg{grid-column:1/3;grid-row:1;align-self:stretch;margin:-10px -2px -10px -2px;background:var(--col);box-shadow:inset -1px 0 0 var(--line2)}
+.vrow.brief>.vb-day{text-align:left;padding-left:1px}
+.vrow .vd{grid-column:1;grid-row:1/4;display:flex;flex-direction:column;line-height:1.35;margin:-13px 0 -12px -2px;padding:13px 0 12px 9px;background:var(--col);box-shadow:inset -1px 0 0 var(--line2)}   /* 날짜 기둥 자세히 (1218 시안 B) */
 .vrow .vd b{font-size:15px;font-variant-numeric:tabular-nums} .vrow .vd .dw{font-size:12px;color:var(--tx3)} .vrow .vd .dw.x{color:var(--bz-day)}
 .vrow .vwho{grid-column:2;grid-row:1;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 8px;font-size:15px;font-weight:500;min-width:0}
 .vrow .vwho>span:first-child{white-space:nowrap}
@@ -1694,7 +1705,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1218-2';
+const APP_VERSION = 'v. 26-1218-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -7791,7 +7802,7 @@ function editing() { const a = document.activeElement; return !!(a && a.closest 
 
 /* ---------- 껍데기 · 탭 ---------- */
 function paintTabs() { $('#tabs').hidden = TABS.length < 2; const aa = $('.aabtn'); if (aa) aa.hidden = isServe();
-  $('#tabs').innerHTML = TABS.map(t => `<button class="tab${PREF.tab === t.id ? ' on' : ''}" data-tab="${t.id}">${t.id === 'serve' && isServe() && G.join && G.join.camp === 'bs' && (G.join.part || []).join() === 'tm' ? '예배팀' : t.label}</button>`).join('') + '<span class="tabbar" id="tabbar"></span>'; }
+  $('#tabs').innerHTML = TABS.map((t, i) => `<button class="tab${PREF.tab === t.id ? ' on' : ''}${t.id === 'busan' ? ' bs' + (i === TABS.length - 1 ? ' endR' : '') : ''}" data-tab="${t.id}">${t.id === 'serve' && isServe() && G.join && G.join.camp === 'bs' && (G.join.part || []).join() === 'tm' ? '예배팀' : t.label}</button>`).join('') + '<span class="tabbar" id="tabbar"></span>'; }
 function renderShell() { paintTabs(); render(); markTab(); }
 function markTab() {
   const on = $('#tabs .tab.on'), bar = $('#tabbar'); if (!on || !bar) return;
@@ -9917,7 +9928,7 @@ function busanRow(v, cls, pm, bad, bsp, force) {
     const red = [...(v.issues || []).map(x => x.text), v.hot].filter(Boolean).join(' · ');
     const picsB = visitPics(v), stB = v.stay.filter(x => x.status !== 'cancel');
     const lod = stB.length ? `${picsB.length ? `<span class="vpic" data-act="vpics" data-vid="${esc(v.id)}" role="button" aria-label="예약 화면 사진 ${picsB.length}장">${PIC_SVG}</span>` : ''}<span class="vb-hotel">${esc(stB.map(x => (x.for ? x.for + ' ' : '') + (x.name || (x.kind === 'home' ? '성도님 댁' : '호텔'))).join(' · '))}</span><span class="vb-nights">${stB.reduce((a, x) => a + (x.nights || autoNights(v)), 0)}박</span>` : '';
-    return `<button class="vrow brief${cls}" data-visit="${esc(v.id)}" data-brow="brief"><span class="vb-date">${md(v.date)}</span><span class="vb-day${dowOf(v.date) === 0 ? '' : ' x'}">${dowOf(v.date) === 0 ? '주일' : DOW[dowOf(v.date)]}</span><span class="vb-name">${esc(whoText(S.book, v.who, '', pm)) || '<span class="muted" style="font-weight:400">비어 있음</span>'}</span><span class="vb-stay">${daysHtml(sortDays(v.date, v.days || defaultDays(v.date)))}</span><span class="vb-service">${esc(lead)}</span><span class="vb-note">${esc(red)}</span><span class="vb-lodging">${lod}</span></button>`; }
+    return `<button class="vrow brief${cls}" data-visit="${esc(v.id)}" data-brow="brief"><span class="vb-bg"></span><span class="vb-date">${md(v.date)}</span><span class="vb-day${dowOf(v.date) === 0 ? '' : ' x'}">${dowOf(v.date) === 0 ? '주일' : DOW[dowOf(v.date)]}</span><span class="vb-name">${esc(whoText(S.book, v.who, '', pm)) || '<span class="muted" style="font-weight:400">비어 있음</span>'}</span><span class="vb-stay">${daysHtml(sortDays(v.date, v.days || defaultDays(v.date)))}</span><span class="vb-service">${esc(lead)}</span><span class="vb-note">${esc(red)}</span><span class="vb-lodging">${lod}</span></button>`; }
   const { cols, ds, ls, sun } = busanCols(v), bf = busanFri(sun), fn = friName(sun), fd = addDays(sun, -2);
   const hue = (x) => x.ev ? 'ev' : x.svc, mode = (x) => x.m || 'none';
   const du = (x) => `<span class="du ${mode(x)} h-${hue(x)}"><i></i>${esc(x.ev ? (x.t ? x.t + ' ' : '') + x.bare : x.text)}</span>`;
@@ -14290,7 +14301,7 @@ document.addEventListener('click', (e) => {
   if (d.act === 'gsread') return gsReadAll();
   if (d.gspick) return gsPick(d.gspick);
   if (d.gsforce) return gsForce(d.gsforce);
-  if (d.act === 'bdet') { PREF.bdet = PREF.bdet !== true; savePref(); return render(); }   // 부산 탭 자세히 · 간략히 (1119-2 J)
+  if (d.act === 'bdet') { PREF.bdet = PREF.bdet !== true; if (PREF.bdet !== true) S.bexp = null; savePref(); return render(); }   // 간략히는 무조건 다 접힌 채 시작 (1218 HB)   // 부산 탭 자세히 · 간략히 (1119-2 J)
   if (d.act === 'mailconnect') return mailConnect();
   if (d.act === 'mailoff') return mailOff();
   if (d.mput !== undefined) return mailPut(+d.mput);
