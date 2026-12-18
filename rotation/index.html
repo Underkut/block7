@@ -5569,7 +5569,7 @@ function tdMyPick(o) {
 function tdPlan(o) {
   o = o || {}; const f = o.f || {};
   if (o.role !== 'owner' && o.role !== 'staff') return ['serve', 'roster'];
-  const out = f.bsFirst ? ['my', 'bs', 'bd'] : ['my', 'bd', 'bs']; if (o.role === 'owner' && +f.alert > 0 && !f.side) out.push('alert'); return out;
+  return f.bsFirst ? ['my', 'bs', 'bd'] : ['my', 'bd', 'bs'];   // 챙길 것 띠는 다른 페이지와 같이 맨 위에(1218 HB) — 아래 급함 카드는 중복이라 뺌
 }
 // 가장 크게 그릴 카드 — 자료가 있는 첫 카드(내 섬김이 비면 그다음 캠퍼스 카드). 급함 · 명단은 주인공이 되지 않는다
 function tdHero(o) {
@@ -9330,7 +9330,7 @@ function viewToday() {
   const role = tdRole(); if (role !== 'serve') svvLoad(svvYms());   // 분당 예배 시각(설정) · 이번 · 다음 달 배치표 — 분당 성도 섬김 카드에 씀
   const X = tdCtx(); S.tdSig = tdSig(X);
   const F = tdFacts(X), head = `<div class="tdhello"><b>${mdd(X.c.today).replace(/^(\d+)\/(\d+)/, '$1월 $2일')}</b><span>${esc(X.c.hm)} 기준</span></div>`;
-  return `${syncBanner()}${head}<div class="tdcards">${tdRender(X, F)}</div>`;
+  return `${role === 'serve' ? syncBanner() : topBanner()}${head}<div class="tdcards">${tdRender(X, F)}</div>`;   // 챙길 것 띠를 다른 페이지와 동일하게 맨 위에(1218 HB) · 성도는 없음
 }
 // 돌아가기 알약(1212-19, HB 12/12) — 지금 탭 카드를 눌러 다른 탭에 가면 아래 가운데에 '← 지금'. 누르면 지금 탭 · 보던 자리(스크롤)로.
 //   자국은 이 화면 메모리뿐(TDB — 저장 ✗). 위 탭 줄 · 옆으로 밀기로 다른 탭에 가면 자국이 사라진다(tdBackPaint 가 '온 탭이 아님' 으로 거름). 판 · 메뉴가 열려 있으면 CSS 로 숨김.

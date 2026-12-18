@@ -4908,11 +4908,11 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   const f = (o) => Object.assign({ my: true, bd: true, bs: true, alert: 3, side: false }, o || {});
   const plan = (role, o) => M.tdPlan({ role, f: f(o) }).join();
   sc.eq('(1212-T2) 카드 차례: 성도 = 내 섬김 · 명단 두 장뿐(교역자 자료 열쇠 없음 · 모르는 역할도 성도) · 교역자 = 내 섬김 · 분당 · 부산(급함 없음) · 관리자 = 교역자 + 급함(맨 아래) · 급함 0 · 넓은 화면(옆 기둥)이면 급함 없음',
-    [plan('serve'), plan('모름'), plan(''), plan('staff'), plan('owner'), plan('owner', { alert: 0 }), plan('owner', { side: true })], ['serve,roster', 'serve,roster', 'serve,roster', 'my,bd,bs', 'my,bd,bs,alert', 'my,bd,bs', 'my,bd,bs']);
+    [plan('serve'), plan('모름'), plan(''), plan('staff'), plan('owner'), plan('owner', { alert: 0 }), plan('owner', { side: true })], ['serve,roster', 'serve,roster', 'serve,roster', 'my,bd,bs', 'my,bd,bs', 'my,bd,bs', 'my,bd,bs']);
   const hero = (role, o) => M.tdHero({ keys: M.tdPlan({ role, f: f(o) }), f: f(o) });
   sc.eq('(1212-19) 카드 차례: 내가 지금 부산에 머무는 중(bsFirst)이면 부산 성도 섬김이 분당보다 위 — 교역자 · 관리자 모두(급함은 그대로 맨 아래) · 아니면 분당 먼저 · 성도는 영향 없음 · 가장 큰 카드는 그대로 내 섬김 · 내 섬김이 비면 위에 놓인 부산',
     [plan('staff', { bsFirst: true }), plan('owner', { bsFirst: true }), plan('owner', { bsFirst: true, alert: 0 }), plan('staff', { bsFirst: false }), plan('serve', { bsFirst: true }), hero('staff', { bsFirst: true }), hero('staff', { bsFirst: true, my: false })],
-    ['my,bs,bd', 'my,bs,bd,alert', 'my,bs,bd', 'my,bd,bs', 'serve,roster', 'my', 'bs']);
+    ['my,bs,bd', 'my,bs,bd', 'my,bs,bd', 'my,bd,bs', 'serve,roster', 'my', 'bs']);
   sc.eq('(1212-T2) 가장 큰 카드: 성도 = 내 섬김 · 교역자 · 관리자 = 내 섬김 · 내 섬김이 비면 분당 → 부산 · 급함 · 명단은 주인공이 되지 않음 · 아무 자료도 없으면 없음',
     [hero('serve'), hero('staff'), hero('owner'), hero('staff', { my: false }), hero('staff', { my: false, bd: false }), hero('owner', { my: false, bd: false, bs: false }), hero('owner', { alert: 9 })], ['serve', 'my', 'my', 'bd', 'bs', '', 'my']);
   sc.eq('(1212-T2) 시기 알약 · 모드 판단은 없음(tdMode · tdLast · tdCards · TD_MODES · TD_PLAN · S.tm · data-tdmode · tdAuto)', ['tdMode', 'tdLast', 'tdCards', 'TD_MODES', 'TD_PLAN', 'S.tm', 'data-tdmode', 'tdmodes', 'tdAuto', 'tdWhy'].filter(w => HTML.includes(w)), []);

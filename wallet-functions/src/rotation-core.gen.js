@@ -3896,7 +3896,7 @@ function tdMyPick(o) {
 function tdPlan(o) {
   o = o || {}; const f = o.f || {};
   if (o.role !== 'owner' && o.role !== 'staff') return ['serve', 'roster'];
-  const out = f.bsFirst ? ['my', 'bs', 'bd'] : ['my', 'bd', 'bs']; if (o.role === 'owner' && +f.alert > 0 && !f.side) out.push('alert'); return out;
+  return f.bsFirst ? ['my', 'bs', 'bd'] : ['my', 'bd', 'bs'];   // 챙길 것 띠는 다른 페이지와 같이 맨 위에(1218 HB) — 아래 급함 카드는 중복이라 뺌
 }
 // 가장 크게 그릴 카드 — 자료가 있는 첫 카드(내 섬김이 비면 그다음 캠퍼스 카드). 급함 · 명단은 주인공이 되지 않는다
 function tdHero(o) {
