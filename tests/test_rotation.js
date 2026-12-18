@@ -920,7 +920,7 @@ sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘�
   sc.eq('㉛ 예전 이 기기 선택(rota_adsbs_v1)은 한 번 계정으로 옮기고 지운다 · 다시 읽지 않는다', /localStorage\.removeItem\(ADSBS_KEY\)/.test(HTML) && (HTML.match(/lsGet\(ADSBS_KEY/g) || []).length === 1, true);
   sc.eq('㉛ 경고는 고를 수 있는 사람에게만 · 읽은 광고(ADS_KEY) 기준', /function bsWarn\(\) \{ const s = bsWarnSun\(S\.book, todayYmd\(\), lsGet\(ADS_KEY, \{\}\) \|\| \{\}\); return s && bsCan\(s\) \? s : ''; \}/.test(HTML), true);
   sc.eq('㉛ 경고 자리: 모든 탭 맨 위 줄 · 이번 주(카드 · 주일 카드 부산 줄 · 표 보기) · 부산 탭 · 방문 판 주일 광고 · 내 일정(목록 · 부산 준비) · 달력표 부산 요약 · 광고 판',
-    [/function syncBanner\(\) \{ return syncLine\(\) \+ bsBar\(\); \}/.test(HTML), (HTML.match(/\$\{bsP\(v\)\}/g) || []).length, /busanRow\(v, cls, pm, lv\[v\.id\] === 'bad', bsPill\(v, bw\)\)/.test(HTML) && /\$\{bsp \|\| ''\}<\/span>/.test(HTML),
+    [/function syncBanner\(\) \{ return syncLine\(\) \+ bsBar\(\); \}/.test(HTML), (HTML.match(/\$\{bsP\(v\)\}/g) || []).length, /busanRow\(v, cls, pm, lv\[v\.id\] === 'bad', bsPill\(v, bw\), PREF\.bdet === true && lastPast/.test(HTML) && /\$\{bsp \|\| ''\}<\/span>/.test(HTML),
       /주일 광고\$\{bsPill\(v, bsWarn\(\)\) \? ' ' \+ BS_PILL : ''\}<span class="muted">/.test(HTML), /<span>\$\{bsPill\(v, bw\)\}\$\{stPill\(v\)\}<\/span>/.test(HTML), /\$\{!vSun\(v\) \? '' : bsPill\(v, bw\) \? `<button class="mck todo" data-act="ads"/.test(HTML),
       /'<span class="muted">—<\/span>'\)\}\$\{bsPill\(v, bw\) \? ' ' \+ BS_PILL : ''\}<\/td>/.test(HTML), /const can = bsCan\(P\.sun\), warn = bi < 0 && bsWarn\(\) === P\.sun;/.test(HTML)],
     [true, 3, true, true, true, true, true, true]);
@@ -1434,7 +1434,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // 화면 코드 — 판은 HB 만 · 네 탭 같은 판 · 옛 알림 자리 걷음 · 접기는 이 기기에만 · 표 · 숙소 판 기한도 같은 기준
   sc.eq('㊶ (1117-Z 2c 에서 바뀜) 교역자 판은 따로 거른 판 — ㊷', /function alertData\(over\) \{[^\n]*\n\s*return alertsOf\(/.test(HTML), true);
   sc.eq('㊶ 네 탭이 같은 판(topBanner) — 탭마다 그리던 alertList · choreList · 취소 기한 줄 · 그다음 줄은 없다',
-    [(HTML.match(/\$\{topBanner\((?:gsFixSun\(\) === bsun \? '' : gsBandHtml\(bsun\))?\)\}/g) || []).length, /function alertList\(|function choreList\(|class="wafter"|\$\{alertList\(/.test(HTML)], [4, false]);   // 부산 탭은 일정 · 자료가 위 영역 `bsTopHtml` 한 곳을 나눠 쓴다(1212-18 — 옛 다섯째 = viewMat)
+    [(HTML.match(/\$\{topBanner\((?:gsBandNextHtml\(\))?\)\}/g) || []).length, /function alertList\(|function choreList\(|class="wafter"|\$\{alertList\(/.test(HTML)], [4, false]);   // 부산 탭은 일정 · 자료가 위 영역 `bsTopHtml` 한 곳을 나눠 쓴다(1212-18 — 옛 다섯째 = viewMat)
   sc.eq('㊶ 접기는 이 기기(PREF — localStorage)에만, 책 · 계정에 넣지 않음', [/PREF\.afold = !PREF\.afold; savePref\(\);/.test(HTML), /afold/.test(HTML.slice(HTML.indexOf('function cloudSave('), HTML.indexOf('function cloudSave(') + 1500))], [true, false]);
   sc.eq('㊶ 알림 줄은 줄어들지 않는다(flex:none) — 폰에서 목록 높이를 막으면 줄이 눌려 글자가 겹쳤다(v. 26-1118-2)', /\.arow\{flex:none;/.test(HTML), true);
   sc.eq('㊶ 부산 요약 표 · 숙소 판의 취소 기한도 같은 기준(cancelSoon)', (HTML.match(/cancelSoon\(/g) || []).length >= 4, true);
@@ -1750,7 +1750,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(58) F 부산 요약 머리 첫 칸은 붙지 않음', /table\.tsheet\.bt th:first-child\{position:static\}/.test(HTML), true);
   sc.eq('(58) G · H 표 상자는 화면 폭 안(grid minmax 0) — 가로 스크롤', /\.sheets\{display:grid;gap:14px;grid-template-columns:minmax\(0,1fr\)\}/.test(HTML), true);
   sc.eq('(58) I 메일에서 숙소 예약 찾기는 메뉴 개발 탭으로(부산 탭 줄에 없음)', [/dv\('mailscan'/.test(HTML.slice(HTML.indexOf('function menuPage('), HTML.indexOf('function menuHead('))), /data-act="mailscan"/.test(HTML.slice(HTML.indexOf('function viewBusan('), HTML.indexOf('function busanRow(')))], [true, false]);
-  sc.eq('(58) J 간략히가 처음 값(PREF.bdet 가 true 일 때만 자세히) · 1218 열 맞춤(날짜·요일·이름·머무는 요일·인도·빨강·숙소) · 교역자도 누름', [/if \(PREF\.bdet !== true\) \{/.test(row), /vb-stay">\$\{daysHtml\(sortDays/.test(row), /vb-service/.test(row) && /vb-note/.test(row) && /vb-lodging/.test(row), /'bdet'/.test(HTML.slice(HTML.indexOf('const STAFF_ACTS'), HTML.indexOf('const STAFF_ACTS') + 300))], [true, true, true, true]);
+  sc.eq('(58) J 간략히가 처음 값(PREF.bdet 가 true 일 때만 자세히) · 1218 열 맞춤(날짜·요일·이름·머무는 요일·인도·빨강·숙소) · 교역자도 누름', [/force === 'brief' \|\| \(PREF\.bdet !== true && S\.bexp !== v\.id\)/.test(row), /vb-stay">\$\{daysHtml\(sortDays/.test(row), /vb-service/.test(row) && /vb-note/.test(row) && /vb-lodging/.test(row), /'bdet'/.test(HTML.slice(HTML.indexOf('const STAFF_ACTS'), HTML.indexOf('const STAFF_ACTS') + 300))], [true, true, true, true]);
 }
 
 // (59) 1121-G G1 — 부산 예배팀 · 예배위원 구글 시트 읽기 (HB 11/21). 이름은 모두 지어낸 것.
@@ -2135,7 +2135,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [{ trip: '2026-11-29', week: '' }, { trip: '', week: '' }, { trip: '', week: '2026-11-29' }, { trip: '2026-12-13', week: '2026-12-06' }]);
   const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
   sc.eq('(64) 화면: 주간 맨 위 띠(알림 판 위) · 누르면 사람별 · 내 일정 명단 + 모두 보기 · 판단은 core',
-    [/topBanner\(gsFixSun\(\) === bsun \? '' : gsBandHtml\(bsun\)\)/.test(ui), !/data-act="gsweek"[^>]*data-view="ppl"/.test(ui), /gsWeekBrief\(/.test(ui) && /모두 보기/.test(ui), /gsMyWeeks\(S\.book/.test(ui), /function gsBrief\(|function gsBand\(|function gsMyWeeks\(/.test(ui)],
+    [/topBanner\(gsBandNextHtml\(\)\)/.test(ui) && /function gsBandNext\(\)/.test(HTML), !/data-act="gsweek"[^>]*data-view="ppl"/.test(ui), /gsWeekBrief\(/.test(ui) && /모두 보기/.test(ui), /gsMyWeeks\(S\.book/.test(ui), /function gsBrief\(|function gsBand\(|function gsMyWeeks\(/.test(ui)],
     [true, true, true, true, false]);
 }
 
@@ -5012,7 +5012,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   const vb = HTML.slice(HTML.indexOf('function bsTopHtml('), HTML.indexOf('function busanList('));
   const sp = HTML.slice(HTML.indexOf('(function swipe()'), HTML.indexOf('/* ---------- 사역 자료 화면'));
   sc.eq('(1212-18) 구조: 위 영역 #bstop(챙길 것 · 띠 · #bscol · 세그먼티드) + 아래 #bsbody — 두 판이 위 영역 한 곳을 나눠 씀 · 일정에만 있는 칸은 자료에서 빔',
-    [/<div id="bstop">\$\{topBanner\(\)\}\$\{mtBandHtml\(\)\}<div class="bscol" id="bscol">\$\{bsColHtml\(\)\}<\/div>\$\{bswHtml\(\)\}/.test(vb),
+    [/<div id="bstop">\$\{topBanner\(gsBandNextHtml\(\)\)\}<div class="bscol" id="bscol">\$\{bsColHtml\(\)\}<\/div>\$\{bswHtml\(\)\}/.test(vb),
      /<div id="bsbody">\$\{bsBodyHtml\(\)\}/.test(vb), /function bsColHtml\(\) \{ return PREF\.bview === 'mat' \? '' : nobBandHtml\(\)/.test(vb), /function viewMat\(\)[^]*?return mtBoardHtml\(\); \}/.test(HTML)], [true, true, true, true]);
   sc.eq('(1212-18) 버튼: 알약 하나(.bspill)가 CSS 전환으로 미끄러짐 · 모션 줄이기면 전환 없음',
     [/<i class="bspill"/.test(HTML), /\.bsw\.mat \.bspill\{transform:translateX/.test(HTML), /\.bspill\{[^}]*transition:transform/.test(HTML), /prefers-reduced-motion:reduce\)\{\.bspill\{transition:none\}/.test(HTML)], [true, true, true, true]);
@@ -5083,7 +5083,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1212-20) 이번 주 내 부산 띠 붙박이: 머무는 날(nowOf)이고 표가 올 때만 · 기다리는 중엔 없음 · 같은 #nowfix 안 부산 지금 띠 아래 · 누르면 기존 섬기는 분 판(data-band="1" → gsweek) · 새 저장 칸 없음',
     [/function gsFixSun\(\) \{ if \(gsBandWaiting\(\) \|\| !nowOf\(\)\) return '';/.test(gf), /visitSun\(nowClock\(\)\.today\)/.test(gf), /data-act="gsweek" data-sun="\$\{sun\}" data-band="1"/.test(gf), /h = nowBandHtml\(\) \+ gsFixHtml\(\)/.test(gf), /saveUi|saveBook|cloudSave|FB\.db|savePref|localStorage/.test(gf)], [true, true, true, true, false]);
   sc.eq('(1212-20) 띠 중복 정리: 주간 맨 위의 같은 주 띠는 붙박이 띠가 대신하므로 뺌(다른 주 · 붙박이가 없을 때는 그대로) · 판 안내 규칙(예배별만 · 알약 숨김 · 1212-Y)은 gsWeekOpen band 그대로',
-    [/topBanner\(gsFixSun\(\) === bsun \? '' : gsBandHtml\(bsun\)\)/.test(HTML), /band \? \{ band: 1 \} : \{\}/.test(HTML), /const vw = band \? ''/.test(HTML)], [true, true, true]);
+    [/gsFixSun\(\) === n\.sun\) return ''; return gsBandHtml\(n\.sun, n\.started\)/.test(HTML), /band \? \{ band: 1 \} : \{\}/.test(HTML), /const vw = band \? ''/.test(HTML)], [true, true, true]);
   sc.eq('(1212-20) 띠 모양: 붙박이 안 gsband 는 좁은 여백 · 한 줄 높이(부산 지금 띠 아래 6px) · 미리보기는 nowOf(selfPid = 그분) 기준 그대로',
     [/#nowfix \.banner\.gsband\{margin:6px 0 0;padding:8px 14px/.test(HTML), /function nowOf\(\) \{[\s\S]{0,300}selfPid\(\)/.test(HTML)], [true, true]);
 
@@ -5281,6 +5281,11 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /산 하나\(왼쪽\)만/.test(HTML), /bkb trip/.test(HTML) && /bkb agoda/.test(HTML) && /bkb official/.test(HTML),
      /bkBadge\(stayBkName\(S\.book, v, i\)\)/.test(HTML), /\.vb-note\{text-align:left/.test(HTML) && /\.vb-lodging\{display:flex/.test(HTML)],
     [true, true, true, true, true, true]);
+  sc.eq('(1218-2) 묶음: 알림 띠 모든 페이지(topBanner) · 예약처 옅은 색+칼라 꺼짐 회색+중앙 · 행 펼치기 · 부산 탭 이동 · 부산 띠 담당·관리자만',
+    [/isServe\(\) \? '' : mtBandHtml\(\)/.test(HTML), /\.bkb\.trip\{background:var\(--wed-soft\);color:var\(--wed\)\}/.test(HTML) && /data-color="off"\] \.bkb\{background:var\(--s2\);color:var\(--tx2\)\}/.test(HTML) && /\.bkb\{display:inline-flex;align-items:center;justify-content:center/.test(HTML),
+     /d\.brow === 'brief'/.test(HTML) && /S\.bexp = d\.visit/.test(HTML), /function tabOrder\(\)/.test(HTML) && /base\[0\], bs/.test(HTML),
+     /function gsBandNext\(\)/.test(HTML) && /isOwner\(\) \|\| DEMO \|\| \(me && \(v\.who/.test(HTML) && /gsBandHtml\(n\.sun, n\.started\)/.test(HTML)],
+    [true, true, true, true, true]);
   // 화면 배선
   sc.eq('(1214-2) 배선: 카톡 글 단추 관리자만 · 교통편 메뉴 셋 · 중앙 팝업(연필 · 복사 · 양식) · 교역자 누름 막음(staffOk trvkt*)',
     [/ed\.sec === 'travel' && !isStaff\(\) \? `<button class="ktbtn" data-act="trvkt">카톡 글<\/button>`/.test(HTML),
