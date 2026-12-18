@@ -1750,7 +1750,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(58) F 부산 요약 머리 첫 칸은 붙지 않음', /table\.tsheet\.bt th:first-child\{position:static\}/.test(HTML), true);
   sc.eq('(58) G · H 표 상자는 화면 폭 안(grid minmax 0) — 가로 스크롤', /\.sheets\{display:grid;gap:14px;grid-template-columns:minmax\(0,1fr\)\}/.test(HTML), true);
   sc.eq('(58) I 메일에서 숙소 예약 찾기는 메뉴 개발 탭으로(부산 탭 줄에 없음)', [/dv\('mailscan'/.test(HTML.slice(HTML.indexOf('function menuPage('), HTML.indexOf('function menuHead('))), /data-act="mailscan"/.test(HTML.slice(HTML.indexOf('function viewBusan('), HTML.indexOf('function busanRow(')))], [true, false]);
-  sc.eq('(58) J 간략히가 처음 값(PREF.bdet 가 true 일 때만 자세히) · 날짜 · 요일 · 이름 · 요일 묶음만 · 교역자도 누름', [/if \(PREF\.bdet !== true\) return `<button class="vrow brief/.test(row), /<span class="vbd">\$\{daysHtml\(sortDays/.test(row), /'bdet'/.test(HTML.slice(HTML.indexOf('const STAFF_ACTS'), HTML.indexOf('const STAFF_ACTS') + 300))], [true, true, true]);
+  sc.eq('(58) J 간략히가 처음 값(PREF.bdet 가 true 일 때만 자세히) · 1218 열 맞춤(날짜·요일·이름·머무는 요일·인도·빨강·숙소) · 교역자도 누름', [/if \(PREF\.bdet !== true\) \{/.test(row), /vb-stay">\$\{daysHtml\(sortDays/.test(row), /vb-service/.test(row) && /vb-note/.test(row) && /vb-lodging/.test(row), /'bdet'/.test(HTML.slice(HTML.indexOf('const STAFF_ACTS'), HTML.indexOf('const STAFF_ACTS') + 300))], [true, true, true, true]);
 }
 
 // (59) 1121-G G1 — 부산 예배팀 · 예배위원 구글 시트 읽기 (HB 11/21). 이름은 모두 지어낸 것.
@@ -4774,8 +4774,8 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [/function gsCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML), /function svCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML), /function aiCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML), /function whyCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML),
      /function baCan\(\) \{ if \(DEMO && !VA\.on\) return true;/.test(HTML), /adm = isOwner\(\) \|\| \(DEMO && !VA\.on\), base/.test(HTML), /\(FB\.role === 'owner' \|\| \(DEMO && !VA\.on\)\) && m !== 'bs'/.test(HTML), /function menuTabs\(\) \{ return isStaff\(\)/.test(HTML), /owner: \(DEMO && !VA\.on\) \|\|/.test(HTML)], Array(9).fill(true));
   const pe = fn('function viewPeople() {', '// 사람 한눈에');
-  sc.eq('(1212-V) 들어가는 단추: 교역자 탭 편집기 안(kind 없는 분만) · 이메일 없는 분은 알림 한 줄 · 단추는 vaon + 사람 id',
-    [/!p\.kind && !VA\.on \? `<div class="field"><button class="btn ghost" data-act="vaon" data-pid=/.test(pe), /이분 화면으로 보기/.test(pe), /계정 이메일이 없어 실제로는 아직 로그인할 수 없는 분입니다/.test(pe), /d\.act === 'vaon'\) return vaEnter\(d\.pid\)/.test(HTML)], [true, true, true, true]);
+  sc.eq('(1218-1) 들어가는 단추: 설정 개발 탭 관리 맨 위 다른 교역자 화면 보기(모니터 그림) → 고르기 판 → vaon + 사람 id · 교역자 페이지 하단 버튼 없음',
+    [/dv\('vapick', 'monitor', '다른 교역자 화면 보기'/.test(HTML), /function paneVaPick\(\)/.test(HTML) && /data-act="vaon" data-pid=/.test(HTML), !/이분 화면으로 보기/.test(pe), /d\.act === 'vaon'\) \{/.test(HTML)], [true, true, true, true]);
   sc.eq('(1212-V) 띠: 머리 줄 안 붙박이(#vabar) + 판이 열리면 판 위로 올라오는 같은 띠(#vapin) · 문구 · 관리자 화면으로 단추 · 메뉴 계정 탭에도 나가기',
     [/<header class="top">[\s\S]*<div class="vabar" id="vabar" hidden><\/div>\s*<div id="nowfix" hidden><\/div>\s*<nav class="tabs"/.test(HTML), /<div class="vabar" id="vapin" hidden><\/div>/.test(HTML), /님 화면으로 보는 중<small>보기만 · 저장되지 않습니다/.test(HTML), /data-act="vaoff">관리자 화면으로<\/button>/.test(HTML),
      /if \(VA\.on\) return `<p class="small"[^`]*화면으로 보는 중[^`]*<button class="btn" data-act="vaoff">관리자 화면으로/.test(HTML.replace(/\$\{esc\(VA\.name\)\}/g, ''))], Array(5).fill(true));
@@ -5276,6 +5276,11 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [/pts\.size === 2/.test(HTML), /PV\.z\.s = Math\.max\(1, Math\.min\(5/.test(HTML),
      /한 번 누름 = 확대\/원래대로/.test(HTML), /PV\.z = \{ s: 1, x: 0, y: 0 \}; tr\.querySelectorAll/.test(HTML)],
     [true, true, true, true]);
+  sc.eq('(1218-1) 묶음: 확대 2배 · 버전 v 생략 · 산 하나 아이콘 · 예약처 약자(T/a/공) · 간략히 열 맞춤',
+    [/\{ s: 2, x:/.test(HTML), /APP_VERSION\.replace\(\/\^v\\\.\\s\*\/, ''\)/.test(HTML),
+     /산 하나\(왼쪽\)만/.test(HTML), /bkb trip/.test(HTML) && /bkb agoda/.test(HTML) && /bkb official/.test(HTML),
+     /bkBadge\(stayBkName\(S\.book, v, i\)\)/.test(HTML), /\.vb-note\{text-align:left/.test(HTML) && /\.vb-lodging\{display:flex/.test(HTML)],
+    [true, true, true, true, true, true]);
   // 화면 배선
   sc.eq('(1214-2) 배선: 카톡 글 단추 관리자만 · 교통편 메뉴 셋 · 중앙 팝업(연필 · 복사 · 양식) · 교역자 누름 막음(staffOk trvkt*)',
     [/ed\.sec === 'travel' && !isStaff\(\) \? `<button class="ktbtn" data-act="trvkt">카톡 글<\/button>`/.test(HTML),
