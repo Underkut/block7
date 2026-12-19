@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1212-7 -->
+<!-- PLAUDHUB v. 26-1219-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -221,9 +221,9 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1212-7";
+const APP_VERSION = "v. 26-1219-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1212-5';
+const HELPER_LATEST = 'h. 26-1219-1';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -306,7 +306,9 @@ function pipeArgv(key, v) {
   const t = PIPE[key]; if (!t) throw new Error('표에 없는 명령');
   if (key === 'stt' && !WHISPER_BINS.includes(v && v.bin)) throw new Error('모르는 전사 도구');
   if (key === 'stt' && !(Number.isInteger(+v.t) && +v.t >= 1 && +v.t <= 64)) throw new Error('일꾼 수가 이상합니다');
-  return t.map(a => a.replace(/\{(\w+)\}/g, (_, k) => { if (!v || v[k] == null || v[k] === '') throw new Error('빈 칸 ' + k); return String(v[k]); }));
+  const argv = t.map(a => a.replace(/\{(\w+)\}/g, (_, k) => { if (!v || v[k] == null || v[k] === '') throw new Error('빈 칸 ' + k); return String(v[k]); }));
+  if (key === 'stt' && v.gpu === false) argv.splice(argv.indexOf('-f'), 0, '--no-gpu');   // Light(12/19) — GPU 를 안 써야 문서 작업이 안 버벅인다
+  return argv;
 }
 // plaud audio 글: 'Audio Download URL:' 다음 줄(또는 같은 줄)에 주소 하나. 모르는 꼴이면 멈춘다. 까닭에 주소를 싣지 않는다
 function parseAudioUrl(text) {
@@ -728,17 +730,19 @@ function autoOn(settings, mac) { const a = settings && settings.auto; return !(a
 const RES = [
   { k: 'power', label: 'Power', note: '전부 써서 가장 빨리 (지금까지와 같음)' },
   { k: 'mid', label: 'Middle', note: '다른 작업에 지장 없게 — 일꾼 절반 · 우선순위 낮춤' },
-  { k: 'light', label: 'Light', note: '다른 작업을 많이 할 때 — 일꾼 하나 · 우선순위 가장 낮게 · 전사가 몇 배 오래' },
+  { k: 'light', label: 'Light', note: '다른 작업을 많이 할 때 — GPU 끄고 일꾼 하나 · 백그라운드 등급 · 전사가 몇 배 오래' },
 ];
 const RES_DEFAULT = 'power';
 function resOf(settings, mac) { const r = settings && settings.res, v = r && typeof r === 'object' && !Array.isArray(r) ? r[mac] : ''; return RES.some(x => x.k === v) ? v : RES_DEFAULT; }
 function resLabel(k) { return (RES.find(x => x.k === k) || RES[0]).label; }
-// t = whisper 일꾼 수 · nice = 우선순위(ffmpeg · whisper 에) · slow = 시간 제한을 늘리는 배수. Power 는 whisper.cpp 기본값 min(4, 코어 수) 그대로 — 지금과 같다
+// t = whisper 일꾼 수 · nice = 우선순위(ffmpeg · whisper 에) · slow = 시간 제한을 늘리는 배수 · gpu = Metal GPU 쓸지 · bg = 백그라운드 등급(taskpolicy -b)으로 눌러 둘지.
+// Power 는 whisper.cpp 기본값 min(4, 코어 수) 그대로 — 지금과 같다. Light 는 일꾼 하나만으로는 GPU·메모리 대역폭을 계속 붙잡아 문서 작업이 버벅였다(HB 12/19) —
+// GPU 를 끄고(--no-gpu) 백그라운드 등급까지 걸어야 진짜 가볍다. 하던 전사 중 Light 로 바꾸면 도우미가 그 자리에서 등급만 눌러 주고(renice), GPU 끄기·일꾼 수는 다음 녹음부터.
 function resPlan(level, cpus) {
   const full = Math.min(4, Math.max(1, Math.floor(+cpus) || 1));
-  if (level === 'light') return { t: 1, nice: 19, slow: 4 };
-  if (level === 'mid') return { t: Math.max(1, Math.floor(full / 2)), nice: 10, slow: 2 };
-  return { t: full, nice: 0, slow: 1 };
+  if (level === 'light') return { t: 1, nice: 19, slow: 4, gpu: false, bg: true };
+  if (level === 'mid') return { t: Math.max(1, Math.floor(full / 2)), nice: 10, slow: 2, gpu: true, bg: false };
+  return { t: full, nice: 0, slow: 1, gpu: true, bg: false };
 }
 function canRemoveModel(id, settings) { return MODELS.some(m => m.id === id) && id !== settingsOf(settings).model; }
 
@@ -1502,7 +1506,7 @@ async function saveSettings(patch) {
   catch (e) { toast(/permission/i.test(e.code || e.message || '') ? '저장하지 못했습니다\n' + RULES_OLD + ' (docs/plaudhub/firestore-rules.md)' : '저장하지 못했습니다\n' + (e.message || '')); return false; }
 }
 function setRes(mac, k) { const r = RES.find(x => x.k === k); if (!r || resOf(S.settings, mac) === k) return;
-  saveSettings({ res: { [mac]: k } }); toast(mac + ' Mac 전사 힘 ' + r.label + '\n' + r.note.split(' — ')[0] + (aliveMacs().some(x => x.name === mac && /전사 중/.test(x.doing)) ? '\n(지금 하는 전사는 우선순위만 바뀌고 다음 녹음부터 온전히)' : '')); }
+  saveSettings({ res: { [mac]: k } }); toast(mac + ' Mac 전사 힘 ' + r.label + '\n' + r.note.split(' — ')[0] + (aliveMacs().some(x => x.name === mac && /전사 중/.test(x.doing)) ? '\n(지금 하는 전사는 그 자리에서 눌러 주고, 일꾼 수·GPU 는 다음 녹음부터 온전히)' : '')); }
 function setAuto(mac, on) { saveSettings({ auto: { [mac]: !!on } }); toast(mac + ' Mac 자동 전사 ' + (on ? '켬\n고른 녹음을 저절로 이어 합니다' : '끔\n지금 하던 전사만 끝내고 멈춥니다')); }
 
 /* ---------- 잠근 사본: 이 기기의 키 · 복사 · 받기 (P3b) ----------
