@@ -5342,6 +5342,11 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /<section class="nobcard">/.test(HTML), /data-act="nobopen" data-nobmode="\$\{k\}">체크하기/.test(HTML), /class="nobwait" data-act="nobst"/.test(HTML),
      /aria-label="요약으로">‹/.test(HTML), /저장을 눌러야 저장됩니다<\/span>/.test(HTML)],
     [true, true, true, false, true, true, true, false, false]);
+  // 1219-3/4 — 카드 안 이름이 불가 체크 판 옛 이름(.nobh/.nobrow)과 겹치지 않게 · '마쳤습니다' 는 정말 마쳤을 때만(Codex #1501)
+  sc.eq('(1219-4) 불가 체크 카드: .nbk* 이름 · 분당은 pnoState 로 마침/마감 지남 구분 · 대상이 아니면 글 없음',
+    [/<div class="nbkrow">/.test(HTML), /\.nbkrow\{/.test(HTML), /<b class="nobh">불가한 날 체크/.test(HTML),
+     /const pgSt = pgMine \? pnoState\(S\.book, pid, pt, today\) : '';/.test(HTML), /pgSt === 'late' \? `마감 /.test(HTML), /: bsMine \? '내 체크는 마쳤습니다' : ''/.test(HTML)],
+    [true, true, false, true, true, true]);
 }
 
 sc.done();

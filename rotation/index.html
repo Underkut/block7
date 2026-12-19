@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1219-3 — 부산 불가 체크 카드 모양 바로잡기 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1219-4 — 불가 체크 카드 '마쳤습니다' 글 바로잡기 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1738,7 +1738,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1219-3';
+const APP_VERSION = 'v. 26-1219-4';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -10489,10 +10489,13 @@ function nobBandHtml() {
   const A = hb ? nobStatus(S.book, today) : null, pt = nobTarget(today), G = hb ? pnoStatus(S.book, pt, today) : null, gOn = !!(G && G.total && today >= G.open && today <= addDays(G.due, 7));
   const aOpen = !!(A && A.total && A.done < A.total), gOpen = gOn && G.done < G.total;
   const bar = (done, total) => `<div class="nbkbar"><i style="width:${Math.round(done / total * 100)}%"></i></div><span class="nbkn">${done} / ${total}명</span>`;
-  const row = (k, title, sub, mine, st) => `<div class="nbkrow"><div class="nbkt"><b>${title}</b><small>${sub}</small></div>${mine ? `<button class="ntgo" data-act="nobopen" data-nobmode="${k}">체크하기</button>` : ''}${st ? `<div class="nbkp">${bar(st.done, st.total)}</div>` : ''}</div>`;
+  const row = (k, title, sub, mine, st) => `<div class="nbkrow"><div class="nbkt"><b>${title}</b>${sub ? `<small>${sub}</small>` : ''}</div>${mine ? `<button class="ntgo" data-act="nobopen" data-nobmode="${k}">체크하기</button>` : ''}${st ? `<div class="nbkp">${bar(st.done, st.total)}</div>` : ''}</div>`;
   const rows = [];
-  if (b || aOpen) { const to = b ? b.to : A.to; rows.push(row('bs', `부산 일정 · ${dmd(to)}까지`, b ? (b.late ? '월요일이 지났지만 지금 적으셔도 HB 께 보입니다' : '오늘까지 · 없으면 체크 완료만') : '내 체크는 마쳤습니다', !!b, aOpen ? A : null)); }
-  if (g || gOpen) { const ym = g ? g.ym : pt; rows.push(row('pg', `${+ym.slice(5)}월 분당 자리`, g ? `마감 ${mdd(g.due)} · 없으면 체크 완료만` : '내 체크는 마쳤습니다', !!g, gOpen ? G : null)); }
+  // 1219-3: 내 띠가 없을 때 — 대상이 아니면 글 없음, 마쳤을 때만 '마쳤습니다', 분당은 마감이 지난 아직도 따로(pnoBand 는 기간 밖이면 null 이라 g 만으로는 '마침' 을 알 수 없음)
+  const bsMine = pid && nobTargets(S.book).some(p => p.id === pid), pgMine = pid && pnoTargets(S.book).some(p => p.id === pid);
+  const pgSt = pgMine ? pnoState(S.book, pid, pt, today) : '';
+  if (b || aOpen) { const to = b ? b.to : A.to; rows.push(row('bs', `부산 일정 · ${dmd(to)}까지`, b ? (b.late ? '월요일이 지났지만 지금 적으셔도 HB 께 보입니다' : '오늘까지 · 없으면 체크 완료만') : bsMine ? '내 체크는 마쳤습니다' : '', !!b, aOpen ? A : null)); }
+  if (g || gOpen) { const ym = g ? g.ym : pt; rows.push(row('pg', `${+ym.slice(5)}월 분당 자리`, g ? `마감 ${mdd(g.due)} · 없으면 체크 완료만` : pgSt === 'done' ? '내 체크는 마쳤습니다' : pgSt === 'late' ? `마감 ${mdd(G ? G.due : pnoDue(S.book, pt))}이 지났습니다 · 아직 체크 전` : '', !!g, gOpen ? G : null)); }
   if (!rows.length) return '';
   const wait = hb ? [...new Set((aOpen ? A.rows : []).concat(gOpen ? G.rows : []).filter(r => r.st !== 'done').map(r => r.p.name))] : [];
   return `<section class="nobcard"><b class="nbkh">불가한 날 체크</b>${rows.join('')}${wait.length ? `<button class="nobwait" data-act="nobst">아직 안 하신 분 ${wait.length}명 <span aria-hidden="true">›</span></button>` : ''}</section>`;
