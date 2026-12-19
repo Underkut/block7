@@ -1698,7 +1698,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(54) 여러 장: 손가락을 따라(4분의 1 · 빠른 튕김 40px · 끝은 고무줄 0.25) · \'2 / 3\' · PC 좌우 단추 · 방향키', [/Math\.abs\(dx\) > w \/ 4 \|\| fast/.test(pv), /Math\.abs\(dx\) > 40/.test(pv), /mx \* 0\.25/.test(pv), /\(PV\.i \+ 1\) \+ ' \/ ' \+ PV\.ids\.length/.test(pv), /data-act="pvprev"/.test(pv) && /data-act="pvnext"/.test(pv), /ArrowLeft/.test(pv) && /ArrowRight/.test(pv), /\.pview\.many \.pvnav\{display:grid\}/.test(HTML)], [true, true, true, true, true, true, true]);
   sc.eq('(54) 다운로드: 폰은 기다림 없이 파일로 바꿔 공유(await 없음) · 아니면 a[download] · 빼기는 숙소 판에서 열 때만', [/navigator\.share\(\{ files: \[f\] \}\)/.test(pv), /a\.download = name/.test(pv), /await/.test(pv.slice(pv.indexOf('function pvSave('))), /\$\{del \? `<button class="del" data-act="pvdel"/.test(pv)], [true, true, false, true]);
   sc.eq('(1207-R R5 2-2) 사진 보기 아래 두 아이콘 — 왼쪽 이 사진(선 + 꺾쇠, 띄움) · 오른쪽 모두(꺾쇠 둘) · 모두는 폰에서 한 번의 공유(await 없음) · 교역자도 누름', [/class="one" data-act="pvsave"[^>]*>\$\{ch\('M12 4\.5v4\.5M7 10\.5/.test(pv), /class="all" data-act="pvsaveall"[^>]*>\$\{ch\('M7 4\.5l5 5 5-5M7 10\.5/.test(pv), /navigator\.share\(\{ files: fs \}\)/.test(pv), /await/.test(pv.slice(pv.indexOf('function pvSaveAll('), pv.indexOf('function pvSave('))), /STAFF_ACTS = new Set\(\[[^\]]*'pvsaveall'/.test(HTML)], [true, true, true, false, true]);
-  sc.eq('(1207-R 2-2b) 부산 카드에서 연 사진: 휴지통은 관리자만(!isStaff · 일정 id) · 묻고 책에서 바로 뺌 · 교역자 ✗ · 사진 칸은 다른 일정이 안 쓸 때만 치움 · pvdel 은 교역자 누름에 없음', [/openPhotos\(visitPics\(v\), 0, !isStaff\(\), v\.id\)/.test(HTML), /function pvDelBook\(vid, id, i\) \{\n  if \(isStaff\(\) \|\| !id\) return;/.test(HTML), /if \(!confirm\('이 사진을 부산 일정에서 뺄까요/.test(HTML), /!live\(S\.book\.visits\)\.some\(x => visitPics\(x\)\.includes\(id\)\)\) imgDoc\(id\)\.delete/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'pvdel'/.test(HTML)], [true, true, true, true, false]);
+  sc.eq('(1207-R 2-2b) 부산 카드에서 연 사진: 휴지통은 관리자만(!isStaff · 일정 id) · 묻고 책에서 바로 뺌 · 교역자 ✗ · 사진 칸은 다른 일정이 안 쓸 때만 치움 · pvdel 은 교역자 누름에 없음', [/openPhotos\(visitPics\(v\), 0, !isStaff\(\), v\.id\)/.test(HTML), /function pvDelBook\(vid, id, i\) \{\n  if \(isStaff\(\) \|\| !id\) return;/.test(HTML), /if \(!sure\('pvdel', '이 사진을 부산 일정에서 뺄까요/.test(HTML), /!live\(S\.book\.visits\)\.some\(x => visitPics\(x\)\.includes\(id\)\)\) imgDoc\(id\)\.delete/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'pvdel'/.test(HTML)], [true, true, true, true, false]);
   sc.eq('(54) 빼기는 초안에서만(저장해야 반영) · 썸네일 = 그 사진부터 + 빼기 · 카드 아이콘 = 그 일정 숙소 사진 전부(빼기는 관리자만 — 1207-R 2-2b)', [/if \(d\.act === 'pvdel'\) \{[^\n]*\n[^\n]*ed\.d\.imgs = \(ed\.d\.imgs \|\| \[\]\)\.filter\(x => x !== id\)/.test(HTML), /openPhotos\(dd\.imgs \|\| \[\], \+d\.pvi, true\)/.test(HTML), /openPhotos\(visitPics\(v\), 0, !isStaff\(\), v\.id\)/.test(HTML), /<button class="thb" data-pvi=/.test(HTML)], [true, true, true, true]);
   sc.eq('(54) 카드: \'예약 화면 N장\' 글은 없고 숙소 상태 왼쪽에 사진 아이콘(span[data-act] — 카드 열기와 따로) · 교역자도(1207-R R5)', [/예약 화면 ' \+ s\.imgs\.length/.test(HTML), /<span class="vpic" data-act="vpics" data-vid=/.test(row), /const pics = visitPics\(v\)/.test(row), row.indexOf('class="vpic"') < row.indexOf('class="vss')], [false, true, true, true]);
   const vm2 = require('vm'), ctx = {}; vm2.runInNewContext(HTML.match(/function visitPics\(v\) \{[^\n]*\}/)[0] + ';this.f = visitPics;', ctx);
@@ -5050,7 +5050,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [/ {2}tdBackPaint\(\);/.test(HTML.slice(HTML.indexOf('function render() {'), HTML.indexOf("addEventListener('resize', () => edgePlace"))), /PREF\.tab !== TDB\.to && !\(PREF\.tab === 'today' && TDB\.pend && Date\.now\(\) - TDB\.pend < 1500\)\) \{ TDB\.to = ''/.test(bk), /if \(!TDB\.to \|\| PREF\.tab !== TDB\.to\) \{ if \(el && !el\.hidden\) \{ el\.hidden = true/.test(bk), /setTimeout\(\(\) => el\.classList\.add\('sm'\), 5000\)/.test(bk),
      /html:has\(#pane\) #tdback,html:has\(#menu\) #tdback\{visibility:hidden\}/.test(css), /prefers-reduced-motion:reduce\)\{#tdback\{animation:none/.test(css), /z-index:15/.test(css) && !/z-index:(2[1-9]|[3-9]\d)/.test(css.slice(css.indexOf('#tdback'), css.indexOf('@keyframes tdbin')))], [true, true, true, true, true, true, true]);
   sc.eq('(1212-19) 돌아가기 알약 복원: 누르면 지금 탭으로 돌아오는 기존 슬라이드(goTab) · 보던 스크롤 자리로(goTab 의 after → scrollTo) · 자국 지움 · 성도 · 교역자 · 미리보기도 누를 수 있음(serveOk · STAFF_ACTS) · vaClickNo 는 막지 않음',
-    [/function tdBackGo\(\) \{ const y = TDB\.y; TDB\.to = ''; TDB\.pend = 0; tdBackPaint\(\); S\.navd = true; goTab\('today', \(\) => setTimeout\(\(\) => window\.scrollTo\(0, y\), 0\)\); \}/.test(bk), /function goTab\(id, after\)[\s\S]{0,420}if \(after\) after\(\); \}\); \}/.test(HTML), /'upd', 'tdback'\]\.includes\(d\.act\)/.test(HTML), /STAFF_ACTS = new Set\([^\]]*'tdback'\]/.test(HTML), /d\.act === 'tdback'\) return tdBackGo\(\)/.test(HTML)], [true, true, true, true, true]);
+    [/function tdBackGo\(\) \{ const y = TDB\.y; TDB\.to = ''; TDB\.pend = 0; tdBackPaint\(\); S\.navd = true; goTab\('today', \(\) => setTimeout\(\(\) => window\.scrollTo\(0, y\), 0\)\); \}/.test(bk), /function goTab\(id, after\)[\s\S]{0,480}if \(after\) after\(\); else tabYGo\(id\); \}\); \}/.test(HTML), /'upd', 'tdback'\]\.includes\(d\.act\)/.test(HTML), /STAFF_ACTS = new Set\([^\]]*'tdback'\]/.test(HTML), /d\.act === 'tdback'\) return tdBackGo\(\)/.test(HTML)], [true, true, true, true, true]);
 }
 
 // (1212-20) 예배위원 알약 역할별 · 타임라인 다듬기 · 이번 주 내 부산 띠 붙박이 · 섬기는 분 표 머리 고정 (HB 12/12). 이름은 모두 지어낸 것.
@@ -5300,6 +5300,34 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /data-act="trvkttplsave"/.test(HTML), /startsWith\('trvkt'\)/.test(HTML), /trvKtTplPut\(S\.book/.test(HTML),
      /앞으로 두 달 이내에 예정된 부산 일정이 없습니다/.test(HTML), !/준비되셨지요|모두 확인하셨지요|교통편 미정/.test(HTML)],
     [true, true, true, true, true, true, true, true, true, true, true, true, true]);
+  // 1219-R 1단계 — 레이아웃 · 전환 다듬기 (HB 12/19)
+  {
+    const src = (HTML.match(/function alTone\(dd\) \{[^\n]*\}/) || [''])[0];
+    const alTone = src ? new Function(src + '; return alTone;')() : () => '';
+    sc.eq('(1219-1 ③) 급함 3단: 지남 · 사흘 안 = 진하게 · 2주 안 = 중간 · 그 뒤 = 옅게 · 숫자 아님 = 진하게',
+      [alTone(-8), alTone(0), alTone(3), alTone(4), alTone(14), alTone(15), alTone(43), alTone(undefined), /tone = cat === 'urgent' \? alTone\(x\.dd\)/.test(HTML)],
+      [' red', ' red', ' red', ' red mid', ' red mid', ' red far', ' red far', ' red', true]);
+  }
+  sc.eq('(1219-1 ①) 탭마다 스크롤 자리: 화면 메모리 TABY · 버튼(goTab) · 손짓 넘기기 모두 · 돌아가기 알약(after)은 제 자리',
+    [/const TABY = \{\};/.test(HTML), /tabYKeep\(\);\n  slide\(/.test(HTML), /if \(after\) after\(\); else tabYGo\(id\);/.test(HTML),
+     /else \{ tabYKeep\(\); PREF\.tab = TABS\[j\]\.id; \}/.test(HTML) && /if \(!sub\) tabYGo\(PREF\.tab\);/.test(HTML), !/TABY[^\n]*savePref|lsSet\([^)]*TABY/.test(HTML)],
+    [true, true, true, true, true]);
+  sc.eq('(1219-1 ⑨ ⑩) 메뉴 열고 닫기 · 토스트 사라짐 움직임 · 판 여는 길은 메뉴를 바로 걷음 · 움직임 줄이기 설정 따름',
+    [/function closeMenu\(now\)/.test(HTML), /if \(now \|\| quiet\(\) \|\| !a \|\| !a\.animate \|\| a\.dataset\.closing\) return menuGone\(\);/.test(HTML),
+     /closeMenu\(true\); S\.pane = p;/.test(HTML), /translateY\(-6px\) scale\(\.96\)/.test(HTML), /function toastHide\(\)/.test(HTML),
+     /toast\.t = setTimeout\(toastHide,/.test(HTML), /#toast:not\(\[hidden\]\)\{animation:toastIn/.test(HTML)],
+    [true, true, true, true, true, true, true]);
+  sc.eq('(1219-1 ⑪ ⑫) 접기 스르륵(flipH · foldGo) 배선 · 작은 팝업 등장(popIn)',
+    [/if \(a === 'wpast'\) return foldGo\('wpast'/.test(HTML), /<div data-fold="wpast">/.test(HTML), /if \(d\.act === 'svpast'\) return foldGo\('svpast'/.test(HTML),
+     /<div data-fold="svpast">/.test(HTML), /flipH\(box, \(\) => \{ P\.more\[k\] = !P\.more\[k\]; renderPane\(\); \}\)/.test(HTML),
+     /\.mgrp\[data-mg=/.test(HTML), /if \(a === 'fold'\) return flipH\(/.test(HTML), /if \(d\.ext\) \{ const key = d\.ext/.test(HTML),
+     /popIn\('#pane \.ktmenu', 'top left'\)/.test(HTML), /popIn\('#pane \.ktpop'\)/.test(HTML), /popIn\(m, y < r\.top/.test(HTML)],
+    [true, true, true, true, true, true, true, true, true, true, true]);
+  sc.eq('(1219-1 ⑬) 시스템 확인창(confirm) 없음 · 앱 확인 판 askYes · sure 한 번 통과 · Esc 로 닫힘',
+    [/[^.\w]confirm\(/.test(HTML), /function askYes\(msg, yes, danger\)/.test(HTML), /function sure\(key, msg, again, yes, danger\) \{ if \(ASK\.pass === key\)/.test(HTML),
+     /sure\('bamove', '누른 것을 저장하지 않고 넘어갈까요\?', \(\) => baClick\(t, d\)/.test(HTML), /sure\('baclose', '누른 것을 저장하지 않고 닫을까요\?', \(\) => closePane\(\)/.test(HTML),
+     /await askYes\('방금 적은 줄을 출석부에서 지울까요\?'/.test(HTML), /if \(\$\('#ask'\)\) return askClose\(false\);/.test(HTML)],
+    [false, true, true, true, true, true, true]);
 }
 
 sc.done();

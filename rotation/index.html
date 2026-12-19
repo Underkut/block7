@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1218-4 — 날짜 기둥 열 고정 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1219-1 — 레이아웃 · 전환 다듬기 1단계 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -398,6 +398,8 @@ table.wtab th.g-sun b{color:var(--sun)} table.wtab th.g-wed b{color:var(--wed)} 
 .arow .add{flex:0 0 auto;font-size:12px;font-weight:600;border-radius:6px;padding:2px 6px;background:var(--s2);color:var(--tx2)}
 .arow.red{background:var(--bad-soft)} .arow.red .ad,.arow.red .am > span{color:var(--bad)} .arow.red .am > span{font-weight:600} .arow.red .add{background:var(--bad);color:var(--on)}
 .arow.warn .am > span{color:var(--warn)}
+.arow.red.mid{background:color-mix(in srgb,var(--bad-soft) 55%,var(--s1))} .arow.red.mid .am > span{font-weight:500} .arow.red.mid .add{background:transparent;color:var(--bad);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--bad) 45%,transparent)}
+.arow.red.far{background:var(--s1)} .arow.red.far .ad,.arow.red.far .am > span{color:var(--tx)} .arow.red.far .am > span{font-weight:500} .arow.red.far .add{background:var(--s2);color:var(--tx2)}   /* 1219-1 ③ 급함 3단 */
 .aempty{font-size:13px;color:var(--tx3);padding:8px 4px}
 .ahead{display:flex;align-items:center;gap:2px;min-height:40px;width:100%;padding:0 2px;flex-wrap:wrap}
 .ahead .afb{padding:0 4px 0 2px;min-height:40px;display:flex;align-items:center}
@@ -496,6 +498,7 @@ table.tsheet td.edged:not(.wk){position:relative;z-index:3}
 .edge button::before{content:"";position:absolute;left:6px;right:6px;top:50%;height:4px;margin-top:-2px;background:var(--paper);z-index:-1}
 .edge.bot button::before{background:var(--bg)}
 .edge .eu{left:33.3%} .edge .ed{left:66.7%}
+.edge button::after{content:"";position:absolute;left:-4px;right:-4px;top:-9px;bottom:-9px}   /* 1219-1 ⑱ 손가락 닿는 자리를 넓힘(보이는 꺾쇠는 그대로) */
 .edge svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px .6px rgba(0,0,0,.22))}
 @media (hover:hover){.edge button:hover{color:var(--tx)}}
 table.grid td.bad button{background:var(--bad-soft);color:var(--bad);font-weight:600}
@@ -1236,7 +1239,7 @@ table.mgrid td.wk{white-space:nowrap;text-align:left}
 .gsbl b{color:var(--bs);font-weight:500;white-space:nowrap}
 .gsbl .g{display:inline-block;max-width:100%;margin-right:8px} .gsbl .r{color:var(--tx3);font-size:12px} .gsbl .n{color:var(--tx);font-weight:500}
 .gsbl .pill.relay{font-size:11px;line-height:18px;padding:0 7px;margin-right:4px}
-.phn{font:inherit;color:inherit;font-weight:inherit;text-align:inherit;padding:0;text-decoration:underline dotted var(--tx3);text-underline-offset:3px;cursor:pointer}
+.phn{font:inherit;color:inherit;font-weight:inherit;text-align:inherit;padding:0;text-decoration:underline 1.5px color-mix(in srgb,currentColor 22%,transparent);text-underline-offset:4px;cursor:pointer}   /* 1219-1 ⑤ 점선(맞춤법 경고처럼 보임) → 옅은 실선 */
 .phmenu{position:fixed;z-index:9999;background:var(--paper);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.18);padding:6px;min-width:180px;display:grid}
 .phmenu .t{font-size:12px;color:var(--tx3);padding:4px 10px 6px;font-variant-numeric:tabular-nums} .phmenu .t b{color:var(--tx);font-weight:500;margin-right:4px}
 .phmenu a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;color:var(--tx);text-decoration:none;font-size:15px}
@@ -1500,7 +1503,7 @@ table.mtx td button{padding:5px 4px}
 table.bt td{padding:5px 7px;font-size:13px} table.bt td button{padding:0;min-height:0;display:inline;width:auto}
 table.bt tr.badrow td{background:var(--bad-soft)}
 /* 메뉴 판 */
-.sheet{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,env(safe-area-inset-right));z-index:21;width:min(340px,calc(100vw - 24px));
+.sheet{transform-origin:top right;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:max(12px,env(safe-area-inset-right));z-index:21;width:min(340px,calc(100vw - 24px));
   background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:14px 16px 16px;box-shadow:0 10px 30px rgba(0,0,0,.14);display:grid;gap:12px;grid-template-rows:auto minmax(0,1fr);max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 20px)}   /* 1212-14: 개발 탭처럼 긴 메뉴는 판 안에서 굴림 — 높이 제한이 없으면 아래가 잘리고 뒷화면만 굴렀다(HB 12/12) */
 .sheet .sh{display:flex;align-items:center}
 .sheet .sh b{flex:1;text-align:center;font-weight:500}
@@ -1540,6 +1543,12 @@ table.bt tr.badrow td{background:var(--bad-soft)}
 #toast .mlogo{display:block;width:56px;height:21px;margin:0 auto 6px;overflow:visible} #toast .mlogo>*{animation:mhop 1s ease-in-out infinite} #toast .mlogo>:nth-child(2){animation-delay:.16s} #toast .mlogo>:nth-child(3){animation-delay:.32s}
 @keyframes mhop{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){#toast .mlogo>*{animation:none}}
+.askbg{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:35}   /* 확인 판(1219-1 ⑬) — 판(21) · 카톡 팝업(30) 위, 토스트(40) 아래 */
+.ask{position:fixed;left:0;right:0;bottom:0;z-index:36;max-width:480px;margin:0 auto;background:var(--paper);border-radius:18px 18px 0 0;padding:22px max(20px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left));box-shadow:0 -8px 30px rgba(0,0,0,.16)}
+.ask p{margin:0 0 18px;font-size:16px;line-height:1.55;white-space:pre-line;color:var(--tx);text-align:center}
+.askb{display:grid;grid-template-columns:1fr 1fr;gap:10px} .askb button{height:50px;border-radius:13px;font-size:16px;font-weight:500;background:var(--s2);color:var(--tx)}
+.askb .yes{background:var(--tx);color:var(--bg)} .askb .yes.bad{background:var(--bad);color:var(--on)}
+#toast:not([hidden]){animation:toastIn .22s cubic-bezier(.22,.8,.24,1)} @keyframes toastIn{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}} @media (prefers-reduced-motion:reduce){#toast:not([hidden]){animation:none}}   /* 1219-1 ⑩ */
 #toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:14px;
   font-size:14px;text-align:center;white-space:pre-line;max-width:calc(100vw - 48px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 @media (prefers-reduced-motion: reduce){.tabbar{transition:none}}
@@ -1705,7 +1714,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1218-4';
+const APP_VERSION = 'v. 26-1219-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -7338,8 +7347,48 @@ const quiet = () => { try { return matchMedia('(prefers-reduced-motion: reduce)'
 function lsGet(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (_) { return d; } }
 function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (_) { return false; } }
 function toast(msg) { const t = $('#toast'); delete t.dataset.busy; t.textContent = msg; t.hidden = false; toast.at = Date.now(); clearTimeout(toast.t);
-  toast.t = setTimeout(() => { t.hidden = true; }, Math.max(3000, Math.min(9000, String(msg).replace(/\s/g, '').length * 200))); }
-document.addEventListener('click', () => { const t = $('#toast'); if (!t.hidden && Date.now() - (toast.at || 0) > 300) t.hidden = true; }, true);
+  toast.t = setTimeout(toastHide, Math.max(3000, Math.min(9000, String(msg).replace(/\s/g, '').length * 200))); }
+// 1219-1 ⑩: 툭 사라지던 토스트 — 살짝 줄며 흐려진다(나타날 때는 CSS #toast 의 toastIn). 사라지는 사이 새 토스트가 오면 걷지 않는다
+function toastHide() { const t = $('#toast'); if (!t || t.hidden) return; const at = toast.at;
+  if (quiet() || !t.animate) { t.hidden = true; return; }
+  const a = t.animate([{ opacity: 1 }, { opacity: 0, transform: 'translate(-50%,-50%) scale(.96)' }], { duration: 180, easing: 'ease-in' });
+  a.onfinish = () => { if (toast.at === at) t.hidden = true; }; }
+document.addEventListener('click', () => { const t = $('#toast'); if (!t.hidden && Date.now() - (toast.at || 0) > 300) toastHide(); }, true);
+/* 접기 · 펴기 부드럽게(1219-1 ⑪, HB 12/19 '툭툭 컷으로 바뀌는 것은 모두 부드럽게') — 다시 그리는 접기도 높이가 스르륵.
+   flipH: 바뀌기 전 · 뒤에 모두 있는 칸(get 이 다시 찾음)의 높이를 이어 준다. foldGo: 접을 때는 먼저 줄여 놓고 다시 그린다(빈 칸이 줄어드는 모습이 안 보이게). */
+const FOLD_EASE = 'cubic-bezier(.22,.8,.24,1)';
+/* 앱 모양 확인 판(1219-1 ⑬, HB 12/19) — 회색 시스템 창(confirm) 대신 아래에서 올라오는 판. askYes 는 답(참 · 거짓)을 약속으로 준다.
+   sure(열쇠, 글, 다시 하기): 동기 코드 자리용 — 처음엔 판을 띄우고 거짓을 돌려준다. '예' 를 누르면 그 열쇠로 한 번만 통과시키며 다시 하기를 부른다. */
+const ASK = { done: null, pass: '' };
+function askYes(msg, yes, danger) { askClose(false, true);
+  return new Promise(res => { const bg = document.createElement('div'); bg.className = 'askbg'; bg.id = 'askbg';
+    const m = document.createElement('div'); m.className = 'ask'; m.id = 'ask'; m.setAttribute('role', 'alertdialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = `<p>${esc(msg)}</p><div class="askb"><button type="button" class="no">취소</button><button type="button" class="yes${danger ? ' bad' : ''}">${esc(yes || '확인')}</button></div>`;
+    document.body.append(bg, m); ASK.done = res;
+    bg.addEventListener('click', e => { e.stopPropagation(); askClose(false); });
+    m.querySelector('.no').addEventListener('click', e => { e.stopPropagation(); askClose(false); });
+    m.querySelector('.yes').addEventListener('click', e => { e.stopPropagation(); askClose(true); });
+    if (!quiet() && m.animate) { m.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 280, easing: FOLD_EASE }); bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); }
+    setTimeout(() => { const y = m.querySelector('.yes'); if (y) y.focus({ preventScroll: true }); }, 0); }); }
+function askClose(ok, now) { const m = $('#ask'), bg = $('#askbg'), res = ASK.done; ASK.done = null; if (res) res(!!ok); if (!m && !bg) return;
+  const gone = () => { if (m) m.remove(); if (bg) bg.remove(); }; if (now || quiet() || !m || !m.animate) return gone();
+  m.id = ''; if (bg) bg.id = ''; m.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 200, easing: 'ease-in', fill: 'forwards' }).onfinish = gone;
+  if (bg) bg.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 200, fill: 'forwards' }); }
+function sure(key, msg, again, yes, danger) { if (ASK.pass === key) { ASK.pass = ''; return true; }
+  askYes(msg, yes, danger).then(ok => { if (!ok) return; ASK.pass = key; try { again(); } finally { ASK.pass = ''; } }); return false; }
+// 작은 팝업 등장(1219-1 ⑫) — 연 그 순간에만 한 번(다시 그릴 때마다 되풀이하지 않게 CSS 가 아니라 여는 길에서 부른다)
+function popIn(sel, origin) { if (quiet()) return; const el = typeof sel === 'string' ? document.querySelector(sel) : sel; if (!el || !el.animate) return;
+  if (origin) el.style.transformOrigin = origin;
+  el.animate([{ opacity: 0, transform: 'scale(.95)' }, { opacity: 1, transform: 'none' }], { duration: 200, easing: FOLD_EASE }); }
+function flipH(get, change) { const a = quiet() ? null : get(), h0 = a ? a.getBoundingClientRect().height : 0; change();
+  if (!a) return; const b = get(); if (!b || !b.animate) return; const h1 = b.getBoundingClientRect().height; if (Math.abs(h1 - h0) < 2) return;
+  const ov = b.style.overflow; b.style.overflow = 'hidden';
+  b.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 300, easing: FOLD_EASE }).onfinish = () => { b.style.overflow = ov; }; }
+function foldGo(key, opening, change) { const q = () => document.querySelector(`[data-fold="${key}"]`), el = q();
+  if (quiet() || !el || !el.animate) return change();
+  if (!opening) { el.style.overflow = 'hidden'; const a = el.animate([{ height: el.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 240, easing: FOLD_EASE, fill: 'forwards' }); a.onfinish = () => change(); return; }
+  change(); const n = q(); if (!n || !n.animate) return; const h = n.offsetHeight; if (!h) return;
+  n.style.overflow = 'hidden'; n.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 320, easing: FOLD_EASE }).onfinish = () => { n.style.overflow = ''; }; }
 /* ---- 읽는 중 토스트 (1119 B, HB 11/18): 주일 광고 판이 Monday 에서 읽는 동안 화면 가운데에 로고가 통통 튄다. 읽기가 끝나 · 실패해 · 판이 닫히면 걷는다 ---- */
 var BT = { pane: null };
 function busyToast() {
@@ -7861,12 +7910,17 @@ function paintMe(root) {
 function slide(dir, change) {
   const p = $('#panel');
   if (quiet() || !p.animate) { change(); render(); markTab(); return; }
-  const out = p.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * 36}px)`, opacity: 0 }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
+  const out = p.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * 24}px)`, opacity: 0 }], { duration: 100, easing: 'ease-in', fill: 'forwards' });   // 1219-1 ⑭ 나가는 박자를 줄여 한 번에 넘어가는 느낌
   out.onfinish = () => { change(); render(); markTab(); out.cancel();
     p.animate([{ transform: `translateX(${dir * 36}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
 }
+// 탭마다 보던 스크롤 자리(1219-1 ①, HB 12/19) — 화면 메모리뿐(저장 ✗). 처음 여는 탭은 맨 위에서. 예전엔 앞 탭 자리 그대로 열려 새 탭 중간부터 보였다.
+const TABY = {};
+function tabYKeep() { TABY[PREF.tab] = window.scrollY || document.documentElement.scrollTop || 0; }
+function tabYGo(id) { const y = TABY[id] || 0; requestAnimationFrame(() => window.scrollTo(0, Math.min(y, Math.max(0, document.documentElement.scrollHeight - innerHeight)))); }
 function goTab(id, after) { const from = tabIndex(), to = TABS.findIndex(t => t.id === id); if (to < 0 || to === from) return;
-  slide(to > from ? 1 : -1, () => { PREF.tab = id; savePref(); $('#tabs').querySelectorAll('.tab').forEach((b, i) => b.classList.toggle('on', i === to)); if (after) after(); }); }
+  tabYKeep();
+  slide(to > from ? 1 : -1, () => { PREF.tab = id; savePref(); $('#tabs').querySelectorAll('.tab').forEach((b, i) => b.classList.toggle('on', i === to)); if (after) after(); else tabYGo(id); }); }
 
 // 부산 탭 안 두 판(1130 ⑨-1) — 탭 넘기기가 그 사이도 지난다: … 부산(일정) ↔ 부산(사역 자료) ↔ 다음 탭. dir 1 = 앞(왼쪽으로 밂)
 function bsSub(dir) { return PREF.tab === 'busan' && (dir > 0 ? PREF.bview !== 'mat' : PREF.bview === 'mat'); }
@@ -7893,7 +7947,7 @@ function bsSub(dir) { return PREF.tab === 'busan' && (dir > 0 ? PREF.bview !== '
     if ((Math.abs(dx) > w / 4 || fast) && sub && p.id === 'bsbody') { const op = p.style.opacity; S.navd = true; bsSwap(dir > 0 ? 'mat' : 'list', dir, dx, op); return; }
     if ((Math.abs(dx) > w / 4 || fast) && (sub || (j >= 0 && j < TABS.length))) {
       const a = p.animate([{ transform: `translateX(${dx}px)`, opacity: p.style.opacity }, { transform: `translateX(${-dir * w * 0.5}px)`, opacity: 0 }], { duration: 140, easing: 'ease-in', fill: 'forwards' });
-      a.onfinish = () => { S.navd = true; if (sub) PREF.bview = dir > 0 ? 'mat' : 'list'; else PREF.tab = TABS[j].id; savePref(); p.style.transform = ''; p.style.opacity = ''; renderShell(); a.cancel();
+      a.onfinish = () => { S.navd = true; if (sub) PREF.bview = dir > 0 ? 'mat' : 'list'; else { tabYKeep(); PREF.tab = TABS[j].id; } savePref(); p.style.transform = ''; p.style.opacity = ''; renderShell(); a.cancel(); if (!sub) tabYGo(PREF.tab);
         if (!quiet()) p.animate([{ transform: `translateX(${dir * 48}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); };
     } else {
       p.animate([{ transform: `translateX(${dx}px)`, opacity: p.style.opacity }, { transform: 'none', opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)' });
@@ -8043,7 +8097,7 @@ function mtBoardHtml() {
     const body = shut ? `<div class="mpills">${tiles.map(t => { const f = mtFaceOf(t), soon = f.state === 'soon' || f.state === 'slot';
         return `<button class="mpl${soon ? ' soon' : ''}" data-act="mpill" data-id="${t.id}" data-g="${g.n}">${vpi(t.ic, t.c)}<span>${esc(t.name)}</span>${f.badge ? `<em>${f.badge}</em>` : f.pill ? `<small>${esc(f.pill)}</small>` : ''}</button>`; }).join('')}</div>`
       : `<div class="mboard${pad ? ' pad' : ''}">${tiles.map((t, i) => mtTileHtml(t, spans[i], pad)).join('')}</div>`;
-    return `<div class="mgrp" style="--gc:var(${g.c})">${head}${body}</div>`;
+    return `<div class="mgrp" data-mg="${g.n}" style="--gc:var(${g.c})">${head}${body}</div>`;
   };
   const G = MT_GROUPS;
   return (pad ? `<div class="mduo">${one(G[0], true)}${one(G[1], true)}</div>` : one(G[0]) + one(G[1])) + `<div class="mpair">${one(G[2])}${one(G[3])}</div>` + one(G[4]);
@@ -8217,7 +8271,8 @@ function matClick(t, d) {
   if (d.act === 'mtjump') { const el = $('#mfi-' + d.i); if (el) el.scrollIntoView({ block: 'start', behavior: quiet() ? 'auto' : 'smooth' }); return true; }
   if (d.act === 'mtgo') { mtGo(d.go); return true; }
   if (d.act === 'mtf') { P.filt = d.y === '' && d.w === '' ? {} : Object.assign({}, P.filt, d.y !== undefined ? { y: P.filt.y === d.y ? '' : d.y } : {}, d.w !== undefined ? { who: P.filt.who === d.w ? '' : d.w } : {}); P.n = 30; renderPane(); return true; }
-  if (d.act === 'mtmore') { P.more[d.k] = !P.more[d.k]; renderPane(); return true; }
+  if (d.act === 'mtmore') { const k = d.k, box = () => { const b = [...document.querySelectorAll('#pane [data-act="mtmore"]')].find(x => x.dataset.k === k); return b && (b.closest('dd') ? b.closest('dd').previousElementSibling && b.closest('dd').previousElementSibling.previousElementSibling : b.previousElementSibling); };
+    flipH(box, () => { P.more[k] = !P.more[k]; renderPane(); }); return true; }
   if (d.act === 'mtnext') { P.n = (P.n || 30) + 30; renderPane(); return true; }
   if (P.id === 'att' && (whyCan() || d.act === 'attws') && whyClick(t, d)) return true;   // 안 오심 사유(1202-2 ④ — 정하기는 HB 만 · 알약 켜고 끄기는 교역자도, 1204 ②)
   if (d.act === 'attp') { const el = $('#pane'); P.top = el ? el.scrollTop : 0; P.who = d.attp; renderPane(); if (el) el.scrollTop = 0; return true; }   // 사람 판(같은 판이 바뀜 — × 는 목록으로)
@@ -8944,7 +8999,7 @@ function whyAdd() { const el = $('#atw-new'); if (!el) return; const r = whyKind
 function whyRen(id, val) { const r = whyKindRen(whyDoc(), id, val, Date.now()); if (!r.ok) { toast(r.why); return renderPane(); } if (r.same) return; whySave(r.doc, "사유 이름을 고쳤습니다\n" + whyName(val)); }
 function whyDel(id) {
   const w = whyNorm(whyDoc()), k = w.kinds.find(x => x.id === id); if (!k) return; const r = whyKindDel(w, id, Date.now());
-  if (r.n && !confirm("'" + k.n + "' 사유를 지울까요?\n이 사유를 정한 " + r.n + "명은 '오래 안 오시는 분' 으로 돌아갑니다.")) return;
+  if (r.n && !sure('whydel', "'" + k.n + "' 사유를 지울까요?\n이 사유를 정한 " + r.n + "명은 '오래 안 오시는 분' 으로 돌아갑니다.", () => whyDel(id), '지우기', true)) return;
   whySave(r.doc, "'" + k.n + "' 사유를 지웠습니다" + (r.n ? '\n' + r.n + "명은 '오래 안 오시는 분' 으로" : ''));
 }
 // 손잡이로 끌어 놓은 뒤(mgInit 의 up) — 옮긴 사유와 놓인 자리
@@ -9095,12 +9150,14 @@ function alertPanel(wide) {
   const CATS = ALERT_CATS.filter(c => !isStaff() || c[0] !== 'bd'), HINT = isStaff() ? AL_HINT_ST : AL_HINT;   // 분당 빈 자리는 HB 몫 (1117-Z 2c)
   const cat = CATS.some(c => c[0] === S.acat) ? S.acat : n.urgent ? 'urgent' : (CATS.find(c => n[c[0]]) || CATS[0])[0]; S.alCat = cat;
   const chips = CATS.map(([k, l]) => `<button class="achip c-${k}${n[k] ? '' : ' zero'}" role="tab" aria-selected="${k === cat}" data-acat="${k}">${l}<i>${n[k]}</i></button>`).join('');
-  const rows = A.items.filter(x => x.cat === cat).map(x => { const k = S.al.push(x) - 1, tone = cat === 'urgent' ? ' red' : cat === 'chk' ? ' warn' : '';
+  const rows = A.items.filter(x => x.cat === cat).map(x => { const k = S.al.push(x) - 1, tone = cat === 'urgent' ? alTone(x.dd) : cat === 'chk' ? ' warn' : '';
     return `<button class="arow${tone}" data-al="${k}" aria-label="${esc(mdOf(x.date) + ' ' + x.main + ', ' + x.go + '(으)로')}"><span class="ad"><b>${mdOf(x.date)}</b><small>${DOWS[dowOf(x.date)]}</small></span>
       <span class="aic" aria-hidden="true">${alIcon(x)}</span><span class="am"><span>${esc(x.main)}</span><small>${esc(alTag(x))}${x.sub ? esc(x.sub) + ' ' : ''}<i>→ ${esc(x.go)}</i></small></span><span class="add">${x.kind === 'batt' && !x.dd ? 'D-Day' : ddText(x.dd)}</span></button>`; }).join('');
   return `<div class="apanel">${head}<div class="achips" role="tablist" aria-label="알림 갈래">${chips}</div><div class="ahint">${HINT[cat]}</div>
     <div class="alist">${rows || '<p class="aempty">이 갈래는 이 기간에 챙길 것이 없습니다.</p>'}</div></div>`;
 }
+// 급함 줄 진하기 3단(1219-1 ③, HB 12/19) — 지났거나 사흘 안 = 진하게 · 2주 안 = 중간 · 그 뒤 = 옅게. 예전엔 D+8 과 D-43 이 같은 붉은색이라 정말 급한 게 안 튀었다.
+function alTone(dd) { return typeof dd !== 'number' || dd <= 3 ? ' red' : dd <= 14 ? ' red mid' : ' red far'; }
 /* 기간 설정 판 (1117-Z 2b, 시안 ② · ③) — 부산 · 분당 따로: 프리셋(내 것 더하기 · 빼기) · 주 슬라이더 · 달력(범위 · 미정 있는 날 점 · 날짜 직접). 바로 계정(ui.al)에 */
 function alSet(patch) { const al = Object.assign({}, UIS.ui.al || {}, patch); saveUi({ al: normAl(al) || {} }); render(); if (S.pane && S.pane.kind === 'alset') renderPane(); }
 function alSetHtml(wide) {
@@ -9305,7 +9362,7 @@ function tdCampusCard(key, X, hero) {
   const P = X[key], e = P.ev, camp = key === 'bd' ? '분당' : '부산', pm = peopleMap(S.book), now = P.state === 'now';
   const when = now ? (P.started ? '예배 중' : '곧 시작') : tdWhenTxt(X.c.today, e.d) + ' · ' + tdDateTxt(e.d);
   const ek = tdKc(e.k), head = `<div class="tdcamp"><i class="dot ${ek}" aria-hidden="true"></i><b>${esc(tdEvLabel(e).replace(/^부산 /, ''))}${e.t ? ' ' + e.t : ''}</b><span class="tdwhen">${esc(when)}</span></div>${tdPrepLine(tdPrepTxt(e.k, e.t))}`;
-  return tdCard(key, key === 'bd' ? 'gent' : 'train', camp + ' · 성도 섬김 · ' + (now ? '지금' : '다음 예배'), head + (key === 'bd' ? tdBdRoster(e, pm) : tdBsRoster(e, X.c.today, X.c.hm)), `data-tdgo="${key}"`, hero, key === 'bd' ? 'sun' : 'bs');
+  return tdCard(key, key === 'bd' ? 'gent' : 'train', camp + ' 성도 섬김', head + (key === 'bd' ? tdBdRoster(e, pm) : tdBsRoster(e, X.c.today, X.c.hm)), `data-tdgo="${key}"`, hero, key === 'bd' ? 'sun' : 'bs');
 }
 function tdRender(X, F) {
   const { f } = F, pm = peopleMap(S.book);   // S.al 은 위 챙길 것 띠(alertPanel)가 채운 것 — 여기서 비우면 지금 페이지 행 누름이 죽는다 (1218 HB 디버그)
@@ -9463,7 +9520,7 @@ function viewWeek() {
     const sep = (t) => `<div class="wsep">${t}</div>`;
     let h = '';
     if (up) {
-      if (past.length) h += `<button class="wpastrow" data-act="wpast" aria-expanded="${!!S.wpast}"><span>지난 날 ${S.wpast ? '' : '접힘'}</span>${past.map(x => `<span class="sep">·</span><span>${esc(x.nm)}</span>`).join('')}<span class="spacer"></span><span>${S.wpast ? '접기 ▴' : '펴기 ▾'}</span></button>${S.wpast ? past.map(x => x.h(x.d)).join('') : ''}`;
+      if (past.length) h += `<button class="wpastrow" data-act="wpast" aria-expanded="${!!S.wpast}"><span>지난 날 ${S.wpast ? '' : '접힘'}</span>${past.map(x => `<span class="sep">·</span><span>${esc(x.nm)}</span>`).join('')}<span class="spacer"></span><span>${S.wpast ? '접기 ▴' : '펴기 ▾'}</span></button><div data-fold="wpast">${S.wpast ? past.map(x => x.h(x.d)).join('') : ''}</div>`;
       h += sep(`<b>오늘 ${mdd(today)}</b>`);
     }
     let wk = '';
@@ -10627,7 +10684,7 @@ function baClick(t, d) {
   if (a === 'bakind' && d.v !== P.k && !baDayOk(P.d, d.v)) { toast(baLabel(d.v) + ' 예배는 ' + (d.v === 'F' ? '금요일' : '주일') + '에만 고를 수 있습니다\n날짜를 먼저 바꿔 주세요'); return true; }
   if (a === 'bakind' || a === 'baday') {
     if (a === 'bakind' && d.v === P.k) return true;
-    if (P.dirty && !confirm('누른 것을 저장하지 않고 넘어갈까요?')) return true;
+    if (P.dirty && !sure('bamove', '누른 것을 저장하지 않고 넘어갈까요?', () => baClick(t, d), '넘어가기')) return true;
     if (a === 'bakind') P.k = d.v; else { const nd = addDays(P.d, +d.v); if (+d.v > 0 && nd > todayYmd()) return true; P.d = nd;   // 앞(다음)으로는 오늘까지만 · 이전(뒤로)은 언제나(앞날로 열린 판에서도 — 1213-8)
        P.k = baKindOf(nd); }
     P.sel = {}; P.dirty = false; P.add = []; P.undo = ''; P.note = undefined; const el = $('#pane'); if (el) el.scrollTop = 0; baEnsure(); return true;
@@ -10647,7 +10704,7 @@ function baClick(t, d) {
 // 저장 — 저장 바로 앞에 그 날짜를 다시 읽어, 그사이 다른 분이 적은 것 위에 **내가 더한 분 · 뺀 분만** 얹는다(통째로 덮지 않음)
 async function baSave(P) {
   if (P.saving) return; const c = baCalc(P); if (!c.add.length && !c.del.length && P.note === undefined) return;
-  if (c.del.length && !confirm('이미 적힌 ' + c.del.length + '명을 이 예배 출석에서 뺄까요?\n' + c.del.map(k => c.done[k]).join(', '))) return;
+  if (c.del.length && !(await askYes('이미 적힌 ' + c.del.length + '명을 이 예배 출석에서 뺄까요?\n' + c.del.map(k => c.done[k]).join(', '), '빼고 저장', true))) return;
   const what = baLabel(P.k) + ' · ' + mdd(P.d), delSt = {}; c.del.forEach(k => { delSt[k] = 'del'; });
   P.saving = true; toast('출석부에 적는 중…');
   try {
@@ -10676,7 +10733,7 @@ async function baSave(P) {
   finally { P.saving = false; }
 }
 async function baUndo(P) {   // 방금 이 판에서 적은 줄 하나만(서버가 같은 사람 · 24시간 · 맞는 줄이 하나일 때만 지움)
-  const id = P.undo; if (!id || P.saving) return; if (!confirm('방금 적은 줄을 출석부에서 지울까요?')) return;
+  const id = P.undo; if (!id || P.saving) return; if (!(await askYes('방금 적은 줄을 출석부에서 지울까요?', '지우기', true))) return;
   P.saving = true;
   try { if (!DEMO) await bafn('/undo', { id }); else BA.st.recs.pop(); P.undo = ''; if (!DEMO) await baLoad(P.d, P.d).catch(() => { }); toast('되돌렸습니다\n방금 적은 줄을 지웠습니다'); }
   catch (e) { toast('되돌리지 못했습니다\n' + (e.message || '')); }
@@ -10730,7 +10787,7 @@ document.addEventListener('pointercancel', baEnd);
 document.addEventListener('contextmenu', e => { if (e.target.closest && e.target.closest('#pane .bkp')) e.preventDefault(); });
 
 function openPane(p) { phClose();
-  closeMenu(); S.pane = p;
+  closeMenu(true); S.pane = p;
   let bg = $('#pane-bg'), el = $('#pane'), fresh = !el;
   // 닫히는 중(아직 안 걷힌 판)에 다시 열면: 닫기 움직임을 멈추고 그 판을 그대로 다시 올린다 — 예전엔 닫기 끝에 새 판까지 지워졌다
   if (el && el.dataset.closing) { delete el.dataset.closing; for (const n of [el, bg]) if (n && n.getAnimations) n.getAnimations().forEach(a => a.cancel()); fresh = true; }
@@ -10750,7 +10807,7 @@ function closePane(o) { phClose(); atInfoClose();
   if (S.pane && S.pane.kind === 'mat' && (S.pane.who || S.pane.whyEd)) { S.pane.who = null; S.pane.whyEd = false; const y = S.pane.top || 0; renderPane(); const p = $('#pane'); if (p) p.scrollTop = y; return; }   // 출석 현황 사람 판 → 목록으로(1201-A)
   if (S.pane && S.pane.kind === 'visit' && S.pane.edit) { if (S.pane.edit.manage) { S.pane.edit.manage = null; return renderPane(); } return closeVEdit(false, o); }
   if (S.pane && S.pane.kind === 'batt') {   // 부산 캠퍼스 출석(1207-3) — 누른 것이 남았으면 묻고, 3-3 에서 왔으면 그 판으로
-    if (S.pane.dirty && !confirm('누른 것을 저장하지 않고 닫을까요?')) return;
+    if (S.pane.dirty && !sure('baclose', '누른 것을 저장하지 않고 닫을까요?', () => closePane(), '닫기')) return;
     if (S.pane.back) { S.pane = S.pane.back; renderPane(); return; } }
   if (S.pane && S.pane.kind === 'batab' && S.pane.back) return baBackGo();   // 표 · 이름 화면(1213-5) — 닫으면 출석 기록 화면 보던 자리로
   if (S.pane && S.pane.kind === 'mat' && S.pane.id === 'att' && S.pane.fromBa) return baBackGo();   // 출석 기록에서 막대로 온 출석 현황(1213-6) — 같은 길   // 부산 출석부 표 · 이름 보기(1213-5) — 닫으면 출석 기록 화면 보던 자리로
@@ -11610,9 +11667,9 @@ function visitClick(t, d) {
   const dd = ed.d, re = () => { renderPane(); return true; };
   if (a === 'vback') { S.pane.direct = false; closeVEdit(false); return true; }   // ‹ = 요약 판으로 (표에서 바로 열었어도)
   if (a && a.startsWith('trvkt')) { if (isStaff()) return true;   // 교통 확인 카톡 글(1214-2) — 관리자만
-    if (a === 'trvkt') { const r = t.getBoundingClientRect(); ed.kt = { step: 'menu', x: r.left, y: r.bottom, y0: r.top }; return re(); }
+    if (a === 'trvkt') { const r = t.getBoundingClientRect(); ed.kt = { step: 'menu', x: r.left, y: r.bottom, y0: r.top }; re(); popIn('#pane .ktmenu', 'top left'); return true; }
     if (a === 'trvktclose') { if (t.closest('.ktmenu') && !t.closest('[data-act="trvktmode"]') && t.dataset.act !== 'trvktclose') return true; ed.kt = null; return re(); }
-    if (a === 'trvktmode') { const b = trvKtBuild(d.v); ed.kt = { step: 'msg', mode: d.v, text: b.text, n: b.n, edit: false }; return re(); }
+    if (a === 'trvktmode') { const b = trvKtBuild(d.v); ed.kt = { step: 'msg', mode: d.v, text: b.text, n: b.n, edit: false }; re(); popIn('#pane .ktpop'); return true; }
     const kt = ed.kt; if (!kt || kt.step !== 'msg') return true;
     const cur = () => { const el = $('#kt-msg'); return el ? el.value : kt.text; };
     if (a === 'trvktedit') { kt.text = cur(); kt.edit = !kt.edit; re(); if (kt.edit) { const el = $('#kt-msg'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } } return true; }
@@ -11925,7 +11982,7 @@ function pvSaveAll() {
 function pvDelBook(vid, id, i) {
   if (isStaff() || !id) return;
   const v = live(S.book.visits).find(x => x.id === vid); if (!v) return closePhotos(true);
-  if (!confirm('이 사진을 부산 일정에서 뺄까요?\n숙소 예약 화면 사진에서 지워집니다.')) return;
+  if (!sure('pvdel', '이 사진을 부산 일정에서 뺄까요?\n숙소 예약 화면 사진에서 지워집니다.', () => pvDelBook(vid, id, i), '빼기', true)) return;
   const next = clone(v); for (const st of next.stay || []) if (st.imgs) { st.imgs = st.imgs.filter(x => x !== id); if (!st.imgs.length) delete st.imgs; }
   put(S.book, 'visits', next, byNow(), Date.now()); saveBook();
   if (!DEMO && FB.user && FB.db && !live(S.book.visits).some(x => visitPics(x).includes(id))) imgDoc(id).delete().catch(() => {});
@@ -12071,6 +12128,7 @@ function phMenu(el) {
   document.body.append(m); const w = m.offsetWidth, h = m.offsetHeight, vw = document.documentElement.clientWidth, vh = innerHeight;
   let y = r.bottom + 6; if (y + h > vh - 8) y = Math.max(8, r.top - h - 6);
   m.style.left = Math.min(Math.max(8, r.left), vw - w - 8) + 'px'; m.style.top = y + 'px';
+  popIn(m, y < r.top ? 'bottom left' : 'top left');   // 1219-1 ⑫
   m.addEventListener('click', e => { if (e.target.closest('a')) setTimeout(phClose, 0); });
 }
 // 바깥을 누르면 닫힘 — 아이폰은 누를 수 없는 곳(글 · 빈 곳)에 click 을 안 보내 pointerdown 으로(HB 11/23 사진: 팝업 밖을 눌러도 안 사라짐)
@@ -12273,7 +12331,7 @@ function ktClick(t, d) {
     P.ked = null; P.kt = id; PREF.kts = id; savePref(); renderPane();
     return toast(`'${n}' 프리셋을 저장했습니다\n` + (isStaff() ? '나만 씁니다' : ed.share ? '교역자분들도 함께 씁니다' : '나만 씁니다(교역자에게 안 보임)')); }
   if (a === 'ktdel') { const ed = P.ked; if (!ed || !ed.id) return; const c = ktItems().find(x => x.id === ed.id); if (!c || !c.own) return;
-    if (!confirm(`'${c.n}' 프리셋을 지울까요?` + (c.base ? '\n기본 프리셋은 지우면 다시 살릴 수 없습니다.' : ''))) return;
+    if (!sure('ktdel', `'${c.n}' 프리셋을 지울까요?` + (c.base ? '\n기본 프리셋은 지우면 다시 살릴 수 없습니다.' : ''), () => ktClick(t, d), '지우기', true)) return;
     ktWrite(c.id, { del: true, ord: ktOrd(c.id) }); P.ked = null; P.kt = ''; renderPane(); return toast(`'${c.n}' 프리셋을 지웠습니다`); }
 }
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('[data-act="kttok"]')) e.preventDefault(); });   // 칸 단추를 눌러도 틀 칸의 커서 · 키보드가 그대로
@@ -12535,7 +12593,7 @@ function rpClick(t, d) {
   if (d.act === 'rpwadd') { if (ed.when.length < RP_MAX.when) { const last = ed.when[ed.when.length - 1]; ed.when.push(rpWhen(last && last.d === -1 ? { d: 0, t: '07:00', w: last.w } : { d: -1, t: '20:00', w: 'all' })); } renderPane(); return true; }
   if (d.rpwdel !== undefined) { if (ed.when.length > 1) ed.when.splice(+d.rpwdel, 1); renderPane(); return true; }
   if (d.act === 'rptest') { rpTest(ed); return true; }
-  if (d.act === 'rpdel') { if (!confirm(`'${ed.n}' 알림을 지울까요?`)) return true; const list = rpNorm((rpSt() || {}).alerts).filter(y => y.id !== ed.id); P.ed = null; rpSave(list, '알림을 지웠습니다'); return true; }
+  if (d.act === 'rpdel') { if (!sure('rpdel', `'${ed.n}' 알림을 지울까요?`, () => rpClick(t, d), '지우기', true)) return true; const list = rpNorm((rpSt() || {}).alerts).filter(y => y.id !== ed.id); P.ed = null; rpSave(list, '알림을 지웠습니다'); return true; }
   if (d.act === 'rpsave') { const n = ($('#rp-n') || {}).value; if (n !== undefined) ed.n = n;
     const a = rpOne(ed, ed.id), list = rpNorm((rpSt() || {}).alerts), i = list.findIndex(y => y.id === a.id);
     if (i < 0) list.push(a); else list[i] = a; P.ed = null; rpSave(list, `'${a.n}' 알림을 저장했습니다`); return true; }
@@ -12970,8 +13028,8 @@ function svMeHtml(bs, now, cfg, opt) {
       <span class="mtxt"><span class="gchip ${SV_CLS[c.svc] || 'sun'}">${esc(svName(c.svc))}</span><span>${esc(lab)}</span></span><span class="muted tiny">${!past && t < 24 * 60 ? svHm(t) : ''}</span></button>`; };
   const past = groups.filter(ended), next = groups.filter(g => !ended(g));
   const pastBtn = past.length ? `<button class="svpast" data-act="svpast">${S.svpast ? '지난 섬김 접기 ▲' : '지난 섬김 펴기 ▼'}</button>` : '';
-  const shown = (S.svpast ? past : []).concat(next);
-  const rows = pastBtn + shown.map(row).join('');
+  const shown = (S.svpast ? past : []).concat(next), cut = S.svpast ? past.length : 0, rh = shown.map(row);
+  const rows = past.length ? pastBtn + `<div data-fold="svpast">${rh.slice(0, cut).join('')}</div>` + rh.slice(cut).join('') : rh.join('');
   const goSvc = nx.mode !== 'none' ? nx.items[0].svc : groups.length ? groups[0].svc : '';
   return hello + nowLine + card
     + `<div class="svh"><b>${ym === now.date.slice(0, 7) ? '이번 달' : +ym.slice(5) + '월'} 내 섬김</b><button class="txtbtn" data-svboard="${goSvc || '1'}">전체 배치표</button></div>`
@@ -13486,7 +13544,7 @@ async function adsKey() {
 }
 async function adsOff() {
   if (DEMO) return toast('미리보기에서는 연결이 없습니다');
-  if (!confirm('Monday 연결을 끊을까요?\n서버에 맡긴 열쇠를 지웁니다. 교역자들도 광고를 못 보게 됩니다.')) return;
+  if (!(await askYes('Monday 연결을 끊을까요?\n서버에 맡긴 열쇠를 지웁니다. 교역자들도 광고를 못 보게 됩니다.', '연결 끊기', true))) return;
   try { await mfn('/off'); lsSet(ADS_KEY, {}); adsSet({ state: 'need', data: null, bad: false, msg: '' }); toast('Monday 연결을 끊었습니다\n서버에 맡긴 열쇠를 지웠습니다'); }
   catch (e) { toast('끊지 못했습니다\n' + ((e && e.message) || '')); }
 }
@@ -14070,12 +14128,22 @@ async function jnRevoke(uid) {
 const MTAB_NAME = { view: '보기', acct: '계정', dev: '개발' };
 function menuTabs() { return isStaff() || isServe() ? ['view', 'acct'] : ['view', 'acct', 'dev']; }   // 성도(S3)도 보기 · 계정 둘   // 개발(예배팀 받기 · 시트 가져오기 · 버전)은 HB 만
 function mCur() { const t = menuTabs(); return t.includes(S.mtab) ? S.mtab : 'view'; }
-function openMenu() { if ($('#menu')) return; const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = 'menu-bg'; bg.dataset.act = 'close';
+function openMenu() { const old = $('#menu'); if (old && !old.dataset.closing) return; if (old) menuGone();
+  const bg = document.createElement('div'); bg.className = 'sheet-bg'; bg.id = 'menu-bg'; bg.dataset.act = 'close';
   const sh = document.createElement('div'); sh.className = 'sheet'; sh.id = 'menu'; document.body.append(bg, sh);
   // 로그인 전이면 계정 탭부터, 아니면 이 기기에서 마지막에 본 탭
   S.mtab = !DEMO && !FB.user ? 'acct' : menuTabs().includes(PREF.mtab) ? PREF.mtab : 'view';
-  menuSwipe(sh); renderMenu(); }
-function closeMenu() { const a = $('#menu'), b = $('#menu-bg'); if (a) a.remove(); if (b) b.remove(); }
+  menuSwipe(sh); renderMenu();
+  // 1219-1 ⑨: 툭 나타나던 메뉴 — 오른쪽 위(⋯ 자리)에서 살짝 커지며 나타난다
+  if (!quiet() && sh.animate) { sh.animate([{ opacity: 0, transform: 'translateY(-6px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)' }); bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 180 }); } }
+function menuGone() { for (const id of ['menu', 'menu-bg']) { const n = $('#' + id); if (n) { if (n.getAnimations) n.getAnimations().forEach(a => a.cancel()); n.remove(); } } }
+// 닫기: 같은 길로 줄어들며 사라진다(1219-1 ⑨). 판을 여는 길(openPane)이 부르면 바로 걷는다 — 판과 메뉴가 겹쳐 보이지 않게
+function closeMenu(now) { const a = $('#menu'), b = $('#menu-bg'); if (!a && !b) return;
+  if (now || quiet() || !a || !a.animate || a.dataset.closing) return menuGone();
+  a.dataset.closing = '1'; if (b) b.style.pointerEvents = 'none';
+  const an = a.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-6px) scale(.96)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' });
+  if (b) b.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 150, fill: 'forwards' });
+  an.onfinish = () => { if (a.dataset.closing) { a.remove(); if (b) b.remove(); } }; }
 function menuPage(tab) {
   if (tab === 'view') return `<div class="field"><span class="flabel">밝기</span><div class="seg3">${[['', '시스템'], ['light', '라이트'], ['dark', '다크']].map(([k, l]) => `<button data-theme="${k}" aria-pressed="${(PREF.theme || '') === k}">${l}</button>`).join('')}</div></div>
     <div class="field"><span class="flabel">칼라</span><div class="seg3">${[['off', '꺼짐'], ['on', '켜짐']].map(([k, l]) => `<button data-colr="${k}" aria-pressed="${(colorOn() ? 'on' : 'off') === k}">${l}</button>`).join('')}</div></div>
@@ -14202,7 +14270,7 @@ document.addEventListener('click', (e) => {
   if (d.act === 'nowopen') return nowOpen();
   if (S.pane && S.pane.kind === 'mat' && t.closest('#pane') && matClick(t, d)) return;
   if (d.act === 'bview') return bviewGo(d.v);
-  if (d.act === 'mfold') { PREF.mfold = mtFoldFlip(PREF.mfold, d.g); savePref(); return render(); }
+  if (d.act === 'mfold') { const g = d.g; return flipH(() => document.querySelector(`.mgrp[data-mg="${g}"]`), () => { PREF.mfold = mtFoldFlip(PREF.mfold, g); savePref(); render(); }); }
   if (d.act === 'mpill') return mtPillGo(d.id, d.g);
   if (d.act === 'mtsl') return mtSlideBtn(d.id, +d.dir);
   if (d.act === 'mtile') { if (Date.now() - MTSW.drag < 450) return; return mtTileGo(d.id); }
@@ -14288,7 +14356,8 @@ document.addEventListener('click', (e) => {
     const sm = dt.querySelector('summary'), pn = $('#pane'), hd = pn && pn.querySelector('.phead'); if (!sm || !pn) return;
     const lim = (hd ? hd.getBoundingClientRect().bottom : pn.getBoundingClientRect().top) + 8, y = sm.getBoundingClientRect().top;
     if (y < lim) pn.scrollTo({ top: pn.scrollTop - (lim - y), behavior: quiet() ? 'auto' : 'smooth' }); return; }
-  if (d.act === 'admore' && S.pane && S.pane.kind === 'ads') { S.pane.more = Object.assign({}, S.pane.more, { [d.k]: !(S.pane.more || {})[d.k] }); return renderPane(); }
+  if (d.act === 'admore' && S.pane && S.pane.kind === 'ads') { const k = d.k, box = () => { const b = [...document.querySelectorAll('#pane [data-act="admore"]')].find(x => x.dataset.k === k); return b && b.previousElementSibling; };
+    return flipH(box, () => { S.pane.more = Object.assign({}, S.pane.more, { [k]: !(S.pane.more || {})[k] }); renderPane(); }); }
   if (d.act === 'adsback') { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); const bk = S.pane && S.pane.back; if (bk) { S.pane = bk; return renderPane(); } return closePane(); }
   if (d.act === 'mailscan') { closeMenu(); return mailScan(); }   // 메뉴 '개발' 탭에서 (1119-2 I)
   if (d.act === 'gsopen') { closeMenu(); return gsOpen(); }   // 구글 자료 (1121-G G1) — 메뉴 '개발' 탭, HB 만
@@ -14335,7 +14404,8 @@ document.addEventListener('click', (e) => {
   if (d.theme !== undefined && t.closest('#menu')) { PREF.theme = d.theme; savePref(); applyTheme(); return renderMenu(); }
   if (d.colr && t.closest('#menu')) { PREF.color = d.colr === 'on' ? 'on' : 'off'; savePref(); applyTheme(); applyNameStyle(); return renderMenu(); }
   if (d.calf) { PREF.calf = d.calf; savePref(); return render(); }
-  if (d.ext) { S.ext = S.ext || {}; const e = S.ext[d.ext] || { b: 0, a: 0 }; e[d.dir] = Math.max(0, Math.min(6, e[d.dir] + (d.c ? -1 : 1))); S.ext[d.ext] = e; return render(); }
+  if (d.ext) { const key = d.ext, box = () => { const b = [...document.querySelectorAll('[data-ext]')].find(x => x.dataset.ext === key); return b && b.closest('.extbox'); };   // 표 한 주 펴고 접기 — 표 높이 스르륵(1219-1 ⑪)
+    return flipH(box, () => { S.ext = S.ext || {}; const e = S.ext[key] || { b: 0, a: 0 }; e[d.dir] = Math.max(0, Math.min(6, e[d.dir] + (d.c ? -1 : 1))); S.ext[key] = e; render(); }); }
   // 분당 예배위원 열람 (1122-V S2)
   if (d.svv) {
     if (d.svv === 'date' || d.svv === 'svc') { PREF.svv = 'board'; PREF.svbm = d.svv; }   // 날짜별 · 예배별 두 알약(1212-20)
@@ -14353,7 +14423,7 @@ document.addEventListener('click', (e) => {
   if (d.svboard) { S.svc = d.svboard; PREF.svv = 'board'; savePref(); return render(); }
   if (d.act === 'svcfg') { if (svCan()) openPane({ kind: 'svcfg' }); return; }
   if (d.act === 'svcfgsave') return svCfgSave();
-  if (d.act === 'svpast') { S.svpast = !S.svpast; return render(); }   // 지난 섬김 펴기 · 접기 (HB 11/26 C)
+  if (d.act === 'svpast') return foldGo('svpast', !S.svpast, () => { S.svpast = !S.svpast; render(); });   // 지난 섬김 펴기 · 접기 (HB 11/26 C)
   if (d.act === 'svreload') { SVV.err = ''; svvLoad(svvYms(), true); return render(); }
   if (d.me) { S.mine = d.me; S.mwk = null; PREF.me = d.me; savePref(); return render(); }
   if (d.mwk) { S.mwk = S.mwk === d.mwk ? '' : d.mwk; return render(); }
@@ -14440,14 +14510,14 @@ document.addEventListener('click', (e) => {
     const url = URL.createObjectURL(new Blob(['\ufeff' + tx], { type: 'text/csv;charset=utf-8' })); const aEl = document.createElement('a'); aEl.href = url; aEl.download = `${fn}-${S.ym}.csv`; document.body.appendChild(aEl); aEl.click(); aEl.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); return; }
   if (a === 'wlay') { PREF.wlay = d.v === 'c' ? 'c' : 'a'; savePref(); render(); const el = $('#wbody'); if (el && el.animate && !quiet()) el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); return; }
   if (a === 'wmode') { const v = d.v === 'cal' ? 'cal' : 'up'; if (v === S.wm) return; S.wm = v; S.sun = sunOf(todayYmd()); return render(); }   // 슬라이드 · 디졸브 없이 바로 (1119-2 D, HB)   // 다가오는 한 주 ↔ 달력 주 (1119-W)
-  if (a === 'wpast') { S.wpast = !S.wpast; return render(); }
+  if (a === 'wpast') return foldGo('wpast', !S.wpast, () => { S.wpast = !S.wpast; render(); });
   if (a === 'wday') { const ls = [...document.querySelectorAll('#wbody [data-wday]')], el = ls.find(e => e.dataset.wday === d.v) || ls.filter(e => e.dataset.wday > d.v).sort((x, y) => (x.dataset.wday < y.dataset.wday ? -1 : 1))[0];
     if (!el) return toast(mdd(d.v) + '\n맡은 예배가 없습니다');
     el.scrollIntoView({ behavior: quiet() ? 'auto' : 'smooth', block: 'start' });
     if (el.animate && !quiet()) el.animate([{ boxShadow: '0 0 0 2px var(--tx2)' }, { boxShadow: '0 0 0 2px transparent' }], { duration: 1200, delay: 250, easing: 'ease-out' });
     return; }
   if (a === 'wsort') { PREF.wsort = PREF.wsort === 'new' ? 'time' : 'new'; savePref(); return render(); }
-  if (a === 'fold') { PREF.fold = PREF.fold === false; savePref(); return render(); }
+  if (a === 'fold') return flipH(() => $('#panel'), () => { PREF.fold = PREF.fold === false; savePref(); render(); });   // 주일설교 펴기 · 접기 — 표 높이 스르륵(1219-1 ⑪)
   if (a === 'closelb') return closePhotos();
   if (a === 'newvisit') return newVisit(($('#nv-date') || {}).value);
   // '네 예배 같게' 를 누르는 순간 지금 칸의 사람을 네 예배에 넣는다 (예전엔 켜기만 하고 저장은 안 돼 1부만 남았다)
@@ -14511,7 +14581,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Enter' && e.target.id === 'mk-new') { e.preventDefault(); const tg = e.target.value.trim(); if (tg) markApply(m => { if (!m.tags.includes(tg)) m.tags.push(tg); }); }
   if (e.key === 'Enter' && /^(pe-name|pk-txt|mk-note)$/.test(e.target.id)) { e.preventDefault(); e.target.blur(); }
   if (e.key === 'Enter' && (e.target.id === 'fb-pw' || e.target.id === 'fb-em')) fbLogin();
-  if (e.key === 'Escape') { if ($('#lightbox')) return closePhotos(); if ($('#menu')) return closeMenu(); if (S.pane) return closePane(); if (S.alset) { S.alset = null; return render(); } if (S.open) { S.open = null; render(); } }
+  if (e.key === 'Escape') { if ($('#ask')) return askClose(false); if ($('#lightbox')) return closePhotos(); if ($('#menu')) return closeMenu(); if (S.pane) return closePane(); if (S.alset) { S.alset = null; return render(); } if (S.open) { S.open = null; render(); } }
 });
 // 글자 칸을 벗어나면 미뤄 둔 다시 그리기를 한다 (그 사이 계정에서 온 것을 보이게)
 // 글자 칸을 벗어날 때만 다시 그린다(치는 동안 미뤄 둔 계정 갱신). 단추는 아니다 — 다시 그리며 누른 단추가 사라질 때도 focusout 이 와서 한 번 더 그렸다(1117-Z 2 고침)
