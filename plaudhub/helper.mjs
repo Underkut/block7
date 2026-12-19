@@ -28,7 +28,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // h. 26-1212-3 — (1212) 비심방 답 꼴(템플릿 02~09 에서 온 지침)
 // h. 26-1212-4 — (1212) 템플릿 10~15 도 비심방 답 꼴(판단 덩어리 guideKind 가 '[목적]' 첫 줄이면 다음 줄까지 봄) — 판단 덩어리만 새로
 // h. 26-1212-5 — (1212 Codex 리뷰) 알림을 녹음별 줄(chainBy)로 — new → wait → get 이 뒤바뀌지 않게
-export const HELPER_VERSION = 'h. 26-1212-5';
+export const HELPER_VERSION = 'h. 26-1219-1';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -105,6 +105,8 @@ async function loadCore() {
 /* ---------- 명령 돌리기 ---------- */
 // o.input = 표준 입력으로 넘길 글(음성 주소 — 명령 줄에 안 보이게) · o.job = 멈출 때 죽일 일감 · o.onErr = 오류 글 조각마다(전사 진행)
 // o.nice = 작업 우선순위(1128 ④ — 0 보통 ~ 19 가장 낮음, core resPlan). 명령 줄은 그대로 두고 띄운 뒤 낮춘다
+// o.bg = 백그라운드 등급(taskpolicy -b, 12/19 Light) — 띄운 뒤 그 자리에서 눌러 CPU·입출력을 함께 낮춘다. 되돌리기는 taskpolicy -B(관리자 없이 됨)
+function bgSet(pid, on) { try { spawnSync('/usr/sbin/taskpolicy', [on ? '-b' : '-B', '-p', String(pid)]); } catch (_) { } }
 function run(cmd, args, ms, o) {
   o = o || {};
   return new Promise(res => {
@@ -112,6 +114,7 @@ function run(cmd, args, ms, o) {
     let ch; try { ch = spawn(cmd, args, { env: process.env, cwd: HOME }); } catch (e) { return res({ code: -1, out: '', err: String(e.message || e) }); }
     if (o.job) o.job.child = ch;
     if (o.nice > 0 && ch.pid) { try { os.setPriority(ch.pid, o.nice); if (o.job) o.job.nice = o.nice; } catch (_) { } }
+    if (o.bg && ch.pid) { bgSet(ch.pid, true); if (o.job) o.job.bg = true; }
     const tm = setTimeout(() => { if (!done) { try { ch.kill('SIGTERM'); } catch (_) { } } }, ms || 120e3);
     ch.stdout.on('data', d => { out += d; if (out.length > 4e6) out = out.slice(-4e6); });
     ch.stderr.on('data', d => { err += d; if (err.length > 2e5) err = err.slice(-2e5); if (o.onErr) try { o.onErr(String(d)); } catch (_) { } });
@@ -424,8 +427,15 @@ async function stt(J, m, wav, outBase, secs) {
   const bin = whisperBin(); if (!bin) throw new Fail('whisper.cpp 가 없음');
   J.pct = null;
   const P = J.plan || PH.resPlan(PH.RES_DEFAULT, os.cpus().length);   // 전사 힘(1128 ④) — 일꾼 수 · 우선순위 · 시간 제한 배수
-  const r = await runP('stt', { bin, model: modelPath(m), wav, out: outBase, t: P.t }, Math.max(60 * 60e3, secs * 2000 + 30 * 60e3) * P.slow,
-    { job: J, nice: P.nice, onErr: s => { const p = PH.parseProgress(s); if (p != null) J.pct = p; } }); alive(J);
+  const ms = Math.max(60 * 60e3, secs * 2000 + 30 * 60e3) * P.slow;
+  const onErr = s => { const p = PH.parseProgress(s); if (p != null) J.pct = p; };
+  let r = await runP('stt', { bin, model: modelPath(m), wav, out: outBase, t: P.t, gpu: P.gpu }, ms,
+    { job: J, nice: P.nice, bg: P.bg, onErr }); alive(J);
+  if (r.code !== 0 && P.gpu === false && /unknown|unrecognized|invalid/i.test(r.err || '')) {   // 옛 whisper 판이 --no-gpu 를 모르면 GPU 켜고 다시(백그라운드 등급은 그대로)
+    log('whisper 가 --no-gpu 를 몰라 GPU 로 다시', J.id);
+    r = await runP('stt', { bin, model: modelPath(m), wav, out: outBase, t: P.t, gpu: true }, ms,
+      { job: J, nice: P.nice, bg: P.bg, onErr }); alive(J);
+  }
   if (r.code !== 0) throw new Fail('전사 실패 (whisper ' + r.code + ')');
   let text = ''; try { text = fs.readFileSync(outBase + '.txt', 'utf8'); } catch (_) { }
   text = PH.cleanText(text); if (!text) throw new Fail('전사 글이 비었음');
@@ -805,13 +815,14 @@ async function draftOne(id, ver, settings, job) {
   }
 }
 
-// (1128 ④) 하던 전사 중에 HB 가 전사 힘을 바꾸면: 우선순위만 그 자리에서 따라감(일꾼 수는 다음 녹음부터).
-//   우선순위를 다시 올리는 것(Light → Power)은 Mac 이 관리자에게만 허락해 그대로 둔다 — 다음 녹음부터 온전히
+// (1128 ④ · 12/19) 하던 전사 중에 HB 가 전사 힘을 바꾸면: 우선순위와 백그라운드 등급(taskpolicy)은 그 자리에서 따라감(일꾼 수·GPU 는 다음 녹음부터).
+//   우선순위를 다시 올리는 것(Light → Power)은 Mac 이 관리자에게만 허락해 그대로 두지만, 백그라운드 등급 되돌리기(-B)는 관리자 없이 된다
 function renice(settings) {
   const J = st.job; if (!J || !J.child || !J.child.pid) return;
   const lv = PH.resOf(settings, st.mac); if (lv === J.lv) return;
   const P = PH.resPlan(lv, os.cpus().length); J.lv = lv; J.plan = Object.assign({}, J.plan || {}, { nice: P.nice, slow: Math.max((J.plan || {}).slow || 1, P.slow) });
   if (P.nice > (J.nice || 0)) { try { os.setPriority(J.child.pid, P.nice); J.nice = P.nice; } catch (_) { } }
+  if (!!P.bg !== !!J.bg) { bgSet(J.child.pid, !!P.bg); J.bg = !!P.bg; }
   log('전사 힘 바뀜', J.id, PH.resLabel(lv));
 }
 // (1204) 설정 문서는 3분마다(예전 30초) — 요청을 처리한 뒤엔 바로. 못 읽으면 지난 것을 쓴다(빈 설정으로 '자동 전사 켜짐' 이 되지 않게)

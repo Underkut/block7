@@ -769,19 +769,23 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㉛ Mac 마다 · 적힌 것이 없거나 모르는 값이면 Power(지금까지와 같음)', [A.resOf(S2, '사무실'), A.resOf(S2, '서재'), A.resOf(S2, '집'), A.resOf(S2, '이상'), A.resOf(S2, '없음'), A.resOf({}, '집'), A.resOf({ res: ['light'] }, '0'), A.RES_DEFAULT],
     ['light', 'mid', 'power', 'power', 'power', 'power', 'power', 'power']);
   sc.eq('㉛ Power = whisper 기본값 min(4, 코어) 그대로 · 우선순위 보통 · 시간 제한 그대로', [J(A.resPlan('power', 8)), J(A.resPlan('power', 2)), J(A.resPlan('power', 0)), J(A.resPlan('x', 10))],
-    [{ t: 4, nice: 0, slow: 1 }, { t: 2, nice: 0, slow: 1 }, { t: 1, nice: 0, slow: 1 }, { t: 4, nice: 0, slow: 1 }]);
-  sc.eq('㉛ Middle = 일꾼 절반 · 우선순위 10 · 시간 제한 2배 / Light = 일꾼 하나 · 우선순위 19(가장 낮음) · 4배', [J(A.resPlan('mid', 8)), J(A.resPlan('mid', 1)), J(A.resPlan('light', 10))],
-    [{ t: 2, nice: 10, slow: 2 }, { t: 1, nice: 10, slow: 2 }, { t: 1, nice: 19, slow: 4 }]);
-  sc.eq('㉛ 전사 명령에 일꾼 수(-t) · 이상한 수는 멈춤', [A.pipeArgv('stt', { bin: 'whisper-cli', model: 'm', wav: 'w', out: 'o', t: 1 }).join(' ').includes('-mc 0 -t 1 -f w'),
-    ...[0, 65, 1.5, 'x', undefined].map(t => { try { A.pipeArgv('stt', { bin: 'whisper-cli', model: 'm', wav: 'w', out: 'o', t }); return 'ran'; } catch (_) { return 'no'; } })], [true, 'no', 'no', 'no', 'no', 'no']);
+    [{ t: 4, nice: 0, slow: 1, gpu: true, bg: false }, { t: 2, nice: 0, slow: 1, gpu: true, bg: false }, { t: 1, nice: 0, slow: 1, gpu: true, bg: false }, { t: 4, nice: 0, slow: 1, gpu: true, bg: false }]);
+  sc.eq('㉛ Middle = 일꾼 절반 · 우선순위 10 · 시간 제한 2배 · GPU 켬 / Light = 일꾼 하나 · 우선순위 19(가장 낮음) · 4배 · GPU 끔 · 백그라운드 등급(12/19 — 일꾼만 줄이면 GPU 가 문서 작업을 버벅이게 함)', [J(A.resPlan('mid', 8)), J(A.resPlan('mid', 1)), J(A.resPlan('light', 10))],
+    [{ t: 2, nice: 10, slow: 2, gpu: true, bg: false }, { t: 1, nice: 10, slow: 2, gpu: true, bg: false }, { t: 1, nice: 19, slow: 4, gpu: false, bg: true }]);
+  sc.eq('㉛ 전사 명령에 일꾼 수(-t) · Light(gpu:false)만 --no-gpu · 이상한 수는 멈춤', [A.pipeArgv('stt', { bin: 'whisper-cli', model: 'm', wav: 'w', out: 'o', t: 1 }).join(' ').includes('-mc 0 -t 1 -f w'),
+    A.pipeArgv('stt', { bin: 'whisper-cli', model: 'm', wav: 'w', out: 'o', t: 1, gpu: false }).join(' ').includes('-t 1 --no-gpu -f w'),
+    A.pipeArgv('stt', { bin: 'whisper-cli', model: 'm', wav: 'w', out: 'o', t: 4, gpu: true }).join(' ').includes('--no-gpu'),
+    ...[0, 65, 1.5, 'x', undefined].map(t => { try { A.pipeArgv('stt', { bin: 'whisper-cli', model: 'm', wav: 'w', out: 'o', t }); return 'ran'; } catch (_) { return 'no'; } })], [true, true, false, 'no', 'no', 'no', 'no', 'no']);
   sc.eq('㉛ 하는 일 글: Power 는 예전 그대로 · 나머지는 단계 이름을 붙임(진행 · 남은 시간 읽기는 그대로)', [A.workLabel({ kind: 'job', step: 'stt', t0: 1, pct: 40 }, 5 * 60e3), A.workLabel({ kind: 'job', step: 'stt', t0: 1, pct: 40, lv: 'light' }, 5 * 60e3), J(A.sttInfo(A.workLabel({ kind: 'job', step: 'stt', t0: 1, pct: 40, lv: 'mid' }, 5 * 60e3)))],
     ['전사 중 5분째 (40%)', '전사 중 5분째 (40%) · Light', { min: 5, pct: 40, left: 7 }]);
   const HELPER = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8');
-  sc.eq('㉛ 도우미: 단계는 core resOf · resPlan 으로(두 벌 아님) · 일꾼 수는 PIPE 의 -t 로 · 우선순위는 띄운 뒤 os.setPriority(명령 글 그대로) · nice · taskpolicy 명령 없음',
+  sc.eq('㉛ 도우미: 단계는 core resOf · resPlan 으로(두 벌 아님) · 일꾼 수·GPU 는 PIPE 로 · 우선순위는 띄운 뒤 os.setPriority · Light 는 taskpolicy 백그라운드 등급 · 옛 whisper 가 --no-gpu 모르면 GPU 로 다시',
     [/lv = PH\.resOf\(settings, st\.mac\), J = st\.job = \{ kind: 'job'[^\n]*plan: PH\.resPlan\(lv, os\.cpus\(\)\.length\)/.test(HELPER), /lv = PH\.resOf\(settings, st\.mac\), J = st\.job = \{ kind: 'test'/.test(HELPER),
-      /runP\('stt', \{ bin, model: modelPath\(m\), wav, out: outBase, t: P\.t \}, [^\n]*\* P\.slow/.test(HELPER), /nice: P\.nice, onErr/.test(HELPER), /if \(o\.nice > 0 && ch\.pid\) \{ try \{ os\.setPriority\(ch\.pid, o\.nice\)/.test(HELPER),
-      /['"](nice|renice|taskpolicy)['"]/.test(HELPER), /function resPlan|function resOf/.test(HELPER)], [true, true, true, true, true, false, false]);
-  sc.eq('㉛ 도우미: 하던 전사 중 바꾸면 우선순위만 낮춤(올리기는 하지 않음 — Mac 이 관리자에게만 허락)', [/renice\(settings\);/.test(HELPER), /if \(P\.nice > \(J\.nice \|\| 0\)\) \{ try \{ os\.setPriority\(J\.child\.pid, P\.nice\)/.test(HELPER)], [true, true]);
+      /runP\('stt', \{ bin, model: modelPath\(m\), wav, out: outBase, t: P\.t, gpu: P\.gpu \}/.test(HELPER), /nice: P\.nice, bg: P\.bg, onErr/.test(HELPER), /if \(o\.nice > 0 && ch\.pid\) \{ try \{ os\.setPriority\(ch\.pid, o\.nice\)/.test(HELPER),
+      /spawnSync\('\/usr\/sbin\/taskpolicy', \[on \? '-b' : '-B', '-p', String\(pid\)\]\)/.test(HELPER), /P\.gpu === false && \/unknown\|unrecognized\|invalid\/i\.test\(r\.err/.test(HELPER),
+      /function resPlan|function resOf/.test(HELPER)], [true, true, true, true, true, true, true, false]);
+  sc.eq('㉛ 도우미: 하던 전사 중 바꾸면 우선순위 낮춤 + 백그라운드 등급 그 자리에서 켜고 끔(우선순위 올리기는 하지 않음 — Mac 이 관리자에게만 허락)', [/renice\(settings\);/.test(HELPER), /if \(P\.nice > \(J\.nice \|\| 0\)\) \{ try \{ os\.setPriority\(J\.child\.pid, P\.nice\)/.test(HELPER),
+    /if \(!!P\.bg !== !!J\.bg\) \{ bgSet\(J\.child\.pid, !!P\.bg\); J\.bg = !!P\.bg; \}/.test(HELPER)], [true, true, true]);
   sc.eq('㉛ 계기판: Mac 카드에 세 단계 세그먼트 · 저장은 Mac 마다 merge(다른 Mac 값 그대로)', [/data-act="res" data-mac="/.test(HTML), /if \(patch\.res\) next\.res = Object\.assign\(\{\}, raw\.res \|\| \{\}, patch\.res\)/.test(HTML), /saveSettings\(\{ res: \{ \[mac\]: k \} \}\)/.test(HTML)], [true, true, true]);
 }
 // ㉒ (P3b) 잠근 사본
@@ -961,7 +965,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㊳ 도우미: 비심방이면 심방 규격(pkValidate · 불러오기)을 안 쓰고 plainCheck · kind 를 잠근 초안에 적음', [/const plain = PH\.guideKind\(guide\) === 'plain'/.test(dO), /plain \? null : st\.CARE/.test(dO), /plain \? PH\.plainCheck\(p\.md\) : care\.pkValidate\(p\.packet\)/.test(dO), /kind: plain \? 'plain' : 'care'/.test(dO)], [true, true, true, true]);
   const dA = /async function drApprove[\s\S]*?\n}\n/.exec(HTML)[0];
   sc.eq('㊳ 계기판: 비심방 초안은 승인 단추 없음 · 승인 함수도 시트 앞에서 막음 · 이유 글', [/D\.kind !== 'plain' \? '<button class="btn" data-act="drok"/.test(HTML), dA.indexOf("D.kind === 'plain'") > 0 && dA.indexOf("D.kind === 'plain'") < dA.indexOf('gToken()'), /심방 기록이 아닌 요약\(템플릿 답 꼴\)이라 심방 노트 대기함에는 보내지 않습니다/.test(HTML)], [true, true, true]);
-  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1212-5)', A.HELPER_LATEST, 'h. 26-1212-5');
+  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1219-1)', A.HELPER_LATEST, 'h. 26-1219-1');
 }
 // ㊴ (1212) 템플릿 10~15 — 15종 · 이름 번호 · 10~15 도 비심방 · '[목적]' 첫 줄 표지 · 직접 쓴 지침은 그대로 심방
 {
@@ -1018,7 +1022,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   await Promise.all([send('new', 'r1', 40), send('wait', 'r1', 1), send('get', 'r1', 1), send('get', 'r2', 1)]);
   sc.eq('㊶ 같은 녹음은 new → wait → get 차례 · 다른 녹음은 먼저 갈 수 있음', [out.filter(x => /r1/.test(x)).join(), out.indexOf('get:r2') < out.indexOf('new:r1')], ['new:r1,wait:r1,get:r1', true]);
   const hp = require('fs').readFileSync(require('path').join(__dirname, '..', 'plaudhub', 'helper.mjs'), 'utf8'), ix = require('fs').readFileSync(require('path').join(__dirname, '..', 'plaudhub', 'index.html'), 'utf8');
-  sc.eq('㊶ 배선 — 도우미 pushSend 가 녹음별 줄 · 계기판 kwTplSet 이 줄 · 도우미 판 올림', [/PH\.chainBy\(pushQ, id,/.test(hp), /Promise\.resolve\(p\)\.then/.test(hp), /chainBy\(KWQ, 'tpl'/.test(ix), /HELPER_VERSION = 'h\. 26-1212-5'/.test(hp) && /HELPER_LATEST = 'h\. 26-1212-5'/.test(ix)], [true, false, true, true]);
+  sc.eq('㊶ 배선 — 도우미 pushSend 가 녹음별 줄 · 계기판 kwTplSet 이 줄 · 도우미 판 올림', [/PH\.chainBy\(pushQ, id,/.test(hp), /Promise\.resolve\(p\)\.then/.test(hp), /chainBy\(KWQ, 'tpl'/.test(ix), /HELPER_VERSION = 'h\. 26-1219-1'/.test(hp) && /HELPER_LATEST = 'h\. 26-1219-1'/.test(ix)], [true, false, true, true]);
 }
 
 sc.done();
