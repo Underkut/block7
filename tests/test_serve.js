@@ -394,7 +394,7 @@ function svB0() { return Object.values(bd('2026-11', [cell('2026-11-22', '1', 'c
   // 화면 — 부산은 읽기만(시트 사본) · 새 저장 칸 없음 · 설정 단추는 분당에서만
   const v3 = HTML.slice(HTML.indexOf('/* 분당 · 부산 (1130 ③-B, HB 12/1) — 무엇을 보나'), HTML.indexOf('/* ---------- 구글 자료 (1121-G G1'));
   sc.eq('⑳ 화면: 부산 자료는 gsData(시트 사본)에서 · 계정 쓰기 새로 없음 · 부산이면 설정 단추 없음 · 설정 읽기만 함께(svvLoad([]))',
-    [/gsData\(kind\)/.test(v3), (v3.match(/\.(set|update|delete|add)\(/g) || []).length, /svCan\(\) && !bsn \? '<button class="txtbtn" data-act="svcfg">/.test(v3), /svvLoad\(bsn \? \[\] : svvYms\(\)\)/.test(v3)], [true, 1, true, true]);
+    [/gsData\(kind\)/.test(v3), (v3.match(/\.(set|update|delete|add)\(/g) || []).length, /svCan\(\) && !bsn \? `<button class="svic" data-act="svcfg"/.test(v3), /svvLoad\(bsn \? \[\] : svvYms\(\)\)/.test(v3)], [true, 1, true, true]);
 }
 
 // ㉑ 1130 ③-B2 — 캠퍼스 신청. 이름은 지어낸 것

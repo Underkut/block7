@@ -5328,6 +5328,20 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /sure\('bamove', '누른 것을 저장하지 않고 넘어갈까요\?', \(\) => baClick\(t, d\)/.test(HTML), /sure\('baclose', '누른 것을 저장하지 않고 닫을까요\?', \(\) => closePane\(\)/.test(HTML),
      /await askYes\('방금 적은 줄을 출석부에서 지울까요\?'/.test(HTML), /if \(\$\('#ask'\)\) return askClose\(false\);/.test(HTML)],
     [false, true, true, true, true, true, true]);
+  // 1219-R 2단계 — 시안 적용 (HB 12/19 '모두 적용')
+  sc.eq('(1219-2 ②) 폰 챙길 것은 처음 접힌 한 줄(PREF.afoldP · 없으면 접힘) · 넓은 기둥은 예전 PREF.afold · 알림 꺼짐 띠는 작은 한 줄(notion 그대로)',
+    [/function alFolded\(wide\) \{ return wide \? !!PREF\.afold : PREF\.afoldP !== false; \}/.test(HTML), /fold = alFolded\(wide\);/.test(HTML),
+     /PREF\.afoldP = !alFolded\(false\); savePref\(\);/.test(HTML), /<div class="ntb slim">/.test(HTML) && /data-act="notion"/.test(HTML)],
+    [true, true, true, true]);
+  sc.eq('(1219-2 ⑮ ⑰) 부산 지금 카드 = 분당과 같은 줄(tdBsRows · tdnr) · 큰 판(nowPpl)은 부산 지금 화면 그대로 · 주간 보기 스위치가 띠 위',
+    [/return x \? tdBsRows\(nowSvcOf\(/.test(HTML), /function tdBsRows\(svc\)/.test(HTML), /function nowPpl\(svc\)/.test(HTML),
+     /return `<div class="nav wnav">[^\n]*\n[^\n]*\n  \$\{topBanner\(gsBandNextHtml\(\)\)\}/.test(HTML)],
+    [true, true, true, true]);
+  sc.eq('(1219-2 ⑲ ⑳ ㉒) 예배위원 보기 스위치(svseg) + 카톡 글 · 설정 아이콘(svic) · 설명 글 없음 / 불가 체크 한 카드(nobcard · nobopen · nobst) / 판 ‹ 없음 · 안내 글 없음',
+    [/<div class="svseg" role="group" aria-label="보는 방식">/.test(HTML), /class="svic" data-svv="kt"/.test(HTML), /class="svic" data-act="svcfg"/.test(HTML), /줄 = 역할\$\{opt\.team/.test(HTML),
+     /<section class="nobcard">/.test(HTML), /data-act="nobopen" data-nobmode="\$\{k\}">체크하기/.test(HTML), /class="nobwait" data-act="nobst"/.test(HTML),
+     /aria-label="요약으로">‹/.test(HTML), /저장을 눌러야 저장됩니다<\/span>/.test(HTML)],
+    [true, true, true, false, true, true, true, false, false]);
 }
 
 sc.done();
