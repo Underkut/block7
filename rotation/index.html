@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1219-2 — 레이아웃 시안 적용(2단계) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1219-3 — 부산 불가 체크 카드 모양 바로잡기 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -772,11 +772,11 @@ table.tsheet td.wsm button,table.grid td.wsm button{outline:1px dashed var(--war
 .ntb>div{flex:1;min-width:0}.ntb b{font-weight:600;display:block}.ntb small{color:var(--tx2);font-size:12px}
 .ntgo{flex:none;background:var(--tx);color:var(--bg);border-radius:9px;padding:6px 11px;font-size:13px;font-weight:500}
 .nobcard{background:var(--paper);border-radius:16px;padding:14px 16px;margin:0 0 12px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}   /* 1219-2 ⑳ 불가 체크 한 카드 */
-.nobh{font-size:16px;font-weight:600}
-.nobrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
-.nobt b{display:block;font-size:15px;font-weight:600}.nobt small{display:block;font-size:13px;color:var(--tx2);line-height:1.4}
-.nobrow .ntgo{min-height:40px;padding:0 14px;border-radius:11px;font-size:14px}
-.nobp{grid-column:1/-1;display:flex;align-items:center;gap:8px}.nobbar{flex:1;height:6px;border-radius:3px;background:var(--s2);overflow:hidden}.nobbar i{display:block;height:100%;background:var(--bs);border-radius:3px}.nobn{font-size:13px;color:var(--tx2);white-space:nowrap}
+.nbkh{font-size:16px;font-weight:600}
+.nbkrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.nbkt b{display:block;font-size:15px;font-weight:600}.nbkt small{display:block;font-size:13px;color:var(--tx2);line-height:1.4}
+.nbkrow .ntgo{min-height:40px;padding:0 14px;border-radius:11px;font-size:14px}
+.nbkp{grid-column:1/-1;display:flex;align-items:center;gap:8px}.nbkbar{flex:1;height:6px;border-radius:3px;background:var(--s2);overflow:hidden}.nbkbar i{display:block;height:100%;background:var(--bs);border-radius:3px}.nbkn{font-size:13px;color:var(--tx2);white-space:nowrap}
 .nobwait{align-self:flex-start;font-size:13px;color:var(--tx2);min-height:32px}
 .nobsum,.nobgo{display:block;width:100%;text-align:left;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--s1);font-size:13px;line-height:1.4}
 .nobsum b,.nobgo b{display:block;font-weight:600}.nobsum small,.nobgo small{color:var(--tx2);font-size:12px}
@@ -1738,7 +1738,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1219-2';
+const APP_VERSION = 'v. 26-1219-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -10488,14 +10488,14 @@ function nobBandHtml() {
   const today = todayYmd(), pid = selfPid(), b = nobBand(S.book, pid, today), g = pnoBand(S.book, pid, today), hb = !isStaff();
   const A = hb ? nobStatus(S.book, today) : null, pt = nobTarget(today), G = hb ? pnoStatus(S.book, pt, today) : null, gOn = !!(G && G.total && today >= G.open && today <= addDays(G.due, 7));
   const aOpen = !!(A && A.total && A.done < A.total), gOpen = gOn && G.done < G.total;
-  const bar = (done, total) => `<div class="nobbar"><i style="width:${Math.round(done / total * 100)}%"></i></div><span class="nobn">${done} / ${total}명</span>`;
-  const row = (k, title, sub, mine, st) => `<div class="nobrow"><div class="nobt"><b>${title}</b><small>${sub}</small></div>${mine ? `<button class="ntgo" data-act="nobopen" data-nobmode="${k}">체크하기</button>` : ''}${st ? `<div class="nobp">${bar(st.done, st.total)}</div>` : ''}</div>`;
+  const bar = (done, total) => `<div class="nbkbar"><i style="width:${Math.round(done / total * 100)}%"></i></div><span class="nbkn">${done} / ${total}명</span>`;
+  const row = (k, title, sub, mine, st) => `<div class="nbkrow"><div class="nbkt"><b>${title}</b><small>${sub}</small></div>${mine ? `<button class="ntgo" data-act="nobopen" data-nobmode="${k}">체크하기</button>` : ''}${st ? `<div class="nbkp">${bar(st.done, st.total)}</div>` : ''}</div>`;
   const rows = [];
   if (b || aOpen) { const to = b ? b.to : A.to; rows.push(row('bs', `부산 일정 · ${dmd(to)}까지`, b ? (b.late ? '월요일이 지났지만 지금 적으셔도 HB 께 보입니다' : '오늘까지 · 없으면 체크 완료만') : '내 체크는 마쳤습니다', !!b, aOpen ? A : null)); }
   if (g || gOpen) { const ym = g ? g.ym : pt; rows.push(row('pg', `${+ym.slice(5)}월 분당 자리`, g ? `마감 ${mdd(g.due)} · 없으면 체크 완료만` : '내 체크는 마쳤습니다', !!g, gOpen ? G : null)); }
   if (!rows.length) return '';
   const wait = hb ? [...new Set((aOpen ? A.rows : []).concat(gOpen ? G.rows : []).filter(r => r.st !== 'done').map(r => r.p.name))] : [];
-  return `<section class="nobcard"><b class="nobh">불가한 날 체크</b>${rows.join('')}${wait.length ? `<button class="nobwait" data-act="nobst">아직 안 하신 분 ${wait.length}명 <span aria-hidden="true">›</span></button>` : ''}</section>`;
+  return `<section class="nobcard"><b class="nbkh">불가한 날 체크</b>${rows.join('')}${wait.length ? `<button class="nobwait" data-act="nobst">아직 안 하신 분 ${wait.length}명 <span aria-hidden="true">›</span></button>` : ''}</section>`;
 }
 function personApply(pid, fn) { const p = S.book.people.find(x => x.id === pid); if (!p) return; const np = JSON.parse(JSON.stringify(p)); fn(np); put(S.book, 'people', np, byNow(), Date.now()); saveBook(); render(); }
 function addPerson(lay) {
