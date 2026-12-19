@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1219-1 — 레이아웃 · 전환 다듬기 1단계 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1219-2 — 레이아웃 시안 적용(2단계) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -166,7 +166,7 @@ html.va-on .pane{max-height:min(82vh,calc(100% - env(safe-area-inset-top,0px) - 
 .tdmore{width:100%;text-align:left;padding:8px 14px 10px;font-size:12.5px;color:var(--tx2);border-top:1px solid var(--line)}
 .tdprep{display:block;padding:0 14px 6px;color:var(--tx3);font-size:12.5px;font-variant-numeric:tabular-nums}.tdbig .tdprep{padding:0;margin-top:-2px}
 .tdnote{margin:0;padding:6px 14px 12px;color:var(--tx2);font-size:13.5px}
-.tdnr{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;font-size:16px}.tdnr small{color:var(--tx3);font-size:12px;min-width:28px}.tdnr i{font-style:normal;color:var(--tx3);font-size:12px}
+.tdnr{display:grid;grid-template-columns:92px minmax(0,1fr);gap:4px 12px;align-items:baseline;font-size:16px;padding-block:3px}.tdnr small{color:var(--tx2);font-size:13px;min-width:28px}   /* 1219-2 ⑮ ⑥: 분당 · 부산 같은 줄 모양, 이름표 13 · 이름 16 */.tdnr i{font-style:normal;color:var(--tx3);font-size:12px}
 .tdc .nppl{margin:0}.tdc .banner.gsband{margin:6px 14px 10px;width:calc(100% - 28px)}
 .tdc{--kc:var(--tx2)}.tdc.kc-sun{--kc:var(--sun)}.tdc.kc-bs{--kc:var(--bs)}.tdc.kc-fri{--kc:var(--fri)}.tdc.kc-wed{--kc:var(--wed)}.tdc.kc-tue{--kc:var(--tue)}.tdc.kc-ll{--kc:var(--ll)}.tdc.kc-sp{--kc:var(--sp)}   /* 카드 색 = 기존 예배 · 캠퍼스 변수(칼라 꺼짐이면 네이비 한 톤 + 점 모양) */
 .tdc[class*="kc-"].hero{box-shadow:inset 0 3px 0 var(--kc)}.tdc[class*="kc-"] .tdwhen,.tdc[class*="kc-"] .tdsub{color:var(--kc)}
@@ -511,6 +511,7 @@ table.grid tr:last-child td{border-bottom:0}
 .vrow b{font-weight:500}
 .vrow.brief{grid-template-columns:40px 30px 44px 44px clamp(68px,17vw,108px) minmax(0,1fr) clamp(76px,23vw,168px);align-items:center;gap:0 5px;padding:10px 2px;font-size:13.5px;line-height:1.4}   /* 간략히 한 줄 (1119-2 J → 1218 HB 열 맞춤: 날짜·인도·빨강 좌, 요일·이름·머무는 요일 중앙, 숙소 우) */
 .vrow.brief>span{min-width:0;white-space:nowrap}
+.vrow.brief>.vb-service,.vrow.brief>.vb-note{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}   /* 1219-2 ⑳ 긴 글은 '…' 대신 두 줄까지 */
 .vb-date{text-align:left;font-weight:500;font-variant-numeric:tabular-nums}
 .vb-day,.vb-name,.vb-stay{text-align:center}
 .vb-day{color:var(--tx3);font-size:12.5px}.vb-day.x{color:var(--bz-day)}
@@ -707,6 +708,14 @@ table.tsheet td.wsm button,table.grid td.wsm button{outline:1px dashed var(--war
 .stepper b{min-width:64px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
 .frow{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .frow > .flabel{min-width:52px}
+/* 1219-2 ㉒(HB 12/19 시안): 판 안 — 항목 이름은 모두 위 · 알약은 테두리 없는 회색 바탕(고르면 진하게) */
+.pane .frow > .flabel{flex-basis:100%;min-width:0;margin-bottom:2px}
+.pane .flabel,.pane .field > label{font-size:13px;color:var(--tx2)}
+.pane .seg3{gap:6px}
+.pane .seg3 button,.pane .tg{border-color:transparent;background:var(--s1);color:var(--tx);border-radius:999px;min-height:36px;padding:0 14px;font-size:14px}
+.pane .tg.sm{min-height:30px;padding:0 11px;font-size:13px}
+.pane .seg3 button[aria-pressed="true"],.pane .tg[aria-pressed="true"]{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.pane .tg.bsr[aria-pressed="true"]{background:var(--bs);border-color:var(--bs);color:var(--on)} .pane .tg.spmore{background:none;border-color:var(--line2);color:var(--tx3)}
 .thumbs{display:flex;flex-wrap:wrap;gap:6px}
 .thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
 .thumbs .addimg{width:56px;height:56px;border:1px dashed var(--line2);border-radius:8px;color:var(--tx3);font-size:12px}
@@ -759,8 +768,16 @@ table.tsheet td.wsm button,table.grid td.wsm button{outline:1px dashed var(--war
 .bscol.anim{overflow:hidden}
 @media (prefers-reduced-motion:reduce){.bspill{transition:none}}
 .ntb{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--warn-soft);font-size:13px;line-height:1.4}
+.ntb.slim{background:none;padding:0 4px;margin:0 0 6px;color:var(--tx2);min-height:40px} .ntb.slim .vpi{width:16px;height:16px} .ntb.slim .ntgo{background:none;color:var(--tx);font-weight:600;min-height:40px;padding:0 6px}   /* 1219-2 ② */
 .ntb>div{flex:1;min-width:0}.ntb b{font-weight:600;display:block}.ntb small{color:var(--tx2);font-size:12px}
 .ntgo{flex:none;background:var(--tx);color:var(--bg);border-radius:9px;padding:6px 11px;font-size:13px;font-weight:500}
+.nobcard{background:var(--paper);border-radius:16px;padding:14px 16px;margin:0 0 12px;display:flex;flex-direction:column;gap:12px;box-shadow:0 1px 2px rgba(0,0,0,.05)}   /* 1219-2 ⑳ 불가 체크 한 카드 */
+.nobh{font-size:16px;font-weight:600}
+.nobrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center}
+.nobt b{display:block;font-size:15px;font-weight:600}.nobt small{display:block;font-size:13px;color:var(--tx2);line-height:1.4}
+.nobrow .ntgo{min-height:40px;padding:0 14px;border-radius:11px;font-size:14px}
+.nobp{grid-column:1/-1;display:flex;align-items:center;gap:8px}.nobbar{flex:1;height:6px;border-radius:3px;background:var(--s2);overflow:hidden}.nobbar i{display:block;height:100%;background:var(--bs);border-radius:3px}.nobn{font-size:13px;color:var(--tx2);white-space:nowrap}
+.nobwait{align-self:flex-start;font-size:13px;color:var(--tx2);min-height:32px}
 .nobsum,.nobgo{display:block;width:100%;text-align:left;margin:0 0 10px;padding:9px 12px;border-radius:12px;background:var(--s1);font-size:13px;line-height:1.4}
 .nobsum b,.nobgo b{display:block;font-weight:600}.nobsum small,.nobgo small{color:var(--tx2);font-size:12px}
 /* 불가한 날 (R7, HB 12/7) — '불가' 는 빨강 한 가지(옅은 빨강 + ✕). 녹색 · 주황은 '이미 내 일정' 테 · 글자 · 점에만(배정처럼 보이지 않게) */
@@ -1523,7 +1540,7 @@ table.bt tr.badrow td{background:var(--bad-soft)}
 .mpage[data-tab="dev"] .btn.mi .muted{font-size:12px;font-weight:400}
 /* 부산 탭 맨 위 줄 — 지난 부산 일정 보기(왼쪽) · 메일에서 숙소 예약 찾기(오른쪽) */
 .vtop{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 2px}
-.vtop .txtbtn{color:var(--tx2);font-size:13px}
+.vtop .txtbtn{color:var(--tx);font-size:13px;background:var(--s1);border-radius:999px;min-height:36px;padding:0 14px}   /* 1219-2 ⑳ 글자처럼 보이던 단추 → 단추 모양 */
 .pastm{overflow:hidden}
 /* 지난 일정 세 칸 단추 (+ − ↺) — 얇은 테두리 하나에 칸 나눔 */
 .pseg{display:inline-flex;align-items:stretch;border:1px solid var(--line2);border-radius:999px;overflow:hidden}
@@ -1556,7 +1573,14 @@ table.bt tr.badrow td{background:var(--bad-soft)}
 .svseg{display:flex;gap:6px;margin:4px 0 12px}
 .svseg button{flex:1;padding:7px 0;border-radius:10px;font-size:14px;color:var(--tx2);background:var(--s1)}
 .svseg button[aria-current="true"]{background:var(--tx);color:var(--bg);font-weight:500}
-.svvs{margin:0 0 10px;align-items:center} .svvs .spacer{flex:1}
+.svgo{font-style:normal;margin-left:3px;opacity:.6}
+.svvs{margin:0 0 10px;display:flex;align-items:center;gap:4px}   /* 1219-2 ⑲ 보기 스위치 + 아이콘 */
+.svseg{flex:1;min-width:0;display:flex;background:var(--s2);border-radius:11px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none} .svseg::-webkit-scrollbar{display:none}
+.svseg button{flex:1 0 auto;min-height:34px;padding:0 10px;border-radius:9px;font-size:14px;color:var(--tx2);white-space:nowrap;transition:background .2s,color .2s}
+.svseg button[aria-pressed="true"]{background:var(--paper);color:var(--tx);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.svic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--tx2)} .svic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.svic[aria-pressed="true"]{background:var(--s2);color:var(--tx)}
+@media (prefers-reduced-motion:reduce){.svseg button{transition:none}}
 .svbar{display:flex;align-items:center;gap:6px;margin:0 0 10px}
 .svbar .svmon{flex:1;text-align:center;font-size:17px;font-weight:500}
 .svnav{width:40px;height:36px;font-size:22px;line-height:1;color:var(--tx2)}
@@ -1714,7 +1738,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1219-1';
+const APP_VERSION = 'v. 26-1219-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -7986,7 +8010,8 @@ function mtBandKind() {
 function mtBandHtml() {
   const k = mtBandKind(); if (!k) return '';
   if (k === 'inst') return `<div class="ntb">${vpi('bell', '--warn')}<div><b>알림을 받으려면 홈 화면에 추가해 주세요</b><small>아이폰 · 아이패드는 홈 화면 앱에서만 알림이 옵니다</small></div><button class="ntx" data-act="notihow">방법 보기</button></div>`;
-  return `<div class="ntb">${vpi('bell', '--warn')}<div><b>알림이 꺼져 있습니다</b><small>다음 달 부산 가능한 날 · 내 자리 변경을 놓치지 않게</small></div><button class="ntgo" data-act="notion"${RP.busy ? ' disabled' : ''}>알림 켜기</button></div>`;
+  // 1219-2 ②: 큰 노란 띠 → 작은 한 줄(시안). 누르는 자리 · 동작(notion)은 그대로
+  return `<div class="ntb slim">${vpi('bell', '--tx3')}<div>이 기기 알림이 꺼져 있습니다</div><button class="ntgo" data-act="notion"${RP.busy ? ' disabled' : ''} aria-label="알림 켜기 — 다음 달 부산 가능한 날 · 내 자리 변경">켜기</button></div>`;
 }
 function bswHtml() { const m = PREF.bview === 'mat';
   return `<div class="bsw${m ? ' mat' : ''}" role="tablist" aria-label="부산 판"><i class="bspill" aria-hidden="true"></i><button role="tab" data-act="bview" data-v="list" aria-selected="${!m}">부산 일정</button><button role="tab" data-act="bview" data-v="mat" aria-selected="${m}">사역 자료</button></div>`; }
@@ -9135,10 +9160,12 @@ function alIcon(x) { const k = x.kind, m = String(x.main || '');
 // 급함 줄 앞 작은 글(R4b): 올린 미정은 원래 갈래 · 교역자 판에 나눠 받은 줄은 '관리자와 같이'
 const AL_FROM = { busan: '부산 미정 · ', bd: '분당 빈 자리 · ', chk: '확인 · ' };
 function alTag(x) { return (x.mv ? '급함에서 옮김 · ' : '') + (x.hb ? '관리자와 같이 · ' : '') + (x.up ? AL_FROM[x.from] || '' : ''); }
+// 폰은 처음에 접힌 한 줄(1219-2 ②, HB 12/19 시안 '모두 적용') — 탭마다 16줄 상자가 본 내용을 한 화면 아래로 밀던 것. 폰 접힘은 PREF.afoldP(없으면 접힘), 넓은 화면 기둥은 예전 PREF.afold 그대로
+function alFolded(wide) { return wide ? !!PREF.afold : PREF.afoldP !== false; }
 function alertPanel(wide) {
   if (wide && S.alset) return `<div class="apanel aset">${alSetHtml(true)}</div>`;   // 넓은 화면: 기간 설정은 기둥 안에서 (시안 ③)
   const A = alertData(); S.al = [];
-  const n = A.n, urg = n.urgent, rest = A.items.length - urg, fold = !!PREF.afold;
+  const n = A.n, urg = n.urgent, rest = A.items.length - urg, fold = alFolded(wide);
   const cnt = `<span class="acnt${urg ? ' red' : ''}">급함 ${urg}</span><span class="acnt">미정 ${rest}</span>`;
   if (fold && wide) return `<div class="apanel strip"><button class="astrip" data-act="afold" aria-expanded="false" aria-label="챙길 것 펴기 — 급함 ${urg}, 미정 ${rest}">
     <span class="tiny">‹ 펴기</span><span class="vt">챙길 것</span><span class="acnt${urg ? ' red' : ''}">${urg}</span><span class="acnt">${rest}</span></button></div>`;
@@ -9217,11 +9244,11 @@ function aMorph(change) {
 }
 function aFold() {
   const wide = sideOn(), box = $(wide ? '#side .apanel' : '#panel .apanel');
-  const flip = () => { PREF.afold = !PREF.afold; savePref(); };
+  const flip = wide ? () => { PREF.afold = !PREF.afold; savePref(); } : () => { PREF.afoldP = !alFolded(false); savePref(); };
   if (wide) {   // 기둥 폭은 CSS 가 스르륵 — 안의 글만 살짝 나타나게
     flip(); render(); const nb = $('#side .apanel'); if (nb && nb.animate && !quiet()) nb.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, delay: PREF.afold ? 120 : 60, fill: 'backwards', easing: 'ease-out' }); return;
   }
-  if (!PREF.afold && box && box.animate && !quiet()) {   // 접기: 지금 판을 머리줄 높이까지 접은 뒤 한 줄로 바꾼다(빈 판이 줄어드는 모습이 안 보이게)
+  if (!alFolded(false) && box && box.animate && !quiet()) {   // 접기: 지금 판을 머리줄 높이까지 접은 뒤 한 줄로 바꾼다(빈 판이 줄어드는 모습이 안 보이게)
     const hd = box.querySelector('.ahead'), cs = getComputedStyle(box);
     const h1 = (hd ? hd.offsetHeight : 36) + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth);
     box.style.overflow = 'hidden';
@@ -9355,7 +9382,13 @@ function tdBdRoster(e, pm) {
 function tdBsRoster(e, today, hm) {
   const tm = gsData('bteam'), sv = gsData('bserve'); if (!tm && !sv) return '<p class="tdnote">부산 섬김 명단 자료가 아직 없습니다</p>';
   const wk = gsWeek(tm, sv, visitSun(e.d)), x = wk.find(w => w.date === e.d && (e.k === 'bsF' ? w.side === 'fri' : w.side === 'sun' && w.svc === (e.k === 'bsL' ? 'LL' : e.k.slice(2))));
-  return x ? nowPpl(nowSvcOf(x, e.d === today ? nowMin(hm) : NaN)) : '<p class="tdnote">이 예배 칸이 시트에 아직 없습니다</p>';
+  return x ? tdBsRows(nowSvcOf(x, e.d === today ? nowMin(hm) : NaN)) : '<p class="tdnote">이 예배 칸이 시트에 아직 없습니다</p>';
+}
+// 부산 카드도 분당 카드와 같은 모양(1219-2 ⑮, HB 12/19 시안) — 왼쪽 작은 이름표 · 오른쪽 이름, 예배위원 먼저 · 예배팀 뒤. 큰 글씨 판(nowPpl)은 부산 '지금' 화면에 그대로
+function tdBsRows(svc) {
+  if (!svc) return '';
+  const rows = (svc.serve || []).concat(svc.team || []).filter(p => p.names && p.names.length).map(p => `<div class="tdnr"><small>${esc(p.role)}</small><span>${p.names.map(n => `<span class="tdn">${esc(n)}</span>`).join(' · ')}</span></div>`).join('');
+  return rows + (svc.relay ? '<div class="tdnr"><small>분당 중계</small><span></span></div>' : '') || '<p class="tdnote">시트에 아직 적힌 분이 없습니다</p>';
 }
 // 캠퍼스별 성도 섬김 — 지금 예배 중이면 그 예배, 아니면 가장 가까운 다음 예배의 섬기는 분
 function tdCampusCard(key, X, hero) {
@@ -9591,9 +9624,9 @@ function viewWeek() {
   const calB = up ? `<button data-act="wmode" data-v="cal" aria-pressed="false">${weekLabel(thisSun)} 이번 주</button>`
     : `<span class="wcal" aria-pressed="true"><button data-week="-1" aria-label="지난 주">‹</button><button class="wl" data-week="0" aria-label="이번 주로">${weekLabel(sun)}${sun === thisSun ? ' 이번 주' : ''}</button><button data-week="1" aria-label="다음 주">›</button></span>`;
   const bsun = up ? visitSun(today) : visitSun(addDays(sun, 1));
-  return `${topBanner(gsBandNextHtml())}
-  <div class="nav wnav"><span class="wseg" role="group" aria-label="화면 모양"><button data-act="wlay" data-v="a" aria-pressed="${lay === 'a'}" aria-label="카드로 보기">${segI.a}</button><button data-act="wlay" data-v="c" aria-pressed="${lay === 'c'}" aria-label="한 장 표로 보기">${segI.c}</button></span>
+  return `<div class="nav wnav"><span class="wseg" role="group" aria-label="화면 모양"><button data-act="wlay" data-v="a" aria-pressed="${lay === 'a'}" aria-label="카드로 보기">${segI.a}</button><button data-act="wlay" data-v="c" aria-pressed="${lay === 'c'}" aria-label="한 장 표로 보기">${segI.c}</button></span>
     <span class="wsw" role="group" aria-label="보는 날">${calB}${upB}</span></div>
+  ${topBanner(gsBandNextHtml())}
   ${strip}
   <div class="whint"><span>${lay === 'a' ? '<b class="mestar">★</b> 내 일정' : ''}</span><button class="txtbtn" data-act="wsort" aria-label="순서 바꾸기">${order === 'new' ? '최신순' : '시간순'}</button></div>
   ${markLine(sun)}
@@ -9959,7 +9992,7 @@ function busanList() {
   const upHtml = up.map(v => yb(v) + line(v, visitSun(v.date) < today ? ' past' : '')).join('');   // 주일이 이미 지난 줄(이번 주 앞쪽)도 옅게 — 원래 색 그대로 (⑨-1b 2-2)
   // 펼치기 시작하면 세 칸 단추(+ 한 달 더 · − 한 달 접기 · ↺ 모두 접기, 1118 HB) — 처음엔 글자 단추
   const pb = past.length ? (n ? `<span class="pseg" role="group" aria-label="지난 부산 일정"><button data-act="pastmore" aria-label="한 달 더 보기" title="한 달 더 보기"${n < pm2.length ? '' : ' disabled'}>${PSEG.plus}</button><button data-act="pastless" aria-label="한 달 접기" title="한 달 접기">${PSEG.minus}</button><button data-act="pastreset" aria-label="모두 접기" title="모두 접기">${PSEG.reset}</button></span>` : '<button class="txtbtn" data-act="pastmore">지난 부산 일정 보기</button>') : '<span></span>';
-  return `<div class="vtop">${pb}${isStaff() || FB.role === 'serve' ? '' : '<button class="txtbtn" data-act="nobst">불가 체크</button>'}<button class="txtbtn" data-act="bdet" aria-pressed="${PREF.bdet === true}">${PREF.bdet === true ? '간략히' : '자세히'}</button></div>
+  return `<div class="vtop">${pb}<button class="txtbtn" data-act="bdet" aria-pressed="${PREF.bdet === true}">${PREF.bdet === true ? '간략히' : '자세히'}</button></div>
   ${pastHtml}
   ${up.length ? upHtml : '<p class="empty">정해 둔 부산 일정이 없습니다.</p>'}
   ${isStaff() ? '' : `<div class="addrow"><input class="inp" id="nv-date" type="date" value="${nextFreeSunday()}" aria-label="부산 일정 날짜"><button class="btn" data-act="newvisit">부산 일정 더하기</button></div>`}
@@ -10451,15 +10484,18 @@ function nobMineBand() { if (FB.role === 'serve' || (!DEMO && !FB.user)) return 
     + (g ? one('pg', `${+g.ym.slice(5)}월 분당 자리를 못 맡는 날을 체크해 주세요`, `마감 ${mdd(g.due)} · 없으면 [체크 완료] 만`) : ''); }
 function nobBandHtml() {
   if (FB.role === 'serve' || (!DEMO && !FB.user)) return '';
-  const today = todayYmd(), mine = nobMineBand();
-  if (isStaff()) return mine;
-  const A = nobStatus(S.book, today), pt = nobTarget(today), G = pnoStatus(S.book, pt, today), gOn = G.total && today >= G.open && today <= addDays(G.due, 7);
-  const parts = [];
-  if (A.total && A.done < A.total) parts.push(`부산 ${md(A.to)}까지 ${A.done} / ${A.total}`);
-  if (gOn && G.done < G.total) parts.push(`${+pt.slice(5)}월 분당 ${G.done} / ${G.total}`);
-  if (!parts.length) return mine;
-  const wait = [...new Set(A.rows.concat(gOn ? G.rows : []).filter(r => r.st !== 'done').map(r => r.p.name))];
-  return mine + `<button class="nobsum" data-act="nobst"><b>불가 체크 — ${parts.join(' · ')}</b><small>아직 ${wait.join(' · ')}</small></button>`;
+  // 1219-2 ⑳(HB 12/19 시안 '모두 적용'): 불가 체크 입구가 넷(내 띠 둘 · 요약 상자 · 아래 글자 단추)이던 것을 한 카드로 — 부산 · 분당 한 줄씩(내 체크하기 단추 + HB 는 팀 진행 막대), 아래 '아직 안 하신 분' 은 현황 판(nobst)
+  const today = todayYmd(), pid = selfPid(), b = nobBand(S.book, pid, today), g = pnoBand(S.book, pid, today), hb = !isStaff();
+  const A = hb ? nobStatus(S.book, today) : null, pt = nobTarget(today), G = hb ? pnoStatus(S.book, pt, today) : null, gOn = !!(G && G.total && today >= G.open && today <= addDays(G.due, 7));
+  const aOpen = !!(A && A.total && A.done < A.total), gOpen = gOn && G.done < G.total;
+  const bar = (done, total) => `<div class="nobbar"><i style="width:${Math.round(done / total * 100)}%"></i></div><span class="nobn">${done} / ${total}명</span>`;
+  const row = (k, title, sub, mine, st) => `<div class="nobrow"><div class="nobt"><b>${title}</b><small>${sub}</small></div>${mine ? `<button class="ntgo" data-act="nobopen" data-nobmode="${k}">체크하기</button>` : ''}${st ? `<div class="nobp">${bar(st.done, st.total)}</div>` : ''}</div>`;
+  const rows = [];
+  if (b || aOpen) { const to = b ? b.to : A.to; rows.push(row('bs', `부산 일정 · ${dmd(to)}까지`, b ? (b.late ? '월요일이 지났지만 지금 적으셔도 HB 께 보입니다' : '오늘까지 · 없으면 체크 완료만') : '내 체크는 마쳤습니다', !!b, aOpen ? A : null)); }
+  if (g || gOpen) { const ym = g ? g.ym : pt; rows.push(row('pg', `${+ym.slice(5)}월 분당 자리`, g ? `마감 ${mdd(g.due)} · 없으면 체크 완료만` : '내 체크는 마쳤습니다', !!g, gOpen ? G : null)); }
+  if (!rows.length) return '';
+  const wait = hb ? [...new Set((aOpen ? A.rows : []).concat(gOpen ? G.rows : []).filter(r => r.st !== 'done').map(r => r.p.name))] : [];
+  return `<section class="nobcard"><b class="nobh">불가한 날 체크</b>${rows.join('')}${wait.length ? `<button class="nobwait" data-act="nobst">아직 안 하신 분 ${wait.length}명 <span aria-hidden="true">›</span></button>` : ''}</section>`;
 }
 function personApply(pid, fn) { const p = S.book.people.find(x => x.id === pid); if (!p) return; const np = JSON.parse(JSON.stringify(p)); fn(np); put(S.book, 'people', np, byNow(), Date.now()); saveBook(); render(); }
 function addPerson(lay) {
@@ -10987,7 +11023,7 @@ function openSpec(id, sun) {
 function paneSpec() {
   const P = S.pane, d = P.d, isNew = !P.id, hm = /^\d\d:\d\d$/.test(d.t || '') ? d.t : '', dw = isYmd(d.date) ? dowOf(d.date) : -1;
   const names = SPEC_NAMES.concat(live(S.book.specs).map(x => x.n)).filter((x, i, a) => a.indexOf(x) === i && x !== d.n).slice(0, 8);
-  return `<div class="phead"><span></span><b>${isNew ? '분당 특별예배 더하기' : esc(d.n || '분당 특별예배')}<span class="sub">${isYmd(d.date) ? mdd(d.date) : ''} · 저장을 눌러야 저장됩니다</span></b>${xBtn}</div>
+  return `<div class="phead"><span></span><b>${isNew ? '분당 특별예배 더하기' : esc(d.n || '분당 특별예배')}<span class="sub">${isYmd(d.date) ? mdd(d.date) : ''}</span></b>${xBtn}</div>
   <div class="pbody">
     <div class="field"><label for="sp-date">날짜</label>${isNew ? `<input class="inp" id="sp-date" type="date" data-spf="date" value="${esc(d.date)}">` : `<span>${mdd(d.date)} <span class="tiny muted">· 날짜를 바꾸려면 지우고 다시 더합니다</span></span>`}</div>
     <div class="field"><span class="flabel">때</span><div class="frow"><div class="toggles">${EV_TIMES.map(w => `<button class="tg sm" data-spt="${w}" aria-pressed="${d.t === w}">${w}</button>`).join('')}</div>${tmPick('data-spf="tm"', hm, 5)}</div></div>
@@ -11409,7 +11445,7 @@ function paneVEdit(v) {
   } else body = `<div class="field"><label for="df-hot">중요 <span class="muted">— 빨간 글자로 부산 목록 · 표에도 보입니다</span></label><textarea class="inp hot" id="df-hot" data-df="hot" maxlength="1000" style="min-height:90px">${esc(d.hot || '')}</textarea></div>
       <div class="field"><label for="df-note">일반 <span class="muted">— 이 부산 일정을 눌러 들어와야 보입니다</span></label><textarea class="inp" id="df-note" data-df="note" maxlength="1000" style="min-height:120px">${esc(d.note)}</textarea></div>`;   // 메모 중요 · 일반 (1117-Z 5b, HB 11/18)
   const ktBtn = ed.sec === 'travel' && !isStaff() ? `<button class="ktbtn" data-act="trvkt">카톡 글</button>` : '';   // 교통 확인 카톡 글(1214-1) — 관리자만
-  return `<div class="phead${ktBtn ? ' kt' : ''}">${ktBtn ? `<span class="ktleft"><button class="iconbtn" data-act="vback" aria-label="요약으로">‹</button>${ktBtn}</span>` : '<button class="iconbtn" data-act="vback" aria-label="요약으로">‹</button>'}<b>${VSEC_NAME[ed.sec]}<span class="sub">${mdd(v.date)} · ${esc(dayS(sortDays(v.date, v.days || defaultDays(v.date))))} · 저장을 눌러야 저장됩니다</span></b>${xBtn}</div>
+  return `<div class="phead${ktBtn ? ' kt' : ''}">${ktBtn ? `<span class="ktleft">${ktBtn}</span>` : '<span></span>'}<b>${VSEC_NAME[ed.sec]}<span class="sub">${mdd(v.date)} · ${esc(dayS(sortDays(v.date, v.days || defaultDays(v.date))))}</span></b>${xBtn}</div>
   <div class="pbody">${body}</div>
   <div class="pfoot"><button class="btn" data-act="vsave">저장</button></div>${trvKtPopHtml(ed)}`;
 }
@@ -12894,7 +12930,12 @@ function viewServe() {
   // 분당 · 부산 두 칸(HB · 교역자) + 부산이면 예배위원 · 예배팀 (1130 ③-B)
   const camp = sv ? '' : `<div class="svcamp" role="group" aria-label="캠퍼스">${[['bd', '분당'], ['bs', '부산']].map(([k, l]) => `<button class="${k}" data-svcamp="${k}" aria-pressed="${src.camp === k}"><i></i>${l}</button>`).join('')}</div>`;
   const part = bsn && src.parts.length > 1 ? `<div class="svparts">${src.parts.map(k => `<button class="tg sm" data-svpart="${k}" aria-pressed="${src.part === k}">${k === 'tm' ? '예배팀' : '예배위원'}</button>`).join('')}</div>` : '';
-  const tabs = `<div class="toggles svvs">${vs.map(([k, l]) => { const on = k === 'date' || k === 'svc' ? vv === 'board' && svbmOf() === k : vv === k; return `<button class="tg" data-svv="${k}" aria-pressed="${on}">${k === 'board' ? l + ' - ' + (svbmOf() === 'date' ? '날짜별' : '예배별') : l}</button>`; }).join('')}<span class="spacer"></span>${svCan() && !bsn ? '<button class="txtbtn" data-act="svcfg">설정</button>' : ''}</div>`;
+  // 1219-2 ⑲(HB 12/19 시안): 보는 방식은 한 덩어리 스위치, 카톡 글 · 설정은 오른쪽 아이콘 — 예전엔 보기와 동작이 한 줄 알약에 섞여 있었다. 누름(data-svv · svcfg)은 그대로
+  const svOn = k => k === 'date' || k === 'svc' ? vv === 'board' && svbmOf() === k : vv === k;
+  const svIc = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+  const tabs = `<div class="svvs"><div class="svseg" role="group" aria-label="보는 방식">${vs.filter(([k]) => k !== 'kt').map(([k, l]) => `<button data-svv="${k}" aria-pressed="${svOn(k)}">${k === 'board' ? l + ' - ' + (svbmOf() === 'date' ? '날짜별' : '예배별') : l}</button>`).join('')}</div>`
+    + (vs.some(([k]) => k === 'kt') ? `<button class="svic" data-svv="kt" aria-pressed="${svOn('kt')}" aria-label="카톡 글" title="카톡 글">${svIc('<path d="M4 5h16v11H9l-5 4z"/>')}</button>` : '')
+    + (svCan() && !bsn ? `<button class="svic" data-act="svcfg" aria-label="설정" title="설정">${svIc('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>')}</button>` : '') + `</div>`;
   const dview = vv === 'board' && svbmOf() === 'date';
   if (dview) svDateFix(bs, src.camp === 'bs');
   const ym = S.svym, bar = vv === 'me' ? '' : dview ? `<div class="svbar"><button class="svnav" data-svdn="-1" aria-label="이전 날짜">‹</button><b class="svmon">${S.svdate ? mdd(S.svdate).replace(/^(\d+)\/(\d+)/, '$1월 $2일') : ym.slice(0, 4) + '년 ' + +ym.slice(5) + '월'}</b><button class="svnav" data-svdn="1" aria-label="다음 날짜">›</button></div>` : `<div class="svbar"><button class="svnav" data-svm="-1" aria-label="지난 달">‹</button><b class="svmon">${ym.slice(0, 4)}년 ${+ym.slice(5)}월</b><button class="svnav" data-svm="1" aria-label="다음 달">›</button></div>`;
@@ -12942,7 +12983,7 @@ function svBoardHtml(bs, now, opt) {
     if (ru === 0) return ''; if (ru) return `<td class="${cls(d)} svrelay" rowspan="${ru}">분당 중계</td>`;
     return `<td class="${cls(d)}">${c ? c.w.map(x => `<span class="nm${me && svKeyOf(x) === me ? ' svme' : ''}">${esc(svNm(x))}</span>`).join('') : ''}</td>`; }).join('')}</tr>`).join('');
   return pills + `<div class="tblwrap"><table class="svtbl" style="min-width:${68 + g.cols.length * 56}px"><thead>${head}</thead><tbody>${body}</tbody></table></div>`
-    + `<p class="note tiny">줄 = 역할${opt.team ? '' : ' · 자리'}, 열 = ${+ym.slice(5)}월 ${esc(nm)} · ${colorOn() ? '노란' : '옅게 칠한'} 열 = 다가오는 날${whoN ? ' · ' + (colorOn() ? '굵은 주황' : '굵은 글씨') + ' = ' + esc(whoN) + ' 님' : ''}. 날짜를 누르면 그 날 그 예배 한 판입니다.</p>`;
+    + (whoN ? `<p class="note tiny">${colorOn() ? '굵은 주황' : '굵은 글씨'} = ${esc(whoN)} 님</p>` : '');   // 1219-2 ④: 줄 · 열 설명 글은 뺌(시안) — 색 뜻만
 }
 // 날짜별 배치표(1212) — 한 화면에 한 날짜, 그 날 예배(1부 · 2부 · 라이프라인 · 금요 …)가 가로 열. 분당 · 부산 모두.
 //   날짜 목록 = 읽어 온 판의 칸이 있는 날 + (그 달 예배 요일 빈 날은 넣지 않음 — 배치 없는 날은 건너뜀). 끝에서 넘기면 달을 옮겨 더 읽는다.
@@ -12970,14 +13011,14 @@ function svDateHtml(bs, now, opt) {
   for (const c of cols) { for (const r of c.list) { const k = r.role + '|' + svKey(r.pl); if (!seen[k]) { seen[k] = { role: r.role, pl: r.pl, k }; rows.push(seen[k]); } }
     for (const ro of c.R) { const k = ro + '|'; if (!seen[k] && !rows.some(x => x.role === ro)) { seen[k] = { role: ro, pl: '', k }; rows.push(seen[k]); } } }
   rows.sort(svRowOrd);
-  const head = `<tr><th class="rl"></th>${cols.map(c => `<th><button data-svday="${d}|${c.s.k}"><span class="gchip ${SV_CLS[c.s.k] || 'sun'}">${esc(c.s.name)}</span>${svColSub(opt, d, c.s.k)}</button></th>`).join('')}</tr>`;
+  const head = `<tr><th class="rl"></th>${cols.map(c => `<th><button data-svday="${d}|${c.s.k}"><span class="gchip ${SV_CLS[c.s.k] || 'sun'}">${esc(c.s.name)}<i class="svgo" aria-hidden="true">›</i></span>${svColSub(opt, d, c.s.k)}</button></th>`).join('')}</tr>`;   // › = 누르면 그 예배 한 판(1219-2 ⑲ — 설명 글 대신)
   const body = rows.map(r => `<tr><th class="rl">${esc(svRowLabel(r))}</th>${cols.map(c => {
     const x = c.list.find(y => y.role === r.role && svKey(y.pl) === svKey(r.pl));
     if (x) return `<td>${x.w.map(y => `<span class="nm${me && svKeyOf(y) === me ? ' svme' : ''}">${esc(svNm(y))}</span>`).join('')}</td>`;
     return c.R.includes(r.role) ? `<td class="svrelay">분당 중계</td>` : '<td></td>'; }).join('')}</tr>`).join('');
   const whoN = me ? (svWho(bs).find(p => p.k === me) || {}).n : '';
   return `<div class="tblwrap"><table class="svtbl" style="min-width:${68 + cols.length * 84}px"><thead>${head}</thead><tbody>${body}</tbody></table></div>`
-    + `<p class="note tiny">줄 = 역할${opt.team ? '' : ' · 자리'}, 열 = ${mdd(d)}의 예배${whoN ? ' · ' + (colorOn() ? '굵은 주황' : '굵은 글씨') + ' = ' + esc(whoN) + ' 님' : ''}. ‹ › 로 이전 · 다음 날짜, 예배 이름을 누르면 그 예배 한 판입니다.</p>`;
+    + (whoN ? `<p class="note tiny">${colorOn() ? '굵은 주황' : '굵은 글씨'} = ${esc(whoN)} 님</p>` : '');   // 1219-2 ④
 }
 function svWhoHtml(bs, opt) {
   const ym = S.svym, list = svWho(bs, ym);
