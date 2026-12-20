@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1220-4 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1220-5 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -464,8 +464,8 @@ body.dragging{cursor:grabbing}
 .asv-n .asv-m{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:28px;margin:-2px 0 -4px -6px;color:var(--tx3)}.asv-n .asv-m svg{width:15px;height:15px}
 .svsub{display:flex;align-items:center;justify-content:center;gap:4px;position:relative;min-height:30px;font-size:12.5px;color:var(--tx3);margin:0 0 12px}
 .svq,.svpin{display:grid;place-items:center;width:30px;height:30px;padding:0;color:var(--tx3);opacity:.7}.svq svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none}
-.svpin{position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:28px;height:28px}.svpin svg{width:15px;height:15px}
-.svqi{width:5.2em;font:inherit;font-size:13px;padding:2px 4px;border:0;border-bottom:1px solid var(--line2);background:none;color:var(--tx);border-radius:0;outline:none}
+.svpin{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:28px;height:28px}.svpin svg{width:15px;height:15px}
+.svqi{width:6.6em;margin-right:-1.45em;font:inherit;font-size:16px!important;padding:2px 0;border:0;background:none;color:var(--tx3);border-radius:0;outline:none;box-shadow:none;transform:scale(.78125);transform-origin:left center}.svqi::placeholder{color:var(--tx3);opacity:.7}   /* 1220-5 폰은 16px 아래면 확대돼서 16px 로 두고 12.5px 로 줄여 보임 · 테두리 없음 */
 .svb.qdim .in{opacity:.25}.an.qhit{background:color-mix(in srgb,var(--ac) 22%,transparent);border-radius:4px}
 .svb[data-act]{cursor:pointer}
 .svgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
@@ -1256,7 +1256,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1220-4';
+const APP_VERSION = 'v. 26-1220-5';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
