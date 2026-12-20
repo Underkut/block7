@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1217-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1220-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1220,7 +1220,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
 .bkgh.top{color:var(--go)}.bkgh.dn{color:var(--done)}.bkgh.top.sep,.bkgh.pv{color:var(--done);margin-top:20px;padding-top:10px;border-top:1px dashed var(--line)}.bkgh.dn+.bkgrid+.bkgh.rest{margin-top:20px;padding-top:10px;border-top:1px dashed var(--line)}.bkbt{display:flex;gap:12px}.bkgh.rest{margin-top:20px;padding-top:10px;border-top:1px dashed var(--line)}
 .bkgrid{display:flex;flex-wrap:wrap;gap:6px}.bkgrid.shut{height:0;overflow:hidden;visibility:hidden}
 .bkfold{cursor:pointer;justify-content:flex-start;gap:6px;align-items:center}.bkfold small{margin-left:auto}.bkch{display:inline-flex;width:18px;height:18px;transition:transform .3s cubic-bezier(.22,.8,.24,1)}.bkch svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.bkfold[aria-expanded="false"] .bkch{transform:rotate(-90deg)}
-.bkgl{display:inline-flex;align-items:center;gap:6px}.bkall{display:inline-flex;width:30px;height:30px;margin:-6px 0 -6px -2px;align-items:center;justify-content:center;color:var(--go)}.bkall svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.bkall svg.on rect{fill:color-mix(in srgb,var(--go) 18%,transparent)}
+.bkgl{display:inline-flex;align-items:center;gap:6px}.bksortbtn{font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;padding:6px 2px;margin:-6px 0}.bkall{display:inline-flex;width:30px;height:30px;margin:-6px 0 -6px -2px;align-items:center;justify-content:center;color:var(--go)}.bkall svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.bkall svg.on rect{fill:color-mix(in srgb,var(--go) 18%,transparent)}
 .bkp{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:64px;min-height:44px;padding:6px 10px;border-radius:12px;font-size:14px;line-height:1.15;text-align:center;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;transition:background .12s,border-color .12s,color .12s}
 .bkp small{font-size:10px;margin-top:2px;font-variant-numeric:tabular-nums;opacity:.8}
 .bkp.no{background:transparent;border:1px solid var(--line2);color:var(--tx3);font-weight:400}
@@ -1251,7 +1251,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1217-1';
+const APP_VERSION = 'v. 26-1220-1';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -7075,6 +7075,7 @@ const BK_CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6
 const BK_CKOFF = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5"/></svg>', BK_CKMIX = '<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5"/><path d="M6.5 10h7"/></svg>', BK_CKON = '<svg viewBox="0 0 20 20" aria-hidden="true" class="on"><rect x="2.5" y="2.5" width="15" height="15" rx="3.5"/><path d="M6 10.3l2.8 2.8 5.2-5.6"/></svg>';
 function bulkWin() { const w = saved().bulkWin; return w === 'off' || BULK_WIN.includes(+w) ? String(w) : ''; }
 function bulkTopOn() { return saved().bulkTop !== false; }
+function bulkSortAbc() { return saved().bulkSort === 'abc'; }   // 1220 위 모음 정렬 — 자주 온 순(처음) ↔ ㄱㄴㄷ순, 이 기기에만
 function bulkNoBusanOn() { return saved().bulkNoBusan === true; }   // 1206-E6 '부산 제외' — 이 기기에만(계정 CFG_FIELDS ✗) · 처음엔 꺼짐 · 순서가 아니라 명단에서 빼는 필터
 function bulkDoneTopOn() { return saved().bulkDoneTop === true; }   // 1206-E3 '출석 위로' — 이 기기에만(계정 CFG_FIELDS ✗) · 처음엔 꺼짐
 function bkCho(n) { const c = nameCho(n); if (c == null || c < 0) return '#'; return 'ㄱㄱㄴㄷㄷㄹㅁㅂㅂㅅㅅㅇㅈㅈㅊㅋㅌㅍㅎ'[c]; }
@@ -7169,7 +7170,7 @@ function lBulk(L) {
   const sf = !nameKey(L.q) && L.seatF ? new Set(L.seatF) : null, shown = sf ? c.shown.filter(n => { const k = nameKey(n), d = c.done[k]; return !d || sf.has(nameKey(bkSeatNow(L, k, d))); }) : c.shown;   // 1213-8 자리 알약은 '이미 적힌 분'만 거른다 · 검색 중에는 안 거름 · 아직 안 적힌 분은 그대로
   const dn = dnOn ? shown.filter(n => c.done[nameKey(n)] || (!BK.brush && (L.st[nameKey(n)] === 'me' || L.st[nameKey(n)] === 'abs'))) : [];   // 1213-7 '출석 위로' = 이미 적힌 분 + 새로 체크한 분(쓸기 중에는 알약이 손 밑에서 안 움직이게 손 뗀 뒤 위로)
   const dnNew = dn.some(n => !c.done[nameKey(n)]), dnT = dnNew ? '체크 · 이미 적힌 분' : '이미 적힌 분';
-  const top = (topOn ? bulkTop(c.names, c.pre, c.done) : []).filter(n => !dn.includes(n)), rest0 = shown.filter(n => !top.includes(n) && !dn.includes(n));
+  const top = (topOn ? bulkTop(c.names, c.pre, c.done) : []).filter(n => !dn.includes(n)); if (bulkSortAbc()) top.sort((a, b) => a.localeCompare(b, 'ko')), rest0 = shown.filter(n => !top.includes(n) && !dn.includes(n));
   const prevFold = nameKey(L.q) ? [] : rest0.filter(n => c.prev[nameKey(n)] && !c.done[nameKey(n)]), rest = rest0.filter(n => !prevFold.includes(n));   // 1213-5 앞 부 참석자는 아래 접힌 묶음으로(검색 중 · 자주 온 순 · 이미 적힌 분은 그대로)
   const have = new Set(rest.map(bkCho)), nDone = c.names.filter(n => c.done[nameKey(n)]).length;
   let h = lhead('출석 한꺼번에', L) + '<div class="ph-body bk"><div class="bktop">' +
@@ -7183,7 +7184,7 @@ function lBulk(L) {
   if (dn.length) h += '<div class="bkgh dn bkfold" data-act="bkdnfold" role="button" tabindex="0" aria-expanded="' + !shut + '" aria-label="' + dnT + ' ' + (shut ? '펴기' : '접기') + '" data-t="' + dnT + '"><span class="bkch">' + BK_CHEV + '</span><span class="bkgl">' + dnT + '</span><small>' + dn.length + '명</small></div><div class="bkgrid' + (shut ? ' shut' : '') + '">' + dn.map(n => bkPill(L, n)).join('') + '</div>';
   if (top.length) {   // 1212 6-4 미리 눌러 두지 않는다 · 제목 오른쪽 네모 = 이 모음 전체 선택
     const tp = top.filter(n => L.st[nameKey(n)] !== 'abs'), nSel = tp.filter(n => L.st[nameKey(n)] === 'me').length, st = tp.length && nSel === tp.length ? 'true' : nSel ? 'mixed' : 'false';
-    h += '<div class="bkgh top' + (dn.length ? ' sep' : '') + '"><span class="bkgl">지난번 · 자주 온 순<button class="bkall" data-act="bkall" role="checkbox" aria-checked="' + st + '" aria-label="자주 온 분 전체 선택">' + (st === 'true' ? BK_CKON : st === 'mixed' ? BK_CKMIX : BK_CKOFF) + '</button></span><small>' + top.length + '명</small></div><div class="bkgrid">' + top.map(n => bkPill(L, n)).join('') + '</div>';
+    h += '<div class="bkgh top' + (dn.length ? ' sep' : '') + '"><span class="bkgl">지난번 · <button class="bksortbtn" data-act="bksort" aria-pressed="' + bulkSortAbc() + '">' + (bulkSortAbc() ? 'ㄱㄴㄷ순' : '자주 온 순') + '</button><button class="bkall" data-act="bkall" role="checkbox" aria-checked="' + st + '" aria-label="자주 온 분 전체 선택">' + (st === 'true' ? BK_CKON : st === 'mixed' ? BK_CKMIX : BK_CKOFF) + '</button></span><small>' + top.length + '명</small></div><div class="bkgrid">' + top.map(n => bkPill(L, n)).join('') + '</div>';
   }
   if ((top.length || dn.length) && rest.length) h += '<div class="bkgh rest">그 밖의 분<small>' + rest.length + '명</small></div>';
   h += rest.length ? bkGroups(L, rest, true) : top.length || dn.length || prevFold.length ? '' : '<p class="empty" style="text-align:center">' + (nameKey(L.q) ? '찾는 이름이 없습니다' : '아직 명단이 없습니다') + '</p>' + bkAddHtml(L);
@@ -7237,6 +7238,7 @@ function bulkAct(a, v, b) {
     if (L.st[k] === 'mv') { L.seatOf = L.seatOf || {}; L.seatOf[k] = L.seatIn; } else if (c.done[k]) delete (L.seatOf || {})[k];   // 1213-12 옮김은 누른 때의 자리로 고정
     const clr = (L.st[k] === 'me' || L.st[k] === 'mv') && bkClearQ(L); render(); if (clr) bkFocusQ(); return;   // 1206-E4 이미 출석 = 뺄 예정 · 1213-4 찾기 결과에서 골라 출석 체크하면 찾기 칸을 비워 다음 이름을 바로 찾게
   }
+  if (a === 'bksort') { save({ bulkSort: bulkSortAbc() ? 'freq' : 'abc' }); render(); return; }   // 1220 자주 온 순 ↔ ㄱㄴㄷ순
   if (a === 'bkall') {   // 1212 6-4 '지난번 · 자주 온 순' 전체 선택 · 모두 눌려 있으면 모두 풀기(결석으로 눌린 분은 건드리지 않음)
     const c = L._c || bulkCalc(L), t = bulkTop(c.names, c.pre, c.done).filter(n => L.st[nameKey(n)] !== 'abs'), all = t.length && t.every(n => L.st[nameKey(n)] === 'me');
     t.forEach(n => { const k = nameKey(n); if (all) delete L.st[k]; else L.st[k] = 'me'; }); bkDirty(L); render(); return;
