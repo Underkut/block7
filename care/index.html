@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1220-7 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1220-9 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -471,7 +471,11 @@ body.dragging{cursor:grabbing}
 .ph-head.bkc{grid-template-columns:44px 1fr auto;min-height:0;padding-top:calc(4px + env(safe-area-inset-top,0px));padding-bottom:2px}.ph-head.bkc .ic{width:40px;height:40px}
 .bkcs{display:flex;flex-direction:column;align-items:center;min-width:0;padding:2px 4px;line-height:1.25}.bkcs b{font-weight:600;font-size:15px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkcs small{font-size:11.5px;color:var(--tx3);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.bkcr{display:flex;align-items:center}
 .bkcnt{position:relative}.bkbt{gap:5px!important}.bkdash{display:inline-block;width:.8em;height:2.4px;border-radius:1px;background:currentColor;margin-left:2px;vertical-align:middle;position:relative;top:-.5px}
-.bkhdl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:26px;display:grid;place-items:center;touch-action:none;padding:0}.bkhdl i{display:block;width:26px;height:4px;border-radius:2px;background:var(--tx3);opacity:.55}
+.bkhdl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:112px;height:38px;display:grid;place-items:center;touch-action:none;padding:0;z-index:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}.bkcnt>span{position:relative;z-index:1}.bkhdl:active i{opacity:.9;width:34px}   /* 1220-8 잡는 자리는 보이는 막대보다 훨씬 넓게(112 × 38) · 글자 · 오른쪽 단추가 위에 놓여 먼저 잡힘 */.bkhdl i{display:block;width:30px;height:4px;border-radius:2px;background:var(--tx3);opacity:.6;transition:width .15s,opacity .15s}
+.bkp.rip{position:relative;z-index:1}.bkp.rip::before,.bkp.rip::after{content:'';position:absolute;inset:-2px;border-radius:inherit;border:2px solid var(--done);opacity:0;pointer-events:none;animation:bkrip 1.5s cubic-bezier(.22,.8,.24,1) 3}.bkp.rip::after{animation-delay:.5s}
+@keyframes bkrip{0%{opacity:.85;transform:scale(1)}100%{opacity:0;transform:scale(1.55,1.9)}}
+@media (prefers-reduced-motion:reduce){.bkp.rip::before,.bkp.rip::after{animation:none;opacity:.7;transform:scale(1.08)}}
+.bkseat button,.bkseat{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}body.bkdrag,body.bkdrag *{-webkit-user-select:none!important;user-select:none!important}
 .bkseat button.lift{transform:scale(1.08);box-shadow:0 3px 10px #0003;z-index:2;position:relative}
 #prail{position:fixed;right:1px;top:calc(130px + env(safe-area-inset-top,0px));bottom:calc(96px + env(safe-area-inset-bottom,0px));width:20px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;padding:6px 0;touch-action:none;user-select:none;-webkit-user-select:none;z-index:5;background:color-mix(in srgb,var(--ac) 7%,transparent);border-radius:11px;transition:background .25s}
 #prail.act{background:color-mix(in srgb,var(--ac) 13%,transparent)}
@@ -1270,7 +1274,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1220-7';
+const APP_VERSION = 'v. 26-1220-9';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -7228,14 +7232,16 @@ document.addEventListener('pointerup', bkMapEnd); document.addEventListener('poi
 // 1220 자리 칩 길게 눌러(0.45초) 끌어 순서 바꾸기 — 놓으면 출석 선택지 '자리' 차례를 바꾼다(attOptChange · 기록 그대로). 끄는 동안은 다시 그리지 않고 칸만 옮긴다(bkPaint 규칙)
 const BKD = { t: 0, el: null, row: null, x: 0, y: 0, on: false, at: 0, pid: -1, was: '' };
 const bkdOrder = row => [...row.querySelectorAll('button[data-act="bkseat"]')].map(x => x.dataset.v).filter(v => v && v !== '*');
-function bkdReset() { clearTimeout(BKD.t); if (BKD.el) BKD.el.classList.remove('lift'); BKD.el = null; BKD.on = false; }
+function bkdReset() { clearTimeout(BKD.t); if (BKD.el) BKD.el.classList.remove('lift'); BKD.el = null; BKD.on = false; document.body.classList.remove('bkdrag'); }
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest && e.target.closest('.bkseat:not(.bktray) > button[data-act="bkseat"]'), L = topLayer(); bkdReset();
   if (!b || !L || L.type !== 'bulk' || e.button > 0 || b.dataset.v === '*' || b.dataset.v === '') return;
   BKD.el = b; BKD.row = b.parentNode; BKD.x = e.clientX; BKD.y = e.clientY; BKD.pid = e.pointerId; BKD.was = bkdOrder(BKD.row).join('\u0001');
-  BKD.t = setTimeout(() => { if (!BKD.el) return; BKD.on = true; BKD.el.classList.add('lift'); try { navigator.vibrate && navigator.vibrate(8); } catch (x) {} }, 450);
+  BKD.t = setTimeout(() => { if (!BKD.el) return; BKD.on = true; BKD.el.classList.add('lift'); document.body.classList.add('bkdrag'); try { const sel = getSelection(); sel && sel.removeAllRanges(); } catch (x) {} try { navigator.vibrate && navigator.vibrate(8); } catch (x) {} }, 450);
 }, true);
 document.addEventListener('touchmove', e => { if (BKD.on) e.preventDefault(); }, { passive: false });
+document.addEventListener('selectstart', e => { if (BKD.el) e.preventDefault(); });   // 1220-9 길게 누르는 동안 글자 선택 · 돋보기 · 메뉴가 안 뜨게
+document.addEventListener('contextmenu', e => { if (BKD.el && BKD.on) e.preventDefault(); });
 document.addEventListener('pointermove', e => {
   if (!BKD.el || e.pointerId !== BKD.pid) return;
   if (!BKD.on) { if (Math.abs(e.clientX - BKD.x) > 8 || Math.abs(e.clientY - BKD.y) > 8) bkdReset(); return; }
@@ -7256,13 +7262,31 @@ document.addEventListener('pointerup', bkdEnd); document.addEventListener('point
 const BKH = { y: -1, pid: -1, at: 0 };
 document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.bkhdl'); BKH.y = h ? e.clientY : -1; BKH.pid = e.pointerId; }, true);
 document.addEventListener('pointermove', e => {
-  if (BKH.y < 0 || e.pointerId !== BKH.pid || e.clientY - BKH.y < 10) return; BKH.y = -1;
+  if (BKH.y < 0 || e.pointerId !== BKH.pid || e.clientY - BKH.y < 6) return; BKH.y = -1;
   const L = topLayer(); if (!L || L.type !== 'bulk' || saved().bulkSeatMap === true) return; bulkAct('bkseatmap', '', null); BKH.at = Date.now();
 });
 document.addEventListener('pointerup', () => { BKH.y = -1; });
 function bkGroups(L, list, jump) {
   const g = {}; list.forEach(n => (g[bkCho(n)] = g[bkCho(n)] || []).push(n));
   return (BK_JUMP + '#').split('').filter(c => g[c]).map(c => '<div class="bkgh"' + (jump ? ' data-g="' + c + '"' : '') + '>' + (c === '#' ? '그 밖' : c) + '</div><div class="bkgrid">' + g[c].map(n => bkPill(L, n)).join('') + '</div>').join('');
+}
+// 1220-9 세 줄 ↔ 한 줄 — 머리 높이가 바뀐 만큼 아래 내용이 미끄러져 제자리를 찾고(translateY), 새 줄은 서서히 나타난다. 모션 줄이기면 그냥 바뀜
+function bkHdrH(L) { const el = document.querySelector('#layers > .layer:last-child'); if (!el || el.dataset.k !== L._k) return null; const hd = el.querySelector('.ph-head'), tp = el.querySelector('.bktop'); return hd && tp ? hd.offsetHeight + tp.offsetHeight : null; }
+function bkMorph(L, h0) {
+  const el = document.querySelector('#layers > .layer:last-child'); if (!el || el.dataset.k !== L._k) return;
+  const hd = el.querySelector('.ph-head'), tp = el.querySelector('.bktop'), body = el.querySelector('.ph-body.bk'); if (!hd || !tp || !body) return;
+  const d = h0 - (hd.offsetHeight + tp.offsetHeight), o = { duration: 340, easing: 'cubic-bezier(.22,.8,.24,1)' };
+  if (Math.abs(d) > 1) [].slice.call(body.children).forEach(c => c.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], o));
+  hd.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, easing: 'ease-out' });
+  tp.querySelectorAll('.bkdt,.bksvc:not(.bkseat)').forEach(r => r.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }));
+}
+// 1220-9 찾기에서 골라 체크한 이름 칩 — 녹색 음파가 퍼져 나가 잘 들어갔는지 바로 보인다(칩이 화면 밖이면 보이는 자리로 줄을 옮김)
+function bkRipple(L, k) {
+  const el = document.querySelector('#layers > .layer:last-child'); if (!el || el.dataset.k !== L._k) return;
+  const chip = [].slice.call(el.querySelectorAll('.bkp')).find(x => nameKey(x.dataset.v) === k); if (!chip) return;
+  const tp = el.querySelector('.bktop'), hd = el.querySelector('.ph-head'), r = chip.getBoundingClientRect(), top0 = (tp ? tp.getBoundingClientRect().bottom : 0) + 8, bot0 = innerHeight - 96;
+  if (r.top < top0) el.scrollBy({ top: r.top - top0, behavior: RM.matches ? 'auto' : 'smooth' }); else if (r.bottom > bot0) el.scrollBy({ top: r.bottom - bot0, behavior: RM.matches ? 'auto' : 'smooth' });
+  chip.classList.add('rip'); setTimeout(() => chip.classList.remove('rip'), 2300);
 }
 function bkCompact(L) { return !!(L.seatF && L.seatF.some(x => x)) && !L.hdrFull; }
 function bkCompactHead(L, t) {   // 1220 한 줄 — ‹ 12/20 주일 · 3부 · 자리 › ×  (가운데를 누르면 날짜 · 예배 줄이 다시 펴진다)
@@ -7282,7 +7306,10 @@ function lBulk(L) {
   const rest0 = shown.filter(n => !top.includes(n) && !dn.includes(n));
   const prevFold = nameKey(L.q) ? [] : rest0.filter(n => c.prev[nameKey(n)] && !c.done[nameKey(n)]), rest = rest0.filter(n => !prevFold.includes(n));   // 1213-5 앞 부 참석자는 아래 접힌 묶음으로(검색 중 · 자주 온 순 · 이미 적힌 분은 그대로)
   const have = new Set(rest.map(bkCho)), nDone = c.names.filter(n => c.done[nameKey(n)]).length;
-  const cmp = bkCompact(L);   // 1220 자리를 골랐으면 제목 · 날짜 · 예배 세 줄을 한 줄로(요약을 누르면 다시 펼침)
+  const cmp = bkCompact(L), h0 = bkHdrH(L), was = L._cmp; L._cmp = cmp;   // 1220-9 높이 바뀜 모션 — 그리기 전 옛 머리 높이를 잰다
+  if (was !== undefined && was !== cmp && h0 != null && !RM.matches) queueMicrotask(() => bkMorph(L, h0));
+  if (L.rip) { const rk = L.rip; L.rip = null; queueMicrotask(() => bkRipple(L, rk)); }
+  // 1220 자리를 골랐으면 제목 · 날짜 · 예배 세 줄을 한 줄로(요약을 누르면 다시 펼침)
   let h = (cmp ? bkCompactHead(L, t) : lhead('출석 한꺼번에', L)) + '<div class="ph-body bk"><div class="bktop"' + (cmp ? ' style="top:calc(46px + env(safe-area-inset-top,0px))"' : '') + '>' +
     (cmp ? '' : '<div class="bkdt"><button class="ic" data-act="bkday" data-v="-1" aria-label="앞 날">' + IC.l + '</button><b>' + esc(dayLabel(L.d)) + '</b><button class="ic" data-act="bkday" data-v="1" aria-label="다음 날"' + (L.d >= t ? ' disabled' : '') + '>' + IC.r + '</button>' + (bkMapOn(L) ? '<button class="bkmapgo" data-act="bkseatmap" aria-label="MAP" aria-expanded="' + (saved().bulkSeatMap === true) + '">' + IC.mappin + '</button>' : '') + '</div>' +
     '<div class="bksvc" role="group" aria-label="예배">' + BULK_KINDS.map(x => '<button data-act="bkkind" data-v="' + x[0] + '" aria-pressed="' + (L.k === x[0]) + '"' + (bulkDayOk(L.d, x[0]) ? '' : ' class="off"') + '>' + x[1] + '</button>').join('') + '</div>') +
@@ -7346,6 +7373,7 @@ function bulkAct(a, v, b) {
     if (d && d.abs) { toast(v + ' 님은\n이 날 결석으로 적혀 있습니다\n결석은 출석 탭에서 고쳐 주세요', 3000); return; }
     L.st[k] = bulkTap(k, {}, L.st, c.done, L.seatIn); if (!L.st[k]) delete L.st[k]; bkDirty(L);
     if (L.st[k] === 'mv') { L.seatOf = L.seatOf || {}; L.seatOf[k] = L.seatIn; } else if (c.done[k]) delete (L.seatOf || {})[k];   // 1213-12 옮김은 누른 때의 자리로 고정
+    if (L.q && (L.st[k] === 'me' || L.st[k] === 'mv')) L.rip = k;   // 1220-9 찾기에서 고른 이름 — 음파
     const clr = (L.st[k] === 'me' || L.st[k] === 'mv') && bkClearQ(L); render(); if (clr) bkFocusQ(); return;   // 1206-E4 이미 출석 = 뺄 예정 · 1213-4 찾기 결과에서 골라 출석 체크하면 찾기 칸을 비워 다음 이름을 바로 찾게
   }
   if (a === 'bkhdr') { L.hdrFull = true; render(); return; }   // 1220 요약 한 줄 → 날짜 · 예배 줄 펴기
@@ -7396,7 +7424,7 @@ function bulkAct(a, v, b) {
   if (a === 'bkadd') {
     const r = bulkNewOk(v, [], DATA.alias, null, peditBad); if (!r || !r.name) return;
     const k = nameKey(r.name); L.add = L.add || []; if (!L.add.some(x => nameKey(x) === k)) L.add.push(r.name);
-    L.st[k] = 'me'; bkDirty(L); const clr = bkClearQ(L); render(); if (clr) bkFocusQ(); return;   // 1213-4 없는 이름 추가해 고른 경우도 찾기 칸 비움
+    L.st[k] = 'me'; L.rip = k; bkDirty(L); const clr = bkClearQ(L); render(); if (clr) bkFocusQ(); return;   // 1213-4 없는 이름 추가해 고른 경우도 찾기 칸 비움
   }
   if (a === 'bkdtop') { const on = !bulkDoneTopOn(); save({ bulkDoneTop: on }); render(); toast(on ? '이미 적힌 분을\n위에 모아 보여 줍니다' : '이미 적힌 분도\n가나다 차례로 보여 줍니다', 2500); return; }
   if (a === 'bktop') { const on = !bulkTopOn(); save({ bulkTop: on }); render(); toast(on ? '자주 온 분을\n위에 모아 보여 줍니다' : '모두 가나다 차례로\n보여 줍니다', 2500); return; }
