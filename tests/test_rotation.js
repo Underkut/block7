@@ -4777,7 +4777,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1218-1) 들어가는 단추: 설정 개발 탭 관리 맨 위 다른 교역자 화면 보기(모니터 그림) → 고르기 판 → vaon + 사람 id · 교역자 페이지 하단 버튼 없음',
     [/dv\('vapick', 'monitor', '다른 교역자 화면 보기'/.test(HTML), /function paneVaPick\(\)/.test(HTML) && /data-act="vaon" data-pid=/.test(HTML), !/이분 화면으로 보기/.test(pe), /d\.act === 'vaon'\) \{/.test(HTML)], [true, true, true, true]);
   sc.eq('(1212-V) 띠: 머리 줄 안 붙박이(#vabar) + 판이 열리면 판 위로 올라오는 같은 띠(#vapin) · 문구 · 관리자 화면으로 단추 · 메뉴 계정 탭에도 나가기',
-    [/<header class="top">[\s\S]*<div class="vabar" id="vabar" hidden><\/div>\s*<div id="nowfix" hidden><\/div>\s*<nav class="tabs"/.test(HTML), /<div class="vabar" id="vapin" hidden><\/div>/.test(HTML), /님 화면으로 보는 중<small>보기만 · 저장되지 않습니다/.test(HTML), /data-act="vaoff">관리자 화면으로<\/button>/.test(HTML),
+    [/<header class="top">[\s\S]*<div class="vabar" id="vabar" hidden><\/div>\s*<div id="ntfix"><\/div>\s*<div id="nowfix" hidden><\/div>\s*<nav class="tabs"/.test(HTML), /<div class="vabar" id="vapin" hidden><\/div>/.test(HTML), /님 화면으로 보는 중<small>보기만 · 저장되지 않습니다/.test(HTML), /data-act="vaoff">관리자 화면으로<\/button>/.test(HTML),
      /if \(VA\.on\) return `<p class="small"[^`]*화면으로 보는 중[^`]*<button class="btn" data-act="vaoff">관리자 화면으로/.test(HTML.replace(/\$\{esc\(VA\.name\)\}/g, ''))], Array(5).fill(true));
 }
 
@@ -5351,5 +5351,8 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
 
   sc.eq('(1220-1) 교역자 펼침 알림 여부 — ui.noti 보존 · rpKeep 저장 · notiLine 표시',
     [/nt && nt\.at \? \{ noti: nt \}/.test(HTML), /saveUi\(\{ noti: nt \}\)/.test(HTML), /function notiLine\(p\)/.test(HTML) && /\$\{notiLine\(p\)\}/.test(HTML), /아직 확인 안 됨/.test(HTML)],
+    [true, true, true, true]);
+  sc.eq('(1220-3) 알림 기록 캐시로도 · 띠 머리 줄 이동 · 메뉴 열 때 상태 · 시트 적용 재대조',
+    [/function rpNotiSync\(st\)/.test(HTML) && /if \(st\) rpNotiSync\(st\);/.test(HTML), /id="ntfix"><\/div>\s*<div id="nowfix"/.test(HTML) && !/topBanner[^{]*\{[^}]*mtBandHtml/.test(HTML), /menuSwipe\(sh\); if \(rpCan\(\)\) rpStatus\(\);/.test(HTML) && /'확인 중'/.test(HTML), /svImportTabs\(cur \|\|/.test(HTML)],
     [true, true, true, true]);
 sc.done();
