@@ -140,9 +140,12 @@ sc.eq('⑦ 새 사람의 pools = 들어간 예배 · 역할', J(nr.pools.slice()
 sc.eq('⑦ 아는 사람에게 새 pool 더함', J(im1.people.people.pa.pools.includes('F|gd')), true);
 const im2 = A.svImport(im1.board, im1.people, R, 'hb', 200);
 sc.eq('⑦ 두 번 해도 같음(채운 칸 0 · 판 · 명단 그대로)', [im2.filled, A.svSame(im1.board, im2.board), JSON.stringify(im1.people) === JSON.stringify(im2.people)], [0, true, true]);
-const edited = A.svSet(A.svSet(im1.board, { date: '2026-11-01', svc: '1', role: 'rd', pl: '' }, [{ p: '', n: '마루' }], 'hb', 300), { date: '2026-11-08', svc: '1', role: 'rd', pl: '' }, [], 'hb', 300);
-const im3 = A.svImport(edited, im1.people, R, 'hb', 400);
-sc.eq('⑦ 앱에서 고친 칸 · 지운 칸은 시트로 덮지 않음', [im3.board.cells['2026-11-01|1|rd|'].w[0].n, !!im3.board.cells['2026-11-08|1|rd|'].del, im3.filled], ['마루', true, 0]);
+const edited = A.svSet(A.svSet(im1.board, { date: '2026-11-01', svc: '1', role: 'rd', pl: '' }, [{ p: '', n: '마루' }], 'app', 300), { date: '2026-11-08', svc: '1', role: 'rd', pl: '' }, [], 'app', 300);
+const im3 = A.svImport(edited, im1.people, R, A.SV_IMP, 400);
+sc.eq('⑦ 앱에서 고친 칸 · 지운 칸은 시트로 덮지 않음', [im3.board.cells['2026-11-01|1|rd|'].w[0].n, !!im3.board.cells['2026-11-08|1|rd|'].del, im3.filled, im3.changed], ['마루', true, 0, 0]);
+const Rchg = { ym: '2026-11', cells: R.cells.map(c => c.date === '2026-11-01' && c.svc === '1' && c.role === 'gd' && c.pl === '1층' ? Object.assign({}, c, { names: ['새사람'] }) : c) };
+const im5 = A.svImport(im1.board, im1.people, Rchg, A.SV_IMP, 500);
+sc.eq('⑦ 1220 시트에서 사람이 바뀐 칸은 시트대로(가져오기 칸만) · diff 목록', [im5.changed, im5.board.cells['2026-11-01|1|gd|1층'].w[0].n, im5.diffs.length, im5.diffs[0].to[0]], [1, '새사람', 1, '새사람']);
 const pDup = { people: { x1: { id: 'x1', name: '가람', at: 1 }, x2: { id: 'x2', name: '가 람', at: 1 } } };
 const im4 = A.svImport(null, pDup, R, 'hb', 100);
 sc.eq('⑦ 같은 이름이 둘이면 잇지 않고 글자로', [im4.board.cells['2026-11-01|1|gd|1층'].w[0].p, im4.dup.includes('가람')], ['', true]);
