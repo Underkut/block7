@@ -2084,8 +2084,14 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/\['seatbulk', '출석 한꺼번에', 'bulk'\]/.test(UI), /data-act="seatq"/.test(UI), /class="svb[^"]*" data-act="seatblk"/.test(UI), /L\.seatF = \[key\]; L\.seatIn = norm\(seat\)/.test(UI), /class="svpin" data-act="seatmap"/.test(UI), /\['seatmap', '자리 배치 고치기', 'pen'\]/.test(UI)],
     [true, true, true, true, true, false]);
   sc.eq('(75) 1220-4 출석 한꺼번에 — 작은 글 = 가장 최근 출석 MM/DD(앞 부 온 분은 오늘) · 오늘- 필터(이 기기에만) · 글자버튼 부산- 출석▲ 자주▲',
-    [(() => { const r = A.bulkPre([{ name: '가온', date: '2026-12-06', svc: '주일 2부' }, { name: '가온', date: '2026-12-13', svc: '주일 2부' }], '2026-12-20', 'sun2', '2026-11-01'); return r['가온'] && r['가온'].last; })() === '2026-12-13', /bkMD\(pv \? L\.d : p && p\.last\)/.test(UI), /data-act="bktod"/.test(UI), />부산-<\/button>/.test(UI), />출석▲<\/button>/.test(UI), />자주▲<\/button>/.test(UI), A.CFG_FIELDS.includes('bulkTodayOut'), /p\.n \+ '\/' \+ p\.of/.test(UI)],
+    [(() => { const r = A.bulkPre([{ name: '가온', date: '2026-12-06', svc: '주일 2부' }, { name: '가온', date: '2026-12-13', svc: '주일 2부' }], '2026-12-20', 'sun2', '2026-11-01'); return r['가온'] && r['가온'].last; })() === '2026-12-13', /bkMD\(pv \? L\.d : p && p\.last\)/.test(UI), /data-act="bktod"/.test(UI), /부산<i class="bkdash"><\/i><\/button>/.test(UI), />출석▲<\/button>/.test(UI), />자주▲<\/button>/.test(UI), A.CFG_FIELDS.includes('bulkTodayOut'), /p\.n \+ '\/' \+ p\.of/.test(UI)],
     [true, true, true, true, true, true, false, false]);
+  sc.eq('(75) 1220-6 출석 한꺼번에 — 자리 고르면 머리 한 줄(bkCompact) · 칩 끌어 순서(attOptChange · attrOrderPlan · 길게 0.45초) · 약도 손잡이(bkhdl) · 열릴 때 칩 가운데로(bkSeatCenter)',
+    [/function bkCompact\(L\)/.test(UI), /bkCompactHead\(L, t\)/.test(UI), /BKD\.t = setTimeout\([\s\S]{0,160}\}, 450\)/.test(UI), /attrOrderPlan\(o\.seat, order\)/.test(UI), /class="bkhdl" data-act="bkseatmap"/.test(UI), /render\(\); bkSeatCenter\(seat\)/.test(UI), /bulkTodayOut|bulkSeatMap/.test(UI)],
+    [true, true, true, true, true, true, true]);
+  sc.eq('(75) 1220-6 초성 검색 — 출석 사람 찾기(srchPeople)도 · 성도 초성 레일(prailHtml · 시안 C 부드럽게 · 저장 ✗)',
+    [A.srchPeople(['김가온', '이나래', '김다솜'], 'ㄱㄱㅇ').map(x => x.name), A.srchPeople(['김가온', '이나래', '김다솜'], '김ㄷ').map(x => x.name), /function prailHtml/.test(UI), /id="prail"/.test(UI), /Math\.exp\(-d \* d\)/.test(UI), /prailHtml\(P, \(S\.pASort/.test(UI), /prailHtml\(P, S\.pSort === 'name'\)/.test(UI)],
+    [['김가온'], ['김다솜'], true, true, true, true, true]);
   sc.eq('(74) 1213-3 쓸기 — 이미 적힌 출석도 뺄 예정 켜고 풀기 · 결석으로 적힌 분 · 결석 브러시는 제외 · 건너뛰던 done 검사 없음',
     [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /!c \|\| c\.done\[k\] \|\| topLayer\(\) !== L\) return;/.test(UI)],
     [true, true, true, true, true]);
@@ -2108,9 +2114,10 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     const pr = [r('a', d, '가온', '주일 1부'), r('b', d, '가온', '주일 2부'), r('c', d, '나래', '주일 1부'), r('d', d, '다솜', '주일 2부'), r('e', d, '라온', '주일 오전'), r('f', '2026-11-29', '마루', '주일 1부'), r('g', d, '바다', '금요예배'), r('h', d, '아라', '주일 1부', true)];
     const f = k => { const o = A.bulkPrev(pr, d, k); return Object.keys(o).sort().map(x => x + ':' + o[x].label); };
     sc.eq('(74) 1213-5 앞 부 참석자 — 2부는 1부만 · 3부는 1·2부 합쳐 표시', [f('sun2'), f('sun3')], [['가온:1부', '나래:1부'], ['가온:1·2부', '나래:1부', '다솜:2부']]);
-    sc.eq('(74) 1213-5 앞 부 — 오전 · 다른 날 · 금요 · 결석 제외 · 1부 · 오전 · 그 밖은 빈 객체', [f('sun1'), f('sun'), f('ll'), f('fri'), f('wed'), f('date'), Object.keys(A.bulkPrev(pr, '2026-12-13', 'sun2')).length], [[], [], [], [], [], [], 0]);
+    sc.eq('(74) 1213-5 앞 부 — 오전 · 다른 날 · 금요 · 결석 제외 · 1부 · 오전 · 그 밖은 빈 객체', [f('sun1'), f('sun'), f('fri'), f('wed'), f('date'), Object.keys(A.bulkPrev(pr, '2026-12-13', 'sun2')).length], [[], [], [], [], [], 0]);
+    sc.eq('(75) 1220-6 라이프라인 — 그날 앞 예배(1·2·3부 + 주일 오전)에 온 분을 앞 예배 묶음으로', f('ll'), ['가온:1·2부', '나래:1부', '다솜:2부', '라온:오전']);
     sc.eq('(74) 1213-5 화면: 접힌 묶음 제목 · 이 기기에만 · 검색 중 접지 않음 · 명단에 prev 포함',
-      [/'1·2부' : '1부'\) \+ '에 오신 분/.test(UI), /bkprevfold/.test(UI), /bulkPrevFold/.test(UI), /CFG_FIELDS[^;]*bulkPrevFold/.test(UI), /const prevFold = nameKey\(L\.q\) \? \[\]/.test(UI), /bulkNames\(base, Object\.assign\(\{\}, prev, pre\), done\)/.test(UI)],
+      [/'오늘 앞 예배'\) \+ '에 오신 분/.test(UI), /bkprevfold/.test(UI), /bulkPrevFold/.test(UI), /CFG_FIELDS[^;]*bulkPrevFold/.test(UI), /const prevFold = nameKey\(L\.q\) \? \[\]/.test(UI), /bulkNames\(base, Object\.assign\(\{\}, prev, pre\), done\)/.test(UI)],
       [true, true, true, false, true, true]);
   }
   sc.eq('(74) 1213-6 요즘 안 보이는 분 접기 — 접히면 목록 줄을 아예 안 그림 · 머리 선택자는 .h-sec.qhd',
