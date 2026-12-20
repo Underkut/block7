@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1220-6 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1220-7 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1270,7 +1270,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1220-6';
+const APP_VERSION = 'v. 26-1220-7';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -7213,17 +7213,17 @@ function bkSeatHtml(L) {
   return h;
 }
 // 1213-10 배치도 높이 끌기 — 손잡이를 잡고 위아래로 · 손 떼면 이 기기에 기억 · 두 번 누르면 처음 높이
-const BKMH = { el: null, y: 0, h: 0, last: 0 };
+const BKMH = { el: null, y: 0, h: 0, last: 0, raw: null };
 document.addEventListener('pointerdown', e => {
   const hd = e.target.closest && e.target.closest('.bkmaph'); if (!hd) return;
   const box = hd.parentNode.querySelector('.bkmapbox'); if (!box) return;
   e.preventDefault();
   if (e.timeStamp - BKMH.last < 350) { BKMH.last = 0; box.style.height = Math.min(bkMapMax(), bkMapDef(+hd.dataset.rows || 1)) + 'px'; save({ bulkSeatMapH: 0 }); return; }
-  BKMH.last = e.timeStamp; BKMH.el = box; BKMH.y = e.clientY; BKMH.h = box.offsetHeight;
+  BKMH.last = e.timeStamp; BKMH.raw = null; BKMH.el = box; BKMH.y = e.clientY; BKMH.h = box.offsetHeight;
   try { hd.setPointerCapture(e.pointerId); } catch (x) {}
 }, true);
-document.addEventListener('pointermove', e => { if (BKMH.el) BKMH.el.style.height = Math.max(BK_MAP_MIN, Math.min(bkMapMax(), BKMH.h + e.clientY - BKMH.y)) + 'px'; });
-function bkMapEnd() { if (!BKMH.el) return; const h = BKMH.el.offsetHeight; if (Math.abs(h - BKMH.h) > 2) { save({ bulkSeatMapH: h }); BKMH.last = 0; } BKMH.el = null; }
+document.addEventListener('pointermove', e => { if (BKMH.el) { BKMH.raw = BKMH.h + e.clientY - BKMH.y; BKMH.el.style.height = Math.max(30, Math.min(bkMapMax(), BKMH.raw)) + 'px'; } });   // 1220 끝까지 올리면(최소 높이 아래) 닫힘 — 끄는 동안은 손가락 따라 30px 까지 줄어든다
+function bkMapEnd() { if (!BKMH.el) return; if (BKMH.raw != null && BKMH.raw < BK_MAP_MIN) { BKMH.el = null; BKMH.raw = null; BKMH.last = 0; bulkAct('bkseatmap', '', null); return; } const h = Math.max(BK_MAP_MIN, BKMH.el.offsetHeight); BKMH.el.style.height = h + 'px'; if (Math.abs(h - BKMH.h) > 2) { save({ bulkSeatMapH: h }); BKMH.last = 0; } BKMH.el = null; }
 document.addEventListener('pointerup', bkMapEnd); document.addEventListener('pointercancel', bkMapEnd);
 // 1220 자리 칩 길게 눌러(0.45초) 끌어 순서 바꾸기 — 놓으면 출석 선택지 '자리' 차례를 바꾼다(attOptChange · 기록 그대로). 끄는 동안은 다시 그리지 않고 칸만 옮긴다(bkPaint 규칙)
 const BKD = { t: 0, el: null, row: null, x: 0, y: 0, on: false, at: 0, pid: -1, was: '' };
@@ -7247,8 +7247,7 @@ document.addEventListener('pointermove', e => {
 });
 function bkdEnd(e) {
   if (!BKD.el || (e && e.pointerId !== BKD.pid)) return; const on = BKD.on, row = BKD.row, order = on ? bkdOrder(row) : []; const same = order.join('\u0001') === BKD.was; bkdReset();
-  if (!on) return; BKD.at = Date.now();
-  if (same) return;
+  if (!on || same) return; BKD.at = Date.now();   // 1220 끌지 않고 오래 누르기만 했으면 보통 누름 그대로(태블릿 · 펜은 누름이 길어 칩이 안 켜지던 것)
   const ok = attOptChange(o => { const plan = attrOrderPlan(o.seat, order); if (!plan) return false; o.seat = plan; return true; }, '자리 순서를 바꿨습니다');
   if (!ok) render();
 }

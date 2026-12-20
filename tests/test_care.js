@@ -2092,6 +2092,9 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(75) 1220-6 초성 검색 — 출석 사람 찾기(srchPeople)도 · 성도 초성 레일(prailHtml · 시안 C 부드럽게 · 저장 ✗)',
     [A.srchPeople(['김가온', '이나래', '김다솜'], 'ㄱㄱㅇ').map(x => x.name), A.srchPeople(['김가온', '이나래', '김다솜'], '김ㄷ').map(x => x.name), /function prailHtml/.test(UI), /id="prail"/.test(UI), /Math\.exp\(-d \* d\)/.test(UI), /prailHtml\(P, \(S\.pASort/.test(UI), /prailHtml\(P, S\.pSort === 'name'\)/.test(UI)],
     [['김가온'], ['김다솜'], true, true, true, true, true]);
+  sc.eq('(75) 1220-7 약도 높이 손잡이 — 최소 높이 아래까지 올려 놓으면 약도가 닫힘(끄는 동안 30px 까지 따라옴) · 끌지 않은 긴 누름은 보통 누름',
+    [/BKMH\.raw < BK_MAP_MIN\) \{[^}]*bulkAct\('bkseatmap', '', null\)/.test(UI), /Math\.max\(30, Math\.min\(bkMapMax\(\), BKMH\.raw\)\)/.test(UI), /if \(!on \|\| same\) return; BKD\.at = Date\.now\(\)/.test(UI)],
+    [true, true, true]);
   sc.eq('(74) 1213-3 쓸기 — 이미 적힌 출석도 뺄 예정 켜고 풀기 · 결석으로 적힌 분 · 결석 브러시는 제외 · 건너뛰던 done 검사 없음',
     [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /!c \|\| c\.done\[k\] \|\| topLayer\(\) !== L\) return;/.test(UI)],
     [true, true, true, true, true]);
