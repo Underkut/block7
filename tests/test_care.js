@@ -2087,7 +2087,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [(() => { const r = A.bulkPre([{ name: '가온', date: '2026-12-06', svc: '주일 2부' }, { name: '가온', date: '2026-12-13', svc: '주일 2부' }], '2026-12-20', 'sun2', '2026-11-01'); return r['가온'] && r['가온'].last; })() === '2026-12-13', /bkMD\(pv \? L\.d : p && p\.last\)/.test(UI), /data-act="bktod"/.test(UI), /부산<i class="bkdash"><\/i><\/button>/.test(UI), />출석▲<\/button>/.test(UI), />자주▲<\/button>/.test(UI), A.CFG_FIELDS.includes('bulkTodayOut'), /p\.n \+ '\/' \+ p\.of/.test(UI)],
     [true, true, true, true, true, true, false, false]);
   sc.eq('(75) 1220-6 출석 한꺼번에 — 자리 고르면 머리 한 줄(bkCompact) · 칩 끌어 순서(attOptChange · attrOrderPlan · 길게 0.45초) · 약도 손잡이(bkhdl) · 열릴 때 칩 가운데로(bkSeatCenter)',
-    [/function bkCompact\(L\)/.test(UI), /bkCompactHead\(L, t\)/.test(UI), /BKD\.t = setTimeout\([\s\S]{0,160}\}, 450\)/.test(UI), /attrOrderPlan\(o\.seat, order\)/.test(UI), /class="bkhdl" data-act="bkseatmap"/.test(UI), /render\(\); bkSeatCenter\(seat\)/.test(UI), /bulkTodayOut|bulkSeatMap/.test(UI)],
+    [/function bkCompact\(L\)/.test(UI), /bkCompactHead\(L, t\)/.test(UI), /BKD\.t = setTimeout\([\s\S]{0,400}\}, 450\)/.test(UI), /attrOrderPlan\(o\.seat, order\)/.test(UI), /class="bkhdl" data-act="bkseatmap"/.test(UI), /render\(\); bkSeatCenter\(seat\)/.test(UI), /bulkTodayOut|bulkSeatMap/.test(UI)],
     [true, true, true, true, true, true, true]);
   sc.eq('(75) 1220-6 초성 검색 — 출석 사람 찾기(srchPeople)도 · 성도 초성 레일(prailHtml · 시안 C 부드럽게 · 저장 ✗)',
     [A.srchPeople(['김가온', '이나래', '김다솜'], 'ㄱㄱㅇ').map(x => x.name), A.srchPeople(['김가온', '이나래', '김다솜'], '김ㄷ').map(x => x.name), /function prailHtml/.test(UI), /id="prail"/.test(UI), /Math\.exp\(-d \* d\)/.test(UI), /prailHtml\(P, \(S\.pASort/.test(UI), /prailHtml\(P, S\.pSort === 'name'\)/.test(UI)],
@@ -2095,11 +2095,16 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(75) 1220-7 약도 높이 손잡이 — 최소 높이 아래까지 올려 놓으면 약도가 닫힘(끄는 동안 30px 까지 따라옴) · 끌지 않은 긴 누름은 보통 누름',
     [/BKMH\.raw < BK_MAP_MIN\) \{[^}]*bulkAct\('bkseatmap', '', null\)/.test(UI), /Math\.max\(30, Math\.min\(bkMapMax\(\), BKMH\.raw\)\)/.test(UI), /if \(!on \|\| same\) return; BKD\.at = Date\.now\(\)/.test(UI)],
     [true, true, true]);
+  sc.eq('(75) 1220-8 약도 손잡이 — 잡는 자리 112 × 38(막대보다 훨씬 넓게) · 6px 만 당겨도 열림 · touch-action:none',
+    [/\.bkhdl\{[^}]*width:112px;height:38px[^}]*touch-action:none/.test(HTML), /e\.clientY - BKH\.y < 6/.test(UI)], [true, true]);
+  sc.eq('(75) 1220-9 세 줄 ↔ 한 줄 모션(bkMorph · 아래가 미끄러짐 · 모션 줄이기 제외) · 찾기에서 고른 칩 음파(bkRipple · .bkp.rip) · 칩 끌 때 글자 선택 막기(selectstart · user-select)',
+    [/function bkMorph\(L, h0\)/.test(UI), /was !== cmp && h0 != null && !RM\.matches\) queueMicrotask\(\(\) => bkMorph/.test(UI), /L\.rip = k;/.test(UI), /function bkRipple\(L, k\)/.test(UI), /\.bkp\.rip::before/.test(HTML), /addEventListener\('selectstart', e => \{ if \(BKD\.el\) e\.preventDefault/.test(UI), /\.bkseat button,\.bkseat\{-webkit-user-select:none/.test(HTML)],
+    [true, true, true, true, true, true, true]);
   sc.eq('(74) 1213-3 쓸기 — 이미 적힌 출석도 뺄 예정 켜고 풀기 · 결석으로 적힌 분 · 결석 브러시는 제외 · 건너뛰던 done 검사 없음',
     [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /!c \|\| c\.done\[k\] \|\| topLayer\(\) !== L\) return;/.test(UI)],
     [true, true, true, true, true]);
   sc.eq('(74) 1213-4 찾기 결과에서 고르면 찾기 칸 자동 초기화 — 누르기 · 없는 이름 추가 · 체크 방향 쓸기, 커서는 찾기 칸에',
-    [/const clr = \(L\.st\[k\] === 'me' \|\| L\.st\[k\] === 'mv'\) && bkClearQ\(L\); render\(\); if \(clr\) bkFocusQ\(\);/.test(UI), /L\.st\[k\] = 'me'; bkDirty\(L\); const clr = bkClearQ\(L\);/.test(UI), /B\.mode === 'me' && B\.v && bkClearQ\(B\.L\)/.test(UI), /function bkClearQ\(L\) \{ if \(!L\.q\) return false; L\.q = ''; return true; \}/.test(UI)],
+    [/const clr = \(L\.st\[k\] === 'me' \|\| L\.st\[k\] === 'mv'\) && bkClearQ\(L\); render\(\); if \(clr\) bkFocusQ\(\);/.test(UI), /L\.st\[k\] = 'me'; L\.rip = k; bkDirty\(L\); const clr = bkClearQ\(L\);/.test(UI), /B\.mode === 'me' && B\.v && bkClearQ\(B\.L\)/.test(UI), /function bkClearQ\(L\) \{ if \(!L\.q\) return false; L\.q = ''; return true; \}/.test(UI)],
     [true, true, true, true]);
   sc.eq('(74) 1213-9 찾기 결과 · \'+ 추가\' 첫 누름에 자판을 안 내림 — TAP_PICK 에 bktap · bkadd, 뗄 때 칸을 안 풂, 쓸기 · 길게 누름이 선 누름은 click 을 안 보냄',
     [/const TAP_PICK = [^\n]*\[data-act="bktap"\],\[data-act="bkadd"\]/.test(UI), /if \(BK\.brush\) return;[^\n]*\n\s*TP\.eat = Date\.now\(\); b\.click\(\);/.test(UI), /if \(b\.dataset\.act !== 'abpick' && b\.dataset\.act !== 'bktap' && b\.dataset\.act !== 'bkadd'\) \{ const ae/.test(UI)],
