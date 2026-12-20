@@ -2077,6 +2077,9 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(74) 1220 위 모음 정렬 글자버튼 — 자주 온 순 ↔ ㄱㄴㄷ순, 이 기기에만',
     [/data-act="bksort"/.test(UI), /bulkSortAbc\(\) \? 'ㄱㄴㄷ순' : '자주 온 순'/.test(UI), /top\.sort\(\(a, b\) => a\.localeCompare\(b, 'ko'\)\)/.test(UI), /CFG_FIELDS[^;]*bulkSort/.test(UI)],
     [true, true, true, false]);
+  sc.eq('(74) 1220-2 빈 화면 수정(rest0 선언 분리) · 전부 출석 네모 오른쪽 인원 앞 · 맵포인터 자리 국한 · 머리글 유지(topAll)',
+    [/const rest0 = shown\.filter/.test(UI), /전부 출석<button class="bkall"/.test(UI), /data-act="bkseatonly"/.test(UI), /bkSeatLimit\(L, c, bulkTop/.test(UI), /if \(topAll\.length\)/.test(UI)],
+    [true, true, true, true, true]);
   sc.eq('(74) 1213-3 쓸기 — 이미 적힌 출석도 뺄 예정 켜고 풀기 · 결석으로 적힌 분 · 결석 브러시는 제외 · 건너뛰던 done 검사 없음',
     [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /!c \|\| c\.done\[k\] \|\| topLayer\(\) !== L\) return;/.test(UI)],
     [true, true, true, true, true]);
