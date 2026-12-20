@@ -5349,4 +5349,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [true, true, false, true, true, true]);
 }
 
+  sc.eq('(1220-1) 교역자 펼침 알림 여부 — ui.noti 보존 · rpKeep 저장 · notiLine 표시',
+    [/nt && nt\.at \? \{ noti: nt \}/.test(HTML), /saveUi\(\{ noti: nt \}\)/.test(HTML), /function notiLine\(p\)/.test(HTML) && /\$\{notiLine\(p\)\}/.test(HTML), /아직 확인 안 됨/.test(HTML)],
+    [true, true, true, true]);
 sc.done();

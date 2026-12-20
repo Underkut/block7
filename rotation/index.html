@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1219-4 — 불가 체크 카드 '마쳤습니다' 글 바로잡기 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1220-1 — 교역자 펼침에 알림 켜짐 여부 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1738,7 +1738,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1219-4';
+const APP_VERSION = 'v. 26-1220-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3917,7 +3917,8 @@ function normUi(o, staff) {
   const al = normAl(o.al);   // 알림 판 기간(1117-Z 2b) — 있을 때만
   const gsk = staff ? [] : gsSkipNorm(o.gsk);   // 시트와 맞춰 보기에서 넘긴 줄(1121-G G4) — HB 만, 있을 때만
   const chk = chkNorm(o.chk);   // 급함 → 확인으로 옮긴 줄 열쇠(1212-C) — 사람마다 자기 것(HB · 교역자 모두), 있을 때만
-  return Object.assign({ home, name: n ? { b: !!n.b, c: NAME_COLORS.includes(n.c) ? n.c : '', h: NAME_HLS.includes(n.h) ? n.h : '' } : { b: true, c: '', h: 'yellow' }, at: num(o.at) }, al ? { al } : {}, gsk.length ? { gsk } : {}, chk.length ? { chk } : {});
+  const nt = o.noti && typeof o.noti === 'object' ? { on: !!o.noti.on, devs: Math.max(0, Math.min(9, num(o.noti.devs))), at: num(o.noti.at) } : null;   // 1220 알림 켜짐 여부 — 교역자 펼침에서 HB 가 본다
+  return Object.assign({ home, name: n ? { b: !!n.b, c: NAME_COLORS.includes(n.c) ? n.c : '', h: NAME_HLS.includes(n.h) ? n.h : '' } : { b: true, c: '', h: 'yellow' }, at: num(o.at) }, al ? { al } : {}, gsk.length ? { gsk } : {}, chk.length ? { chk } : {}, nt && nt.at ? { noti: nt } : {});
 }
 function homeTo(home) { if (!HOMES.includes(home) || home === 'last') return null; const [tab, mview] = home.split(':'); return mview ? { tab, mview } : { tab }; }
 // 글 안에서 내 이름 자리 [시작, 끝) — 앞뒤가 한글이면 다른 이름 · 낱말의 일부로 보고 건너뛴다
@@ -10075,6 +10076,14 @@ function pastStep(d) {
 function nextFreeSunday() { let s = visitSun(todayYmd()); for (let i = 0; i < 60 && live(S.book.visits).some(v => v.date === s); i++) s = addDays(s, 7); return s; }
 
 /* ---------- 화면: 사람 — 교역자 · 성도 인도자(교역자가 아니라 성도로서 예배인도) 두 무리 ---------- */
+function notiLine(p) {   // 1220 교역자 펼침 — 알림 켰는지(본인 ui.noti · HB 본인은 지금 상태)
+  if (p.kind) return '';
+  let nt = null;
+  if (p.email && FB.user && p.email.toLowerCase() === String(FB.user.email || '').toLowerCase()) { const st = rpSt(); nt = st ? { on: !!st.on, devs: +st.devices || 0, at: Date.now() } : UIS.ui.noti; }
+  else { const doc = (S.staff || []).find(x => x.email && p.email && x.email.toLowerCase() === p.email.toLowerCase()); nt = doc && doc.ui && doc.ui.noti; }
+  const txt = !p.email ? '계정 이메일이 없어 알 수 없습니다' : !nt ? '아직 확인 안 됨 — 그분 앱이 새 버전으로 한 번 열리면 보입니다' : nt.on ? `켜짐 · 기기 ${nt.devs || 1}대` : '꺼짐';
+  return `<div class="field"><span class="flabel">알림</span><span class="small">${esc(txt)}</span></div>`;
+}
 function viewPeople() {
   const ps = live(S.book.people).slice().sort((a, b) => a.name.localeCompare(b.name, 'ko'));
   const chips = (p) => p.roles.length ? p.roles.map(r => { const sv = roleSvcsUI(r); const inn = sv.filter(x => canDo(p, x, r));
@@ -10084,6 +10093,7 @@ function viewPeople() {
       <div class="field"><label for="pe-name">이름</label><input class="inp" id="pe-name" data-pid="${esc(p.id)}" value="${esc(p.name)}" maxlength="30" autocomplete="off"></div>
       <div class="field"><span class="flabel">구분</span><div class="seg3">${[['', '교역자'], ['lay', '성도 인도자'], ['other', '담임 · 초청']].map(([k, l]) => `<button data-kind="${k}" data-pid="${esc(p.id)}" aria-pressed="${(p.kind || '') === k}">${l}</button>`).join('')}</div></div>
       <div class="field"><label for="pe-email">계정 이메일 <span class="muted">— 이 분이 로그인하면 '내 일정' 이 먼저 열립니다(R6 에서 각자 들어올 때도 씀)</span></label><input class="inp" id="pe-email" type="email" data-pid="${esc(p.id)}" value="${esc(p.email || '')}" placeholder="name@gmail.com" autocomplete="off"></div>
+      ${notiLine(p)}
       <div class="field"><span class="flabel">다른 이름 — 시트에 다르게 적힌 이름(띄어쓰기 · 호칭이 다른 것)</span>
         <div class="toggles">${(p.alias || []).map((a, i) => `<button class="tg sm" data-rmalias="${i}" data-pid="${esc(p.id)}" aria-pressed="true" title="눌러 빼기">${esc(a)} ✕</button>`).join('')}</div>
         <div class="minirow"><input class="inp" id="pe-alias" placeholder="다른 이름 더하기" maxlength="30" autocomplete="off"><button class="btn ghost" data-act="addalias" data-pid="${esc(p.id)}">더하기</button></div>
@@ -12480,7 +12490,10 @@ function rpSt() {
   if (!RP.st && DEMO) RP.st = { on: false, devices: 0, mine: false, alerts: [rpDefault()], next: null, sent: 0, err: '' };
   return RP.st;
 }
-function rpKeep(st) { RP.st = st; RP.uid = rpUid(); lsSet(RP_ST_KEY, { uid: RP.uid, st }); }
+function rpKeep(st) { RP.st = st; RP.uid = rpUid(); lsSet(RP_ST_KEY, { uid: RP.uid, st });
+  // 1220 알림 켜짐 여부를 자기 ui 칸에 남긴다 — HB 교역자 펼침에서 본다(바뀔 때만 저장)
+  if (st && !DEMO && !VA.on && FB.user && (isStaff() || isOwner())) { const nt = { on: !!st.on, devs: Math.max(0, Math.min(9, +st.devices || 0)), at: Date.now() }, cur = UIS.ui.noti;
+    if (!cur || cur.on !== nt.on || cur.devs !== nt.devs) saveUi({ noti: nt }); } }
 function rpPaint() { if (PREF.tab === 'busan' && !editing()) laterRender();   // 부산 탭 알림 띠(1130 ⑨-1)
   if (S.pane && S.pane.kind === 'rpush' && !editing()) renderPane(); if ($('#menu') && mCur() === 'acct' && !editing()) renderMenu(); }
 async function rpFn(path, body) {

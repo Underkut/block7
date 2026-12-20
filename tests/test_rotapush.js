@@ -273,7 +273,7 @@ const doc = (alerts, x) => Object.assign({ team: 'HBUID000001', email: 'ga@ex.co
   console.log('\n⑧ 앱');
   const ui = HTML.slice(HTML.indexOf('/* ---------- 내 알림 (1123-B B4'), HTML.indexOf('/* ---------- 분당 예배위원 가져오기'));
   sc.eq('⑧ 화면 구역 · 메뉴 계정에 \'내 알림\' · 판 rpush · 알림을 누르고 들어오면 rpBack', [ui.length > 3000, /data-act="rpopen">내 알림/.test(HTML), /rpush: paneRpush/.test(HTML), /\nrpBack\(\);/.test(HTML)], [true, true, true, true]);
-  sc.eq('⑧ 설정은 서버(rotapush 함수)에만 — 책 · ui · staff · 계정 문서에 안 씀', [/saveBook|cloudSave|saveUi|staffWrite|FB\.db\.collection|\.set\(|\.update\(/.test(ui), /cloudfunctions\.net\/rotapush'/.test(ui)], [false, true]);
+  sc.eq('⑧ 설정은 서버(rotapush 함수)에만 — 책 · staff 직접 안 씀 · ui 에는 켜짐 여부(noti)만(1220)', [/saveBook|cloudSave|staffWrite|FB\.db\.collection|\.set\(|\.update\(/.test(ui), (ui.match(/saveUi\(/g) || []).length, /saveUi\(\{ noti: nt \}\)/.test(ui), /cloudfunctions\.net\/rotapush'/.test(ui)], [false, 1, true, true]);
   sc.eq('⑧ 워커 /rotation/sw.js · 범위 /rotation/ · 같은 프로젝트 키 · BLOCK7 워커와 따로', [/register\('\/rotation\/sw\.js', \{ scope: '\/rotation\/' \}\)/.test(ui), /firebase-messaging-sw/.test(ui)], [true, false]);
   sc.eq('⑧ 워커: 누르기 처리가 importScripts 보다 먼저 · /rotation/ 밖 주소는 안 엶', [SW.indexOf("addEventListener('notificationclick'") < SW.indexOf('importScripts('), /indexOf\('\/rotation\/'\) < 0\) url = '\/rotation\/'/.test(SW)], [true, true]);
   sc.eq('⑧ 교역자도 씀(staffOk · STAFF_ACTS) · 허락은 누른 자리에서 바로(앞에 기다림 없음)', [/S\.pane\.kind === 'rpush'\)\) return true/.test(HTML), /'gsback', 'rpopen'[^\]]*\]\);/.test(HTML), /RP\.busy = true; RP\.msg = ''; rpPaint\(\);\n  try \{\n    if \(!\('serviceWorker' in navigator\)[^\n]*\n    const perm = await Notification\.requestPermission\(\)/.test(ui)], [true, true, true]);
