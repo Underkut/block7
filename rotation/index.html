@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1220-1 — 교역자 펼침에 알림 켜짐 여부 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1220-2 — 시트에서 바뀐 사람 적용 · 불러온 때 표시 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1738,7 +1738,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1220-1';
+const APP_VERSION = 'v. 26-1220-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -7020,13 +7020,13 @@ function svNormCell(c, id) {
   return o;
 }
 function svNormBoard(d, ym) {
-  const b = { ym: /^\d{4}-\d{2}$/.test((d && d.ym) || '') ? d.ym : (ym || ''), st: SV_ST.includes(d && d.st) ? d.st : 'draft', at: +(d && d.at) || 0, cells: {} };
+  const b = { ym: /^\d{4}-\d{2}$/.test((d && d.ym) || '') ? d.ym : (ym || ''), st: SV_ST.includes(d && d.st) ? d.st : 'draft', at: +(d && d.at) || 0, srcAt: +(d && d.srcAt) || 0, cells: {} };   // srcAt = 최종 적용된 시트를 불러온 때(1220)
   let n = 0;
   for (const [id, c] of Object.entries((d && d.cells) || {})) { if (n >= SV_MAX.cells) break; const x = svNormCell(c, id); if (x && x.date.slice(0, 7) === b.ym) { b.cells[x.id] = x; n++; } }
   return b;
 }
 function svMergeBoard(a, b) {
-  const A = svNormBoard(a), B = svNormBoard(b, A.ym), out = { ym: A.ym || B.ym, st: (B.at > A.at ? B : A).st, at: Math.max(A.at, B.at), cells: {} };
+  const A = svNormBoard(a), B = svNormBoard(b, A.ym), out = { ym: A.ym || B.ym, st: (B.at > A.at ? B : A).st, at: Math.max(A.at, B.at), srcAt: Math.max(A.srcAt, B.srcAt), cells: {} };
   for (const id of new Set(Object.keys(A.cells).concat(Object.keys(B.cells)))) {
     const x = A.cells[id], y = B.cells[id]; out.cells[id] = !x ? y : !y ? x : (y.at > x.at ? y : x);
   }
@@ -7081,7 +7081,7 @@ function svNewId(name, taken) { let h = 0; for (const ch of gsN(name)) h = (h * 
 // → { board, people, filled: 새로 채운 칸 수, kept: 이미 있어 둔 칸 수, added: 새 사람 이름[], dup: 같은 이름이 둘이라 못 이은 이름[] }
 function svImport(board, people, parsed, by, now) {
   const B = svNormBoard(board, parsed.ym), P = svNormPeople(people), map = svNameMap(P), taken = new Set(Object.keys(P.people));
-  const res = { filled: 0, kept: 0, added: [], dup: [] };
+  const res = { filled: 0, kept: 0, changed: 0, diffs: [], added: [], dup: [] };
   const pidOf = (n, pool) => {
     const k = gsN(n); if (map.has(k)) { const id = map.get(k); if (!id) { if (!res.dup.includes(n)) res.dup.push(n); return ''; } addPool(id, pool); return id; }
     const id = svNewId(n, taken); taken.add(id); map.set(k, id);
@@ -7091,9 +7091,16 @@ function svImport(board, people, parsed, by, now) {
   for (const c of (parsed && parsed.cells) || []) {
     if (c.date.slice(0, 7) !== B.ym) continue;
     const id = svId(c.date, c.svc, c.role, c.pl), prev = B.cells[id];
-    if (prev) { res.kept++; continue; }   // 이미 적은 칸 · 지운 칸(del)은 그대로
-    const w = c.names.map(n => ({ p: pidOf(n, c.svc + '|' + c.role), n }));
-    B.cells[id] = { id, date: c.date, svc: c.svc, role: c.role, pl: c.pl, w: svNormW(w), at: now, by: by || '' }; res.filled++;
+    if (prev && prev.del) { res.kept++; continue; }   // 지운 칸은 그대로(안 살림)
+    const w = svNormW(c.names.map(n => ({ p: pidOf(n, c.svc + '|' + c.role), n })));
+    if (prev) {
+      // 1220 시트에서 사람이 바뀐 칸 — 예전 가져오기가 넣은 칸(by imp·hb)만 시트대로 바꾼다. 앱에서 고친 칸(다른 by)은 그대로
+      const same = prev.w.map(x => x.n).join('|') === w.map(x => x.n).join('|');
+      if (same || !SV_IMP_BY.includes(prev.by)) { res.kept++; continue; }
+      res.diffs.push({ id, date: c.date, svc: c.svc, role: c.role, pl: c.pl, from: prev.w.map(x => x.n), to: w.map(x => x.n) });
+      B.cells[id] = Object.assign({}, prev, { w, at: now, by: by || '' }); res.changed++; continue;
+    }
+    B.cells[id] = { id, date: c.date, svc: c.svc, role: c.role, pl: c.pl, w, at: now, by: by || '' }; res.filled++;
   }
   return Object.assign(res, { board: B, people: P });
 }
@@ -7104,9 +7111,9 @@ function svImport(board, people, parsed, by, now) {
 function svOwnTab(parsedBy, ym) { const p = parsedBy && parsedBy[ym]; return !!p && (p.cells || []).some(c => c.date.slice(0, 7) === ym); }
 function svImportTabs(board, people, parsedBy, ym, by, now) {
   const own = svOwnTab(parsedBy, ym), keys = own ? [ym] : [ym].concat(Object.keys(parsedBy || {}).filter(k => k !== ym).sort());
-  let B = board || { ym, cells: {} }, P = people; const res = { filled: 0, kept: 0, added: [], dup: [], own };
+  let B = board || { ym, cells: {} }, P = people; const res = { filled: 0, kept: 0, changed: 0, diffs: [], added: [], dup: [], own };
   for (const k of keys) { const p = parsedBy[k]; if (!p) continue;
-    const x = svImport(B, P, { ym, cells: p.cells || [] }, by, now); B = x.board; P = x.people; res.filled += x.filled; if (k === ym) res.kept += x.kept;
+    const x = svImport(B, P, { ym, cells: p.cells || [] }, by, now); B = x.board; P = x.people; res.filled += x.filled; res.changed += x.changed; res.diffs = res.diffs.concat(x.diffs); if (k === ym) res.kept += x.kept;
     x.added.forEach(n => { if (!res.added.includes(n)) res.added.push(n); }); x.dup.forEach(n => { if (!res.dup.includes(n)) res.dup.push(n); }); }
   return Object.assign(res, { board: svNormBoard(B, ym), people: svNormPeople(P) });
 }
@@ -12770,20 +12777,20 @@ function svPlan(now) {
   for (const ym of svYms()) {
     const x = svImportTabs(SV.boards[ym] || { ym, st: ym <= todayYmd().slice(0, 7) ? 'open' : 'draft', cells: {} }, people, r.parsed, ym, SV_IMP, now); people = x.people;
     x.added.forEach(n => { if (!added.includes(n)) added.push(n); }); x.dup.forEach(n => { if (!dup.includes(n)) dup.push(n); });
-    months.push({ ym, board: x.board, filled: x.filled, kept: x.kept, own: x.own, stale: SV.boards[ym] ? svStale(SV.boards[ym], r.parsed, ym) : [], tab: (r.tabs.find(t => t.ym === ym) || {}).title || '', isNew: !SV.boards[ym] });
+    months.push({ ym, board: x.board, filled: x.filled, kept: x.kept, changed: x.changed, diffs: x.diffs, own: x.own, stale: SV.boards[ym] ? svStale(SV.boards[ym], r.parsed, ym) : [], tab: (r.tabs.find(t => t.ym === ym) || {}).title || '', isNew: !SV.boards[ym] });
   }
   return { months, people, added, dup, stale: months.reduce((a, m) => a + m.stale.length, 0) };
 }
 async function svApply() {
   if (!svCan() || SV.busy) return; const plan = svPlan(Date.now()); if (!plan) return;
-  const todo = plan.months.filter(m => m.filled || m.isNew && Object.keys(m.board.cells).length);
+  const todo = plan.months.filter(m => m.filled || m.changed || m.isNew && Object.keys(m.board.cells).length);
   if (!todo.length) return toast('넣을 새 칸이 없습니다\n앱에 이미 모두 있습니다');
   SV.busy = true; svPaint();
   try {
-    if (DEMO) { todo.forEach(m => { SV.boards[m.ym] = m.board; }); SV.people = plan.people; }
+    if (DEMO) { todo.forEach(m => { m.board.srcAt = SV.res.at || Date.now(); SV.boards[m.ym] = m.board; }); SV.people = plan.people; }
     else {
       for (const m of todo) {   // 계정의 최신 판과 한 번 더 합쳐서(다른 기기에서 고친 것을 덮지 않게) — 같으면 안 씀
-        const d = await svmRef(m.ym).get(), cur = d.exists ? svNormBoard(d.data(), m.ym) : null, next = cur ? svMergeBoard(cur, m.board) : m.board;
+        m.board.srcAt = SV.res.at || Date.now(); const d = await svmRef(m.ym).get(), cur = d.exists ? svNormBoard(d.data(), m.ym) : null, next = cur ? svMergeBoard(cur, m.board) : m.board; next.srcAt = m.board.srcAt;
         if (!cur || !svSame(cur, next)) { next.at = Date.now(); await svmRef(m.ym).set(next); }
         SV.boards[m.ym] = next;
       }
@@ -12792,9 +12799,9 @@ async function svApply() {
       SV.people = nextP;
     }
     if (SVV.team && SVV.team === svTeam()) todo.forEach(m => { if (SV.boards[m.ym]) { SVV.boards[m.ym] = SV.boards[m.ym]; SVV.at[m.ym] = Date.now(); } });   // 열람 화면(S2)도 바로
-    const n = todo.reduce((a, m) => a + m.filled, 0);
-    SV.done = { n, months: todo.map(m => +m.ym.slice(5)), added: plan.added.length };
-    toast(todo.map(m => +m.ym.slice(5) + '월').join(' · ') + ' 배치표를 넣었습니다\n새로 채운 칸 ' + n + (plan.added.length ? ' · 명단에 새 이름 ' + plan.added.length : ''));
+    const n = todo.reduce((a, m) => a + m.filled, 0), ch = todo.reduce((a, m) => a + (m.changed || 0), 0);
+    SV.done = { n, changed: ch, months: todo.map(m => +m.ym.slice(5)), added: plan.added.length, srcAt: SV.res.at || Date.now() };
+    toast(todo.map(m => +m.ym.slice(5) + '월').join(' · ') + ' 배치표를 넣었습니다\n새로 채운 칸 ' + n + (ch ? ' · 시트대로 바꾼 칸 ' + ch : '') + (plan.added.length ? ' · 명단에 새 이름 ' + plan.added.length : ''));
   } catch (e) { toast(e && e.code === 'permission-denied' ? '계정에 둘 권한이 아직 없습니다\n보안 규칙(예배위원 칸)을 붙여 넣어 주세요' : '넣지 못했습니다\n인터넷 연결을 확인해 주세요'); }
   SV.busy = false; svPaint();
 }
@@ -12820,6 +12827,12 @@ async function svPruneApply() {
   } catch (e) { toast(e && e.over ? '빼야 할 칸이 ' + SV_DEL_MAX + '개를 넘어 멈췄습니다' : e && e.code === 'permission-denied' ? '계정에 둘 권한이 아직 없습니다\n보안 규칙(예배위원 칸)을 붙여 넣어 주세요' : '빼지 못했습니다\n인터넷 연결을 확인해 주세요'); }
   SV.busy = false; svPaint();
 }
+function svSrcAtText() {   // 1220 최종 적용된 시트를 불러온 때
+  const at = Math.max(0, ...Object.values(SV.boards || {}).map(b => (b && b.srcAt) || 0));
+  if (!at) return '';
+  const d = new Date(at), p = n => String(n).padStart(2, '0');
+  return '최종 적용: ' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + p(d.getHours()) + ':' + p(d.getMinutes()) + ' 불러온 시트';
+}
 function paneSvImp() {
   const f = svSrcNow(), r = SV.res, plan = r && r.parsed ? svPlan(Date.now()) : null;
   const conn = GS.conn === 'no' ? `<div class="alert warn" style="white-space:pre-line">구글이 아직 연결되지 않았습니다.\nBLOCK7 캘린더 · 심방 노트와 같은 열쇠를 씁니다 — 고르신 파일만 읽습니다.</div><button class="btn" data-act="gsconnect">구글 연결</button>`
@@ -12827,9 +12840,10 @@ function paneSvImp() {
     : GS.conn === '' && !DEMO ? `<p class="note" style="margin:0;white-space:pre-line">${esc(GS.msg || '구글 연결을 확인하는 중입니다')}</p>` : '';
   const mline = m => { const p = r.parsed[m.ym], nm = +m.ym.slice(5) + '월';
     return `<div class="mlrow"><div><b>${nm}</b><span class="sub">${m.own ? esc(m.tab) + ' 탭만' : m.tab ? esc(m.tab) + ' 탭 · 읽은 칸 없음 — 앞 · 뒤 달 탭에서' : '탭이 아직 없습니다 — 앞 · 뒤 달 탭에서'}${SV.boards[m.ym] ? ' · 앱에 ' + svLive(SV.boards[m.ym]).length + '칸 있음' : ''}</span></div>
-      <span class="sub" style="text-align:right">${m.filled ? '새로 채울 칸 ' + m.filled : '넣을 새 칸 없음'}${m.kept ? '<br>이미 있는 칸 ' + m.kept + ' (그대로)' : ''}</span></div>
+      <span class="sub" style="text-align:right">${m.filled ? '새로 채울 칸 ' + m.filled : '넣을 새 칸 없음'}${m.changed ? '<br><b>시트에서 바뀐 칸 ' + m.changed + '</b>' : ''}${m.kept ? '<br>이미 있는 칸 ' + m.kept + ' (그대로)' : ''}</span></div>
+      ${m.diffs && m.diffs.length ? `<div class="note tiny" style="margin:2px 0 6px">${m.diffs.slice(0, 20).map(d => esc(svLabel(d, true)) + ' ' + esc(d.from.join(' · ') || '없음') + ' → ' + esc(d.to.join(' · ') || '없음')).join('<br>')}${m.diffs.length > 20 ? '<br>… 그 밖 ' + (m.diffs.length - 20) + '칸' : ''}</div>` : ''}
       ${p && p.warn.length ? `<div class="alert warn" style="white-space:pre-line">${esc(p.tab)} — 확인해 주세요\n${esc(p.warn.join('\n'))}</div>` : ''}`; };
-  const can = plan && plan.months.some(m => m.filled);
+  const can = plan && plan.months.some(m => m.filled || m.changed);
   // 빼야 할 칸(S2c ③) — 날짜 · 예배 · 역할 · 자리 · 이름(이름은 이 화면에만). 상한을 넘으면 단추 없이 알림
   const stale = plan ? plan.months.flatMap(m => m.stale) : [], over = stale.length > SV_DEL_MAX;
   const staleBox = !stale.length ? '' : `<div class="alert warn" style="white-space:pre-line"><b>빼야 할 칸 ${stale.length}개</b>\n그 달 탭에 없는데 예전 가져오기로 앱에 들어간 칸입니다(앞 달 탭에 함께 있던 날). 앱에서 고치신 칸은 이 목록에 없습니다(그대로 둡니다).</div>
@@ -12840,7 +12854,7 @@ function paneSvImp() {
   <div class="pbody">
     ${SV.msg ? `<div class="alert bad" style="white-space:pre-line">${esc(SV.msg)}</div>` : ''}
     ${conn}
-    <div class="mlrow"><div><b>월별 예배 위원표</b><span class="sub">${f ? esc(f.name) : '아직 고르지 않았습니다'}</span></div>
+    <div class="mlrow"><div><b>월별 예배 위원표</b><span class="sub">${f ? esc(f.name) : '아직 고르지 않았습니다'}${svSrcAtText() ? '<br>' + esc(svSrcAtText()) : ''}</span></div>
       ${GS.conn === 'yes' || DEMO ? `<button class="btn ghost" data-act="svpick">${f ? '다시 고르기' : '고르기'}</button>` : ''}</div>
     ${GS.conn === 'yes' && gsIOS() && !f ? `<div class="alert warn" style="white-space:pre-line">${GS_IOS_TIP}</div>` : ''}
     ${f && (GS.conn === 'yes' || DEMO) ? `<div class="btnrow" style="justify-content:flex-end"><button class="btn ghost" data-act="svread"${SV.busy ? ' disabled' : ''}>${SV.busy && !plan ? '읽는 중…' : '시트 읽기'}</button></div>` : ''}
@@ -12853,7 +12867,7 @@ function paneSvImp() {
     ${SV.done && SV.done.pruned != null ? `<div class="alert ok">빼야 할 칸 ${SV.done.pruned}개를 뺐습니다 — 배치표에서 사라집니다.</div>` : ''}
     ${SV.done && SV.done.pruned == null ? `<div class="alert ok" style="white-space:pre-line">${esc(SV.done.months.map(m => m + '월').join(' · '))} 배치표를 넣었습니다 · 새로 채운 칸 ${SV.done.n}${SV.done.added ? '\n명단에 새 이름 ' + SV.done.added : ''}</div>` : ''}
     <p class="note tiny" style="margin:0">지난 달 · 이번 달 · 다음 달 탭('26.11월' 꼴)을 읽습니다. 그 달 탭이 있으면 그 달 날짜는 <b>그 탭만</b> 쓰고, 아직 없으면 앞 · 뒤 달 탭에서 가져옵니다.<br>
-      <b>빈 칸만</b> 채웁니다 — 앱에서 고친 칸 · 지운 칸은 그대로이고, 두 번 눌러도 같습니다. '빼야 할 칸' 은 누르실 때만 뺍니다.<br>
+      빈 칸을 채우고, <b>시트에서 사람이 바뀐 칸은 시트대로 바꿉니다</b>(예전 가져오기가 넣은 칸만). 앱에서 고친 칸 · 지운 칸은 그대로이고, 두 번 눌러도 같습니다. '빼야 할 칸' 은 누르실 때만 뺍니다.<br>
       시트에는 쓰지 않고, 아래쪽 특이사항(사유)은 읽지 않습니다. 성찬은 시트에 없어 앱에서 넣습니다. 교역자 · 성도 화면은 다음 단계(S2 · S3)에서 열립니다.</p>
   </div>`;
 }
@@ -12963,7 +12977,8 @@ function viewServe() {
   if (bsn && !gsrc.has) return head + tabs + `<p class="empty">${what} 표가 아직 없습니다.${svCan() ? '<br><span class="tiny">메뉴 → 개발 → 구글 자료에서 시트를 고르고 읽어 주세요.</span>' : ''}</p>`;
   const opt = bsn ? { base: SV_BS_SVC, names: gsrc.names, relay: gsrc.relay, rl: gsrc.rl, what, team: src.part === 'tm' } : { what: '' };
   const body = vv === 'kt' ? svKtHtml(ym, bsn) : vv === 'who' ? svWhoHtml(bs, opt) : vv === 'me' ? svMeHtml(bs, now, cfg, opt) : dview ? svDateHtml(bs, now, opt) : svBoardHtml(bs, now, opt);
-  const from = bsn ? `<p class="svsrc"><i></i>${esc(what)} 시트에서${gsrc.at ? ' · ' + jnWhen(gsrc.at) + ' 읽음' : ''}</p>` : '';
+  const bdAt = bsn ? 0 : Math.max(0, ...bs.map(x => (x && x.srcAt) || 0));
+  const from = bsn ? `<p class="svsrc"><i></i>${esc(what)} 시트에서${gsrc.at ? ' · ' + jnWhen(gsrc.at) + ' 읽음' : ''}</p>` : bdAt ? `<p class="svsrc"><i></i>월별 예배 위원표 · ${esc(jnWhen(bdAt))} 불러온 시트 최종 적용</p>` : '';
   return head + tabs + err + bar + body + from;
 }
 // 예배위원 탭 '카톡 글'(1212, 부산) — 그 달 주일마다 한 줄, 누르면 주간 판의 카톡 글 알약(그 주 시트 이름으로 채운 글)
