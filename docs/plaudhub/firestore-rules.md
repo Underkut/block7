@@ -74,8 +74,9 @@ P3 에서 두 곳이 바뀌었다: Mac 소식(`mac`)에 **깔린 모델 목록(`
       // 맡은 시각(at)은 파이어베이스 시계로만 찍는다(두 Mac 시계가 달라도 맡김 판단이 같게) — 안 바꾸면 그대로 둬도 된다
       function atOk() { return !('at' in d()) || d().at == request.time || (resource != null && 'at' in resource.data && resource.data.at == d().at); }
       allow read, delete: if own();
-      allow create, update: if own() && d().keys().hasOnly(['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd', 'pw'])
+      allow create, update: if own() && d().keys().hasOnly(['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd', 'pw', 'km'])
         && (!('pw' in d()) || d().pw is bool)
+        && (!('km' in d()) || (d().km is map && d().km.size() <= 40))
         && (!('kw' in d()) || (d().kw is list && d().kw.size() <= 20))
         && (!('kwt' in d()) || (d().kwt is list && d().kwt.size() <= 20))
         && (!('ai' in d()) || (d().ai is map && d().ai.keys().hasOnly(['on', 'model', 'auto', 'big', 'price', 'krw'])
@@ -119,7 +120,7 @@ P3 에서 두 곳이 바뀌었다: Mac 소식(`mac`)에 **깔린 모델 목록(`
       match /cmd/{id} {
         allow read, delete: if own();
         allow create, update: if own() && d().keys().hasOnly(['mac', 'what', 'st', 'at', 'arg', 'log'])
-          && d().what in ['ffmpeg', 'whisper', 'plaud', 'model', 'login', 'update', 'refresh', 'check', 'mtest', 'rmmodel', 'clean', 'kick', 'rmtxt', 'redo']
+          && d().what in ['ffmpeg', 'whisper', 'plaud', 'model', 'qwen', 'login', 'update', 'refresh', 'check', 'mtest', 'rmmodel', 'clean', 'kick', 'rmtxt', 'redo']
           && d().st in ['new', 'run', 'ok', 'fail'];
       }
       // 잠근 사본(P3b) — HB 암호 문구로 잠근 전사 글만(c · iv). 평문 칸은 없다
