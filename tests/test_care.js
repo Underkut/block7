@@ -2083,6 +2083,9 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(75) 1220-3 자리 보기 — 연필 자리 = 출석 한꺼번에 · 돋보기 칸 · 빈 블록 누르면 자리 고른 채 한꺼번에 · 맵포인터 작게(× 아래)',
     [/\['seatbulk', '출석 한꺼번에', 'bulk'\]/.test(UI), /data-act="seatq"/.test(UI), /class="svb[^"]*" data-act="seatblk"/.test(UI), /L\.seatF = \[key\]; L\.seatIn = norm\(seat\)/.test(UI), /class="svpin" data-act="seatmap"/.test(UI), /\['seatmap', '자리 배치 고치기', 'pen'\]/.test(UI)],
     [true, true, true, true, true, false]);
+  sc.eq('(75) 1220-4 출석 한꺼번에 — 작은 글 = 가장 최근 출석 MM/DD(앞 부 온 분은 오늘) · 오늘- 필터(이 기기에만) · 글자버튼 부산- 출석▲ 자주▲',
+    [(() => { const r = A.bulkPre([{ name: '가온', date: '2026-12-06', svc: '주일 2부' }, { name: '가온', date: '2026-12-13', svc: '주일 2부' }], '2026-12-20', 'sun2', '2026-11-01'); return r['가온'] && r['가온'].last; })() === '2026-12-13', /bkMD\(pv \? L\.d : p && p\.last\)/.test(UI), /data-act="bktod"/.test(UI), />부산-<\/button>/.test(UI), />출석▲<\/button>/.test(UI), />자주▲<\/button>/.test(UI), A.CFG_FIELDS.includes('bulkTodayOut'), /p\.n \+ '\/' \+ p\.of/.test(UI)],
+    [true, true, true, true, true, true, false, false]);
   sc.eq('(74) 1213-3 쓸기 — 이미 적힌 출석도 뺄 예정 켜고 풀기 · 결석으로 적힌 분 · 결석 브러시는 제외 · 건너뛰던 done 검사 없음',
     [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /!c \|\| c\.done\[k\] \|\| topLayer\(\) !== L\) return;/.test(UI)],
     [true, true, true, true, true]);
