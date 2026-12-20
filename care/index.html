@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1220-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1220-3 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -462,7 +462,12 @@ body.dragging{cursor:grabbing}
 .asv-n{display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-size:12px;color:var(--ac);max-width:5.6em;min-width:0}.asv-n small{color:var(--tx3);font-size:11px;font-family:var(--mono)}
 .asv-n button{text-align:left;color:inherit;font:inherit;padding:0;background:none;border:0;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}.asv-n .asv-t{line-height:1.3}.asv-n button:active{opacity:.55}
 .asv-n .asv-m{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:28px;margin:-2px 0 -4px -6px;color:var(--tx3)}.asv-n .asv-m svg{width:15px;height:15px}
-.svsub{text-align:center;font-size:12.5px;color:var(--tx3);margin:0 0 12px}
+.svsub{display:flex;align-items:center;justify-content:center;gap:4px;position:relative;min-height:30px;font-size:12.5px;color:var(--tx3);margin:0 0 12px}
+.svq,.svpin{display:grid;place-items:center;width:30px;height:30px;padding:0;color:var(--tx3);opacity:.7}.svq svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none}
+.svpin{position:absolute;right:-6px;top:50%;transform:translateY(-50%);width:28px;height:28px}.svpin svg{width:15px;height:15px}
+.svqi{width:5.2em;font:inherit;font-size:13px;padding:2px 4px;border:0;border-bottom:1px solid var(--line2);background:none;color:var(--tx);border-radius:0;outline:none}
+.svb.qdim .in{opacity:.25}.an.qhit{background:color-mix(in srgb,var(--ac) 22%,transparent);border-radius:4px}
+.svb[data-act]{cursor:pointer}
 .svgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .svb{padding:3px;min-width:0;display:flex}
 .svb .in{flex:1;min-width:0;border-radius:12px;border:1px solid var(--line2);background:var(--paper);padding:4px 5px 6px;text-align:center;display:flex;flex-direction:column;justify-content:center}
@@ -1251,7 +1256,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1220-2';
+const APP_VERSION = 'v. 26-1220-3';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -6875,9 +6880,9 @@ function openSeatMap() {
 function seatWho(list) { return list.map(a => '<button class="an" data-act="attinfo" data-v="' + esc(a.id) + '">' + nm(a.name) + '</button>').join(' '); }
 function lSeatSee(L) {
   const list = AT().filter(a => a.date === L.date && nameKey(a.svc) === nameKey(L.svc)), f = seatFill(seatView(saved().seats, seatPills()).items, list);
-  let h = lhead(esc(L.svc || '출석'), L, ['seatmap', '자리 배치 고치기', 'pen']) + '<div class="ph-body"><p class="svsub">' + esc(dayName(L.date)) + ' · ' + list.length + '명</p><div class="smap">';
+  let h = lhead(esc(L.svc || '출석'), L, ['seatbulk', '출석 한꺼번에', 'bulk']) + '<div class="ph-body"><div class="svsub"><span>' + esc(dayName(L.date)) + ' · ' + list.length + '명</span><button class="svq" data-act="seatq" aria-label="이름 찾기">' + IC.search + '</button>' + (L.sq ? '<input class="svqi" data-f="seatq" value="' + esc(L.q || '') + '" placeholder="이름" maxlength="6" autocomplete="off" enterkeyhint="search">' : '') + '<button class="svpin" data-act="seatmap" aria-label="자리 배치 고치기">' + IC.mappin + '</button></div><div class="smap">';   // 1220 E 연필 자리 = 출석 한꺼번에 · D 맵포인터는 × 아래(작게) · B 돋보기 + 이름 석 자 칸
   if (f.blocks.length) h += '<div class="sfront">앞 · 강단</div><div class="svgrid" style="grid-template-rows:repeat(' + f.rows + ',minmax(' + SEAT_CH + 'px,auto))">' + f.blocks.map(b =>
-    '<div class="svb' + (b.who.length ? ' has' : '') + '" data-n="' + esc(b.n) + '" style="grid-column:' + (b.x + 1) + '/span ' + b.w + ';grid-row:' + (b.y + 1) + '/span ' + b.h + '"><div class="in"><span class="sn">' + esc(b.n) + '</span>' +
+    '<div class="svb' + (b.who.length ? ' has' : '') + '" data-act="seatblk" data-n="' + esc(b.n) + '" style="grid-column:' + (b.x + 1) + '/span ' + b.w + ';grid-row:' + (b.y + 1) + '/span ' + b.h + '"><div class="in"><span class="sn">' + esc(b.n) + '</span>' +
     (b.who.length ? '<div class="sp">' + seatWho(b.who) + '</div>' : '') + '</div></div>').join('') + '</div>';
   else h += '<p class="hint" style="text-align:center;margin:0 0 6px">아직 놓아 둔 자리 배치가 없습니다.<br>왼쪽 위 연필로 자리 알약을 놓으면 여기에 이름이 얹힙니다.</p>';
   h += f.off.map(g => '<div class="svx" data-n="' + esc(g.n) + '"><span class="sn">' + esc(g.n) + (f.blocks.length ? ' · 배치에 없는 자리' : '') + '</span><div class="sp">' + seatWho(g.who) + '</div></div>').join('');
@@ -6885,6 +6890,18 @@ function lSeatSee(L) {
   if (!list.length) h += '<p class="empty" style="text-align:center">이 모임의 출석 기록이 없습니다.</p>';
   return h + '</div>' + attPopHtml() + '</div>';
 }
+// 1220 자리 보기: 이름 찾기(그리기만 · 저장 ✗) · 블록의 이름 아닌 곳 / 빈 블록을 누르면 그 자리를 고른 채 출석 한꺼번에
+function seatQPaint(L) {
+  const root = document.querySelector('#layers > .layer:last-child'); if (!root) return; const q = nameKey((L && L.q) || '');
+  root.querySelectorAll('.svb').forEach(b => { let any = false; b.querySelectorAll('.an').forEach(x => { const h = !!q && nameHit(x.textContent, q); x.classList.toggle('qhit', h); if (h) any = true; }); b.classList.toggle('qdim', !!q && !any); });
+}
+function seatBulkOpen(date, svc, seat) {
+  const d = date && date <= today() ? date : today(), n = attSvcNorm(svc || ''), m = /^주일 ([123])부$/.exec(n);
+  let k = m ? 'sun' + m[1] : n === '주일 오전' ? 'sun' : svcKind(svc || '') || 'date'; if (!bulkDayOk(d, k)) k = bulkKindOf(d);
+  openLayer('bulk', { d, k, st: {}, q: '', add: [], seatF: null, seatIn: '', seatOf: {} });
+  if (seat) { const L = topLayer(), key = nameKey(seat); if (L && L.type === 'bulk') { L.seatF = [key]; L.seatIn = norm(seat); render(); } }
+}
+document.addEventListener('input', e => { if (!e.target.dataset || e.target.dataset.f !== 'seatq') return; const L = topLayer(); if (!L || L.type !== 'seatsee') return; L.q = e.target.value; seatQPaint(L); });
 function lSeatMap(L) {
   const ok = dataOk(), v = ok ? seatView({ items: L.items }, seatPills()) : { items: L.items, tray: [] };
   if (ok) L.items = v.items;
@@ -9330,6 +9347,8 @@ document.addEventListener('click', e => {
   if (a === 'bulk' || /^bk[a-z]+$/.test(a)) { bulkAct(a, v, b); return; }   // 1206-E 출석 한꺼번에
   if (a === 'attnew') { const d = b.dataset; openAttEdit(null, '', { date: d.d, svc: d.s }); return; }   // 1115-5 6 모임 줄의 빈 곳
   if (a === 'seatmap') { S.attPop = null; openSeatMap(); return; }
+  if (a === 'seatbulk' || a === 'seatblk') { const L = topLayer(); if (L && L.type === 'seatsee') { S.attPop = null; seatBulkOpen(L.date, L.svc, a === 'seatblk' ? b.dataset.n : ''); } return; }   // 1220 C1 · C2 · E
+  if (a === 'seatq') { const L = topLayer(); if (L && L.type === 'seatsee') { L.sq = !L.sq; if (!L.sq) L.q = ''; render(); if (L.sq) { const i = document.querySelector('#layers > .layer:last-child [data-f="seatq"]'); if (i) i.focus(); } } return; }
   if (a === 'seatbig') { const L = topLayer(); if (L && L.type === 'attedit') { if (L.seatBig) seatBigClose(L); else seatBigOpen(L); } return; }   // 1122-S
   if (a === 'seatsee') { const i = v.indexOf('|'); S.attPop = null; openLayer('seatsee', { date: v.slice(0, i), svc: v.slice(i + 1) }); return; }   // 1115-4 ④
   if (a === 'seatadd' || a === 'seatout' || a === 'seatsave') {   // 1115-4 ③ 자리 배치
