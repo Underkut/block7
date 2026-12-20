@@ -28,7 +28,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // h. 26-1212-3 — (1212) 비심방 답 꼴(템플릿 02~09 에서 온 지침)
 // h. 26-1212-4 — (1212) 템플릿 10~15 도 비심방 답 꼴(판단 덩어리 guideKind 가 '[목적]' 첫 줄이면 다음 줄까지 봄) — 판단 덩어리만 새로
 // h. 26-1212-5 — (1212 Codex 리뷰) 알림을 녹음별 줄(chainBy)로 — new → wait → get 이 뒤바뀌지 않게
-export const HELPER_VERSION = 'h. 26-1219-1';
+export const HELPER_VERSION = 'h. 26-1220-1';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -111,7 +111,7 @@ function run(cmd, args, ms, o) {
   o = o || {};
   return new Promise(res => {
     let out = '', err = '', done = false;
-    let ch; try { ch = spawn(cmd, args, { env: process.env, cwd: HOME }); } catch (e) { return res({ code: -1, out: '', err: String(e.message || e) }); }
+    let ch; try { ch = spawn(cmd, args, { env: o.env ? Object.assign({}, process.env, o.env) : process.env, cwd: HOME }); } catch (e) { return res({ code: -1, out: '', err: String(e.message || e) }); }
     if (o.job) o.job.child = ch;
     if (o.nice > 0 && ch.pid) { try { os.setPriority(ch.pid, o.nice); if (o.job) o.job.nice = o.nice; } catch (_) { } }
     if (o.bg && ch.pid) { bgSet(ch.pid, true); if (o.job) o.job.bg = true; }
@@ -138,8 +138,17 @@ function driveFolder() {
   return '';
 }
 function modelPath(m) { return path.join(DIR, 'models', m.file); }
-function modelOk(m) { try { return fs.statSync(modelPath(m)).size > m.mb * 1e6 * 0.9; } catch (_) { return false; } }
-const installedModels = () => PH.MODELS.filter(modelOk);
+function modelOk(m) { if (!m || !m.file) return false; try { return fs.statSync(modelPath(m)).size > m.mb * 1e6 * 0.9; } catch (_) { return false; } }
+// (1220) Qwen3 — 가상환경(qwen-venv)의 mlx-audio + 모델 캐시(qwen-hf). 둘 다 있어야 깔린 것
+const QWEN_VENV = () => path.join(DIR, 'qwen-venv'), QWEN_HF = () => path.join(DIR, 'qwen-hf');
+const qwenPy = () => path.join(QWEN_VENV(), 'bin', 'python');
+function qwenOk() {
+  try { if (!fs.statSync(qwenPy()).isFile()) return false; } catch (_) { return false; }
+  const hub = path.join(QWEN_HF(), 'hub'); let ds = []; try { ds = fs.readdirSync(hub); } catch (_) { return false; }
+  return ds.some(d => /Qwen3-ASR-1\.7B-8bit/i.test(d));
+}
+const modelUsable = m => PH.isQwen(m) ? qwenOk() : modelOk(m);
+const installedModels = () => PH.MODELS.filter(modelUsable);
 const whisperBin = () => PH.WHISPER_BINS.find(has) || '';
 // 남은 공간(바이트). 시험은 PLAUDHUB_FAKE_FREE_FILE 의 숫자로 흉내 낸다
 function freeBytes() {
@@ -154,7 +163,8 @@ async function checkReady(settings) {
   r.node = +process.versions.node.split('.')[0] >= 20;
   r.ffmpeg = has('ffmpeg');
   r.whisper = !!whisperBin();
-  r.model = modelOk(PH.modelOf(settings && settings.model));
+  r.model = modelUsable(PH.modelOf(settings && settings.model));
+  r.qwen = qwenOk();
   st.models = installedModels().map(m => m.id);
   r.plaud = has('plaud');
   if (r.plaud) {
@@ -248,7 +258,7 @@ const doingNow = () => st.job ? PH.workLabel(st.job, Date.now()) + (st.drafting 
 function diskNow() {
   const work = {};
   try { for (const f of fs.readdirSync(WORK())) { const k = f.split('.')[0]; if (!k) continue; let b = 0; try { b = fs.statSync(path.join(WORK(), f)).size; } catch (_) { } if (b > 0) work[k] = (work[k] || 0) + b; } } catch (_) { }
-  let models = 0; for (const m of installedModels()) { try { models += fs.statSync(modelPath(m)).size; } catch (_) { } }
+  let models = 0; for (const m of installedModels()) { if (PH.isQwen(m)) { models += m.mb * 1e6; continue; } try { models += fs.statSync(modelPath(m)).size; } catch (_) { } }
   const free = freeBytes();
   return { free: Number.isFinite(free) ? Math.round(free / 1e8) * 1e8 : -1, models, work };   // 소식이 1분마다 바뀌지 않게 남은 공간은 0.1GB 단위
 }
@@ -333,6 +343,22 @@ async function doCmds(settings) {
   }
   return did;   // 처리한 요청 수 — 하나라도 있으면 차례가 설정을 새로 읽는다
 }
+// (1220) Qwen3 설치 — 가상환경 만들기 → mlx-audio 깔기 → 모델 미리 받기(HF 캐시는 plaudhub 폴더 안에). sudo 없음
+async function installQwen() {
+  const py3 = ['/opt/homebrew/bin/python3', '/usr/local/bin/python3', '/usr/bin/python3'].find(x => fs.existsSync(x)) || 'python3';
+  fs.mkdirSync(DIR, { recursive: true });
+  if (!fs.existsSync(qwenPy())) {
+    const v = await run(py3, ['-m', 'venv', QWEN_VENV()], 10 * 60e3);
+    if (v.code !== 0) return { ok: false, log: '가상환경을 만들지 못했습니다 (' + v.code + ')\n' + (v.err || '').slice(-300) };
+  }
+  const pip = await run(qwenPy(), ['-m', 'pip', 'install', '-U', 'mlx-audio'], 60 * 60e3);
+  if (pip.code !== 0) return { ok: false, log: 'mlx-audio 를 깔지 못했습니다 (' + pip.code + ')\n' + (pip.err || '').slice(-300) };
+  const repo = (PH.MODELS.find(m => PH.isQwen(m)) || {}).repo;
+  const dl = await run(qwenPy(), ['-c', 'from huggingface_hub import snapshot_download; snapshot_download(' + JSON.stringify(repo) + ')'], 60 * 60e3, { env: { HF_HOME: QWEN_HF() } });
+  if (dl.code !== 0 || !qwenOk()) return { ok: false, log: 'Qwen3 모델을 받지 못했습니다 (' + dl.code + ')\n' + (dl.err || '').slice(-300) };
+  log('Qwen3 설치 됨');
+  return { ok: true, log: '' };
+}
 async function runCmd(c, I, settings) {
   if (c.what === 'check') { await checkReady(settings); return { ok: true, log: '' }; }
   if (c.what === 'kick') return takeKick(c.arg || '', settings);   // 지금 시작 — 시작될 때까지 들고 있다(1204)
@@ -342,11 +368,14 @@ async function runCmd(c, I, settings) {
     rmQuiet(WORK()); log('임시 파일 비움', J ? '(하던 ' + (J.kind === 'test' ? '모델 시험' : '전사') + ' 멈춤)' : '');
     return { ok: true, log: '' };
   }
-  if (c.what === 'rmmodel') {   // 안 쓰는 모델 지우기 — 계정에서 고른 모델은 지우지 않는다(지우면 전사가 멈춤)
+  if (c.what === 'rmmodel') {   // 안 쓰는 모델 지우기 — 기본·키워드 연결 모델은 지우지 않는다(지우면 전사가 멈춤)
     if (!PH.canRemoveModel(c.arg, settings)) return { ok: false, log: '지금 쓰는 모델은 지울 수 없습니다' };
-    const m = PH.MODELS.find(x => x.id === c.arg); rmQuiet(modelPath(m), modelPath(m) + '.part'); log('모델 지움', m.id);
+    const m = PH.MODELS.find(x => x.id === c.arg);
+    if (PH.isQwen(m)) rmQuiet(QWEN_VENV(), QWEN_HF()); else rmQuiet(modelPath(m), modelPath(m) + '.part');
+    log('모델 지움', m.id);
     return { ok: true, log: '' };
   }
+  if (c.what === 'qwen' || (c.what === 'model' && PH.isQwen(PH.modelOf(c.arg)))) return installQwen();   // (1220) Qwen3 설치
   if (c.what === 'refresh') { st.lastList = 0; st.recFp = ''; st.jobFull = 0; await refreshList(settings); st.lastJob = 0; return { ok: !st.err, log: st.err }; }   // 목록 새로 읽기 = 녹음 줄 · 일감 전부 대조
   if (c.what === 'update') {
     const r = await fetch(SITE + 'helper.mjs', { cache: 'no-store' }); const t = await r.text();
@@ -423,7 +452,32 @@ async function toWav(J, key, v) {
   if (sz < 1000) throw new Fail('바꾼 소리 파일이 비었음');
   return Math.max(1, Math.round((sz - 44) / 32000));   // 16kHz 모노 16비트 = 1초 32000바이트
 }
-async function stt(J, m, wav, outBase, secs) {
+// (1220) Qwen3 전사 — MLX 엔진. 진행률은 없어 pct 는 비움. 실패하면 Fail(부르는 쪽이 기본 whisper 로 폴백)
+async function sttQwen(J, m, wav, outBase, secs) {
+  if (!qwenOk()) throw new Fail('Qwen3 가 아직 설치 안 됨');
+  J.pct = null;
+  const P = J.plan || PH.resPlan(PH.RES_DEFAULT, os.cpus().length);
+  const ms = Math.max(60 * 60e3, secs * 2000 + 30 * 60e3) * P.slow;
+  rmQuiet(outBase + '.txt');
+  const r = await runP('qwen', { py: qwenPy(), repo: m.repo, wav, out: outBase }, ms,
+    { job: J, nice: P.nice, bg: P.bg, env: { HF_HOME: QWEN_HF() } }); alive(J);
+  if (r.code !== 0) throw new Fail('전사 실패 (Qwen3 ' + r.code + ')');
+  let text = ''; try { text = fs.readFileSync(outBase + '.txt', 'utf8'); } catch (_) { }
+  text = PH.cleanText(text); if (!text) throw new Fail('전사 글이 비었음 (Qwen3)');
+  J.usedModel = m.id;
+  return text;
+}
+// fb = 폴백 whisper 모델(Qwen3·키워드 모델이 실패/미설치면 기본 모델로 — 전사가 멈추지 않게). 모델 시험은 fb 없이 불러 그 모델 그대로 잰다
+async function stt(J, m, wav, outBase, secs, fb) {
+  if (PH.isQwen(m)) {
+    try { return await sttQwen(J, m, wav, outBase, secs); }
+    catch (e) { if (J.stop || !fb || PH.isQwen(fb) || !modelOk(fb)) throw e;
+      log('Qwen3 실패 — 기본 모델로 다시', J.id, PH.clean(e.message, 80)); }
+  } else if (!modelOk(m)) {
+    if (!fb || fb.id === m.id || !modelUsable(fb)) throw new Fail('전사 모델이 아직 설치 안 됨 (' + m.label + ')');
+    log('키워드 모델 미설치 — 기본 모델로', J.id, m.id);
+    return stt(J, fb, wav, outBase, secs);
+  }
   const bin = whisperBin(); if (!bin) throw new Fail('whisper.cpp 가 없음');
   J.pct = null;
   const P = J.plan || PH.resPlan(PH.RES_DEFAULT, os.cpus().length);   // 전사 힘(1128 ④) — 일꾼 수 · 우선순위 · 시간 제한 배수
@@ -439,6 +493,7 @@ async function stt(J, m, wav, outBase, secs) {
   if (r.code !== 0) throw new Fail('전사 실패 (whisper ' + r.code + ')');
   let text = ''; try { text = fs.readFileSync(outBase + '.txt', 'utf8'); } catch (_) { }
   text = PH.cleanText(text); if (!text) throw new Fail('전사 글이 비었음');
+  J.usedModel = m.id;
   return text;
 }
 
@@ -593,7 +648,7 @@ async function pickWork(settings) {
   await syncDrive(drive).catch(e => log('드라이브 정리 실패', String(e.message || e)));
   if (!PH.autoOn(settings, st.mac)) { st.kicks = {}; if (st.warn) { st.warn = ''; await beat(true).catch(() => { }); } return; }   // 이 Mac 은 자동 전사 꺼짐(HB)
   if (PH.workBlock(st.ready).length) return;
-  const s = PH.settingsOf(settings), m = PH.modelOf(s.model); if (!modelOk(m)) { st.ready.model = false; return; }
+  const s = PH.settingsOf(settings), m = PH.modelOf(s.model); if (!modelUsable(m)) { st.ready.model = false; return; }
   // whisper 로 만든 것인데 PLAUD 전사가 생긴 것 → PLAUD 것으로 바꿈(HB 11/24 '가'). 한 차례 2개 · 드라이브에서 지운 것 · 뺀 것은 그대로
   const up = Object.keys(st.recs).filter(id => st.recs[id].p && st.done.has(id) && !st.pOk.has(id));
   if (up.length) {
@@ -649,12 +704,13 @@ async function workOne(J, rec, m, drive, settings) {
       await fetchAudio(J, ogg, rec.d);
       await setStep(J, 'stt'); pushSend('stt', J.id, rec);
       const secs = await toWav(J, 'wav', { ogg, wav }); rmQuiet(ogg);
-      text = await stt(J, m, wav, out, secs); rmQuiet(wav);
+      const km = PH.modelOf(PH.modelFor(rec.n, settings));   // (1220) 키워드에 정한 모델, 없으면 기본(m)
+      text = await stt(J, km, wav, out, secs, m); rmQuiet(wav);
       odd = PH.looksStuck(text); if (odd) log('전사 의심 — 같은 말 되풀이', J.id);
     }
     await setStep(J, 'drive');   // 쓰기 바로 앞에 맡김을 새로 확인(잃었으면 여기서 멈춤)
     loc = already(); if (loc) return await doneAlready(loc);
-    const content = PH.txtOf({ id: J.id, n: rec.n, t: rec.t, d: rec.d, model: m.id, mac: st.mac, at: serverNow(), src }, text);
+    const content = PH.txtOf({ id: J.id, n: rec.n, t: rec.t, d: rec.d, model: J.usedModel || m.id, mac: st.mac, at: serverNow(), src }, text);
     fs.writeFileSync(part, content);
     placeTxt(drive, part, rec, J.id, src);
     await uploadTxt(J.id, PH.txtBody(content)).catch(e => log('잠근 사본 오류', J.id, String(e.message || e)));

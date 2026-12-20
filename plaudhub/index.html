@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1219-1 -->
+<!-- PLAUDHUB v. 26-1220-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -221,9 +221,9 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1219-1";
+const APP_VERSION = "v. 26-1220-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1219-1';
+const HELPER_LATEST = 'h. 26-1220-1';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -245,10 +245,16 @@ const MODELS = [
   { id: 'medium-q5_0', file: 'ggml-medium-q5_0.bin', mb: 514, label: '중간 · 양자화', note: '비교용 — 처음 생각한 기본', speed: 4 },
   { id: 'large-v3-turbo-q5_0', file: 'ggml-large-v3-turbo-q5_0.bin', mb: 547, label: '터보 · 양자화', note: '기본 — 여기서 시작 (HB 11/23)', speed: 6 },
   { id: 'large-v3-q5_0', file: 'ggml-large-v3-q5_0.bin', mb: 1080, label: '큰 것 · 양자화', note: '비교용 — 느림', speed: 1.5 },
+  // (1220) 한국어 특화 — large-v3 를 한국어로 다시 훈련시킨 BuzzASR(제3자 ggml 변환). whisper.cpp 그대로, 파일만 다른 곳에서 받는다
+  { id: 'buzzasr-korean-q8_0', file: 'ggml-buzzasr-korean-q8_0.bin', mb: 1660, label: '한국어 특화 · 양자화', note: 'BuzzASR — 한국어 오류 약 2할 적음 · 큰 것만큼 느림', speed: 1.5,
+    url: 'https://huggingface.co/wavu/buzzasr-korean-ggml/resolve/main/ggml-buzzasr-korean-q8_0.bin' },
+  // (1220) Qwen3-ASR 1.7B — whisper 파일이 아니라 MLX 엔진(mlx-audio)으로 도는 회의용. file 없음(도우미 qwen-venv + 모델 캐시)
+  { id: 'qwen3-asr-1.7b', engine: 'qwen', repo: 'mlx-community/Qwen3-ASR-1.7B-8bit', mb: 1800, label: 'Qwen3 · 회의용', note: '한국어 회의에 강함 · 영어 용어는 약함 · 메모리 많이 씀', speed: 2 },
 ];
 const DEFAULT_MODEL = 'large-v3-turbo-q5_0';
 function modelOf(id) { return MODELS.find(m => m.id === id) || MODELS.find(m => m.id === DEFAULT_MODEL); }
-function modelUrl(m) { return 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/' + m.file; }
+function modelUrl(m) { return m.url || (m.file ? 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/' + m.file : ''); }
+function isQwen(m) { return !!(m && m.engine === 'qwen'); }
 
 // 준비 상태 — 도우미가 Mac 마다 ✓ ✗ 를 적는다. how = 고치는 길(INSTALLS 의 열쇠 · term = 터미널 · note = 안내만)
 const READY = [
@@ -257,6 +263,7 @@ const READY = [
   { k: 'ffmpeg', label: 'ffmpeg', why: '녹음을 전사용 소리 파일로 바꿈', how: 'ffmpeg' },
   { k: 'whisper', label: 'whisper.cpp', why: 'Mac 안에서 글로 받아 적음', how: 'whisper' },
   { k: 'model', label: '전사 모델', why: 'whisper.cpp 가 쓰는 말 모델', how: 'model' },
+  { k: 'qwen', label: 'Qwen3 (회의용)', why: 'MLX 엔진 + Qwen3 모델 — 기본이나 키워드에 Qwen3 를 골랐을 때만 보임', how: 'qwen' },
   { k: 'plaud', label: 'PLAUD CLI', why: 'PLAUD 공식 명령 도구', how: 'plaud' },
   { k: 'login', label: 'PLAUD 로그인', why: '내 녹음 목록을 읽는 허락', how: 'login' },
   { k: 'drive', label: '드라이브 폴더', why: "구글 드라이브 앱의 'HB-심방-전사' 폴더 (전사 파일 자리)", how: 'note' },
@@ -268,6 +275,7 @@ const INSTALLS = {
   whisper: { title: 'whisper.cpp', argv: ['brew', 'install', 'whisper-cpp'], where: 'Homebrew 폴더 (/opt/homebrew)', size: '약 20MB', mins: 5 },
   plaud: { title: 'PLAUD CLI', argv: ['npm', 'install', '-g', '@plaud-ai/cli', '--prefix', '~/.npm-global'], where: '내 폴더의 .npm-global (sudo 없이)', size: '약 30MB', mins: 3 },
   model: { title: '전사 모델', argv: ['curl', '-fL', '--retry', '2', '-o', '~/Library/Application Support/plaudhub/models/(파일)', '(모델 주소)'], where: '~/Library/Application Support/plaudhub/models', size: '(고른 모델)', mins: 15 },
+  qwen: { title: 'Qwen3 설치', argv: ['python3', '-m', 'venv', '~/Library/Application Support/plaudhub/qwen-venv', '&&', '~/Library/Application Support/plaudhub/qwen-venv/bin/pip', 'install', 'mlx-audio'], where: '~/Library/Application Support/plaudhub/qwen-venv · qwen-hf (모델 캐시)', size: '약 2GB (엔진 + 모델)', mins: 20 },
   login: { title: 'PLAUD 로그인', argv: ['plaud', 'login'], where: '그 Mac 의 기본 브라우저(크롬)에 PLAUD 로그인 창이 열립니다', size: '-', mins: 5 },
   update: { title: '도우미 새로 받기', argv: ['curl', SITE + 'helper.mjs'], where: '~/Library/Application Support/plaudhub', size: '약 40KB', mins: 1 },
   refresh: { title: '녹음 목록 다시 읽기', argv: ['plaud', 'recent'], where: '-', size: '-', mins: 2 },
@@ -301,6 +309,7 @@ const PIPE = {
   stt: ['{bin}', '-m', '{model}', '-l', 'ko', '-mc', '0', '-t', '{t}', '-f', '{wav}', '-otxt', '-of', '{out}', '-pp'],   // -mc 0 = 앞 글에 끌려 같은 말을 되풀이하지 않게(P3e) · -t = 계산 일꾼 수(1128 ④ resPlan)
   tr: ['plaud', 'transcript', '{id}', '-o', '{out}'],   // PLAUD 전사문(있으면 파일을 만들고, 없으면 안 만듦 — CLI 0.3.15 원본 확인)
   model: ['curl', '-fL', '--retry', '2', '-sS', '-o', '{part}', '{url}'],   // INSTALLS.model (전사 모델 설치 — 공개 주소)
+  qwen: ['{py}', '-m', 'mlx_audio.stt.generate', '--model', '{repo}', '--audio', '{wav}', '--language', 'ko', '--output-path', '{out}', '--format', 'txt'],   // (1220) Qwen3 — {out}.txt 가 생긴다
 };
 function pipeArgv(key, v) {
   const t = PIPE[key]; if (!t) throw new Error('표에 없는 명령');
@@ -338,7 +347,7 @@ function cleanText(raw) { return String(raw == null ? '' : raw).replace(/\r/g, '
 function txtOf(meta, text) {
   const m = meta || {};
   return ['PLAUD 녹음 ID: ' + m.id, '제목: ' + (m.n || '(제목 없음)'), '녹음 시각: ' + (kstIso(m.t) || '모름'), '길이: ' + durLabel(m.d),
-    (m.src === 'p' ? '전사: PLAUD 전사문 가져옴' : '전사: whisper.cpp ' + (m.model || '')) + ' · ' + (m.mac || '') + ' Mac · ' + (kstIso(m.at) || ''), '---', '', cleanText(text), ''].join('\n');
+    (m.src === 'p' ? '전사: PLAUD 전사문 가져옴' : '전사: ' + (isQwen(modelOf(m.model)) && m.model ? 'Qwen3-ASR ' : 'whisper.cpp ') + (m.model || '')) + ' · ' + (m.mac || '') + ' Mac · ' + (kstIso(m.at) || ''), '---', '', cleanText(text), ''].join('\n');
 }
 // Mac 카드 '하는 일' 글
 function workLabel(J, nowMs) {
@@ -497,10 +506,33 @@ function tapPick2(st, long, job) {
   if (isPicked(st)) return { pick: 'out', dr: had ? 'del' : '' };
   return long ? { pick: 'in', dr: 'wait' } : { pick: 'in', dr: had ? 'del' : '' };
 }
+/* (1220) 키워드별 전사 모델 — 설정 km = { 키워드(소문자): 모델 id }. 기본 모델은 settings.model 하나, 제목에 키워드가 걸리면 그 모델로(HB 12/20).
+   여러 키워드가 걸리면 긴 키워드가 이기고, 길이가 같으면 글자 차례로 앞선 것이 이긴다(어느 Mac 이든 같은 판단). */
+function kmOf(doc) {
+  const raw = doc && typeof doc === 'object' && doc.km && typeof doc.km === 'object' && !Array.isArray(doc.km) ? doc.km : {}, out = {};
+  for (const k of Object.keys(raw)) { const w = cleanKw(k).toLowerCase(), id = raw[k];
+    if (w && MODELS.some(m => m.id === id) && Object.keys(out).length < KW_MAX * 2) out[w] = id; }
+  return out;
+}
+function modelFor(name, settings) {
+  const s = settingsOf(settings), n = String(name || '').toLowerCase();
+  const hit = Object.keys(s.km).filter(w => n.includes(w)).sort((a, b) => b.length - a.length || (a < b ? -1 : 1))[0];
+  return hit ? s.km[hit] : s.model;
+}
+// 키워드에 모델 정하기/풀기(modelId '' = 기본 모델로) → { km, err }
+function kmSet(settings, w, modelId) {
+  const km = Object.assign({}, kmOf(settings)), k = cleanKw(w).toLowerCase();
+  if (!k) return { km, err: '키워드가 없습니다' };
+  if (!modelId) { delete km[k]; return { km, err: '' }; }
+  if (!MODELS.some(m => m.id === modelId)) return { km, err: '모르는 모델입니다' };
+  km[k] = modelId; return { km, err: '' };
+}
+// Qwen3 를 쓰는 설정인가(기본이나 키워드 중 하나) — 준비 상태에 Qwen3 줄을 보일지
+function qwenUsed(settings) { const s = settingsOf(settings); return isQwen(modelOf(s.model)) || Object.values(s.km).some(id => isQwen(modelOf(id))); }
 function settingsOf(doc) {
   const d = doc && typeof doc === 'object' ? doc : {};
   const kw = normKw(d.kw), lo = new Set(kw.map(w => w.toLowerCase()));
-  return { kw, kwt: kwtOf(d.kwt).filter(w => !lo.has(w.toLowerCase())), days: DAY_CHOICES.includes(d.days) ? d.days : DEFAULT_DAYS, model: modelOf(d.model).id, pw: d.pw !== false };   // pw(1212) = PLAUD 전사 기다림 — 적힌 것이 없으면 켜짐(지금처럼)
+  return { kw, kwt: kwtOf(d.kwt).filter(w => !lo.has(w.toLowerCase())), days: DAY_CHOICES.includes(d.days) ? d.days : DEFAULT_DAYS, model: modelOf(d.model).id, pw: d.pw !== false, km: kmOf(d) };   // pw(1212) = PLAUD 전사 기다림 — 적힌 것이 없으면 켜짐(지금처럼)
 }
 // 전사 어림(분) — 그 모델을 잰 빠르기(speeds, 모델 시험)가 있으면 그것, 없으면 어림값
 function estMin(sec, modelId, speeds) { const m = modelOf(modelId), x = speeds && +speeds[m.id] > 0 ? +speeds[m.id] : m.speed; return Math.max(1, Math.ceil((+sec || 0) / 60 / x) + 1); }
@@ -513,16 +545,16 @@ function listView(recs, jobs, settings, nowMs, speeds) {
       return { id: r.id, name: r.n || '', when: kstLabel(r.t, nowMs), t: r.t, dur: durLabel(r.d), d: r.d || 0, st, picked: isPicked(st), hit: kh ? kh.w : '',
         job: j && j.st ? j.st : '', step: j && j.step ? j.step : '', mac: j && j.mac ? j.mac : '', err: j && j.st === 'fail' && j.err ? j.err : '', gone: !!(j && j.st === 'done' && j.gone), src: j && j.st === 'done' ? (j.src === 'p' ? 'p' : 'w') : '', odd: !!(j && j.odd), p: !!r.p, dr: j && DR_ST.includes(j.dr) ? j.dr : '', dre: j && j.dre ? String(j.dre) : '',
         full: st === 'in' ? !!(j && DR_ST.includes(j.dr)) : st === 'auto' ? drAuto(r, j, settings) : false,   // 초안까지 고른 줄(가득 찬 체크)
-        wait: !(j && j.st === 'work' || j && j.st === 'done') && isPicked(st) && s.pw && waitPlaud(r, nowMs) ? plaudWaitUntil(r) : 0, est: estMin(r.d, s.model, speeds),
+        wait: !(j && j.st === 'work' || j && j.st === 'done') && isPicked(st) && s.pw && waitPlaud(r, nowMs) ? plaudWaitUntil(r) : 0, est: estMin(r.d, modelFor(r.n, settings), speeds),
         retry: j && j.st === 'fail' && Number.isFinite(j.at) ? j.at + FAIL_WAIT_MS : 0 }; })
     .map(x => Object.assign(x, { tab: tabOf(x), rest: titleRest(x.name), tm: hhmm(x.t), day: dayKey(x.t) }))
     .sort((a, b) => (b.t || 0) - (a.t || 0) || (a.id < b.id ? -1 : 1));
 }
-function macView(doc, nowMs) {
+function macView(doc, nowMs, settings) {
   const at = doc && Number.isFinite(doc.at) ? doc.at : null, alive = at != null && nowMs - at < ALIVE_MS, r = (doc && doc.ready) || {};
   return { name: doc && doc.id || '', alive, ago: agoLabel(at, nowMs), doing: alive ? (doc.doing || '쉼') : '꺼짐', err: doc && doc.err || '', v: doc && doc.v || '',
     old: !!(doc && doc.v && doc.v !== HELPER_LATEST), cli: doc && doc.cli || '',
-    ready: READY.map(x => ({ k: x.k, label: x.label, why: x.why, how: x.how, ok: r[x.k] === true ? true : r[x.k] === false ? false : null })) };
+    ready: READY.filter(x => x.k !== 'qwen' || qwenUsed(settings)).map(x => ({ k: x.k, label: x.label, why: x.why, how: x.how, ok: r[x.k] === true ? true : r[x.k] === false ? false : null })) };
 }
 function normMac(s) {
   const n = String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
@@ -744,7 +776,7 @@ function resPlan(level, cpus) {
   if (level === 'mid') return { t: Math.max(1, Math.floor(full / 2)), nice: 10, slow: 2, gpu: true, bg: false };
   return { t: full, nice: 0, slow: 1, gpu: true, bg: false };
 }
-function canRemoveModel(id, settings) { return MODELS.some(m => m.id === id) && id !== settingsOf(settings).model; }
+function canRemoveModel(id, settings) { const s = settingsOf(settings); return MODELS.some(m => m.id === id) && id !== s.model && !Object.values(s.km).includes(id); }
 
 /* ---------- 잠근 사본 (HB 11/23 '가') ----------
    전사 글을 HB 만 아는 암호 문구로 잠가(PBKDF2-SHA256 → AES-256-GCM) plaud/{uid}/txt/{번호} 에 둔다 — 폰 · 패드에서 복사 · 받기.
@@ -1362,7 +1394,7 @@ function pushEv(k, id, rec) {
 // 서버가 돌려준 '끈 갈래' 를 아는 열쇠만으로
 function pushOffOf(off) { const o = {}; for (const p of PUSH_KINDS) if (off && off[p.k] === true) o[p.k] = true; return o; }
 var PH = { APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR_PORT, ID_RE, LEASE_MS, RENEW_MS, ALIVE_MS, SET_MS, JOB_FULL_MS, JOB_OVERLAP_MS, REC_FULL_MS, jobsApply, jobSince, recFp, DEFAULT_KW, KW_MAX, KW_LEN, DAY_CHOICES, DEFAULT_DAYS,
-  MODELS, DEFAULT_MODEL, modelOf, modelUrl, READY, INSTALLS, CMD_WHAT, stripAnsi, durSec, parseRecent, parseFileDetail, apiMs, kst, kstLabel, durLabel, agoLabel,
+  MODELS, DEFAULT_MODEL, modelOf, modelUrl, isQwen, kmOf, modelFor, kmSet, qwenUsed, READY, INSTALLS, CMD_WHAT, stripAnsi, durSec, parseRecent, parseFileDetail, apiMs, kst, kstLabel, durLabel, agoLabel,
   cleanKw, normKw, addKw, removeKw, kwHit, kwtOf, kwAdd, kwWhich, pickState, isPicked, tapPick, tapPick2, sttInfo, sttLabel, settingsOf, estMin, listView, macView, normMac, DEL_CAP, recPlan,
   claimCheck, tryClaim, renew, finish, wantedJobs, KICK_TTL_MS, KICK_ALL, kickAdd, kickPrune, wantNow, waitWhy, CMD_STALE_MS, cmdFor, clean, fsEnc, fsDec, fsDoc,
   CMD_WHILE_BUSY, DRIVE_DIR, WHISPER_BINS, PIPE, pipeArgv, parseAudioUrl, curlConf, parseProgress, SPACE_SPARE, needBytes, gbLabel, spaceCheck, spaceMsg,
@@ -1614,7 +1646,7 @@ function sweepCmds() {
 function cmdOf(mac, what) { return Object.values(S.cmds).filter(c => c.mac === mac && c.what === what).sort((a, b) => (b.at || 0) - (a.at || 0))[0] || null; }
 
 /* ---------- 지금 시작 · 보기 · txt 지우기 (P3c, 시안 D1) ---------- */
-function aliveMacs() { return Object.values(S.macs).map(x => macView(x, now())).filter(x => x.alive); }
+function aliveMacs() { return Object.values(S.macs).map(x => macView(x, now(), S.settings)).filter(x => x.alive); }
 // 켜지고 자동 전사가 켜진 Mac 에 '지금 보라' — 3분 기다림 없이 다음 차례(30초 안)에
 function kick(id) {
   if (DEMO) return toast('미리보기에서는 보내지 않습니다');
@@ -1824,9 +1856,9 @@ function render() {
   const m = $('#main'); if (!m) return;
   if (!FB.ready) { m.innerHTML = '<div class="empty">불러오는 중…</div>'; return; }
   if (!FB.user) { m.innerHTML = loginHtml(); return; }
-  const t = now(), macs = Object.values(S.macs).map(d => macView(d, t)).sort((a, b) => (b.alive - a.alive) || a.name.localeCompare(b.name, 'ko'));   // 켜진 Mac 먼저
+  const t = now(), macs = Object.values(S.macs).map(d => macView(d, t, S.settings)).sort((a, b) => (b.alive - a.alive) || a.name.localeCompare(b.name, 'ko'));   // 켜진 Mac 먼저
   const rows = listView(S.recs, S.jobs, settings(), t, speedsOf(Object.values(S.macs)));
-  const ws = workSizes(Object.values(S.macs).filter(d => macView(d, t).alive)); S.ws = ws;   // 꺼진 Mac 의 마지막 소식은 빼고(그 Mac 은 다시 켜질 때 스스로 비움)
+  const ws = workSizes(Object.values(S.macs).filter(d => macView(d, t, S.settings).alive)); S.ws = ws;   // 꺼진 Mac 의 마지막 소식은 빼고(그 Mac 은 다시 켜질 때 스스로 비움)
   let h = FB.err ? '<div class="card msg bad">' + esc(FB.err) + '</div>' : '';
   const uv = useView(S.use, S.settings), ul = useLine(uv);   // (P4e) 머리줄 아래 이번 달 AI 금액 한 줄
   if (ul) h += '<button class="useline" data-act="' + (uv.miss.length ? 'menu' : 'usepane') + '">' + esc(ul) + '</button>';
@@ -2047,16 +2079,19 @@ function renderPane() {
         + (mine.length ? '<optgroup label="내 지침">' + mine.map(g => '<option value="' + esc(g.id) + '"' + (cur === g.id ? ' selected' : '') + '>' + esc(g.n) + '</option>').join('') + '</optgroup>' : '')
         + (tp.length ? '<optgroup label="기본 제공 템플릿 (고르면 내 지침에 더함)">' + tp.map(x => '<option value="tpl:' + esc(x.k) + '">' + esc(x.n) + '</option>').join('') + '</optgroup>' : '') + '</select>'; };
     // 두 진영 모두 같은 줄 꼴 — 키워드 × → 템플릿 칸 · 반대쪽으로 옮기기 단추(옮겨도 템플릿 연결 gd 는 그대로)
-    const kwRows = (k, list, ph, none) => (list.length ? list.map(w => '<div class="opt kwrow" style="gap:8px;align-items:center;flex-wrap:wrap"><button class="chip ' + (k === 'kw' ? 'kd' : 'kt') + '" data-act="kwdel" data-k="' + k + '" data-w="' + esc(w) + '">' + esc(w) + '<span class="x">×</span></button><span class="msg" style="margin:0">→</span>' + tplSel(w)
+    const mdlSel = w => { const cur = s.km[w.toLowerCase()] || '';
+      return '<select class="field" data-kwmdl="' + esc(w) + '" style="margin:0;flex:1;min-width:0" aria-label="' + esc(w) + ' 전사 모델"><option value=""' + (cur ? '' : ' selected') + '>기본 모델</option>'
+        + MODELS.map(m => '<option value="' + esc(m.id) + '"' + (cur === m.id ? ' selected' : '') + '>' + esc(m.label) + '</option>').join('') + '</select>'; };
+    const kwRows = (k, list, ph, none) => (list.length ? list.map(w => '<div class="opt kwrow" style="gap:8px;align-items:center;flex-wrap:wrap"><button class="chip ' + (k === 'kw' ? 'kd' : 'kt') + '" data-act="kwdel" data-k="' + k + '" data-w="' + esc(w) + '">' + esc(w) + '<span class="x">×</span></button><span class="msg" style="margin:0">→</span>' + tplSel(w) + mdlSel(w)
         + '<button class="btn ghost kwmv" data-act="kwmove" data-k="' + k + '" data-w="' + esc(w) + '" style="margin:0;padding:6px 10px;font-size:12px;white-space:nowrap" title="반대쪽으로 옮깁니다 (템플릿 연결은 그대로)">' + (k === 'kw' ? '전사까지만으로 →' : '← 초안까지로') + '</button></div>').join('') : '<div class="chips"><span class="msg">' + none + '</span></div>')
       + '<div style="display:flex;gap:8px"><input class="field" id="kw-in-' + k + '" maxlength="' + KW_LEN + '" placeholder="' + ph + '" style="margin:0"><button class="btn ghost" data-act="kwadd" data-k="' + k + '">더하기</button></div>';
-    body = '<h3>키워드 — 제목에 있으면 저절로 고름</h3><div class="msg">긴 회의도 빼지 않습니다 — 목록에서 눌러 넣고 뺍니다. 같은 말은 한쪽에만 둡니다(둘 다 걸리면 초안까지). 줄 오른쪽 단추로 반대쪽에 옮길 수 있고, 옮겨도 템플릿 연결은 그대로입니다.</div>'
+    body = '<h3>키워드 — 제목에 있으면 저절로 고름</h3><div class="msg">긴 회의도 빼지 않습니다 — 목록에서 눌러 넣고 뺍니다. 같은 말은 한쪽에만 둡니다(둘 다 걸리면 초안까지). 줄 오른쪽 단추로 반대쪽에 옮길 수 있고, 옮겨도 템플릿·모델 연결은 그대로입니다.\n키워드마다 템플릿 칸과 전사 모델 칸이 있습니다 — 모델을 고르면 제목에 그 말이 있는 녹음은 그 모델로 전사하고, 고르지 않으면 아래 기본 모델로 합니다. 여러 키워드가 걸리면 긴 말이 이깁니다.</div>'
       + '<h3 class="kh"><span class="mdd">초안까지 자동</span></h3><div class="msg">전사 뒤 AI 초안까지 저절로 만듭니다(아래 \'AI 초안\' 의 저절로가 켜져 있을 때). 키워드마다 오른쪽 칸에서 어느 템플릿(지침)으로 만들지 고릅니다 — 고르지 않으면 심방 지침입니다.</div>' + kwRows('kw', s.kw, '예: 심방', '없음 — 초안은 직접 고른 것만')
       + '<h3 class="kh"><span class="mdt">전사까지만 자동</span></h3><div class="msg">초안은 저절로 만들지 않습니다 — 템플릿을 연결해 두면 수동 초안(줄의 ⋯ › 초안 만들기)이나 초안까지로 옮길 때 그 템플릿을 씁니다.</div>' + kwRows('kwt', s.kwt, '예: 회의', '없음')
       + '<h3>목록 기간</h3><div class="chips">' + DAY_CHOICES.map(d => '<button class="chip' + (d === s.days ? ' sel' : '') + '" data-act="days" data-d="' + d + '">' + d + '일</button>').join('') + '</div>'
-      + '<h3>전사 모델</h3>' + MODELS.map(m => { const x = speedsOf(Object.values(S.macs))[m.id];
+      + '<h3>기본 전사 모델</h3>' + MODELS.map(m => { const x = speedsOf(Object.values(S.macs))[m.id];
         return '<div class="opt' + (m.id === s.model ? ' sel' : '') + '" data-act="model" data-m="' + m.id + '"><span class="r"></span><span>' + esc(m.label) + ' · ' + m.mb + 'MB<small>' + esc(m.note) + (x ? ' · 잰 빠르기: ' + esc(perMinLabel(x)) : '') + '</small></span></div>'; }).join('')
-      + '<div class="msg" style="margin-top:6px">바꾸면 각 Mac 의 준비 상태에서 새 모델을 설치합니다. Mac 카드의 \'모델 시험\' 으로 잰 빠르기가 전사 어림에 쓰입니다.</div>'
+      + '<div class="msg" style="margin-top:6px">키워드에 모델을 정하지 않은 녹음은 이 기본 모델로 전사합니다. 바꾸면 각 Mac 의 준비 상태에서 새 모델을 설치합니다(Qwen3 는 준비 상태의 \'Qwen3 설치\'). Mac 카드의 \'모델 시험\' 으로 잰 빠르기가 전사 어림에 쓰입니다.</div>'
       + '<h3>전사 글 암호</h3><div class="msg">' + (!(S.settings && S.settings.kdf) ? '아직 안 정함 — 정하면 폰 · 패드에서 전사 글을 복사 · 받기 합니다.' : devKey() ? '✓ 이 기기에서 열림' : '정해 둠 — 이 기기에서는 아직 안 엶') + '</div>'
       + '<div class="pairbox"><button class="btn ghost" data-act="lockpane">' + (!(S.settings && S.settings.kdf) ? '암호 정하기' : devKey() ? '보기' : '암호 넣기') + '</button></div>'
       + aiMenuHtml()
@@ -2184,9 +2219,10 @@ function renderPane() {
     const w = d.work || {}, wl = Object.keys(w).filter(k => +w[k] > 0);
     title = '저장 공간 — ' + P.mac;
     body = '<div class="kv"><b>남은 공간</b><span>' + (d.free >= 0 ? bytesLabel(d.free) : '모름') + '</span><b>모델</b><span>' + bytesLabel(d.models) + '</span><b>임시 파일</b><span>' + bytesLabel(wl.reduce((a, k) => a + +w[k], 0)) + '</span></div>'
-      + '<h3>전사 모델</h3><div class="msg">지금 쓰는 모델은 지울 수 없습니다(지우면 전사가 멈춤). 시험 때만 깐 모델은 지워도 됩니다 — 다시 쓰려면 \'설치\' 로 받습니다.</div>'
-      + (have.length ? MODELS.filter(m => have.includes(m.id)).map(m => '<div class="opt"><span>' + esc(m.label) + ' · ' + m.mb + 'MB<small>' + (m.id === cur ? '지금 쓰는 모델' : '안 씀') + '</small></span>'
-        + (m.id === cur ? '' : pend(m.id) ? '<span class="msg" style="margin-left:auto;color:var(--warn)">지우는 중</span>' : '<button class="act" style="margin-left:auto;color:var(--bad)" data-act="rmmodel" data-m="' + m.id + '">지우기</button>') + '</div>').join('') : '<div class="msg">깔린 모델이 없습니다.</div>')
+      + '<h3>전사 모델</h3><div class="msg">기본 모델과 키워드에 연결된 모델은 지울 수 없습니다(지우면 전사가 멈춤). 시험 때만 깐 모델은 지워도 됩니다 — 다시 쓰려면 \'설치\' 로 받습니다.</div>'
+      + (have.length ? MODELS.filter(m => have.includes(m.id)).map(m => { const used = m.id === cur || Object.values(settings().km).includes(m.id);
+        return '<div class="opt"><span>' + esc(m.label) + ' · ' + m.mb + 'MB<small>' + (m.id === cur ? '기본 모델' : used ? '키워드에 연결됨' : '안 씀') + '</small></span>'
+        + (used ? '' : pend(m.id) ? '<span class="msg" style="margin-left:auto;color:var(--warn)">지우는 중</span>' : '<button class="act" style="margin-left:auto;color:var(--bad)" data-act="rmmodel" data-m="' + m.id + '">지우기</button>') + '</div>'; }).join('') : '<div class="msg">깔린 모델이 없습니다.</div>')
       + '<h3>임시 소리 파일</h3><div class="msg">' + (wl.length ? wl.map(k => esc(k === 'test' ? '모델 시험' : (S.recs[k] && S.recs[k].n) || '제목 없음') + ' — ' + bytesLabel(w[k])).join('\n') : '없음 — 전사하는 동안만 생기고 끝나면 지웁니다.') + '</div>';
     foot = wl.length ? '<button class="btn" style="background:var(--bad)" data-act="cleanmac" data-mac="' + esc(P.mac) + '">임시 파일 비우기</button>' : '';
   } else if (P.kind === 'clean') {
@@ -2217,10 +2253,10 @@ function renderPane() {
       : '<div class="msg">도우미 설치 한 줄이 Node 를 물어보고 깝니다(brew install node). \'' + esc(P.mac) + '\' Mac 터미널에서:</div><div class="code">' + esc(INSTALL_LINE) + '</div>';
     else if (r.how === 'note') body = '<div class="msg">\'' + esc(P.mac) + '\' Mac 에 구글 드라이브 앱을 켜고, 내 드라이브에 \'HB-심방-전사\' 폴더를 만들어 주세요.\n전사 파일(녹음번호.txt)이 여기에 쌓입니다(P3). 폴더가 보이면 몇 분 안에 ✓ 로 바뀝니다.</div>';
     else if (I) {
-      const m = modelOf(settings().model), argv = r.how === 'model' ? ['curl', '-fL', '--retry', '2', '-o', '~/Library/Application Support/plaudhub/models/' + m.file, modelUrl(m)] : I.argv;
-      body = '<div class="kv"><b>무엇을</b><span>' + esc(I.title) + (r.how === 'model' ? ' — ' + esc(m.label) + ' (' + esc(m.file) + ')' : '') + '</span>'
-        + '<b>어느 Mac</b><span>' + esc(P.mac) + '</span><b>어디에</b><span>' + esc(I.where) + '</span><b>크기</b><span>' + esc(r.how === 'model' ? m.mb + 'MB' : I.size) + '</span>'
-        + '<b>걸림</b><span>' + I.mins + '분 남짓</span></div><div class="msg">도우미가 그 Mac 에서 아래 명령 하나만 돌립니다(sudo 없음):</div><div class="code">' + esc(argv.join(' ')) + '</div>'
+      const m = modelOf(settings().model), argv = r.how === 'model' ? (isQwen(m) ? INSTALLS.qwen.argv : ['curl', '-fL', '--retry', '2', '-o', '~/Library/Application Support/plaudhub/models/' + m.file, modelUrl(m)]) : I.argv;
+      body = '<div class="kv"><b>무엇을</b><span>' + esc(I.title) + (r.how === 'model' ? ' — ' + esc(m.label) + (m.file ? ' (' + esc(m.file) + ')' : '') : '') + '</span>'
+        + '<b>어느 Mac</b><span>' + esc(P.mac) + '</span><b>어디에</b><span>' + esc(r.how === 'model' && isQwen(m) ? INSTALLS.qwen.where : I.where) + '</span><b>크기</b><span>' + esc(r.how === 'model' ? m.mb + 'MB' : I.size) + '</span>'
+        + '<b>걸림</b><span>' + (r.how === 'model' && isQwen(m) ? INSTALLS.qwen.mins : I.mins) + '분 남짓</span></div><div class="msg">도우미가 그 Mac 에서 아래 명령만 돌립니다(sudo 없음):</div><div class="code">' + esc(argv.join(' ')) + '</div>'
         + (r.k === 'login' ? '<div class="msg">그 Mac 의 기본 브라우저가 크롬이어야 합니다(어사이드는 실패). 창이 뜨면 PLAUD 계정을 고르세요.</div>' : '');
       foot = '<button class="btn" data-act="runfix">' + (r.k === 'login' ? '로그인 창 열기' : '설치') + '</button>';
     }
@@ -2436,7 +2472,7 @@ document.addEventListener('click', e => {
     case 'cleanall': { const ws = S.ws || workSizes([]); closePane();
       return Promise.all(ws.macs.map(m => sendCmd(m, 'clean', undefined, true))).then(r => r.some(Boolean) && toast('임시 파일을 비우라고 보냈습니다\n30초 안에 비웁니다')); }
     case 'mtrec': if (S.pane) { S.pane.rec = d.id; renderPane(); } return;
-    case 'mtinstall': if (S.pane) { sendCmd(S.pane.mac, 'model', d.m).then(() => renderPane()); } return;
+    case 'mtinstall': if (S.pane) { const q = isQwen(modelOf(d.m)); sendCmd(S.pane.mac, q ? 'qwen' : 'model', q ? undefined : d.m).then(() => renderPane()); } return;
     case 'mtrun': { const P = S.pane; if (!P || !P.rec) return; closePane();
       return sendCmd(P.mac, 'mtest', P.rec, true).then(ok => { if (ok) toast(P.mac + ' Mac 에 모델 시험을 보냈습니다\n모델마다 몇 분씩 걸립니다 — 결과는 Mac 카드에'); }); }
     case 'closepane': return closePane();
@@ -2469,6 +2505,7 @@ document.addEventListener('click', e => {
       saveSettings({ kw: r.kw, kwt: r.kwt }); return toast('\'' + d.w + '\' 을 ' + (d.k === 'kw' ? '\'전사까지만 자동\'' : '\'초안까지 자동\'') + ' 으로 옮겼습니다' + (d.k === 'kw' ? '\n초안은 저절로 만들지 않습니다' : '\n전사 뒤 초안도 저절로 만듭니다')); }
     case 'kwdel': { const k = d.k === 'kwt' ? 'kwt' : 'kw', patch = { [k]: removeKw(settings()[k], d.w) };
       if (kwTplOf(S.settings, d.w)) patch.gd = kwTplPlan(S.settings, d.w, '', '').list;   // 연결된 템플릿도 풀기(지침 본문은 그대로)
+      if (settings().km[d.w.toLowerCase()]) patch.km = kmSet(S.settings, d.w, '').km;   // (1220) 연결된 전사 모델도 풀기
       saveSettings(patch); return toast('\'' + d.w + '\' 을 뺐습니다'); }
     case 'usepane': return openPane({ kind: 'use' });
     case 'krwsave': return aiSave({ krw: aiNum(($('#ai-krw') || {}).value) }, '환율을 적었습니다');
@@ -2479,7 +2516,7 @@ document.addEventListener('click', e => {
     case 'pairtyped': return pairHere(($('#mac-in') || {}).value);
     case 'fix': return openPane({ kind: 'fix', mac: d.mac, k: d.k });
     case 'cmd': return sendCmd(d.mac, d.w);
-    case 'runfix': { const P = S.pane, r = READY.find(x => x.k === P.k); closePane(); return sendCmd(P.mac, r.how, r.how === 'model' ? settings().model : undefined); }
+    case 'runfix': { const P = S.pane, r = READY.find(x => x.k === P.k); closePane(); return sendCmd(P.mac, r.how === 'model' && isQwen(modelOf(settings().model)) ? 'qwen' : r.how, r.how === 'model' && !isQwen(modelOf(settings().model)) ? settings().model : undefined); }
   }
 });
 document.addEventListener('input', e => { const t = e.target; if (!t || !S.pane) return; if (t.id === 'dr-fb') S.pane.fb = t.value; if (t.id === 'gd-tx') S.pane.text = t.value; });
@@ -2492,6 +2529,9 @@ function aiSave(patch, msg) {
 }
 document.addEventListener('change', e => { const t = e.target; if (!t) return;
   if (t.dataset && t.dataset.kwtpl != null && t.tagName === 'SELECT') return kwTplSet(t.dataset.kwtpl, t.value);
+  if (t.dataset && t.dataset.kwmdl != null && t.tagName === 'SELECT') { const r = kmSet(S.settings, t.dataset.kwmdl, t.value);
+    if (r.err) { toast(r.err); return renderPane(); }
+    return saveSettings({ km: r.km }).then(ok => { if (ok) toast(t.value ? '\'' + t.dataset.kwmdl + '\' → ' + modelOf(t.value).label + '\n제목에 이 말이 있는 녹음은 이 모델로 전사합니다' + (isQwen(modelOf(t.value)) ? '\nMac 카드 준비 상태에서 Qwen3 를 설치한 뒤부터' : '') : '\'' + t.dataset.kwmdl + '\' → 기본 모델'); }); }
   if (t.id === 'ai-auto') return aiSave({ auto: t.value }, t.value ? '저절로 · 첫 초안 모델: ' + t.value + '\n다음 초안부터 씁니다' : '저절로 · 첫 초안 모델을 비웠습니다\n초안을 만들지 않습니다');
   if (t.id === 'ai-big') return aiSave({ big: t.value }, t.value ? '다시 만들기 모델: ' + t.value : '다시 만들기 모델을 비웠습니다\n저절로 · 첫 초안 모델을 씁니다');
   if (t.id === 'ai-krw') return aiSave({ krw: aiNum(t.value) }, '환율을 적었습니다');

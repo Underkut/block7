@@ -153,7 +153,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('⑥ P4d 전사 중이 아닌 글 · 모델 시험 글은 건드리지 않음', [A.sttInfo('쉼'), A.sttInfo('녹음 받는 중'), A.sttInfo('모델 시험 — 터보 전사 중 (50%)'), A.sttInfo('')], [null, null, null, null]);
   sc.eq('⑥ 5시간 회의도 키워드면 고름 (길이로 빼지 않음)', A.pickState(r('구역 심방 모임', 5 * 3600), null, ['심방']), 'auto');
   sc.eq('⑥ 5시간 회의를 직접 넣을 수 있음', A.isPicked(A.pickState(r('교역자 회의', 5 * 3600), { pick: 'in' }, ['심방'])), true);
-  sc.eq('⑥ 설정 다듬기 (모르는 기간 · 모델은 기본 = 터보, HB 11/23)', J(A.settingsOf({ kw: ['상담'], days: 99, model: 'tiny' })), { kw: ['상담'], kwt: [], days: 14, model: 'large-v3-turbo-q5_0', pw: true });
+  sc.eq('⑥ 설정 다듬기 (모르는 기간 · 모델은 기본 = 터보, HB 11/23)', J(A.settingsOf({ kw: ['상담'], days: 99, model: 'tiny' })), { kw: ['상담'], kwt: [], days: 14, model: 'large-v3-turbo-q5_0', pw: true, km: {} });
   sc.eq('⑥ 고른 모델은 그대로', A.settingsOf({ model: 'medium-q5_0' }).model, 'medium-q5_0');
 }
 // ⑦ 계기판 목록
@@ -268,7 +268,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const macKeys = (/match \/mac\/\{name\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
   sc.eq('⑪ Mac 소식 칸: 깔린 모델 · 모델 시험 결과가 더해짐(글 자리는 없음)', macKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['at', 'doing', 'ready', 'v', 'err', 'cli', 'models', 'test', 'disk', 'listed', 'aik', 'aim']);
   const setKeys = (/allow create, update: if own\(\) && d\(\)\.keys\(\)\.hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
-  sc.eq('⑪ (P3b) 설정 칸: Mac 마다 자동 · 잠금 표지(암호 자체는 없음)', setKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd', 'pw']);
+  sc.eq('⑪ (P3b) 설정 칸: Mac 마다 자동 · 잠금 표지(암호 자체는 없음)', setKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['kw', 'kwt', 'days', 'model', 'auto', 'kdf', 'ai', 'res', 'gd', 'pw', 'km']);
   const txtKeys = (/match \/txt\/\{id\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
   sc.eq('⑪ (P3b) 잠근 사본 칸: 잠근 글 · iv · 판뿐(평문 · 제목 칸 없음)', txtKeys.split(',').map(s => s.trim().replace(/'/g, '')), ['c', 'iv', 'v']);
   const drKeys = (/match \/draft\/\{id\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '', cfgKeys = (/match \/cfg\/\{id\}[\s\S]*?hasOnly\(\[([^\]]*)\]\)/.exec(rules) || [])[1] || '';
@@ -965,7 +965,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㊳ 도우미: 비심방이면 심방 규격(pkValidate · 불러오기)을 안 쓰고 plainCheck · kind 를 잠근 초안에 적음', [/const plain = PH\.guideKind\(guide\) === 'plain'/.test(dO), /plain \? null : st\.CARE/.test(dO), /plain \? PH\.plainCheck\(p\.md\) : care\.pkValidate\(p\.packet\)/.test(dO), /kind: plain \? 'plain' : 'care'/.test(dO)], [true, true, true, true]);
   const dA = /async function drApprove[\s\S]*?\n}\n/.exec(HTML)[0];
   sc.eq('㊳ 계기판: 비심방 초안은 승인 단추 없음 · 승인 함수도 시트 앞에서 막음 · 이유 글', [/D\.kind !== 'plain' \? '<button class="btn" data-act="drok"/.test(HTML), dA.indexOf("D.kind === 'plain'") > 0 && dA.indexOf("D.kind === 'plain'") < dA.indexOf('gToken()'), /심방 기록이 아닌 요약\(템플릿 답 꼴\)이라 심방 노트 대기함에는 보내지 않습니다/.test(HTML)], [true, true, true]);
-  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1219-1)', A.HELPER_LATEST, 'h. 26-1219-1');
+  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1220-1)', A.HELPER_LATEST, 'h. 26-1220-1');
 }
 // ㊴ (1212) 템플릿 10~15 — 15종 · 이름 번호 · 10~15 도 비심방 · '[목적]' 첫 줄 표지 · 직접 쓴 지침은 그대로 심방
 {
@@ -1022,7 +1022,40 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   await Promise.all([send('new', 'r1', 40), send('wait', 'r1', 1), send('get', 'r1', 1), send('get', 'r2', 1)]);
   sc.eq('㊶ 같은 녹음은 new → wait → get 차례 · 다른 녹음은 먼저 갈 수 있음', [out.filter(x => /r1/.test(x)).join(), out.indexOf('get:r2') < out.indexOf('new:r1')], ['new:r1,wait:r1,get:r1', true]);
   const hp = require('fs').readFileSync(require('path').join(__dirname, '..', 'plaudhub', 'helper.mjs'), 'utf8'), ix = require('fs').readFileSync(require('path').join(__dirname, '..', 'plaudhub', 'index.html'), 'utf8');
-  sc.eq('㊶ 배선 — 도우미 pushSend 가 녹음별 줄 · 계기판 kwTplSet 이 줄 · 도우미 판 올림', [/PH\.chainBy\(pushQ, id,/.test(hp), /Promise\.resolve\(p\)\.then/.test(hp), /chainBy\(KWQ, 'tpl'/.test(ix), /HELPER_VERSION = 'h\. 26-1219-1'/.test(hp) && /HELPER_LATEST = 'h\. 26-1219-1'/.test(ix)], [true, false, true, true]);
+  sc.eq('㊶ 배선 — 도우미 pushSend 가 녹음별 줄 · 계기판 kwTplSet 이 줄 · 도우미 판 올림', [/PH\.chainBy\(pushQ, id,/.test(hp), /Promise\.resolve\(p\)\.then/.test(hp), /chainBy\(KWQ, 'tpl'/.test(ix), /HELPER_VERSION = 'h\. 26-1220-1'/.test(hp) && /HELPER_LATEST = 'h\. 26-1220-1'/.test(ix)], [true, false, true, true]);
+}
+
+// ㊷ (1220) 전사 모델 업그레이드 — BuzzASR · Qwen3 추가 · 키워드별 모델(km) · Qwen 도우미 경로/폴백
+{
+  const buzz = A.modelOf('buzzasr-korean-q8_0'), qwen = A.modelOf('qwen3-asr-1.7b');
+  sc.eq('㊷ 모델 5종 · 기본값은 그대로 터보', [A.MODELS.length, A.DEFAULT_MODEL, A.settingsOf({}).model], [5, 'large-v3-turbo-q5_0', 'large-v3-turbo-q5_0']);
+  sc.eq('㊷ BuzzASR 주소는 제 파일 주소 · 나머지는 whisper.cpp 주소', [A.modelUrl(buzz), A.modelUrl(A.modelOf('large-v3-q5_0'))],
+    ['https://huggingface.co/wavu/buzzasr-korean-ggml/resolve/main/ggml-buzzasr-korean-q8_0.bin', 'https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-q5_0.bin']);
+  sc.eq('㊷ Qwen3 는 whisper 파일이 아님(engine qwen · 주소 없음)', [A.isQwen(qwen), A.isQwen(buzz), qwen.file || '', A.modelUrl(qwen)], [true, false, '', '']);
+  const st = { kw: ['심방'], kwt: ['회의', '교역자 회의'], model: 'buzzasr-korean-q8_0', km: { '회의': 'qwen3-asr-1.7b', '교역자 회의': 'large-v3-q5_0', '없는모델': 'tiny', '': 'medium-q5_0' } };
+  sc.eq('㊷ km 다듬기 — 모르는 모델 · 빈 키워드는 뺌', J(A.kmOf(st)), { '회의': 'qwen3-asr-1.7b', '교역자 회의': 'large-v3-q5_0' });
+  sc.eq('㊷ 제목 → 모델: 키워드 걸리면 그 모델 · 긴 키워드 우선 · 안 걸리면 기본',
+    [A.modelFor('12-20 교역자 회의', st), A.modelFor('주간 회의', st), A.modelFor('김하늘 심방', st), A.modelFor('', st)],
+    ['large-v3-q5_0', 'qwen3-asr-1.7b', 'buzzasr-korean-q8_0', 'buzzasr-korean-q8_0']);
+  sc.eq('㊷ 대소문자 안 가림', A.modelFor('QWEN 회의', { model: 'medium-q5_0', km: { qwen: 'qwen3-asr-1.7b' } }), 'qwen3-asr-1.7b');
+  const set1 = A.kmSet(st, '회의', ''), set2 = A.kmSet(st, '답사', 'qwen3-asr-1.7b'), set3 = A.kmSet(st, '답사', 'tiny');
+  sc.eq('㊷ kmSet — 풀기 · 정하기 · 모르는 모델은 오류', [set1.km['회의'] || '', set2.km['답사'], set3.err !== '', set3.km['답사'] || ''], ['', 'qwen3-asr-1.7b', true, '']);
+  sc.eq('㊷ 키워드 이동해도 km 그대로 · 삭제하면 풀림(계기판 배선)', (() => { const ix = fs.readFileSync(path.join(ROOT, 'plaudhub', 'index.html'), 'utf8');
+    return [/data-kwmdl/.test(ix), /kmSet\(S\.settings, d\.w, ''\)/.test(ix), /saveSettings\(\{ km: r\.km \}\)/.test(ix)]; })(), [true, true, true]);
+  sc.eq('㊷ 기본·키워드 연결 모델은 못 지움', [A.canRemoveModel('qwen3-asr-1.7b', st), A.canRemoveModel('buzzasr-korean-q8_0', st), A.canRemoveModel('medium-q5_0', st)], [false, false, true]);
+  sc.eq('㊷ Qwen3 준비 줄은 쓸 때만 보임', [A.macView({ at: 1e12, ready: {} }, 1e12, st).ready.some(r => r.k === 'qwen'),
+    A.macView({ at: 1e12, ready: {} }, 1e12, { model: 'medium-q5_0' }).ready.some(r => r.k === 'qwen'),
+    A.qwenUsed({ model: 'qwen3-asr-1.7b' }), A.qwenUsed({})], [true, false, true, false]);
+  sc.eq('㊷ Qwen 명령 꼴(PIPE 표) · 설치 요청 이름', [J(A.pipeArgv('qwen', { py: '/x/python', repo: qwen.repo, wav: '/x/a.wav', out: '/x/o' })),
+    A.CMD_WHAT.includes('qwen'), A.cmdFor({ mac: '집', what: 'qwen', st: 'new', at: 1 }, '집', 2)],
+    [['/x/python', '-m', 'mlx_audio.stt.generate', '--model', 'mlx-community/Qwen3-ASR-1.7B-8bit', '--audio', '/x/a.wav', '--language', 'ko', '--output-path', '/x/o', '--format', 'txt'], true, true]);
+  sc.eq('㊷ 머리말에 실제 쓴 엔진 표기', [/전사: Qwen3-ASR qwen3-asr-1\.7b/.test(A.txtOf({ id: ID('a'), n: '회의', t: 0, d: 60, model: 'qwen3-asr-1.7b', mac: '집', at: 0, src: 'w' }, '글')),
+    /전사: whisper\.cpp buzzasr-korean-q8_0/.test(A.txtOf({ id: ID('a'), n: '심방', t: 0, d: 60, model: 'buzzasr-korean-q8_0', mac: '집', at: 0, src: 'w' }, '글'))], [true, true]);
+  const hp = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8');
+  sc.eq('㊷ 도우미 배선 — 제목으로 모델 결정 · Qwen 실패/미설치 폴백 · 설치(venv+mlx-audio+모델 받기) · 전사 힘 유지',
+    [/PH\.modelFor\(rec\.n, settings\)/.test(hp), /Qwen3 실패 — 기본 모델로 다시/.test(hp), /키워드 모델 미설치 — 기본 모델로/.test(hp),
+     /installQwen/.test(hp) && /mlx-audio/.test(hp) && /snapshot_download/.test(hp) && /HF_HOME: QWEN_HF\(\)/.test(hp),
+     /runP\('qwen'[\s\S]{0,200}nice: P\.nice, bg: P\.bg/.test(hp), /J\.usedModel/.test(hp)], [true, true, true, true, true, true]);
 }
 
 sc.done();
