@@ -74,7 +74,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
-  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan };`, ctx);
+  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1852,7 +1852,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(65) 앱 — DATA.attend = parseAttend · DATA.absent = parseAbsent', [/DATA\.attend = attAlias\(parseAttend\(V\(ATT_TAB\)\)/.test(HTML), /DATA\.absent = attAlias\(parseAbsent\(V\(ATT_TAB\)\)/.test(HTML)], [true, true]);
   const fnOf = i => { const before = HTML.slice(0, i), mm = before.match(/(?:^|\n)(?:async )?function (\w+)\(|(?:^|\n)\s*if \(a === '(\w+)'\)/g); const last = mm ? mm[mm.length - 1] : ''; const f = last.match(/function (\w+)|a === '(\w+)'/); return f ? (f[1] || f[2]) : '?'; };
   const uses = new Set(); let mi; const re = /\bAB\(\)/g; while ((mi = re.exec(HTML))) if (HTML.slice(mi.index - 9, mi.index) !== 'function ') uses.add(fnOf(mi.index));
-  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'attPopHtml', 'attdel', 'bulkCalc', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
+  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'archSet', 'attPopHtml', 'attdel', 'bulkCalc', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
 }
 
 // ── (66) 1206-D 2-3 C 연락해 볼 분 — 결석 기록 + 안 보이는 분 한 목록(사유 모름이 위) · 통계. 출석 셈에는 결석을 섞지 않는다(이름은 지어낸 것) ──
@@ -2090,7 +2090,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/function bkCompact\(L\)/.test(UI), /bkCompactHead\(L, t\)/.test(UI), /BKD\.t = setTimeout\([\s\S]{0,400}\}, 450\)/.test(UI), /attrOrderPlan\(o\.seat, order\)/.test(UI), /class="bkhdl" data-act="bkseatmap"/.test(UI), /render\(\); bkSeatCenter\(seat\)/.test(UI), /bulkTodayOut|bulkSeatMap/.test(UI)],
     [true, true, true, true, true, true, true]);
   sc.eq('(75) 1220-6 초성 검색 — 출석 사람 찾기(srchPeople)도 · 성도 초성 레일(prailHtml · 시안 C 부드럽게 · 저장 ✗)',
-    [A.srchPeople(['김가온', '이나래', '김다솜'], 'ㄱㄱㅇ').map(x => x.name), A.srchPeople(['김가온', '이나래', '김다솜'], '김ㄷ').map(x => x.name), /function prailHtml/.test(UI), /id="prail"/.test(UI), /Math\.exp\(-d \* d\)/.test(UI), /prailHtml\(P, \(S\.pASort/.test(UI), /prailHtml\(P, S\.pSort === 'name'\)/.test(UI)],
+    [A.srchPeople(['김가온', '이나래', '김다솜'], 'ㄱㄱㅇ').map(x => x.name), A.srchPeople(['김가온', '이나래', '김다솜'], '김ㄷ').map(x => x.name), /function prailHtml/.test(UI), /id="prail"/.test(UI), !/Math\.exp\(-d \* d\)/.test(UI), /prailHtml\(P, \(S\.pASort/.test(UI), /prailHtml\(P, S\.pSort === 'name'\)/.test(UI)],
     [['김가온'], ['김다솜'], true, true, true, true, true]);
   sc.eq('(75) 1220-7 약도 높이 손잡이 — 최소 높이 아래까지 올려 놓으면 약도가 닫힘(끄는 동안 30px 까지 따라옴) · 끌지 않은 긴 누름은 보통 누름',
     [/BKMH\.raw < BK_MAP_MIN\) \{[^}]*bulkAct\('bkseatmap', '', null\)/.test(UI), /Math\.max\(30, Math\.min\(bkMapMax\(\), BKMH\.raw\)\)/.test(UI), /if \(!on \|\| same\) return; BKD\.at = Date\.now\(\)/.test(UI)],
@@ -2107,7 +2107,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/const clr = \(L\.st\[k\] === 'me' \|\| L\.st\[k\] === 'mv'\) && bkClearQ\(L\); render\(\); if \(clr\) bkFocusQ\(\);/.test(UI), /L\.st\[k\] = 'me'; L\.rip = k; bkDirty\(L\); const clr = bkClearQ\(L\);/.test(UI), /B\.mode === 'me' && B\.v && bkClearQ\(B\.L\)/.test(UI), /function bkClearQ\(L\) \{ if \(!L\.q\) return false; L\.q = ''; return true; \}/.test(UI)],
     [true, true, true, true]);
   sc.eq('(74) 1213-9 찾기 결과 · \'+ 추가\' 첫 누름에 자판을 안 내림 — TAP_PICK 에 bktap · bkadd, 뗄 때 칸을 안 풂, 쓸기 · 길게 누름이 선 누름은 click 을 안 보냄',
-    [/const TAP_PICK = [^\n]*\[data-act="bktap"\],\[data-act="bkadd"\]/.test(UI), /if \(BK\.brush\) return;[^\n]*\n\s*TP\.eat = Date\.now\(\); b\.click\(\);/.test(UI), /if \(b\.dataset\.act !== 'abpick' && b\.dataset\.act !== 'bktap' && b\.dataset\.act !== 'bkadd'\) \{ const ae/.test(UI)],
+    [/const TAP_PICK = [^\n]*\[data-act="bktap"\],\[data-act="bkadd"\]/.test(UI), /if \(BK\.brush\) return;[^\n]*\n\s*TP\.eat = Date\.now\(\); b\.click\(\);/.test(UI), /if \(b\.dataset\.act !== 'abpick' && b\.dataset\.act !== 'bktap' && b\.dataset\.act !== 'bkadd' && b\.dataset\.act !== 'seatqx'\) \{ const ae/.test(UI)],
     [true, true, true]);
   sc.eq('(74) 1213-10 자리 배치도 — 배치 단추(bkseatmap · aria-expanded) · 블록이 bkseat 액션 · 높이 핸들(touch-action:none · 포인터 잡기 · 두 번 누르면 처음) · 이 기기에만(CFG_FIELDS ✗)',
     [/class="bkdt">[^\n]*class="bkmapgo" data-act="bkseatmap" aria-label="MAP" aria-expanded="[^\n]*IC\.mappin/.test(UI) && !/>배치<\/button>/.test(UI), /class="bkb[^\n]*data-act="bkseat" data-v="/.test(UI), /\.bkmaph\{[^}]*touch-action:none/.test(HTML) && /setPointerCapture/.test(UI) && /e\.timeStamp - BKMH\.last < 350/.test(UI),
@@ -2173,6 +2173,28 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
       /\.asv-n\{display:flex;flex-direction:column/.test(HTML), !/\.asv-n\{[^}]*min-width:6\.5em/.test(HTML)],
     [true, true, true]);
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
+}
+
+// ── (78) 1221-1 보관 기준 앞 분은 찾기 · 후보에서 빼기 · 자리 보기 × · 자리 이름 맨 위 · 초성 레일 시안 C (이름은 지어낸 것) ──
+{
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
+  const people = { '한새벽': { archivedOnly: false }, '두메': { archivedOnly: true }, '여울': { archivedOnly: true }, '(이름 없음)': { archivedOnly: true } };
+  const rows = [{ name: '여울', date: '2026-03-01' }, { name: '들녘', date: '2024-05-01' }, { name: '마루', date: '2024-02-01' }, { name: '마루', date: '2025-07-01', abs: true }, { name: '두 메', date: '2024-12-30' }];
+  const k = A.archKeys(people, rows, '2025-01-01');
+  sc.eq('(78) archKeys — 심방 보관뿐 + 기준 앞 출석뿐인 분만 · 기준 뒤 줄(결석 포함)이 있으면 지금 분 · 띄어쓰기 무시', [...k].sort(), ['두메', '들녘'].sort());
+  sc.eq('(78) 보관 안 함(빈 기준) — 출석은 모두 지금 · 심방 archivedOnly 뿐인 분만', [...A.archKeys(people, rows, '')].sort(), []);
+  sc.eq('(78) 없는 인자도 깨지지 않음', [A.archKeys(null, null, '2025-01-01').size, A.archKeys({}, [null, { name: '' }], '2025-01-01').size], [0, 0]);
+  sc.eq('(78) 앱 — 찾기 · 후보(attNames · 심방 이름 후보 · @ 후보 · 연결 후보)는 보관된 분을 빼고, 아는 이름 판단은 attNamesAll',
+    [/function attNames\(\) \{ return attNamesAll\(\)\.filter\(n => !isArch\(n\)\); \}/.test(UI), /allCands\(\)\.filter\(c => !have\.has\(nameKey\(c\.name\)\) && !isArch\(c\.name\)/.test(UI), /isGone\(n\) \|\| isArch\(n\)/.test(UI), /allCands\(\)\.filter\(c => !isArch\(c\.name\) && nameKey/.test(UI), /function knownNames\(\) \{ return attNamesAll\(\)/.test(UI), /srchPeople\(attNames\(\)/.test(UI)],
+    [true, true, true, true, true, true]);
+  sc.eq('(78) 설정 · 목록 · 개인 페이지에 \'보관 기록 함께 보기\' 가 없다', [/보관 기록 함께 보기<\/span>/.test(UI), /data-act="arch"/.test(UI)], [false, false]);
+  sc.eq('(78) 자리 보기 — 찾기 칸 × (seatqx · 자판 유지 TAP_PICK) · 자리 이름은 카드 맨 위',
+    [/data-act="seatqx" aria-label="찾기 지우기"/.test(UI), /if \(a === 'seatqx'\)/.test(UI), /const TAP_PICK = [^\n]*\[data-act="seatqx"\]/.test(UI), /\.svb \.in\{[^}]*justify-content:flex-start/.test(HTML)],
+    [true, true, true, true]);
+  sc.eq('(78) 초성 레일 시안 C — 레일 24px · 글자 12.5px · 확대 · 밀기 없음 · 큰 글자 불투명 36px · 서서히만',
+    [/#prail\{[^}]*width:24px/.test(HTML), /#prail span\{font-size:12\.5px[^}]*\}/.test(HTML) && !/#prail span\{[^}]*transform/.test(HTML), /#prbub\{[^}]*background:#2c1c13;color:#f6ecdc[^}]*font-size:36px[^}]*transition:opacity \.22s ease\}/.test(HTML), !/x\.style\.transform = 'translateX/.test(UI)],
+    [true, true, true, true]);
+  sc.eq('(78) 칩을 길게 누르는 순간부터 글자 선택 막기(holdNoSel · touch-callout)', [/BKD\.was = [^\n]*\n\s*holdNoSel\(true\);/.test(UI), /body\.bkdrag \*\{[^}]*-webkit-touch-callout:none/.test(HTML)], [true, true]);
 }
 
 sc.done();
