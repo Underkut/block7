@@ -1917,6 +1917,8 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/\.arseg button\{[^}]*justify-content:center;text-align:center/.test(HTML), /const SEG_SEL = '\.seg,\.arseg'/.test(UI), /closest\('\.seg > button, \.arseg > button'\); if \(!b \|\| RM\.matches\) return;/.test(UI), /\.seg-anim>button\[aria-pressed="true"\]\{background:transparent!important/.test(HTML)], [true, true, true, true]);
   sc.eq('(81) 앱 — 출석을 적기만 해도 플로우에(새 줄 · 고침 · 지우기 · 한꺼번에 빼기) · 저장 · 다시 읽기 끝난 뒤 뒤에서',
     [/flowMark\(items\);   \/\/ 1221-6/.test(UI), /flowMark\(\[old, a\]\)/.test(UI), /deleteOneRow\(s\.id, t\.properties\.sheetId, r\);\n  flowMark\(\[a\]\);/.test(UI), /flowMark\(dl\.rows\.map/.test(UI), /if \(BUSY\.on \|\| DATA\.state !== 'ok'\) \{ FLOW_AUTO\.timer = setTimeout\(flowAutoRun, 2000\)/.test(UI)], [true, true, true, true, true]);
+  sc.eq('(81) 1221-7 같은 날 · 예배는 가장 새 요청만(예전 다시 하기 버림) · 되돌리기도 플로우에(Codex #1523)',
+    [/if \(!n\) g = FLOW\.gen\[id\] = \(FLOW\.gen\[id\] \|\| 0\) \+ 1; else if \(FLOW\.gen\[id\] !== g\) return;/.test(UI), /flowPublishNow\(at, n \+ 1, g\)/.test(UI), /appendTo\(s\.id, ATT_TAB, cur\); flowMark\(/.test(UI), /flowMark\(FLOW_AUTO\.last \|\| \[\]\)/.test(UI)], [true, true, true, true]);
 }
 
 // ── (66) 1206-D 2-3 C 연락해 볼 분 — 결석 기록 + 안 보이는 분 한 목록(사유 모름이 위) · 통계. 출석 셈에는 결석을 섞지 않는다(이름은 지어낸 것) ──
