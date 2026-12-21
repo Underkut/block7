@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1220-3';
+const APP_VERSION = 'v. 26-1221-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -247,6 +247,43 @@ function normStay(o) {
   return b;
 }
 function normTravel(o) { return o && typeof o === 'object' ? { dir: o.dir === 'up' ? 'up' : 'down', mode: str(o.mode, 20), time: str(o.time, 30), who: str(o.who, 40) } : null; }
+/* ---- 교통 예비 후보 (1221, HB — 숙소처럼 내려감 · 올라옴마다 여러 개) ----
+   정한 교통(1순위)은 예전 그대로 방문 줄 travel 에. 예비는 책의 새 목록 trva(한 줄 = 한 부산 일정, id 'ta|날짜', a = [{ dir, mode, time }] 차례 = 예비 차례).
+   ⚠️ 방문 줄(visits[].travel)에 칸을 더하지 않은 까닭은 예약처(sbk) · 토요 모임과 같다 — 낡은 앱은 모르는 칸을 떨군 채 교통 줄을 통째로 다시 써서, 예비가 확정으로 둔갑한다.
+   새 목록 열쇠는 낡은 앱이 안 쓰니 계정에 남는다 → WRITE_FIELD 그대로(b18). 고치는 사람은 HB 만(교역자 칸 · absorb 에 없음). 도착 셈 · 챙길 것 · 알림은 정한 줄(travel)만 본다 — 예비는 후보일 뿐. */
+const trvaId = (date) => 'ta|' + date;
+function normTrva(o) {
+  if (!o || typeof o !== 'object') return null;
+  const m = /^ta\|(\d{4}-\d\d-\d\d)$/.exec(String(o.id || '')); if (!m || !isYmd(m[1])) return null;
+  const b = base(o); if (b.del) return b;
+  b.a = (Array.isArray(o.a) ? o.a : []).slice(0, 6).map(x => (x && typeof x === 'object' ? { dir: x.dir === 'up' ? 'up' : 'down', mode: str(x.mode, 20), time: str(x.time, 30) } : null)).filter(x => x && (x.mode || x.time));
+  return b.a.length ? b : null;
+}
+const trvAlts = (book, v) => { const r = live(book && book.trva).find(x => v && x.id === trvaId(v.date)); return r ? r.a : []; };
+// 보이는 줄 — 방향은 정한 줄에 나온 차례, 방향 안에서 정한 줄 먼저 · 예비 뒤. { t, alt, top(그 방향 맨 앞 정한 줄 = 1순위), n(그 방향 예비 수) }
+function trvRows(book, v) {
+  const main = (v && v.travel) || [], alts = trvAlts(book, v), dirs = [];
+  for (const t of main) if (!dirs.includes(t.dir)) dirs.push(t.dir);
+  const out = [];
+  for (const d of dirs) { const ms = main.filter(t => t.dir === d), as = alts.filter(t => t.dir === d);
+    ms.forEach((t, i) => out.push({ t, alt: false, top: i === 0, n: i === 0 ? as.length : 0 })); as.forEach(t => out.push({ t, alt: true, top: false, n: 0 })); }
+  return out;
+}
+// 예비 저장 — 정한 줄이 없는 방향의 예비는 저장하지 않는다(맨 앞 예비를 정한 줄로 올리는 것은 trvSplit). 바뀐 것이 없으면 false
+function trvaSet(book, v, alts, by, now) {
+  if (!v || !isYmd(v.date)) return false; if (!book.trva) book.trva = [];
+  const a = (alts || []).map(x => ({ dir: x.dir === 'up' ? 'up' : 'down', mode: str(x.mode, 20), time: str(x.time, 30) })).filter(x => x.mode || x.time).slice(0, 6);
+  const id = trvaId(v.date), old = live(book.trva).find(x => x.id === id);
+  if (!a.length) return old ? drop(book, 'trva', id, by, now) : false;
+  if (old && JSON.stringify(old.a) === JSON.stringify(a)) return false;
+  return put(book, 'trva', { id, a }, by, now);
+}
+// 고치는 판의 줄(정한 줄 + alt:true 예비)을 저장 모양으로 가른다 — 한 방향에 예비만 남았으면 맨 앞 예비를 정한 줄로 올린다
+function trvSplit(rows) {
+  const r = (rows || []).filter(x => x.mode || /\d\d:\d\d/.test(x.time || '')).map(x => Object.assign({}, x));
+  for (const d of ['down', 'up']) { if (r.some(x => x.dir === d && !x.alt)) continue; const f = r.find(x => x.dir === d && x.alt); if (f) delete f.alt; }
+  return { main: r.filter(x => !x.alt), alts: r.filter(x => x.alt).map(x => ({ dir: x.dir, mode: x.mode, time: x.time })) };
+}
 function normDays(s) { return [...str(s, 10)].filter(c => DOW.includes(c)).join(''); }
 function normVisit(o) {
   if (!o || typeof o !== 'object') return null;
@@ -465,6 +502,7 @@ function renameInVisits(book, type, from, fromKind, to, toKind, by, now) {
     if (type === 'cat') for (const x of nv.issues || []) if (x.cat === from) { x.cat = to; hit = true; }
     if (type === 'mode') for (const t of nv.travel) if (t.mode === from) { t.mode = to; hit = true; }
     if (hit) { put(book, 'visits', nv, by, now); n++; } }
+  if (type === 'mode') for (const r of live(book.trva)) if (r.a.some(x => x.mode === from)) put(book, 'trva', { id: r.id, a: r.a.map(x => (x.mode === from ? Object.assign({}, x, { mode: to }) : x)) }, by, now);   // 예비 교통편 이름도 따라(1221)
   if (type === 'stay' && fromKind === 'hotel') for (const r of live(book.sbk)) if (r.a.some(x => x && x.n === from))   // 예약처 줄의 숙소 이름도 따라 (1207-R R4)
     put(book, 'sbk', { id: r.id, a: r.a.map(x => (x && x.n === from ? { n: to, o: x.o } : x)) }, by, now);
   return n;
@@ -1050,7 +1088,7 @@ function bulOf(book, ym) {
   if (at < 0) { const a = live(book.people).find(p => p.id === set.p); if (!a) return ''; at = ord.filter(p => p.name.localeCompare(a.name, 'ko') < 0).length - 1; }   // 순번에서 빠진 분이면 그 이름 다음 분부터
   return ord[(((at + monthDiff(set.ym, ym)) % ord.length) + ord.length) % ord.length].id;
 }
-const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend, bnos: normBno, bkm: normBkm, sbk: normSbk, pnos: normPno, bnok: normBnok, pnw: normPnw, trvs: normTrvs };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②) · bnos = 부산 불가한 날(1130 ⑨-2) · bkm · sbk = 숙소 예약처 목록 · 고른 값(1207-R R4) · pnos · bnok · pnw = 분당 불가한 날 · 부산 '어디까지 봤나' · 분당 받는 기간(1207-R R7) · trvs = 교통 안전 시간(1214-1)
+const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend, bnos: normBno, bkm: normBkm, sbk: normSbk, pnos: normPno, bnok: normBnok, pnw: normPnw, trvs: normTrvs, trva: normTrva };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②) · bnos = 부산 불가한 날(1130 ⑨-2) · bkm · sbk = 숙소 예약처 목록 · 고른 값(1207-R R4) · pnos · bnok · pnw = 분당 불가한 날 · 부산 '어디까지 봤나' · 분당 받는 기간(1207-R R7) · trvs = 교통 안전 시간(1214-1) · trva = 교통 예비 후보(1221)
 function normBook(o) {
   const b = { v: 1, at: num(o && o.at) };
   for (const [k, fn] of Object.entries(LISTS)) {

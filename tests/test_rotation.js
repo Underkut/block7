@@ -94,7 +94,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   gsWhoMap, gsPid, gsDiff, gsFix, gsSkipNorm, GS_SKIP_MAX, gsWeekPeople, gsPartsText, gsBrief, gsWeekBrief, gsInWeek, gsBand, gsMyWeeks, GS_BRIEF, gsBriefParts, gsWeekTable, phSpans, phParseVcf, phKey, phNames, phMatch, phFromCell, phDoc, phMerge, phOf, phFmt, PH_MAX, phCands, phSearch, phPrepAll, phPlan,
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
-  ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtTpl, trvKtTpls, trvKtTplPut, trvKtTplErr, TRV_KT_DEF, TRV_KT_MODES, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
+  trvaId, normTrva, trvAlts, trvRows, trvaSet, trvSplit, ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtTpl, trvKtTpls, trvKtTplPut, trvKtTplErr, TRV_KT_DEF, TRV_KT_MODES, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
@@ -132,7 +132,7 @@ sc.eq('③ 자리: 모르는 역할 · 수요일이 아닌 수요 자리 · 시�
 sc.eq('③ 방문: 없는 날짜 · 모르는 머리글은 버림 · 숙소 모르는 값은 기본값 · 수요일 방문도 된다', J(raw.visits.map(v => [v.id, v.stay])), [['v|2026-11-15', [{ kind: 'hotel', name: '호텔 A', status: '', cost: 0, nights: 0, for: '' }]], ['v|2026-12-31', []]]);
 sc.eq('③ 머무는 날은 요일 글자만', raw.visits[1].days, '수목');
 sc.eq('③ 교회 일정 표시: 같은 표시 한 번 · 빈 것 버림', raw.marks[0].tags, ['성찬주']);
-sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [], bnos: [], bkm: [], sbk: [], pnos: [], bnok: [], pnw: [], trvs: [] });
+sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [], bnos: [], bkm: [], sbk: [], pnos: [], bnok: [], pnw: [], trvs: [], trva: [] });
 
 // ④ 맞추기
 const base = A.normBook(null);
@@ -5355,4 +5355,28 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1220-3) 알림 기록 캐시로도 · 띠 머리 줄 이동 · 메뉴 열 때 상태 · 시트 적용 재대조',
     [/function rpNotiSync\(st\)/.test(HTML) && /if \(st\) rpNotiSync\(st\);/.test(HTML), /id="ntfix"><\/div>\s*<div id="nowfix"/.test(HTML) && !/topBanner[^{]*\{[^}]*mtBandHtml/.test(HTML), /menuSwipe\(sh\); if \(rpCan\(\)\) rpStatus\(\);/.test(HTML) && /'확인 중'/.test(HTML), /svImportTabs\(cur \|\|/.test(HTML)],
     [true, true, true, true]);
+
+  // 1221 — 교통 예비 후보(HB 12/21): 정한 줄은 travel 그대로 · 예비는 새 목록 trva(낡은 앱이 둔갑시키지 않게) · 도착 셈 · 알림은 정한 줄만
+  {
+    const base0 = { visits: [{ id: 'v|2026-12-26', who: ['pa'], days: '토일', travel: [{ dir: 'down', mode: 'KTX', time: '토 14:38' }, { dir: 'up', mode: 'KTX', time: '일 19:10' }] }],
+      trva: [{ id: 'ta|2026-12-26', a: [{ dir: 'down', mode: '버스', time: '토 09:00' }, { dir: 'up', mode: '자차', time: '일 15:00' }, { dir: 'down', mode: '', time: '' }, null] }, { id: 'ta|bad', a: [{ mode: 'x' }] }] };
+    const bk = A.normBook(base0), v = bk.visits[0];
+    sc.eq('(1221 ①) 방문 줄 travel 은 예전 모양 그대로(alt 칸 없음) · 예비는 trva 에만(빈 줄 · 잘못된 id 는 버림)',
+      [Object.keys(v.travel[0]).join(), bk.trva.length, A.trvAlts(bk, v).map(x => x.mode + x.dir), A.trvAlts(bk, { date: '2026-01-01' }).length],
+      ['dir,mode,time,who', 1, ['버스down', '자차up'], 0]);
+    sc.eq('(1221 ②) 도착 셈은 정한 줄만(예비 버스 09:00 은 무시) · 보이는 차례 = 방향 안 정한 줄 먼저 예비 뒤 · 1순위/예비 수',
+      [A.arriveOf(v, bk).dep, A.trvRows(bk, v).map(r => r.t.mode + (r.alt ? '*' : '') + (r.top ? 'T' + r.n : ''))],
+      ['토 14:38', ['KTXT1', '버스*', 'KTXT1', '자차*']]);
+    const sp = A.trvSplit([{ dir: 'down', mode: '버스', time: '', who: '', alt: true }, { dir: 'down', mode: 'KTX', time: '', who: '', alt: true }, { dir: 'up', mode: 'KTX', time: '일 19:10', who: '' }, { dir: 'up', mode: '', time: '', who: '', alt: true }]);
+    sc.eq('(1221 ③) 저장 가르기: 한 방향에 예비만 있으면 맨 앞 예비를 정한 줄로 올림 · 빈 줄은 버림',
+      [JSON.stringify(sp.main.map(x => x.mode + x.dir)), JSON.stringify(sp.alts)], ['["버스down","KTXup"]', '[{"dir":"down","mode":"KTX","time":""}]']);
+    const b2 = A.normBook({ visits: base0.visits }); b2.at = 1;
+    const set1 = A.trvaSet(b2, b2.visits[0], [{ dir: 'down', mode: '버스', time: '토 09:00' }], 'hb', 5), set2 = A.trvaSet(b2, b2.visits[0], [{ dir: 'down', mode: '버스', time: '토 09:00' }], 'hb', 6), set3 = A.trvaSet(b2, b2.visits[0], [], 'hb', 7);
+    sc.eq('(1221 ④) trvaSet: 새로 씀 · 같으면 안 씀 · 비우면 지움(표지)', [!!set1, !!set2, !!set3, A.trvAlts(b2, b2.visits[0]).length], [true, false, true, 0]);
+    const only = A.normBook({ visits: [{ id: 'v|2026-12-26', who: ['pa'], days: '토일', travel: [] }], trva: [{ id: 'ta|2026-12-26', a: [{ dir: 'down', mode: '버스' }] }] });
+    sc.eq('(1221 ⑤) 예비만 있으면 교통 미정(알림은 정한 줄만 봄)', JSON.stringify(A.alertsOf(only, '2026-12-20', { ext: {}, bs: '2026-12-20' }).items).includes('교통 미정'), true);
+    sc.eq('(1221 ⑥) 화면: 목록 +n 알약(vtrx · 글자 앞) · 1순위/예비 칩 · 편집 \'+ 예비 교통\' · \'1순위로\' · 저장은 trvaSet · 교역자는 예비 줄 없음',
+      [/data-act="vtrx"[^`]*>\+\$\{n\}<\/span>/.test(HTML), /<i class="tc top">1순위<\/i>/.test(HTML), /<i class="tc alt">예비<\/i>/.test(HTML), /data-draddalt="\$\{dir\}">\+ 예비 교통/.test(HTML), /d\.dtop !== undefined/.test(HTML), /'vpics', 'vtrx'/.test(HTML), /trvaSet\(S\.book, v2, sp\.alts/.test(HTML), /d = \{ rows: clone\(v\.travel\)\.concat\(isStaff\(\) \? \[\]/.test(HTML)],
+      [true, true, true, true, true, true, true, true]);
+  }
 sc.done();
