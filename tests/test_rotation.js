@@ -94,7 +94,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   gsWhoMap, gsPid, gsDiff, gsFix, gsSkipNorm, GS_SKIP_MAX, gsWeekPeople, gsPartsText, gsBrief, gsWeekBrief, gsInWeek, gsBand, gsMyWeeks, GS_BRIEF, gsBriefParts, gsWeekTable, phSpans, phParseVcf, phKey, phNames, phMatch, phFromCell, phDoc, phMerge, phOf, phFmt, PH_MAX, phCands, phSearch, phPrepAll, phPlan,
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
-  ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtTpl, trvKtTpls, trvKtTplPut, trvKtTplErr, TRV_KT_DEF, TRV_KT_MODES, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
+  trvMain, trvAltOf, trvOrd, trvFix, normTravel, ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtTpl, trvKtTpls, trvKtTplPut, trvKtTplErr, TRV_KT_DEF, TRV_KT_MODES, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
   NOB_H, nthDow, nobTarget, bnoId, nobDays, normBno, nobRec, nobOn, nobTargets, nobState, nobStatus, nobBand, nobToggle, nobWeekends, nobPut, nobRemind, nobNeed, nobMsg, nobLinkRead, LISTS, rpYmd,
@@ -5355,4 +5355,24 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1220-3) 알림 기록 캐시로도 · 띠 머리 줄 이동 · 메뉴 열 때 상태 · 시트 적용 재대조',
     [/function rpNotiSync\(st\)/.test(HTML) && /if \(st\) rpNotiSync\(st\);/.test(HTML), /id="ntfix"><\/div>\s*<div id="nowfix"/.test(HTML) && !/topBanner[^{]*\{[^}]*mtBandHtml/.test(HTML), /menuSwipe\(sh\); if \(rpCan\(\)\) rpStatus\(\);/.test(HTML) && /'확인 중'/.test(HTML), /svImportTabs\(cur \|\|/.test(HTML)],
     [true, true, true, true]);
+
+  // 1221 — 교통 예비 후보(HB 12/21): 내려감 · 올라옴마다 여러 개 · 정한 줄(1순위)만 셈 · 옛 자료는 그대로
+  {
+    const tv = [{ dir: 'down', mode: 'KTX', time: '토 14:38' }, { dir: 'down', mode: '버스', time: '토 09:00', alt: true }, { dir: 'up', mode: 'KTX', time: '일 19:10' }, { dir: 'up', mode: '자차', time: '일 15:00', alt: true, who: '무시' }];
+    const bk = A.normBook({ visits: [{ id: 'v|2026-12-26', who: ['pa'], days: '토일', travel: tv }] }), v = bk.visits[0];
+    sc.eq('(1221 ①) 예비 표지는 켜진 줄만 남고 예비는 사람(who)이 없다 · 옛 줄은 모양 그대로(alt 칸 없음)',
+      [v.travel.map(t => !!t.alt), v.travel[3].who, 'alt' in v.travel[0], JSON.stringify(A.normTravel({ dir: 'down', mode: 'KTX', time: '토 1', who: '' }))],
+      [[false, true, false, true], '', false, '{"dir":"down","mode":"KTX","time":"토 1","who":""}']);
+    sc.eq('(1221 ②) 도착 셈은 정한 줄만(예비 버스 09:00 은 무시) · 보이는 차례 = 방향 안 정한 줄 먼저 예비 뒤',
+      [A.arriveOf(v, bk).dep, A.trvMain(v.travel).length, A.trvAltOf(v.travel, 'up').length, A.trvOrd([tv[1], tv[0], tv[3], tv[2]]).map(t => t.mode + (t.alt ? '*' : ''))],
+      ['토 14:38', 2, 1, ['KTX', '버스*', 'KTX', '자차*']]);
+    const only = A.normBook({ visits: [{ id: 'v|2026-12-26', who: ['pa'], days: '토일', travel: [{ dir: 'down', mode: '버스', alt: true }] }] });
+    const R = A.alertsOf(only, '2026-12-20', { ext: {}, bs: '2026-12-20' });
+    sc.eq('(1221 ③) 예비만 있으면 교통 미정(내려감 · 올라옴 모두) · 저장 직전 trvFix 가 맨 앞 예비를 정한 줄로 올림',
+      [JSON.stringify(R.items).includes('교통 미정'), JSON.stringify(A.trvFix([{ dir: 'down', mode: '버스', alt: true }, { dir: 'down', mode: 'KTX', alt: true }])), JSON.stringify(A.trvFix(tv).map(t => !!t.alt))],
+      [true, '[{"dir":"down","mode":"버스"},{"dir":"down","mode":"KTX","alt":true}]', '[false,true,false,true]']);
+    sc.eq('(1221 ④) 화면: 목록 +n 알약(vtrx · 글자 앞) · 1순위/예비 칩 · 편집 \'+ 예비 교통\' · \'1순위로\' · 교역자도 펼침',
+      [/data-act="vtrx"[^`]*>\+\$\{alts\.length\}<\/span>/.test(HTML), /<i class="tc top">1순위<\/i>/.test(HTML), /<i class="tc alt">예비<\/i>/.test(HTML), /data-draddalt="\$\{dir\}">\+ 예비 교통/.test(HTML), /d\.dtop !== undefined/.test(HTML), /'vpics', 'vtrx'/.test(HTML)],
+      [true, true, true, true, true, true]);
+  }
 sc.done();

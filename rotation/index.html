@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1220-3 — 알림 표시·띠 위치·시트 적용 틈 수정 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1221-1 — 알림 표시·띠 위치·시트 적용 틈 수정 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -542,6 +542,12 @@ table.grid tr:last-child td{border-bottom:0}
 .vrow .vsh{display:flex;align-items:center;gap:8px} .vrow .vpic{display:grid;place-items:center;width:28px;height:24px;margin:-4px -2px -4px 0;color:var(--tx2);cursor:zoom-in}
 .vrow .vpic svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .vrow .vsd{font-size:12px;color:var(--tx3);line-height:1.45;word-break:keep-all} .vrow .vtrv{margin-top:2px}
+.vrow .vtl{display:block}
+.vrow .vtn{position:relative;display:inline-block;font-size:10px;font-weight:600;line-height:1.5;padding:0 6px;margin-right:5px;border-radius:8px;background:var(--wed-soft);color:var(--wed);white-space:nowrap;cursor:pointer;vertical-align:1px}   /* 예비 개수 알약(1221) — 글자 앞(왼쪽)에 붙여 오른쪽 끝선을 안 건드린다 */
+.vrow .vtn::after{content:'';position:absolute;inset:-7px -5px}
+.vrow .vtn.on{box-shadow:inset 0 0 0 1px currentColor}
+.tc{display:inline-block;font-style:normal;font-size:10px;font-weight:600;line-height:1.5;padding:0 5px;margin-right:5px;border-radius:5px;white-space:nowrap;vertical-align:1px}   /* 1순위 · 예비 칩(1221) */
+.tc.top{background:var(--wed-soft);color:var(--wed)} .tc.alt{color:var(--tx3);box-shadow:inset 0 0 0 1px currentColor}
 .bkb{display:inline-flex;align-items:center;justify-content:center;width:15px;height:15px;padding:0;border-radius:50%;font-size:9px;font-weight:700;line-height:1;letter-spacing:0;text-align:center;vertical-align:-2px;margin-right:4px}   /* 예약처 약자 원 (1218 HB) — 칼라 켜짐은 기존 앱 색 옅게, 글자 정중앙 */
 .bkb.trip{background:var(--wed-soft);color:var(--wed)}.bkb.agoda{background:var(--bad-soft);color:var(--bad)}.bkb.official{background:var(--s2);color:var(--tx2)}.bkb.etc{background:var(--s2);color:var(--tx3)}
 :root[data-color="off"] .bkb{background:var(--s2);color:var(--tx2)}   /* 칼라 꺼짐은 모두 회색 원 통일 (1218 HB) */
@@ -1739,7 +1745,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1220-3';
+const APP_VERSION = 'v. 26-1221-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1965,7 +1971,28 @@ function normStay(o) {
   if (im.length) b.imgs = im;
   return b;
 }
-function normTravel(o) { return o && typeof o === 'object' ? { dir: o.dir === 'up' ? 'up' : 'down', mode: str(o.mode, 20), time: str(o.time, 30), who: str(o.who, 40) } : null; }
+function normTravel(o) {
+  if (!o || typeof o !== 'object') return null;
+  const r = { dir: o.dir === 'up' ? 'up' : 'down', mode: str(o.mode, 20), time: str(o.time, 30), who: str(o.who, 40) };
+  if (o.alt === true) { r.alt = true; r.who = ''; }   // 예비 후보(1221) — 내려감 · 올라옴마다 여러 개, 사람이 따로 움직이는 줄(who)과 다르다. 켜진 것만 칸이 생긴다(옛 자료와 같은 모양)
+  return r;
+}
+// 교통 줄 가르기(1221 HB — 숙소처럼 예비 후보 여럿): alt 표지가 없는 줄이 정한 교통(맨 앞 = 1순위 · 나머지는 따로 움직이는 분), alt 줄은 예비.
+//   도착 셈 · 챙길 것 · 알림은 정한 줄만 본다 — 예비는 후보일 뿐이다
+const trvMain = (a) => (Array.isArray(a) ? a : []).filter(t => t && !t.alt);
+const trvAltOf = (a, dir) => (Array.isArray(a) ? a : []).filter(t => t && t.alt && (!dir || t.dir === dir));
+// 보이는 차례 — 방향은 처음 나온 차례 그대로, 방향 안에서 정한 줄 먼저 · 예비 뒤
+function trvOrd(a) {
+  const list = Array.isArray(a) ? a : [], dirs = [];
+  for (const t of list) if (t && !dirs.includes(t.dir)) dirs.push(t.dir);
+  return dirs.flatMap(d => list.filter(t => t && t.dir === d && !t.alt).concat(list.filter(t => t && t.dir === d && t.alt)));
+}
+// 저장 직전 — 한 방향에 예비만 남았으면 맨 앞 예비를 정한 줄로 올린다(정한 줄 없이 예비만 있는 모양을 만들지 않는다)
+function trvFix(rows) {
+  const out = (rows || []).map(r => Object.assign({}, r));
+  for (const d of ['down', 'up']) { if (out.some(r => r.dir === d && !r.alt)) continue; const f = out.find(r => r.dir === d && r.alt); if (f) { delete f.alt; } }
+  return out;
+}
 function normDays(s) { return [...str(s, 10)].filter(c => DOW.includes(c)).join(''); }
 function normVisit(o) {
   if (!o || typeof o !== 'object') return null;
@@ -1976,7 +2003,7 @@ function normVisit(o) {
   const tt = str(o.title, 12); if (tt) b.title = tt;   // 부산 일정 이름(1116-2 D) — 성탄 · 송구영신 · 특별예배 … 비면 그냥 '부산'
   const ev = normEvs(o.evs, date); if (ev.length) b.evs = ev;   // 더한 예배(1116-2 D) — 정해진 셋(금요 · 주일 · LL) 밖의 것
   b.stay = (Array.isArray(o.stay) ? o.stay : []).map(normStay).filter(Boolean).slice(0, 8);
-  b.travel = (Array.isArray(o.travel) ? o.travel : []).map(normTravel).filter(Boolean).slice(0, 8);
+  b.travel = (Array.isArray(o.travel) ? o.travel : []).map(normTravel).filter(Boolean).slice(0, 12);
   fieldStamp(b, o, 'stay'); fieldStamp(b, o, 'travel');
   // 동행 · 모임 (1116-2 B) — 새 칸이 있으면 그것, 없으면 옛 글(staff · group · edu)을 옮겨 읽는다. 비면 칸 자체가 없다
   const ms = Array.isArray(o.mates) ? o.mates.map(normMate).filter(Boolean).slice(0, 8) : legacyMates(o.staff); if (ms.length) b.mates = ms;
@@ -2658,7 +2685,7 @@ function satEdit(book, id, patch, by, now) {
 function arriveOf(v, book) {
   const ds = stayDates(v); let best = null;
   for (const t of (v && v.travel) || []) {
-    if (t.dir !== 'down') continue;
+    if (t.dir !== 'down' || t.alt) continue;   // 예비는 도착을 셈하지 않는다(1221)
     const m = /^(주일|[일월화수목금토])?\s*(\d{1,2}):(\d\d)/.exec(String(t.time || '').trim()); if (!m || +m[2] > 23 || +m[3] > 59) continue;
     const ch = m[1] === '주일' ? '일' : m[1], date = ch ? addDays(v.date, dayOff(v.date, ch)) : ds[0];
     const mv = arriveMin(t.mode, book), abs = dayNum(date) * 1440 + +m[2] * 60 + +m[3] + mv;
@@ -2832,7 +2859,7 @@ function teamOf(book) { return [...new Set(live(normBook(book).people).map(p => 
 // 교역자가 자기 방문에 적는 칸 → 다듬기(모양이 틀리면 undefined = 버림). 모임은 null = 비움 (1116-2 B)
 const STAFF_VISIT = {
   stay: (a) => (Array.isArray(a) ? a.map(normStay).filter(Boolean).slice(0, 8) : undefined),
-  travel: (a) => (Array.isArray(a) ? a.map(normTravel).filter(Boolean).slice(0, 8) : undefined),
+  travel: (a) => (Array.isArray(a) ? a.map(normTravel).filter(Boolean).slice(0, 12) : undefined),
   meet: (x) => (x === null || (x && typeof x === 'object' && !Array.isArray(x)) ? normMeet(x) : undefined),
 };
 function normStaff(o) {
@@ -3523,7 +3550,7 @@ function alertsOf(book, today, o) {
     if (!st && !v.who.length) add('busan', 'who', v.date, '교역자 미정', v.title || '', '교역자 · 요일', to('who'));
     const ss = stayState(v);
     if (!st && (ss === 'open' || (ss === 'none' && stayDates(v).length > 1))) add('busan', 'stay', v.date, '숙소 미정', sub, '숙소 판', to('stay', v.stay.findIndex(s => s.status !== 'done' && s.status !== 'cancel')));   // 하루만 머무는 일정(숙소 없음)은 묻지 않는다
-    const miss = ['down', 'up'].filter(dir => !v.travel.some(t => t.dir === dir && (t.mode || t.time)));
+    const miss = ['down', 'up'].filter(dir => !v.travel.some(t => !t.alt && t.dir === dir && (t.mode || t.time)));
     if (miss.length) add('busan', 'travel', v.date, '교통 미정' + (miss.length === 1 ? ' · ' + (miss[0] === 'down' ? '내려감' : '올라옴') : ''), sub, '교통 판', to('travel'));
     const lm = LEAD_SVC.filter(k => leadOpen(v, k) && !leadOf(v, k)).map(k => (k === 'fri' ? friName(visitSun(v.date)) || '금요' : k === 'sun' ? '주일예배' : 'LL'))
       .concat((v.evs || []).filter(e => !e.m).map(e => e.n));
@@ -3892,7 +3919,7 @@ function tripChecks(book, v, pid) {
   const ds = stayDates(v), items = [], ss = stayState(v), st = v.stay.filter(s => s.status !== 'cancel');
   const by = st.filter(stayHotel).map(s => s.cancelBy).filter(Boolean).sort()[0] || '';
   items.push({ key: 'stay', state: ss === 'done' ? 'done' : 'todo', text: stayText(v), open: ss === 'open', cancelBy: by });
-  for (const dir of ['down', 'up']) { const t = v.travel.filter(x => x.dir === dir && (x.mode || x.time));
+  for (const dir of ['down', 'up']) { const t = v.travel.filter(x => !x.alt && x.dir === dir && (x.mode || x.time));
     items.push({ key: dir, state: t.length ? 'done' : 'todo', text: t.map(x => [x.mode, timeS(x.time)].filter(Boolean).join(' ')).join(' · ') }); }
   if (leadIs(v, 'fri', 'staff') && friName(visitSun(v.date))) items.push({ key: 'fri', state: 'info', text: friName(visitSun(v.date)) });
   const evl = visitLeads(book, v).filter(x => x.ev);   // 더한 예배(1116-2 D) — 알림만
@@ -5190,7 +5217,7 @@ function chgDay(d) { return mdOf(d) + '(' + DOWS[dowOf(d)] + ')'; }
 function chgSpan(date, days) { const ds = stayDates({ date, days }); return ds.length > 1 ? chgDay(ds[0]) + ' ~ ' + chgDay(ds[ds.length - 1]) : chgDay(ds[0] || date); }
 // 숙소 이름 — 호텔은 이름, 성도님 댁은 '성도님 댁'만(잠금 화면에 집 주인 이름이 뜨지 않게, HB 12/7)
 function chgStayNames(v) { return (v.stay || []).filter(s => s.status !== 'cancel').map(s => (s.for ? s.for + ' ' : '') + (s.kind === 'home' ? '성도님 댁' : s.name || '호텔')).join(' · '); }
-function chgTravel(v) { return (v.travel || []).map(t => [t.dir === 'up' ? '↑' : '↓', t.time, t.mode].filter(Boolean).join(' ')).join(' · '); }
+function chgTravel(v) { return (v.travel || []).map(t => [t.alt ? '예비' : '', t.dir === 'up' ? '↑' : '↓', t.time, t.mode].filter(Boolean).join(' ')).join(' · '); }
 function chgMeet(m) { return !m ? '' : m.k === 'dept' ? m.g || MEET_K.dept : MEET_K[m.k] + (m.n ? ' ' + m.n + '차' : ''); }   // 새가족 이름 · 메모는 안 씀
 const chgP = (t) => (t ? '(' + t + ')' : '');
 // 갈래 한 줄 — o · n 은 그 갈래 모양
@@ -9510,7 +9537,7 @@ function viewWeek() {
   const badP = (v) => (lv[v.id] === 'bad' ? '<span class="pill bad">겹침</span>' : '');
   const bw = bsWarn(), bsP = (v) => bsPill(v, bw);   // 부산 상영 미정 (C4b)
   const ttlP = (v) => (v.title ? ` <span class="pill ttl">${esc(v.title)}</span>` : '');   // 부산 일정 이름 (1116-2 D)
-  const travelT = (v) => v.travel.map(t => (t.dir === 'down' ? '내려감 ' : '올라옴 ') + [t.mode, timeS(t.time)].filter(Boolean).join(' ')).join(' · ');
+  const travelT = (v) => trvOrd(v.travel).map(t => (t.alt ? '예비 ' : '') + (t.dir === 'down' ? '내려감 ' : '올라옴 ') + [t.mode, timeS(t.time)].filter(Boolean).join(' ')).join(' · ');
   const issuesT = (v) => (v.issues || []).map(x => x.cat + ': ' + x.text).join(' / ');
   const daysRow = (v) => (stayWhole(v) ? '' : row('머무는 날', daysHtml(sortDays(v.date, v.days || defaultDays(v.date))), true));
   // 카드 오른쪽 위 '오늘 · 내일 · N일 뒤' (1119-W) · 이번 주의 지난 날은 옅게
@@ -9605,7 +9632,7 @@ function viewWeek() {
     // 부산 카드 한 장(1130 ④, HB 시안 B): 위 = 이름 · 기간 · 상태 알약 / 가운데 = 숙소 · 교통 · 예배 · 모임 · 동행 알약(선 아이콘) / 아래 = 특이사항 · 중요 메모 빨간 상자(줄마다 깃발)
     const wchip = (ic, c, h) => `<span class="wchip">${vpi(ic, c)}<span>${h}</span></span>`;
     const vrow = (v) => { const stc = v.stay.filter(x => x.status !== 'cancel').map(x => wchip(x.kind === 'home' ? 'home' : 'bed', '--bs', esc((x.for ? x.for + ' ' : '') + (x.name || (x.kind === 'home' ? '성도님 댁' : '호텔'))) + (staySubH(x) ? ' ' + staySubH(x) : ''))),
-        trc = (v.travel || []).map(t => wchip(vpModeIc(t.mode), '--wed', esc((t.dir === 'down' ? '↓' : '↑') + ' ' + [t.mode, timeS(t.time)].filter(Boolean).join(' ')))),
+        trc = trvOrd(v.travel).map(t => wchip(vpModeIc(t.mode), '--wed', esc((t.alt ? '예비 ' : '') + (t.dir === 'down' ? '↓' : '↑') + ' ' + [t.mode, timeS(t.time)].filter(Boolean).join(' ')))),
         ldc = leadChips(v), evc = ldc ? wchip('ev', '--fri', ldc) : '',
         mtc = v.meet && meetText(v.meet) ? wchip('meet', '--sun', esc(meetText(v.meet))) : '', mac = (v.mates || []).length ? wchip('mate', '--tue', esc(mateText(S.book, v)) + ' 동행') : '',
         reds = (v.issues || []).flatMap(x => String(x.text || '').split(/\r?\n/).map((l, k) => (k ? '' : (x.cat ? x.cat + ': ' : '')) + l)).concat(v.hot ? String(v.hot).split(/\r?\n/) : []).filter(l => l.trim()),
@@ -10057,7 +10084,13 @@ function busanRow(v, cls, pm, bad, bsp, force) {
   if ((v.mates || []).length) aux.push({ k: '동행', mute: 1, h: esc(mateText(S.book, v)) });
   if (v.hot || v.note) aux.push({ k: '메모', mute: !v.hot, h: (v.hot ? `<span class="vred">${escNl(v.hot)}</span>` : '') + (v.hot && v.note ? '<br>' : '') + (v.note ? `<span class="m">${escNl(v.note)}</span>` : '') });   // 중요 메모 = 빨강, 일반 메모 = 흐림
   // 교통은 숙소 아래(오른쪽 칸)로 — 가는 편 · 오는 편을 한 줄씩 (1129-3 A, HB 11/29). 빨강 · 회색 줄(vaux)에는 더 두지 않는다
-  const trv = (v.travel || []).map(t => esc((t.dir === 'down' ? '↓' : '↑') + ' ' + [t.mode, timeS(t.time)].filter(Boolean).join(' '))).join('<br>');
+  // 교통: 정한(1순위) 줄만 보인다. 예비가 있으면 줄 맨 앞(왼쪽)에 '+n' 알약 — 오른쪽 끝선 · 칸 폭은 예비 없는 줄과 같다. 누르면 그 줄만 펼쳐 1순위 · 예비가 보인다(1221 HB, B안)
+  const trvTx = (t) => esc((t.dir === 'down' ? '↓' : '↑') + ' ' + [t.mode, timeS(t.time)].filter(Boolean).join(' '));
+  const trvOpen = !!(S.trx && S.trx[v.id]), trvSeen = {};
+  const trv = trvMain(v.travel).map(t => { const first = !trvSeen[t.dir]; trvSeen[t.dir] = 1;
+    const alts = first ? trvAltOf(v.travel, t.dir) : [];
+    const pill = alts.length ? `<span class="vtn${trvOpen ? ' on' : ''}" data-act="vtrx" data-vid="${esc(v.id)}" role="button" aria-expanded="${trvOpen}" aria-label="예비 교통 ${alts.length}개 ${trvOpen ? '접기' : '펼치기'}">+${alts.length}</span>` : '';
+    return `<span class="vtl">${pill}${alts.length && trvOpen ? '<i class="tc top">1순위</i>' : ''}${trvTx(t)}</span>` + (trvOpen ? alts.map(a => `<span class="vtl"><i class="tc alt">예비</i>${trvTx(a)}</span>`).join('') : ''); }).join('');
   const dw = dowOf(v.date) === 0 ? '주일' : DOW[dowOf(v.date)];
   return `<button class="vrow${cls}" data-visit="${esc(v.id)}" data-brow="detail"><span class="vd"><b>${md(v.date)}</b><span class="dw${dowOf(v.date) === 0 ? '' : ' x'}">${dw}</span></span>
     <span class="vwho"><span>${esc(whoText(S.book, v.who, '', pm)) || '<span class="muted" style="font-weight:400">비어 있음</span>'}</span>${v.title ? `<span class="vttl">${esc(v.title)}</span>` : ''}${bad ? '<span class="vwarn">겹침</span>' : ''}${bsp || ''}</span>
@@ -11148,21 +11181,23 @@ function satDraft(v) {
   for (const m of satList(S.book)) { const r = satRec(S.book, v.date, m.id), one = m.fix.length === 1 && (SAT_FIX[m.fix[0]].n || SAT_FIX[m.fix[0]].memo) ? m.fix[0] : '';
     recs[m.id.slice(3)] = { c: (r && r.c) || one, names: (r ? r.names : []).concat(['', '', '', '']).slice(0, 4), memo: r ? r.memo : '' }; }
   const rows = clone(v.travel), days = sortDays(v.date, v.days || defaultDays(v.date));   // 내려가는 교통도 여기서 고친다(1129-6 ①)
-  if (!rows.some(r => r.dir === 'down')) rows.push({ dir: 'down', mode: '', time: days[0], who: '' });
+  if (!rows.some(r => r.dir === 'down' && !r.alt)) rows.push({ dir: 'down', mode: '', time: days[0], who: '' });
   return { recs, rows };
 }
 // 교통 고치는 칸 — 교통 판과 토요 모임 판(1129-6 ①)이 함께 쓴다. add = '따로 움직이는 분' 줄 더하기 단추를 둘지
 function trvPartH(v, d, dir, label, add) {
   const modes = optList(S.book, 'mode').map(o => o.name);
-  const row = (r, i, first) => { const m = /^([일월화수목금토])?\s*(\d\d:\d\d)?$/.exec(r.time || '') || [], day = m[1] || '', hm = m[2] || '';
-      return `<div class="subrow">${first ? '' : `<button class="rm" data-drmrow="${i}" aria-label="이 줄 빼기">✕</button>`}
-        <div class="toggles"${first ? '' : ' style="padding-right:26px"'}>${modes.concat(r.mode && !modes.includes(r.mode) ? [r.mode] : []).map(x => `<button class="tg sm" data-dset="rows.${i}.mode" data-tog="1" data-v="${esc(x)}" aria-pressed="${r.mode === x}">${esc(x)}</button>`).join('')}</div>
+  const row = (r, i, first, nAlt) => { const m = /^([일월화수목금토])?\s*(\d\d:\d\d)?$/.exec(r.time || '') || [], day = m[1] || '', hm = m[2] || '', alt = !!r.alt;
+      const head = alt ? `<div class="frow"><i class="tc alt">예비</i><span class="spacer"></span><button class="txtbtn" data-dtop="${i}">1순위로</button></div>` : first && nAlt ? '<div class="frow"><i class="tc top">1순위</i></div>' : '';
+      return `<div class="subrow">${head}${first && !alt ? '' : `<button class="rm" data-drmrow="${i}" aria-label="이 줄 빼기">✕</button>`}
+        <div class="toggles"${first && !alt ? '' : ' style="padding-right:26px"'}>${modes.concat(r.mode && !modes.includes(r.mode) ? [r.mode] : []).map(x => `<button class="tg sm" data-dset="rows.${i}.mode" data-tog="1" data-v="${esc(x)}" aria-pressed="${r.mode === x}">${esc(x)}</button>`).join('')}</div>
         <div class="frow">${dayChoices(v.date).map(c => `<button class="tg sm" data-dtday="${i}" data-v="${c}" aria-pressed="${day === c}">${c === '일' ? '주일' : c}</button>`).join('')}</div>
         <div class="frow">${tmPick(`data-dttime="${i}"`, hm, 1)}
-          ${first ? '' : `<input class="inp" style="flex:1" data-df="rows.${i}.who" value="${esc(r.who)}" placeholder="누가 (따로 움직이는 분)" maxlength="40">`}</div>
+          ${first || alt ? '' : `<input class="inp" style="flex:1" data-df="rows.${i}.who" value="${esc(r.who)}" placeholder="누가 (따로 움직이는 분)" maxlength="40">`}</div>
         ${r.time && !m.length ? `<p class="tiny muted" style="margin:0">적혀 있던 글: ${esc(r.time)}</p>` : ''}</div>`; };
-  const part = (dir, label, add) => { const idx = d.rows.map((r, i) => (r.dir === dir ? i : -1)).filter(i => i >= 0);
-      return `<div class="field"><span class="flabel">${label}</span>${idx.map((i, k) => row(d.rows[i], i, k === 0)).join('')}${add ? `<button class="txtbtn" data-draddrow="${dir}" style="justify-self:start">+ 따로 움직이는 분 한 줄</button>` : ''}</div>`; };
+  const part = (dir, label, add) => { const at = (alt) => d.rows.map((r, i) => (r.dir === dir && !!r.alt === alt ? i : -1)).filter(i => i >= 0);
+      const mains = at(false), alts = add ? at(true) : [];   // 토요 모임 판(add ✗)은 정한 줄만 — 예비는 도착을 셈하지 않는다
+      return `<div class="field"><span class="flabel">${label}</span>${mains.map((i, k) => row(d.rows[i], i, k === 0, alts.length)).join('')}${alts.map(i => row(d.rows[i], i, false, 0)).join('')}${add ? `<div class="frow"><button class="txtbtn" data-draddrow="${dir}">+ 따로 움직이는 분 한 줄</button><button class="txtbtn" data-draddalt="${dir}">+ 예비 교통</button></div>` : ''}</div>`; };
   return part(dir, label, add);
 }
 function satBody(v, d) {
@@ -11188,7 +11223,7 @@ function saveSat(v, d) {
   if (isStaff()) return toast(staffNoMsg());
   const now = Date.now(), by = byNow(); let n = 0;
   const key = (x) => JSON.stringify([x.n, x.c, x.names, x.memo]);
-  if (d.rows) { const nt = d.rows.filter(r => r.mode || /\d\d:\d\d/.test(r.time || '')); if (JSON.stringify(nt) !== JSON.stringify(v.travel)) { visitApply(x => { x.travel = nt; }); n++; } }   // 내려가는 교통(1129-6 ①)
+  if (d.rows) { const nt = trvFix(d.rows.filter(r => r.mode || /\d\d:\d\d/.test(r.time || ''))); if (JSON.stringify(nt) !== JSON.stringify(v.travel)) { visitApply(x => { x.travel = nt; }); n++; } }   // 내려가는 교통(1129-6 ①)
   for (const m of satList(S.book)) { const h = m.id.slice(3), x = d.recs[h]; if (!x) continue;
     const id = satsId(v.date, m.id), cur = (S.book.sats || []).find(y => y.id === id && !y.del);
     const one = m.fix.length === 1 && (SAT_FIX[m.fix[0]].n || SAT_FIX[m.fix[0]].memo);
@@ -11260,9 +11295,10 @@ function vpStay(v, pm) {
   return `<div class="vpt">${btns}${!isStaff() || myVisit(v) ? '<button class="vpa" data-vsec="stay" data-i="-1">+ 숙소 하나 더</button>' : ''}</div>`;
 }
 // 교통 한 줄 — 왼쪽 '↓ 토' · 오른쪽 '18:00 KTX (이름)'. '토 18:00' 꼴이 아닌 옛 글은 그대로
-function vpTravelRow(t) {
+function vpTravelRow(t, top) {
   const m = /^([일월화수목금토])?\s*(\d\d:\d\d)?$/.exec(String(t.time || '').trim().replace(/^주일/, '일')), day = m ? m[1] || '' : '', hm = m ? m[2] || '' : timeS(t.time);
-  return `<span class="vpd">${t.dir === 'down' ? '↓' : '↑'}${day ? ' ' + dayS(day) : ''}</span><span>${esc([hm, t.mode].filter(Boolean).join(' ') + (t.who ? ' (' + t.who + ')' : '') || '미정')}</span>`;
+  const chip = t.alt ? '<i class="tc alt">예비</i>' : top ? '<i class="tc top">1순위</i>' : '';   // 예비 · 1순위 칩(1221) — 1순위는 그 방향에 예비가 있을 때만
+  return `<span class="vpd">${t.dir === 'down' ? '↓' : '↑'}${day ? ' ' + dayS(day) : ''}</span><span>${chip}${esc([hm, t.mode].filter(Boolean).join(' ') + (t.who ? ' (' + t.who + ')' : '') || '미정')}</span>`;
 }
 function paneVisit() {
   const v = curVisit(); if (!v) return `<div class="phead"><span></span><b>부산 일정</b>${xBtn}</div><p class="muted">지워진 부산 일정입니다.</p>`;
@@ -11277,8 +11313,9 @@ function paneVisit() {
   const sum = [who || '교역자 미정', [...days].map(dayS).join(' · '), nights].filter(Boolean).join(' · ');
   // 칸 내용 — 비면 '' (맨 아래 알약으로)
   const evB = evListHtml(v), stayB = vpStay(v, pm), sat = satSec(v, sec);
-  const trvB = v.travel.length ? `<span class="vpl">${v.travel.map(vpTravelRow).join('')}</span>` : '';
-  const trvIc = vpModeIc((v.travel.find(t => t.mode) || {}).mode);
+  const trvTop = {}; for (const t of trvMain(v.travel)) if (!trvTop[t.dir]) trvTop[t.dir] = t;   // 방향마다 맨 앞 정한 줄 = 1순위
+  const trvB = v.travel.length ? `<span class="vpl">${trvOrd(v.travel).map(t => vpTravelRow(t, trvTop[t.dir] === t && trvAltOf(v.travel, t.dir).length > 0)).join('')}</span>` : '';
+  const trvIc = vpModeIc((trvMain(v.travel).find(t => t.mode) || v.travel.find(t => t.mode) || {}).mode);
   const trvT = trvB ? vpTile('data-vsec="travel"', trvIc, '--wed', '교통', trvB, '', esc(byNote(v.travelBy, pm))) : '';
   const mateB = (v.mates || []).map(m => esc(mateName(S.book, m))).join(' · '), meetB = esc(meetText(v.meet));
   const grp = []; for (const x of v.issues || []) { let r = grp.find(y => y.cat === x.cat); if (!r) grp.push(r = { cat: x.cat, ls: [] }); r.ls.push(...String(x.text || '').split(/\r?\n/)); }   // 갈래마다 한 번 · 글은 줄마다(빨강) · 빈 줄도 그대로(1130)
@@ -11501,7 +11538,7 @@ function saveVEdit() {
     if (bkNew && !isStaff()) bk = bkmAdd(S.book, bkNew, byNow(), Date.now()) || '';
     visitApply(x => { if (ed.i >= 0 && x.stay[ed.i]) x.stay[ed.i] = s; else x.stay.push(s); });
     if (!isStaff()) { const v2 = curVisit(); if (v2 && setStayBk(S.book, v2, ed.i >= 0 && v2.stay[ed.i] ? ed.i : v2.stay.length - 1, s.kind === 'hotel' ? bk : '', byNow(), Date.now())) saveBook(); }
-  } else if (ed.sec === 'travel') visitApply(x => { x.travel = d.rows.filter(r => r.mode || /\d\d:\d\d/.test(r.time || '')); });
+  } else if (ed.sec === 'travel') visitApply(x => { x.travel = trvFix(d.rows.filter(r => r.mode || /\d\d:\d\d/.test(r.time || ''))); });
   else if (ed.sec === 'mate') { const ms = linkMates(S.book, d.list.concat(d.q.trim() ? [{ n: d.q.trim() }] : []));   // 더하기를 안 누른 이름도 넣는다
     visitApply(x => { if (ms.length) x.mates = ms; else delete x.mates; for (const k of ['staff', 'group', 'edu']) delete x[k]; }); }
   else if (ed.sec === 'meet') { const mt = normMeet(d); visitApply(x => { if (mt) x.meet = mt; else delete x.meet; }); }
@@ -11812,6 +11849,9 @@ function visitClick(t, d) {
   if (a === 'drmstay') { if (askSure(t, d, '한 번 더 누르면 뺍니다')) return true; const i = ed.i; visitApply(x => { x.stay.splice(i, 1); }); if (!isStaff() && setStayBk(S.book, curVisit(), -1, '', byNow(), Date.now())) saveBook(); closeVEdit(true); render(); toast('숙소를 뺐습니다'); return true; }
   if (d.dtday !== undefined) { const r = dd.rows[+d.dtday]; if (r) { const m = /^([일월화수목금토])?\s*(\d\d:\d\d)?$/.exec(r.time || '') || []; r.time = ((m[1] === d.v ? '' : d.v) + (m[2] ? ' ' + m[2] : '')).trim(); } return re(); }
   if (d.draddrow) { const v = curVisit(), days = sortDays(v.date, v.days || defaultDays(v.date)); dd.rows.push({ dir: d.draddrow, mode: '', time: d.draddrow === 'down' ? days[0] : days[days.length - 1], who: '' }); return re(); }
+  if (d.draddalt) { const v = curVisit(), days = sortDays(v.date, v.days || defaultDays(v.date)); dd.rows.push({ dir: d.draddalt, mode: '', time: d.draddalt === 'down' ? days[0] : days[days.length - 1], who: '', alt: true }); return re(); }   // 예비 교통 줄(1221)
+  if (d.dtop !== undefined) { const r = dd.rows[+d.dtop], mi = r ? dd.rows.findIndex(x => x.dir === r.dir && !x.alt) : -1;   // '1순위로' — 정한 줄과 내용(교통편 · 시각)을 맞바꾼다. 따로 움직이는 분 줄은 그대로
+    if (r && mi >= 0) { const a = { mode: r.mode, time: r.time }; r.mode = dd.rows[mi].mode; r.time = dd.rows[mi].time; dd.rows[mi].mode = a.mode; dd.rows[mi].time = a.time; } return re(); }
   if (d.drmrow !== undefined) { dd.rows.splice(+d.drmrow, 1); return re(); }
   if (d.dsc) { const x = dd.recs && dd.recs[d.dsc]; if (x) x.c = x.c === d.v ? '' : d.v; return re(); }   // 토요 모임 대처 고르기 (1128 D)
   if (d.dcat) { dd.cat = d.dcat; renderPane(); const el = $('#df-issue'); if (el) el.focus(); return true; }
@@ -14511,6 +14551,7 @@ document.addEventListener('click', (e) => {
   if (d.nfc !== undefined) { saveUi({ name: Object.assign({}, UI_OF().name, { [d.k]: d.nfc }) }); S.pane.open = ''; render(); return renderPane(); }
   if (d.calday) { S.calDay = S.calDay === d.calday ? null : d.calday; return render(); }
   if (d.gowk) { S.sun = d.gowk; S.wm = 'cal'; return goTab('week'); }   // 그 주를 보러 왔으니 달력 주로
+  if (d.act === 'vtrx') { S.trx = S.trx || {}; S.trx[d.vid] = !S.trx[d.vid]; return render(); }   // 예비 교통 펼치기 · 접기 — 그 줄만(1221, 저장 ✗ 화면 메모리)
   if (d.act === 'vpics') { const v = live(S.book.visits).find(x => x.id === d.vid); return v && openPhotos(visitPics(v), 0, !isStaff(), v.id); }   // 관리자만 휴지통(1207-R 2-2b)   // 부산 카드 사진 아이콘 (1119 H)
   if (d.act === 'pvprev') return pvGo(-1);
   if (d.act === 'pvnext') return pvGo(1);
@@ -14614,7 +14655,7 @@ document.addEventListener('click', (e) => {
   if (a === 'addtag') { const el = $('#mk-new'); const tg = (el && el.value || '').trim(); if (!tg) return; return markApply(m => { if (!m.tags.includes(tg)) m.tags.push(tg); }); }
 });
 /* 교역자(보기만)가 누를 수 있는 것 — 보기 · 넘기기 · 내 일정 · 자기 방문의 숙소 · 교통 · 자기 부재 · 가능 일정. 나머지는 HB 몫 (R6) */
-const STAFF_ACTS = new Set(['nobopen', 'chout', 'nowopen', 'bview', 'mfold', 'mtapp', 'mpill', 'mtile', 'mtsl', 'notion', 'notihow', 'menu', 'pastmore', 'pastless', 'pastreset', 'bdet', 'close', 'closepane', 'login', 'glogin', 'logout', 'upd', 'views', 'mgrid', 'export', 'expcopy', 'expcsv', 'expall', 'wsort', 'wlay', 'wmode', 'wpast', 'wday', 'fold', 'closelb', 'myavail', 'avadd', 'namefmt', 'home', 'ads', 'afold', 'alset', 'alclose', 'alreset', 'alpsave', 'ktsel', 'ktcopy', 'ktnew', 'ktedit', 'ktcancel', 'ktsave', 'ktdel', 'kttok', 'gsweek', 'gsback', 'rpopen', 'svreload', 'svpast', 'vpics', 'pvprev', 'pvnext', 'pvsave', 'pvsaveall', 'bell', 'batt', 'baback', 'tdback']);   // vpics · pv… = 숙소 사진 보기 · 받기 (1207-R R5 — 빼기 pvdel 은 HB 만)   // kt… = 카톡 글(1123-B B3) — 교역자는 자기 프리셋만 쓴다(ktWrite 가 자기 칸 kt/{uid} 로)
+const STAFF_ACTS = new Set(['nobopen', 'chout', 'nowopen', 'bview', 'mfold', 'mtapp', 'mpill', 'mtile', 'mtsl', 'notion', 'notihow', 'menu', 'pastmore', 'pastless', 'pastreset', 'bdet', 'close', 'closepane', 'login', 'glogin', 'logout', 'upd', 'views', 'mgrid', 'export', 'expcopy', 'expcsv', 'expall', 'wsort', 'wlay', 'wmode', 'wpast', 'wday', 'fold', 'closelb', 'myavail', 'avadd', 'namefmt', 'home', 'ads', 'afold', 'alset', 'alclose', 'alreset', 'alpsave', 'ktsel', 'ktcopy', 'ktnew', 'ktedit', 'ktcancel', 'ktsave', 'ktdel', 'kttok', 'gsweek', 'gsback', 'rpopen', 'svreload', 'svpast', 'vpics', 'vtrx', 'pvprev', 'pvnext', 'pvsave', 'pvsaveall', 'bell', 'batt', 'baback', 'tdback']);   // vpics · pv… = 숙소 사진 보기 · 받기 (1207-R R5 — 빼기 pvdel 은 HB 만)   // kt… = 카톡 글(1123-B B3) — 교역자는 자기 프리셋만 쓴다(ktWrite 가 자기 칸 kt/{uid} 로)
 function staffOk(t, d) {
   if (t.closest('#pane') && S.pane && S.pane.kind === 'visit') {
     if (d.act === 'closepane' || d.act === 'vback' || d.act === 'closelb' || ((d.act === 'ads' || d.act === 'gsweek') && !S.pane.edit)) return true;   // 예배 순서(1121-G G3)도 누구 방문이든 본다   // 주일 광고는 누구 방문이든 볼 수 있다 (R12 C)
@@ -14709,7 +14750,7 @@ function demoBook() {
     put(b, 'slots', { id: slotId(svcDate(sun, 'wed'), 'wed', 'offer'), who: [P[5]] }, by, now);
     put(b, 'visits', { id: visitId(sun), who: [w], days: bf ? '금토일' : '토일', lead: { fri: bf ? { m: i % 2 === 0 ? 'staff' : 'relay' } : null, sun: i % 3 === 1 ? { m: 'lay', p: 'pdemoL' } : i % 3 === 2 ? { m: 'relay' } : { m: 'staff' }, ll: i % 2 === 1 ? { m: 'staff' } : i % 3 === 0 ? { m: 'relay' } : { m: 'lay', p: 'pdemoL' } },   // 지어낸 성도 인도자가 분당 LL 인도를 맡는 주(i % 3 === 0)와 겹치지 않게
       stay: i < 6 ? [{ kind: 'hotel', name: i % 2 ? '호텔 가' : '호텔 나', status: 'done', nights: bf ? 2 : 1, cost: 100000, cancelBy: addDays(sun, -4) }] : i === 6 ? [{ kind: 'home', name: '성도 가정 1', status: 'ask', for: '여' }, { kind: 'hotel', name: '호텔 B', status: 'done', for: '남' }] : [],
-      travel: i === 2 ? [{ dir: 'down', mode: 'KTX', time: '토 14:38' }, { dir: 'up', mode: 'KTX', time: '주일 19:10' }] : [],
+      travel: i === 3 ? [{ dir: 'down', mode: 'KTX', time: '토 14:38' }, { dir: 'down', mode: '버스', time: '토 09:00', alt: true }, { dir: 'down', mode: '자차', time: '토 12:00', alt: true }, { dir: 'up', mode: 'KTX', time: '주일 19:10' }] : [],
       mates: i === 2 ? [{ n: '류하은' }, { n: '임서진' }] : i === 6 ? [{ n: '남궁별(기타)' }] : i === 4 ? [{ n: '도하율', p: 'pdemoL' }] : [],
       meet: i === 3 ? { k: 'new', who: '서다온', n: 2 } : i === 5 ? { k: 'bapt', n: 3 } : { k: 'dept', g: ['청년셀', '기타', '장년셀', '장년셀'][i % 4], memo: ['', '희남셀', '여장년', '남장년'][i % 4] }, note: '',
       issues: i === 2 ? [{ cat: '예배팀', text: '건반 반주자 부재 — 분당에서 한 명 동행' }] : [] }, by, now);

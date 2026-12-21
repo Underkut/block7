@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1220-3';
+const APP_VERSION = 'v. 26-1221-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -246,7 +246,28 @@ function normStay(o) {
   if (im.length) b.imgs = im;
   return b;
 }
-function normTravel(o) { return o && typeof o === 'object' ? { dir: o.dir === 'up' ? 'up' : 'down', mode: str(o.mode, 20), time: str(o.time, 30), who: str(o.who, 40) } : null; }
+function normTravel(o) {
+  if (!o || typeof o !== 'object') return null;
+  const r = { dir: o.dir === 'up' ? 'up' : 'down', mode: str(o.mode, 20), time: str(o.time, 30), who: str(o.who, 40) };
+  if (o.alt === true) { r.alt = true; r.who = ''; }   // 예비 후보(1221) — 내려감 · 올라옴마다 여러 개, 사람이 따로 움직이는 줄(who)과 다르다. 켜진 것만 칸이 생긴다(옛 자료와 같은 모양)
+  return r;
+}
+// 교통 줄 가르기(1221 HB — 숙소처럼 예비 후보 여럿): alt 표지가 없는 줄이 정한 교통(맨 앞 = 1순위 · 나머지는 따로 움직이는 분), alt 줄은 예비.
+//   도착 셈 · 챙길 것 · 알림은 정한 줄만 본다 — 예비는 후보일 뿐이다
+const trvMain = (a) => (Array.isArray(a) ? a : []).filter(t => t && !t.alt);
+const trvAltOf = (a, dir) => (Array.isArray(a) ? a : []).filter(t => t && t.alt && (!dir || t.dir === dir));
+// 보이는 차례 — 방향은 처음 나온 차례 그대로, 방향 안에서 정한 줄 먼저 · 예비 뒤
+function trvOrd(a) {
+  const list = Array.isArray(a) ? a : [], dirs = [];
+  for (const t of list) if (t && !dirs.includes(t.dir)) dirs.push(t.dir);
+  return dirs.flatMap(d => list.filter(t => t && t.dir === d && !t.alt).concat(list.filter(t => t && t.dir === d && t.alt)));
+}
+// 저장 직전 — 한 방향에 예비만 남았으면 맨 앞 예비를 정한 줄로 올린다(정한 줄 없이 예비만 있는 모양을 만들지 않는다)
+function trvFix(rows) {
+  const out = (rows || []).map(r => Object.assign({}, r));
+  for (const d of ['down', 'up']) { if (out.some(r => r.dir === d && !r.alt)) continue; const f = out.find(r => r.dir === d && r.alt); if (f) { delete f.alt; } }
+  return out;
+}
 function normDays(s) { return [...str(s, 10)].filter(c => DOW.includes(c)).join(''); }
 function normVisit(o) {
   if (!o || typeof o !== 'object') return null;
@@ -257,7 +278,7 @@ function normVisit(o) {
   const tt = str(o.title, 12); if (tt) b.title = tt;   // 부산 일정 이름(1116-2 D) — 성탄 · 송구영신 · 특별예배 … 비면 그냥 '부산'
   const ev = normEvs(o.evs, date); if (ev.length) b.evs = ev;   // 더한 예배(1116-2 D) — 정해진 셋(금요 · 주일 · LL) 밖의 것
   b.stay = (Array.isArray(o.stay) ? o.stay : []).map(normStay).filter(Boolean).slice(0, 8);
-  b.travel = (Array.isArray(o.travel) ? o.travel : []).map(normTravel).filter(Boolean).slice(0, 8);
+  b.travel = (Array.isArray(o.travel) ? o.travel : []).map(normTravel).filter(Boolean).slice(0, 12);
   fieldStamp(b, o, 'stay'); fieldStamp(b, o, 'travel');
   // 동행 · 모임 (1116-2 B) — 새 칸이 있으면 그것, 없으면 옛 글(staff · group · edu)을 옮겨 읽는다. 비면 칸 자체가 없다
   const ms = Array.isArray(o.mates) ? o.mates.map(normMate).filter(Boolean).slice(0, 8) : legacyMates(o.staff); if (ms.length) b.mates = ms;
@@ -939,7 +960,7 @@ function satEdit(book, id, patch, by, now) {
 function arriveOf(v, book) {
   const ds = stayDates(v); let best = null;
   for (const t of (v && v.travel) || []) {
-    if (t.dir !== 'down') continue;
+    if (t.dir !== 'down' || t.alt) continue;   // 예비는 도착을 셈하지 않는다(1221)
     const m = /^(주일|[일월화수목금토])?\s*(\d{1,2}):(\d\d)/.exec(String(t.time || '').trim()); if (!m || +m[2] > 23 || +m[3] > 59) continue;
     const ch = m[1] === '주일' ? '일' : m[1], date = ch ? addDays(v.date, dayOff(v.date, ch)) : ds[0];
     const mv = arriveMin(t.mode, book), abs = dayNum(date) * 1440 + +m[2] * 60 + +m[3] + mv;
@@ -1113,7 +1134,7 @@ function teamOf(book) { return [...new Set(live(normBook(book).people).map(p => 
 // 교역자가 자기 방문에 적는 칸 → 다듬기(모양이 틀리면 undefined = 버림). 모임은 null = 비움 (1116-2 B)
 const STAFF_VISIT = {
   stay: (a) => (Array.isArray(a) ? a.map(normStay).filter(Boolean).slice(0, 8) : undefined),
-  travel: (a) => (Array.isArray(a) ? a.map(normTravel).filter(Boolean).slice(0, 8) : undefined),
+  travel: (a) => (Array.isArray(a) ? a.map(normTravel).filter(Boolean).slice(0, 12) : undefined),
   meet: (x) => (x === null || (x && typeof x === 'object' && !Array.isArray(x)) ? normMeet(x) : undefined),
 };
 function normStaff(o) {
@@ -1804,7 +1825,7 @@ function alertsOf(book, today, o) {
     if (!st && !v.who.length) add('busan', 'who', v.date, '교역자 미정', v.title || '', '교역자 · 요일', to('who'));
     const ss = stayState(v);
     if (!st && (ss === 'open' || (ss === 'none' && stayDates(v).length > 1))) add('busan', 'stay', v.date, '숙소 미정', sub, '숙소 판', to('stay', v.stay.findIndex(s => s.status !== 'done' && s.status !== 'cancel')));   // 하루만 머무는 일정(숙소 없음)은 묻지 않는다
-    const miss = ['down', 'up'].filter(dir => !v.travel.some(t => t.dir === dir && (t.mode || t.time)));
+    const miss = ['down', 'up'].filter(dir => !v.travel.some(t => !t.alt && t.dir === dir && (t.mode || t.time)));
     if (miss.length) add('busan', 'travel', v.date, '교통 미정' + (miss.length === 1 ? ' · ' + (miss[0] === 'down' ? '내려감' : '올라옴') : ''), sub, '교통 판', to('travel'));
     const lm = LEAD_SVC.filter(k => leadOpen(v, k) && !leadOf(v, k)).map(k => (k === 'fri' ? friName(visitSun(v.date)) || '금요' : k === 'sun' ? '주일예배' : 'LL'))
       .concat((v.evs || []).filter(e => !e.m).map(e => e.n));
@@ -2173,7 +2194,7 @@ function tripChecks(book, v, pid) {
   const ds = stayDates(v), items = [], ss = stayState(v), st = v.stay.filter(s => s.status !== 'cancel');
   const by = st.filter(stayHotel).map(s => s.cancelBy).filter(Boolean).sort()[0] || '';
   items.push({ key: 'stay', state: ss === 'done' ? 'done' : 'todo', text: stayText(v), open: ss === 'open', cancelBy: by });
-  for (const dir of ['down', 'up']) { const t = v.travel.filter(x => x.dir === dir && (x.mode || x.time));
+  for (const dir of ['down', 'up']) { const t = v.travel.filter(x => !x.alt && x.dir === dir && (x.mode || x.time));
     items.push({ key: dir, state: t.length ? 'done' : 'todo', text: t.map(x => [x.mode, timeS(x.time)].filter(Boolean).join(' ')).join(' · ') }); }
   if (leadIs(v, 'fri', 'staff') && friName(visitSun(v.date))) items.push({ key: 'fri', state: 'info', text: friName(visitSun(v.date)) });
   const evl = visitLeads(book, v).filter(x => x.ev);   // 더한 예배(1116-2 D) — 알림만
@@ -3471,7 +3492,7 @@ function chgDay(d) { return mdOf(d) + '(' + DOWS[dowOf(d)] + ')'; }
 function chgSpan(date, days) { const ds = stayDates({ date, days }); return ds.length > 1 ? chgDay(ds[0]) + ' ~ ' + chgDay(ds[ds.length - 1]) : chgDay(ds[0] || date); }
 // 숙소 이름 — 호텔은 이름, 성도님 댁은 '성도님 댁'만(잠금 화면에 집 주인 이름이 뜨지 않게, HB 12/7)
 function chgStayNames(v) { return (v.stay || []).filter(s => s.status !== 'cancel').map(s => (s.for ? s.for + ' ' : '') + (s.kind === 'home' ? '성도님 댁' : s.name || '호텔')).join(' · '); }
-function chgTravel(v) { return (v.travel || []).map(t => [t.dir === 'up' ? '↑' : '↓', t.time, t.mode].filter(Boolean).join(' ')).join(' · '); }
+function chgTravel(v) { return (v.travel || []).map(t => [t.alt ? '예비' : '', t.dir === 'up' ? '↑' : '↓', t.time, t.mode].filter(Boolean).join(' ')).join(' · '); }
 function chgMeet(m) { return !m ? '' : m.k === 'dept' ? m.g || MEET_K.dept : MEET_K[m.k] + (m.n ? ' ' + m.n + '차' : ''); }   // 새가족 이름 · 메모는 안 씀
 const chgP = (t) => (t ? '(' + t + ')' : '');
 // 갈래 한 줄 — o · n 은 그 갈래 모양
