@@ -74,7 +74,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
-  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK };`, ctx);
+  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK, repSvcCounts, repSvcLabel, REP_ABSWHY };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1852,7 +1852,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(65) 앱 — DATA.attend = parseAttend · DATA.absent = parseAbsent', [/DATA\.attend = attAlias\(parseAttend\(V\(ATT_TAB\)\)/.test(HTML), /DATA\.absent = attAlias\(parseAbsent\(V\(ATT_TAB\)\)/.test(HTML)], [true, true]);
   const fnOf = i => { const before = HTML.slice(0, i), mm = before.match(/(?:^|\n)(?:async )?function (\w+)\(|(?:^|\n)\s*if \(a === '(\w+)'\)/g); const last = mm ? mm[mm.length - 1] : ''; const f = last.match(/function (\w+)|a === '(\w+)'/); return f ? (f[1] || f[2]) : '?'; };
   const uses = new Set(); let mi; const re = /\bAB\(\)/g; while ((mi = re.exec(HTML))) if (HTML.slice(mi.index - 9, mi.index) !== 'function ') uses.add(fnOf(mi.index));
-  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'arModel', 'archSet', 'attPopHtml', 'flowApply', 'attdel', 'bulkCalc', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
+  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'arModel', 'arWhyAb', 'archSet', 'attPopHtml', 'flowApply', 'attdel', 'bulkCalc', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
 }
 
 // ── (80) 1221-4 결석 보고 대상 범위 · 출석 찾기 Esc · 플로우앱 잇기 (이름은 모두 지어낸 것 · 열쇠는 지어낸 모양) ──
@@ -1919,6 +1919,29 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/flowMark\(items\);   \/\/ 1221-6/.test(UI), /flowMark\(\[old, a\]\)/.test(UI), /deleteOneRow\(s\.id, t\.properties\.sheetId, r\);\n  flowMark\(\[a\]\);/.test(UI), /flowMark\(dl\.rows\.map/.test(UI), /if \(BUSY\.on \|\| DATA\.state !== 'ok'\) \{ FLOW_AUTO\.timer = setTimeout\(flowAutoRun, 2000\)/.test(UI)], [true, true, true, true, true]);
   sc.eq('(81) 1221-7 같은 날 · 예배는 가장 새 요청만(예전 다시 하기 버림) · 되돌리기도 플로우에(Codex #1523)',
     [/if \(!n\) g = FLOW\.gen\[id\] = \(FLOW\.gen\[id\] \|\| 0\) \+ 1; else if \(FLOW\.gen\[id\] !== g\) return;/.test(UI), /flowPublishNow\(at, n \+ 1, g\)/.test(UI), /appendTo\(s\.id, ATT_TAB, cur\); flowMark\(/.test(UI), /flowMark\(FLOW_AUTO\.last \|\| \[\]\)/.test(UI)], [true, true, true, true]);
+}
+
+// ── (82) 1221-8 모아 둔 피드백 FB10~FB19 (이름은 지어낸 것) ──
+{
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
+  const D = '2026-12-20', r = (name, svc) => ({ name, date: D, svc });
+  sc.eq('(82) repSvcCounts — 예배마다 따로(한 예배 안에서는 한 번) · 1부 2부 3부 주일 오전 라이프라인 금요 수요 차례 · 다른 날은 안 셈',
+    J(A.repSvcCounts([r('가온', '라이프라인'), r('가온', '주일 1부'), r('나래', '주일 2부'), r('다솜', '주일 1부'), r('다솜', '주일 1부'), r('라온', '주일 오전'), r('마루', '부서 모임'), { name: '바다', date: '2026-12-13', svc: '주일 1부' }], D)),
+    [['1부', 2], ['2부', 1], ['주일 오전', 1], ['라이프라인', 1], ['부서 모임', 1]]);
+  const m = { date: D, svc: '모든 예배', cfg: A.repCfg({}), today: [], long: [], other: [], excl: [], back: [], nw: [], ret: [], care: [], need: [], depts: {}, svcs: [['1부', 3], ['라이프라인', 2]], cnt: { n: 4, prev: 4, prevDate: '2026-12-13' } };
+  sc.eq('(82) repText 머리 — HB 문구 그대로(순출석 · 같음 · 지난번 없음) · 예배별 줄', [A.repText(m, { label: '모든 예배', today: D }).split('\n').slice(1, 3), A.repText(Object.assign({}, m, { cnt: { n: 4, prev: null } }), { today: D }).split('\n')[1]],
+    [['순출석 4명 (지난번 4명과 같음. *순출석: 예배 여러 번 드려도 1명으로 셈)', '1부 3 · 라이프라인 2'], '순출석 4명 (*순출석: 예배 여러 번 드려도 1명으로 셈)']);
+  sc.eq('(82) 결석 사유 칩 처음 값 · 출석 선택지 칸', [A.REP_ABSWHY, /\['abswhy', '결석 사유'\]/.test(HTML)], [['질병', '출장', '여행', '가족 일', '근무', '학업'], true]);
+  sc.eq('(82) 앱 — 안 오신 분: 화살표 선 모양(v-7 안 보이던 까닭) · 처음엔 모든 예배 합쳐 · 부산 - 단추(이 기기에만) · 이름 누르면 결석 사유 창',
+    [/\.arnav \.ic svg\{[^}]*stroke:currentColor/.test(HTML), /openLayer\('absrep', \{ d: L\.d, k: 'date', drop: \{\} \}\)/.test(UI), /data-act="arbs"/.test(UI), /save\(\{ absNoBusan: on \}\)/.test(UI), A.CFG_FIELDS.includes('absNoBusan'), /data-act="arpick"/.test(UI), /abswhy: lAbsWhy/.test(UI)], [true, true, true, true, false, true, true]);
+  sc.eq('(82) 앱 — 결석 사유 저장은 그날 결석 줄(없으면 새 결석 줄) · 빼기 둘은 사유 창 안 · 칩은 다른 알약과 같은 길(optCtx)',
+    [/attWriteEdit\(ab, Object\.assign\(\{\}, ab, \{ why \}\)\)/.test(UI.slice(UI.indexOf('async function arWhySave'))), /attWriteNew\(\[absRowOf\(\{ name: L\.name, date: L\.d, svc, why \}\)\]\)/.test(UI), /data-act="arwdrop"/.test(UI), /data-act="arwout"/.test(UI), /L\.type === 'abswhy'\) return \{ opts: ATTO/.test(UI)], [true, true, true, true, true]);
+  sc.eq('(82) 앱 — 빼기 언제까지: 오늘만(기본) → 다시 넣을 때까지 → 날짜까지', [/data-v="t" aria-pressed="' \+ \(!!c\.until && c\.until === L\.d\) \+ '">오늘만<\/button><button class="opt" data-act="aruntil" data-v=""/.test(UI), /until: x \? \(x\.until \|\| ''\) : \(\(R && R\.d\) \|\| today\(\)\)/.test(UI)], [true, true]);
+  sc.eq('(82) 앱 — 출석 탭 날짜 카드 말풍선 · 찾기 카드 머리 줄 전체가 접기 · 한글 쓰는 중 글자도 바로 찾기',
+    [/data-act="aropend" data-v="' \+ esc\(d\.date\)/.test(UI), /<div class="srl" data-act="srtog"/.test(UI), /function searchInput\(e\) \{\n  if \(e\.target\.id !== 'q'\) return;/.test(UI)], [true, true, true]);
+  sc.eq('(82) 앱 — 성도 여럿 고르기: 위 단추 · 길게 누름 · 우클릭 · Shift 범위 · 묶음 · 이 목록 모두 · 문지르기 · 두 손가락(고르기 모드만) · 200명 · 되돌리기 · 더하기 기본',
+    [/data-act="pselon"/.test(UI), /pselStart\(row\.dataset\.v\); render\(\); try \{ if \(navigator\.vibrate\)/.test(UI), /e && e\.shiftKey && ps\.last >= 0/.test(UI), /data-act="pselg"/.test(UI), /data-act="pselall"/.test(UI), /closest\('#results \.psck'\)/.test(UI), /e\.touches\.length !== 2/.test(UI), /picked\.length > PROLE_MAX/.test(UI), /personRolesWrite\(before\)/.test(UI), /mode: 'add'/.test(UI), /\.psck\{[^}]*touch-action:none/.test(HTML)],
+    [true, true, true, true, true, true, true, true, true, true, true]);
 }
 
 // ── (66) 1206-D 2-3 C 연락해 볼 분 — 결석 기록 + 안 보이는 분 한 목록(사유 모름이 위) · 통계. 출석 셈에는 결석을 섞지 않는다(이름은 지어낸 것) ──
@@ -2286,10 +2309,10 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [4, 9, '2026-12-13', { 장년부: 1, 청년부: 1, '': 2 }, ['자람'], [{ name: '차오름', dept: '', w: 10 }], ['차오름'], [{ name: '나래', w: 3 }]]);
   const o = { order: ['장년부', '청년부'], label: '주일 2부', today: D };
   sc.eq('(79) repText — 목록형(기본) · HB 예시 꼴: 부서별 오늘 안 보인 분 + 몇 주째', A.repText(m, o),
-    '[12/20 주일 2부 출석 보고]\n출석 4명 (지난번 9명보다 5명 적음)\n장년부 1 · 청년부 1 · 그 밖 2\n\n오늘 안 보인 분\n· 장년부: 가온, 별\n· 청년부: 아라\n\n몇 주째 안 보인 분\n· 청년부: 나래(3주)\n\n반가운 소식\n· 처음 오신 분: 자람(청년부)\n· 오랜만에 오신 분: 차오름(10주 만)');
+    '[12/20 주일 2부 출석 보고]\n순출석 4명 (지난번 9명보다 5명 적음. *순출석: 예배 여러 번 드려도 1명으로 셈)\n장년부 1 · 청년부 1 · 그 밖 2\n2부 4 · 3부 1\n\n오늘 안 보인 분\n· 장년부: 가온, 별\n· 청년부: 아라\n\n몇 주째 안 보인 분\n· 청년부: 나래(3주)\n\n반가운 소식\n· 처음 오신 분: 자람(청년부)\n· 오랜만에 오신 분: 차오름(10주 만)');
   sc.eq('(79) repText — 문장형 · 결석 사유 글 켬 · 이번에만 뺀 분 · 뺀 분 수', A.repText(m, Object.assign({ fmt: 'sent', on: { cnt: false, dept: false, nw: false, ret: false, why: true, outn: true }, drop: new Set(['가온']) }, o)),
     '[12/20 주일 2부 출석 보고]\n\n오늘 주일 2부에 장년부 별(출장) 님, 청년부 아라 님이 안 보였고, 나래(3주) 님은 안 보인 지 몇 주 되었습니다.\n\n(보고에서 뺀 분 2명)');
-  sc.eq('(79) repText — 다른 날이면 날짜 · 모두 오셨으면 한 줄 · 심방 소식 켬', [A.repText(m, Object.assign({}, o, { today: '2026-12-21' })).split('\n')[4], A.repText(Object.assign({}, m, { today: [], long: [] }), o).split('\n')[4], A.repText(m, Object.assign({}, o, { on: { care: true, need: true } })).split('\n').slice(-3)],
+  sc.eq('(79) repText — 다른 날이면 날짜 · 모두 오셨으면 한 줄 · 심방 소식 켬', [A.repText(m, Object.assign({}, o, { today: '2026-12-21' })).split('\n')[5], A.repText(Object.assign({}, m, { today: [], long: [] }), o).split('\n')[5], A.repText(m, Object.assign({}, o, { on: { care: true, need: true } })).split('\n').slice(-3)],
     ['12/20 안 보인 분', '안 보인 분이 없습니다.', ['· 심방 뒤 다시 나오신 분: 차오름', '', '심방 살펴볼 분: 나래(3주째)']]);
   const c = A.repCfg({ win: 99, min: 0, near: 3, far: 2, gap: 'x', fmt: 'sent', on: { why: true, cnt: 'yes' } });
   sc.eq('(79) repCfg — 범위 밖 · 틀린 값은 기본값 · 몇 주째는 오늘 기준보다 커야', [c.win, c.min, c.near, c.far, c.gap, c.fmt, c.on.why, c.on.cnt, c.on.care], [8, 1, 3, 12, 4, 'sent', true, true, false]);
