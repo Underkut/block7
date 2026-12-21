@@ -74,7 +74,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
-  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys };`, ctx);
+  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -259,7 +259,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
 {
   const NOW = 1000;
   const S1 = { id: 'S1', name: '진짜 시트' }, S2 = { id: 'S2', name: '사본' };
-  sc.eq('⑪ 올리는 칸 — 파일 · 기준값 · 일정 제목 앞뒤 글자 · 대화 보기 · 자리 배치뿐(심방 내용 · 시험 상태 없음)', J(A.CFG_FIELDS), ['sheet', 'form', 'responder', 'cutoff', 'stale', 'calPre', 'calSuf', 'talk', 'seats']);
+  sc.eq('⑪ 올리는 칸 — 파일 · 기준값 · 일정 제목 앞뒤 글자 · 대화 보기 · 자리 배치뿐(심방 내용 · 시험 상태 없음)', J(A.CFG_FIELDS), ['sheet', 'form', 'responder', 'cutoff', 'stale', 'calPre', 'calSuf', 'talk', 'seats', 'absRep']);
   sc.eq('⑪ 문서 자리', A.CFG_DOC, 'data/care');
   sc.eq('⑪ 고르기 — 시험 상태 · 모르는 칸은 뺀다', J(A.pickCfg({ sheet: S1, test: { before: [['x']] }, junk: 1, at: 5 })), { sheet: S1, at: 5 });
   // 폰에서 골랐다(시각 없음 — 예전 판), 계정엔 아직 없다 → 지금 시각을 붙여 올린다
@@ -1852,7 +1852,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(65) 앱 — DATA.attend = parseAttend · DATA.absent = parseAbsent', [/DATA\.attend = attAlias\(parseAttend\(V\(ATT_TAB\)\)/.test(HTML), /DATA\.absent = attAlias\(parseAbsent\(V\(ATT_TAB\)\)/.test(HTML)], [true, true]);
   const fnOf = i => { const before = HTML.slice(0, i), mm = before.match(/(?:^|\n)(?:async )?function (\w+)\(|(?:^|\n)\s*if \(a === '(\w+)'\)/g); const last = mm ? mm[mm.length - 1] : ''; const f = last.match(/function (\w+)|a === '(\w+)'/); return f ? (f[1] || f[2]) : '?'; };
   const uses = new Set(); let mi; const re = /\bAB\(\)/g; while ((mi = re.exec(HTML))) if (HTML.slice(mi.index - 9, mi.index) !== 'function ') uses.add(fnOf(mi.index));
-  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'archSet', 'attPopHtml', 'attdel', 'bulkCalc', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
+  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'arModel', 'archSet', 'attPopHtml', 'attdel', 'bulkCalc', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
 }
 
 // ── (66) 1206-D 2-3 C 연락해 볼 분 — 결석 기록 + 안 보이는 분 한 목록(사유 모름이 위) · 통계. 출석 셈에는 결석을 섞지 않는다(이름은 지어낸 것) ──
@@ -2195,6 +2195,47 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/#prail\{[^}]*width:24px/.test(HTML), /#prail span\{font-size:12\.5px[^}]*\}/.test(HTML) && !/#prail span\{[^}]*transform/.test(HTML), /#prbub\{[^}]*background:#2c1c13;color:#f6ecdc[^}]*font-size:36px[^}]*transition:opacity \.22s ease\}/.test(HTML), !/x\.style\.transform = 'translateX/.test(UI)],
     [true, true, true, true]);
   sc.eq('(78) 칩을 길게 누르는 순간부터 글자 선택 막기(holdNoSel · touch-callout)', [/BKD\.was = [^\n]*\n\s*holdNoSel\(true\);/.test(UI), /body\.bkdrag \*\{[^}]*-webkit-touch-callout:none/.test(HTML)], [true, true]);
+}
+
+// ── (79) 1221-2 결석 보고 — 나누기 · 카톡 글 · 보고에서 빼기(성도 탭) · 기준값 (이름은 모두 지어낸 것) ──
+{
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
+  const D = '2026-12-20', r = (name, date, svc) => ({ name, date, svc: svc || '주일 2부' });
+  const present = [r('가온', '2026-12-13'), r('가온', '2026-12-06'), r('가온', '2026-11-29'), r('나래', '2026-11-22'), r('나래', '2026-11-29'),
+    r('다솜', '2026-12-13'), r('다솜', '2026-12-06'), r('다솜', D, '주일 3부'), r('라온', '2026-12-13'), r('마루', '2026-12-13'), r('마루', '2026-12-06'), r('마루', D),
+    r('바다', '2026-08-02'), r('바다', '2026-08-09'), r('새봄', '2026-12-06'), r('새봄', '2026-11-29'), r('아라', '2026-12-13'), r('아라', '2026-12-06'), r('자람', D),
+    r('차오름', '2026-10-04'), r('차오름', '2026-10-11'), r('차오름', D), r('하늘', '2026-12-13'), r('하늘', '2026-12-06'), r('별', '2026-12-13'), r('별', '2026-12-06'),
+    r('옛날', '2026-12-13'), r('옛날', '2026-12-06'), r('누리', '2026-12-13'), r('누리', D)];
+  const extra = [{ name: '하늘', date: D, svc: '부산 주일 2부' }], absent = [{ name: '별', date: D, svc: '주일 2부', abs: true, why: '출장' }];
+  const out = A.repOutParse([['성도ID', '이름', '구분', '보고 제외', '제외 이유', '제외 메모', '제외 기한', '제외한 날'], ['P1', '새봄', '', '모든 예배', '군대', '1월부터', '', '2026-12-13'], ['P2', '아라', '', '주일 1부', '분당 캠퍼스', '', '', ''], ['P3', '누리', '', '모든 예배', '유학', '', '2027-08-31', ''], ['P4', '지남', '', '모든 예배', '이사', '', '2026-12-01', ''], ['P5', '빈칸', '', '', '이사', '', '', '']]);
+  sc.eq('(79) repOutParse — 보고 제외 칸이 찬 줄만 · 날짜 꼴', [Object.keys(out).sort(), out['새봄'].why, out['누리'].until, out['새봄'].row], [['누리', '새봄', '아라', '지남'].sort(), '군대', '2027-08-31', 2]);
+  sc.eq('(79) repOutOn — 모든 예배 · 그 예배만 · 기한 지나면 풀림', [A.repOutOn(out['새봄'], '주일 3부', D), A.repOutOn(out['아라'], '주일 2부', D), A.repOutOn(out['아라'], '주일1부', D), A.repOutOn(out['지남'], '주일 2부', D), A.repOutOn(null, '주일 2부', D)], [true, false, true, false, false]);
+  const dept = { 가온: '장년부', 별: '장년부', 마루: '장년부', 나래: '청년부', 아라: '청년부', 자람: '청년부' };
+  const m = A.repModel({ present, extra, absent, date: D, k: 'sun2', svc: '주일 2부', cfg: {}, out, visits: { 차오름: ['2026-11-15'] }, dept: n => dept[n] || '', arch: new Set(['옛날']) });
+  const nm = a => a.map(x => x.name);
+  sc.eq('(79) repModel — 오늘 안 보인 분 · 몇 주째 · 다른 예배(부산 포함) · 뺀 분 · 다시 오신 분', [nm(m.today), nm(m.long), m.long[0].w, nm(m.other), nm(m.excl), nm(m.back)], [['가온', '별', '아라'], ['나래'], 3, ['다솜', '하늘'], ['새봄'], ['누리']]);
+  sc.eq('(79) repModel — 8주 중 2번 미만 · 12주 넘음 · 보관된 분은 빠짐 · 결석 사유', [nm(m.today.concat(m.long)).some(n => ['라온', '바다', '옛날'].includes(n)), m.today.find(x => x.name === '별').why, m.today.find(x => x.name === '별').abs], [false, '출장', true]);
+  sc.eq('(79) repModel — 인원 · 지난번 · 부서별 · 처음 · 오랜만 · 심방 뒤 · 심방 살펴볼 분', [m.cnt.n, m.cnt.prev, m.cnt.prevDate, J(m.depts), nm(m.nw), J(m.ret), nm(m.care), J(m.need)],
+    [4, 9, '2026-12-13', { 장년부: 1, 청년부: 1, '': 2 }, ['자람'], [{ name: '차오름', w: 10 }], ['차오름'], [{ name: '나래', w: 3 }]]);
+  const o = { order: ['장년부', '청년부'], label: '주일 2부', today: D };
+  sc.eq('(79) repText — 목록형(기본) · HB 예시 꼴: 부서별 오늘 안 보인 분 + 몇 주째', A.repText(m, o),
+    '[12/20 주일 2부 출석 보고]\n출석 4명 (지난번 9명보다 5명 적음)\n장년부 1 · 청년부 1 · 그 밖 2\n\n오늘 안 보인 분\n· 장년부: 가온, 별\n· 청년부: 아라\n\n몇 주째 안 보인 분\n· 청년부: 나래(3주)\n\n반가운 소식\n· 처음 오신 분: 자람(청년부)\n· 오랜만에 오신 분: 차오름(10주 만)');
+  sc.eq('(79) repText — 문장형 · 결석 사유 글 켬 · 이번에만 뺀 분 · 뺀 분 수', A.repText(m, Object.assign({ fmt: 'sent', on: { cnt: false, dept: false, nw: false, ret: false, why: true, outn: true }, drop: new Set(['가온']) }, o)),
+    '[12/20 주일 2부 출석 보고]\n\n오늘 주일 2부에 장년부 별(출장) 님, 청년부 아라 님이 안 보였고, 나래(3주) 님은 안 보인 지 몇 주 되었습니다.\n\n(보고에서 뺀 분 2명)');
+  sc.eq('(79) repText — 다른 날이면 날짜 · 모두 오셨으면 한 줄 · 심방 소식 켬', [A.repText(m, Object.assign({}, o, { today: '2026-12-21' })).split('\n')[4], A.repText(Object.assign({}, m, { today: [], long: [] }), o).split('\n')[4], A.repText(m, Object.assign({}, o, { on: { care: true, need: true } })).split('\n').slice(-3)],
+    ['12/20 안 보인 분', '안 보인 분이 없습니다.', ['· 심방 뒤 다시 나오신 분: 차오름', '', '심방 살펴볼 분: 나래(3주째)']]);
+  const c = A.repCfg({ win: 99, min: 0, near: 3, far: 2, gap: 'x', fmt: 'sent', on: { why: true, cnt: 'yes' } });
+  sc.eq('(79) repCfg — 범위 밖 · 틀린 값은 기본값 · 몇 주째는 오늘 기준보다 커야', [c.win, c.min, c.near, c.far, c.gap, c.fmt, c.on.why, c.on.cnt, c.on.care], [8, 2, 3, 12, 4, 'sent', true, true, false]);
+  const V = [['성도ID', '이름', '구분'], ['P1', '새봄', '청년부']];
+  const p1 = A.repOutPlan(V, { name: '새봄', scope: '모든 예배', why: '군대', memo: '', until: '2028-10-31', since: D }, 1, 0.5);
+  sc.eq('(79) repOutPlan — 칸이 없으면 오른쪽 끝에 머리글만 · 그분 줄 칸만', [J(p1.head), J(p1.set.map(x => [x.row, x.col, x.value])), p1.add.length],
+    [{ col: 3, cells: ['보고 제외', '제외 이유', '제외 메모', '제외 기한', '제외한 날'] }, [[2, 3, '모든 예배'], [2, 4, '군대'], [2, 6, '2028-10-31'], [2, 7, D]], 0]);
+  const p2 = A.repOutPlan(V, { name: '새 사람', scope: '주일 2부', why: '이사' }, 1, 0.5), p3 = A.repOutPlan(V, { name: '새봄', clear: true }), p4 = A.repOutPlan([V[0].concat(A.REP_COLS), ['P1', '새봄', '', '모든 예배', '군대', '', '', '']], { name: '새봄', clear: true });
+  sc.eq('(79) repOutPlan — 줄이 없는 분은 새 줄 · 칸 없는 탭에 다시 넣기는 아무것도 안 씀 · 다시 넣기는 찬 칸만 비움', [p2.add.length && p2.add[0][1], p2.add[0][3], p3.head, p3.set.length, J(p4.set.map(x => [x.col, x.value]))], ['새 사람', '주일 2부', null, 0, [[3, ''], [4, '']]]);
+  sc.eq('(79) 앱 — 출석 한꺼번에 머리 왼쪽 단추 · 겹 화면 셋 · 빼는 이유 칩은 출석 선택지(길게 눌러 끌기 · 더하기 그대로) · 이유는 성도 탭 한 길(peopleWrite)',
+    [/lhead\('출석 한꺼번에', L, \['aropen', '안 오신 분 · 카톡 보고', 'chat'\]\)/.test(UI), /absrep: lAbsRep, absout: lAbsOut, abscfg: lAbsCfg/.test(UI), /L\.type === 'absout'\) return \{ opts: ATTO/.test(UI), /attFieldHtml\(L, 'why', true\)/.test(UI), /\['why', '빼는 이유'\]/.test(HTML), /await peopleWrite\(v => repOutPlan\(v, e, Date\.now\(\)\)\)/.test(UI), /DATA\.repout = repOutParse\(V\('성도'\)\)/.test(UI), /omenuHtml\(L\)/.test(UI.slice(UI.indexOf('function lAbsOut')))],
+    [true, true, true, true, true, true, true, true]);
+  sc.eq('(79) 앱 — 이번에만 빼기는 저장 안 함(L.drop) · 기준은 계정 absRep · 이유 칩 길게 누를 때 글자 선택 막기', [/L\.drop\[v\] = !L\.drop\[v\]/.test(UI), /saveCfg\(\{ absRep:/.test(UI), /holdNoSel\(true\);   \/\/ 1221-2/.test(UI), /holdNoSel\(false\); \}/.test(UI)], [true, true, true, true]);
 }
 
 sc.done();
