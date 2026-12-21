@@ -74,7 +74,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
-  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow };`, ctx);
+  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1897,6 +1897,26 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [true, false, false, true, true, true, true, false]);
   sc.eq('(80) 앱 — 교역자 소식: 결석 보고 화면 묶음 · 사유는 결석 줄 결석 사유(이미 있으면 묻기) · 출석으로 바꿈은 결석 줄 지우고 출석 줄 · 그 뒤 시트에 들어감 표시',
     [/교역자 소식 ' \+ FLOW\.notes\.length \+ '건/.test(UI), /attWriteEdit\(ab, Object\.assign\(\{\}, ab, \{ why \}\)\)/.test(UI), /confirm\(n\.person \+ ' 님 ' \+ md\(n\.date\) \+ ' 결석 사유가 이미 있습니다/.test(UI), /const d = await attDelete\(ab\);/.test(UI), /flow_att_notes_resolve/.test(UI), /플로우에서 새 열쇠를 받아 다시 붙여 주세요/.test(UI)], [true, true, true, true, true, true]);
+}
+
+// ── (81) 1221-6 출석만 적어도 플로우에 · 결석 보고 날짜 · 예배 옮기기 · 하루 모든 예배 합쳐 · 세그먼트 미끄러짐 (이름은 지어낸 것) ──
+{
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
+  const r = (name, date, svc) => ({ name, date, svc });
+  const rows = [r('가온', '2026-12-13', '주일 1부'), r('나래', '2026-12-13', '라이프라인'), r('가온', '2026-12-20', '주일 1부'), r('나래', '2026-12-19', '라이프라인'), r('다솜', '2026-12-13', '라이프라인'), r('다솜', '2026-12-16', '수요예배'), r('라온', '2026-12-25', '주일 2부')];
+  sc.eq('(81) repDays · repKinds — 출석이 적힌 날(오늘까지) · 그날 갈래 · 예배가 둘 이상이면 하루 전체', [A.repDays(rows, '2026-12-21'), A.repKinds(rows, '2026-12-13'), A.repKinds(rows, '2026-12-20'), A.repKinds(rows, '2026-12-22')],
+    [['2026-12-13', '2026-12-16', '2026-12-19', '2026-12-20'], ['sun1', 'sun', 'll', 'date'], ['sun1', 'sun'], ['date']]);
+  sc.eq('(81) flowAutoK — 주일 N부도 주일 오전 하나로 · 라이프라인 · 금요 · 수요 · 그 밖은 안 올림', [A.flowAutoK('주일 2부'), A.flowAutoK('주일 오전'), A.flowAutoK('라이프라인'), A.flowAutoK('금요예배'), A.flowAutoK('수요예배'), A.flowAutoK('부서 모임'), A.flowAutoK('')], ['sun', 'sun', 'll', 'fri', 'wed', '', '']);
+  const D = '2026-12-20', pres = [r('가온', '2026-12-13', '주일 1부'), r('가온', '2026-12-06', '주일 1부'), r('나래', '2026-12-13', '라이프라인'), r('나래', D, '라이프라인'), r('다솜', '2026-12-13', '주일 1부'), r('다솜', D, '주일 1부'), r('라온', '2026-12-18', '금요예배')];
+  const base = { present: pres, extra: [], absent: [], date: D, svc: '모든 예배', cfg: {}, out: {}, visits: {}, dept: () => '', arch: new Set() }, nm = a => a.map(x => x.name);
+  const day = A.repModel(Object.assign({ k: 'date' }, base)), s1 = A.repModel(Object.assign({}, base, { k: 'sun1', svc: '주일 1부' }));
+  sc.eq('(81) 하루 모든 예배 합쳐(k date) — 라이프라인에 오셨으면 1부에 안 오셔도 출석 · 지난번은 지난주 같은 요일', [nm(day.today), day.cnt.n, day.cnt.prevDate, day.cnt.prev, nm(s1.today), nm(s1.other)], [['가온', '라온'], 2, '2026-12-13', 3, ['가온', '라온'], ['나래']]);
+  sc.eq('(81) 앱 — 화면 제목 안 오신 분 · 날짜 앞뒤 · 예배 갈래 단추 · 하루 전체는 모든 예배 합쳐(어디서 뺄까요 없음)',
+    [/lhead\('안 오신 분', L, \['abscfg'/.test(UI), /data-act="arday"/.test(UI), /data-act="arkind"/.test(UI), /k === 'date' \? '모든 예배 합쳐'/.test(UI), /L\.k === 'date' \? '' : '<div class="fld"><span class="lb">어디에서 뺄까요/.test(UI)], [true, true, true, true, true]);
+  sc.eq('(81) 앱 — 세그먼트 단추 가운데 정렬 · 고른 바탕이 미끄러짐(모든 .seg · .arseg · 움직임 줄이기면 끔)',
+    [/\.arseg button\{[^}]*justify-content:center;text-align:center/.test(HTML), /const SEG_SEL = '\.seg,\.arseg'/.test(UI), /closest\('\.seg > button, \.arseg > button'\); if \(!b \|\| RM\.matches\) return;/.test(UI), /\.seg-anim>button\[aria-pressed="true"\]\{background:transparent!important/.test(HTML)], [true, true, true, true]);
+  sc.eq('(81) 앱 — 출석을 적기만 해도 플로우에(새 줄 · 고침 · 지우기 · 한꺼번에 빼기) · 저장 · 다시 읽기 끝난 뒤 뒤에서',
+    [/flowMark\(items\);   \/\/ 1221-6/.test(UI), /flowMark\(\[old, a\]\)/.test(UI), /deleteOneRow\(s\.id, t\.properties\.sheetId, r\);\n  flowMark\(\[a\]\);/.test(UI), /flowMark\(dl\.rows\.map/.test(UI), /if \(BUSY\.on \|\| DATA\.state !== 'ok'\) \{ FLOW_AUTO\.timer = setTimeout\(flowAutoRun, 2000\)/.test(UI)], [true, true, true, true, true]);
 }
 
 // ── (66) 1206-D 2-3 C 연락해 볼 분 — 결석 기록 + 안 보이는 분 한 목록(사유 모름이 위) · 통계. 출석 셈에는 결석을 섞지 않는다(이름은 지어낸 것) ──

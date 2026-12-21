@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1221-5 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1221-6 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -489,8 +489,12 @@ body.dragging{cursor:grabbing}
 /* 1221-2 결석 보고 */
 .ar .arsub{text-align:center;font-size:12.5px;color:var(--tx3);margin:0 0 10px}
 .arsum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.arsum div{background:var(--s1,var(--paper));border-radius:12px;padding:9px 4px;text-align:center}.arsum b{display:block;font-size:20px}.arsum b.ab{color:var(--abs,var(--warn))}.arsum small{font-size:12px;color:var(--tx3)}
+/* 1221-6 결석 보고 날짜 · 예배 옮기기 · 세그먼트 단추 미끄러짐(모든 .seg · .arseg) */
+.arnav{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 6px}.arnav b{font-size:15px;min-width:9em;text-align:center}.arnav .ic[disabled]{opacity:.3}
+.arks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}.arks button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px;color:var(--tx2)}.arks button[aria-pressed="true"]{background:var(--ac-f,var(--ac));border-color:transparent;color:var(--on-ac,#fff)}
+.seg,.arseg{position:relative}.seg>button,.arseg>button{position:relative;z-index:1}.seg-glide{position:absolute;z-index:0;pointer-events:none;will-change:transform}.seg-anim>button[aria-pressed="true"]{background:transparent!important;box-shadow:none!important}
 .arflow{font-size:12px;color:var(--tx3);margin:-4px 0 8px;min-height:1px}.arflow .warn,.srow .warn,.arh .warn{color:var(--warn)}.arrow.note small{white-space:normal}
-.arseg{display:grid;grid-template-columns:1fr 1fr;background:var(--s1,var(--paper));border-radius:999px;padding:3px;margin-bottom:6px}.arseg button{min-height:38px;border-radius:999px;font-size:14px;color:var(--tx2)}.arseg button[aria-pressed="true"]{background:var(--ac-f,var(--ac));color:var(--on-ac,#fff)}
+.arseg{display:grid;grid-template-columns:1fr 1fr;background:var(--s1,var(--paper));border-radius:999px;padding:3px;margin-bottom:6px}.arseg button{min-height:38px;border-radius:999px;font-size:14px;color:var(--tx2);display:flex;align-items:center;justify-content:center;text-align:center;transition:color .2s}.arseg button[aria-pressed="true"]{background:var(--ac-f,var(--ac));color:var(--on-ac,#fff)}
 .arh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:18px 0 8px}.arh b{font-size:14px}.arh small{font-size:12px;color:var(--tx3);text-align:right}
 .arps{display:flex;flex-wrap:wrap;gap:7px}.arp{display:flex;flex-direction:column;align-items:flex-start;min-height:44px;padding:5px 12px;border-radius:12px;border:1px solid var(--line2);background:var(--paper);text-align:left}.arp b{font-size:14.5px;font-weight:500}.arp small{font-size:11.5px;color:var(--tx3)}.arp.off{opacity:.45}.arp.off b{text-decoration:line-through}
 .arrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.arrow>span{font-size:15px;min-width:4em}.arrow>span.dim{color:var(--tx2)}.arrow small{flex:1;font-size:12px;color:var(--tx3);min-width:8em}.arrow small.warn{color:var(--warn)}.arrow button{min-height:40px;padding:0 6px;font-size:13px;color:var(--ac)}.arrow.back{background:color-mix(in srgb,var(--go,#8fb59a) 12%,transparent);border-radius:10px;padding:6px 8px}
@@ -1286,7 +1290,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1221-5';
+const APP_VERSION = 'v. 26-1221-6';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3566,7 +3570,7 @@ function repModel(o) {
   // 오늘 이 예배 인원 · 부서별 · 지난번(이 갈래가 마지막으로 적힌 날) 대비
   const todayKeys = Object.keys(by).filter(key => by[key].todayHit);
   m.cnt.n = todayKeys.length;
-  let pd = ''; P.forEach(a => { if (a.date < d && bulkHit(a.svc, k) && a.date > pd) pd = a.date; });
+  let pd = ''; const dw = k === 'date' ? dowOf(d) : -1; P.forEach(a => { if (a.date < d && bulkHit(a.svc, k) && a.date > pd && (dw < 0 || dowOf(a.date) === dw)) pd = a.date; });   // 1221-6 하루 전체는 지난주 같은 요일과
   if (pd) { const s = new Set(); P.forEach(a => { if (a.date === pd && bulkHit(a.svc, k)) s.add(nameKey(a.name)); }); m.cnt.prev = s.size; m.cnt.prevDate = pd; }
   todayKeys.forEach(key => { const p = by[key], dp = dept(p.name) || ''; m.depts[dp] = (m.depts[dp] || 0) + 1;
     if (repOutOn(out[key], svc, d)) return;   // 1221-5 보고에서 뺀 분은 반가운 소식(처음 · 오랜만 · 심방 뒤)에도 이름을 안 낸다 — '다시 오신 분'(앱 안)에만 · 플로우에도 숫자만(Codex #1520)
@@ -3654,6 +3658,15 @@ function flowPresentRow(n, svcList) {
   const memo = [n.seen, n.body].filter(Boolean).join(' · ') + (n.who ? ' (플로우 · ' + n.who + ')' : ' (플로우)');
   return { name: n.person, date: n.date, svc, memo: memo.trim() };
 }
+// 1221-6 결석 보고 화면 앞뒤 옮기기 — 출석이 적힌 날 · 그날 예배 갈래(주일 오전 · N부 · 라이프라인 · 금요 · 수요 · 하루 전체)
+function repDays(rows, upTo) { const s = new Set(); (rows || []).forEach(a => { if (a && a.date && (!upTo || a.date <= upTo)) s.add(a.date); }); return Array.from(s).sort(); }
+function repKinds(rows, d) {
+  const has = new Set(); (rows || []).forEach(a => { if (!a || a.date !== d) return; const t = attSvcNorm(a.svc || ''), m = t.match(/^주일 (\d)부$/), kd = svcKind(t); if (m) { has.add('sun'); has.add('sun' + m[1]); } else if (kd) has.add(kd); });
+  const base = ['sun', 'll', 'fri', 'wed'].filter(x => has.has(x)).length, out = BULK_KINDS.map(b => b[0]).filter(x => x !== 'date' && has.has(x));
+  if (base >= 2 || !out.length) out.push('date'); return out;
+}
+// 1221-6 출석을 적은 갈래 → 저절로 올릴 갈래(주일 N부도 '주일 오전' 하나로 — 플로우는 날짜 · 예배 글 단위)
+function flowAutoK(svc) { const k = svcKind(attSvcNorm(svc || '')); return k === 'sun' || k === 'll' || k === 'fri' || k === 'wed' ? k : ''; }
 function nameGroups(all, fav, cell) {
   const uniq = list => { const seen = new Set(); return (list || []).map(n => String(n == null ? '' : n).trim()).filter(n => { const k = nameKey(n); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
   const out = { star: uniq(fav), cell: uniq(cell), g: [], n: [], o: [], j: [] };
@@ -5158,6 +5171,7 @@ async function attWriteNew(items) {
   const s = saved().sheet, h = await ensureAttTab(s, items.some(a => a.abs)), now = Date.now(), at = stampLocal(now);
   const ids = items.map((a, i) => newId('T', now + i, Math.random())), rows = items.map((a, i) => attRow(h, Object.assign({}, a, { id: ids[i], at, svc: attSvcNorm(a.svc) })));
   await gapi(SH + s.id + '/values/' + rng(ATT_TAB, 'A1') + ':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS', { method: 'POST', body: { values: rows } });
+  flowMark(items);   // 1221-6 플로우에 저절로
   return ids;   // 1206-E 되돌리기가 이 출석ID 로 방금 줄을 찾는다
 }
 // 줄 번호는 믿지 않는다 — 출석ID 열을 새로 읽어 찾고, 읽은 줄의 ID 가 맞을 때만 쓴다
@@ -5177,12 +5191,14 @@ async function attWriteEdit(old, a) {
   const s = saved().sheet; if (Object.keys(cells).some(k => k === '구분' || k === '결석' || k === '결석 사유')) await ensureAttTab(s, !!a.abs);   // 1115-4 예전 탭엔 '구분' 머리글부터 · 1206-6 결석 칸도
   const { r, h } = await attFind(s, old.id);
   await batchValues(s.id, Object.keys(cells).filter(k => h.indexOf(k) >= 0).map(k => ({ range: a1(ATT_TAB, h.indexOf(k), r), values: [[cells[k]]] })));
+  flowMark([old, a]);   // 1221-6 날짜 · 예배를 옮겼으면 두 곳 다
   return Object.keys(cells).length;
 }
 async function attDelete(a) {   // 언제나 한 줄 — 지우기 직전에 그 줄의 출석ID 를 다시 확인한다
   const s = saved().sheet, { r, h, cur } = await attFind(s, a.id), m = await sheetMeta(s.id), t = (m.sheets || []).find(x => x.properties.title === ATT_TAB);
   if (!t) throw new Error("'출석' 탭이 없습니다");
   await deleteOneRow(s.id, t.properties.sheetId, r);
+  flowMark([a]);
   return { h, cur };
 }
 async function attRestore(h, cur) { const s = saved().sheet; await ensureAttTab(s); await appendTo(s.id, ATT_TAB, cur); }
@@ -7539,7 +7555,15 @@ function lBulk(L) {
 //   판단은 care-core repModel · repText. 이름을 누르면 '이번에만' 뺀다(저장 ✗). '이유 남기기' 를 하면 시트 '성도' 탭 그분 줄에 적어 다음 주 다른 예배에도 빠진다.
 function arCfg() { return repCfg(saved().absRep); }
 function arCfgSave(patch) { const c = arCfg(); saveCfg({ absRep: Object.assign({}, c, patch, { on: Object.assign({}, c.on, (patch && patch.on) || {}) }) }); }
-function arLabel(k) { return bulkSvcName(k, ATTO().svc) || REP_ALL; }
+function arLabel(k) { return bulkSvcName(k, ATTO().svc) || REP_ALL; }   // 하루 전체(date) = '모든 예배'
+function arKindName(k) { return k === 'date' ? '모든 예배 합쳐' : ((BULK_KINDS.find(b => b[0] === k) || [])[1] || k); }
+function arNavHtml(L) {   // 1221-6 날짜 앞뒤 · 그날 예배 갈래 — 하루에 예배가 여럿이면 '모든 예배 합쳐'(한 예배처럼: 1부에 오셨으면 라이프라인에 안 오셔도 출석)
+  const days = repDays(AT(), today()), i = days.indexOf(L.d), prev = i < 0 ? days.filter(x => x < L.d).pop() : days[i - 1], next = i < 0 ? days.find(x => x > L.d) : days[i + 1];
+  const ks = repKinds(AT(), L.d); if (ks.indexOf(L.k) < 0) ks.unshift(L.k);
+  return '<div class="arnav"><button class="ic" data-act="arday" data-v="' + esc(prev || '') + '" aria-label="앞 날"' + (prev ? '' : ' disabled') + '>' + IC.l + '</button><b>' + esc(dayLabel(L.d)) + '</b><button class="ic" data-act="arday" data-v="' + esc(next || '') + '" aria-label="다음 날"' + (next ? '' : ' disabled') + '>' + IC.r + '</button></div>' +
+    '<div class="arks" role="group" aria-label="예배">' + ks.map(k => '<button data-act="arkind" data-v="' + k + '" aria-pressed="' + (k === L.k) + '">' + esc(arKindName(k)) + '</button>').join('') + '</div>' +
+    (flowKey() ? '<p class="arflow">' + flowStText() + '</p>' : '');
+}
 function arDept(n) { const r = rolesOf(n).length ? rolesOf(n) : ((((M() && M().people) || {})[n] || {}).roles || []); return r.map(norm).find(x => /부$/.test(x)) || ''; }   // 구분 중 '…부' 로 끝나는 첫 값(장년부 · 청년부 …)
 function arModel(L) {
   const vis = {}; M().visits.forEach(v => { if (!v.ymd) return; const w = vWho(v); (w.length ? w : [v.name]).forEach(n => { const k = nameKey(n); if (k) (vis[k] = vis[k] || []).push(v.ymd); }); });
@@ -7558,8 +7582,7 @@ function lAbsRep(L) {
   const subT = r => [r.dept, r.abs ? '결석' + (r.why ? ' · ' + r.why : '') : r.w ? r.w + '주째' : '지난번 ' + md(r.last)].filter(Boolean).join(' · ');
   const subL = r => [r.dept, r.w + '주째' + (r.why ? ' · ' + r.why : '')].filter(Boolean).join(' · ');
   const sec = (t, n, note) => '<div class="arh"><b>' + t + '</b><small>' + n + '명' + (note ? ' · ' + note : '') + '</small></div>';
-  let h = lhead('안 오신 분 · 카톡 보고', L, ['abscfg', '기준 정하기', 'gear']) + '<div class="ph-body ar">' +
-    '<p class="arsub">' + esc(dayLabel(L.d)) + ' · ' + esc(arLabel(L.k)) + '</p>' + (flowKey() ? '<p class="arflow">' + flowStText() + '</p>' : '') +
+  let h = lhead('안 오신 분', L, ['abscfg', '기준 정하기', 'gear']) + '<div class="ph-body ar">' + arNavHtml(L) +
     '<div class="arsum"><div><b>' + m.cnt.n + '</b><small>출석</small></div><div><b class="ab">' + (m.today.length + m.long.length) + '</b><small>안 보인 분</small></div><div><b>' + (m.excl.length + drop.size) + '</b><small>보고에서 뺌</small></div></div>' +
     '<div class="arseg" role="group" aria-label="누구를 볼까요"><button data-act="arwho" data-v="svc" aria-pressed="' + (m.who === 'svc') + '">이 예배에 온 분</button><button data-act="arwho" data-v="any" aria-pressed="' + (m.who === 'any') + '">어느 예배든 온 분</button></div>' +
     '<div class="arseg" role="group" aria-label="글 꼴"><button data-act="arfmt" data-v="list" aria-pressed="' + (c.fmt === 'list') + '">목록형</button><button data-act="arfmt" data-v="sent" aria-pressed="' + (c.fmt === 'sent') + '">문장형</button></div>';
@@ -7585,7 +7608,7 @@ function lAbsOut(L) {
     '<p class="muted">빼면 카톡 보고 글에 이 분이 나오지 않습니다. 시트 \'성도\' 탭 이 분 줄에 적어 다음 예배에도 이어집니다. 출석 기록은 그대로입니다.</p>' +
     attFieldHtml(L, 'why', true) +
     '<div class="fld"><span class="lb">메모 (앱 안에서만 보여요)</span><input class="inp" data-f="armemo" value="' + esc(c.memo || '') + '" maxlength="60" autocomplete="off" placeholder="예: 1월부터 2년"></div>' +
-    '<div class="fld"><span class="lb">어디에서 뺄까요</span><div class="opts"><button class="opt" data-act="arscope" data-v="all" aria-pressed="' + (c.scope === 'all') + '">모든 예배에서</button><button class="opt" data-act="arscope" data-v="one" aria-pressed="' + (c.scope === 'one') + '">' + esc(sv) + '에서만</button></div></div>' +
+    (L.k === 'date' ? '' : '<div class="fld"><span class="lb">어디에서 뺄까요</span><div class="opts"><button class="opt" data-act="arscope" data-v="all" aria-pressed="' + (c.scope === 'all') + '">모든 예배에서</button><button class="opt" data-act="arscope" data-v="one" aria-pressed="' + (c.scope === 'one') + '">' + esc(sv) + '에서만</button></div></div>') +
     '<div class="fld"><span class="lb">언제까지</span><div class="opts"><button class="opt" data-act="aruntil" data-v="" aria-pressed="' + !c.until + '">다시 넣을 때까지</button><button class="opt" data-act="aruntil" data-v="d" aria-pressed="' + !!c.until + '">날짜까지</button>' +
     (c.until ? '<input class="inp ardate" type="date" data-f="aruntil" value="' + esc(c.until) + '" min="' + esc(today()) + '">' : '') + '</div></div>' +
     '<p class="hint">기한이 지나면 저절로 다시 들어옵니다. 빠진 분이 다시 출석하시면 \'다시 오신 분\' 에 보여 드려요.</p>' + omenuHtml(L);   // 길게 누르면 이름 바꾸기 · 지우기 메뉴(다른 알약과 같음)
@@ -7624,6 +7647,8 @@ function arAct(a, v, b) {   // → 처리했으면 true
   if (a === 'arnote') { const n = FLOW.notes.find(x => x.id === v); if (n && dataOk(true)) busy(async () => { try { await flowApply(n); } catch (x) { toast('시트에 넣지 못했습니다\n' + (x.bad ? FLOW_BAD : x.message)); } }); return true; }
   if (a === 'arkey') { const i = document.querySelector('#layers > .layer:last-child [data-f="flowkey"]'), k = i ? i.value.trim() : ''; if (!flowKeyOk(k)) { toast('열쇠 모양이 아닙니다\ntlcatt_ 로 시작하는 글 전체를 붙여 넣어 주세요'); return true; } flowKeySet(k); render(); toast('플로우앱과 연결했습니다'); flowFetch(true).then(() => { if (FLOW.bad) toast(FLOW_BAD); }); return true; }
   if (a === 'arkeyx') { if (confirm('이 기기에서 플로우앱 연결을 끊을까요?\n다시 연결하려면 열쇠를 다시 붙여 넣어야 합니다')) { flowKeySet(''); render(); } return true; }
+  if (a === 'arday') { if (L.type === 'absrep' && v) { const ks = repKinds(AT(), v); L.d = v; if (ks.indexOf(L.k) < 0) L.k = ks[0]; L.drop = {}; L._pub = false; render(); } return true; }
+  if (a === 'arkind') { if (L.type === 'absrep' && v && v !== L.k) { L.k = v; L.drop = {}; L._pub = false; render(); } return true; }
   if (a === 'arwho') { if (L.type === 'absrep') { L.who = v === 'svc' ? 'svc' : 'any'; render(); if (L._pub) flowPublishSoon(L); } return true; }   // 이번 화면에서만
   if (a === 'arwhod') { arCfgSave({ who: v === 'svc' ? 'svc' : 'any' }); render(); return true; }   // 기준 화면 = 처음 고른 값
   if (a === 'arfmt') { arCfgSave({ fmt: v === 'sent' ? 'sent' : 'list' }); render(); return true; }
@@ -7636,7 +7661,7 @@ function arAct(a, v, b) {   // → 처리했으면 true
   if (a === 'aruntil') { if (L.type === 'absout') { L.form.until = v ? (L.form.until || ymdAdd(today(), 182)) : ''; render(); } return true; }
   if (a === 'arsave') {
     if (L.type !== 'absout' || !L.form.why || !dataOk(true)) return true;
-    const f = L.form, e = { name: L.name, scope: f.scope === 'one' ? arLabel(L.k) : REP_ALL, why: f.why, memo: f.memo, until: f.until, since: today() };
+    const f = L.form, e = { name: L.name, scope: f.scope === 'one' && L.k !== 'date' ? arLabel(L.k) : REP_ALL, why: f.why, memo: f.memo, until: f.until, since: today() };
     busy(async () => { try { await arWrite(e); closeLayer(true); const R = topLayer(); if (R && R.type === 'absrep' && R.drop) delete R.drop[nameKey(L.name)]; render(); flowPublishSoon(R); toast(L.name + '\n보고에서 뺐습니다 · ' + (e.scope === REP_ALL ? '모든 예배' : e.scope + '만')); }
       catch (x) { toast('시트에 적지 못했습니다\n' + x.message); } });
     return true;
@@ -7676,16 +7701,28 @@ function flowPublishSoon(L, ms) {
   clearTimeout(FLOW.timer); FLOW.tries = 0; const at = { d: L.d, k: L.k, who: L.who, drop: Object.assign({}, L.drop || {}) };
   FLOW.timer = setTimeout(() => flowPublishNow(at), ms == null ? 1200 : ms);
 }
-async function flowPublishNow(at) {
-  const key = flowKey(); if (!key || !dataOk()) return;
+async function flowPublishNow(at, n) {
+  n = n || 0; const key = flowKey(); if (!key || !dataOk()) return;
   let body; try { const m = arModel(at); body = { p_key: key, p_date: at.d, p_service: flowSvcOf(at.k), p_payload: repPayload(m, arDrop(at)) }; } catch (e) { return; }
   FLOW.st = 'up'; flowPaint();
-  try { await flowCall('flow_att_publish', body); FLOW.st = 'ok'; FLOW.at = Date.now(); FLOW.tries = 0; }
+  try { await flowCall('flow_att_publish', body); FLOW.st = 'ok'; FLOW.at = Date.now(); }
   catch (e) {
     if (e.bad) { FLOW.bad = true; FLOW.st = ''; flowPaint(); return; }
-    FLOW.st = 'err'; if (FLOW.tries < 5) { const n = FLOW.tries++; FLOW.timer = setTimeout(() => flowPublishNow(at), 2000 * Math.pow(2, n)); }
+    FLOW.st = 'err'; if (n < 5) setTimeout(() => flowPublishNow(at, n + 1), 2000 * Math.pow(2, n));   // 2 · 4 · 8 · 16 · 32초 뒤 다시
   }
   flowPaint();
+}
+// 1221-6 출석을 적기만 해도(HB "내가 누르지 않아도 그냥 출석 체크 하면 그 정보가 바로 모든 곳에 다 뿌려지고 적용되면 좋겠어") — 적은 날 · 예배를 모아 시트를 다시 읽은 뒤 뒤에서 올린다
+const FLOW_AUTO = { want: new Map(), timer: 0 };
+function flowMark(rows) {
+  if (!flowKey()) return;
+  (rows || []).forEach(a => { const k = a && a.date && (a.k || flowAutoK(a.svc)); if (k && flowSvcOf(k)) FLOW_AUTO.want.set(a.date + '|' + k, { d: a.date, k }); });
+  if (!FLOW_AUTO.want.size) return; clearTimeout(FLOW_AUTO.timer); FLOW_AUTO.timer = setTimeout(flowAutoRun, 3000);
+}
+async function flowAutoRun() {
+  if (BUSY.on || DATA.state !== 'ok') { FLOW_AUTO.timer = setTimeout(flowAutoRun, 2000); return; }   // 저장 · 다시 읽기가 끝난 뒤에
+  const list = Array.from(FLOW_AUTO.want.values()); FLOW_AUTO.want.clear();
+  for (const at of list) { const L = topLayer(), same = L && L.type === 'absrep' && L.d === at.d && L.k === at.k; await flowPublishNow(same ? { d: at.d, k: L.k, who: L.who, drop: Object.assign({}, L.drop || {}) } : { d: at.d, k: at.k, drop: {} }); }
 }
 // 교역자 소식 받기 — 결석 보고 · 출석 탭을 열 때 뒤에서(1분에 한 번까지). 남은 소식은 이 기기 메모리에만(시트에 넣을 때까지)
 async function flowFetch(force) {
@@ -7749,6 +7786,28 @@ function flowKeyHtml() {
     ? '<div class="srow"><span class="t">연결됨<small class="d">' + (FLOW.bad ? '<span class="warn">' + FLOW_BAD + '</span>' : '열쇠 끝자리 …' + esc(k.slice(-4)) + ' · 결석 보고를 플로우 출석 탭에 올리고 교역자 소식을 받아요') + '</small></span><span class="opts"><button class="opt" data-act="arkeyx">연결 끊기</button></span></div>'
     : '<div class="fld"><span class="lb">플로우 출석 화면 맨 아래 \'심방노트 연결\'에서 만든 열쇠를 붙여 넣어 주세요</span><input class="inp" data-f="flowkey" placeholder="tlcatt_ 로 시작하는 글" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn pri" data-act="arkey" style="margin-top:8px">연결하기</button></div>') +
     '<p class="hint">열쇠는 이 기기에만 둡니다. 아이폰 · 아이패드마다 한 번씩 붙여 넣어 주세요. 보고에서 뺀 분과 뺀 이유는 플로우로 보내지 않고 숫자만 보냅니다.</p>';
+}
+// 1221-6 세그먼트 단추(.seg · .arseg) — 고른 칸 바탕이 옛 칸에서 새 칸으로 미끄러진다(HB 12/21 '모든 앱 기본'). 다시 그린 뒤 같은 묶음을 찾아 그 자리에 바탕 조각을 띄워 옮긴다. 움직임 줄이기면 끔
+const SEG_SEL = '.seg,.arseg';
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('.seg > button, .arseg > button'); if (!b || RM.matches) return;
+  const g = b.parentElement, old = g.querySelector('[aria-pressed="true"]'); if (!old || old === b) return;
+  const all = Array.from(document.querySelectorAll(SEG_SEL)), st = getComputedStyle(old);
+  const from = { idx: all.indexOf(g), lbl: g.getAttribute('aria-label') || '', r: old.getBoundingClientRect(), bg: st.backgroundColor, rad: st.borderRadius };
+  requestAnimationFrame(() => segGlide(from));
+}, true);
+function segGlide(f) {
+  const all = Array.from(document.querySelectorAll(SEG_SEL)); let g = all[f.idx];
+  if (!g || (g.getAttribute('aria-label') || '') !== f.lbl) g = f.lbl ? all.find(x => x.getAttribute('aria-label') === f.lbl) : null;
+  if (!g || !f.bg || /rgba\(0, 0, 0, 0\)|transparent/.test(f.bg)) return;
+  const now = g.querySelector('[aria-pressed="true"]'); if (!now) return;
+  const r1 = now.getBoundingClientRect(), gr = g.getBoundingClientRect(), dx = f.r.left - r1.left, dy = f.r.top - r1.top;
+  if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
+  const d = document.createElement('i'); d.className = 'seg-glide';
+  d.style.cssText = 'left:' + (r1.left - gr.left) + 'px;top:' + (r1.top - gr.top) + 'px;width:' + r1.width + 'px;height:' + r1.height + 'px;background:' + f.bg + ';border-radius:' + f.rad;
+  g.classList.add('seg-anim'); g.appendChild(d);
+  const end = () => { d.remove(); if (!g.querySelector('.seg-glide')) g.classList.remove('seg-anim'); };
+  try { d.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)', width: f.r.width + 'px' }, { transform: 'none', width: r1.width + 'px' }], { duration: 280, easing: 'cubic-bezier(.22,.8,.24,1)' }).onfinish = end; } catch (x) { end(); }
 }
 function arCopy(t) {   // 아이폰: 누른 그 자리에서 바로 복사
   const done = () => toast('복사했습니다\n교역자방에 붙여 넣으세요');
@@ -7876,6 +7935,7 @@ async function bulkSave(L) {   // 1206-E4 더하기 · 빼기를 한 번에 — 
     const u = bulkUndoRows(v, dl.rows.map(r => r.id));
     if (u.over || u.miss) { await loadData(true); toast('시트 줄을 확실히 찾지 못해\n아무것도 저장하지 않았습니다\n다시 확인해 주세요'); return; }
     cur = u.rows.slice().reverse().map(r => v[r - 1] || []); await attDelRows(s, u.rows);
+    flowMark(dl.rows.map(r => ({ date: L.d, svc: r.svc })).concat([{ date: L.d, k: flowAutoK(bulkSvcName(L.k, ATTO().svc)) }]));   // 1221-6 빼기만 한 저장도
   }
   const items = pl.rows.map(r => ({ name: r.name, date: r.date, svc: r.svc, seat: r.seat })).concat(al.rows.map(r => absRowOf(r)));
   const ids = items.length ? await attWriteNew(items) : [];
