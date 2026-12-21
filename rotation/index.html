@@ -11312,6 +11312,7 @@ function vpStay(v, pm) {
 }
 // 교통 한 줄 — 왼쪽 '↓ 토' · 오른쪽 '18:00 KTX (이름)'. '토 18:00' 꼴이 아닌 옛 글은 그대로
 function vpTravelRow(r) {
+  if (!r.t) r = { t: r };   // 줄 하나만 넘겨도 된다(예비 · 1순위 표시 없이)
   const t = r.t, m = /^([일월화수목금토])?\s*(\d\d:\d\d)?$/.exec(String(t.time || '').trim().replace(/^주일/, '일')), day = m ? m[1] || '' : '', hm = m ? m[2] || '' : timeS(t.time);
   const chip = r.alt ? '<i class="tc alt">예비</i>' : r.top && r.n ? '<i class="tc top">1순위</i>' : '';   // 예비 · 1순위 칩(1221) — 1순위는 그 방향에 예비가 있을 때만
   return `<span class="vpd">${t.dir === 'down' ? '↓' : '↑'}${day ? ' ' + dayS(day) : ''}</span><span>${chip}${esc([hm, t.mode].filter(Boolean).join(' ') + (t.who ? ' (' + t.who + ')' : '') || '미정')}</span>`;
