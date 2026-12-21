@@ -2326,6 +2326,11 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/lhead\('출석 한꺼번에', L, \['aropen', '안 오신 분 · 카톡 보고', 'chat'\]\)/.test(UI), /absrep: lAbsRep, absout: lAbsOut, abscfg: lAbsCfg/.test(UI), /L\.type === 'absout'\) return \{ opts: ATTO/.test(UI), /attFieldHtml\(L, 'why', true\)/.test(UI), /\['why', '빼는 이유'\]/.test(HTML), /await peopleWrite\(v => repOutPlan\(v, e, Date\.now\(\)\)\)/.test(UI), /DATA\.repout = repOutParse\(V\('성도'\)\)/.test(UI), /omenuHtml\(L\)/.test(UI.slice(UI.indexOf('function lAbsOut')))],
     [true, true, true, true, true, true, true, true]);
   sc.eq('(79) 앱 — 이번에만 빼기는 저장 안 함(L.drop) · 기준은 계정 absRep · 이유 칩 길게 누를 때 글자 선택 막기', [/L\.drop\[v\] = !L\.drop\[v\]/.test(UI), /saveCfg\(\{ absRep:/.test(UI), /holdNoSel\(true\);   \/\/ 1221-2/.test(UI), /holdNoSel\(false\); \}/.test(UI)], [true, true, true, true]);
+  // (80) 1221-9 — 보고에서 빼기 오류 · 여럿 고르기 · 칸막이
+  sc.eq('(80) 앱 — 보고에서 빼기는 닫기 모션 없이 바로 빼고 연다(닫힘 모션이 새 창을 닫던 오류) · 결석 사유 단추 순서 보고에서 먼저',
+    [/a === 'arwout'\) \{ if \(L\.type === 'abswhy' && dataOk\(true\)\) \{ const n = L\.name; S\.layers\.pop\(\); arOut\(n\)/.test(UI), HTML.indexOf('data-act="arwout">보고에서 빼기') < HTML.indexOf('data-act="arwdrop">'), /\.arwmore button\{[^}]*border-radius:14px/.test(HTML)], [true, true, true]);
+  sc.eq('(80) 앱 — 여럿 고르기 중 + 단추 숨김 · 끌다 되돌아가면 벗어난 줄은 원래대로(st.orig) · 칸막이 ‖ 는 이 기기(roleDiv) · 더보기 뒤 · 없음은 맨 끝',
+    [/S\.view === 'people' && S\.psel \? '' : f/.test(UI), /st\.orig\[j\]/.test(UI), /save\(\{ roleDiv:/.test(UI), /act="rmore"/.test(UI), /shown\.indexOf\(NONE\) >= 0 \? rb\(NONE\)/.test(UI)], [true, true, true, true, true]);
 }
 
 sc.done();
