@@ -2328,9 +2328,13 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(79) 앱 — 이번에만 빼기는 저장 안 함(L.drop) · 기준은 계정 absRep · 이유 칩 길게 누를 때 글자 선택 막기', [/L\.drop\[v\] = !L\.drop\[v\]/.test(UI), /saveCfg\(\{ absRep:/.test(UI), /holdNoSel\(true\);   \/\/ 1221-2/.test(UI), /holdNoSel\(false\); \}/.test(UI)], [true, true, true, true]);
   // (80) 1221-9 — 보고에서 빼기 오류 · 여럿 고르기 · 칸막이
   sc.eq('(80) 앱 — 보고에서 빼기는 닫기 모션 없이 바로 빼고 연다(닫힘 모션이 새 창을 닫던 오류) · 결석 사유 단추 순서 보고에서 먼저',
-    [/a === 'arwout'\) \{ if \(L\.type === 'abswhy' && dataOk\(true\)\) \{ const n = L\.name; S\.layers\.pop\(\); arOut\(n\)/.test(UI), HTML.indexOf('data-act="arwout">보고에서 빼기') < HTML.indexOf('data-act="arwdrop">'), /\.arwmore button\{[^}]*border-radius:14px/.test(HTML)], [true, true, true]);
+    [/a === 'arwout'\) \{ if \(L\.type === 'abswhy' && dataOk\(true\)\) \{ const n = L\.name; S\.layers\.pop\(\); arOut\(n\)/.test(UI), HTML.indexOf('data-act="arwout">보고에서 빼기') < HTML.indexOf('data-act="arwdrop">'), /\.arwcard\{[^}]*border-radius:16px/.test(HTML)], [true, true, true]);
   sc.eq('(80) 앱 — 여럿 고르기 중 + 단추 숨김 · 끌다 되돌아가면 벗어난 줄은 원래대로(st.orig) · 칸막이 ‖ 는 이 기기(roleDiv) · 더보기 뒤 · 없음은 맨 끝',
     [/S\.view === 'people' && S\.psel \? '' : f/.test(UI), /st\.orig\[j\]/.test(UI), /save\(\{ roleDiv:/.test(UI), /act="rmore"/.test(UI), /shown\.indexOf\(NONE\) >= 0 \? rb\(NONE\)/.test(UI)], [true, true, true, true, true]);
+  // (81) 1221-10 — 결석 사유 B안 · 부서(싱글즈 · 초등 이하) · 그 외 주일오전 · 레일 당기기 끝내기
+  sc.eq('(81) 앱 — 결석 사유 세 카드(arwcard) · 칸막이 여럿 주기 창 · 부서 규칙 · 레일 멈춤 · 목록 잡으면 당기기 놓음',
+    [/class="arwcard act arwwhy"/.test(UI), /roleDivChips\(list, f\.roles\) \+ plusHtml\(L, 'roles', '소속 · 역할', false, true\) \+ '<\/div><\/div>'/.test(UI), /REP_DEPT_OK = x => \/부\$\/\.test\(x\) \|\| \/\^\(싱글즈\|초등 \?이하\)\$\//.test(UI), /PR\.n > 80/.test(UI), /\['touchstart', 'wheel'\]\.forEach/.test(UI)], [true, true, true, true, true]);
+  sc.eq('(81) 카톡 글 — 1 · 2 · 3부가 있으면 부 밖 주일 오전은 그 외 주일오전', [/'그 외 주일오전'/.test(HTML)], [true]);
 }
 
 sc.done();
