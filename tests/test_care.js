@@ -74,7 +74,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
-  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText };`, ctx);
+  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -1852,7 +1852,45 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(65) 앱 — DATA.attend = parseAttend · DATA.absent = parseAbsent', [/DATA\.attend = attAlias\(parseAttend\(V\(ATT_TAB\)\)/.test(HTML), /DATA\.absent = attAlias\(parseAbsent\(V\(ATT_TAB\)\)/.test(HTML)], [true, true]);
   const fnOf = i => { const before = HTML.slice(0, i), mm = before.match(/(?:^|\n)(?:async )?function (\w+)\(|(?:^|\n)\s*if \(a === '(\w+)'\)/g); const last = mm ? mm[mm.length - 1] : ''; const f = last.match(/function (\w+)|a === '(\w+)'/); return f ? (f[1] || f[2]) : '?'; };
   const uses = new Set(); let mi; const re = /\bAB\(\)/g; while ((mi = re.exec(HTML))) if (HTML.slice(mi.index - 9, mi.index) !== 'function ') uses.add(fnOf(mi.index));
-  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'arModel', 'archSet', 'attPopHtml', 'attdel', 'bulkCalc', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
+  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'arModel', 'archSet', 'attPopHtml', 'flowApply', 'attdel', 'bulkCalc', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
+}
+
+// ── (80) 1221-4 결석 보고 대상 범위 · 출석 찾기 Esc · 플로우앱 잇기 (이름은 모두 지어낸 것 · 열쇠는 지어낸 모양) ──
+{
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
+  const D = '2026-12-20', r = (name, date, svc) => ({ name, date, svc: svc || '주일 2부' });
+  const present = [r('가온', '2026-12-13'), r('가온', '2026-12-06'), r('나래', '2026-12-13', '수요예배'), r('다솜', '2026-12-06'), r('라온', '2026-12-13', '금요예배'), r('라온', D, '수요예배'), r('마루', D), r('바다', '2026-09-06', '수요예배'), r('새봄', '2026-11-22')];
+  const absent = [{ name: '가온', date: D, svc: '주일 2부', abs: true, why: '' }, { name: '새봄', date: '2026-12-06', svc: '주일 2부', abs: true, why: '' }];
+  const base = { present, extra: [], absent, date: D, k: 'sun2', svc: '주일 2부', out: {}, visits: {}, dept: n => ({ 가온: '장년부' })[n] || '', arch: new Set() };
+  const nm = a => a.map(x => x.name);
+  const any = A.repModel(Object.assign({ cfg: {} }, base)), svc = A.repModel(Object.assign({ cfg: { v: 2, who: 'svc' } }, base)), old = A.repModel(Object.assign({ cfg: { min: 2, who: 'svc', win: 8 } }, base));
+  sc.eq('(80) repModel — 기본(어느 예배든 · 1번): 다른 예배만 오던 분도 · 이 예배만: 그 예배에 온 분만 · 다른 날 다른 예배는 other',
+    [nm(any.today), nm(any.long), any.who, nm(svc.today), nm(svc.long), svc.who, nm(any.other)], [['가온', '나래', '다솜'], ['새봄'], 'any', ['가온', '다솜'], ['새봄'], 'svc', ['라온']]);
+  sc.eq('(80) repModel — 화면에서만 바꾼 대상(o.who)이 기준값보다 먼저 · 1221-2 에 저장한 값(v 없음)은 새 기본(1번 · 어느 예배든)', [nm(A.repModel(Object.assign({ cfg: {}, who: 'svc' }, base)).today), old.who, old.cfg.min, old.cfg.win, A.repCfg({ v: 2, min: 3, who: 'svc' }).min, A.repCfg({ v: 2, who: 'x' }).who], [['가온', '다솜'], 'any', 1, 8, 3, 'any']);
+  sc.eq('(80) repModel — 최근 12주 표시(오래된 → 이번 주 · 1 출석 · 2 결석 줄 · 0 없음) · 온 횟수', [any.today.find(x => x.name === '가온').hist, any.today.find(x => x.name === '가온').n, any.long[0].hist], ['000000000112', 2, '000000010200']);
+  const p = A.repPayload(any, new Set(['다솜']));
+  sc.eq('(80) repPayload — v1 꼴 · 이번에만 뺀 분은 빼고 숫자만(hidden) · 뺀 이유 글 없음', [p.v, J(p.rules), J(p.count), J(p.today.map(x => [x.name, x.group, x.seen, x.of, x.last])), J(p.weeks.map(x => [x.name, x.weeks])), J(p.first), p.hidden, JSON.stringify(p).includes('why')],
+    [1, { seen: 1, of: 8, wkMin: 3, wkMax: 12 }, { present: 1, prev: 1 }, [['가온', '장년부', 2, 8, '2026-12-13'], ['나래', '', 1, 8, '2026-12-13']], [['새봄', 4]], [{ name: '마루', group: '' }], 1, false]);
+  const p2 = A.repPayload(Object.assign({}, any, { cnt: { n: 3, prev: null }, excl: [{ name: '아라' }], long: [{ name: '오래', w: 13, last: '', hist: '' }] }));
+  sc.eq('(80) repPayload — 지난번 없으면 prev 빼기 · 12주 넘으면 weeks 에 안 넣음 · 보고에서 뺀 분 수', [J(p2.count), p2.weeks.length, p2.hidden], [{ present: 3 }, 0, 1]);
+  sc.eq('(80) flowSvcOf · flowKeyOk — 출석 한꺼번에 예배 글 그대로 · 날짜만은 안 올림 · 열쇠 모양', [A.flowSvcOf('sun'), A.flowSvcOf('sun1'), A.flowSvcOf('fri'), A.flowSvcOf('date'), A.flowKeyOk('tlcatt_' + 'a1B2'.repeat(12)), A.flowKeyOk(' tlcatt_abc '), A.flowKeyOk('abc'), A.flowKeyOk(null)], ['주일 오전', '1부', '금요', '', true, false, false, false]);
+  const rows = [{ id: 'n1', report_date: '2026-12-20', service: '주일 오전', person: '가온', kind: 'reason', body: '출장', author_name: '교역자 갑', created_at: '2026-12-20T03:00:00Z' },
+    { id: 'n2', report_date: '2026-12-20', service: '주일 오전', person: '다솜', kind: 'present', seen_service: '3부', body: '로비', author_email: 'x@y', created_at: '2026-12-20T02:00:00Z' },
+    { id: 'n3', report_date: '2026-12-20', service: '주일 오전', person: '나래', kind: 'reason', body: '지움', created_at: '2026-12-20T01:00:00Z', deleted: true }];
+  const pend = A.flowNotesMerge([], rows);
+  sc.eq('(80) flowNotesMerge — 지운 것 빼고 오래된 순 · 다시 받으면 시트에 들어간 것은 빠짐', [pend.map(n => n.id), pend[1].who, pend[0].kind, A.flowNotesMerge(pend, [{ id: 'n2', resolved_at: '2026-12-20T05:00:00Z' }]).map(n => n.id)], [['n2', 'n1'], '교역자 갑', 'present', ['n1']]);
+  sc.eq('(80) flowSinceOf — 남은 소식이 있으면 가장 오래된 것 1초 앞부터 · 없으면 마지막 시각 · 처음엔 null', [A.flowSinceOf(pend, '2026-12-20T03:00:00Z'), A.flowSinceOf([], '2026-12-20T03:00:00Z'), A.flowSinceOf([], null)], ['2026-12-20T01:59:59.000Z', '2026-12-20T03:00:00Z', null]);
+  sc.eq('(80) flowPresentRow — 주일 오전은 그대로 · 몇 부 · 어디서 · 적은 분은 메모 · 금요는 출석 선택지 이름', [J(A.flowPresentRow(pend[0], [])), A.flowPresentRow({ person: '라온', date: D, svc: '금요', seen: '', body: '', who: '' }, ['금요 기도회']).svc],
+    [{ name: '다솜', date: D, svc: '주일 오전', memo: '3부 · 로비 (플로우 · x@y)' }, '금요 기도회']);
+  sc.eq('(80) 앱 — 결석 보고 화면 대상 두 칸(이번만) · 기준 화면 처음 볼 대상(계정 absRep) · 1번 = 한 번이라도',
+    [/data-act="arwho" data-v="svc"/.test(UI), /data-act="arwho" data-v="any"/.test(UI), /data-act="arwhod"/.test(UI), /L\.who = v === 'svc'/.test(UI), /arCfgSave\(\{ who:/.test(UI), /1번 = 한 번이라도 온 분/.test(UI), /who: L\.who \}\)/.test(UI)], [true, true, true, true, true, true, true]);
+  sc.eq('(80) 앱 — 찾기 칸에 글이 있으면 ESC = 그 칸 ×(출석 사람 찾기 · 출석 한꺼번에 · 자리 보기) · 비었으면 예전처럼 닫기',
+    [/fe\.id === 'q' \? '\[data-act="qclear"\]'/.test(UI), /'bkq' \? '\[data-act="bkclr"\]'/.test(UI), /'seatq' \? '\[data-act="seatqx"\]'/.test(UI), UI.indexOf('xb.click(); return;') < UI.indexOf('if (S.newBox) { S.newBox = false;')], [true, true, true, true]);
+  sc.eq('(80) 앱 — 연결 열쇠는 이 기기 localStorage 에만(계정 문서 · CFG_FIELDS ✗) · 공개용 키만 머리에 · 복사 · 빼기 · 이유 바뀔 때 뒤에서 올림 · 실패는 다시',
+    [/localStorage\.setItem\(FLOW_KEY, v\)/.test(UI), A.CFG_FIELDS.some(f => /flow/i.test(f)), /saveCfg\(\{[^}]*flow/i.test(UI), /apikey: FLOW_PUB, Authorization: 'Bearer ' \+ FLOW_PUB/.test(UI), /arCopy\(L\._text\); L\._pub = true; flowPublishSoon\(L, 0\)/.test(UI), (UI.match(/flowPublishSoon\(/g) || []).length >= 5, /2000 \* Math\.pow\(2, n\)/.test(UI), /tlcatt_[A-Za-z0-9]{40}/.test(HTML)],
+    [true, false, false, true, true, true, true, false]);
+  sc.eq('(80) 앱 — 교역자 소식: 결석 보고 화면 묶음 · 사유는 결석 줄 결석 사유(이미 있으면 묻기) · 출석으로 바꿈은 결석 줄 지우고 출석 줄 · 그 뒤 시트에 들어감 표시',
+    [/교역자 소식 ' \+ FLOW\.notes\.length \+ '건/.test(UI), /attWriteEdit\(ab, Object\.assign\(\{\}, ab, \{ why \}\)\)/.test(UI), /confirm\(n\.person \+ ' 님 ' \+ md\(n\.date\) \+ ' 결석 사유가 이미 있습니다/.test(UI), /const d = await attDelete\(ab\);/.test(UI), /flow_att_notes_resolve/.test(UI), /플로우에서 새 열쇠를 받아 다시 붙여 주세요/.test(UI)], [true, true, true, true, true, true]);
 }
 
 // ── (66) 1206-D 2-3 C 연락해 볼 분 — 결석 기록 + 안 보이는 분 한 목록(사유 모름이 위) · 통계. 출석 셈에는 결석을 섞지 않는다(이름은 지어낸 것) ──
@@ -2212,12 +2250,12 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(79) repOutParse — 보고 제외 칸이 찬 줄만 · 날짜 꼴', [Object.keys(out).sort(), out['새봄'].why, out['누리'].until, out['새봄'].row], [['누리', '새봄', '아라', '지남'].sort(), '군대', '2027-08-31', 2]);
   sc.eq('(79) repOutOn — 모든 예배 · 그 예배만 · 기한 지나면 풀림', [A.repOutOn(out['새봄'], '주일 3부', D), A.repOutOn(out['아라'], '주일 2부', D), A.repOutOn(out['아라'], '주일1부', D), A.repOutOn(out['지남'], '주일 2부', D), A.repOutOn(null, '주일 2부', D)], [true, false, true, false, false]);
   const dept = { 가온: '장년부', 별: '장년부', 마루: '장년부', 나래: '청년부', 아라: '청년부', 자람: '청년부' };
-  const m = A.repModel({ present, extra, absent, date: D, k: 'sun2', svc: '주일 2부', cfg: {}, out, visits: { 차오름: ['2026-11-15'] }, dept: n => dept[n] || '', arch: new Set(['옛날']) });
+  const m = A.repModel({ present, extra, absent, date: D, k: 'sun2', svc: '주일 2부', cfg: { v: 2, min: 2, who: 'svc' }, out, visits: { 차오름: ['2026-11-15'] }, dept: n => dept[n] || '', arch: new Set(['옛날']) });   // 1221-4 기본은 1번 · 어느 예배든 — 여기서는 1221-2 기준(2번 · 이 예배)
   const nm = a => a.map(x => x.name);
   sc.eq('(79) repModel — 오늘 안 보인 분 · 몇 주째 · 다른 예배(부산 포함) · 뺀 분 · 다시 오신 분', [nm(m.today), nm(m.long), m.long[0].w, nm(m.other), nm(m.excl), nm(m.back)], [['가온', '별', '아라'], ['나래'], 3, ['다솜', '하늘'], ['새봄'], ['누리']]);
   sc.eq('(79) repModel — 8주 중 2번 미만 · 12주 넘음 · 보관된 분은 빠짐 · 결석 사유', [nm(m.today.concat(m.long)).some(n => ['라온', '바다', '옛날'].includes(n)), m.today.find(x => x.name === '별').why, m.today.find(x => x.name === '별').abs], [false, '출장', true]);
   sc.eq('(79) repModel — 인원 · 지난번 · 부서별 · 처음 · 오랜만 · 심방 뒤 · 심방 살펴볼 분', [m.cnt.n, m.cnt.prev, m.cnt.prevDate, J(m.depts), nm(m.nw), J(m.ret), nm(m.care), J(m.need)],
-    [4, 9, '2026-12-13', { 장년부: 1, 청년부: 1, '': 2 }, ['자람'], [{ name: '차오름', w: 10 }], ['차오름'], [{ name: '나래', w: 3 }]]);
+    [4, 9, '2026-12-13', { 장년부: 1, 청년부: 1, '': 2 }, ['자람'], [{ name: '차오름', dept: '', w: 10 }], ['차오름'], [{ name: '나래', w: 3 }]]);
   const o = { order: ['장년부', '청년부'], label: '주일 2부', today: D };
   sc.eq('(79) repText — 목록형(기본) · HB 예시 꼴: 부서별 오늘 안 보인 분 + 몇 주째', A.repText(m, o),
     '[12/20 주일 2부 출석 보고]\n출석 4명 (지난번 9명보다 5명 적음)\n장년부 1 · 청년부 1 · 그 밖 2\n\n오늘 안 보인 분\n· 장년부: 가온, 별\n· 청년부: 아라\n\n몇 주째 안 보인 분\n· 청년부: 나래(3주)\n\n반가운 소식\n· 처음 오신 분: 자람(청년부)\n· 오랜만에 오신 분: 차오름(10주 만)');
@@ -2226,7 +2264,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(79) repText — 다른 날이면 날짜 · 모두 오셨으면 한 줄 · 심방 소식 켬', [A.repText(m, Object.assign({}, o, { today: '2026-12-21' })).split('\n')[4], A.repText(Object.assign({}, m, { today: [], long: [] }), o).split('\n')[4], A.repText(m, Object.assign({}, o, { on: { care: true, need: true } })).split('\n').slice(-3)],
     ['12/20 안 보인 분', '안 보인 분이 없습니다.', ['· 심방 뒤 다시 나오신 분: 차오름', '', '심방 살펴볼 분: 나래(3주째)']]);
   const c = A.repCfg({ win: 99, min: 0, near: 3, far: 2, gap: 'x', fmt: 'sent', on: { why: true, cnt: 'yes' } });
-  sc.eq('(79) repCfg — 범위 밖 · 틀린 값은 기본값 · 몇 주째는 오늘 기준보다 커야', [c.win, c.min, c.near, c.far, c.gap, c.fmt, c.on.why, c.on.cnt, c.on.care], [8, 2, 3, 12, 4, 'sent', true, true, false]);
+  sc.eq('(79) repCfg — 범위 밖 · 틀린 값은 기본값 · 몇 주째는 오늘 기준보다 커야', [c.win, c.min, c.near, c.far, c.gap, c.fmt, c.on.why, c.on.cnt, c.on.care], [8, 1, 3, 12, 4, 'sent', true, true, false]);
   const V = [['성도ID', '이름', '구분'], ['P1', '새봄', '청년부']];
   const p1 = A.repOutPlan(V, { name: '새봄', scope: '모든 예배', why: '군대', memo: '', until: '2028-10-31', since: D }, 1, 0.5);
   sc.eq('(79) repOutPlan — 칸이 없으면 오른쪽 끝에 머리글만 · 그분 줄 칸만', [J(p1.head), J(p1.set.map(x => [x.row, x.col, x.value])), p1.add.length],
