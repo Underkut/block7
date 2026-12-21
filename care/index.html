@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1221-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1221-3 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1285,7 +1285,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1221-2';
+const APP_VERSION = 'v. 26-1221-3';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5670,7 +5670,8 @@ const PA_SORTS = [['recent', '최근 출석순'], ['absent', '최근 결석순']
 function peopleAttList(t) {   // 출석 기록이 한 번이라도 있는 분(숨긴 분 빼고) — 결석 줄은 AB() 로만(출석 셈에 안 섞음)
   const fo = ATTO().from || [], seen = new Set(), ab = {}; AB().forEach(a => { const k = nameKey(a.name); if (k && a.date) (ab[k] || (ab[k] = [])).push(a); });
   const out = [];
-  AT().forEach(a => { const k = nameKey(a.name); if (!k || seen.has(k) || isGone(a.name)) return; seen.add(k);
+  AT().forEach(a => { const k = nameKey(a.name); if (!k || seen.has(k) || isGone(a.name) || isArch(a.name)) return; seen.add(k);   // 1221-3 보관 기준 앞 기록뿐인 분은 성도 → 출석 명단 · 찾기에도 없음(Codex #1517)
+   
     const st = attSearchStats(AT(), a.name, t, fo), mine = (ab[k] || []).slice().sort((x, y) => y.date.localeCompare(x.date));
     st.abW = st.weeks.map(w => mine.some(x => x.date >= w && x.date < ymdAdd(w, 7)));
     out.push({ name: a.name, roles: rolesOf(a.name), st, abs: mine, lastAbs: mine[0] || null, last: st.last ? st.last.date : '' }); });

@@ -2187,6 +2187,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(78) 앱 — 찾기 · 후보(attNames · 심방 이름 후보 · @ 후보 · 연결 후보)는 보관된 분을 빼고, 아는 이름 판단은 attNamesAll',
     [/function attNames\(\) \{ return attNamesAll\(\)\.filter\(n => !isArch\(n\)\); \}/.test(UI), /allCands\(\)\.filter\(c => !have\.has\(nameKey\(c\.name\)\) && !isArch\(c\.name\)/.test(UI), /isGone\(n\) \|\| isArch\(n\)/.test(UI), /allCands\(\)\.filter\(c => !isArch\(c\.name\) && nameKey/.test(UI), /function knownNames\(\) \{ return attNamesAll\(\)/.test(UI), /srchPeople\(attNames\(\)/.test(UI)],
     [true, true, true, true, true, true]);
+  sc.eq('(78) 1221-3 성도 → 출석 명단(peopleAttList)도 보관된 분을 뺀다', /isGone\(a\.name\) \|\| isArch\(a\.name\)\) return; seen\.add\(k\);/.test(UI), true);
   sc.eq('(78) 설정 · 목록 · 개인 페이지에 \'보관 기록 함께 보기\' 가 없다', [/보관 기록 함께 보기<\/span>/.test(UI), /data-act="arch"/.test(UI)], [false, false]);
   sc.eq('(78) 자리 보기 — 찾기 칸 × (seatqx · 자판 유지 TAP_PICK) · 자리 이름은 카드 맨 위',
     [/data-act="seatqx" aria-label="찾기 지우기"/.test(UI), /if \(a === 'seatqx'\)/.test(UI), /const TAP_PICK = [^\n]*\[data-act="seatqx"\]/.test(UI), /\.svb \.in\{[^}]*justify-content:flex-start/.test(HTML)],
