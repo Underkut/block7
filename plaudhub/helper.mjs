@@ -28,7 +28,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // h. 26-1212-3 — (1212) 비심방 답 꼴(템플릿 02~09 에서 온 지침)
 // h. 26-1212-4 — (1212) 템플릿 10~15 도 비심방 답 꼴(판단 덩어리 guideKind 가 '[목적]' 첫 줄이면 다음 줄까지 봄) — 판단 덩어리만 새로
 // h. 26-1212-5 — (1212 Codex 리뷰) 알림을 녹음별 줄(chainBy)로 — new → wait → get 이 뒤바뀌지 않게
-export const HELPER_VERSION = 'h. 26-1220-1';
+export const HELPER_VERSION = 'h. 26-1221-1';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -472,7 +472,8 @@ async function stt(J, m, wav, outBase, secs, fb) {
   if (PH.isQwen(m)) {
     try { return await sttQwen(J, m, wav, outBase, secs); }
     catch (e) { if (J.stop || !fb || PH.isQwen(fb) || !modelOk(fb)) throw e;
-      log('Qwen3 실패 — 기본 모델로 다시', J.id, PH.clean(e.message, 80)); }
+      log('Qwen3 실패 — 기본 모델로 다시', J.id, PH.clean(e.message, 80));
+      return stt(J, fb, wav, outBase, secs); }
   } else if (!modelOk(m)) {
     if (!fb || fb.id === m.id || !modelUsable(fb)) throw new Fail('전사 모델이 아직 설치 안 됨 (' + m.label + ')');
     log('키워드 모델 미설치 — 기본 모델로', J.id, m.id);

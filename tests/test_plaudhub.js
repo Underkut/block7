@@ -965,7 +965,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㊳ 도우미: 비심방이면 심방 규격(pkValidate · 불러오기)을 안 쓰고 plainCheck · kind 를 잠근 초안에 적음', [/const plain = PH\.guideKind\(guide\) === 'plain'/.test(dO), /plain \? null : st\.CARE/.test(dO), /plain \? PH\.plainCheck\(p\.md\) : care\.pkValidate\(p\.packet\)/.test(dO), /kind: plain \? 'plain' : 'care'/.test(dO)], [true, true, true, true]);
   const dA = /async function drApprove[\s\S]*?\n}\n/.exec(HTML)[0];
   sc.eq('㊳ 계기판: 비심방 초안은 승인 단추 없음 · 승인 함수도 시트 앞에서 막음 · 이유 글', [/D\.kind !== 'plain' \? '<button class="btn" data-act="drok"/.test(HTML), dA.indexOf("D.kind === 'plain'") > 0 && dA.indexOf("D.kind === 'plain'") < dA.indexOf('gToken()'), /심방 기록이 아닌 요약\(템플릿 답 꼴\)이라 심방 노트 대기함에는 보내지 않습니다/.test(HTML)], [true, true, true]);
-  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1220-1)', A.HELPER_LATEST, 'h. 26-1220-1');
+  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 26-1221-1)', A.HELPER_LATEST, 'h. 26-1221-1');
 }
 // ㊴ (1212) 템플릿 10~15 — 15종 · 이름 번호 · 10~15 도 비심방 · '[목적]' 첫 줄 표지 · 직접 쓴 지침은 그대로 심방
 {
@@ -1022,7 +1022,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   await Promise.all([send('new', 'r1', 40), send('wait', 'r1', 1), send('get', 'r1', 1), send('get', 'r2', 1)]);
   sc.eq('㊶ 같은 녹음은 new → wait → get 차례 · 다른 녹음은 먼저 갈 수 있음', [out.filter(x => /r1/.test(x)).join(), out.indexOf('get:r2') < out.indexOf('new:r1')], ['new:r1,wait:r1,get:r1', true]);
   const hp = require('fs').readFileSync(require('path').join(__dirname, '..', 'plaudhub', 'helper.mjs'), 'utf8'), ix = require('fs').readFileSync(require('path').join(__dirname, '..', 'plaudhub', 'index.html'), 'utf8');
-  sc.eq('㊶ 배선 — 도우미 pushSend 가 녹음별 줄 · 계기판 kwTplSet 이 줄 · 도우미 판 올림', [/PH\.chainBy\(pushQ, id,/.test(hp), /Promise\.resolve\(p\)\.then/.test(hp), /chainBy\(KWQ, 'tpl'/.test(ix), /HELPER_VERSION = 'h\. 26-1220-1'/.test(hp) && /HELPER_LATEST = 'h\. 26-1220-1'/.test(ix)], [true, false, true, true]);
+  sc.eq('㊶ 배선 — 도우미 pushSend 가 녹음별 줄 · 계기판 kwTplSet 이 줄 · 도우미 판 올림', [/PH\.chainBy\(pushQ, id,/.test(hp), /Promise\.resolve\(p\)\.then/.test(hp), /chainBy\(KWQ, 'tpl'/.test(ix), /HELPER_VERSION = 'h\. 26-1221-1'/.test(hp) && /HELPER_LATEST = 'h\. 26-1221-1'/.test(ix)], [true, false, true, true]);
 }
 
 // ㊷ (1220) 전사 모델 업그레이드 — BuzzASR · Qwen3 추가 · 키워드별 모델(km) · Qwen 도우미 경로/폴백
@@ -1056,6 +1056,17 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
     [/PH\.modelFor\(rec\.n, settings\)/.test(hp), /Qwen3 실패 — 기본 모델로 다시/.test(hp), /키워드 모델 미설치 — 기본 모델로/.test(hp),
      /installQwen/.test(hp) && /mlx-audio/.test(hp) && /snapshot_download/.test(hp) && /HF_HOME: QWEN_HF\(\)/.test(hp),
      /runP\('qwen'[\s\S]{0,200}nice: P\.nice, bg: P\.bg/.test(hp), /J\.usedModel/.test(hp)], [true, true, true, true, true, true]);
+}
+// ㊸ (1221) Codex 리뷰 3건 — Qwen 폴백이 실제로 기본 모델 재호출 · km 삭제가 merge 에 안 되살아남 · 설치 명령 표시=실행
+{
+  const hp = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8');
+  const ix = fs.readFileSync(path.join(ROOT, 'plaudhub', 'index.html'), 'utf8');
+  sc.eq('㊸ Qwen 실패 시 기본 모델로 다시 부름(whisper 경로로 그냥 내려가지 않음)',
+    /Qwen3 실패 — 기본 모델로 다시[\s\S]{0,160}return stt\(J, fb, wav, outBase, secs\)/.test(hp), true);
+  sc.eq('㊸ km 저장은 update 로 통째 교체(지운 연결이 merge 로 되살아나지 않음)',
+    /if \(patch\.km\) await base\(\)\.update\(patch\)/.test(ix), true);
+  sc.eq('㊸ Qwen 설치 명령 표시가 실제 실행과 같음(-U · snapshot_download)',
+    [A.INSTALLS.qwen.argv.includes('-U'), A.INSTALLS.qwen.argv.some(a => /snapshot_download/.test(a))], [true, true]);
 }
 
 sc.done();

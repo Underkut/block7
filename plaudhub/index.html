@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1220-1 -->
+<!-- PLAUDHUB v. 26-1221-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -221,9 +221,9 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1220-1";
+const APP_VERSION = "v. 26-1221-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1220-1';
+const HELPER_LATEST = 'h. 26-1221-1';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -275,7 +275,7 @@ const INSTALLS = {
   whisper: { title: 'whisper.cpp', argv: ['brew', 'install', 'whisper-cpp'], where: 'Homebrew 폴더 (/opt/homebrew)', size: '약 20MB', mins: 5 },
   plaud: { title: 'PLAUD CLI', argv: ['npm', 'install', '-g', '@plaud-ai/cli', '--prefix', '~/.npm-global'], where: '내 폴더의 .npm-global (sudo 없이)', size: '약 30MB', mins: 3 },
   model: { title: '전사 모델', argv: ['curl', '-fL', '--retry', '2', '-o', '~/Library/Application Support/plaudhub/models/(파일)', '(모델 주소)'], where: '~/Library/Application Support/plaudhub/models', size: '(고른 모델)', mins: 15 },
-  qwen: { title: 'Qwen3 설치', argv: ['python3', '-m', 'venv', '~/Library/Application Support/plaudhub/qwen-venv', '&&', '~/Library/Application Support/plaudhub/qwen-venv/bin/pip', 'install', 'mlx-audio'], where: '~/Library/Application Support/plaudhub/qwen-venv · qwen-hf (모델 캐시)', size: '약 2GB (엔진 + 모델)', mins: 20 },
+  qwen: { title: 'Qwen3 설치', argv: ['python3', '-m', 'venv', '~/Library/Application Support/plaudhub/qwen-venv', '&&', '~/Library/Application Support/plaudhub/qwen-venv/bin/python', '-m', 'pip', 'install', '-U', 'mlx-audio', '&&', '~/Library/Application Support/plaudhub/qwen-venv/bin/python', '-c', 'snapshot_download(mlx-community/Qwen3-ASR-1.7B-8bit)'], where: '~/Library/Application Support/plaudhub/qwen-venv · qwen-hf (모델 캐시)', size: '약 2GB (엔진 + 모델)', mins: 20 },
   login: { title: 'PLAUD 로그인', argv: ['plaud', 'login'], where: '그 Mac 의 기본 브라우저(크롬)에 PLAUD 로그인 창이 열립니다', size: '-', mins: 5 },
   update: { title: '도우미 새로 받기', argv: ['curl', SITE + 'helper.mjs'], where: '~/Library/Application Support/plaudhub', size: '약 40KB', mins: 1 },
   refresh: { title: '녹음 목록 다시 읽기', argv: ['plaud', 'recent'], where: '-', size: '-', mins: 2 },
@@ -1534,7 +1534,7 @@ async function saveSettings(patch) {
   if (patch.res) next.res = Object.assign({}, raw.res || {}, patch.res);   // (1128 ④) Mac 마다 — 다른 Mac 값은 그대로(계정에도 merge)
   S.settings = next; render(); renderPane();
   if (DEMO) return true;
-  try { await base().set(patch, { merge: true }); return true; }
+  try { if (patch.km) await base().update(patch).catch(e => { if (/not-found/i.test(e.code || '')) return base().set(patch, { merge: true }); throw e; }); else await base().set(patch, { merge: true }); return true; }   // (1221) km 은 merge 로 쓰면 지운 연결이 서버에 남아 되살아남 — update 로 통째 교체
   catch (e) { toast(/permission/i.test(e.code || e.message || '') ? '저장하지 못했습니다\n' + RULES_OLD + ' (docs/plaudhub/firestore-rules.md)' : '저장하지 못했습니다\n' + (e.message || '')); return false; }
 }
 function setRes(mac, k) { const r = RES.find(x => x.k === k); if (!r || resOf(S.settings, mac) === k) return;
