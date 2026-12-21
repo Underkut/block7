@@ -1879,6 +1879,12 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     { id: 'n3', report_date: '2026-12-20', service: '주일 오전', person: '나래', kind: 'reason', body: '지움', created_at: '2026-12-20T01:00:00Z', deleted: true }];
   const pend = A.flowNotesMerge([], rows);
   sc.eq('(80) flowNotesMerge — 지운 것 빼고 오래된 순 · 다시 받으면 시트에 들어간 것은 빠짐', [pend.map(n => n.id), pend[1].who, pend[0].kind, A.flowNotesMerge(pend, [{ id: 'n2', resolved_at: '2026-12-20T05:00:00Z' }]).map(n => n.id)], [['n2', 'n1'], '교역자 갑', 'present', ['n1']]);
+  const keep = A.flowNotesMerge(pend.map(n => n.id === 'n1' ? Object.assign({}, n, { inSheet: true }) : n), rows);
+  sc.eq('(80) 1221-5 flowNotesMerge — 다시 받아도 시트에 넣은 표시(inSheet)는 그대로(Codex #1520)', [keep.find(n => n.id === 'n1').inSheet, keep.find(n => n.id === 'n2').inSheet], [true, false]);
+  const ret = [r('누리', '2026-11-01'), r('누리', D), r('도담', '2026-11-01'), r('도담', D), r('새얼', D)];
+  const xo = A.repOutParse([['이름', '보고 제외'], ['누리', '모든 예배'], ['새얼', '모든 예배']]);
+  const mr = A.repModel(Object.assign({}, base, { present: ret, absent: [], cfg: {}, out: xo })), pr = A.repPayload(mr);
+  sc.eq('(80) 1221-5 보고에서 뺀 분은 오랜만 · 처음 오신 분 목록과 플로우에도 이름 ✗(다시 오신 분에만)', [mr.ret.map(x => x.name), mr.nw.map(x => x.name), mr.back.map(x => x.name).sort(), JSON.stringify(pr).includes('누리') || JSON.stringify(pr).includes('새얼')], [['도담'], [], ['누리', '새얼'], false]);
   sc.eq('(80) flowSinceOf — 남은 소식이 있으면 가장 오래된 것 1초 앞부터 · 없으면 마지막 시각 · 처음엔 null', [A.flowSinceOf(pend, '2026-12-20T03:00:00Z'), A.flowSinceOf([], '2026-12-20T03:00:00Z'), A.flowSinceOf([], null)], ['2026-12-20T01:59:59.000Z', '2026-12-20T03:00:00Z', null]);
   sc.eq('(80) flowPresentRow — 주일 오전은 그대로 · 몇 부 · 어디서 · 적은 분은 메모 · 금요는 출석 선택지 이름', [J(A.flowPresentRow(pend[0], [])), A.flowPresentRow({ person: '라온', date: D, svc: '금요', seen: '', body: '', who: '' }, ['금요 기도회']).svc],
     [{ name: '다솜', date: D, svc: '주일 오전', memo: '3부 · 로비 (플로우 · x@y)' }, '금요 기도회']);

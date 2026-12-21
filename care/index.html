@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1221-4 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1221-5 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1286,7 +1286,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1221-4';
+const APP_VERSION = 'v. 26-1221-5';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3569,6 +3569,7 @@ function repModel(o) {
   let pd = ''; P.forEach(a => { if (a.date < d && bulkHit(a.svc, k) && a.date > pd) pd = a.date; });
   if (pd) { const s = new Set(); P.forEach(a => { if (a.date === pd && bulkHit(a.svc, k)) s.add(nameKey(a.name)); }); m.cnt.prev = s.size; m.cnt.prevDate = pd; }
   todayKeys.forEach(key => { const p = by[key], dp = dept(p.name) || ''; m.depts[dp] = (m.depts[dp] || 0) + 1;
+    if (repOutOn(out[key], svc, d)) return;   // 1221-5 보고에서 뺀 분은 반가운 소식(처음 · 오랜만 · 심방 뒤)에도 이름을 안 낸다 — '다시 오신 분'(앱 안)에만 · 플로우에도 숫자만(Codex #1520)
     const la = lastOf(p.any);
     if (!la) { m.nw.push({ name: p.name, dept: dp }); return; }
     const gd = daysBetween(la, d);
@@ -3638,7 +3639,7 @@ function repPayload(m, drop) {
 // 교역자 소식 — 받은 줄을 남은 것(pending)에 합친다. 지운 것 · 시트에 들어간 것은 뺀다. 오래된 순
 function flowNotesMerge(pending, rows) {
   const by = new Map(); (pending || []).forEach(n => by.set(n.id, n));
-  (rows || []).forEach(r => { if (!r || !r.id) return; if (r.deleted || r.resolved_at) by.delete(r.id); else by.set(r.id, { id: r.id, date: repYmd(r.report_date) || norm(r.report_date), svc: norm(r.service), person: norm(r.person), kind: r.kind === 'present' ? 'present' : 'reason', body: norm(r.body), seen: norm(r.seen_service), who: norm(r.author_name) || norm(r.author_email), at: norm(r.created_at) }); });
+  (rows || []).forEach(r => { if (!r || !r.id) return; if (r.deleted || r.resolved_at) by.delete(r.id); else by.set(r.id, { inSheet: !!(by.get(r.id) || {}).inSheet, id: r.id, date: repYmd(r.report_date) || norm(r.report_date), svc: norm(r.service), person: norm(r.person), kind: r.kind === 'present' ? 'present' : 'reason', body: norm(r.body), seen: norm(r.seen_service), who: norm(r.author_name) || norm(r.author_email), at: norm(r.created_at) }); });
   return Array.from(by.values()).sort((a, b) => (a.at < b.at ? -1 : a.at > b.at ? 1 : 0));
 }
 // 다음에 이어 받을 시각 — 남은 소식이 있으면 가장 오래된 것 바로 앞부터(지움 · 처리 여부를 다시 확인), 없으면 마지막 받은 시각
