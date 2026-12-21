@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1221-8 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1221-9 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -397,6 +397,7 @@ body.dragging{cursor:grabbing}
 .whs{align-self:center;position:relative;font-size:17px;color:var(--tx2)}
 .pills .opt .otm{display:inline;font-size:10.5px;opacity:.6;margin-left:5px;font-variant-numeric:tabular-nums}
 .pills .opt.pfh{display:none}
+.pills .opt.rdiv{display:inline-flex;gap:3px;align-items:center;justify-content:center;min-width:34px;padding:0 10px;background:transparent;border:1px dashed var(--tx3);color:var(--tx3);touch-action:none}.pills .opt.rdiv i{width:2px;height:16px;border-radius:1px;background:currentColor}.pills .opt.rdiv.lift{color:var(--ac);border-color:var(--ac)}.rtabs .rmore{border:1px dashed var(--tx3);background:transparent}
 .pills .opt.pft{border-style:dashed;color:var(--tx3);display:inline-flex;align-items:center;gap:2px}.pills .opt.pft .tv-chev{width:12px;height:12px}.pills .opt.pft[aria-expanded="true"] .tv-chev{transform:rotate(180deg)}
 .omenu .t{padding:10px 12px 8px;font-size:13px;color:var(--tx2)}.omenu button{padding:13px 12px;text-align:left;border-radius:10px;font-size:15px}.omenu button:hover{background:var(--s1)}.omenu .danger{color:var(--warn)}
 .attsum{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;margin:2px 0 12px;border-radius:14px;background:var(--s1);border:1px solid var(--line);text-align:left}
@@ -497,7 +498,7 @@ body.dragging{cursor:grabbing}
 .arks{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 10px}.arks button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line2);font-size:13px;color:var(--tx2)}.arks button[aria-pressed="true"]{background:var(--ac-f,var(--ac));border-color:transparent;color:var(--on-ac,#fff)}
 .seg,.arseg{position:relative}.seg>button,.arseg>button{position:relative;z-index:1}.seg-glide{position:absolute;z-index:0;pointer-events:none;will-change:transform}.seg-anim>button[aria-pressed="true"]{background:transparent!important;box-shadow:none!important}
 /* 1221-8 결석 사유 창 · 성도 여럿 고르기 */
-.arwmore{display:flex;flex-direction:column;gap:4px;margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}.arwmore button{text-align:left;font-size:13.5px;color:var(--ac);padding:8px 0}.arwmore button+button{color:var(--tx2)}
+.arwmore{display:flex;flex-direction:column;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.arwmore button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:48px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--s2);font-size:14px;color:var(--tx);text-align:left}.arwmore button small{font-size:11.5px;color:var(--tx3)}.arwmore button.out{border-color:var(--ac);color:var(--ac)}.arwmore button:active{opacity:.7}
 .ptg{align-items:center}.ptg .pselgo{margin-right:auto;font-size:13px;color:var(--ac);padding:4px 2px}
 .pselbar{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:3;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;background:var(--paper);border-bottom:1px solid var(--line)}.pselbar b{font-size:14px}.pselbar button{font-size:13px;color:var(--ac);padding:4px 2px}.pselbar button:first-child{color:var(--tx2)}
 .psg{display:flex;align-items:center;justify-content:space-between;padding:10px 2px 2px;font-size:12px}.psg b{color:var(--ac);font-size:13px}.psg button{font-size:12px;color:var(--ac);padding:2px}
@@ -1303,7 +1304,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1221-8';
+const APP_VERSION = 'v. 26-1221-9';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5080,6 +5081,10 @@ async function attrHide(title, val) {
 }
 // 1122-K K2 구분 · 태그 · 할 일 알약 순서 — 폼 선택지 차례 + 속성 탭 '순서' 칸. 화면 먼저, 실패하면 예전 차례로
 async function attrReorder(k, order) {
+  if (k === 'roles' && order.includes(ROLE_DIV)) {   // 칸막이 위치는 이 기기에, 알약 순서만 폼 · 시트로
+    const i = order.indexOf(ROLE_DIV); order = order.filter(x => x !== ROLE_DIV); save({ roleDiv: order[i] || '' });
+    const t0 = attrOrderPlan((DATA.opts || {}).roles || [], order); if (!t0) { render(); toast('칸막이를 옮겼습니다\n그 뒤 알약은 성도 페이지 \'더보기\' 뒤에 나옵니다', 2200); return; }
+  }
   const title = ATTR_KEY[k]; if (!title || !dataOk(true)) return;
   const before = JSON.stringify(DATA.opts || null), cur = ((DATA.opts || {})[k] || []), local = attrOrderPlan(cur, order);
   if (!local) { render(); return; }
@@ -5499,7 +5504,7 @@ function head(title, left, right) {
 }
 function nav() {
   const f = S.view === 'plan' ? '<button class="fab" data-act="addplan">' + IC.plus + '계획</button>' : S.view === 'attend' ? '<button class="fab round" data-act="attadd" aria-label="출석했어요">' + IC.plus + '</button>' : S.view === 'list' ? '<button class="fab round" data-act="addrec" aria-label="심방했어요">' + IC.plus + '</button>' : '<button class="fab round" data-act="newbox" aria-label="새로 적기">' + IC.plus + '</button>';   // 1115-5 2 심방 · 출석 · 계획 밖에서는 + 가 NEW 상자(심방 입력 · 출석 입력)를 연다
-  return f + '<nav class="ph-nav">' + TABS_NAV.map(t => { const on = S.view === t[0] || (t[0] === 'week' && S.view === 'month');
+  return (S.view === 'people' && S.psel ? '' : f) + '<nav class="ph-nav">' + TABS_NAV.map(t => { const on = S.view === t[0] || (t[0] === 'week' && S.view === 'month');
     return '<button data-act="tab" data-v="' + t[0] + '"' + (on ? ' aria-current="true"' : '') + '>' + IC[t[2]] + t[1] + '</button>'; }).join('') + '</nav>';
 }
 const FLAB = { act: '할 일', tag: '태그', role: '소속 · 역할', method: '방식', depth: '대화 깊이', src: '들어온 길' };
@@ -5823,7 +5828,10 @@ function vPeople() {
     const all = {}; P.forEach(p => rs(p).forEach(r => { all[r] = 1; })); const ks = Object.keys(all).sort((a, b) => rank(a) - rank(b) || a.localeCompare(b, 'ko'));
     const sel = [].concat(S.pRole || []).filter(k => all[k]); S.pRole = sel;   // 비면 전체
     const has = (p, a) => a.every(k => rs(p).indexOf(k) >= 0), cnt = {}; ks.forEach(k => { cnt[k] = P.filter(p => has(p, sel.concat(sel.indexOf(k) >= 0 ? [] : [k]))).length; });
-    h += '<div class="rtabs">' + [['', '전체', P.length]].concat(ks.filter(k => sel.indexOf(k) >= 0 || cnt[k]).map(k => [k, k, cnt[k]])).map(x => '<button data-act="prole" data-v="' + esc(x[0]) + '" aria-pressed="' + (x[0] === '' ? !sel.length : sel.indexOf(x[0]) >= 0) + '">' + esc(x[1]) + ' <small>' + x[2] + '</small></button>').join('') + '</div>';
+    const NONE = '소속 · 역할 없음', rb = k => '<button data-act="prole" data-v="' + esc(k) + '" aria-pressed="' + (k === '' ? !sel.length : sel.indexOf(k) >= 0) + '">' + esc(k || '전체') + ' <small>' + (k === '' ? P.length : cnt[k]) + '</small></button>';
+    const shown = ks.filter(k => sel.indexOf(k) >= 0 || cnt[k]), dvn = roleDivName(), dvi = dvn ? RO.indexOf(dvn) : -1, isHid = k => dvi >= 0 && k !== NONE && sel.indexOf(k) < 0 && (RO.indexOf(k) < 0 || RO.indexOf(k) >= dvi);   // 1221-9 칸막이 뒤 = 더보기
+    const vis = shown.filter(k => k !== NONE && !isHid(k)), hid = shown.filter(k => k !== NONE && isHid(k)), more = !!S.rMore;
+    h += '<div class="rtabs">' + rb('') + vis.map(rb).join('') + (hid.length ? (more ? hid.map(rb).join('') : '') + '<button class="rmore" data-act="rmore" aria-expanded="' + more + '">' + (more ? '접기' : '더보기 ' + hid.length) + '</button>' : '') + (shown.indexOf(NONE) >= 0 ? rb(NONE) : '') + '</div>';
     if (sel.length) P = P.filter(p => has(p, sel)); }
   if (S.psel) { const lh = pselListHtml(P, P0); return h + lh + '</div></div>' + prailHtml(S.psel.list, true) + pselFootHtml() + nav(); }   // 1221-8 고르기 모드 — 촘촘한 줄 · 초성 묶음 · 이름 차례
   if (attMode) {
@@ -5925,11 +5933,15 @@ function peditNameHint(L) {
   if (peditTaken(nn)) return nn + ' 님이 이미 있습니다 — 저장하면 두 분을 같은 분으로 합칩니다';
   return L.orig + ' 이름으로 적힌 지난 기록도 새 이름으로 이어 봅니다';
 }
+function roleDivChips(list, on) {   // 알약 줄 + 칸막이 알약(‖) — 칸막이 뒤 알약은 성도 페이지에서 '더보기' 뒤에 나온다
+  const sp = roleDivSplit(list), c = x => chip(esc(x), on.includes(x), 'ftog', 'roles', x);
+  return sp.show.map(c).join('') + '<button class="opt rdiv" data-act="ftog" data-k="roles" data-v="' + ROLE_DIV + '" aria-label="칸막이 — 끌어 옮기면 그 뒤 알약은 성도 페이지 더보기 뒤로" aria-pressed="false"><i></i><i></i></button>' + sp.hide.map(c).join('');
+}
 function lPEdit(L) {
   const f = L.form, list = roleUnion([attRoleBase(), f.roles]);
   let h = lhead('성도 고치기', L) + '<div class="ph-body" style="padding-bottom:110px">';
   h += '<div class="fsec">이름</div><div class="fld"><input class="inp" data-f="pname" value="' + esc(f.name) + '" autocomplete="off" maxlength="' + PNAME_MAX + '" aria-label="이름"><div class="hint" id="pnameHint">' + esc(peditNameHint(L)) + '</div></div>';
-  h += '<div class="fsec">소속 · 역할</div><div class="fld"><div class="opts pills" data-k="roles">' + list.map(x => chip(esc(x), f.roles.includes(x), 'ftog', 'roles', x)).join('') + plusHtml(L, 'roles', '소속 · 역할', false, true) + '</div>' +   // 1212 심방 입력과 같은 알약(더하기 · 길게 눌러 고치기 · 지우기 · 끌어 순서)
+  h += '<div class="fsec">소속 · 역할</div><div class="fld"><div class="opts pills" data-k="roles">' + roleDivChips(list, f.roles) + plusHtml(L, 'roles', '소속 · 역할', false, true) + '</div>' +   // 1212 심방 입력과 같은 알약(더하기 · 길게 눌러 고치기 · 지우기 · 끌어 순서)
     '<input class="inp etc" data-f="prolesEtc" value="' + esc(f.rolesEtc) + '" placeholder="직접 적기 (쉼표로 여럿)" aria-label="소속 · 역할 직접 적기"></div>';
   h += '<p class="hint">알약을 길게 누르면 이름 바꾸기 · 지우기, 누른 채 끌면 순서를 바꿉니다(PC 는 오른쪽 단추 · 끌기). 소속 · 역할 알약은 심방 입력 · 출석 입력과 같은 목록이라 함께 바뀝니다.</p>';
   h += "<p class=\"hint\">시트 '성도' 탭의 이분 줄만 고칩니다.<br>지난 심방 · 출석 기록은 그대로 두고, 바꾸기 전 이름은 같은 줄 '예전 이름' 칸에 남겨 옛 기록도 새 이름으로 이어 봅니다.</p>";
@@ -6841,6 +6853,10 @@ async function personRolesSave(changes) {
 }
 function attRoleBase() { return DATA.opts && DATA.opts.roles && DATA.opts.roles.length ? DATA.opts.roles : filterOptions(M().visits, DATA.opts).role; }
 // 구분 · 태그 · 할 일 알약(시트 '속성' 탭 · 구글폼이 원본)인가 — 심방 입력의 셋, 출석 입력의 구분
+// 1221-9 소속 · 역할 칸막이(‖) — 이 기기에만(save roleDiv = 칸막이 바로 뒤 첫 알약 이름, 비면 맨 끝 = 감추는 것 없음). 시트 · 폼 선택지에는 넣지 않는다
+const ROLE_DIV = '‖';
+function roleDivName() { const v = saved().roleDiv; return typeof v === 'string' ? v : ''; }
+function roleDivSplit(list) { const d = roleDivName(), i = d ? list.indexOf(d) : -1; return i < 0 ? { show: list.slice(), hide: [] } : { show: list.slice(0, i), hide: list.slice(i) }; }
 function attrPill(L, k) { return !!L && !!ATTR_KEY[k] && (L.type === 'edit' || ((L.type === 'attedit' || L.type === 'pedit' || L.type === 'prolebulk') && k === 'roles')); }
 function lAttEdit(L) {
   roleSync(L);   // 1115-5 ④ 이름이 바뀌었으면 그분(들) 구분을 다시 불러온다
@@ -6975,7 +6991,7 @@ function drTouchGuard(t) { if (!t || !t.addEventListener) return; const h = ev =
 function drLift() {
   if (!DR.el) return; DR.lifted = true; DR.el.classList.add('lift'); document.body.classList.add('dragging'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { }
   if (DR.fav) msDropShow(true);   // 1206-5 ★ 알약을 들면 버리기 영역이 스르륵 나타난다
-  if (!DR.mouse && !DR.ms) { const el = DR.el; DR.menu = { k: el.dataset.k, v: el.dataset.v, act: el.dataset.act }; attOptMenu(DR.menu.k, DR.menu.v); }   // 손가락 — 누르고 있는 동안 메뉴 (이름 알약은 메뉴 대신 복수 선택 — 뗄 때 시작)
+  if (!DR.mouse && !DR.ms && DR.el.dataset.v !== ROLE_DIV) { const el = DR.el; DR.menu = { k: el.dataset.k, v: el.dataset.v, act: el.dataset.act }; attOptMenu(DR.menu.k, DR.menu.v); }   // 손가락 — 누르고 있는 동안 메뉴 (이름 알약은 메뉴 대신 복수 선택 — 뗄 때 시작)
 }
 // 메뉴를 띄운 뒤 손가락을 움직이면 — 메뉴를 닫고, 다시 그려진 같은 알약을 들어 끌기로 잇는다
 function drMenuToDrag() {
@@ -6984,7 +7000,7 @@ function drMenuToDrag() {
   if (!el) { drReset(); return false; }
   DR.el = el; el.classList.add('lift'); return true;
 }
-function attOptMenu(k, v) { const L = optL(); if (!optCtx(L) || !dataOk(true)) return; L.omenu = { k, v }; render(); }
+function attOptMenu(k, v) { if (v === ROLE_DIV) return; const L = optL(); if (!optCtx(L) || !dataOk(true)) return; L.omenu = { k, v }; render(); }
 // ── 1206-5 출석 탭 위 이름 알약 — 복수 선택 · ★ 에서 끌어 빼기 (HB 12/6) ──
 //   그냥 누르기 = 그 이름으로 바로 입력 창(예전 그대로) · 길게 누르기(0.45초) / 우클릭 = 복수 선택 시작(그 알약이 골라진 채) → 그 뒤는 그냥 눌러 더하고 빼기.
 //   선택이 있으면 화면 아래 '출석 적기 (n)' 단추 → 고른 이름들이 이름 칸에 쉼표로 든 입력 창. 선택은 화면 메모리(S.ms)에만 — 계정 · 이 기기 저장 ✗.
@@ -7682,7 +7698,7 @@ function arAct(a, v, b) {   // → 처리했으면 true
   if (a === 'arpick') { if (L.type === 'absrep') arWhyOpen(L, v); return true; }
   if (a === 'arwsave') { if (L.type === 'abswhy') busy(async () => { try { await arWhySave(L); } catch (x) { toast('시트에 적지 못했습니다\n' + x.message); } }); return true; }
   if (a === 'arwdrop') { if (L.type === 'abswhy') { const R = S.layers[S.layers.length - 2], k = nameKey(L.name); closeLayer(true); if (R && R.type === 'absrep') { R.drop = R.drop || {}; R.drop[k] = !R.drop[k]; render(); if (R._pub) flowPublishSoon(R); } } return true; }
-  if (a === 'arwout') { if (L.type === 'abswhy' && dataOk(true)) { const n = L.name; closeLayer(true); arOut(n); } return true; }
+  if (a === 'arwout') { if (L.type === 'abswhy' && dataOk(true)) { const n = L.name; S.layers.pop(); arOut(n); } return true; }   // 닫기 모션(200ms 뒤 pop)을 쓰면 새로 연 창이 대신 닫힘 — 바로 뺀다
   if (a === 'arday') { if (L.type === 'absrep' && v) { const ks = repKinds(AT(), v); L.d = v; if (ks.indexOf(L.k) < 0) L.k = ks[0]; L.drop = {}; L._pub = false; render(); } return true; }
   if (a === 'arkind') { if (L.type === 'absrep' && v && v !== L.k) { L.k = v; L.drop = {}; L._pub = false; render(); } return true; }
   if (a === 'arwho') { if (L.type === 'absrep') { L.who = v === 'svc' ? 'svc' : 'any'; render(); if (L._pub) flowPublishSoon(L); } return true; }   // 이번 화면에서만
@@ -7858,7 +7874,7 @@ function lAbsWhy(L) {
     attFieldHtml(L, 'abswhy', true) +
     '<div class="fld"><span class="lb">직접 적기 (짧게)</span><input class="inp" data-f="arwtxt" value="' + esc(typed) + '" maxlength="30" autocomplete="off" placeholder="예: 병원"></div>' +
     '<p class="hint">시트 \'출석\' 탭에서 그날 이분 결석 줄의 \'결석 사유\' 칸에 적어요. 결석 줄이 없으면 하나 만들어요.</p>' +
-    '<div class="arwmore"><button data-act="arwdrop">' + (L.dropped ? '이번 글에 다시 넣기' : '이번 글에서만 빼기') + '</button><button data-act="arwout">보고에서 빼기 (결석으로 보기 어려운 분 · 군대 · 타 교회 · 부산) ›</button></div>' + omenuHtml(L);
+    '<div class="arwmore"><button class="out" data-act="arwout">보고에서 빼기<small>결석으로 보기 어려운 분 · 군대 · 타 교회 · 부산 — 앞으로도 계속</small></button><button data-act="arwdrop">' + (L.dropped ? '이번 글에 다시 넣기' : '이번 글에서만 빼기') + '<small>이번 결석 글에서만 · 저장은 안 해요</small></button></div>' + omenuHtml(L);
   return h + '</div><div class="ph-foot"><button class="btn pri" data-act="arwsave">저장</button></div>';
 }
 async function arWhySave(L) {
@@ -7945,16 +7961,19 @@ async function pbSave(L) {
 }
 // 길게 누름 · 우클릭으로 고르기 시작 · 문지르기 · 두 손가락 끌기
 function pselRowAt(y) { const r0 = document.querySelector('#results .psr'); if (!r0) return null; const x = r0.getBoundingClientRect().left + 30, el = document.elementFromPoint(x, y); return el && el.closest ? el.closest('#results .psr') : null; }
-function pselSweep(st, y) {   // st = { to, last } — 지나간 줄(빨리 끌어 건너뛴 줄까지) 모두 to 로
+function pselSweep(st, y) {   // st = { to, start, lo, hi, orig } — 처음 줄에서 지금 줄까지 모두 to 로 · 손을 안 떼고 되돌아가면 벗어난 줄은 처음 상태로(1221-9)
   const r = pselRowAt(y); if (!r) return; const i = +r.dataset.i;
   if (st.to == null) st.to = !S.psel.keys[nameKey(r.dataset.v)];
-  const lo = st.last == null ? i : Math.min(st.last, i), hi = st.last == null ? i : Math.max(st.last, i);
-  for (let j = lo; j <= hi; j++) pselSet(j, st.to); st.last = i; S.psel.last = i; pselPaint();
+  if (st.start == null) { st.start = i; st.orig = {}; st.lo = st.hi = null; }
+  const lo = Math.min(st.start, i), hi = Math.max(st.start, i);
+  if (st.lo != null) for (let j = st.lo; j <= st.hi; j++) if ((j < lo || j > hi) && j in st.orig) pselSet(j, st.orig[j]);
+  for (let j = lo; j <= hi; j++) { const pj = S.psel.list[j]; if (!pj) continue; if (!(j in st.orig)) st.orig[j] = !!S.psel.keys[nameKey(pj.name)]; pselSet(j, st.to); }
+  st.lo = lo; st.hi = hi; S.psel.last = i; pselPaint();
 }
 function pselEdge(y) { const h = window.innerHeight, top = 120, bot = h - 150; if (y < top) window.scrollBy(0, -Math.min(24, (top - y) / 3)); else if (y > bot) window.scrollBy(0, Math.min(24, (y - bot) / 3)); }
 document.addEventListener('pointerdown', e => {
   if (S.view !== 'people' || S.layers.length) return;
-  if (S.psel) { const ck = e.target.closest && e.target.closest('#results .psck'); if (!ck) return; PS.drag = { to: null, last: null, id: e.pointerId }; e.preventDefault(); holdNoSel(true); pselSweep(PS.drag, e.clientY); return; }
+  if (S.psel) { const ck = e.target.closest && e.target.closest('#results .psck'); if (!ck) return; PS.drag = { to: null, start: null, id: e.pointerId }; e.preventDefault(); holdNoSel(true); pselSweep(PS.drag, e.clientY); return; }
   const row = e.target.closest && e.target.closest('#results .prow[data-act="person"]'); if (!row || e.button > 0) return;
   clearTimeout(PS.lp); PS.lpXY = [e.clientX, e.clientY];
   PS.lp = setTimeout(() => { PS.lp = 0; PS.eat = Date.now() + 700; pselStart(row.dataset.v); render(); try { if (navigator.vibrate) navigator.vibrate(10); } catch (x) { } }, 500);
@@ -7972,7 +7991,7 @@ const PS_TP = { passive: false };
 document.addEventListener('touchstart', e => {
   if (!S.psel || S.view !== 'people' || S.layers.length || e.touches.length !== 2) return;
   if (!(e.target.closest && e.target.closest('#results'))) return;
-  e.preventDefault(); clearTimeout(PS.lp); PS.lp = 0; PS.drag = null; PS.two = { to: null, last: null }; holdNoSel(true);
+  e.preventDefault(); clearTimeout(PS.lp); PS.lp = 0; PS.drag = null; PS.two = { to: null, start: null }; holdNoSel(true);
   pselSweep(PS.two, (e.touches[0].clientY + e.touches[1].clientY) / 2);
 }, PS_TP);
 document.addEventListener('touchmove', e => {
@@ -10061,6 +10080,7 @@ document.addEventListener('click', e => {
   if (a === 'evdel') { const L = topLayer(); if (L && L.type === 'evedit') busy(async () => { try { await delSigi(L); } catch (e) { toast('지우지 못했습니다\n' + e.message); } }); return; }
   if (a === 'pdel') { busy(async () => { try { await personDelete(v); } catch (e) { toast('지우지 못했습니다\n' + e.message); } }); return; }   // 1128-P1
   if (a === 'pshow') { busy(async () => { try { const k = await personShowWrite(v); closePersonLayers(v); toast(k ? '다시 보입니다\n' + v + ' 님이 성도 목록에' : '숨긴 줄이 없습니다'); await loadData(true); } catch (e) { toast('고치지 못했습니다\n' + e.message); } }); return; }
+  if (a === 'ftog' && v === ROLE_DIV) return;   // 칸막이는 눌러도 아무 일 없음(끌기만)
   if (a === 'ftog' && topLayer() && topLayer().type === 'prolebulk') { const L = topLayer(), arr = L.form.roles, i = arr.indexOf(v); if (i < 0) arr.push(v); else arr.splice(i, 1); b.setAttribute('aria-pressed', String(i < 0)); const hh = $('pbHint'); if (hh) hh.textContent = pbHint(L); return; }   // 1221-8
   if (a === 'pbmode') { const L = topLayer(); if (L && L.type === 'prolebulk') { L.form.mode = v === 'set' ? 'set' : 'add'; render(); } return; }
   if (a === 'pbsave') { const L = topLayer(); if (L && L.type === 'prolebulk') busy(async () => { try { await pbSave(L); } catch (x) { toast('저장하지 못했습니다\n' + x.message); } }); return; }
@@ -10346,6 +10366,7 @@ document.addEventListener('click', e => {
   else if (a === 'hue') { hueSet(!hueOn()); toast(hueOn() ? '이름을 기도노트 표시색으로\n칠합니다' : '이름 색을 껐습니다'); }
   else if (a === 'hueinfo') S.hueInfo = !S.hueInfo;
   else if (a === 'alx') { const L = topLayer(); if (L && L.type === 'edit' && L.form.actLines && L.form.actLines[k]) { L.form.actLines[k].splice(+v, 1); L.dirty = true; render(); } }
+  else if (a === 'rmore') { S.rMore = !S.rMore; render(); }
   else if (a === 'prole') { const c = [].concat(S.pRole || []); S.pRole = !v ? [] : c.indexOf(v) >= 0 ? c.filter(x => x !== v) : c.concat(v); render(); }   // 1114 '전체' = 비움 · 구분은 눌러 더하고 빼기
   else if (a === 'wksort') { save({ wkDesc: !saved().wkDesc }); render(); const p = $('pane'); if (p && !RM.matches) p.querySelectorAll('.day').forEach(d => d.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.22,.8,.24,1)' })); }
   else if (a === 'lmode') { save({ lmode: listMode() === 'brief' ? 'full' : 'brief' }); render(); const vl = $('vlist'); if (vl && !RM.matches) vl.animate([{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.22,.8,.24,1)' }); return; }
