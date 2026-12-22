@@ -5447,4 +5447,9 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /e\.target\.closest\('details > summary'\); if \(!s \|\| quiet\(\)/.test(HTML),
      /if \(a === 'wmode'\) \{[^\n]*return render\(\); \}/.test(HTML) && /if \(d\.dtopen !== undefined\) \{[^\n]*return growKeys\('#pane \.trow\[data-ti\]'/.test(HTML)],
     [true, true, true, true, true, true, true]);
+  sc.eq('(1223-7) 칸마다 바탕이 있던 조각 단추(.seg3 · .svseg · .gseg)도 회색 트랙 위 투명 단추로 — 고른 바탕이 미끄러짐 · 둘 다 켜는 .jparts 는 제외 · 줄이 넘치면 접혀 내려감(가로 넘침 ✗)',
+    [/\.seg3:not\(\.jparts\)\{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;flex-wrap:wrap;/.test(HTML) && /\.seg3:not\(\.jparts\) button\{border-color:transparent;background:transparent;text-align:center\}/.test(HTML),
+     /\.svseg button\{[^}]*background:transparent;transition:color \.2s\}/.test(HTML), /\.gseg button\{[^}]*background:transparent\}/.test(HTML) && /\.gseg\{[^}]*background:var\(--s2\)\}/.test(HTML),
+     /const SEG_SEL = '[^']*\.seg3:not\(\.jparts\)[^']*'/.test(HTML), /x: r\.left - o\.left - box\.clientLeft \+ box\.scrollLeft/.test(HTML)],
+    [true, true, true, true, true]);
 sc.done();
