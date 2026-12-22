@@ -4779,7 +4779,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [/dv\('vapick', 'monitor', '다른 교역자 화면 보기'/.test(HTML), /function paneVaPick\(\)/.test(HTML) && /data-act="vaon" data-pid=/.test(HTML), !/이분 화면으로 보기/.test(pe), /d\.act === 'vaon'\) \{/.test(HTML)], [true, true, true, true]);
   sc.eq('(1212-V) 띠: 머리 줄 안 붙박이(#vabar) + 판이 열리면 판 위로 올라오는 같은 띠(#vapin) · 문구 · 관리자 화면으로 단추 · 메뉴 계정 탭에도 나가기',
     [/<header class="top">[\s\S]*<div class="vabar" id="vabar" hidden><\/div>\s*<div id="ntfix"><\/div>\s*<div id="nowfix" hidden><\/div>\s*<nav class="tabs"/.test(HTML), /<div class="vabar" id="vapin" hidden><\/div>/.test(HTML), /님 화면으로 보는 중<small>보기만 · 저장되지 않습니다/.test(HTML), /data-act="vaoff">관리자 화면으로<\/button>/.test(HTML),
-     /if \(VA\.on\) return `<p class="small"[^`]*화면으로 보는 중[^`]*<button class="btn" data-act="vaoff">관리자 화면으로/.test(HTML.replace(/\$\{esc\(VA\.name\)\}/g, ''))], Array(5).fill(true));
+     /vaPerson\(\)[^]*notiLine\(vp\)/.test(HTML)], Array(5).fill(true));
 }
 
 
