@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1222-1 — 교통 줄 끌어 순서(B안) · 교통 사진 · 업데이트 멈춤 경고 완화 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1222-2 — 셀 케어 권한 오류 때 '읽는 중' 이 남던 것(Codex #1530) · 1222-1 교통 줄 끌어 순서 · 교통 사진 · 업데이트 멈춤 완화 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1774,7 +1774,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1222-1';
+const APP_VERSION = 'v. 26-1222-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -8805,7 +8805,8 @@ async function ccLoad(force, auto) {
   } catch (e) { const x = chErr(e, 'call'); CC.ek = x.k;
     if (x.k === 'expired') Object.assign(CC, { st: 'out', rep: null, notes: null });
     else Object.assign(CC, { st: 'err', err: x.k === 'forbidden' ? '부산 담당 교역자만 볼 수 있습니다\n셀 케어에서 허락한 분만 열립니다' : x.msg.replace('교회 보고서를', '셀 케어를') });
-    if (x.k === 'forbidden') { Object.assign(CC, { rep: null, notes: null }); ccCopyWipe(); } else { chRetry(CC, x, ccLoad); ccCopyRead(); } }
+    chRetry(CC, x, ccLoad);   // 권한 · 로그인이면 재시도 표시(soft)도 걷는다(Codex #1530)
+    if (x.k === 'forbidden') { Object.assign(CC, { rep: null, notes: null }); ccCopyWipe(); } else ccCopyRead(); }
   finally { CC.busy = false; chPaint(); }
 }
 function ccWkW(P) { const D = CC.st === 'ok' ? CC : CC.cp && !(P && P.login) ? CC.cp : null; return D ? (P.id === 'news' ? ccNewsTabs(D.notes) : D.rep) : null; }   // 동정은 맨 앞 '전체'(1202-U ⑤ 물음 6)
