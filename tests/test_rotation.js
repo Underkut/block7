@@ -1746,7 +1746,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(58) A 맨 아래 꺾쇠가 잘리지 않게 판 아래 여백', /#panel\{[^}]*padding-bottom:14px/.test(HTML), true);
   sc.eq('(58) B 챙길 것 알약 자리도 펴기 · 접기', /<button class="acb" data-act="afold"/.test(HTML), true);
   sc.eq('(58) C 안내 글은 ★ 내 일정 · 7일 띠의 내 날은 빨간 별', [/★<\/b> 내 일정/.test(vw), /x === 'me' \? '★'/.test(vw), /노란 점/.test(vw)], [true, true, false]);
-  sc.eq('(58) D 이번 주 스위치 · 주 넘김은 효과 없이 바로', [/S\.wm = v; S\.sun = sunOf\(todayYmd\(\)\); return render\(\);/.test(HTML), /if \(PREF\.tab === 'week'\) \{ S\.sun = to; return render\(\); \}/.test(HTML)], [true, true]);
+  sc.eq('(58) D → 1223 HB 바꿈: 이번 주 스위치 · 주 넘김도 밀려 들어오기(wkSlide — 나가는 박자 없이 바로 그리고 들어옴, 동작 줄이기면 바로)', [/return wkSlide\(v === 'up' \? 1 : -1, \(\) => \{ S\.wm = v; S\.sun = sunOf\(todayYmd\(\)\); \}\);/.test(HTML), /if \(PREF\.tab === 'week'\) return wkSlide\(to > S\.sun \? 1 : -1, \(\) => \{ S\.sun = to; \}\);/.test(HTML), /function wkSlide\(dir, change\) \{[^\n]*change\(\); render\(\);\n  const p = \$\('#panel'\); if \(quiet\(\)/.test(HTML)], [true, true, true]);
   sc.eq('(58) E 네 예배 같은 헌금인도도 1, 2, 3부, LL 작게', /role === 'offer' && x\.text \? ' <span class="muted tiny">1, 2, 3부, LL<\/span>'/.test(vw), true);
   sc.eq('(58) F 부산 요약 머리 첫 칸은 붙지 않음', /table\.tsheet\.bt th:first-child\{position:static\}/.test(HTML), true);
   sc.eq('(58) G · H 표 상자는 화면 폭 안(grid minmax 0) — 가로 스크롤', /\.sheets\{display:grid;gap:14px;grid-template-columns:minmax\(0,1fr\)\}/.test(HTML), true);
@@ -5445,7 +5445,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /if \(pk0 !== undefined && pk0 !== pk\) paneMove\(el, pk0, pk, ph0\); el\._pk = pk;/.test(HTML) && /function paneMove\(el, a, b, h0\) \{ queueMicrotask\(\(\) => \{\n  if \(quiet\(\)/.test(HTML),
      /const SEG_SEL = '[^']*\.mseg[^']*'/.test(HTML) && !/const SEG_SEL = '[^']*\.trseg/.test(HTML) && /\.segmv\{background:transparent!important/.test(HTML) && /x\.closest\(SEG_SEL\) === nb && !\/\^\(transparent/.test(HTML),
      /e\.target\.closest\('details > summary'\); if \(!s \|\| quiet\(\)/.test(HTML),
-     /if \(a === 'wmode'\) \{[^\n]*return render\(\); \}/.test(HTML) && /if \(d\.dtopen !== undefined\) \{[^\n]*return growKeys\('#pane \.trow\[data-ti\]'/.test(HTML)],
+     /if \(d\.dtopen !== undefined\) \{[^\n]*return growKeys\('#pane \.trow\[data-ti\]'/.test(HTML)],
     [true, true, true, true, true, true, true]);
   sc.eq('(1223-7) 칸마다 바탕이 있던 조각 단추(.seg3 · .svseg · .gseg)도 회색 트랙 위 투명 단추로 — 고른 바탕이 미끄러짐 · 둘 다 켜는 .jparts 는 제외 · 줄이 넘치면 접혀 내려감(가로 넘침 ✗)',
     [/\.seg3:not\(\.jparts\)\{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;flex-wrap:wrap;/.test(HTML) && /\.seg3:not\(\.jparts\) button\{border-color:transparent;background:transparent;text-align:center\}/.test(HTML),
