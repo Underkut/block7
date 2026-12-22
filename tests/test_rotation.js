@@ -5443,8 +5443,8 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /PREF\.tab === 'busan' && !S\.pane\) return growKeys\(VROWS, vrowKey/.test(HTML) && /if \(d\.act === 'bdet'\) return growKeys\(VROWS/.test(HTML) && /if \(d\.act === 'vtrx'\) return growKeys\(VROWS/.test(HTML) && /if \(d\.open !== undefined\) return growKeys\('#panel \.prow'/.test(HTML),
      /if \(d\.calday\) return flipH\(/.test(HTML) && /if \(a === 'expall'\) return paneGrow\(/.test(HTML),
      /if \(pk0 !== undefined && pk0 !== pk\) paneMove\(el, pk0, pk, ph0\); el\._pk = pk;/.test(HTML) && /function paneMove\(el, a, b, h0\) \{ queueMicrotask\(\(\) => \{\n  if \(quiet\(\)/.test(HTML),
-     /const SEG_SEL = '[^']*\.mseg[^']*'/.test(HTML) && !/const SEG_SEL = '[^']*\.trseg/.test(HTML) && /\.segmv\{background:transparent!important/.test(HTML),
+     /const SEG_SEL = '[^']*\.mseg[^']*'/.test(HTML) && !/const SEG_SEL = '[^']*\.trseg/.test(HTML) && /\.segmv\{background:transparent!important/.test(HTML) && /x\.closest\(SEG_SEL\) === nb && !\/\^\(transparent/.test(HTML),
      /e\.target\.closest\('details > summary'\); if \(!s \|\| quiet\(\)/.test(HTML),
-     /if \(a === 'wmode'\) \{[^\n]*return render\(\); \}/.test(HTML)],
+     /if \(a === 'wmode'\) \{[^\n]*return render\(\); \}/.test(HTML) && /if \(d\.dtopen !== undefined\) \{[^\n]*return growKeys\('#pane \.trow\[data-ti\]'/.test(HTML)],
     [true, true, true, true, true, true, true]);
 sc.done();
