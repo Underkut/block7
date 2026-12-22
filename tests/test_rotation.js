@@ -5426,7 +5426,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [true, true, true, true, true, false]);
   sc.eq('(1223 ②) 교통 사진 아이콘: 펼친 카드 교통 줄마다 그 줄 왼쪽(vtpics · +n 칩 앞) · 숙소 아이콘은 숙소 사진만 · 교역자도 보기',
     [/<span class="vtl">\$\{pic\}\$\{pill\}/.test(HTML), /data-act="vtpics" data-vid=/.test(HTML), /if \(d\.act === 'vtpics'\) \{[^\n]*trvPicRows\(S\.book, v\)\.find\(o => o\.d \+ o\.s === d\.tk\)[^\n]*openPhotos\(r\.imgs, 0, !isStaff\(\), v\.id\)/.test(HTML),
-     /const STAFF_ACTS = new Set\([^\n]*'vtpics'/.test(HTML), /const pics = visitPics\(v\);/.test(HTML) && /data-vid="\$\{esc\(v\.id\)\}" data-only="stay" role="button" aria-label="예약 화면 사진 \$\{pics\.length\}장"/.test(HTML) && /openPhotos\(d\.only === 'stay' \? visitPics\(v\) : visitPicsAll\(S\.book, v\), 0, !isStaff\(\), v\.id\)/.test(HTML)],
+     /const STAFF_ACTS = new Set\([^\n]*'vtpics'/.test(HTML), /const pics = visitPics\(v\);/.test(HTML) && /data-vid="\$\{esc\(v\.id\)\}" data-only="stay" role="button" aria-label="예약 화면 사진 \$\{pics\.length\}장"/.test(HTML) && /openPhotos\(d\.only === 'stay' \? visitPics\(v\) : visitPicsAll\(S\.book, v\), 0, !isStaff\(\), v\.id\)/.test(HTML) && /const left = PV\.ids\.filter\(x => x !== id\); closePhotos\(true\); render\(\);/.test(HTML)],
     [true, true, true, true, true]);
   sc.eq('(1223 ③) 핀치 확대(iPad) 중에는 넘기기 손짓 ✗ · 두 번째 손가락이 닿으면 끌던 판을 제자리로(탭 · 부산 판 · 자료 타일 · 셀 주간 · 열린 판 · 메뉴)',
     [/function zoomedIn\(\) \{ return !!\(window\.visualViewport && visualViewport\.scale > 1\.02\); \}/.test(HTML),
