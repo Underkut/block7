@@ -94,6 +94,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   gsWhoMap, gsPid, gsDiff, gsFix, gsSkipNorm, GS_SKIP_MAX, gsWeekPeople, gsPartsText, gsBrief, gsWeekBrief, gsInWeek, gsBand, gsMyWeeks, GS_BRIEF, gsBriefParts, gsWeekTable, phSpans, phParseVcf, phKey, phNames, phMatch, phFromCell, phDoc, phMerge, phOf, phFmt, PH_MAX, phCands, phSearch, phPrepAll, phPlan,
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
+  trviId, normTrvi, trvSlots, trvPicRows, trvPics, visitPicsAll, trviSet, TRV_IMG_MAX, trvK, chRetryDelay, CH_EK_WHY, CH_SOFT, CH_RETRY_MS, chCpMark,
   trvaId, normTrva, trvAlts, trvRows, trvaSet, trvSplit, ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtTpl, trvKtTpls, trvKtTplPut, trvKtTplErr, TRV_KT_DEF, TRV_KT_MODES, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
@@ -132,7 +133,7 @@ sc.eq('③ 자리: 모르는 역할 · 수요일이 아닌 수요 자리 · 시�
 sc.eq('③ 방문: 없는 날짜 · 모르는 머리글은 버림 · 숙소 모르는 값은 기본값 · 수요일 방문도 된다', J(raw.visits.map(v => [v.id, v.stay])), [['v|2026-11-15', [{ kind: 'hotel', name: '호텔 A', status: '', cost: 0, nights: 0, for: '' }]], ['v|2026-12-31', []]]);
 sc.eq('③ 머무는 날은 요일 글자만', raw.visits[1].days, '수목');
 sc.eq('③ 교회 일정 표시: 같은 표시 한 번 · 빈 것 버림', raw.marks[0].tags, ['성찬주']);
-sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [], bnos: [], bkm: [], sbk: [], pnos: [], bnok: [], pnw: [], trvs: [], trva: [] });
+sc.eq('③ 아무것도 아닌 것 → 빈 책', J(A.normBook(null)), { v: 1, at: 0, people: [], slots: [], visits: [], marks: [], opts: [], shows: [], specs: [], buls: [], adtx: [], satm: [], sats: [], gend: [], bnos: [], bkm: [], sbk: [], pnos: [], bnok: [], pnw: [], trvs: [], trva: [], trvi: [] });
 
 // ④ 맞추기
 const base = A.normBook(null);
@@ -1698,9 +1699,9 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(54) 여러 장: 손가락을 따라(4분의 1 · 빠른 튕김 40px · 끝은 고무줄 0.25) · \'2 / 3\' · PC 좌우 단추 · 방향키', [/Math\.abs\(dx\) > w \/ 4 \|\| fast/.test(pv), /Math\.abs\(dx\) > 40/.test(pv), /mx \* 0\.25/.test(pv), /\(PV\.i \+ 1\) \+ ' \/ ' \+ PV\.ids\.length/.test(pv), /data-act="pvprev"/.test(pv) && /data-act="pvnext"/.test(pv), /ArrowLeft/.test(pv) && /ArrowRight/.test(pv), /\.pview\.many \.pvnav\{display:grid\}/.test(HTML)], [true, true, true, true, true, true, true]);
   sc.eq('(54) 다운로드: 폰은 기다림 없이 파일로 바꿔 공유(await 없음) · 아니면 a[download] · 빼기는 숙소 판에서 열 때만', [/navigator\.share\(\{ files: \[f\] \}\)/.test(pv), /a\.download = name/.test(pv), /await/.test(pv.slice(pv.indexOf('function pvSave('))), /\$\{del \? `<button class="del" data-act="pvdel"/.test(pv)], [true, true, false, true]);
   sc.eq('(1207-R R5 2-2) 사진 보기 아래 두 아이콘 — 왼쪽 이 사진(선 + 꺾쇠, 띄움) · 오른쪽 모두(꺾쇠 둘) · 모두는 폰에서 한 번의 공유(await 없음) · 교역자도 누름', [/class="one" data-act="pvsave"[^>]*>\$\{ch\('M12 4\.5v4\.5M7 10\.5/.test(pv), /class="all" data-act="pvsaveall"[^>]*>\$\{ch\('M7 4\.5l5 5 5-5M7 10\.5/.test(pv), /navigator\.share\(\{ files: fs \}\)/.test(pv), /await/.test(pv.slice(pv.indexOf('function pvSaveAll('), pv.indexOf('function pvSave('))), /STAFF_ACTS = new Set\(\[[^\]]*'pvsaveall'/.test(HTML)], [true, true, true, false, true]);
-  sc.eq('(1207-R 2-2b) 부산 카드에서 연 사진: 휴지통은 관리자만(!isStaff · 일정 id) · 묻고 책에서 바로 뺌 · 교역자 ✗ · 사진 칸은 다른 일정이 안 쓸 때만 치움 · pvdel 은 교역자 누름에 없음', [/openPhotos\(visitPics\(v\), 0, !isStaff\(\), v\.id\)/.test(HTML), /function pvDelBook\(vid, id, i\) \{\n  if \(isStaff\(\) \|\| !id\) return;/.test(HTML), /if \(!sure\('pvdel', '이 사진을 부산 일정에서 뺄까요/.test(HTML), /!live\(S\.book\.visits\)\.some\(x => visitPics\(x\)\.includes\(id\)\)\) imgDoc\(id\)\.delete/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'pvdel'/.test(HTML)], [true, true, true, true, false]);
-  sc.eq('(54) 빼기는 초안에서만(저장해야 반영) · 썸네일 = 그 사진부터 + 빼기 · 카드 아이콘 = 그 일정 숙소 사진 전부(빼기는 관리자만 — 1207-R 2-2b)', [/if \(d\.act === 'pvdel'\) \{[^\n]*\n[^\n]*ed\.d\.imgs = \(ed\.d\.imgs \|\| \[\]\)\.filter\(x => x !== id\)/.test(HTML), /openPhotos\(dd\.imgs \|\| \[\], \+d\.pvi, true\)/.test(HTML), /openPhotos\(visitPics\(v\), 0, !isStaff\(\), v\.id\)/.test(HTML), /<button class="thb" data-pvi=/.test(HTML)], [true, true, true, true]);
-  sc.eq('(54) 카드: \'예약 화면 N장\' 글은 없고 숙소 상태 왼쪽에 사진 아이콘(span[data-act] — 카드 열기와 따로) · 교역자도(1207-R R5)', [/예약 화면 ' \+ s\.imgs\.length/.test(HTML), /<span class="vpic" data-act="vpics" data-vid=/.test(row), /const pics = visitPics\(v\)/.test(row), row.indexOf('class="vpic"') < row.indexOf('class="vss')], [false, true, true, true]);
+  sc.eq('(1207-R 2-2b) 부산 카드에서 연 사진: 휴지통은 관리자만(!isStaff · 일정 id) · 묻고 책에서 바로 뺌 · 교역자 ✗ · 사진 칸은 다른 일정이 안 쓸 때만 치움 · pvdel 은 교역자 누름에 없음', [/openPhotos\(visitPicsAll\(S\.book, v\), 0, !isStaff\(\), v\.id\)/.test(HTML), /function pvDelBook\(vid, id, i\) \{\n  if \(isStaff\(\) \|\| !id\) return;/.test(HTML), /if \(!sure\('pvdel', '이 사진을 부산 일정에서 뺄까요/.test(HTML), /!live\(S\.book\.visits\)\.some\(x => visitPicsAll\(S\.book, x\)\.includes\(id\)\)\) imgDoc\(id\)\.delete/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'pvdel'/.test(HTML)], [true, true, true, true, false]);
+  sc.eq('(54) 빼기는 초안에서만(저장해야 반영) · 썸네일 = 그 사진부터 + 빼기 · 카드 아이콘 = 그 일정 숙소 사진 전부(빼기는 관리자만 — 1207-R 2-2b)', [/if \(d\.act === 'pvdel'\) \{[^\n]*\n[^\n]*ed\.d\.imgs = \(ed\.d\.imgs \|\| \[\]\)\.filter\(x => x !== id\)/.test(HTML), /openPhotos\(dd\.imgs \|\| \[\], \+d\.pvi, true\)/.test(HTML), /openPhotos\(visitPicsAll\(S\.book, v\), 0, !isStaff\(\), v\.id\)/.test(HTML), /<button class="thb" data-pvi=/.test(HTML)], [true, true, true, true]);
+  sc.eq('(54) 카드: \'예약 화면 N장\' 글은 없고 숙소 상태 왼쪽에 사진 아이콘(span[data-act] — 카드 열기와 따로) · 교역자도(1207-R R5)', [/예약 화면 ' \+ s\.imgs\.length/.test(HTML), /<span class="vpic" data-act="vpics" data-vid=/.test(row), /const pics = visitPicsAll\(S\.book, v\)/.test(row), row.indexOf('class="vpic"') < row.indexOf('class="vss')], [false, true, true, true]);
   const vm2 = require('vm'), ctx = {}; vm2.runInNewContext(HTML.match(/function visitPics\(v\) \{[^\n]*\}/)[0] + ';this.f = visitPics;', ctx);
   sc.eq('(54) visitPics: 숙소 여럿의 사진을 차례대로 · 겹치면 한 번', JSON.stringify(ctx.f({ stay: [{ imgs: ['a', 'b'] }, {}, { imgs: ['b', 'c'] }] })), JSON.stringify(['a', 'b', 'c']));
 }
@@ -4346,7 +4347,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const ab = A.absorb(bk, [{ email: 'ga@example.com', visits: { [V]: { stayAt: 3000, stay: [{ kind: 'hotel', name: '바다 호텔', status: 'done', imgs: ['zzz9999'] }, { kind: 'hotel', name: '언덕 호텔', status: 'cancel' }] } } }]).book.visits[0].stay;
   sc.eq('(1207-R R5) 받아들이기: 사진은 HB 책의 같은 숙소 것 그대로(교역자가 보낸 사진 id 는 안 받음)', ab.map(s => s.imgs), [['img0001', 'img0002'], ['img0002', 'img0003']]);
   sc.eq('(1207-R R5) 화면: 부산 카드 사진 아이콘을 교역자에게도(isStaff 로 가리지 않음 · 누름 vpics · 넘기기 · 받기는 교역자 누름 목록에, 빼기는 아님) · 사진 칸 규칙은 이미 팀 읽기(isMember)',
-    [/const pics = visitPics\(v\);/.test(HTML) && ['vpics', 'pvprev', 'pvnext', 'pvsave'].every(a => new RegExp(`const STAFF_ACTS = new Set\\([^\\n]*'${a}'`).test(HTML)) && !/const STAFF_ACTS = new Set\([^\n]*'pvdel'/.test(HTML), /isStaff\(\) \? \[\] : visitPics/.test(HTML), /match \/img\/\{id\} \{\s*allow read: if isOwner\(\) \|\| isMember\(\);/.test(fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8'))], [true, false, true]);
+    [/const pics = visitPicsAll\(S\.book, v\);/.test(HTML) && ['vpics', 'pvprev', 'pvnext', 'pvsave'].every(a => new RegExp(`const STAFF_ACTS = new Set\\([^\\n]*'${a}'`).test(HTML)) && !/const STAFF_ACTS = new Set\([^\n]*'pvdel'/.test(HTML), /isStaff\(\) \? \[\] : visitPics/.test(HTML), /match \/img\/\{id\} \{\s*allow read: if isOwner\(\) \|\| isMember\(\);/.test(fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8'))], [true, false, true]);
 }
 
 // (1207-R R6b) 종 알림 목록 — 서버가 보낸 줄을 rota/{HB}/bell/{교역자 uid} 에 남기고, 앱은 일정마다 카드 · 안 읽은 수 · NEW 칸을 셈 (HB 12/7 시안 C 목록 + A 누름) — 지어낸 이름만
@@ -4768,8 +4769,8 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1212-V) 막은 누름은 알린다(보기만 · 본인만 쓰는 기능) · staffOk 가 거절해도 미리보기 글 · 누름 거르기는 staffOk 뒤',
     [/if \(isStaff\(\) && !staffOk\(t, d\)\) return VA\.on \? vaToast\('write'\) : toast\(staffNoMsg\(\)\);/.test(HTML), /if \(VA\.on\) \{ const why = vaClickNo\(\{ act: d\.act,/.test(HTML), /보기만 할 수 있습니다\\n\$\{VA\.name\}님 화면 미리보기 중입니다/.test(HTML), /본인만 쓰는 기능이라\\n\$\{VA\.name\}님 화면 미리보기에서는 열 수 없습니다/.test(HTML)], [true, true, true, true]);
   sc.eq('(1212-V) 관리자 것이 그분 것처럼 보이지 않게: 종(bellOn) · 내 알림(rpCan) · 셀 케어 사본(ccCopyCan) · 교회 읽기(chLoad · ccLoad) · 고른 구글 파일(gsFiles) · 개발자 표시(isDev) · 교회 로그아웃 단추(chAcctBtn)',
-    [/function bellOn\(\) \{ return !VA\.on &&/.test(HTML), /function rpCan\(\) \{ return !VA\.on &&/.test(HTML), /function ccCopyCan\(\) \{ return !DEMO && !VA\.on &&/.test(HTML), /async function chLoad\(force\) \{\n  if \(VA\.on && !DEMO\) return;/.test(HTML),
-     /async function ccLoad\(force\) \{\n  if \(VA\.on && !DEMO\) return;/.test(HTML), /function gsFiles\(\) \{ if \(VA\.on\) return \{\};/.test(HTML), /function isDev\(\) \{ return !VA\.on &&/.test(HTML), /function chAcctBtn\(\) \{ return VA\.on \? ''/.test(HTML)], Array(8).fill(true));
+    [/function bellOn\(\) \{ return !VA\.on &&/.test(HTML), /function rpCan\(\) \{ return !VA\.on &&/.test(HTML), /function ccCopyCan\(\) \{ return !DEMO && !VA\.on &&/.test(HTML), /async function chLoad\(force, auto\) \{\n  if \(force && !auto\)[^\n]*\n  if \(VA\.on && !DEMO\) return;/.test(HTML),
+     /async function ccLoad\(force, auto\) \{\n  if \(force && !auto\)[^\n]*\n  if \(VA\.on && !DEMO\) return;/.test(HTML), /function gsFiles\(\) \{ if \(VA\.on\) return \{\};/.test(HTML), /function isDev\(\) \{ return !VA\.on &&/.test(HTML), /function chAcctBtn\(\) \{ return VA\.on \? ''/.test(HTML)], Array(8).fill(true));
   sc.eq('(1212-V) 미리보기(?demo=1)에서도 관리자 몫이 꺼진다: 구글 자료(gsCan) · 예배위원(svCan) · AI(aiCan) · 사유(whyCan) · 출석 관리(baCan · adm) · 불가한 날 기간 · 안 켜지는 개발 탭(menuTabs = 교역자 둘)',
     [/function gsCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML), /function svCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML), /function aiCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML), /function whyCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML),
      /function baCan\(\) \{ if \(DEMO && !VA\.on\) return true;/.test(HTML), /adm = isOwner\(\) \|\| \(DEMO && !VA\.on\), base/.test(HTML), /\(FB\.role === 'owner' \|\| \(DEMO && !VA\.on\)\) && m !== 'bs'/.test(HTML), /function menuTabs\(\) \{ return isStaff\(\)/.test(HTML), /owner: \(DEMO && !VA\.on\) \|\|/.test(HTML)], Array(9).fill(true));
@@ -5376,7 +5377,46 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     const only = A.normBook({ visits: [{ id: 'v|2026-12-26', who: ['pa'], days: '토일', travel: [] }], trva: [{ id: 'ta|2026-12-26', a: [{ dir: 'down', mode: '버스' }] }] });
     sc.eq('(1221 ⑤) 예비만 있으면 교통 미정(알림은 정한 줄만 봄)', JSON.stringify(A.alertsOf(only, '2026-12-20', { ext: {}, bs: '2026-12-20' }).items).includes('교통 미정'), true);
     sc.eq('(1221 ⑥) 화면: 목록 +n 알약(vtrx · 글자 앞) · 1순위/예비 칩 · 편집 \'+ 예비 교통\' · \'1순위로\' · 저장은 trvaSet · 교역자는 예비 줄 없음',
-      [/data-act="vtrx"[^`]*>\+\$\{n\}<\/span>/.test(HTML), /<i class="tc top">1순위<\/i>/.test(HTML), /<i class="tc alt">예비<\/i>/.test(HTML), /data-draddalt="\$\{dir\}">\+ 예비 교통/.test(HTML), /d\.dtop !== undefined/.test(HTML), /'vpics', 'vtrx'/.test(HTML), /trvaSet\(S\.book, v2, sp\.alts/.test(HTML), /d = \{ rows: clone\(v\.travel\)\.concat\(isStaff\(\) \? \[\]/.test(HTML)],
+      [/data-act="vtrx"[^`]*>\+\$\{n\}<\/span>/.test(HTML), /<i class="tc top">1순위<\/i>/.test(HTML), /<i class="tc alt">예비<\/i>/.test(HTML), /data-draddalt="\$\{dir\}">\+ 예비 교통/.test(HTML), /trvReorder\(ed\.d\.rows, order\)/.test(HTML) && !/d\.dtop !== undefined/.test(HTML), /'vpics', 'vtrx'/.test(HTML), /trvaSet\(S\.book, v2, sp\.alts/.test(HTML), /d = \{ rows: clone\(v\.travel\)\.concat\(isStaff\(\) \? \[\]/.test(HTML)],
       [true, true, true, true, true, true, true, true]);
+  }
+  // 1222 — 교통 줄 끌어 순서(B안) · 교통 사진(줄마다 · 새 목록 trvi) · 업데이트 멈춤 경고 완화(HB 12/22)
+  {
+    const im = (n) => 'img' + String(n).padStart(4, '0');
+    const raw = { visits: [{ id: 'v|2026-12-26', who: ['pa'], days: '토일', travel: [{ dir: 'down', mode: 'KTX', time: '토 14:38' }, { dir: 'up', mode: 'KTX', time: '일 19:10' }],
+        stay: [{ kind: 'hotel', name: 'H', imgs: [im(1)] }] }],
+      trva: [{ id: 'ta|2026-12-26', a: [{ dir: 'down', mode: '버스', time: '토 09:00' }] }],
+      trvi: [{ id: 'ti|2026-12-26', p: [{ d: 'down', s: '0', k: 'KTX|토 14:38', imgs: [im(2), 'BAD!', im(3), im(4), im(5), im(6), im(7)] }, { d: 'down', s: '1', k: '버스|토 09:00', imgs: [im(8)] }, { d: 'up', s: 'x9', k: '', imgs: [im(9)] }] }, { id: 'ti|bad', p: [{ d: 'down', s: '0', imgs: [im(1)] }] }] };
+    const bk = A.normBook(raw), v = bk.visits[0];
+    sc.eq('(1222 ①) trvi 다듬기: 잘못된 id · 자리 버림 · 사진 id 꼴만 · 줄당 5장 · 방문 줄 travel 모양은 그대로(사진 칸 ✗)',
+      [bk.trvi.length, bk.trvi[0].p.length, bk.trvi[0].p[0].imgs.length, bk.trvi[0].p[0].imgs.includes('BAD!'), Object.keys(v.travel[0]).join(), A.TRV_IMG_MAX], [1, 2, 5, false, 'dir,mode,time,who', 5]);
+    sc.eq('(1222 ②) 줄 사진 읽기: 1순위 · 예비 줄마다 · visitPicsAll = 숙소 + 교통(겹치면 한 번)',
+      [A.trvPicRows(bk, v).map(r => r.d + r.s + ':' + r.imgs.length).join(' '), A.visitPicsAll(bk, v).length, A.trvPics(bk, v)[0]], ['down0:5 down1:1 up0:0', 7, im(2)]);
+    // 낡은 앱이 '1순위로' 로 맞바꾼 줄(교통편 · 시각만 바뀜) → 사진이 k 를 따라감 · 시각만 고친 줄 → 자리를 따라감
+    const sw = A.normBook(Object.assign({}, raw, { visits: [Object.assign({}, raw.visits[0], { travel: [{ dir: 'down', mode: '버스', time: '토 09:00' }, raw.visits[0].travel[1]] })], trva: [{ id: 'ta|2026-12-26', a: [{ dir: 'down', mode: 'KTX', time: '토 14:38' }] }] }));
+    const tm = A.normBook(Object.assign({}, raw, { visits: [Object.assign({}, raw.visits[0], { travel: [{ dir: 'down', mode: 'KTX', time: '토 15:10' }, raw.visits[0].travel[1]] })] }));
+    sc.eq('(1222 ③) 줄 찾기: 맞바꾼 줄은 내용을 따라 · 시각만 고친 줄은 자리를 따라(교역자가 고쳐도 사진이 남음)',
+      [A.trvPicRows(sw, sw.visits[0]).map(r => r.s + ':' + r.imgs[0]).slice(0, 2).join(' '), A.trvPicRows(tm, tm.visits[0])[0].imgs.length], ['0:' + im(8) + ' 1:' + im(2), 5]);
+    const sp = A.trvSplit([{ dir: 'down', mode: '버스', time: '토 09:00', who: '', alt: true, imgs: [im(10)] }, { dir: 'down', mode: 'KTX', time: '토 14:38', who: '', imgs: [im(11), im(12)] }, { dir: 'down', mode: 'KTX', time: '토 16:00', who: '다른 분', imgs: [im(13)] }, { dir: 'up', mode: '', time: '', who: '', imgs: [im(14)] }]);
+    sc.eq('(1222 ④) 저장 가르기: 사진은 pics(자리 · k)로만 — 정한 줄 · 예비에는 사진 · alt 칸 없음 · 빈 줄 사진은 버림',
+      [sp.pics.map(p => p.d + p.s + ':' + p.k + ':' + p.imgs.length).join(' '), sp.main.some(x => 'imgs' in x || 'alt' in x), JSON.stringify(sp.alts)],
+      ['down0:KTX|토 14:38:2 downw1:KTX|토 16:00:1 down1:버스|토 09:00:1', false, '[{"dir":"down","mode":"버스","time":"토 09:00"}]']);
+    const b2 = A.normBook({ visits: raw.visits }); b2.at = 1;
+    const s1 = A.trviSet(b2, b2.visits[0], sp.pics, 'hb', 5), s2 = A.trviSet(b2, b2.visits[0], sp.pics, 'hb', 6), s3 = A.trviSet(b2, b2.visits[0], [], 'hb', 7);
+    sc.eq('(1222 ⑤) trviSet: 새로 씀 · 같으면 안 씀 · 비우면 지움(표지) · 사진은 HB 만(교역자 칸 · absorb ✗)', [s1, s2, s3, A.trvPics(b2, b2.visits[0]).length, /staffWrite\([^)]*trvi/.test(HTML)], [true, false, true, 0, false]);
+    const fn = HTML.match(/function trvReorder\(rows, order\) \{[\s\S]*?\n\}/)[0], c2 = {}; vm.runInNewContext(fn + ';this.f = trvReorder;', c2);
+    const rows = [{ dir: 'down', mode: 'KTX', who: '', imgs: ['a'] }, { dir: 'up', mode: 'X' }, { dir: 'down', mode: '버스', who: '', alt: true }, { dir: 'down', mode: '자차', who: '', alt: true, imgs: ['b'] }];
+    c2.f(rows, [3, 0, 2]);
+    sc.eq('(1222 ⑥) 끌어 놓은 차례: 맨 위 = 1순위(정한 줄 자리) · 나머지 예비 · 사진은 줄을 따라감 · 다른 방향 줄은 그대로',
+      rows.map(r => r.mode + (r.alt ? '*' : '') + (r.imgs ? '[' + r.imgs + ']' : '')).join(' '), '자차[b] X KTX*[a] 버스*');
+    sc.eq('(1222 ⑦) 업데이트 멈춤: 잠깐 끊긴 것(인터넷 · 응답 없음 · 그 밖)만 몇 초 뒤 다시(세 번) · 로그인 · 권한은 바로 멈춤 · 그동안은 작게(붉지 않게) · 다 실패하면 까닭',
+      [[0, 1, 2, 3].map(n => A.chRetryDelay('net', n)).join(), A.chRetryDelay('expired', 0), A.chRetryDelay('forbidden', 0), A.chCpMark({ foot: '' }, { cp: true, why: 'busy', soft: true }).foot, A.chCpMark({ foot: '' }, { cp: true, why: 'err', soft: true }).warn,
+       A.chCpMark({ foot: '' }, { cp: true, why: 'err', ek: 'net' }).foot, A.chCpMark({ foot: '' }, { cp: true, why: 'login', soft: true }).foot],
+      ['8000,20000,45000,0', 0, 0, A.CH_SOFT, false, '업데이트 멈춤 · 인터넷 연결 안 됨', '업데이트 멈춤 · 관리자에게 문의']);
+    sc.eq('(1222 ⑧) 화면: 손잡이(.trgrip) · 끌기 tgInit · 교통편 칸 단추 미끄럼 · 빼기는 펼친 칸 아래(오른쪽 위 ✕ · 1순위로 ✗) · 사진 올리기는 관리자만 · 저장은 trviSet · 카드 아이콘은 숙소 없이도 · 저절로 다시 읽기',
+      [/class="trgrip"/.test(HTML) && /function tgInit\(\)/.test(HTML), /data-dtmode="\$\{i\}"/.test(HTML) && /trvSegSlide\(i, from\)/.test(HTML), /data-drmrow="\$\{i\}">이 교통 빼기/.test(HTML) && !/>1순위로</.test(HTML) && !/data-drmrow="\$\{i\}" aria-label="이 줄 빼기"/.test(HTML),
+       /own && imgs\.length < TRV_IMG_MAX \? `<button class="addimg" data-dtimg=/.test(HTML) && /if \(d\.dtimg !== undefined\) \{ if \(isStaff\(\)\) return true;/.test(HTML), /trviSet\(S\.book, v2, sp\.pics/.test(HTML),
+       /: picsB\.length \? `<span class="vpic"/.test(HTML), /chRetry\(CH, x, chLoad\)/.test(HTML) && /chRetry\(CC, x, ccLoad\)/.test(HTML)],
+      [true, true, true, true, true, true, true]);
   }
 sc.done();

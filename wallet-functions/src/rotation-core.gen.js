@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1221-1';
+const APP_VERSION = 'v. 26-1222-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -279,10 +279,58 @@ function trvaSet(book, v, alts, by, now) {
   return put(book, 'trva', { id, a }, by, now);
 }
 // 고치는 판의 줄(정한 줄 + alt:true 예비)을 저장 모양으로 가른다 — 한 방향에 예비만 남았으면 맨 앞 예비를 정한 줄로 올린다
+//   pics(1222) = 줄마다 붙은 사진을 저장 자리(trvi)로 — 정한 줄 · 예비에는 사진 칸을 넣지 않는다
 function trvSplit(rows) {
   const r = (rows || []).filter(x => x.mode || /\d\d:\d\d/.test(x.time || '')).map(x => Object.assign({}, x));
   for (const d of ['down', 'up']) { if (r.some(x => x.dir === d && !x.alt)) continue; const f = r.find(x => x.dir === d && x.alt); if (f) delete f.alt; }
-  return { main: r.filter(x => !x.alt), alts: r.filter(x => x.alt).map(x => ({ dir: x.dir, mode: x.mode, time: x.time })) };
+  const main = r.filter(x => !x.alt), alts = r.filter(x => x.alt);
+  const pics = trvSlots(main, alts).filter(o => (o.t.imgs || []).length).map(o => ({ d: o.d, s: o.s, k: trvK(o.t), imgs: o.t.imgs.slice(0, TRV_IMG_MAX) }));
+  return { main: main.map(x => { const y = Object.assign({}, x); delete y.imgs; delete y.alt; return y; }), alts: alts.map(x => ({ dir: x.dir, mode: x.mode, time: x.time })), pics };
+}
+/* ---- 교통 사진 (1222, HB 12/21 — 숙소와 같은 사진 붙이기 · 줄마다 · 줄당 TRV_IMG_MAX장 · 기차표 읽어 채우기는 없음) ----
+   책의 새 목록 trvi(한 줄 = 한 부산 일정, id 'ti|날짜', p = [{ d: 방향, s: 자리, k: '교통편|시각', imgs }]). 사진은 rota/{HB}/img/{id}(숙소와 같은 칸 · 보안 규칙 그대로).
+   자리 s = '0' 1순위 · '1'.. 예비 차례 · 'w1'.. 따로 움직이는 분 줄 차례.
+   ⚠️ 방문 줄 travel · 예비 trva 에 사진 칸을 더하지 않은 까닭은 trva 와 같다 — 낡은 앱(교역자 기기 포함)이 교통을 저장하면 모르는 칸을 떨군다. 새 목록 열쇠는 낡은 앱이 안 쓴다 → WRITE_FIELD 그대로.
+   읽을 때 줄 찾기(trvPicRows): ① 같은 방향 · 자리 · k ② 같은 방향 · k(낡은 앱이 '1순위로' 로 맞바꾼 줄) ③ 같은 방향 · 자리(시각만 고친 줄).
+   교역자가 교통을 고쳐도 사진은 이 목록에 남는다(교역자는 쓰지 않음 · absorb ✗). HB 만 쓴다. */
+const TRV_IMG_MAX = 5, trviId = (date) => 'ti|' + date, TRV_SLOT = /^(?:\d|w\d)$/;
+const trvK = (t) => str(t && t.mode, 20) + '|' + str(t && t.time, 30);
+const trvImgs = (a) => (Array.isArray(a) ? a : []).filter(id => typeof id === 'string' && /^[a-z0-9]{6,40}$/.test(id)).slice(0, TRV_IMG_MAX);
+function normTrvi(o) {
+  if (!o || typeof o !== 'object') return null;
+  const m = /^ti\|(\d{4}-\d\d-\d\d)$/.exec(String(o.id || '')); if (!m || !isYmd(m[1])) return null;
+  const b = base(o); if (b.del) return b;
+  b.p = (Array.isArray(o.p) ? o.p : []).slice(0, 20).map(x => { if (!x || typeof x !== 'object' || !TRV_SLOT.test(String(x.s))) return null;
+    const imgs = trvImgs(x.imgs); return imgs.length ? { d: x.d === 'up' ? 'up' : 'down', s: String(x.s), k: str(x.k, 60), imgs } : null; }).filter(Boolean);
+  return b.p.length ? b : null;
+}
+// 저장 자리 매기기 — 방향마다 정한 줄(첫 줄 '0' · 나머지 'w1'..) · 예비('1'..)
+function trvSlots(main, alts) {
+  const out = [];
+  for (const d of ['down', 'up']) { let w = 0;
+    (main || []).filter(t => t && t.dir === d).forEach((t, i) => out.push({ d, s: i === 0 ? '0' : 'w' + (++w), t, alt: false }));
+    (alts || []).filter(t => t && t.dir === d).forEach((t, i) => out.push({ d, s: String(i + 1), t, alt: true })); }
+  return out;
+}
+function trvPicRows(book, v) {
+  const rows = trvSlots((v && v.travel) || [], trvAlts(book, v)), r = live(book && book.trvi).find(x => v && x.id === trviId(v.date)), ps = r ? r.p : [], used = new Set();
+  const take = (row, f) => { if (row.imgs) return; const k = ps.findIndex((p, j) => !used.has(j) && p.d === row.d && f(p)); if (k >= 0) { used.add(k); row.imgs = ps[k].imgs.slice(); } };
+  for (const row of rows) take(row, p => p.s === row.s && p.k === trvK(row.t));
+  for (const row of rows) take(row, p => p.k === trvK(row.t));
+  for (const row of rows) take(row, p => p.s === row.s);
+  for (const row of rows) if (!row.imgs) row.imgs = [];
+  return rows;
+}
+function trvPics(book, v) { const o = []; for (const r of trvPicRows(book, v)) for (const id of r.imgs) if (!o.includes(id)) o.push(id); return o; }
+// 부산 일정의 사진 전부 — 숙소 다음 교통(카드 사진 아이콘 · 사진 빼기 · 사진 칸 치우기가 함께 본다)
+function visitPicsAll(book, v) { const o = visitPics(v); for (const id of trvPics(book, v)) if (!o.includes(id)) o.push(id); return o; }
+function trviSet(book, v, pics, by, now) {
+  if (!v || !isYmd(v.date)) return false; if (!book.trvi) book.trvi = [];
+  const p = (pics || []).map(x => ({ d: x.d === 'up' ? 'up' : 'down', s: String(x.s), k: str(x.k, 60), imgs: trvImgs(x.imgs) })).filter(x => x.imgs.length && TRV_SLOT.test(x.s)).slice(0, 20);
+  const id = trviId(v.date), old = live(book.trvi).find(x => x.id === id);
+  if (!p.length) return old ? drop(book, 'trvi', id, by, now) : false;
+  if (old && JSON.stringify(old.p) === JSON.stringify(p)) return false;
+  return put(book, 'trvi', { id, p }, by, now);
 }
 function normDays(s) { return [...str(s, 10)].filter(c => DOW.includes(c)).join(''); }
 function normVisit(o) {
@@ -1088,7 +1136,7 @@ function bulOf(book, ym) {
   if (at < 0) { const a = live(book.people).find(p => p.id === set.p); if (!a) return ''; at = ord.filter(p => p.name.localeCompare(a.name, 'ko') < 0).length - 1; }   // 순번에서 빠진 분이면 그 이름 다음 분부터
   return ord[(((at + monthDiff(set.ym, ym)) % ord.length) + ord.length) % ord.length].id;
 }
-const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend, bnos: normBno, bkm: normBkm, sbk: normSbk, pnos: normPno, bnok: normBnok, pnw: normPnw, trvs: normTrvs, trva: normTrva };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②) · bnos = 부산 불가한 날(1130 ⑨-2) · bkm · sbk = 숙소 예약처 목록 · 고른 값(1207-R R4) · pnos · bnok · pnw = 분당 불가한 날 · 부산 '어디까지 봤나' · 분당 받는 기간(1207-R R7) · trvs = 교통 안전 시간(1214-1) · trva = 교통 예비 후보(1221)
+const LISTS = { people: normPerson, slots: normSlot, visits: normVisit, marks: normMark, opts: normOpt, shows: normShow, specs: normSpec, buls: normBul, adtx: normAdtx, satm: normSatm, sats: normSat, gend: normGend, bnos: normBno, bkm: normBkm, sbk: normSbk, pnos: normPno, bnok: normBnok, pnw: normPnw, trvs: normTrvs, trva: normTrva, trvi: normTrvi };   // satm · sats = 토요 모임 · 대처 기록(1128 D) · gend = 교역자 성별(1130 ②) · bnos = 부산 불가한 날(1130 ⑨-2) · bkm · sbk = 숙소 예약처 목록 · 고른 값(1207-R R4) · pnos · bnok · pnw = 분당 불가한 날 · 부산 '어디까지 봤나' · 분당 받는 기간(1207-R R7) · trvs = 교통 안전 시간(1214-1) · trva = 교통 예비 후보(1221) · trvi = 교통 사진(1222)
 function normBook(o) {
   const b = { v: 1, at: num(o && o.at) };
   for (const [k, fn] of Object.entries(LISTS)) {
@@ -4934,8 +4982,15 @@ function chFace(t, ch, h, today) {
 const CH_CP_WHY = { login: '관리자에게 문의', err: '새로 읽지 못했습니다', busy: '새로 읽는 중입니다' };
 //   1208-D F(HB 12/8): '사본' 은 말뜻을 알 수 없다 → '업데이트 멈춤' · 로그인이 필요하면 교회 보고(주간 보고 · 이어받을 내용)는 '관리자에게 문의'(관리자 = 눌러 연락처),
 //   셀 케어(성도 동정 · 셀 보고, kind 'cc')는 '셀케어 로그인 필요'. footBad = 붉은 글씨 · footAdm = '관리자' 밑줄 + 누르면 연락처 팝업. 새로 읽는 중은 멈춘 것이 아니라 붉게 하지 않는다
+//   1222 HB(피드백 ①): 잠깐 끊긴 것(인터넷 · 응답 없음 · 그 밖)은 몇 초 뒤 저절로 다시 읽는다(CH_RETRY_MS) — 그동안(src.soft)은 붉지 않게 작게.
+//   다 실패하면 '업데이트 멈춤 · 까닭'(src.ek → CH_EK_WHY, 모르는 까닭은 예전 글). 로그인 · 권한은 다시 읽어도 안 되니 바로 멈춤.
+const CH_RETRY_MS = [8000, 20000, 45000];
+function chRetryDelay(k, n) { return ['net', 'slow', 'other'].includes(k) ? CH_RETRY_MS[n] || 0 : 0; }
+const CH_EK_WHY = { net: '인터넷 연결 안 됨', slow: '응답 없음', forbidden: '볼 권한 없음', gone: '찾지 못함' };
+const CH_SOFT = '잠깐 연결 안 됨 · 곧 다시 읽습니다';
 function chCpMark(f, src, kind) { if (!f || !src || !src.cp) return f; const busy = src.why === 'busy', login = src.why === 'login', cc = kind === 'cc';
-  const foot = busy ? CH_CP_WHY.busy : '업데이트 멈춤 · ' + (login ? (cc ? '셀케어 로그인 필요' : CH_CP_WHY.login) : CH_CP_WHY.err);
+  if (src.soft && !login) return Object.assign({}, f, { foot: CH_SOFT, footBad: false, footAdm: false, warn: false });
+  const foot = busy ? CH_CP_WHY.busy : '업데이트 멈춤 · ' + (login ? (cc ? '셀케어 로그인 필요' : CH_CP_WHY.login) : CH_EK_WHY[src.ek] || CH_CP_WHY.err);
   return Object.assign({}, f, { foot, footBad: !busy, footAdm: login && !cc, warn: !busy }); }
 function chDirLine(r) { const d = ((r && r.rows) || []).find(x => x.k === 'direction'); return d ? mtShort(d.x, 160) : '';
 }
