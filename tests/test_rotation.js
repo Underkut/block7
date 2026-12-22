@@ -5413,10 +5413,10 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
       [[0, 1, 2, 3].map(n => A.chRetryDelay('net', n)).join(), A.chRetryDelay('expired', 0), A.chRetryDelay('forbidden', 0), A.chCpMark({ foot: '' }, { cp: true, why: 'busy', soft: true }).foot, A.chCpMark({ foot: '' }, { cp: true, why: 'err', soft: true }).warn,
        A.chCpMark({ foot: '' }, { cp: true, why: 'err', ek: 'net' }).foot, A.chCpMark({ foot: '' }, { cp: true, why: 'login', soft: true }).foot],
       ['8000,20000,45000,0', 0, 0, A.CH_SOFT, false, '업데이트 멈춤 · 인터넷 연결 안 됨', '업데이트 멈춤 · 관리자에게 문의']);
-    sc.eq('(1222 ⑧) 화면: 손잡이(.trgrip) · 끌기 tgInit · 교통편 칸 단추 미끄럼 · 빼기는 펼친 칸 아래(오른쪽 위 ✕ · 1순위로 ✗) · 사진 올리기는 관리자만 · 저장은 trviSet · 카드 아이콘은 숙소 없이도 · 저절로 다시 읽기',
+    sc.eq('(1222 ⑧) 화면: 손잡이(.trgrip) · 끌기 tgInit · 교통편 칸 단추 미끄럼 · 빼기는 펼친 칸 아래(오른쪽 위 ✕ · 1순위로 ✗) · 사진 올리기는 관리자만 · 저장은 trviSet · 카드 아이콘은 숙소 없이도 · 저절로 다시 읽기(권한 오류도 재시도 표시를 걷음 — Codex #1530)',
       [/class="trgrip"/.test(HTML) && /function tgInit\(\)/.test(HTML), /data-dtmode="\$\{i\}"/.test(HTML) && /trvSegSlide\(i, from\)/.test(HTML), /data-drmrow="\$\{i\}">이 교통 빼기/.test(HTML) && !/>1순위로</.test(HTML) && !/data-drmrow="\$\{i\}" aria-label="이 줄 빼기"/.test(HTML),
        /own && imgs\.length < TRV_IMG_MAX \? `<button class="addimg" data-dtimg=/.test(HTML) && /if \(d\.dtimg !== undefined\) \{ if \(isStaff\(\)\) return true;/.test(HTML), /trviSet\(S\.book, v2, sp\.pics/.test(HTML),
-       /: picsB\.length \? `<span class="vpic"/.test(HTML), /chRetry\(CH, x, chLoad\)/.test(HTML) && /chRetry\(CC, x, ccLoad\)/.test(HTML)],
+       /: picsB\.length \? `<span class="vpic"/.test(HTML), /chRetry\(CH, x, chLoad\)/.test(HTML) && /chRetry\(CC, x, ccLoad\);[^\n]*\n    if \(x\.k === 'forbidden'\) \{ Object\.assign\(CC/.test(HTML)],
       [true, true, true, true, true, true, true]);
   }
 sc.done();
