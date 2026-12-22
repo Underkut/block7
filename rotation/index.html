@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-1 — 교통 줄마다 사진 아이콘 따로 · 핀치 확대 때 화면 넘김 깜빡임 막기 · 부산 목록 날짜 기둥 맞춤(A안)
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-2 — 펼친 카드 숙소 아이콘은 숙소 사진만 열기(Codex #1534) · 교통 줄마다 사진 아이콘 따로 · 핀치 확대 때 화면 넘김 깜빡임 막기 · 부산 목록 날짜 기둥 맞춤(A안)
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1775,7 +1775,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1223-1';
+const APP_VERSION = 'v. 26-1223-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -10211,7 +10211,7 @@ function busanRow(v, cls, pm, bad, bsp, force) {
   const dw = dowOf(v.date) === 0 ? '주일' : DOW[dowOf(v.date)];
   return `<button class="vrow${cls}" data-visit="${esc(v.id)}" data-brow="detail"><span class="vd"><b>${md(v.date)}</b><span class="dw${dowOf(v.date) === 0 ? '' : ' x'}">${dw}</span></span>
     <span class="vwho"><span>${esc(whoText(S.book, v.who, '', pm)) || '<span class="muted" style="font-weight:400">비어 있음</span>'}</span>${v.title ? `<span class="vttl">${esc(v.title)}</span>` : ''}${bad ? '<span class="vwarn">겹침</span>' : ''}${bsp || ''}</span>
-    <span class="vst"><span class="vsh">${pics.length ? `<span class="vpic" data-act="vpics" data-vid="${esc(v.id)}" role="button" aria-label="예약 화면 사진 ${pics.length}장">${PIC_SVG}</span>` : ''}<span class="vss${st === 'done' ? ' ok' : ''}">${st === 'done' ? '숙소 ✓' : st === 'open' ? '숙소 미정' : '숙소 없음'}</span></span>${stays.length ? `<span class="vsd">${stays.join('<br>')}</span>` : ''}${trv ? `<span class="vsd vtrv">${trv}</span>` : ''}</span>
+    <span class="vst"><span class="vsh">${pics.length ? `<span class="vpic" data-act="vpics" data-vid="${esc(v.id)}" data-only="stay" role="button" aria-label="예약 화면 사진 ${pics.length}장">${PIC_SVG}</span>` : ''}<span class="vss${st === 'done' ? ' ok' : ''}">${st === 'done' ? '숙소 ✓' : st === 'open' ? '숙소 미정' : '숙소 없음'}</span></span>${stays.length ? `<span class="vsd">${stays.join('<br>')}</span>` : ''}${trv ? `<span class="vsd vtrv">${trv}</span>` : ''}</span>
     <span class="vwk" style="grid-template-columns:${cols.map(d => wOf(d) + 'fr').join(' ')}">${heads}${body}</span>
     ${aux.length ? `<span class="vaux">${aux.map(r => `<span class="ak${r.red ? ' r' : ''}">${esc(r.k)}</span><span class="av${r.red ? ' r' : ''}${r.mute ? ' m' : ''}">${r.h}</span>`).join('')}</span>` : ''}</button>`;
 }
@@ -14755,7 +14755,7 @@ document.addEventListener('click', (e) => {
   if (d.gowk) { S.sun = d.gowk; S.wm = 'cal'; return goTab('week'); }   // 그 주를 보러 왔으니 달력 주로
   if (d.act === 'vtrx') { S.trx = S.trx || {}; S.trx[d.vid] = !S.trx[d.vid]; return render(); }   // 예비 교통 펼치기 · 접기 — 그 줄만(1221, 저장 ✗ 화면 메모리)
   if (d.act === 'vtpics') { const v = live(S.book.visits).find(x => x.id === d.vid), r = v && trvPicRows(S.book, v).find(o => o.d + o.s === d.tk); return r && openPhotos(r.imgs, 0, !isStaff(), v.id); }   // 교통 줄 사진(1223 HB)
-  if (d.act === 'vpics') { const v = live(S.book.visits).find(x => x.id === d.vid); return v && openPhotos(visitPicsAll(S.book, v), 0, !isStaff(), v.id); }   // 관리자만 휴지통(1207-R 2-2b)   // 부산 카드 사진 아이콘 (1119 H)
+  if (d.act === 'vpics') { const v = live(S.book.visits).find(x => x.id === d.vid); return v && openPhotos(d.only === 'stay' ? visitPics(v) : visitPicsAll(S.book, v), 0, !isStaff(), v.id); }   // 펼친 카드 숙소 아이콘은 숙소 사진만(교통은 줄마다 vtpics — Codex #1534)   // 관리자만 휴지통(1207-R 2-2b)   // 부산 카드 사진 아이콘 (1119 H)
   if (d.act === 'pvprev') return pvGo(-1);
   if (d.act === 'pvnext') return pvGo(1);
   if (d.act === 'pvsave') return pvSave();
