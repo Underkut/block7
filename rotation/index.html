@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-6 — 교통 고치기 판의 줄 펴기 · 접기도 스르륵 · 칸마다 바탕이 있는 조각 단추는 색만 스르륵(Codex #1538) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-7 — 칸마다 바탕이 있던 조각 단추도 회색 트랙 위에서 미끄러지게 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -692,7 +692,7 @@ html.plock body{position:fixed;left:0;right:0;width:100%}
 .trth.off{opacity:0}
 .trseg button{position:relative;z-index:1;min-height:38px;text-align:center;font-size:14px;font-weight:500;color:var(--tx);border-radius:9px;transition:color .2s;padding:0 4px}
 .trseg button[aria-pressed="true"]{color:var(--bg)}
-.seg3 button,.gseg button,.svseg button{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s} @media (prefers-reduced-motion:reduce){.seg3 button,.gseg button,.svseg button{transition:none}}
+.seg3 button,.gseg button,.svseg button{transition:color .2s} @media (prefers-reduced-motion:reduce){.seg3 button,.gseg button,.svseg button{transition:none}}
 .segmvbox>button{position:relative;z-index:1} .segghost{position:absolute;z-index:0;box-sizing:border-box;pointer-events:none;margin:0} .segmv{background:transparent!important;box-shadow:none!important;border-color:transparent!important}   /* 조각 단추 미끄럼(1223) */
 .trrm{justify-self:end;font-size:13px;color:var(--tx3)}
 .tradd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -753,6 +753,11 @@ table.tsheet td.wsm button,table.grid td.wsm button{outline:1px dashed var(--war
 .pane .seg3 button,.pane .tg{border-color:transparent;background:var(--s1);color:var(--tx);border-radius:999px;min-height:36px;padding:0 14px;font-size:14px}
 .pane .tg.sm{min-height:30px;padding:0 11px;font-size:13px}
 .pane .seg3 button[aria-pressed="true"],.pane .tg[aria-pressed="true"]{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+/* 1223 HB 기준 '조각 단추는 언제나 미끄러짐' — 칸마다 바탕이 있던 .seg3 를 회색 트랙 위 단추로(고른 칸 바탕이 미끄러진다). 둘 다 켤 수 있는 .jparts 는 그대로 */
+.seg3:not(.jparts){display:flex;width:fit-content;max-width:100%;box-sizing:border-box;flex-wrap:wrap;gap:2px;padding:3px;border-radius:11px;background:var(--s2)}
+.seg3:not(.jparts) button{border-color:transparent;background:transparent;text-align:center}
+.seg3:not(.jparts) button[aria-pressed="true"]{background:var(--tx);border-color:var(--tx);color:var(--bg)}
+.pane .seg3:not(.jparts){border-radius:21px;background:var(--s1)}
 .pane .tg.bsr[aria-pressed="true"]{background:var(--bs);border-color:var(--bs);color:var(--on)} .pane .tg.spmore{background:none;border-color:var(--line2);color:var(--tx3)}
 .thumbs{display:flex;flex-wrap:wrap;gap:6px}
 .thumbs img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in}
@@ -1614,7 +1619,7 @@ table.bt tr.badrow td{background:var(--bad-soft)}
 .svgo{font-style:normal;margin-left:3px;opacity:.6}
 .svvs{margin:0 0 10px;display:flex;align-items:center;gap:4px}   /* 1219-2 ⑲ 보기 스위치 + 아이콘 */
 .svseg{flex:1;min-width:0;display:flex;background:var(--s2);border-radius:11px;padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none} .svseg::-webkit-scrollbar{display:none}
-.svseg button{flex:1 0 auto;min-height:34px;padding:0 10px;border-radius:9px;font-size:14px;color:var(--tx2);white-space:nowrap;transition:background .2s,color .2s}
+.svseg button{flex:1 0 auto;min-height:34px;padding:0 10px;border-radius:9px;font-size:14px;color:var(--tx2);white-space:nowrap;background:transparent;transition:color .2s}
 .svseg button[aria-pressed="true"]{background:var(--paper);color:var(--tx);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
 .svic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--tx2)} .svic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .svic[aria-pressed="true"]{background:var(--s2);color:var(--tx)}
@@ -1696,8 +1701,8 @@ html.gated,html.gated body{overflow:hidden}
 .gav{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--bs-soft);color:var(--bs);font-weight:500;font-size:14px;flex:none}
 .gq{font-size:20px;font-weight:500;margin:26px 0 4px;letter-spacing:-.2px} .gsub{font-size:13.5px;color:var(--tx2);margin:0 0 16px}
 .glab{font-size:12.5px;color:var(--tx3)} .gform .glab+.inp{margin-top:-2px}
-.gseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:-2px}   /* 캠퍼스 · 갈래 (1130 ③-B2) */
-.gseg button{height:44px;border:1px solid var(--line2);border-radius:10px;font-size:15px;color:var(--tx2);background:var(--paper)}
+.gseg{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:-2px;padding:4px;border-radius:13px;background:var(--s2)}   /* 캠퍼스 · 갈래 (1130 ③-B2) */
+.gseg button{height:42px;border:1px solid transparent;border-radius:10px;font-size:15px;color:var(--tx2);background:transparent}
 .gseg button[aria-pressed="true"]{border-color:var(--sun);color:var(--sun);font-weight:600;background:var(--sun-soft)} .gseg button.bs[aria-pressed="true"]{border-color:var(--bs);color:var(--bs);background:var(--bs-soft)}
 .gparts{display:grid;gap:6px} .gchks{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .gchk{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;border:1px solid var(--line2);border-radius:10px;font-size:15px;background:var(--paper)} .gchk input{width:18px;height:18px;accent-color:var(--bs);margin:0}
@@ -1777,7 +1782,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1223-6';
+const APP_VERSION = 'v. 26-1223-7';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -7579,16 +7584,16 @@ function paneMove(el, a, b, h0) { queueMicrotask(() => {
   const h1 = el.getBoundingClientRect().height; if (Math.abs(h1 - h0) > 2) el.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 280, easing: FOLD_EASE }); }); }
 /* 조각 단추(세그먼트) 미끄럼 — 모든 앱 기준(HB): 고른 칸 바탕이 옛 자리에서 새 자리로 미끄러진다. 누름 직전 자리를 재고, 다시 그린 뒤 첫 그림 전에 유령 바탕을 옮긴다.
    이미 제 미끄럼이 있는 곳(교통 .trseg · 부산 판 .bsw · 메뉴 탭)은 빼고. */
-const SEG_SEL = '.mseg,.aseg,.nobseg,.wseg,.svseg,.gseg,.seg2,.seg3,.bksort .seg,.pseg';
+const SEG_SEL = '.mseg,.aseg,.nobseg,.wseg,.svseg,.gseg,.seg2,.seg3:not(.jparts),.bksort .seg,.pseg';   // .jparts = 둘 다 켤 수 있는 단추(미끄럼 ✗)
 const segOn = box => [...box.querySelectorAll('button')].find(b => b.closest(SEG_SEL) === box && (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-current') === 'true'));
-function segRel(box, b) { const r = b.getBoundingClientRect(), o = box.getBoundingClientRect(); return { x: r.left - o.left - box.clientLeft, y: r.top - o.top - box.clientTop, w: r.width, h: r.height }; }
+function segRel(box, b) { const r = b.getBoundingClientRect(), o = box.getBoundingClientRect(); return { x: r.left - o.left - box.clientLeft + box.scrollLeft, y: r.top - o.top - box.clientTop + box.scrollTop, w: r.width, h: r.height }; }   // 옆으로 굴러가는 단추 줄(.svseg)도
 document.addEventListener('click', e => {
   const b = e.target.closest && e.target.closest('button'), box = b && b.closest(SEG_SEL); if (!box || quiet()) return;
   const all = [...document.querySelectorAll(SEG_SEL)], i = all.indexOf(box), on = segOn(box); if (i < 0 || !on) return;
   const from = segRel(box, on), cls = box.className, n = all.length;
   requestAnimationFrame(() => { const all2 = [...document.querySelectorAll(SEG_SEL)], nb = all2[i]; if (all2.length !== n || !nb || nb.className !== cls || !nb.animate) return;
     const non = segOn(nb); if (!non) return; const to = segRel(nb, non);
-    // 칸마다 제 바탕이 있는 단추 무리(.seg3 · .svseg · .gseg 등)는 유령 바탕이 가려진다 — 그런 곳은 미끄럼 대신 색만 스르륵(CSS) (Codex #1538)
+    // 다른 칸에 제 바탕이 있으면 유령 바탕이 가려진다(Codex #1538) — .seg3 · .svseg · .gseg 는 1223-7 에 회색 트랙형으로 바꿨고, 이 검사는 남은 곳을 위한 안전장치
     if ([...nb.querySelectorAll('button')].some(x => x !== non && x.closest(SEG_SEL) === nb && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(x).backgroundColor))) return; if (Math.abs(to.x - from.x) < 1 && Math.abs(to.y - from.y) < 1) return;
     nb.querySelectorAll(':scope > .segghost').forEach(g => g.remove());
     const cs = getComputedStyle(non), g = document.createElement('i'); g.className = 'segghost'; g.setAttribute('aria-hidden', 'true');
