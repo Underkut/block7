@@ -1,0 +1,17 @@
+{
+  "id": "/meet/",
+  "name": "meet 회의록",
+  "short_name": "meet",
+  "description": "회의 전에 안건을 준비하고, 회의 중에 적고, 끝나면 결정과 할 일을 이어 가는 회의록",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f4f6",
+  "theme_color": "#f3f4f6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

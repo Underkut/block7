@@ -15,6 +15,9 @@ npx firebase emulators:exec --only firestore,auth --project demo-rota "node rota
 # 심방 녹음(plaudhub) — 규칙 · 도우미 + 계기판 실제 흐름(서버 띄울 필요 없음)
 npx firebase emulators:exec --only firestore --project demo-plaud "node plaud.test.mjs"
 npx firebase emulators:exec --only firestore,auth --project demo-plaud "node plaud.e2e.mjs"
+# 회의록(meet) — 규칙 · 실제 앱 화면을 여러 기기로 (playwright 가 있어야 한다: npm i playwright)
+npx firebase emulators:exec --only firestore --project demo-meet "node meet.test.mjs"
+npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.e2e.mjs"
 # 교역자 로테이션 알림 서버(1123-B B4) — 실제 서버 파일(wallet-functions/src/rotapush.js)을 붙여 돌림(먼저 wallet-functions/src 에서 npm install)
 npx firebase emulators:exec --only firestore --project demo-rota "node rotapush.e2e.mjs"
 ```
@@ -52,3 +55,6 @@ npx firebase emulators:exec --only firestore --project demo-rota "node rotapush.
   ⑱ (P3e) 가짜 PLAUD 전사문 — 있으면 whisper 없이 'p' 이름 · P 알약 · MM-DD 뗌 · 없으면 6시간 기다림 → [지금] 이면 whisper(되풀이 → W 빨강) · whisper 로 만든 것에 PLAUD 전사가 생기면 바꿈(온라인 전용 + 제목 바뀜) · ㉑(P4e) 모델을 안 고르면 초안 안 만듦(까닭 · OpenAI 안 부름) → 메뉴에서 고르면 다시 집음 · 첫 초안 = auto · 다시 만들기 = big · 사용량 use 숫자(동시 12번 increment) · 맨 위 금액 줄 · 사용량 판 · 전사까지만 키워드(dr 없음) · 규칙 옛 판 흉내(새 칸 빼고 다시 적기 + 알림) · ㉒(1128 ①④) 지침 목록 · 지침 더하기(이름 · 연결 키워드 · 잠근 본문) · 키워드 녹음은 연결된 지침 · 키워드 없는 녹음은 [초안까지] 에서 고름 · 지우기 · 전사 힘 Light 면 whisper 일꾼 하나 · 우선순위 19 — 200가지.
   ⚠️ 이 시험 기계는 로캘이 비어 크롬이 한글 받기 이름을 'download' 로 바꾼다 — 시험 브라우저는 `LANG=C.UTF-8` 로 띄운다(Mac · 아이폰은 해당 없음).
   실제 크롬은 '이 Mac 연결' 때 '다른 앱 · 기기 접근' 허락을 한 번 묻는다(시험 브라우저는 그 물음을 끄고 돈다).
+- `meet.rules` — 회의록 규칙 덩어리를 감싼 시험용 전체 규칙. **콘솔에 붙이는 덩어리는 `docs/meet/firestore-rules.md`**, 앱 안의 글과도 같은지 `tests/test_meet.js` ⑥ 이 지킨다.
+- `meet.test.mjs` — 본인만 읽고 씀 · 판 번호 하나씩 · 문서 통째 지우기 ✗ · 이력은 더하기만 · 초안 번호 꼴 · 크기 상한 · 남 · 로그인 안 함 — 40가지.
+- `meet.e2e.mjs` — 실제 앱을 여러 기기(창)로: 빈 기기 로그인 · 동시에 쓰기 · 쓰는 중에 온 것 · 인터넷 없이 · 안건과 회의 지우기 · 오래 꺼진 기기 · Plaud 초안 · 같은 기기의 두 창 · 규칙이 잠겼을 때 · 로그아웃 — 41가지.

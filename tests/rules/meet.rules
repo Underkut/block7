@@ -1,0 +1,32 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ── 회의록(meet) — 여기서부터 ──
+    match /meet/{uid} {
+      function own() { return request.auth != null && request.auth.uid == uid; }
+      function d() { return request.resource.data; }
+      // 회의 한 건씩. 판 번호(rev)는 하나씩만 오른다 — 못 본 글을 덮어쓰지 못하게
+      match /m/{id} {
+        allow read: if own();
+        allow create, update: if own() && id.size() <= 40 && d().keys().hasOnly(['v', 'rev', 'd', 'del', 'j', 'at', 'by', 'dev'])
+          && d().v is int && d().rev is int && d().d is string && d().d.size() <= 10 && d().del is bool
+          && d().j is string && d().j.size() <= 950000 && d().by == uid && d().dev is string && d().dev.size() <= 40 && d().at == request.time
+          && (resource == null ? d().rev == 1 : d().rev == resource.data.rev + 1);
+      }
+      // 고친 이력: 더하기만 된다
+      match /h/{id} {
+        allow read: if own();
+        allow create: if own() && d().keys().hasOnly(['m', 'rev', 'j', 'at', 'by', 'dev'])
+          && d().m is string && d().m.size() <= 40 && d().rev is int
+          && d().j is string && d().j.size() <= 950000 && d().by == uid && d().dev is string && d().dev.size() <= 40 && d().at == request.time;
+      }
+      // PlaudHub 가 보낸 초안
+      match /in/{id} {
+        allow read, delete: if own();
+        allow create, update: if own() && id.matches('^[A-Za-z0-9_]{8,64}$') && d().keys().hasOnly(['v', 'j', 'at'])
+          && d().v == 'hb-meet.v1' && d().j is string && d().j.size() <= 400000 && d().at == request.time;
+      }
+    }
+    // ── 회의록 — 여기까지 ──
+  }
+}
