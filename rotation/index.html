@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-5 — 접고 펴는 곳 · 판 안 화면 바뀜 · 조각 단추를 스르륵(동작 줄이기 설정이면 바로) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-6 — 교통 고치기 판의 줄 펴기 · 접기도 스르륵 · 칸마다 바탕이 있는 조각 단추는 색만 스르륵(Codex #1538) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -692,6 +692,7 @@ html.plock body{position:fixed;left:0;right:0;width:100%}
 .trth.off{opacity:0}
 .trseg button{position:relative;z-index:1;min-height:38px;text-align:center;font-size:14px;font-weight:500;color:var(--tx);border-radius:9px;transition:color .2s;padding:0 4px}
 .trseg button[aria-pressed="true"]{color:var(--bg)}
+.seg3 button,.gseg button,.svseg button{transition:background-color .2s,color .2s,border-color .2s,box-shadow .2s} @media (prefers-reduced-motion:reduce){.seg3 button,.gseg button,.svseg button{transition:none}}
 .segmvbox>button{position:relative;z-index:1} .segghost{position:absolute;z-index:0;box-sizing:border-box;pointer-events:none;margin:0} .segmv{background:transparent!important;box-shadow:none!important;border-color:transparent!important}   /* 조각 단추 미끄럼(1223) */
 .trrm{justify-self:end;font-size:13px;color:var(--tx3)}
 .tradd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
@@ -1776,7 +1777,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1223-5';
+const APP_VERSION = 'v. 26-1223-6';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -7586,7 +7587,9 @@ document.addEventListener('click', e => {
   const all = [...document.querySelectorAll(SEG_SEL)], i = all.indexOf(box), on = segOn(box); if (i < 0 || !on) return;
   const from = segRel(box, on), cls = box.className, n = all.length;
   requestAnimationFrame(() => { const all2 = [...document.querySelectorAll(SEG_SEL)], nb = all2[i]; if (all2.length !== n || !nb || nb.className !== cls || !nb.animate) return;
-    const non = segOn(nb); if (!non) return; const to = segRel(nb, non); if (Math.abs(to.x - from.x) < 1 && Math.abs(to.y - from.y) < 1) return;
+    const non = segOn(nb); if (!non) return; const to = segRel(nb, non);
+    // 칸마다 제 바탕이 있는 단추 무리(.seg3 · .svseg · .gseg 등)는 유령 바탕이 가려진다 — 그런 곳은 미끄럼 대신 색만 스르륵(CSS) (Codex #1538)
+    if ([...nb.querySelectorAll('button')].some(x => x !== non && x.closest(SEG_SEL) === nb && !/^(transparent|rgba\(0, 0, 0, 0\))$/.test(getComputedStyle(x).backgroundColor))) return; if (Math.abs(to.x - from.x) < 1 && Math.abs(to.y - from.y) < 1) return;
     nb.querySelectorAll(':scope > .segghost').forEach(g => g.remove());
     const cs = getComputedStyle(non), g = document.createElement('i'); g.className = 'segghost'; g.setAttribute('aria-hidden', 'true');
     Object.assign(g.style, { background: cs.backgroundColor, boxShadow: cs.boxShadow, borderRadius: cs.borderRadius, border: `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`, left: to.x + 'px', top: to.y + 'px', width: to.w + 'px', height: to.h + 'px' });
@@ -12096,7 +12099,7 @@ function visitClick(t, d) {
   if (d.draddalt) { const v = curVisit(), days = sortDays(v.date, v.days || defaultDays(v.date)); dd.rows.push({ dir: d.draddalt, mode: '', time: d.draddalt === 'down' ? days[0] : days[days.length - 1], who: '', alt: true });
     ed.top = Object.assign({}, ed.top, { [dd.rows.length - 1]: true }); return re(); }   // 예비 교통 줄(1221) — 새 줄은 펼쳐서
   // 교통 줄(1222 B안): 접고 펼치기 · 교통편 칸 단추(미끄럼) · 빼기(1순위를 빼면 첫 예비가 1순위로) · 줄 사진
-  if (d.dtopen !== undefined) { const i = +d.dtopen, el = t.closest('.trow'); ed.top = Object.assign({}, ed.top, { [i]: !(el && el.classList.contains('open')) }); return re(); }
+  if (d.dtopen !== undefined) { const i = +d.dtopen, el = t.closest('.trow'); return growKeys('#pane .trow[data-ti]', x => x.dataset.ti, () => { ed.top = Object.assign({}, ed.top, { [i]: !(el && el.classList.contains('open')) }); re(); }); }   // 교통 줄 펴기 · 접기 스르륵(1223)
   if (d.dtmode !== undefined) { const i = +d.dtmode, r = dd.rows[i]; if (!r) return true; const ms = trvModes(r), from = ms.indexOf(r.mode);
     r.mode = r.mode === d.v ? '' : d.v; re(); trvSegSlide(i, from); return true; }
   if (d.drmrow !== undefined) { const i = +d.drmrow, r = dd.rows[i]; if (!r) return true;
