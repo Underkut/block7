@@ -5434,4 +5434,8 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /const t = e\.touches\.length === 1 && !zoomedIn\(\) && tileOf\(e\)/.test(HTML), /if \(e\.touches\.length > 1 \|\| zoomedIn\(\)\) return chsHalt\(\);/.test(HTML),
      /if \(e\.touches\.length !== 1 \|\| zoomedIn\(\)\) \{ if \(g\) end\(true\); g = null; return; \}/.test(HTML), /if \(!on\) return; if \(e\.touches\.length !== 1 \|\| zoomedIn\(\)\) return halt\(\);/.test(HTML)],
     [true, true, true, true, true, true]);
+  { const head = HTML.slice(0, HTML.indexOf('</head>')), bare = head.replace(/<!--[\s\S]*?-->/g, '');
+    sc.eq('(1223-4) 머리 주석은 2번째 줄에서 닫힘 · 주석을 걷어 낸 head 에 viewport · charset 이 살아 있음(주석이 안 닫히면 iPhone · iPad 가 980px 로 그려 화면이 작아짐)',
+      [/-->\s*$/.test(HTML.split('\n')[1]), /<meta name="viewport" content="width=device-width, initial-scale=1/.test(bare), /<meta charset="utf-8">/.test(bare), (bare.match(/<!--/g) || []).length],
+      [true, true, true, 0]); }
 sc.done();
