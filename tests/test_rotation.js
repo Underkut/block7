@@ -1701,7 +1701,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1207-R R5 2-2) 사진 보기 아래 두 아이콘 — 왼쪽 이 사진(선 + 꺾쇠, 띄움) · 오른쪽 모두(꺾쇠 둘) · 모두는 폰에서 한 번의 공유(await 없음) · 교역자도 누름', [/class="one" data-act="pvsave"[^>]*>\$\{ch\('M12 4\.5v4\.5M7 10\.5/.test(pv), /class="all" data-act="pvsaveall"[^>]*>\$\{ch\('M7 4\.5l5 5 5-5M7 10\.5/.test(pv), /navigator\.share\(\{ files: fs \}\)/.test(pv), /await/.test(pv.slice(pv.indexOf('function pvSaveAll('), pv.indexOf('function pvSave('))), /STAFF_ACTS = new Set\(\[[^\]]*'pvsaveall'/.test(HTML)], [true, true, true, false, true]);
   sc.eq('(1207-R 2-2b) 부산 카드에서 연 사진: 휴지통은 관리자만(!isStaff · 일정 id) · 묻고 책에서 바로 뺌 · 교역자 ✗ · 사진 칸은 다른 일정이 안 쓸 때만 치움 · pvdel 은 교역자 누름에 없음', [/openPhotos\(visitPicsAll\(S\.book, v\), 0, !isStaff\(\), v\.id\)/.test(HTML), /function pvDelBook\(vid, id, i\) \{\n  if \(isStaff\(\) \|\| !id\) return;/.test(HTML), /if \(!sure\('pvdel', '이 사진을 부산 일정에서 뺄까요/.test(HTML), /!live\(S\.book\.visits\)\.some\(x => visitPicsAll\(S\.book, x\)\.includes\(id\)\)\) imgDoc\(id\)\.delete/.test(HTML), /STAFF_ACTS = new Set\(\[[^\]]*'pvdel'/.test(HTML)], [true, true, true, true, false]);
   sc.eq('(54) 빼기는 초안에서만(저장해야 반영) · 썸네일 = 그 사진부터 + 빼기 · 카드 아이콘 = 그 일정 숙소 사진 전부(빼기는 관리자만 — 1207-R 2-2b)', [/if \(d\.act === 'pvdel'\) \{[^\n]*\n[^\n]*ed\.d\.imgs = \(ed\.d\.imgs \|\| \[\]\)\.filter\(x => x !== id\)/.test(HTML), /openPhotos\(dd\.imgs \|\| \[\], \+d\.pvi, true\)/.test(HTML), /openPhotos\(visitPicsAll\(S\.book, v\), 0, !isStaff\(\), v\.id\)/.test(HTML), /<button class="thb" data-pvi=/.test(HTML)], [true, true, true, true]);
-  sc.eq('(54) 카드: \'예약 화면 N장\' 글은 없고 숙소 상태 왼쪽에 사진 아이콘(span[data-act] — 카드 열기와 따로) · 교역자도(1207-R R5)', [/예약 화면 ' \+ s\.imgs\.length/.test(HTML), /<span class="vpic" data-act="vpics" data-vid=/.test(row), /const pics = visitPicsAll\(S\.book, v\)/.test(row), row.indexOf('class="vpic"') < row.indexOf('class="vss')], [false, true, true, true]);
+  sc.eq('(54) 카드: \'예약 화면 N장\' 글은 없고 숙소 상태 왼쪽에 사진 아이콘(span[data-act] — 카드 열기와 따로) · 교역자도(1207-R R5)', [/예약 화면 ' \+ s\.imgs\.length/.test(HTML), /<span class="vpic" data-act="vpics" data-vid=/.test(row), /const pics = visitPics\(v\);/.test(row), row.indexOf('class="vpic"') < row.indexOf('class="vss')], [false, true, true, true]);
   const vm2 = require('vm'), ctx = {}; vm2.runInNewContext(HTML.match(/function visitPics\(v\) \{[^\n]*\}/)[0] + ';this.f = visitPics;', ctx);
   sc.eq('(54) visitPics: 숙소 여럿의 사진을 차례대로 · 겹치면 한 번', JSON.stringify(ctx.f({ stay: [{ imgs: ['a', 'b'] }, {}, { imgs: ['b', 'c'] }] })), JSON.stringify(['a', 'b', 'c']));
 }
@@ -4347,7 +4347,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const ab = A.absorb(bk, [{ email: 'ga@example.com', visits: { [V]: { stayAt: 3000, stay: [{ kind: 'hotel', name: '바다 호텔', status: 'done', imgs: ['zzz9999'] }, { kind: 'hotel', name: '언덕 호텔', status: 'cancel' }] } } }]).book.visits[0].stay;
   sc.eq('(1207-R R5) 받아들이기: 사진은 HB 책의 같은 숙소 것 그대로(교역자가 보낸 사진 id 는 안 받음)', ab.map(s => s.imgs), [['img0001', 'img0002'], ['img0002', 'img0003']]);
   sc.eq('(1207-R R5) 화면: 부산 카드 사진 아이콘을 교역자에게도(isStaff 로 가리지 않음 · 누름 vpics · 넘기기 · 받기는 교역자 누름 목록에, 빼기는 아님) · 사진 칸 규칙은 이미 팀 읽기(isMember)',
-    [/const pics = visitPicsAll\(S\.book, v\);/.test(HTML) && ['vpics', 'pvprev', 'pvnext', 'pvsave'].every(a => new RegExp(`const STAFF_ACTS = new Set\\([^\\n]*'${a}'`).test(HTML)) && !/const STAFF_ACTS = new Set\([^\n]*'pvdel'/.test(HTML), /isStaff\(\) \? \[\] : visitPics/.test(HTML), /match \/img\/\{id\} \{\s*allow read: if isOwner\(\) \|\| isMember\(\);/.test(fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8'))], [true, false, true]);
+    [/const pics = visitPics\(v\);/.test(HTML) && ['vpics', 'pvprev', 'pvnext', 'pvsave'].every(a => new RegExp(`const STAFF_ACTS = new Set\\([^\\n]*'${a}'`).test(HTML)) && !/const STAFF_ACTS = new Set\([^\n]*'pvdel'/.test(HTML), /isStaff\(\) \? \[\] : visitPics/.test(HTML), /match \/img\/\{id\} \{\s*allow read: if isOwner\(\) \|\| isMember\(\);/.test(fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8'))], [true, false, true]);
 }
 
 // (1207-R R6b) 종 알림 목록 — 서버가 보낸 줄을 rota/{HB}/bell/{교역자 uid} 에 남기고, 앱은 일정마다 카드 · 안 읽은 수 · NEW 칸을 셈 (HB 12/7 시안 C 목록 + A 누름) — 지어낸 이름만
@@ -5419,4 +5419,19 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
        /: picsB\.length \? `<span class="vpic"/.test(HTML), /chRetry\(CH, x, chLoad\)/.test(HTML) && /chRetry\(CC, x, ccLoad\);[^\n]*\n    if \(x\.k === 'forbidden'\) \{ Object\.assign\(CC/.test(HTML)],
       [true, true, true, true, true, true, true]);
   }
+  sc.eq('(1223 ①) 부산 목록 기둥: 접힌 줄 · 펼친 줄이 같은 날짜 · 요일 폭(--bd · --bw · --bgap)을 씀 · 요일은 제 칸 가운데 · 날짜와 요일 사이 여백',
+    [/\.vrow\{--bd:46px;--bw:30px;--bgap:5px;display:grid;grid-template-columns:calc\(var\(--bd\) \+ var\(--bgap\) \+ var\(--bw\)\) minmax\(0,1fr\) auto;/.test(HTML),
+     /\.vrow\.brief\{grid-template-columns:var\(--bd\) var\(--bw\) /.test(HTML), /\.vrow\.brief>\.vb-day\{text-align:center\}/.test(HTML), /\.vrow\.brief>\.vb-date\{padding-left:6px\}/.test(HTML),
+     /\.vrow\{grid-template-columns:calc\(var\(--bd\) \+ var\(--bgap\) \+ var\(--bw\)\) minmax\(0,1fr\) 230px\}/.test(HTML), /\.vrow\.brief>\.vb-day\{text-align:left/.test(HTML)],
+    [true, true, true, true, true, false]);
+  sc.eq('(1223 ②) 교통 사진 아이콘: 펼친 카드 교통 줄마다 그 줄 왼쪽(vtpics · +n 칩 앞) · 숙소 아이콘은 숙소 사진만 · 교역자도 보기',
+    [/<span class="vtl">\$\{pic\}\$\{pill\}/.test(HTML), /data-act="vtpics" data-vid=/.test(HTML), /if \(d\.act === 'vtpics'\) \{[^\n]*trvPicRows\(S\.book, v\)\.find\(o => o\.d \+ o\.s === d\.tk\)[^\n]*openPhotos\(r\.imgs, 0, !isStaff\(\), v\.id\)/.test(HTML),
+     /const STAFF_ACTS = new Set\([^\n]*'vtpics'/.test(HTML), /const pics = visitPics\(v\);/.test(HTML)],
+    [true, true, true, true, true]);
+  sc.eq('(1223 ③) 핀치 확대(iPad) 중에는 넘기기 손짓 ✗ · 두 번째 손가락이 닿으면 끌던 판을 제자리로(탭 · 부산 판 · 자료 타일 · 셀 주간 · 열린 판 · 메뉴)',
+    [/function zoomedIn\(\) \{ return !!\(window\.visualViewport && visualViewport\.scale > 1\.02\); \}/.test(HTML),
+     /st\.addEventListener\('touchstart', e => \{ if \(e\.touches\.length !== 1 \|\| zoomedIn\(\)[^\n]*\{ cancel\(\); return; \}/.test(HTML) && /if \(!on\) return; if \(e\.touches\.length !== 1 \|\| zoomedIn\(\)\) return cancel\(\);/.test(HTML),
+     /const t = e\.touches\.length === 1 && !zoomedIn\(\) && tileOf\(e\)/.test(HTML), /if \(e\.touches\.length > 1 \|\| zoomedIn\(\)\) return chsHalt\(\);/.test(HTML),
+     /if \(e\.touches\.length !== 1 \|\| zoomedIn\(\)\) \{ if \(g\) end\(true\); g = null; return; \}/.test(HTML), /if \(!on\) return; if \(e\.touches\.length !== 1 \|\| zoomedIn\(\)\) return halt\(\);/.test(HTML)],
+    [true, true, true, true, true, true]);
 sc.done();
