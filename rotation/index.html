@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-7 — 칸마다 바탕이 있던 조각 단추도 회색 트랙 위에서 미끄러지게 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-8 — 주간 탭 주 넘기기 · 다가오는 주 ↔ 달력 주도 밀려 들어오게 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1782,7 +1782,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1223-7';
+const APP_VERSION = 'v. 26-1223-8';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -7570,6 +7570,11 @@ function growKeys(sel, key, change) { if (quiet()) return change();
   const r = change();
   for (const el of document.querySelectorAll(sel)) { const k = key(el); if (h0.has(k)) moGrow(el, h0.get(k)); }
   return r; }
+// 주간 탭 주 넘기기 · 다가오는 주 ↔ 달력 주(1223 HB '부드럽게 바꿔' — 1119-2 D '효과 없이 바로' 를 바꿈): 바로 그리고, 새 주가 그쪽에서 밀려 들어온다.
+//   나가는 박자가 없어 연달아 눌러도 기다리지 않는다(누를 때마다 새 판이 지금 자리에서 다시 들어옴). 위 줄(모양 · 보는 날 단추)은 그대로.
+function wkSlide(dir, change) { const b0 = $('#wbody'), h0 = b0 ? b0.getBoundingClientRect().height : 0; change(); render();
+  const p = $('#panel'); if (quiet() || !p || !p.animate) return; const b = $('#wbody'); if (b && h0) moGrow(b, h0);
+  for (const c of p.children) if (c.animate && !c.classList.contains('wnav')) c.animate([{ transform: `translateX(${dir * 40}px)`, opacity: 0.5 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: FOLD_EASE }); }
 const VROWS = '#panel .vrow[data-visit]', vrowKey = el => el.dataset.visit;
 const paneGrow = (change) => flipH(() => $('#pane'), change);   // 판 안에서 펴고 접기 — 판 높이가 스르륵
 // 판 안 화면이 바뀔 때(요약 → 고치기 · 목록 → 사람 · 판 안 탭): 새 화면이 그쪽에서 밀려 들어오고 판 높이도 스르륵 — 디졸브는 조금만
@@ -14692,7 +14697,7 @@ document.addEventListener('click', (e) => {
   if (d.act === 'tdback') return tdBackGo();
   if (d.tdgo) return tdGo(d.tdgo);
   if (d.week !== undefined) { const n = +d.week; const to = n === 0 ? sunOf(todayYmd()) : addDays(S.sun, 7 * n); if (to === S.sun) return;
-    if (PREF.tab === 'week') { S.sun = to; return render(); }   // 이번 주 탭 주 넘김은 효과 없이 바로 (1119-2 D, HB)
+    if (PREF.tab === 'week') return wkSlide(to > S.sun ? 1 : -1, () => { S.sun = to; });   // 주간 탭 주 넘김 — 밀려 들어오기(1223 HB, 1119-2 D 를 바꿈)
     return slide(to > S.sun ? 1 : -1, () => { S.sun = to; }); }
   if (d.month !== undefined) { const n = +d.month; const to = n === 0 ? todayYmd().slice(0, 7) : addMonths(S.ym, n); if (to === S.ym) return;
     return slide(to > S.ym ? 1 : -1, () => { S.ym = to; S.ext = {}; S.calDay = null; }); }
@@ -14896,7 +14901,7 @@ document.addEventListener('click', (e) => {
   if (a === 'expcsv') { const tx = csvOf(expRows()), ev = expView(), fn = ev === 'all' ? '예배구성' : VIEWS[ev].name.replace(/[\s×]+/g, '');
     const url = URL.createObjectURL(new Blob(['\ufeff' + tx], { type: 'text/csv;charset=utf-8' })); const aEl = document.createElement('a'); aEl.href = url; aEl.download = `${fn}-${S.ym}.csv`; document.body.appendChild(aEl); aEl.click(); aEl.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000); return; }
   if (a === 'wlay') { PREF.wlay = d.v === 'c' ? 'c' : 'a'; savePref(); render(); const el = $('#wbody'); if (el && el.animate && !quiet()) el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' }); return; }
-  if (a === 'wmode') { const v = d.v === 'cal' ? 'cal' : 'up'; if (v === S.wm) return; S.wm = v; S.sun = sunOf(todayYmd()); return render(); }   // 슬라이드 · 디졸브 없이 바로 (1119-2 D, HB)   // 다가오는 한 주 ↔ 달력 주 (1119-W)
+  if (a === 'wmode') { const v = d.v === 'cal' ? 'cal' : 'up'; if (v === S.wm) return; return wkSlide(v === 'up' ? 1 : -1, () => { S.wm = v; S.sun = sunOf(todayYmd()); }); }   // 달력 주(왼쪽) ↔ 다가오는 한 주(오른쪽) — 그쪽에서 밀려 들어오기(1223 HB)   // 다가오는 한 주 ↔ 달력 주 (1119-W)
   if (a === 'wpast') return foldGo('wpast', !S.wpast, () => { S.wpast = !S.wpast; render(); });
   if (a === 'wday') { const ls = [...document.querySelectorAll('#wbody [data-wday]')], el = ls.find(e => e.dataset.wday === d.v) || ls.filter(e => e.dataset.wday > d.v).sort((x, y) => (x.dataset.wday < y.dataset.wday ? -1 : 1))[0];
     if (!el) return toast(mdd(d.v) + '\n맡은 예배가 없습니다');
