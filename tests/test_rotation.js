@@ -969,7 +969,7 @@ sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘�
   sc.eq('㉜ 자료 모양은 그대로 — 쓰는 칸 b10 (1116-2 B 에서 b11 · C 에서 b12 로 — ㉞ ㉟)', /OLD_FIELDS = \[[^\]]*'b10', 'b11', 'b12', 'b13', 'b14', 'b15', 'b16', 'b17'\], WRITE_FIELD = 'b18'/.test(HTML), true);
   // 화면 자리
   sc.eq('㉜ 내보내기 판: 보기 고르기(지금 보던 보기) · 이번달 전체(누르면 고르기가 흐려짐) · 복사 · CSV 오른쪽 · exportRows 한 곳에서',
-    [/openPane\(\{ kind: 'exp', v: viewOk\(PREF\.mview\) \? PREF\.mview : 'sheet', all: false \}\)/.test(HTML), /<select class="inp expsel\$\{all \? ' dim' : ''\}" id="exp-view"/.test(HTML) && /if \(t\.id === 'exp-view'\) \{ S\.pane\.v = t\.value; S\.pane\.all = false;/.test(HTML), /data-act="expall" aria-pressed="\$\{all\}"/.test(HTML) && /if \(a === 'expall'\) \{ S\.pane\.all = !S\.pane\.all;/.test(HTML),
+    [/openPane\(\{ kind: 'exp', v: viewOk\(PREF\.mview\) \? PREF\.mview : 'sheet', all: false \}\)/.test(HTML), /<select class="inp expsel\$\{all \? ' dim' : ''\}" id="exp-view"/.test(HTML) && /if \(t\.id === 'exp-view'\) \{ S\.pane\.v = t\.value; S\.pane\.all = false;/.test(HTML), /data-act="expall" aria-pressed="\$\{all\}"/.test(HTML) && /if \(a === 'expall'\) return paneGrow\(\(\) => \{ S\.pane\.all = !S\.pane\.all;/.test(HTML),
       /<span class="spacer"><\/span><button class="btn" data-act="expcopy">복사<\/button><button class="btn ghost" data-act="expcsv">CSV<\/button>/.test(HTML), (HTML.match(/exportRows\(S\.book/g) || []).length], [true, true, true, true, 1]);
   sc.eq('㉜ 주차별: 금요 영역 첫 줄에 금요예배 이름(머리줄 아님) · 마지막 금요일은 WORSHIP NIGHT · 넷째 금요일이 마지막이 아니면 비움',
     [/svc === 'fri' && role === 'preach' \? `<tr\$\{sep\}><td class="rl h-fri">금요예배<\/td>/.test(HTML), /weekFriName\(p\.sun\) \? weekFriName\(p\.sun\) \+ \(friPray\(p\.fri\) \? ' 기도회' : ''\) : \(isLastFri\(p\.fri\) \? 'WORSHIP NIGHT' : ''\)/.test(HTML), /\$\{weekLabel\(p\.sun\)\}\$\{p\.mark/.test(HTML), ['2026-11-27', '2026-11-20', '2026-11-06', '2026-11-13'].map(d => A.isLastFri(d))], [true, true, true, [true, false, false, false]]);
@@ -5438,4 +5438,13 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     sc.eq('(1223-4) 머리 주석은 2번째 줄에서 닫힘 · 주석을 걷어 낸 head 에 viewport · charset 이 살아 있음(주석이 안 닫히면 iPhone · iPad 가 980px 로 그려 화면이 작아짐)',
       [/-->\s*$/.test(HTML.split('\n')[1]), /<meta name="viewport" content="width=device-width, initial-scale=1/.test(bare), /<meta charset="utf-8">/.test(bare), (bare.match(/<!--/g) || []).length],
       [true, true, true, 0]); }
+  sc.eq('(1223-5) 매끄럽게: 부산 줄 펴기 · 자세히 · 예비 교통 · 사람 카드는 높이 스르륵(growKeys) · 달력 날 · 판 안 펴기는 flipH · 판 안 화면 바뀜은 밀려 들어옴 · 조각 단추 미끄럼 · 접는 글 스르륵 · 모두 동작 줄이기면 바로',
+    [/function growKeys\(sel, key, change\) \{ if \(quiet\(\)\) return change\(\);/.test(HTML),
+     /PREF\.tab === 'busan' && !S\.pane\) return growKeys\(VROWS, vrowKey/.test(HTML) && /if \(d\.act === 'bdet'\) return growKeys\(VROWS/.test(HTML) && /if \(d\.act === 'vtrx'\) return growKeys\(VROWS/.test(HTML) && /if \(d\.open !== undefined\) return growKeys\('#panel \.prow'/.test(HTML),
+     /if \(d\.calday\) return flipH\(/.test(HTML) && /if \(a === 'expall'\) return paneGrow\(/.test(HTML),
+     /if \(pk0 !== undefined && pk0 !== pk\) paneMove\(el, pk0, pk, ph0\); el\._pk = pk;/.test(HTML) && /function paneMove\(el, a, b, h0\) \{ queueMicrotask\(\(\) => \{\n  if \(quiet\(\)/.test(HTML),
+     /const SEG_SEL = '[^']*\.mseg[^']*'/.test(HTML) && !/const SEG_SEL = '[^']*\.trseg/.test(HTML) && /\.segmv\{background:transparent!important/.test(HTML),
+     /e\.target\.closest\('details > summary'\); if \(!s \|\| quiet\(\)/.test(HTML),
+     /if \(a === 'wmode'\) \{[^\n]*return render\(\); \}/.test(HTML)],
+    [true, true, true, true, true, true, true]);
 sc.done();

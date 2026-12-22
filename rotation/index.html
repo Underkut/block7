@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-4 — 화면이 작아지던 것 바로잡기(이 머리 주석이 닫히지 않아 viewport 줄까지 주석이 됐음, 26-1222-3부터) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-5 — 접고 펴는 곳 · 판 안 화면 바뀜 · 조각 단추를 스르륵(동작 줄이기 설정이면 바로) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -692,6 +692,7 @@ html.plock body{position:fixed;left:0;right:0;width:100%}
 .trth.off{opacity:0}
 .trseg button{position:relative;z-index:1;min-height:38px;text-align:center;font-size:14px;font-weight:500;color:var(--tx);border-radius:9px;transition:color .2s;padding:0 4px}
 .trseg button[aria-pressed="true"]{color:var(--bg)}
+.segmvbox>button{position:relative;z-index:1} .segghost{position:absolute;z-index:0;box-sizing:border-box;pointer-events:none;margin:0} .segmv{background:transparent!important;box-shadow:none!important;border-color:transparent!important}   /* 조각 단추 미끄럼(1223) */
 .trrm{justify-self:end;font-size:13px;color:var(--tx3)}
 .tradd{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .tradd .addbtn{margin:0;padding:9px 6px}
@@ -1775,7 +1776,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1223-4';
+const APP_VERSION = 'v. 26-1223-5';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -7551,6 +7552,59 @@ function foldGo(key, opening, change) { const q = () => document.querySelector(`
   if (!opening) { el.style.overflow = 'hidden'; const a = el.animate([{ height: el.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 240, easing: FOLD_EASE, fill: 'forwards' }); a.onfinish = () => change(); return; }
   change(); const n = q(); if (!n || !n.animate) return; const h = n.offsetHeight; if (!h) return;
   n.style.overflow = 'hidden'; n.animate([{ height: '0px', opacity: 0 }, { height: h + 'px', opacity: 1 }], { duration: 320, easing: FOLD_EASE }).onfinish = () => { n.style.overflow = ''; }; }
+/* ---- 접고 펴기 · 화면 전환 매끄럽게 (1223 HB '접고 펴는 모든 곳 부드럽고 매끄럽게 · 화면 전환들도') ----
+   growKeys: 같은 열쇠를 가진 칸들의 높이를 바꾸기 전 · 후로 재어 스르륵(펼친 줄은 커지고 접힌 줄은 작아짐 — 아래 줄은 자연히 따라옴).
+   연달아 눌러도 꼬이지 않게: 다시 그리면 옛 칸과 그 움직임은 사라지고, 새 칸은 지금 보이는 높이에서 이어 간다. 동작 줄이기(quiet)면 바로. */
+const MO_MS = 300;
+function moGrow(el, a) { if (!el || !el.animate) return; const b = el.getBoundingClientRect().height; if (Math.abs(a - b) < 2) return;
+  const ov = el.style.overflow; el.style.overflow = 'hidden';
+  el.animate([{ height: a + 'px' }, { height: b + 'px' }], { duration: MO_MS, easing: FOLD_EASE }).onfinish = () => { el.style.overflow = ov; }; }
+function growKeys(sel, key, change) { if (quiet()) return change();
+  const h0 = new Map(); for (const el of document.querySelectorAll(sel)) { const k = key(el); if (k != null && k !== '') h0.set(k, el.getBoundingClientRect().height); }
+  const r = change();
+  for (const el of document.querySelectorAll(sel)) { const k = key(el); if (h0.has(k)) moGrow(el, h0.get(k)); }
+  return r; }
+const VROWS = '#panel .vrow[data-visit]', vrowKey = el => el.dataset.visit;
+const paneGrow = (change) => flipH(() => $('#pane'), change);   // 판 안에서 펴고 접기 — 판 높이가 스르륵
+// 판 안 화면이 바뀔 때(요약 → 고치기 · 목록 → 사람 · 판 안 탭): 새 화면이 그쪽에서 밀려 들어오고 판 높이도 스르륵 — 디졸브는 조금만
+function paneKey(P) { if (!P) return ''; const e = P.edit; return [P.kind, e ? 'e' + e.sec + (e.manage ? 'm' : '') : '', P.who ? 'w' : '', P.whyEd ? 'y' : '', P.tab || ''].join('|'); }
+function paneDepth(k) { const x = k.split('|'); return (x[1] ? 1 : 0) + (x[1] && x[1].endsWith('m') ? 1 : 0) + (x[2] ? 1 : 0) + (x[3] ? 1 : 0); }
+function paneMove(el, a, b, h0) { queueMicrotask(() => {
+  if (quiet() || !el.isConnected || !el.animate || el.dataset.closing) return;
+  if (el.getAnimations && el.getAnimations().some(x => x.playState === 'running')) return;   // 판 손짓 · 여닫기가 이미 움직이는 중이면 그쪽 몫
+  const dir = paneDepth(b) < paneDepth(a) ? -1 : 1, ox = el.style.overflowX; el.style.overflowX = 'hidden';
+  let last = null; for (const c of el.children) if (c.animate) last = c.animate([{ transform: `translateX(${dir * 28}px)`, opacity: 0.4 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: FOLD_EASE });
+  if (last) last.onfinish = () => { el.style.overflowX = ox; }; else el.style.overflowX = ox;
+  const h1 = el.getBoundingClientRect().height; if (Math.abs(h1 - h0) > 2) el.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 280, easing: FOLD_EASE }); }); }
+/* 조각 단추(세그먼트) 미끄럼 — 모든 앱 기준(HB): 고른 칸 바탕이 옛 자리에서 새 자리로 미끄러진다. 누름 직전 자리를 재고, 다시 그린 뒤 첫 그림 전에 유령 바탕을 옮긴다.
+   이미 제 미끄럼이 있는 곳(교통 .trseg · 부산 판 .bsw · 메뉴 탭)은 빼고. */
+const SEG_SEL = '.mseg,.aseg,.nobseg,.wseg,.svseg,.gseg,.seg2,.seg3,.bksort .seg,.pseg';
+const segOn = box => [...box.querySelectorAll('button')].find(b => b.closest(SEG_SEL) === box && (b.getAttribute('aria-pressed') === 'true' || b.getAttribute('aria-selected') === 'true' || b.getAttribute('aria-current') === 'true'));
+function segRel(box, b) { const r = b.getBoundingClientRect(), o = box.getBoundingClientRect(); return { x: r.left - o.left - box.clientLeft, y: r.top - o.top - box.clientTop, w: r.width, h: r.height }; }
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('button'), box = b && b.closest(SEG_SEL); if (!box || quiet()) return;
+  const all = [...document.querySelectorAll(SEG_SEL)], i = all.indexOf(box), on = segOn(box); if (i < 0 || !on) return;
+  const from = segRel(box, on), cls = box.className, n = all.length;
+  requestAnimationFrame(() => { const all2 = [...document.querySelectorAll(SEG_SEL)], nb = all2[i]; if (all2.length !== n || !nb || nb.className !== cls || !nb.animate) return;
+    const non = segOn(nb); if (!non) return; const to = segRel(nb, non); if (Math.abs(to.x - from.x) < 1 && Math.abs(to.y - from.y) < 1) return;
+    nb.querySelectorAll(':scope > .segghost').forEach(g => g.remove());
+    const cs = getComputedStyle(non), g = document.createElement('i'); g.className = 'segghost'; g.setAttribute('aria-hidden', 'true');
+    Object.assign(g.style, { background: cs.backgroundColor, boxShadow: cs.boxShadow, borderRadius: cs.borderRadius, border: `${cs.borderTopWidth} ${cs.borderTopStyle} ${cs.borderTopColor}`, left: to.x + 'px', top: to.y + 'px', width: to.w + 'px', height: to.h + 'px' });
+    if (getComputedStyle(nb).position === 'static') nb.style.position = 'relative';
+    nb.classList.add('segmvbox'); non.classList.add('segmv'); nb.prepend(g);
+    g.animate([{ left: from.x + 'px', top: from.y + 'px', width: from.w + 'px', height: from.h + 'px' }, { left: to.x + 'px', top: to.y + 'px', width: to.w + 'px', height: to.h + 'px' }], { duration: 260, easing: FOLD_EASE })
+      .onfinish = () => { g.remove(); nb.classList.remove('segmvbox'); non.classList.remove('segmv'); }; });
+}, true);
+// 접는 글(details · summary) — 앱 안 모든 펼침 글: 펴면 아래로 스르륵 열리고, 접으면 머리줄까지 스르륵 닫힌다
+document.addEventListener('click', e => {
+  const s = e.target.closest && e.target.closest('details > summary'); if (!s || quiet() || e.target.closest('summary button, summary a, summary input')) return;
+  const dt = s.parentElement; if (!dt.animate) return; e.preventDefault();
+  dt.getAnimations().forEach(a => a.cancel()); const h0 = dt.getBoundingClientRect().height; dt.style.overflow = 'hidden';
+  if (!dt.open) { dt.open = true; const h1 = dt.getBoundingClientRect().height; dt.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: MO_MS, easing: FOLD_EASE }).onfinish = () => { dt.style.overflow = ''; }; return; }
+  dt.open = false; const h1 = dt.getBoundingClientRect().height; dt.open = true;
+  const a = dt.animate([{ height: h0 + 'px' }, { height: h1 + 'px' }], { duration: 240, easing: FOLD_EASE, fill: 'forwards' });
+  a.onfinish = () => { dt.open = false; a.cancel(); dt.style.overflow = ''; };
+});
 /* ---- 읽는 중 토스트 (1119 B, HB 11/18): 주일 광고 판이 Monday 에서 읽는 동안 화면 가운데에 로고가 통통 튄다. 읽기가 끝나 · 실패해 · 판이 닫히면 걷는다 ---- */
 var BT = { pane: null };
 function busyToast() {
@@ -11119,7 +11173,7 @@ const xBtn = `<button class="iconbtn modal-x" data-act="closepane" aria-label="�
 function renderPane() { atInfoClose();
   const el = $('#pane'); if (!el || !S.pane) return;
   if (MG.el) { MG.again = true; return; }   // 손잡이로 끄는 중에는 다시 그리지 않는다 — 계정 맞추기가 들린 줄을 지우면 끌기가 끊긴다(1117-Z 5). 놓을 때 그린다
-  const top = el.scrollTop, an = S.anchor; S.anchor = null;
+  const top = el.scrollTop, an = S.anchor; S.anchor = null; const pk0 = el._pk, pk = paneKey(S.pane), ph0 = el.getBoundingClientRect().height;
   el.classList.toggle('fixh', S.pane.kind === 'gsweek');
   el.classList.toggle('vpane', S.pane.kind === 'visit');   // 부산 일정 판은 폭 760(1129-2 ③-2)
   el.classList.toggle('mpage', S.pane.kind === 'mat');
@@ -11136,6 +11190,7 @@ function renderPane() { atInfoClose();
   el.querySelectorAll('img[data-img]').forEach(im => loadImg(im.dataset.img));
   paintMe(el); paintSure(el); phPaintPane(el); mtFocus(); chFindPaint(false);   // 나온 분 찾기 칠 · 횟수(1212-10)
   const ph = el.querySelector('.phead'); if (ph) el.style.setProperty('--phh', ph.offsetHeight + 'px');   // 붙박이 표 머리가 붙을 자리(1212-20)
+  if (pk0 !== undefined && pk0 !== pk) paneMove(el, pk0, pk, ph0); el._pk = pk;   // 판 안 화면 바뀜 — 밀려 들어오기(1223)
 }
 
 /* 고르기 판 — 한 자리에 사람(여럿 가능)과 글(담임목사님 · 초청 강사) */
@@ -14603,7 +14658,7 @@ document.addEventListener('click', (e) => {
   // 로그인 신청 승인 (S3) — HB 만(교역자는 staffOk 가 막음)
   if (d.act === 'joins') return jnOpen();
   if (d.act === 'jinvite') return jnInvite();
-  if (d.act === 'jall') { JN.open = !JN.open; return renderPane(); }
+  if (d.act === 'jall') return paneGrow(() => { JN.open = !JN.open; renderPane(); });
   if (d.jkind) { const s = JN.sel[d.ju] || (JN.sel[d.ju] = {}); if (s.kind !== d.jkind) { s.kind = d.jkind; delete s.pid; } return renderPane(); }
   if (d.jpart) { const s = JN.sel[d.ju]; if (!s) return; s.part = s.part.includes(d.jpart) ? s.part.filter(k => k !== d.jpart) : svJoinParts(s.part.concat(d.jpart)); delete s.pid; return renderPane(); }   // 부산 볼 표(1130 ③-B2)
   if (d.jok) return jnApprove(d.jok);
@@ -14645,7 +14700,7 @@ document.addEventListener('click', (e) => {
   if (d.chpid !== undefined && S.pane && S.pane.kind === 'chp') { const a = S.pane.sel; const i = a.indexOf(d.chpid); if (i >= 0) a.splice(i, 1); else a.push(d.chpid); return renderPane(); }
   if (d.act === 'chpsave') return chpSave();
   if (d.act === 'cclsave') return cclSave();
-  if (d.phopen !== undefined) { PH.open = PH.open === d.phopen ? '' : d.phopen; return renderPane(); }   // 고르기 칸 열고 닫기 (1123-T T2)
+  if (d.phopen !== undefined) return paneGrow(() => { PH.open = PH.open === d.phopen ? '' : d.phopen; renderPane(); });   // 고르기 칸 열고 닫기 (1123-T T2)
   if (d.phpick !== undefined) { PH.pick[gsN(d.phpick)] = { n: d.phpick, p: d.p, src: d.src || '', how: 'pick' }; PH.open = ''; renderPane(); return toast(`${d.phpick} 님 번호를 골랐습니다\n${d.p}\n'계정에 저장' 을 누르면 들어갑니다`); }
   if (d.phunpick !== undefined) { delete PH.pick[gsN(d.phunpick)]; return renderPane(); }
   if (d.act === 'phfile') return $('#vcf-file').click();
@@ -14658,10 +14713,10 @@ document.addEventListener('click', (e) => {
   if (d.gsfix) return gsChkFix(d.gsfix);   // 시트와 맞춰 보기 (1121-G G4) — HB 만(staffOk 가 거름)
   if (d.gsskip) return gsChkSkip(d.gsskip, true);
   if (d.gsunskip) return gsChkSkip(d.gsunskip, false);
-  if (d.act === 'gsall') { if (S.pane && S.pane.kind === 'gscheck') { S.pane.all = !S.pane.all; renderPane(); } return; }
+  if (d.act === 'gsall') { if (S.pane && S.pane.kind === 'gscheck') paneGrow(() => { S.pane.all = !S.pane.all; renderPane(); }); return; }
   if (d.act === 'gscheck') return gsChkOpen();
   if (d.act === 'gsback') { const bk = S.pane && S.pane.back; if (bk) { S.pane = bk; return renderPane(); } return closePane(); }
-  if (d.visit && d.brow === 'brief' && PREF.tab === 'busan' && !S.pane) { S.bexp = d.visit; return render(); }   // 간략히 행: 먼저 그 행만 자세히로, 한 번 더 누르면 전체 팝업 (1218 HB)
+  if (d.visit && d.brow === 'brief' && PREF.tab === 'busan' && !S.pane) return growKeys(VROWS, vrowKey, () => { S.bexp = d.visit; render(); });   // 간략히 행: 먼저 그 행만 자세히로, 한 번 더 누르면 전체 팝업 (1218 HB)
   if (d.visit) return openVisitCol(d.visit, d.vcol, d.i);
   if (d.act === 'ads') return adsOpen(d.sun, d.vid ? { kind: 'visit', id: d.vid } : null);
   if (d.act === 'adsload') return adsLoad();
@@ -14691,7 +14746,7 @@ document.addEventListener('click', (e) => {
   if (d.act === 'gsread') return gsReadAll();
   if (d.gspick) return gsPick(d.gspick);
   if (d.gsforce) return gsForce(d.gsforce);
-  if (d.act === 'bdet') { PREF.bdet = PREF.bdet !== true; if (PREF.bdet !== true) S.bexp = null; savePref(); return render(); }   // 간략히는 무조건 다 접힌 채 시작 (1218 HB)   // 부산 탭 자세히 · 간략히 (1119-2 J)
+  if (d.act === 'bdet') return growKeys(VROWS, vrowKey, () => { PREF.bdet = PREF.bdet !== true; if (PREF.bdet !== true) S.bexp = null; savePref(); render(); });   // 간략히는 무조건 다 접힌 채 시작 (1218 HB)   // 부산 탭 자세히 · 간략히 (1119-2 J)
   if (d.act === 'mailconnect') return mailConnect();
   if (d.act === 'mailoff') return mailOff();
   if (d.mput !== undefined) return mailPut(+d.mput);
@@ -14747,13 +14802,13 @@ document.addEventListener('click', (e) => {
   if (d.act === 'svpast') return foldGo('svpast', !S.svpast, () => { S.svpast = !S.svpast; render(); });   // 지난 섬김 펴기 · 접기 (HB 11/26 C)
   if (d.act === 'svreload') { SVV.err = ''; svvLoad(svvYms(), true); return render(); }
   if (d.me) { S.mine = d.me; S.mwk = null; PREF.me = d.me; savePref(); return render(); }
-  if (d.mwk) { S.mwk = S.mwk === d.mwk ? '' : d.mwk; return render(); }
+  if (d.mwk) return flipH(() => $('#panel'), () => { S.mwk = S.mwk === d.mwk ? '' : d.mwk; render(); });
   if (d.home) { saveUi({ home: d.home }); renderPane(); return toast(d.home === 'last' ? '첫 화면을 정하지 않았습니다\n마지막에 본 화면이 열립니다' : '첫 화면으로 정했습니다\n앱을 열 때 먼저 뜹니다'); }
-  if (d.nf) { const n = Object.assign({}, UI_OF().name); if (d.nf === 'b') n.b = !n.b; else { S.pane.open = S.pane.open === d.nf ? '' : d.nf; return renderPane(); } saveUi({ name: n }); render(); return renderPane(); }
+  if (d.nf) { const n = Object.assign({}, UI_OF().name); if (d.nf === 'b') n.b = !n.b; else return paneGrow(() => { S.pane.open = S.pane.open === d.nf ? '' : d.nf; renderPane(); }); saveUi({ name: n }); render(); return renderPane(); }
   if (d.nfc !== undefined) { saveUi({ name: Object.assign({}, UI_OF().name, { [d.k]: d.nfc }) }); S.pane.open = ''; render(); return renderPane(); }
-  if (d.calday) { S.calDay = S.calDay === d.calday ? null : d.calday; return render(); }
+  if (d.calday) return flipH(() => $('#panel'), () => { S.calDay = S.calDay === d.calday ? null : d.calday; render(); });
   if (d.gowk) { S.sun = d.gowk; S.wm = 'cal'; return goTab('week'); }   // 그 주를 보러 왔으니 달력 주로
-  if (d.act === 'vtrx') { S.trx = S.trx || {}; S.trx[d.vid] = !S.trx[d.vid]; return render(); }   // 예비 교통 펼치기 · 접기 — 그 줄만(1221, 저장 ✗ 화면 메모리)
+  if (d.act === 'vtrx') return growKeys(VROWS, vrowKey, () => { S.trx = S.trx || {}; S.trx[d.vid] = !S.trx[d.vid]; render(); });   // 예비 교통 펼치기 · 접기 — 그 줄만(1221, 저장 ✗ 화면 메모리)
   if (d.act === 'vtpics') { const v = live(S.book.visits).find(x => x.id === d.vid), r = v && trvPicRows(S.book, v).find(o => o.d + o.s === d.tk); return r && openPhotos(r.imgs, 0, !isStaff(), v.id); }   // 교통 줄 사진(1223 HB)
   if (d.act === 'vpics') { const v = live(S.book.visits).find(x => x.id === d.vid); return v && openPhotos(d.only === 'stay' ? visitPics(v) : visitPicsAll(S.book, v), 0, !isStaff(), v.id); }   // 펼친 카드 숙소 아이콘은 숙소 사진만(교통은 줄마다 vtpics — Codex #1534)   // 관리자만 휴지통(1207-R 2-2b)   // 부산 카드 사진 아이콘 (1119 H)
   if (d.act === 'pvprev') return pvGo(-1);
@@ -14774,7 +14829,7 @@ document.addEventListener('click', (e) => {
   // 교회 일정 판
   if (d.tag) return markApply(m => { m.tags = m.tags.includes(d.tag) ? m.tags.filter(x => x !== d.tag) : m.tags.concat(d.tag); });
   // 사람 탭
-  if (d.open !== undefined) { S.open = S.open === d.open ? null : (d.open || null); return render(); }
+  if (d.open !== undefined) return growKeys('#panel .prow', el => { const b = el.querySelector(':scope > [data-open]'); return b && b.dataset.open; }, () => { S.open = S.open === d.open ? null : (d.open || null); render(); });
   if (d.nosvc) { const p = S.book.people.find(x => x.id === d.pid); if (!p) return;
     const base = friNoOpen(p.no || [], String(d.nosvc).split('|')[1]);   // 옛 '금요 전부 뺌' 은 네 칸으로 풀어 적은 뒤 고른 칸만 바꾼다
     const no = base.includes(d.nosvc) ? base.filter(k => k !== d.nosvc) : base.concat(d.nosvc);
@@ -14817,15 +14872,15 @@ document.addEventListener('click', (e) => {
   if (a === 'auto') { S.pane = { kind: 'auto', ym: S.ym, force: {}, off: {} }; autoMake(); return openPane(S.pane); }
   if (a === 'autogo') { const n = applyProposal(S.book, S.pane.prop, byNow(), Date.now()); saveBook(); closePane(); return toast(n ? `제안 ${n}개를 넣었습니다\n칸을 눌러 언제든 고칠 수 있습니다` : '넣을 것이 없습니다\n그 사이 칸이 채워졌습니다'); }
   if (a === 'views') { if (wideScreen()) return $('#vdrop') ? closeViewsDrop() : openViewsDrop(t); return openPane({ kind: 'views' }); }
-  if (a === 'mgrid') { PREF.mgrid = !PREF.mgrid; savePref(); return render(); }
+  if (a === 'mgrid') return flipH(() => $('#panel'), () => { PREF.mgrid = !PREF.mgrid; savePref(); render(); });
   if (a === 'namefmt') return openPane({ kind: 'namefmt', open: '' });
   if (a === 'home') return openPane({ kind: 'home' });
-  if (a === 'copyopen') { S.pane.copy = !S.pane.copy; return renderPane(); }
+  if (a === 'copyopen') return paneGrow(() => { S.pane.copy = !S.pane.copy; renderPane(); });
   if (a === 'addaway') { const f = ($('#aw-from') || {}).value, to = ($('#aw-to') || {}).value || f, note = (($('#aw-note') || {}).value || '').trim();
     if (!f) return toast('부재 시작 날짜를 골라 주세요');
     return personApply(d.pid, p => { p.away = (p.away || []).concat({ from: f, to: to < f ? f : to, note }); }); }
   if (a === 'export') return openPane({ kind: 'exp', v: viewOk(PREF.mview) ? PREF.mview : 'sheet', all: false });
-  if (a === 'expall') { S.pane.all = !S.pane.all; return renderPane(); }
+  if (a === 'expall') return paneGrow(() => { S.pane.all = !S.pane.all; renderPane(); });
   if (a === 'expcopy') { const tx = tsvOf(expRows());
     try { navigator.clipboard.writeText(tx).then(() => toast('복사했습니다\n구글 시트에 붙여 넣으세요'), () => { const el = $('#exp-text'); if (el) { el.focus(); el.select(); } toast('자동 복사가 막혔습니다\n선택된 글을 길게 눌러 복사해 주세요'); }); }
     catch (_) { const el = $('#exp-text'); if (el) { el.focus(); el.select(); } }
