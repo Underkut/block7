@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BLOCK7  v. 26-1122-1  [DEV — no Firebase]  -->
+<!-- BLOCK7  v. 26-1223-3  [DEV — no Firebase]  -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -1126,6 +1126,77 @@ body.vb-on:not(.lay-multi) .gnb-rp-dots{display:flex;gap:2.5px;position:absolute
 #vfCat:active,#vfTopic:active,.vf-tagchip:active{opacity:.5;}
 /* 대분류 오른쪽 예배 날짜 (월/일) — 회색·작게. ::after 라 textContent(캡처·필터)는 그대로 (v26-1108-8) */
 #vfCat[data-d]::after{content:attr(data-d);margin-left:6px;font-size:8.5px;font-weight:400;color:var(--vf-tx,var(--tx));opacity:.45;letter-spacing:-.01em;vertical-align:baseline;font-family:var(--font-number,inherit);}
+/* ── 설교 영상 ▶ (v26-1223-3, HB 시안 3안 — 예배·날짜 줄 오른쪽 끝) ──
+   #vfCat 과 나란히 한 줄. 대분류의 아래 여백(5px)은 줄이 대신 갖는다.
+   삼각형은 모서리를 둥글린 도형 하나(12×14 칸) — 칸 안에서 오른쪽으로 0.6 치우쳐 있어 무게중심이 가운데로 보인다.
+   크기는 그 줄 굵은 한글 높이에 맞춘다: 시안(17px 글)에서 12×14 → em 으로 두어 글자 크기를 따라간다.
+   색은 태그와 같은 강조색 — 회색 글 사이에서 '누르는 것'으로 읽힌다. 보이는 칸은 작고 누르는 자리는 44×44.
+   지금 화면의 구간이 도크에 열려 있으면 삼각형이 막대 셋으로 바뀐다(멈추면 막대도 멈춤). */
+.vf-catrow{display:flex;align-items:center;max-width:100%;margin-bottom:5px;}
+.vf-catrow #vfCat{margin-bottom:0;min-width:0;}
+.vf-tsbtn{position:relative;flex:none;display:flex;align-items:center;align-self:center;height:1.3em;margin-left:.6em;
+  padding:0;border:0;background:none;font-size:15px;color:var(--vf-ac,var(--ac-tx));cursor:pointer;pointer-events:auto;
+  -webkit-tap-highlight-color:transparent;}
+.vf-tsbtn[hidden]{display:none;}
+.vf-tsbtn::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;transform:translate(-50%,-50%);}
+.vf-tsico{position:relative;display:grid;place-items:center;width:.706em;height:.824em;}
+.vf-tstri{display:block;width:100%;height:100%;fill:currentColor;transition:transform .12s;}
+.vf-tsbtn:active .vf-tstri{transform:scale(.86);}
+.vf-tseq{display:none;align-items:flex-end;justify-content:center;gap:2px;height:100%;}
+.vf-tseq i{width:2px;height:100%;background:currentColor;border-radius:1px;transform-origin:50% 100%;animation:vfTsEq .9s ease-in-out infinite;}
+.vf-tseq i:nth-child(2){animation-delay:-.3s}.vf-tseq i:nth-child(3){animation-delay:-.6s}
+@keyframes vfTsEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.vf-tsbtn.on .vf-tseq{display:flex}
+.vf-tsbtn.on .vf-tstri{display:none}
+#verseFull:not(.vf-playing) .vf-tseq i{animation-play-state:paused}
+/* 컴퓨터(마우스)에서만 ▶ 위에 올리면 '설교 2:31로 바로가기' (HB 12/23). 글은 _vfpSync 가 data-tip 에 넣는다.
+   손가락 화면에는 안 뜬다 — 누르면 바로 틀어지므로 알릴 틈이 없다. 잠깐 머문 뒤(0.3초) 스르륵. */
+@media (hover:hover) and (pointer:fine){
+  .vf-tsbtn[data-tip]::after{content:attr(data-tip);position:absolute;left:50%;bottom:calc(100% + 8px);transform:translate(-50%,3px);
+    padding:5px 10px;border-radius:8px;white-space:nowrap;font-size:12px;font-weight:500;line-height:1.3;letter-spacing:-.01em;
+    font-family:var(--vf-font,inherit);font-variant-numeric:tabular-nums;
+    color:var(--vf-bg1,var(--bg));background:var(--vf-tx,var(--tx));box-shadow:0 4px 14px rgba(0,0,0,.14);
+    opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;transition-delay:0s;z-index:4;}
+  .vf-tsbtn[data-tip]:hover::after{opacity:.92;transform:translate(-50%,0);transition-delay:.3s;}
+}
+/* ── 인앱 플레이어 도크 (TLC Pray sermon-player.js 구조 그대로) ──
+   색은 전체화면 테마(--vf-*)를 따른다. 결 덮개(::after z 9) · 비네트(::before z 8)보다 위라 영상이 어두워지지 않는다.
+   도크가 열리면 본문 상자 · 하단 메타 · '다음 말씀' 자리가 도크 높이(--vf-dock)만큼 위로 밀린다. */
+.vf-dock{position:absolute;left:0;right:0;bottom:0;z-index:10;pointer-events:auto;}
+.vf-dock[hidden]{display:none;}
+.vfp-mini{color:var(--vf-tx,var(--tx));background:var(--vf-tile,var(--vf-bg1,var(--bg)));border-radius:18px 18px 0 0;overflow:hidden;
+  box-shadow:0 -8px 28px rgba(50,30,25,.10);animation:vfDockUp .28s cubic-bezier(.2,.8,.2,1);transition:transform .22s cubic-bezier(.4,0,1,1);}
+.vf-dock.out .vfp-mini{transform:translateY(100%);}
+@keyframes vfDockUp{from{transform:translateY(100%)}to{transform:none}}
+.vfp-vid{position:relative;background:#000}
+.vfp-screen{display:grid;grid-template-rows:1fr;transition:grid-template-rows .26s ease}
+.vfp-screen>div{min-height:0;overflow:hidden}
+.vf-dock.folded .vfp-screen{grid-template-rows:0fr}
+.vfp-ratio{position:relative;aspect-ratio:16/9;background:#000}
+.vfp-ratio iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vfp-err{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;
+  background:#141414;color:#eee;font-size:13px;line-height:1.5;text-align:center}
+.vfp-err[hidden]{display:none}
+.vfp-err a{height:34px;padding:0 14px;display:inline-flex;align-items:center;border-radius:999px;background:#fff;color:#111;font-weight:700;text-decoration:none}
+.vfp-bar{display:flex;align-items:center;gap:2px;padding:0 6px env(safe-area-inset-bottom,0px) 16px;height:calc(56px + env(safe-area-inset-bottom,0px));box-sizing:border-box}
+.vfp-now{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px;line-height:1.25}
+.vfp-now small{font-size:12px;font-weight:600;color:var(--vf-ac,var(--ac-tx));font-variant-numeric:tabular-nums;white-space:nowrap}
+.vfp-now b{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vfp-ib{position:relative;flex:none;width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:var(--vf-tx,var(--tx));
+  text-decoration:none;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vfp-ib::before{content:"";position:absolute;inset:-3px}
+.vfp-ib:active{background:color-mix(in srgb,var(--vf-tx,var(--tx)) 9%,transparent)}
+.vfp-ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+#vfpPP svg{width:19px;height:19px;fill:currentColor;stroke:none}
+#vfpPP .vfp-pause,.vf-dock.is-playing #vfpPP .vfp-play{display:none}
+.vf-dock.is-playing #vfpPP .vfp-pause{display:block}
+.vf-dock.folded #vfpFold svg{transform:rotate(180deg)}
+#verseFull.vf-has-player #verseFullInner{bottom:var(--vf-dock,0px);padding-bottom:clamp(96px,16vh,150px);}
+#verseFull.vf-has-player .vf-bottom{bottom:calc(var(--vf-dock,0px) + 14px);}
+#verseFull.vf-has-player .vf-nav-d{bottom:var(--vf-dock,0px);}
+/* 영상이 펼쳐진 동안은 태그 그림을 감춰 본문 자리를 지킨다 (시안의 선 그림 접기 — 자리는 그대로라 visibility) */
+#verseFull.vf-has-player:not(.vf-dock-folded) .vf-art{visibility:hidden;}
+@media (prefers-reduced-motion:reduce){.vfp-mini{animation:none;transition:none}.vfp-screen{transition:none}.vf-tseq i{animation:none}}
 /* 우측 세로 액션 스택 */
 .vf-actions{
   display:flex;flex-direction:column;gap:13px;align-items:center;
@@ -7194,7 +7265,7 @@ if(DEV_MODE){
 // ═══════════════════════════════════════════════════════════
 // Format: v. YY-MMDD-N  (기준년도-기준날짜-그날의 배포번호)
 // Update this one line with every deploy to GitHub Pages.
-const APP_VERSION = "v. 26-1122-1";
+const APP_VERSION = "v. 26-1223-3";
 
 // 제품마다 따로 가져가야 하는 설정. **여기 없는 것은 두 제품이 공유한다.**
 // ⚠️ 공유가 명백히 틀린 것만 넣는다. 목록이 길어질수록 "한쪽에서 바꿨는데
@@ -9478,7 +9549,12 @@ try{
 
   <div class="vf-bottom">
     <div class="vf-meta">
-      <div id="vfCat" onclick="vfCatTap()"></div>
+      <!-- 예배·날짜 줄 + 오른쪽 ▶ (v26-1223-3, HB 3안). ▶ 는 #vfCat **밖** 형제로 둔다 —
+           #vfCat 의 글자(textContent)는 공유 이미지·시트 열기가 그대로 쓴다. -->
+      <div class="vf-catrow">
+        <div id="vfCat" onclick="vfCatTap()"></div>
+        <button class="vf-tsbtn" id="vfTsBtn" type="button" hidden onclick="event.stopPropagation();_vfpGo()"><span class="vf-tsico"><svg class="vf-tstri" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L2.7.9a.8.8 0 0 0-1.2.7z"/></svg><span class="vf-tseq" aria-hidden="true"><i></i><i></i><i></i></span></span></button>
+      </div>
       <div id="vfTopic" onclick="_vgOpenFromReels('topic')"></div>
       <div id="vfTag"></div>
     </div>
@@ -9523,6 +9599,30 @@ try{
     <button class="vf-act vf-act-there" id="vfActthere" onclick="openThereFromVf()" aria-label="There">
       <span class="vf-ic"><span class="there-ic" data-there-ic></span></span><span class="vf-cnt vf-cnt0" id="vfCntthere">0</span>
     </button>
+    </div>
+  </div>
+
+  <!-- 설교 영상 인앱 플레이어 — 화면 아래 전체폭 도크 (v26-1223-3, HB 시안 3안 · TLC Pray sermon-player.js 구조 그대로).
+       예배·날짜 줄의 ▶ 가 연다. 그리기·움직임은 _vfp… 한 곳. -->
+  <div class="vf-dock" id="vfDock" hidden>
+    <div class="vfp-mini" role="region" aria-label="설교 영상 미니 플레이어">
+      <div class="vfp-screen"><div><div class="vfp-vid"><div class="vfp-ratio" id="vfpRatio"></div><div class="vfp-err" id="vfpErr" hidden></div></div></div></div>
+      <div class="vfp-bar">
+        <div class="vfp-now"><small id="vfpTime"></small><b id="vfpTitle"></b></div>
+        <button class="vfp-ib" id="vfpPP" type="button" aria-label="재생">
+          <svg class="vfp-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.2v9.6c0 .5.5.8.9.5l7.4-4.8a.6.6 0 0 0 0-1L5.9 2.7c-.4-.3-.9 0-.9.5z"/></svg>
+          <svg class="vfp-pause" viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="3" width="2.6" height="10" rx=".8"/><rect x="9.4" y="3" width="2.6" height="10" rx=".8"/></svg>
+        </button>
+        <a class="vfp-ib" id="vfpYt" href="#" target="_blank" rel="noopener" aria-label="유튜브 앱으로 열기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-8 8M17 14v4a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1h4"/></svg>
+        </a>
+        <button class="vfp-ib" id="vfpFold" type="button" aria-label="영상 접기" aria-expanded="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+        </button>
+        <button class="vfp-ib" id="vfpClose" type="button" aria-label="플레이어 닫기">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>
+        </button>
+      </div>
     </div>
   </div>
 </div>
@@ -10962,6 +11062,7 @@ function ALL_VERSES(){
     return{idx:NAVIGATOR_VERSES.length+1+i,catNo,cat:catName,no:i+1,
            topic:c.topic||'',krText:c.krText||'',ref:c.ref||'',enText:c.enText||'',
            tags:c.tags||[],hi:c.hi||'',hi2:c.hi2||'',d:c.d||'',pid:c.pid||'',kind:c.kind||'',
+           ts:(typeof c.ts==='number'?c.ts:null),tsv:c.tsv||'',   // 설교 영상 타임스탬프 (전체화면 ▶)
            books:c.books||[],refs:c.refs||[],_code:c._code||''};
   });
   return NAVIGATOR_VERSES.concat(mapped);
@@ -11324,6 +11425,8 @@ function _activeVersesFrom(pick){
            // ⚠️ 이 줄에 없으면 화면까지 오지 않는다 — 강조 문구(hi)가 실제로
            //    여기서 막혔던 그 자리다 (위 주석).
            sit:v.sit||[],q:v.q||'',img:v.img||'',yt:v.yt||'',
+           // ts · tsv = 설교 영상 타임스탬프(초)와 그 영상 id (v26-1223-3). 전체화면 ▶ 가 쓴다.
+           ts:(typeof v.ts==='number'?v.ts:null),tsv:v.tsv||'',
            books:v.books||[],refs:v.refs||[],_code:v._code||''};
   });
 }
@@ -12352,6 +12455,12 @@ function _syncSheetVersesIntoColl(coll,items,srcInfo){
       const qChanged=hasF('q')&&String(ex.q||'')!==newQ;
       const imgChanged=hasF('img')&&String(ex.img||'')!==newImg;
       const ytChanged=hasF('yt')&&String(ex.yt||'')!==newYt;
+      // 영상 타임스탬프 (v26-1223-3) — 초(숫자)와 그 영상 id. 시트에서 지우면 앱에서도 지운다.
+      //    시트 쪽은 _tsSec 이 이미 숫자로 만들어 오고, 구독으로 오는 것도 숫자다 — 여기선 모양만 다시 본다.
+      const _tsN=x=>(typeof x==='number'&&isFinite(x)&&x>=0)?Math.floor(x):null;
+      const newTs=_tsN(it.ts),newTsv=String(it.tsv||'');
+      const tsChanged=hasF('ts')&&_tsN(ex.ts)!==newTs;
+      const tsvChanged=hasF('tsv')&&String(ex.tsv||'')!==newTsv;
       const refChanged=hasF('ref')&&String(ex.ref||'')!==newRef;
       const refsChanged=hasF('ref')&&JSON.stringify(ex.refs||[])!==JSON.stringify(newRefs);
       const booksChanged=hasF('ref')&&JSON.stringify(ex.books||[])!==JSON.stringify(newBooks);
@@ -12362,7 +12471,8 @@ function _syncSheetVersesIntoColl(coll,items,srcInfo){
       const hi2Changed=hasF('hi2')&&String(ex.hi2||'')!==newHi2;
       const changed=ex.krText!==it.krText||catChanged||topicChanged||
         tagsChanged||hiChanged||hi2Changed||dChanged||
-        refChanged||refsChanged||booksChanged||sitChanged||qChanged||imgChanged||ytChanged;
+        refChanged||refsChanged||booksChanged||sitChanged||qChanged||imgChanged||ytChanged||
+        tsChanged||tsvChanged;
       if(changed){
         ex.krText=it.krText;
         if(catChanged)ex.cat=newCat;
@@ -12381,6 +12491,8 @@ function _syncSheetVersesIntoColl(coll,items,srcInfo){
         if(qChanged){ if(newQ)ex.q=newQ; else delete ex.q; }
         if(imgChanged){ if(newImg)ex.img=newImg; else delete ex.img; }
         if(ytChanged){ if(newYt)ex.yt=newYt; else delete ex.yt; }
+        if(tsChanged){ if(newTs!=null)ex.ts=newTs; else delete ex.ts; }
+        if(tsvChanged){ if(newTsv)ex.tsv=newTsv; else delete ex.tsv; }
         updated++;_bump(newCat,'updated');touched.push(ex);
       }
     }else{
@@ -12404,6 +12516,8 @@ function _syncSheetVersesIntoColl(coll,items,srcInfo){
       if(it.q)nv.q=String(it.q);                                // 묵상 질문
       if(it.img)nv.img=String(it.img);                          // 사진 주소
       if(it.yt)nv.yt=String(it.yt);                             // 유튜브 영상 id
+      if(typeof it.ts==='number'&&isFinite(it.ts)&&it.ts>=0)nv.ts=Math.floor(it.ts); // 영상 타임스탬프 (초)
+      if(it.tsv)nv.tsv=String(it.tsv);                          // 그 타임스탬프의 영상 id
       coll.verses.push(nv);claimed.add(nv);
       if(!byKey.has(key))byKey.set(key,[]);
       byKey.get(key).push(nv);
@@ -12653,6 +12767,24 @@ function _propYt(raw){
   const m=t.match(/(?:v=|youtu\.be\/|\/live\/|\/embed\/|\/shorts\/)([A-Za-z0-9_-]{11})/);
   return m?m[1]:'';
 }
+// 설교 영상 타임스탬프 (v26-1223-3, HB) — 시트 '영상 타임스탬프(초)' 칸 → 초(정수). 못 읽으면 null.
+// 명제 DB 는 AA열, 암송 시트는 M열이다(자리가 아니라 **이름으로** 찾는다). 같은 줄의
+// '영상 링크'(명제 AB · 암송 N)와 짝이 되어 전체화면 예배·날짜 줄의 ▶ 가 그 자리부터 튼다.
+// ⚠️ 칸 이름이 '(초)' 라 숫자가 정답이지만, 손으로 '2:31' · '1:02:31' 로 적은 것도 받는다.
+//    그 밖의 글은 짐작하지 않고 비운다 — 엉뚱한 자리에서 트느니 단추가 없는 편이 낫다.
+const _TS_MAX=12*3600;
+function _tsSec(raw){
+  if(typeof raw==='number')return(isFinite(raw)&&raw>=0&&raw<=_TS_MAX)?Math.floor(raw):null;
+  const t=String(raw==null?'':raw).trim().replace(/\s*초$/,'');
+  if(!t)return null;
+  let s=null;
+  if(/^\d+(?:\.\d+)?$/.test(t))s=Math.floor(+t);
+  else{
+    const m=t.match(/^(?:(\d+):)?(\d{1,2}):(\d{1,2})$/);
+    if(m&&+m[3]<60&&(!m[1]||+m[2]<60))s=(+(m[1]||0))*3600+(+m[2])*60+(+m[3]);
+  }
+  return(s!=null&&s<=_TS_MAX)?s:null;
+}
 // 상황/필요를 조각으로 가른다. 쉼표·세미콜론·가운뎃점·줄바꿈으로 자르고,
 // 너무 긴 조각(문장으로 적은 칸)은 **자르지 않고 통째로** 둔다.
 // ⚠️ 빈 값·중복은 버린다. 타일에서 개수를 세는 값이라 지저분하면 바로 보인다.
@@ -12733,6 +12865,10 @@ function _propRowsToItems(rows){
   //    영상은 '설교 목록' 탭을 그대로 연결해 얹는다(_applySermonListSheet).
   //    명제 시트에 이 열을 따로 만든 사람을 위해 읽기만 남겨 둔다.
   const iYt=colX('영상 링크','유튜브','영상');
+  // 영상 타임스탬프 (v26-1223-3, HB) — AA열 '영상 타임스탬프(초)'. 같은 줄 '영상 링크'(AB열)가 그 영상이다.
+  // ⚠️ col() 의 '포함' 찾기를 쓰지 않는다 — '영상' 이 든 다른 열을 집어가면 안 된다.
+  const iTs=(()=>{const i=colX('영상 타임스탬프(초)','영상 타임스탬프','타임스탬프');if(i>=0)return i;
+    const k=h.findIndex((c,j)=>!used.has(j)&&String(c||'').includes('타임스탬프'));if(k>=0)used.add(k);return k;})();
   // ⚠️ HB 정정 (26-0831): 전체화면에 쓸 성경은 **F열 '설교 본문'** 이다.
   //    예전에 읽던 H열은 이름이 '인용 본문' 으로 바뀌었는데, 그것은 설교 본문에
   //    더해 설교에서 인용된 **모든** 본문이라 화면에 다 쓰면 너무 많다.
@@ -12783,12 +12919,16 @@ function _propRowsToItems(rows){
       //    → 아래 _syncSheetVersesIntoColl 이 **있던 열만** 덮어쓴다.
       _has:{cat:iCat>=0,topic:iTitle>=0,tags:iTags>=0,hi:iHi>=0,hi2:iHi2>=0,
             d:iDate>=0,ref:iRefCols.length>0,sit:(iSit>=0||iNeed>=0),q:iAsk>=0,
-            img:iImg>=0,yt:iYt>=0},
+            img:iImg>=0,yt:iYt>=0,ts:iTs>=0,tsv:iYt>=0},
       // 상황/필요 — 두 열을 **합쳐** 한 묶음으로 본다 (탭마다 이름이 다를 뿐 뜻은 같다)
       sit:_propSits(iSit>=0?r[iSit]:'',iNeed>=0?r[iNeed]:''),
       q:iAsk>=0?String(r[iAsk]||'').trim():'',  // 묵상 질문 (한 문장)
       img:_propImg(iImg>=0?r[iImg]:''),         // 사진 주소 (https 만 받는다)
       yt:_propYt(iYt>=0?r[iYt]:''),             // 유튜브 영상 id (11글자)
+      // 타임스탬프 영상(tsv)은 yt 와 따로 든다 — yt 는 맨 뒤 '설교 목록' 탭이 덮어쓰므로,
+      // 거기 다른 영상(생방송 · 편집본)이 적혀 있으면 초가 엉뚱한 영상에 붙는다.
+      ts:iTs>=0?_tsSec(r[iTs]):null,            // 영상 타임스탬프 (초)
+      tsv:_propYt(iYt>=0?r[iYt]:''),            // 그 타임스탬프의 영상 id
       hi:iHi>=0?String(r[iHi]||'').trim():'',   // 대표 문구 1 (= 강조 문구 자리)
       hi2:iHi2>=0?String(r[iHi2]||'').trim():'',// 대표 문구 2 (비면 하나만 쓰는 명제다)
       // ⚠️ 명제는 한 칸에 본문이 여럿 들어온다 ("롬 5:8; 엡 2:8-9").
@@ -12819,6 +12959,9 @@ function _isSermonListSheet(h){
   const n=h.map(c=>String(c||'').trim());
   if(n.indexOf('명제 ID')>=0)return false;   // 명제 ID 가 있으면 언제나 명제 시트다
   const has=x=>n.indexOf(x)>=0;
+  // ⚠️ v26-1223-3 — 암송 시트에도 '영상 링크' 열(N)이 생겼다. 말씀 시트의 머리글
+  //    ('본문' · '장절')이 있으면 설교 목록이 아니다 — 잘못 알아보면 암송 구절이 하나도 안 들어온다.
+  if(has('본문')&&has('장절'))return false;
   // ⚠️ 이름은 **정확히 같을 때만** 센다. '영상 시각'을 '영상'으로 집어가면
   //    시각 칸에서 영상 번호를 찾다가 빈손으로 돌아온다.
   const vid=has('영상 링크')||has('유튜브')||has('영상');
@@ -13050,6 +13193,14 @@ function _rowsToItems(rows){
   let hiCol=-1;
   if(start===1)hiCol=h.findIndex(c=>String(c||'').includes('강조'));
   if(hiCol<0)hiCol=6;
+  // 영상 타임스탬프 · 영상 링크 (v26-1223-3, HB — 암송 시트 M · N열). 머리글이 있을 때만,
+  // 이름으로만 찾는다. 머리글이 없는 시트에서 자리(M · N)로 짐작하지 않는다.
+  let tsCol=-1,tvCol=-1;
+  if(start===1){
+    tsCol=h.indexOf('영상 타임스탬프(초)');
+    if(tsCol<0)tsCol=h.findIndex(c=>String(c||'').includes('타임스탬프'));
+    tvCol=h.indexOf('영상 링크');
+  }
   const items=[];
   for(let i=start;i<rows.length;i++){
     const r=rows[i];
@@ -13059,10 +13210,18 @@ function _rowsToItems(rows){
     const tags=tagsRaw?tagsRaw.split(',').map(t=>t.trim()).filter(Boolean):[];
     // row = 실제 시트의 행 번호(1부터). 나중에 '그 셀로 열기'에 쓴다.
     // 빈 줄까지 센 번호(_parseCsv 의 _r)를 쓴다 — 없으면(엑셀 파일 등) 예전처럼 센다.
-    items.push({cat:String(r[0]||'').trim()||'나의 암송',topic:String(r[1]||'').trim(),
+    const it={cat:String(r[0]||'').trim()||'나의 암송',topic:String(r[1]||'').trim(),
                 krText:String(r[2]||'').trim(),ref,tags,
                 hi:String(r[hiCol]||'').trim(),      // 강조 문구 (없으면 빈칸)
-                d:_parseVDate(r[5]),row:r._r||i+1});
+                d:_parseVDate(r[5]),row:r._r||i+1};
+    // ⚠️ 두 칸이 있는 시트만 그 두 칸을 적는다(_has). 다른 칸은 예전 그대로 전부 덮어쓴다
+    //    (_has 에 이름이 없으면 _syncSheetVersesIntoColl 이 덮어쓰는 쪽으로 읽는다).
+    if(tsCol>=0||tvCol>=0){
+      it.ts=tsCol>=0?_tsSec(r[tsCol]):null;
+      it.tsv=tvCol>=0?_propYt(r[tvCol]):'';
+      it._has={ts:tsCol>=0,tsv:tvCol>=0};
+    }
+    items.push(it);
   }
   return items;
 }
@@ -13466,6 +13625,8 @@ function _shareCopy(v,o){
   if(v.q)o.q=String(v.q);                                   // 묵상 질문
   if(v.img)o.img=String(v.img);                             // 사진 주소
   if(v.yt)o.yt=String(v.yt);                                // 유튜브 영상 id
+  if(typeof v.ts==='number'&&isFinite(v.ts)&&v.ts>=0)o.ts=Math.floor(v.ts); // 영상 타임스탬프 (초)
+  if(v.tsv)o.tsv=String(v.tsv);                             // 그 타임스탬프의 영상 id
   // 배열은 **복사한다** — 같은 배열을 물고 가면 한쪽 수정이 양쪽에 번진다
   if(v.books&&v.books.length)o.books=v.books.slice();       // 성경권(여러 권)
   if(v.refs&&v.refs.length)o.refs=v.refs.slice();           // 설교 본문(최대 3)
@@ -18787,6 +18948,7 @@ function _vfRestoreCovers(){
 }
 function closeVerseFull(){
   closeVfKeepSwitch();
+  if(typeof _vfpOpen==='function'&&_vfpOpen())_vfpClose(false);   // 설교 영상 도크도 함께 닫는다 (소리가 남지 않게)
   {const gd=document.getElementById('verseGrid');if(gd)gd.classList.remove('under-vf');}   // 겹 화면: 아래 깔아 둔 타일뷰가 다시 위로
   // 알림으로 열 때 숨겨 뒀던 화면들을 먼저 되살린다.
   // ⚠️ 아래 대시보드 훅(setTimeout)보다 "먼저, 동기적으로" 되살려야 한다 —
@@ -23097,6 +23259,7 @@ function _verseFullRender(){
   text.classList.toggle('prop',_vfIsProp(v));   // 명제는 좌정렬
   // ⚠️ 가운데로 세울지는 본문을 앉혀 봐야 안다 → _vfApplyPropAlign 이 나중에 붙인다
   _vfRenderRef(v);
+  _vfpSync(v);               // 예배·날짜 줄 ▶ (타임스탬프 없는 항목은 숨김)
   _vfRenderTagArt(v);        // 태그 그림 (꺼져 있으면 빈 채로 둔다)
   _vfLayoutText();
   _vfSyncCounts();
@@ -23122,6 +23285,188 @@ function _vfRenderRef(v){
     return;
   }
   ref.textContent=v.ref||'';ref.style.display=v.ref?'':'none';
+}
+// ══ 설교 영상 타임스탬프 재생 (v26-1223-3, HB 시안 3안) ══════════════════
+// 예배·날짜 줄 오른쪽 ▶ → 화면 아래 도크에서 그 초부터 인앱 재생 · '유튜브 앱으로 열기' 는 지금 자리(t=초).
+// 시안(mockup 3안) · TLC Pray sermon-player.js 의 플레이어 코드를 그대로 옮기고, 데이터만 이었다:
+//   구절의 ts(초) + tsv(그 줄 '영상 링크' 의 영상 id, 없으면 설교 목록이 붙인 yt) — 시트 '영상 타임스탬프(초)' · '영상 링크'.
+// BLOCK7 · Sweeter 같은 화면이다(따로 만들지 않는다). 전체화면을 닫으면 도크도 닫는다.
+// ⚠️ 유튜브 API 는 ▶ 가 보이는 구절에서만 미리 받는다 — 앱을 켤 때마다 받지 않는다.
+function _vfTsOf(v){
+  if(!v)return null;
+  const s=(typeof v.ts==='number'&&isFinite(v.ts)&&v.ts>=0)?Math.floor(v.ts):null;
+  const id=String(v.tsv||v.yt||'');
+  if(s==null||!/^[A-Za-z0-9_-]{11}$/.test(id))return null;
+  return{id,sec:s};
+}
+const _vfpFmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0');};
+const _vfpYtUrl=(id,s)=>'https://www.youtube.com/watch?v='+id+'&t='+Math.max(0,Math.floor(s))+'s';
+const _vfpKey=v=>v?(v.pid?'P\u0001'+v.pid:String(v.ref||'')+'\u0001'+String(v.krText||'')):'';
+const _vfpKind=v=>_vfIsProp(v)?'명제':'암송';
+const _VFP={video:'',player:null,ready:false,pending:null,curKey:'',curLabel:'',curSec:0,tick:null,ro:null,bound:false,closeT:null};
+function _vfpEl(id){return document.getElementById(id);}
+function _vfpOpen(){const d=_vfpEl('vfDock');return !!(d&&!d.hidden);}
+// 지금 화면의 구절에 맞춰 ▶ 를 보이거나 숨기고, 도크에 열린 구간이면 켜 둔다
+function _vfpSync(v){
+  const b=_vfpEl('vfTsBtn');if(!b)return;
+  const t=_vfTsOf(v);
+  b.hidden=!t;
+  if(t){
+    b.setAttribute('aria-label',_vfpKind(v)+' 설교 '+_vfpFmt(t.sec)+'부터 재생');
+    b.dataset.tip='설교 '+_vfpFmt(t.sec)+'로 바로가기';   // 컴퓨터 호버 말풍선 (CSS 가 hover:hover 일 때만 띄운다)
+    (window.requestIdleCallback||setTimeout)(()=>_vfpLoadAPI());   // 첫 탭 지연을 줄이려 API 를 미리 받아 둔다
+  }else delete b.dataset.tip;
+  _vfpSyncOn();
+}
+function _vfpSyncOn(){
+  const b=_vfpEl('vfTsBtn');if(!b)return;
+  const on=!b.hidden&&_vfpOpen()&&_VFP.curKey===_vfpKey(_vfCurrentVerse());
+  b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+}
+function _vfpLoadAPI(){
+  if(window.YT&&YT.Player)return Promise.resolve();
+  return new Promise(res=>{
+    const prev=window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady=()=>{prev&&prev();res();};
+    if(!document.getElementById('yt-api')){const s=document.createElement('script');s.id='yt-api';s.src='https://www.youtube.com/iframe_api';document.head.append(s);}
+  });
+}
+function _vfpEmbedSrc(start){
+  const q=new URLSearchParams({enablejsapi:1,playsinline:1,rel:0,modestbranding:1,autoplay:1,start:start||0});
+  if(/^https?:$/.test(location.protocol)){q.set('origin',location.origin);q.set('widget_referrer',location.href);}
+  return 'https://www.youtube.com/embed/'+_VFP.video+'?'+q;
+}
+// 도크 시간 표시: 명제/암송 · 지금 재생 시간 (재생 중 실시간으로 흐름)
+function _vfpShowTime(sec){const e=_vfpEl('vfpTime');if(e)e.textContent=(_VFP.curLabel?_VFP.curLabel+' · ':'')+_vfpFmt(sec);}
+function _vfpTick(){
+  const P=_VFP.player;
+  if(!_VFP.ready||!P||!P.getCurrentTime)return;
+  try{_vfpShowTime(P.getCurrentTime());}catch(e){}
+}
+function _vfpStartTick(){if(!_VFP.tick)_VFP.tick=setInterval(_vfpTick,250);}
+function _vfpStopTick(){clearInterval(_VFP.tick);_VFP.tick=null;}
+// 도크 높이 → 본문 · 하단 메타가 그만큼 위로 (TLC 의 --dock 과 같은 일)
+function _vfpDockSize(){
+  const d=_vfpEl('vfDock'),f=_vfpEl('verseFull');
+  if(d&&f&&!d.hidden)f.style.setProperty('--vf-dock',d.offsetHeight+'px');
+}
+function _vfpSetFold(fold){
+  const d=_vfpEl('vfDock'),f=_vfpEl('verseFull'),b=_vfpEl('vfpFold');if(!d)return;
+  d.classList.toggle('folded',fold);if(f)f.classList.toggle('vf-dock-folded',fold);
+  if(b){b.setAttribute('aria-expanded',fold?'false':'true');b.setAttribute('aria-label',fold?'영상 펼치기':'영상 접기');}
+  _vfpDockSize();setTimeout(_vfpDockSize,270);
+}
+function _vfpSetPlaying(on){
+  const d=_vfpEl('vfDock'),f=_vfpEl('verseFull'),b=_vfpEl('vfpPP');
+  if(d)d.classList.toggle('is-playing',on);if(f)f.classList.toggle('vf-playing',on);
+  if(b)b.setAttribute('aria-label',on?'일시정지':'재생');
+}
+// 다른 영상으로 바뀌면 옛 플레이어를 버리고 새로 만든다
+function _vfpUseVideo(id){
+  if(_VFP.video&&id!==_VFP.video&&_VFP.player){
+    if(_VFP.player.destroy){try{_VFP.player.destroy();}catch(e){}}
+    _VFP.player=null;_VFP.ready=false;_VFP.pending=null;
+    const r=_vfpEl('vfpRatio');if(r)r.replaceChildren();
+    const er=_vfpEl('vfpErr');if(er)er.hidden=true;
+  }
+  _VFP.video=id;
+}
+function _vfpMark(v,t){
+  _VFP.curKey=_vfpKey(v);_VFP.curLabel=_vfpKind(v);_VFP.curSec=t.sec;
+  _vfpShowTime(t.sec);
+  // 바 제목 — 명제는 화면 위 대표 문구(없으면 설교 제목), 암송은 장절
+  let title='';
+  if(_vfIsProp(v)){const pt=_vfpEl('vfPTitle');title=(pt&&pt.textContent.trim())||v.topic||v.hi||'';}
+  else title=v.ref||v.topic||'';
+  const ti=_vfpEl('vfpTitle');if(ti)ti.textContent=title||'설교 영상';
+  const yt=_vfpEl('vfpYt');if(yt)yt.href=_vfpYtUrl(t.id,t.sec);
+}
+function _vfpBind(){
+  if(_VFP.bound)return;_VFP.bound=true;
+  const pp=_vfpEl('vfpPP'),fold=_vfpEl('vfpFold'),cl=_vfpEl('vfpClose'),yt=_vfpEl('vfpYt'),d=_vfpEl('vfDock');
+  if(pp)pp.onclick=e=>{e.stopPropagation();const P=_VFP.player;if(!_VFP.ready||!P)return;P.getPlayerState()===1?P.pauseVideo():P.playVideo();};
+  if(fold)fold.onclick=e=>{e.stopPropagation();_vfpSetFold(!d.classList.contains('folded'));};
+  if(cl)cl.onclick=e=>{e.stopPropagation();_vfpClose(true);};
+  // '유튜브 앱으로 열기': 지금 재생 자리에서 열고, 인앱 재생은 멈춘다 (href 는 누르는 순간 동기적으로 바꾼다)
+  if(yt)yt.addEventListener('click',e=>{
+    e.stopPropagation();
+    let sec=_VFP.curSec;const P=_VFP.player;
+    if(_VFP.ready&&P&&P.getCurrentTime){try{sec=Math.floor(P.getCurrentTime());P.pauseVideo();}catch(x){}}
+    yt.href=_vfpYtUrl(_VFP.video,sec);
+  });
+  if(window.ResizeObserver&&d){_VFP.ro=new ResizeObserver(()=>_vfpDockSize());_VFP.ro.observe(d);}
+  window.addEventListener('resize',()=>{if(_vfpOpen())_vfpDockSize();});
+}
+function _vfpPlay(sec){
+  const d=_vfpEl('vfDock'),f=_vfpEl('verseFull');if(!d)return;
+  // 닫히며 내려가는 중(0.22초)에 다시 누르면 닫기를 거두고 그대로 쓴다
+  if(_VFP.closeT){clearTimeout(_VFP.closeT);_VFP.closeT=null;d.classList.remove('out');}
+  if(d.hidden){
+    d.classList.remove('out');d.hidden=false;
+    if(f)f.classList.add('vf-has-player');
+    _vfpSetFold(false);
+  }
+  const P=_VFP.player;
+  if(P&&_VFP.ready){P.seekTo(sec,true);P.playVideo();}
+  else{_VFP.pending=sec;if(!P)_vfpCreate();}
+  _vfpStartTick();
+  requestAnimationFrame(_vfpDockSize);
+}
+async function _vfpCreate(){
+  const ratio=_vfpEl('vfpRatio'),err=_vfpEl('vfpErr');if(!ratio)return;
+  const fr=document.createElement('iframe');
+  fr.title='설교 영상';
+  fr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
+  fr.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
+  fr.setAttribute('allowfullscreen','');
+  fr.src=_vfpEmbedSrc(_VFP.pending);
+  ratio.replaceChildren(fr);
+  _VFP.player={pending:true};
+  await _vfpLoadAPI();
+  if(!_vfpOpen()||!ratio.contains(fr))return;
+  _VFP.player=new YT.Player(fr,{events:{
+    onReady:()=>{_VFP.ready=true;const P=_VFP.player;if(_VFP.pending!=null){P.seekTo(_VFP.pending,true);P.playVideo();_VFP.pending=null;}_vfpTick();},
+    onStateChange:e=>{_vfpSetPlaying(e.data===1||e.data===3);_vfpTick();},
+    // 인앱 재생이 막히면 유튜브 앱으로 넘길 수 있게 안내
+    onError:e=>{
+      if(!err)return;
+      err.replaceChildren();
+      const p=document.createElement('div');
+      p.textContent=(/^https?:$/.test(location.protocol)?'이 영상은 여기서 재생할 수 없어요':'파일로 열면 유튜브가 재생을 막을 수 있어요')+' (오류 '+e.data+')';
+      const a=document.createElement('a');a.href=_vfpYtUrl(_VFP.video,_VFP.curSec);a.target='_blank';a.rel='noopener';a.textContent='유튜브 앱으로 열기';
+      err.append(p,a);err.hidden=false;
+    }
+  }});
+}
+// ▶: 누르면 그 시점부터 재생, 다른 구절의 ▶ 면 그 영상 · 그 시점으로 옮긴다
+function _vfpGo(){
+  const v=_vfCurrentVerse(),t=_vfTsOf(v);
+  if(!t)return;
+  _vfpBind();
+  _vfpUseVideo(t.id);
+  _vfpMark(v,t);
+  _vfpPlay(t.sec);
+  _vfpSyncOn();
+}
+// 도크 닫기. animate = 아래로 미끄러져 내려간 뒤 감춘다(× 단추). 전체화면을 닫을 때는 곧바로.
+function _vfpClose(animate){
+  const d=_vfpEl('vfDock'),f=_vfpEl('verseFull');
+  _vfpStopTick();
+  if(_VFP.player&&_VFP.player.destroy){try{_VFP.player.destroy();}catch(e){}}
+  _VFP.player=null;_VFP.ready=false;_VFP.pending=null;_VFP.curKey='';
+  const r=_vfpEl('vfpRatio');if(r)r.replaceChildren();
+  const er=_vfpEl('vfpErr');if(er)er.hidden=true;
+  _vfpSetPlaying(false);
+  const done=()=>{
+    if(d){d.hidden=true;d.classList.remove('out','folded');}
+    if(f){f.classList.remove('vf-has-player','vf-dock-folded');f.style.removeProperty('--vf-dock');}
+    _vfpSyncOn();
+  };
+  const quiet=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(_VFP.closeT){clearTimeout(_VFP.closeT);_VFP.closeT=null;}
+  if(animate&&d&&!d.hidden&&!quiet){d.classList.add('out');_VFP.closeT=setTimeout(()=>{_VFP.closeT=null;done();},220);}
+  else done();
+  _vfpSyncOn();
 }
 // 장절 하나를 눌렀을 때 — 그 성경으로 타일뷰를 연다
 function _vgOpenFromRef(r){
@@ -23795,7 +24140,7 @@ function _initVerseFullGestures(){
   el.addEventListener('click',e=>{
     // 핀치 끝자락에 딸려 오는 가짜 클릭 — 이걸 막지 않으면 말씀이 넘어간다
     if(_tsPinchBusy()){e.preventDefault();e.stopPropagation();return;}
-    if(e.target.closest('.vf-act,.vf-meta,#vfRef,.vf-tagchip,#vfClose'))return; // 버튼·필터는 그대로
+    if(e.target.closest('.vf-act,.vf-meta,#vfRef,.vf-tagchip,#vfClose,.vf-dock'))return; // 버튼·필터·영상 도크는 그대로
     const now=Date.now();
     if(now-lastTap<300){                       // 두 번째 탭 → 좋아요
       if(tapT){clearTimeout(tapT);tapT=null;}
@@ -23838,6 +24183,8 @@ function _initVerseFullGestures(){
     //      (밀어서 넘기기는 화면의 나머지 온 데서 그대로 된다)
     //    ⚠️ 아래 어느 갈래로 빠지든 값이 남지 않도록 **맨 첫 줄에서** 정한다.
     onAct=!!(e.target&&e.target.closest&&e.target.closest('.vf-act'));
+    // 설교 영상 ▶ · 도크(v26-1223-3) — 넘기기 · 길게 눌러 메뉴를 걸지 않는다. 도크의 단추가 그대로 눌린다.
+    if(e.target&&e.target.closest&&e.target.closest('.vf-tsbtn,.vf-dock')){dropDrag();onAct=true;return;}
     const iv=inner0();if(iv&&iv._busy)return;        // 커밋 애니 중엔 새 드래그 금지
     // ⚠️ 핀치 중이거나 방금 끝났으면 손대지 않는다. 두 손가락은 동시에 떨어지지
     //    않아서, 남은 한 손가락이 "새로 미는 손가락"으로 읽히면 말씀이 넘어간다.
@@ -23883,6 +24230,7 @@ function _initVerseFullGestures(){
   el.addEventListener('touchcancel',()=>{if(lt){clearTimeout(lt);lt=null;}_vfLongFired=false;snapBack();dragging=false;dir=null;},{passive:true});
   el.addEventListener('contextmenu',e=>{
     e.preventDefault();
+    if(e.target&&e.target.closest&&e.target.closest('.vf-tsbtn,.vf-dock'))return;   // 영상 ▶ · 도크 위는 말씀 메뉴 ✗
     openVerseMemMenu(el,null,{x:e.clientX,y:e.clientY},true);
   });
   // 두 손가락으로 벌리면 글자가 커지고 오므리면 작아진다 (설정의 네 단계 안에서)
