@@ -71,7 +71,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PROLE_NONE, PROLE_MAX, proleSplit, proleCell, parsePeopleTab, roleUnion, personRoleMap, applyPersonRoles, roleDiff, roleApply, roleCarry, personRoleChanges, peopleRolePlan, roleMerge, roleState, roleTogAll, roleTogOne, rolePerChanges, attrOrderPlan, attrOrderCells, attWithAuto, attPerRows,
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
-  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
+  SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, REPORT_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
   BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK, repSvcCounts, repSvcLabel, REP_ABSWHY, prRatio };`, ctx);
@@ -2353,6 +2353,42 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(82) 앱 — prJump 는 prRatio 로(초성 첫 분 고르기 prPick 없음) · 말풍선은 그 자리 분 초성 · 손가락 잡기 · 레일 터치 막기 그대로 · 여럿 고르기 줄(.psr)도',
     [/prRatio\(f, rows\.tops/.test(UI), !/function prPick|prPick\(/.test(UI), /const k = bkCho\(rows\.names\[pk\.i\]\)/.test(UI), /rail\.setPointerCapture\(e\.pointerId\)/.test(UI), /#prail\{[^}]*touch-action:none/.test(HTML), /#results \.psr\[data-v\]/.test(UI.slice(UI.indexOf('function prRows'))), /PR\.down = true; PR\.rows = null;/.test(UI)],
     [true, true, true, true, true, true, true]);
+}
+
+// ── (83) 1223-3 보고문 — 응답 탭 오른쪽 끝 '보고문' 열 · 긴 글 · 줄바꿈 · 열 없는 옛 시트는 그대로 (HB 12/23) ──
+{
+  const J = x => JSON.parse(JSON.stringify(x));
+  const H = ['Timestamp', '심방 날짜', '성도 이름', '구분', '전화 / 만남', '내용', '태그', '액션', '대화 깊이', '기록ID', '출처', '심방일', '수정', '확인', '보관', '보고문'];
+  const hm = A.headerMap(H).map, H0 = H.slice(0, 15), hm0 = A.headerMap(H0).map;
+  const row = ['', '12/20', '가온', '', '식사', '이야기', '', '', '중간', 'C1', '앱', '2026-12-20', '', '', '', '첫 줄\n둘째 줄'];
+  sc.eq("(83) 열 이름 '보고문' · 머리글로 찾는다", [A.REPORT_COL, hm['@보고문']], ['보고문', 15]);
+  const v = A.rowToVisit(row, hm, {});
+  sc.eq('(83) 읽기 — 줄바꿈 그대로 · 이름 · 내용 칸은 그대로', J([v.report, v.names, v.text]), ['첫 줄\n둘째 줄', ['가온'], '이야기']);
+  const old = A.rowToVisit(row.slice(0, 15), hm0, {});
+  sc.eq('(83) 열이 없는 옛 시트 — 빈 글 · 나머지 그대로', J([old.report, old.names, old.text]), ['', ['가온'], '이야기']);
+  sc.eq('(83) 빈 칸 — 빈 글', A.rowToVisit(row.slice(0, 15).concat(['']), hm, {}).report, '');
+  const r = A.recordFromVisit(v);
+  sc.eq('(83) 고치기 꼴 — report 글', r.report, '첫 줄\n둘째 줄');
+  sc.eq('(83) 새 기록 틀은 빈 보고문', A.blankRecord('2026-12-23').report, '');
+  sc.eq('(83) 안 바꾸면 칸이 하나도 안 바뀐다', A.editPatch(H, hm, row, r, 0).cells.length, 0);
+  sc.eq('(83) 열이 없는 옛 시트에서 빈 보고문이면 아무것도 안 바뀌고 lost 도 없다', [A.editPatch(H0, hm0, row.slice(0, 15), A.recordFromVisit(old), 0).cells.length, A.editPatch(H0, hm0, row.slice(0, 15), A.recordFromVisit(old), 0).lost], [0, []]);
+  r.report = '바뀐 글\n\n셋째 줄';
+  sc.eq('(83) 바꾸면 그 칸만 · 줄바꿈 보존', J(A.editPatch(H, hm, row, r, 0).cells.filter(c => c.k !== '@수정').map(c => [c.k, c.value])), [['@보고문', '바뀐 글\n\n셋째 줄']]);
+  r.report = '';
+  sc.eq('(83) 지우면 빈 칸으로', J(A.editPatch(H, hm, row, r, 0).cells.filter(c => c.k !== '@수정').map(c => [c.k, c.value])), [['@보고문', '']]);
+  const base = Object.assign(A.blankRecord('2026-12-23'), { name: '가온', text: '이야기' });
+  const nr = A.newRowValues(H, hm, Object.assign({}, base, { report: '보고\r\n내용 ' }), 'C2', 0);
+  sc.eq('(83) 새 줄 — 보고문 칸에(\\r 걷고 앞뒤 공백 정리)', [nr.row[15], nr.lost], ['보고\n내용', []]);
+  const nb = A.newRowValues(H, hm, base, 'C3', 0);
+  sc.eq('(83) 새 줄 — 보고문이 비면 칸은 비고 lost 도 없다', [nb.row[15], nb.lost], ['', []]);
+  const n0 = A.newRowValues(H0, hm0, base, 'C4', 0);
+  sc.eq('(83) 열 없는 시트 + 빈 보고문 — 예전과 같다(lost 없음)', n0.lost, []);
+  const n1 = A.newRowValues(H0, hm0, Object.assign({}, base, { report: '글' }), 'C5', 0);
+  sc.eq('(83) 열 없는 시트에 보고문을 쓰면 lost 로 알림(앱이 먼저 열을 더한다)', n1.lost, ['@보고문']);
+  const long = 'ㄱ'.repeat(3000) + '\n' + 'ㄴ'.repeat(3000);
+  sc.eq('(83) 긴 보고문도 그대로 저장', A.newRowValues(H, hm, Object.assign({}, base, { report: long }), 'C6', 0).row[15], long);
+  sc.eq('(83) 앱 — 입력 칸은 맨 아래(다음 질문 뒤) · 상세 보기는 있을 때만 · 열은 쓸 때만 더함',
+    [/qnF \+ rptF \+ '<\/div>'/.test(HTML), /'<\/div>' \+ ttF \+ longF \+ qnF \+ rptF;/.test(HTML), /if \(v\.report\) h \+= '<div class="h-sec">보고문<\/div>/.test(HTML), /if \(longText\(rec\.report\)\) need\.push\(REPORT_COL\)/.test(HTML)], [true, true, true, true]);
 }
 
 sc.done();
