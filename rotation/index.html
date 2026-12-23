@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-8 — 주간 탭 주 넘기기 · 다가오는 주 ↔ 달력 주도 밀려 들어오게 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1223-9 — 주간 탭 주 넘기기 · 다가오는 주 ↔ 달력 주도 밀려 들어오게 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -518,6 +518,11 @@ table.grid tr:last-child td{border-bottom:0}
 .vb-name{font-weight:500;overflow:hidden;text-overflow:ellipsis}
 .vb-stay{color:var(--tx2)} .vb-stay .dx{color:var(--bz-day)}
 .vb-service{text-align:left;color:var(--tx2);overflow:hidden;text-overflow:ellipsis}
+.vrow.brief>.vb-stay,.vrow.brief>.vb-service,.vrow.brief>.vb-note,.vrow.brief>.vb-lodging{font-size:12.5px}   /* 1223 HB: 이름 오른쪽 글자는 모두 한 스텝 작게 */
+@media (max-width:420px){.vrow.brief>.vb-stay,.vrow.brief>.vb-service,.vrow.brief>.vb-note,.vrow.brief>.vb-lodging{font-size:11.5px}}
+.vb-service .vl{font-weight:500;white-space:nowrap}.vb-service .vl.h-fri{color:var(--bz-fri)}.vb-service .vl.h-sun{color:var(--bz-sun)}.vb-service .vl.h-ll{color:var(--bz-ll)}.vb-service .vl.h-ev{color:var(--bz-sp)}
+@keyframes vpRip{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tx2) 55%,transparent)}100%{box-shadow:0 0 0 14px transparent}}
+.vprip{animation:vpRip 1.1s ease-out 3}   /* 1223 HB: 펼친 줄에서 누른 부분이 카드에서 잔잔히 세 번 퍼짐 */
 .vb-note{text-align:left;color:var(--bz-bad);overflow:hidden;text-overflow:ellipsis}
 .vb-lodging{display:flex;align-items:center;justify-content:flex-end;gap:4px;overflow:hidden;color:var(--tx2)}
 .vb-lodging .vpic{display:grid;place-items:center;width:24px;height:24px;margin:-4px 0;color:var(--tx2);cursor:zoom-in;flex:none}
@@ -1782,7 +1787,7 @@ html.gated,html.gated body{overflow:hidden}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1223-8';
+const APP_VERSION = 'v. 26-1223-9';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -10232,14 +10237,17 @@ function busanCols(v) {
   return { cols, ds, ls, sun };
 }
 const PIC_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="17" height="16" rx="3"/><circle cx="16.5" cy="9" r="1.8"/><path d="M3.5 17.5l6.5-6 4 3.7 2-1.7 4.5 4"/></svg>';   // 산 하나(왼쪽)만 — 단순하게 (1218 HB)
+// 간략히 줄의 예배 인도 이름 (1223 HB): 주일예배 → 주일 · AWAKE → AW · REVIVED → REV · ENCOUNTER → ENC, 뒤에 '인도'. 더한 예배(ev)는 글 그대로
+const BRIEF_LEAD = { '주일예배': '주일', AWAKE: 'AW', REVIVED: 'REV', ENCOUNTER: 'ENC' };
+function briefLeadName(x) { if (x.ev) return x.text; const b = String(x.text || '').replace(/ 인도$/, ''); return (BRIEF_LEAD[b] || b) + '인도'; }
 function busanRow(v, cls, pm, bad, bsp, force) {
   // 간략히(처음 값, 1119-2 J HB): 날짜 · 요일 · 이름 · 머무는 요일 묶음(토일 · 금토일 …)만. '자세히' 는 이 기기에 기억(PREF.bdet). 행 하나만 펼치기 S.bexp (1218 HB)
   if (force === 'brief' || (PREF.bdet !== true && S.bexp !== v.id)) {   // 간략히 (1218 HB): 날짜 · 대표 요일 · 이름 · 머무는 요일 · 예배인도 · 빨강(특이사항·요메모, 넘치면 …) · 숙소(아이콘·이름·n박, 예약처 없이)
-    const lead = visitLeads(S.book, v).filter(x => x.m === 'staff').map(x => x.text).join(' · ');
+    const lead = visitLeads(S.book, v).filter(x => x.m === 'staff').map(x => `<span class="vl h-${x.ev ? 'ev' : x.svc}">${esc(briefLeadName(x))}</span>`).join(' ');   // 1223 HB: 줄인 이름 + 예배 색 + 뒤에 '인도'
     const red = [...(v.issues || []).map(x => x.text), v.hot].filter(Boolean).join(' · ');
     const picsB = visitPicsAll(S.book, v), stB = v.stay.filter(x => x.status !== 'cancel');   // 사진 아이콘은 숙소 + 교통 사진(1222)
     const lod = stB.length ? `${picsB.length ? `<span class="vpic" data-act="vpics" data-vid="${esc(v.id)}" role="button" aria-label="예약 화면 사진 ${picsB.length}장">${PIC_SVG}</span>` : ''}<span class="vb-hotel">${esc(stB.map(x => (x.for ? x.for + ' ' : '') + (x.name || (x.kind === 'home' ? '성도님 댁' : '호텔'))).join(' · '))}</span><span class="vb-nights">${stB.reduce((a, x) => a + (x.nights || autoNights(v)), 0)}박</span>` : picsB.length ? `<span class="vpic" data-act="vpics" data-vid="${esc(v.id)}" role="button" aria-label="사진 ${picsB.length}장">${PIC_SVG}</span>` : '';   // 숙소 없이 교통 사진만 있어도 아이콘(1222)
-    return `<button class="vrow brief${cls}" data-visit="${esc(v.id)}" data-brow="brief"><span class="vb-bg"></span><span class="vb-date">${md(v.date)}</span><span class="vb-day${dowOf(v.date) === 0 ? '' : ' x'}">${dowOf(v.date) === 0 ? '주일' : DOW[dowOf(v.date)]}</span><span class="vb-name">${esc(whoText(S.book, v.who, '', pm)) || '<span class="muted" style="font-weight:400">비어 있음</span>'}</span><span class="vb-stay">${daysHtml(sortDays(v.date, v.days || defaultDays(v.date)))}</span><span class="vb-service">${esc(lead)}</span><span class="vb-note">${esc(red)}</span><span class="vb-lodging">${lod}</span></button>`; }
+    return `<button class="vrow brief${cls}" data-visit="${esc(v.id)}" data-brow="brief"><span class="vb-bg"></span><span class="vb-date">${md(v.date)}</span><span class="vb-day${dowOf(v.date) === 0 ? '' : ' x'}">${dowOf(v.date) === 0 ? '주일' : DOW[dowOf(v.date)]}</span><span class="vb-name">${esc(whoText(S.book, v.who, '', pm)) || '<span class="muted" style="font-weight:400">비어 있음</span>'}</span><span class="vb-stay">${daysHtml(sortDays(v.date, v.days || defaultDays(v.date)))}</span><span class="vb-service">${lead}</span><span class="vb-note">${esc(red)}</span><span class="vb-lodging">${lod}</span></button>`; }
   const { cols, ds, ls, sun } = busanCols(v), bf = busanFri(sun), fn = friName(sun), fd = addDays(sun, -2);
   const hue = (x) => x.ev ? 'ev' : x.svc, mode = (x) => x.m || 'none';
   const du = (x) => `<span class="du ${mode(x)} h-${hue(x)}"><i></i>${esc(x.ev ? (x.t ? x.t + ' ' : '') + x.bare : x.text)}</span>`;
@@ -11586,6 +11594,24 @@ function openVEdit(key, i, focus) {
 }
 /* 부산 요약 표의 칸을 누르면 (1116-2 B): 그 주의 방문 판을 열고 바로 그 칸을 고치는 판으로 — 누른 자리가 먼저 보이게.
    '저장' · × 를 누르면 표로 돌아온다(direct). ‹ 는 요약 판으로. 교역자는 자기 방문의 숙소 · 모임만(금액 · 취소 기한은 HB 전용 — 1117-Z 1), 나머지는 요약(보기). */
+// 펼친 줄에서 누른 곳이 글자면 카드의 어느 칸인지 (여백이면 ''), 그 칸에 잔잔한 음파를 세 번 (1223 HB)
+function bexpSec(el) {
+  if (!el || !el.closest) return '';
+  const hit = el.closest('.vd b,.vd .dw,.vwho>span,.vss,.vsd,.vtl,.du,.vdl,.vaux .ak,.vaux .av'); if (!hit) return '';
+  if (hit.closest('.vd,.vwho,.vdl')) return 'who';
+  if (hit.closest('.du')) return 'ev';
+  if (hit.closest('.vtrv,.vtl')) return 'travel';
+  if (hit.closest('.vst')) return 'stay';
+  const ak = hit.classList.contains('ak') ? hit : hit.previousElementSibling, k = ak ? ak.textContent.trim() : '';
+  return k === '메모' ? 'note' : k === '모임' ? 'meet' : k === '동행' ? 'mate' : k === '토요 모임' ? 'sat' : 'issue';
+}
+function vpRipple(sec, n) {
+  n = n || 0; const pane = document.querySelector('#pane');
+  const b = pane && pane.querySelector(`[data-vsec="${sec}"]`), t = b && (b.closest('.vpt') || b);
+  if (!t) return n < 12 ? void setTimeout(() => vpRipple(sec, n + 1), 60) : 0;
+  if (quiet()) return;
+  t.classList.remove('vprip'); void t.offsetWidth; t.classList.add('vprip'); setTimeout(() => t.classList.remove('vprip'), 3500);
+}
 function openVisitCol(id, col, i) {
   const v = S.book.visits.find(x => x.id === id && !x.del);
   openPane({ kind: 'visit', id }); if (!v || !col) return;
@@ -14729,6 +14755,11 @@ document.addEventListener('click', (e) => {
   if (d.act === 'gsall') { if (S.pane && S.pane.kind === 'gscheck') paneGrow(() => { S.pane.all = !S.pane.all; renderPane(); }); return; }
   if (d.act === 'gscheck') return gsChkOpen();
   if (d.act === 'gsback') { const bk = S.pane && S.pane.back; if (bk) { S.pane = bk; return renderPane(); } return closePane(); }
+  if (d.visit && d.brow === 'detail' && PREF.bdet !== true && S.bexp === d.visit && PREF.tab === 'busan' && !S.pane) {   // 간략히에서 펼친 한 줄 (1223 HB): 글자를 누르면 카드 + 그 부분 음파 3번, 여백을 누르면 다시 접힘
+    const sec = bexpSec(e.target);
+    if (!sec) return growKeys(VROWS, vrowKey, () => { S.bexp = null; render(); });
+    openVisitCol(d.visit); return vpRipple(sec);
+  }
   if (d.visit && d.brow === 'brief' && PREF.tab === 'busan' && !S.pane) return growKeys(VROWS, vrowKey, () => { S.bexp = d.visit; render(); });   // 간략히 행: 먼저 그 행만 자세히로, 한 번 더 누르면 전체 팝업 (1218 HB)
   if (d.visit) return openVisitCol(d.visit, d.vcol, d.i);
   if (d.act === 'ads') return adsOpen(d.sun, d.vid ? { kind: 'visit', id: d.vid } : null);
