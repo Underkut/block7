@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!-- 회의록(meet) 눈으로 보는 시험 화면. 실제 앱(meet/index.html)을 지어낸 회의로 띄운다 — 로그인 · 저장 · 계정에 닿지 않는다(__MEET_TEST).
      로고의 저장 상태 다섯 가지와 회의 마치기 움직임을 너비 · 밝기별로 본다. 이름 · 글은 모두 지어낸 것.
-     주소 끝에 ?w=390&h=800&dark=1 처럼 붙이면 그 모양으로 연다. &staff=1 이면 관리자 계정(명단 있음), 없으면 다른 분 계정. -->
+     주소 끝에 ?w=390&h=800&dark=1 처럼 붙이면 그 모양으로 연다. &tone=logo 는 로고 톤. &staff=1 이면 관리자 계정(명단 있음), 없으면 다른 분 계정. -->
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>meet 시험 화면</title>
 <style>body{margin:0;font:14px system-ui,sans-serif;background:#8b8e97}#bar{display:flex;flex-wrap:wrap;gap:6px;padding:8px;background:#fff;align-items:center}#bar button{font:inherit;padding:6px 10px}iframe{display:block;border:0;background:#fff;margin:8px auto}</style></head>
 <body><div id="bar"></div><iframe id="f" title="meet"></iframe>
@@ -23,7 +23,7 @@ const B = {'쓰는 중':edit, '모든 기기에 저장':() => { here(); st('ok')
 for (const k in B) { const b = document.createElement('button'); b.textContent = k; b.onclick = B[k]; bar.append(b); }
 (async () => {
   const t = await (await fetch('../../meet/index.html', {cache:'no-store'})).text(), d = f.contentDocument, dark = Q.get('dark');
-  const add = '<base href="../../meet/"><script>window.__MEET_TEST = {today:"2030-03-02", save:1, staff:' + (Q.get('staff') ? '[{id:"p1",name:"홍길동",title:"",email:""},{id:"p2",name:"김보기",title:"",email:""}]' : '[]') + ', seed:' + seed + '};' + (dark ? 'document.documentElement.setAttribute("data-theme","dark");' : 'document.documentElement.setAttribute("data-theme","light");') + '<\/script>';
+  const add = '<base href="../../meet/"><script>window.__MEET_TEST = {today:"2030-03-02", save:1, staff:' + (Q.get('staff') ? '[{id:"p1",name:"홍길동",title:"",email:""},{id:"p2",name:"김보기",title:"",email:""}]' : '[]') + ', seed:' + seed + '};' + (Q.get('tone') === 'logo' ? 'document.documentElement.setAttribute("data-tone","logo");' : '') + (dark ? 'document.documentElement.setAttribute("data-theme","dark");' : 'document.documentElement.setAttribute("data-theme","light");') + '<\/script>';
   d.open(); d.write(t.replace('<meta charset="utf-8">', () => '<meta charset="utf-8">' + add)); d.close(); setTimeout(() => st('ok'), 300);
 })();
 </script></body></html>
