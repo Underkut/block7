@@ -10434,7 +10434,7 @@ function tdCtx() {
   const c = nowClock(), role = tdRole(), times = tdTimes(), X = { c, role };
   if (role === 'serve') return X;
   const pid = selfPid(), ev = (o) => tdPick({ today: c.today, hm: c.hm, evs: tdEvents(Object.assign({ today: c.today, times, from: 0, to: TD_SPAN }, o)) });
-  X.nowM = nowOf(); X.rows = pid ? myItems(S.book, pid, c.today, addDays(c.today, 60), wsExt()) : [];
+  X.nowM = nowTlDay() ? nowOf() : null;   // 1224 HB: 토·주일 아닌 날은 지금 탭 '내 섬김 · 부산 지금' 카드도 끔 X.rows = pid ? myItems(S.book, pid, c.today, addDays(c.today, 60), wsExt()) : [];
   X.my = tdMyPick({ today: c.today, hm: c.hm, times, rows: X.rows, busanNow: !!X.nowM });
   X.bd = ev({}); X.bs = ev({ bsAll: true });   // 분당 · 부산 성도 섬김 — 캠퍼스마다 지금 · 가장 가까운 예배
   return X;
