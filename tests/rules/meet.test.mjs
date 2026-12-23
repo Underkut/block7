@@ -1,0 +1,42 @@
+// 회의록(meet) 보안 규칙 시험 — 에뮬레이터에서 돈다 (tests/rules/README.md). 이름 · 글은 모두 지어낸 것.
+import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebase/rules-unit-testing';
+import firebase from 'firebase/compat/app';
+import 'firebase/compat/firestore';
+import fs from 'fs';
+const env = await initializeTestEnvironment({ projectId: 'demo-meet', firestore: { rules: fs.readFileSync(new URL('./meet.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8089 } });
+const hb = env.authenticatedContext('hb', { email: 'hb@example.com' }).firestore(), out = env.authenticatedContext('uzz', { email: 'zz@example.com' }).firestore(), anon = env.unauthenticatedContext().firestore();
+let n = 0, bad = 0; const t = async (name, p, ok) => { n++; try { await (ok ? assertSucceeds(p) : assertFails(p)); console.log('  ✓', name); } catch (e) { bad++; console.log('  ✗', name, e.message); } };
+const ST = firebase.firestore.FieldValue.serverTimestamp(), M = 'meet/hb/m/';
+const doc = (rev, o = {}) => ({ v: 1, rev, d: '2030-01-02', del: false, j: '{"id":"m1"}', at: ST, by: 'hb', dev: 'd1', ...o }), his = (o = {}) => ({ m: 'm1', rev: 1, j: '{}', at: ST, by: 'hb', dev: 'd1', ...o }), inb = (o = {}) => ({ v: 'hb-meet.v1', j: '{}', at: ST, ...o });
+
+await t('처음 쓰는 회의는 판 1', hb.doc(M + 'm1').set(doc(1)), true);
+await t('판을 건너뛴 새 회의 ✗', hb.doc(M + 'm9').set(doc(3)), false);
+await t('다음 판', hb.doc(M + 'm1').set(doc(2)), true);
+await t('같은 판으로 덮어쓰기 ✗ (못 본 글을 지우지 못하게)', hb.doc(M + 'm1').set(doc(2)), false);
+await t('두 판 건너뛰기 ✗', hb.doc(M + 'm1').set(doc(4)), false);
+await t('지움 표지도 다음 판으로', hb.doc(M + 'm1').set(doc(3, { del: true })), true);
+await t('회의 문서 통째로 지우기 ✗', hb.doc(M + 'm1').delete(), false);
+await t('읽기 · 새것만 찾기', hb.collection('meet/hb/m').where('at', '>', new Date(0)).get(), true);
+await t('모르는 칸 ✗', hb.doc(M + 'm2').set(doc(1, { title: '회의' })), false);
+await t('시각은 파이어베이스 시계만', hb.doc(M + 'm2').set(doc(1, { at: new Date() })), false);
+await t('남의 이름으로 ✗', hb.doc(M + 'm2').set(doc(1, { by: 'uzz' })), false);
+await t('너무 큰 글 ✗', hb.doc(M + 'm2').set(doc(1, { j: 'a'.repeat(950001) })), false);
+await t('긴 id ✗', hb.doc(M + 'm'.repeat(41)).set(doc(1)), false);
+await t('이력 더하기', hb.collection('meet/hb/h').add(his()), true);
+await hb.doc('meet/hb/h/x1').set(his());
+await t('이력 읽기', hb.collection('meet/hb/h').get(), true);
+await t('이력 고치기 ✗', hb.doc('meet/hb/h/x1').set(his({ j: '{"a":1}' })), false);
+await t('이력 지우기 ✗', hb.doc('meet/hb/h/x1').delete(), false);
+await t('이력에 모르는 칸 ✗', hb.collection('meet/hb/h').add(his({ who: '가' })), false);
+await t('초안 넣기', hb.doc('meet/hb/in/f_abcdef12').set(inb()), true);
+await t('초안 다시 보내기', hb.doc('meet/hb/in/f_abcdef12').set(inb({ j: '{"a":1}' })), true);
+await t('초안 목록', hb.collection('meet/hb/in').orderBy('at', 'desc').limit(20).get(), true);
+await t('초안 지우기', hb.doc('meet/hb/in/f_abcdef12').delete(), true);
+await t('초안 번호 꼴 ✗', hb.doc('meet/hb/in/a.b').set(inb()), false);
+await t('다른 묶음 이름 ✗', hb.doc('meet/hb/in/f_abcdef12').set(inb({ v: 'x' })), false);
+await t('큰 초안 ✗', hb.doc('meet/hb/in/f_abcdef12').set(inb({ j: 'a'.repeat(400001) })), false);
+await t('계정 첫 장 쓰기 ✗', hb.doc('meet/hb').set({ a: 1 }), false);
+for (const [who, db] of [['남', out], ['로그인 안 함', anon]]) for (const p of [M + 'm1', 'meet/hb/h/x1', 'meet/hb/in/f_abcdef12']) { await t(`${who} 읽기 ✗ ${p.split('/')[2]}`, db.doc(p).get(), false); await t(`${who} 쓰기 ✗ ${p.split('/')[2]}`, db.doc(p).set(p.includes('/in/') ? inb() : p.includes('/h/') ? his({ by: 'uzz' }) : doc(4, { by: 'uzz' })), false); }
+await t('남은 자기 칸만', out.doc('meet/uzz/m/m1').set(doc(1, { by: 'uzz' })), true);
+await t('다른 앱 칸은 이 덩어리로 안 열림', hb.doc('rota/hb').get(), false);
+await env.cleanup(); console.log(`\n결과: 통과 ${n - bad} / 실패 ${bad}`); process.exit(bad ? 1 : 0);
