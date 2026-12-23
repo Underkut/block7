@@ -92,6 +92,9 @@ const len = d => Object.values(d.cards).every(c => c.text.length === c.tm.length
       (APP.match(/const ADM = /g) || []).length, /const ADM = \(\) => STAFF\.length > 0;/.test(APP), /draftFor = m => ADM\(\) &&/.test(APP), /function vArrived\(\) \{\n\s*if \(!ADM\(\)/.test(APP),
       (APP.match(/n:'필기 메모 붙이기'/g) || []).length, (APP.match(/ADM\(\) && (?:md === 'during' && )?\{a:'m(?:emoOpen|Memo)'/g) || []).length, /many = ADM\(\) && \(/.test(APP), /memo = ADM\(\) &&/.test(APP), /memoOpen\(\) \{ if \(!ADM\(\)\) return/.test(APP), /S\.inbox = \(S\.inAll/.test(APP)
     ], [1, true, true, true, 2, 2, true, true, true, true]);
+    { const S = new Function('return ' + /const SETS = (\{[\s\S]*?\});/.exec(APP)[1])(), rest = APP.replace(/const SETS = \{[\s\S]*?\};/, '');
+      sc.eq('⑥ 기본 분야: 관리자는 예전 그대로 · 다른 분은 따로 · 교역자는 정해질 때까지 비움 · 관리자 분야 이름이 다른 곳(안내 · 예시)에 없음', [S.hb, S.all, Array.isArray(S.staff), S.hb.filter(f => S.all.includes(f) || (f.length > 1 && rest.includes(f)))],
+        [['부산', '예배위원', '성도 케어', '셀', '크리스마스', '송구영신', '웰컴팀·새가족'], ['진행 상황', '일정', '예산', '사람', '아이디어', '기타'], true, []]); }
     sc.eq('⑥ 로고의 빨강은 로고와 둘레 선에만', [...HTML.matchAll(/([^{}\n]*)\{[^{}]*#d70800/g)].map(m => m[1].trim()), ['.lgb', '.lgr .r']); }
   const ver = /const APP_VERSION = "([^"]+)"/.exec(APP)[1]; sc.eq('⑥ 버전 꼴 · 2번째 줄 주석', [/^v\. \d{2}-\d{4}-\d+$/.test(ver), HTML.split('\n')[1]], [true, '<!-- MEET ' + ver + ' -->']);
   let e = ''; try { new vm.Script(CORE); const j = APP.indexOf('<script>') + 8; new vm.Script(APP.slice(j, APP.lastIndexOf('</script>'))); } catch (z) { e = z.message; } sc.eq('⑥ 글 문법', e, '');
