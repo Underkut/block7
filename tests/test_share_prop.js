@@ -180,6 +180,7 @@ console.log('\n시나리오 8 — 시트의 열이 늘면 발행도 따라간다
                  tags:['믿음'], hi:'믿음으로', hi2:'의인은', d:'2026-09-07',
                  pid:'P0001', kind:'prop', books:['로마서'], refs:['롬 1:17'],
                  sit:['낙심될 때'], q:'무엇을 믿는가?', img:'a.jpg', yt:'abc123',
+                 ts:151, tsv:'kvIfP4j0mO8',   // 설교 영상 타임스탬프 (v26-1223-3)
                  src:'google', gid:'g1', row:2 };
   const out = _sharedVerseOut(full);
   const missing = want.filter(k => !(k in out));
