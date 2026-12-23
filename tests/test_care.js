@@ -74,7 +74,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
-  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK, repSvcCounts, repSvcLabel, REP_ABSWHY };`, ctx);
+  BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK, repSvcCounts, repSvcLabel, REP_ABSWHY, prRatio };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // 지금 시트 머리글 (2026-11-06 HB 시트에서 본 그대로) + 폼 선택지 (HB 캡처)
@@ -2337,6 +2337,22 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(81) 앱 — 결석 사유 세 카드(arwcard) · 칸막이 여럿 주기 창 · 부서 규칙 · 레일 멈춤 · 목록 잡으면 당기기 놓음',
     [/class="arwcard act arwwhy"/.test(UI), /roleDivChips\(list, f\.roles\) \+ plusHtml\(L, 'roles', '소속 · 역할', false, true\) \+ '<\/div><\/div>'/.test(UI), /REP_DEPT_OK = x => \/부\$\/\.test\(x\) \|\| \/\^\(싱글즈\|초등 \?이하\)\$\//.test(UI), /PR\.n > 80/.test(UI), /\['touchstart', 'wheel'\]\.forEach/.test(UI)], [true, true, true, true, true]);
   sc.eq('(81) 카톡 글 — 1 · 2 · 3부가 있으면 부 밖 주일 오전은 그 외 주일오전', [/'그 외 주일오전'/.test(HTML)], [true]);
+}
+
+// ── (82) 1223-2 초성 레일 — 손 자리 비율 = 명단 전체의 같은 비율 자리(초성 첫 분으로만 뛰던 계단 없앰 · HB 12/23) ──
+{
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
+  const T = [100, 140, 180, 260, 300], R = (f, t, mx) => { const o = A.prRatio(f, t, mx); return [o.y, o.i]; };
+  sc.eq('(82) prRatio — 0 = 첫 분 · 1 = 끝 분 · 가운데는 같은 비율 자리 · 그 자리의 분', [R(0, T, 1000), R(1, T, 1000), R(0.5, T, 1000), R(0.25, T, 1000), R(0.75, T, 1000)],
+    [[100, 0], [300, 4], [200, 2], [150, 1], [250, 2]]);
+  sc.eq('(82) prRatio — 손을 조금 움직이면 조금만(계단 없음) · 비율이 늘면 자리도 늘기만', [Math.round((A.prRatio(0.51, T, 1000).y - A.prRatio(0.5, T, 1000).y) * 100) / 100,
+    [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1].map(f => A.prRatio(f, T, 1000).y).every((y, j, a) => !j || y > a[j - 1])], [2, true]);
+  sc.eq('(82) prRatio — 스크롤 없는 짧은 명단(max 0)도 끝 비율에서 처음 · 끝 분 · 끝 줄까지 못 내려가면 맨 아래까지만',
+    [R(0, T, 0), R(1, T, 0), R(1, T, 220), R(0.5, T, 220), R(0, [-30, 10], 500)], [[0, 0], [0, 4], [220, 4], [160, 2], [0, 0]]);
+  sc.eq('(82) prRatio — 빈 명단 · 범위 밖 비율', [R(0.5, [], 100), R(-1, T, 1000), R(2, T, 1000), R(0.5, [50], 1000)], [[0, -1], [100, 0], [300, 4], [50, 0]]);
+  sc.eq('(82) 앱 — prJump 는 prRatio 로(초성 첫 분 고르기 prPick 없음) · 말풍선은 그 자리 분 초성 · 손가락 잡기 · 레일 터치 막기 그대로 · 여럿 고르기 줄(.psr)도',
+    [/prRatio\(f, rows\.tops/.test(UI), !/function prPick|prPick\(/.test(UI), /const k = bkCho\(rows\.names\[pk\.i\]\)/.test(UI), /rail\.setPointerCapture\(e\.pointerId\)/.test(UI), /#prail\{[^}]*touch-action:none/.test(HTML), /#results \.psr\[data-v\]/.test(UI.slice(UI.indexOf('function prRows'))), /PR\.down = true; PR\.rows = null;/.test(UI)],
+    [true, true, true, true, true, true, true]);
 }
 
 sc.done();

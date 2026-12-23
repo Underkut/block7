@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1223-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1223-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1304,7 +1304,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1223-1';
+const APP_VERSION = 'v. 26-1223-2';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -4311,6 +4311,16 @@ function glanceModel(o) {
   const reach = absInsight({ attend: o.attend, absent: o.absent, today: t, names });   // 1206-D 2-3 C
   return { reach, role, people, map: { cnt, total: people.length, met: cnt.ok + cnt.mid, groups }, flow, roles, grid, soon, far: grid.filter(p => p.band === 'old').length, att, both: q4, todo, visits: vs };
 }
+// 1223-2 초성 레일 — 손 위치 비율(f 0~1)을 명단 전체의 같은 비율 자리로(HB 12/23 — 초성 묶음 첫 분으로만 뛰던 계단을 없앰).
+// tops = 줄마다 '그 줄이 머리 아래 읽는 자리에 올 때의 스크롤 값'(차례대로) · max = 끝까지 내린 스크롤 값.
+// y = 처음 줄 자리 ~ 끝 자리(끝 줄 · 못 가면 맨 아래) 사이를 f 만큼 · i = 같은 비율 자리에 있는 분(말풍선 초성) — f 0 = 첫 분 · 1 = 끝 분.
+function prRatio(f, tops, max) {
+  f = Math.min(1, Math.max(0, +f || 0)); max = Math.max(0, +max || 0);
+  const n = (tops || []).length; if (!n) return { y: 0, i: -1 };
+  const cl = v => Math.min(max, Math.max(0, v)), lo = cl(tops[0]), hi = Math.max(lo, cl(tops[n - 1])), p = tops[0] + f * (tops[n - 1] - tops[0]);
+  let i = 0; while (i < n - 1 && tops[i + 1] <= p + 0.5) i++;
+  return { y: lo + f * (hi - lo), i: f >= 1 ? n - 1 : i };
+}
 </script>
 
 <script>
@@ -5784,16 +5794,19 @@ function pModeSet(v) {   // 심방 ↔ 출석 — 명단이 옆으로 나가고 
   const ob = document.querySelector('#results'); if (!ob || RM.matches) return go();
   ob.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (v === 'att' ? -28 : 28) + 'px)' }], { duration: 150, easing: 'ease-in', fill: 'forwards' }).onfinish = go;
 }
-// ── 1220 성도 초성 바로가기 레일(시안 C — 부드럽게) — ㄱㄴㄷ순일 때만 오른쪽 끝에. 누르거나 끌면 그 초성 첫 분으로 미끄러져 간다(그리기만 · 아무것도 저장하지 않음)
+// ── 1220 성도 초성 바로가기 레일(시안 C — 부드럽게) — ㄱㄴㄷ순일 때만 오른쪽 끝에. 누르거나 끌면 레일 위 손 자리 비율만큼 명단 전체의 같은 비율 자리로 미끄러져 간다(1223-2 — 초성 첫 분으로만 뛰지 않음 · prRatio · 그리기만 · 아무것도 저장하지 않음)
 const PR_L = 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎ';
 function prailHtml(P, on) {
   if (!on || !P || P.length < 8) return '';
   const has = {}; P.forEach(p => { has[bkCho(p.name)] = 1; });
   return '<div id="prail" aria-label="초성 바로가기">' + PR_L.split('').map(c => '<span data-c="' + c + '"' + (has[c] ? '' : ' class="off"') + '>' + c + '</span>').join('') + '<div id="prdot"></div></div><div id="prbub"><b></b></div>';
 }
-const PR = { down: false, tgt: 0, raf: 0, pend: null, tick: false, cur: '' };
-function prPick(c) { const rows = [...document.querySelectorAll('#results [data-act="person"][data-v], #results .psr[data-v]')], has = {}; rows.forEach(r => { const k = bkCho(r.dataset.v); if (!has[k]) has[k] = r; });
-  const i = PR_L.indexOf(c); for (let j = i; j < PR_L.length; j++) if (has[PR_L[j]]) return [PR_L[j], has[PR_L[j]]]; for (let j = i; j >= 0; j--) if (has[PR_L[j]]) return [PR_L[j], has[PR_L[j]]]; return null; }
+const PR = { down: false, tgt: 0, raf: 0, pend: null, tick: false, cur: '', rows: null };
+function prRows() {   // 1223-2 줄마다 읽는 자리 스크롤 값 — 누를 때 한 번 재고(끄는 동안 문서 속 자리는 안 바뀜), 다시 그려 줄이 바뀌면 새로 잰다
+  const c = PR.rows; if (c && c.els.length && c.els[0].isConnected && c.els[c.els.length - 1].isConnected) return c;
+  const els = [...document.querySelectorAll('#results [data-act="person"][data-v], #results .psr[data-v]')], hd = document.querySelector('#app .ph-head'), off = (hd ? hd.offsetHeight : 58) + 36, sy = window.scrollY;
+  return (PR.rows = { els, tops: els.map(r => r.getBoundingClientRect().top + sy - off), names: els.map(r => r.dataset.v) });
+}
 function prStop() { if (PR.raf) { cancelAnimationFrame(PR.raf); PR.raf = 0; } }
 function prGlide() {   // 1221-10 끝에 못 닿는 목표(맨 아래 근처 · 주소창 높이 차이)에서 끝없이 당겨 화면이 흔들리고 안 움직이던 것 — 멈춰 서면 · 몇 번 넘으면 끝낸다
   const y = window.scrollY, d = PR.tgt - y; PR.n = (PR.n || 0) + 1;
@@ -5803,15 +5816,16 @@ function prGlide() {   // 1221-10 끝에 못 닿는 목표(맨 아래 근처 · 
 ['touchstart', 'wheel'].forEach(ev => document.addEventListener(ev, e => { if (PR.raf && !(e.target.closest && e.target.closest('#prail'))) { prStop(); PR.n = 0; PR.last = null; } }, { passive: true }));   // 목록을 직접 잡으면 당기기를 놓는다
 function prJump(y) {
   const rail = $('prail'), dot = $('prdot'), bub = $('prbub'); if (!rail) return;
-  const r = rail.getBoundingClientRect(), f = Math.min(0.999, Math.max(0, (y - r.top) / r.height)), pk = prPick(PR_L[Math.floor(f * PR_L.length)]); if (!pk) return;
-  const k = pk[0], hd = document.querySelector('#app .ph-head'), top = pk[1].getBoundingClientRect().top + window.scrollY - (hd ? hd.offsetHeight : 58) - 36;
-  PR.tgt = Math.max(0, Math.min(top, document.documentElement.scrollHeight - document.documentElement.clientHeight)); if (!PR.raf) { PR.n = 0; PR.last = null; PR.raf = requestAnimationFrame(prGlide); }
-  const sp = rail.querySelector('[data-c="' + k + '"]'); dot.style.transform = 'translateY(' + (sp.offsetTop + sp.offsetHeight / 2 - 10) + 'px) scale(1)'; dot.classList.add('on');
+  const r = rail.getBoundingClientRect(), f = Math.min(1, Math.max(0, (y - r.top - 6) / Math.max(1, r.height - 12)));   // 1223-2 레일 안 손 자리 비율(위아래 여백 6px 은 끝으로 침) — 손가락이 레일 밖이어도 끝에 붙어 따라간다
+  const rows = prRows(), pk = prRatio(f, rows.tops, document.documentElement.scrollHeight - document.documentElement.clientHeight); if (pk.i < 0) return;
+  const k = bkCho(rows.names[pk.i]);
+  PR.tgt = pk.y; if (!PR.raf) { PR.n = 0; PR.last = null; PR.raf = requestAnimationFrame(prGlide); }
+  const sp = rail.querySelector('[data-c="' + k + '"]'); if (sp) { dot.style.transform = 'translateY(' + (sp.offsetTop + sp.offsetHeight / 2 - 10) + 'px) scale(1)'; dot.classList.add('on'); }
   [...rail.querySelectorAll('span')].forEach(x => x.classList.toggle('cur', x.dataset.c === k));   // 1221-1 E 글자는 제자리(확대 · 옆 밀기 없음)
   const t = bub.firstElementChild; if (t.textContent !== k) t.textContent = k; bub.classList.add('on');
 }
 function prEnd() { if (!PR.down) return; PR.down = false; const rail = $('prail'); if (!rail) return; rail.classList.remove('act'); $('prbub').classList.remove('on'); $('prdot').classList.remove('on'); [...rail.querySelectorAll('span')].forEach(x => x.classList.remove('cur')); }
-document.addEventListener('pointerdown', e => { const rail = e.target.closest && e.target.closest('#prail'); if (!rail) return; PR.down = true; try { rail.setPointerCapture(e.pointerId); } catch (x) {} rail.classList.add('act'); prJump(e.clientY); });
+document.addEventListener('pointerdown', e => { const rail = e.target.closest && e.target.closest('#prail'); if (!rail) return; PR.down = true; PR.rows = null; try { rail.setPointerCapture(e.pointerId); } catch (x) {} rail.classList.add('act'); prJump(e.clientY); });
 document.addEventListener('pointermove', e => { if (!PR.down) return; PR.pend = e.clientY; if (!PR.tick) { PR.tick = true; requestAnimationFrame(() => { PR.tick = false; if (PR.down && PR.pend != null) prJump(PR.pend); }); } });
 document.addEventListener('pointerup', prEnd); document.addEventListener('pointercancel', prEnd);
 function vPeople() {
