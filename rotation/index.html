@@ -10434,7 +10434,8 @@ function tdCtx() {
   const c = nowClock(), role = tdRole(), times = tdTimes(), X = { c, role };
   if (role === 'serve') return X;
   const pid = selfPid(), ev = (o) => tdPick({ today: c.today, hm: c.hm, evs: tdEvents(Object.assign({ today: c.today, times, from: 0, to: TD_SPAN }, o)) });
-  X.nowM = nowTlDay() ? nowOf() : null;   // 1224 HB: 토·주일 아닌 날은 지금 탭 '내 섬김 · 부산 지금' 카드도 끔 X.rows = pid ? myItems(S.book, pid, c.today, addDays(c.today, 60), wsExt()) : [];
+  X.nowM = nowTlDay() ? nowOf() : null;   // 1224 HB: 토·주일 아닌 날은 타임라인 카드 끔 — 대신 아래 부산 일정 오늘 예배를 카드에 보임
+  X.rows = pid ? myItems(S.book, pid, c.today, addDays(c.today, 60), wsExt()) : [];
   X.my = tdMyPick({ today: c.today, hm: c.hm, times, rows: X.rows, busanNow: !!X.nowM });
   X.bd = ev({}); X.bs = ev({ bsAll: true });   // 분당 · 부산 성도 섬김 — 캠퍼스마다 지금 · 가장 가까운 예배
   return X;
@@ -10479,6 +10480,8 @@ function tdMyCard(X, hero) {
     const M = X.nowM, v = r && r.v;
     if (M) { const it = M.ci >= 0 ? M.items[M.ci] : null, line = M.svc ? M.svc.label + (M.svc.started ? ' 예배 중' : ' 예배 전') : it ? it.title : M.ahead && M.sec ? '다음 · ' + mtDayLab(M.sec) : '오늘 부산 일정';
       return tdCard('my', 'lead', '내 섬김 · 부산 지금', `<button class="tdbig" data-act="nowopen"><span class="tdwhen">${esc(M.head || '부산에 머무는 중')}</span><b class="tdmain">${esc(mtShort(String(line).split('\n')[0], 30))}</b>${nowPpl(M.svc)}<em>›</em></button>`, '', hero, kc); }
+    const evs = v ? (v.evs || []).filter(e => e.d >= today).sort((a, b) => (a.d + (a.t || '')).localeCompare(b.d + (b.t || ''))) : [], ev = evs[0];
+    if (v && ev) return tdCard('my', 'lead', '내 섬김 · 부산', tdBig(`data-visit="${esc(v.id)}"`, tdWhenTxt(today, ev.d) + ' · ' + tdDateTxt(ev.d), (ev.t ? ev.t + ' ' : '') + ev.n + (ev.m === 'staff' ? ' 인도' : ''), '부산 ' + sortDays(v.date, v.days || defaultDays(v.date)) + (v.title ? ' · ' + v.title : '')), 'data-tab="busan"', hero, kc);   // 1224 HB: 토·주일 아닌 날 부산 일정에 예배가 있으면 오늘 카드에 그 예배를 보임
     return tdCard('my', 'lead', '내 섬김 · 부산 지금', v ? tdBig(`data-visit="${esc(v.id)}"`, '부산에 머무는 중', '부산 ' + sortDays(v.date, v.days || defaultDays(v.date)) + (v.title ? ' · ' + v.title : ''), '') : '<p class="tdnote">부산에 머무는 중입니다</p>', 'data-tab="busan"', hero, kc);
   }
   if (r.kind === 'visit') { const v = r.v;
