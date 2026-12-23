@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1223-3 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1223-4 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -287,6 +287,11 @@ svg.qb{width:14px;height:14px;stroke:var(--ac);fill:none;stroke-width:1.6;stroke
 .btn{padding:8px 15px;border-radius:999px;font-size:13px;border:1px solid var(--line2);background:var(--paper)}
 .btn.pri{background:var(--ac-f);color:var(--on-ac);border-color:var(--ac-f)}
 .body-txt{font-size:15px;line-height:1.8;white-space:pre-line}
+.rpt-b{font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere}
+.rpt-b.clamp{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;-webkit-mask-image:linear-gradient(#000 45%,transparent);mask-image:linear-gradient(#000 45%,transparent)}
+.rpt-b.clamp.fit{-webkit-mask-image:none;mask-image:none}
+.rpt-box{margin-top:2px}.rpt-box textarea{min-height:160px;line-height:1.7}
+.h-sec button.rpt-add{min-height:36px;padding:0 4px}
 .addn{border-left:2px solid var(--line2);padding:2px 0 2px 12px;margin-top:12px;font-size:14px;line-height:1.7}
 .addn small{display:block;font-family:var(--mono);font-size:11px;color:var(--tx3)}
 .todo{display:grid;grid-template-columns:24px 1fr auto;gap:10px;align-items:start;padding:11px 0;border-bottom:1px solid var(--line)}
@@ -1304,7 +1309,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1223-3';
+const APP_VERSION = 'v. 26-1223-4';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5359,7 +5364,7 @@ document.addEventListener('visibilitychange', async () => {
 });
 
 // ───────────────────────────── 화면 상태 ─────────────────────────────
-const S = { ms: [], keep: new Set(), attTab: { type: 'atttab', form: {}, omenu: null, adding: null }, show: [], tvShut: {}, detOpen: {}, view: (v => ['list', 'attend', 'people', 'week', 'month', 'plan', 'collect'].includes(v) ? v : 'list')(savedRaw().view), newBox: false, layers: [], filt: { act: [], tag: [], role: [], method: [], depth: [], src: [] }, quick: '', q: '', searching: false,
+const S = { ms: [], keep: new Set(), attTab: { type: 'atttab', form: {}, omenu: null, adding: null }, show: [], tvShut: {}, detOpen: {}, rptOpen: {}, rptEd: null, rptDraft: '', view: (v => ['list', 'attend', 'people', 'week', 'month', 'plan', 'collect'].includes(v) ? v : 'list')(savedRaw().view), newBox: false, layers: [], filt: { act: [], tag: [], role: [], method: [], depth: [], src: [] }, quick: '', q: '', searching: false,
   wk: 0, mo: today().slice(0, 7), mday: today(), gRole: '', attrK: 'tag', gopen: {}, sheet: false, acc: 'act', pSort: 'old', showArch: false, menu: null };
 const TABS_NAV = [['list', '심방', 'n_list'], ['attend', '출석', 'n_att'], ['people', '성도', 'n_people'], ['week', '달력', 'n_cal'], ['plan', '계획', 'n_plan'], ['collect', '한눈에', 'n_collect']];   // 1108-C2 출석은 제 탭
 // 1115-X 시트를 다 읽기 전에도 입력 창이 선다 — 그동안은 빈 모형(기록 0건)을 돌려준다. '다 읽었나' 는 ready() · DATA.state 로 본다
@@ -5659,6 +5664,25 @@ function personTopicsHtml(L, live) {
 }
 // 1113-E 3 날짜 옆 시간 — 녹음 시각이 있으면 그것(녹음), 없으면 입력 시각(입력)
 function whenTime(v) { const r = v.recAt ? v.recAt.slice(11, 16) : ''; return r ? ' · ' + r + ' <small class="dt-tm">녹음</small>' : v.clock ? ' · ' + esc(v.clock) + ' <small class="dt-tm">입력</small>' : ''; }
+// 1223-4 보고문 — 상세 보기에서 바로 적고 고친다(편집 화면으로 안 들어감). 접힌 채는 3줄까지(아래가 흐려짐), 3줄이 안 넘으면 접기 단추 없음(rptFit)
+function rptLong(t) { return t.split('\n').length > 3 || t.length > 60; }
+function rptSecHtml(v) {
+  const dv = esc(v.key), rep = v.report || '';
+  if (S.rptEd === v.key) return '<div class="h-sec">보고문</div><div class="addbox rpt-box"><textarea id="rptText" class="inp" rows="8" placeholder="보고용으로 정리한 글 — 길게 적어도 됩니다" aria-label="보고문">' + esc(S.rptDraft) + '</textarea>' +
+    '<div class="row"><button class="btn pri" data-act="rptsave" data-v="' + dv + '">저장</button><button class="btn" data-act="rptcancel" data-v="' + dv + '">취소</button></div></div>';
+  if (!rep) return '<div class="h-sec"><span>보고문</span><span class="r">' + (v.id ? '<button class="rpt-add" data-act="rptedit" data-v="' + dv + '">+ 적기</button>' : '') + '</span></div>' +
+    (v.id ? '<p class="muted">아직 적지 않았습니다.</p>' : '<p class="muted">시트를 준비한 뒤에 적을 수 있습니다.</p>');
+  const op = !!S.rptOpen[v.key], lg = rptLong(rep);
+  return '<div class="h-sec"><span>보고문</span><span class="r">' + (lg ? '<button data-act="rpttog" data-v="' + dv + '" data-rptt="' + dv + '" aria-expanded="' + op + '">' + (op ? '접기' : '펴기') + '</button>' : '') +
+    (v.id ? '<button data-act="rptedit" data-v="' + dv + '">고치기</button>' : '') + '</span></div>' +
+    '<div class="rpt-b' + (lg && !op ? ' clamp' : '') + '" data-rptb="' + dv + '">' + esc(rep) + '</div>';
+}
+function rptFit() {   // 접힌 글이 실제로 3줄 안이면 흐림 · 펴기 단추를 걷는다
+  document.querySelectorAll('.rpt-b.clamp').forEach(b => {
+    const fit = b.scrollHeight <= b.clientHeight + 1; b.classList.toggle('fit', fit);
+    const t = b.parentNode.querySelector('[data-rptt="' + b.dataset.rptb + '"]'); if (t) t.hidden = fit;
+  });
+}
 function lDetail(L) {
   const v = byKey(L.key); if (!v) return lhead('', L) + '<div class="ph-body"><p class="empty">이 기록을 찾지 못했습니다.</p></div>';
   const dv = esc(v.key), url = sheetRowUrl(v);
@@ -5685,7 +5709,7 @@ function lDetail(L) {
   if ((v.notes || []).length) h += '<div class="h-sec">한 분씩<small>' + v.notes.length + '명</small></div>' + v.notes.map(n => '<div class="pnv"><button class="pn-h" data-act="person" data-v="' + esc(n.name) + '">' + nm(n.name) + ' <span>›</span></button><div class="body-txt">' + esc(n.text) + '</div></div>').join('');
   if (v.detail) { const op = !!S.detOpen[v.key]; h += '<div class="h-sec"><span>상세 기록<small style="margin-left:6px">' + v.detail.length.toLocaleString() + '자</small></span><span class="r"><button data-act="detv" data-v="' + esc(v.key) + '">' + (op ? '접기' : '펴기') + '</button></span></div>' + (op ? '<div class="body-txt nx-detail md">' + mdSafe(v.detail) + '</div>' : ''); }
   if (v.longObs) h += '<div class="h-sec">장기 관찰</div><div class="body-txt">' + esc(v.longObs) + '</div>';
-  if (v.report) h += '<div class="h-sec">보고문</div><div class="body-txt" style="white-space:pre-wrap">' + esc(v.report) + '</div>';
+  h += rptSecHtml(v);   // 1223-4 보고문 — 3줄 접기 · 바로 적기 · 그 자리에서 고치기
   if (v.meetId) { const mt =(DATA.meets || []).find(x => x.id === v.meetId), n2 = M().visits.filter(x => x.meetId === v.meetId).length; h += '<button class="nx-meetlnk" data-act="meetopen" data-v="' + esc(v.meetId) + '"><span>모임</span><b>' + esc(mt ? mt.title : v.meetId) + '</b><small>함께 기록 ' + n2 + '명</small>' + IC.r + '</button>'; }
   (v.addn || []).forEach(a => { h += '<div class="addn"><small>덧붙임 · ' + esc(a.at) + '</small>' + esc(a.x) + '</div>'; });
   if (S.addn === v.key) h += '<div class="addbox"><textarea id="addnText" class="inp" rows="3" placeholder="나중에 알게 된 것을 적습니다. 원래 이야기는 그대로 둡니다."></textarea><div class="row"><button class="btn pri" data-act="addnsave" data-v="' + esc(v.key) + '">덧붙이기</button><button class="btn" data-act="addnopen" data-v="">그만두기</button></div></div>';
@@ -9894,6 +9918,7 @@ function render() {
   whlInit();
   setTimeout(typingSync, 0);   // 1109-J 3-6 (다시 그린 바로 뒤 단추가 칸에 포커스를 주는 경우가 있어 한 박자 뒤에)
   recentFadeAll();
+  rptFit();   // 1223-4
   seatFieldAfter();   // 1122-S
   msSync();           // 1206-5 복수 선택 단추 줄
 }
@@ -10038,6 +10063,7 @@ document.addEventListener('change', e => {
   saveCfg({ calPre: ($('calPre') || {}).value || '', calSuf: ($('calSuf') || {}).value || '' });
   busy(async () => { try { if (DATA.prepared && await calSync()) { toast('일정 제목을 바꿨습니다'); await loadData(true); } } catch (err) { /* 다음에 */ } });
 });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'rptText') S.rptDraft = e.target.value; });   // 1223-4 쓰던 글 — 다시 그려도 지키게
 document.addEventListener('input', e => {
   const f = e.target.dataset && e.target.dataset.f, L = topLayer();
   if (f && L && L.type === 'imp') { if (f === 'ipaste') L.paste = e.target.value; if (f === 'imped' && L.ed) { L.ed.v = e.target.value; impEdFit(e.target); } if (f === 'lkq') { L.lkq = e.target.value; const sg = $('lkSugg'); if (sg) sg.innerHTML = lkSuggHtml(L); } return; }
@@ -10377,6 +10403,28 @@ document.addEventListener('click', e => {
   }
   if (a === 'planb7') { openB7SendPlan(v); return; }
   if (a === 'qnb7') { openB7SendQn(v); return; }
+  if (a === 'rpttog') { S.rptOpen[v] = !S.rptOpen[v]; render(); return; }
+  if (a === 'rptedit') { const vv = byKey(v); if (!vv) return; S.rptEd = v; S.rptDraft = vv.report || ''; render(); const t = $('rptText'); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } return; }
+  if (a === 'rptcancel') { S.rptEd = null; S.rptDraft = ''; render(); return; }
+  if (a === 'rptsave') {
+    const t = $('rptText'), vv = byKey(v); if (!vv) return;
+    const text = longText(t ? t.value : S.rptDraft);
+    if (text.length > CELL_MAX) { toast('보고문이 너무 깁니다 (' + text.length.toLocaleString() + '자 · 한 칸 ' + CELL_MAX.toLocaleString() + '자까지)\n쓰던 글은 그대로 있습니다'); return; }
+    busy(async () => {
+      try {
+        if (!(await waitData()) || !(await ensurePrepared())) return;
+        const rec = recordFromVisit(vv); rec.report = text;
+        const r = await writeEdit(vv, rec); if (r.cancel) return;
+        S.rptEd = null; S.rptDraft = '';
+        if (text) S.rptOpen[v] = false;
+        if (r.none) { render(); toast('바뀐 것이 없습니다'); return; }
+        toast(text ? '보고문을 저장했습니다' : '보고문을 비웠습니다', 0, { label: '되돌리기', fn: () => busy(async () => {
+          try { await undoEdit(r.id, r.cells); toast('되돌렸습니다'); await loadData(true); } catch (e) { toast('되돌리지 못했습니다\n' + e.message); } }) });
+        await loadData(true);
+      } catch (e) { toast('저장하지 못했습니다\n' + e.message + '\n쓰던 글은 그대로 있습니다'); }
+    });
+    return;
+  }
   if (a === 'addnopen') { S.addn = v || null; render(); const t = $('addnText'); if (t) t.focus(); return; }
   if (a === 'addnsave') {
     const t = $('addnText'), text = t ? t.value.trim() : '', vv = byKey(v); if (!text || !vv) return;

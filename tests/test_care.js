@@ -2387,8 +2387,29 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(83) 열 없는 시트에 보고문을 쓰면 lost 로 알림(앱이 먼저 열을 더한다)', n1.lost, ['@보고문']);
   const long = 'ㄱ'.repeat(3000) + '\n' + 'ㄴ'.repeat(3000);
   sc.eq('(83) 긴 보고문도 그대로 저장', A.newRowValues(H, hm, Object.assign({}, base, { report: long }), 'C6', 0).row[15], long);
-  sc.eq('(83) 앱 — 입력 칸은 맨 아래(다음 질문 뒤) · 상세 보기는 있을 때만 · 열은 쓸 때만 더함',
-    [/qnF \+ rptF \+ '<\/div>'/.test(HTML), /'<\/div>' \+ ttF \+ longF \+ qnF \+ rptF;/.test(HTML), /if \(v\.report\) h \+= '<div class="h-sec">보고문<\/div>/.test(HTML), /if \(longText\(rec\.report\)\) need\.push\(REPORT_COL\)/.test(HTML)], [true, true, true, true]);
+  sc.eq('(83) 앱 — 입력 칸은 맨 아래(다음 질문 뒤) · 상세 보기는 rptSecHtml · 열은 쓸 때만 더함',
+    [/qnF \+ rptF \+ '<\/div>'/.test(HTML), /'<\/div>' \+ ttF \+ longF \+ qnF \+ rptF;/.test(HTML), /h \+= rptSecHtml\(v\);/.test(HTML), /if \(longText\(rec\.report\)\) need\.push\(REPORT_COL\)/.test(HTML)], [true, true, true, true]);
+}
+
+// ── (84) 1223-4 보고문 — 결과 열람(기록 상세)에서 접기 · 펴기 · 바로 적기 · 그 자리에서 고치기 (HB 12/23) ──
+{
+  sc.eq('(84) 보고문 섹션 — 있을 때 3줄 접기 · 펴기/접기 · 고치기, 없을 때 + 적기',
+    [/function rptSecHtml\(v\)/.test(HTML), /-webkit-line-clamp:3/.test(HTML), /rptLong\(rep\)/.test(HTML), /\(op \? '접기' : '펴기'\)/.test(HTML), /data-act="rptedit" data-v="' \+ dv \+ '">고치기</.test(HTML), /\+ 적기</.test(HTML), /h \+= rptSecHtml\(v\)/.test(HTML)], [true, true, true, true, true, true, true]);
+  sc.eq('(84) 3줄 이하 짧은 글은 접기 단추 없음 — 줄 수 · 길이 기준 · 실제 높이로 한 번 더(rptFit)',
+    [/function rptLong\(t\) \{ return t\.split\('\\n'\)\.length > 3 \|\| t\.length > 60; \}/.test(HTML), /function rptFit\(\)/.test(HTML), /rptFit\(\);   \/\/ 1223-4/.test(HTML)], [true, true, true]);
+  sc.eq('(84) 저장 — writeEdit 한 길(바뀐 칸만) · 실패하면 편집 상태와 글을 지키고 되돌리기 줄',
+    [/if \(a === 'rptsave'\)/.test(HTML), /const rec = recordFromVisit\(vv\); rec\.report = text;/.test(HTML), /const r = await writeEdit\(vv, rec\); if \(r\.cancel\) return;/.test(HTML), /쓰던 글은 그대로 있습니다'\); \}\n/.test(HTML), /undoEdit\(r\.id, r\.cells\)/.test(HTML)], [true, true, true, true, true]);
+  sc.eq('(84) 취소 — 편집 상태와 초안을 버리고 원래 글로 · 쓰는 동안 초안은 화면 메모리에',
+    [/if \(a === 'rptcancel'\) \{ S\.rptEd = null; S\.rptDraft = ''; render\(\); return; \}/.test(HTML), /e\.target\.id === 'rptText'\) S\.rptDraft = e\.target\.value/.test(HTML)], [true, true]);
+  const H = ['Timestamp', '심방 날짜', '성도 이름', '구분', '전화 / 만남', '내용', '태그', '액션', '대화 깊이', '기록ID', '출처', '심방일', '수정', '확인', '보관', '보고문'];
+  const hm = A.headerMap(H).map, row = ['', '12/20', '가온', '', '식사', '이야기', '', '', '중간', 'C1', '앱', '2026-12-20', '', '', '', ''];
+  const v = A.rowToVisit(row, hm, {}), r = A.recordFromVisit(v); r.report = '처음 적은 글\n둘째 줄';
+  const ks = x => JSON.parse(JSON.stringify(x.cells.filter(c => c.k !== '@수정').map(c => [c.k, c.value])));
+  sc.eq('(84) 미작성에서 적으면 보고문 칸 하나만', ks(A.editPatch(H, hm, row, r, 0)), [['@보고문', '처음 적은 글\n둘째 줄']]);
+  const row2 = row.slice(); row2[15] = '처음 적은 글\n둘째 줄'; const r2 = A.recordFromVisit(A.rowToVisit(row2, hm, {})); r2.report = '';
+  sc.eq('(84) 고친 글을 비우면 빈 칸(미작성으로 돌아감)', ks(A.editPatch(H, hm, row2, r2, 0)), [['@보고문', '']]);
+  r2.report = '처음 적은 글\n둘째 줄';
+  sc.eq('(84) 취소와 같은 글이면 아무 칸도 안 바뀐다', A.editPatch(H, hm, row2, r2, 0).cells.length, 0);
 }
 
 sc.done();
