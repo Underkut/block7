@@ -64,7 +64,29 @@ const len = d => Object.values(d.cards).every(c => c.text.length === c.tm.length
   sc.eq('⑤ 준비한 회의 찾기: 같은 날 하나 · 이름으로 가름 · 못 가리면 없음 · 이미 보강한 것은 뺌', [MC.matchMeet(dr({}), [base]), MC.matchMeet(dr({}), [base, Object.assign({}, base, { id: 'm2', title: '재정 점검' })]), MC.matchMeet(dr({}), [Object.assign({}, base, { title: '가' }), Object.assign({}, base, { id: 'm2', title: '나' })]), MC.matchMeet(dr({}), [Object.assign({}, base, { merged: true })])], ['m1', 'm1', '', '']);
   sc.eq('⑤ 교역자 명단: 가장 새 책 · 지운 사람과 성도는 뺌', MC.staffOf({ b9: { people: [{ id: 'a', name: '옛' }] }, b12: { people: [{ id: 'a', name: '바다', email: 'A@x.kr' }, { id: 'b', name: '하늘', del: 1 }, { id: 'c', name: '구름', kind: 'mem' }] } }).map(p => [p.name, p.email]), [['바다', 'a@x.kr']]);
 
+  console.log('— ⑤+ 로고(저장 상태) · 회의 마치기 요약 —');
+  { const L = s => { const x = s.look(); return x.rest + (x.busy ? '+' : ''); }, S1 = () => MC.makeSave();
+    { const s = S1(); const a = [L(s)]; s.set('ok'); a.push(L(s), s.mark()); s.edit(); a.push(L(s)); s.here(s.n); a.push(L(s), s.mark()); s.set('wait'); a.push(L(s)); s.set('ok'); a.push(L(s), s.mark(), s.mark());
+      sc.eq('로고 · 계정에 닿은 뒤에만 체크: 처음 맞추기는 체크 없음 · 이 기기에만 적힌 동안은 아직 도는 중 · 체크는 한 번', a, ['ok+', 'ok', '', 'ok+', 'ok+', '', 'ok+', 'ok', 'ok', '']); }
+    { const s = S1(); s.set('rules'); const a = [L(s), s.mark()]; s.edit(); a.push(L(s)); s.here(s.n); a.push(L(s), s.mark()); s.set('rules'); a.push(s.mark()); s.set('ok'); a.push(L(s), s.mark());
+      sc.eq('로고 · 계정 칸이 잠김: 체크가 아니라 이 기기 그림 · 다시 실패해도 되풀이 안 함 · 칸을 열어 닿으면 그때 체크', a, ['local', '', 'local+', 'local', 'here', '', 'ok', 'ok']); }
+    { const s = S1(); s.set('ok'); s.edit(); s.here(s.n); s.set('wait'); s.set('off'); const a = [L(s), s.mark()]; s.set('off'); a.push(s.mark()); s.set('err'); a.push(L(s), s.mark()); s.set('wait'); s.set('ok'); a.push(s.mark());
+      sc.eq('로고 · 보내다 인터넷이 끊김 · 다른 까닭의 실패 · 이어지면 체크', a, ['off', 'here', '', 'err', 'here', 'ok']); }
+    { const s = S1(); s.set('ok'); s.edit(); const n = s.n; s.edit(); s.here(n); const a = [L(s)]; s.db = true; a.push(L(s)); s.did = 'here'; a.push(s.mark()); s.did = 'all'; a.push(s.mark()); s.db = false; s.here(s.n); s.clean(); a.push(L(s), s.mark());
+      sc.eq('로고 · 적는 사이에 더 쓴 글은 아직 · 이 기기에도 못 적으면 실패뿐(체크 ✗) · 되돌려 보낼 것이 없으면 조용히', a, ['ok+', 'fail', '', '', 'ok', '']); }
+    sc.eq('로고 · 다섯 모습이 서로 다름', new Set([['ok'], ['rules'], ['off'], ['err'], ['ok', true]].map(([st, db]) => { const s = S1(); s.set(st); s.db = !!db; return L(s); })).size, 5);
+    const t = MC.tallyOf, ci = (st, flags = [], o = {}) => it('x', '글', { st, flags, ...o });
+    sc.eq('요약 · 안건 없음 · 한 색 · 안건 아닌 카드는 안 셈', [t([]), t(null), t([ci('decided'), ci('decided')]), t([{ t: 'summary', text: '' }, { t: 'mine', text: '' }])], [[], [], [['decided', 2]], []]);
+    sc.eq('요약 · 상태가 먼저, 없으면 표시, 없으면 줄 색, 모두 없으면 표시 없음', [ci('need', ['tbd']), ci(null, ['etc', 'tbd']), ci(null, [], { nm: '..vv' }), ci(null)].map(MC.mainSt), ['need', 'tbd', 'vague', 'none']);
+    const many = Array.from({ length: 90 }, (_, i) => ci([null, 'need', 'decided', 'doing'][i % 4], i % 8 ? [] : ['tbd'])), r = t(many);
+    sc.eq('요약 · 많아도 안건 하나를 한 번씩만(더하면 안건 수) · 늘 같은 차례', [r.reduce((n, x) => n + x[1], 0), r.map(x => x[0])], [90, ['decided', 'doing', 'need', 'tbd', 'none']]);
+  }
+
   console.log('— ⑥ 배선 —');
+  { const mf = JSON.parse(fs.readFileSync(path.join(ROOT, 'meet', 'manifest.json'), 'utf8')), sw = fs.readFileSync(path.join(ROOT, 'meet', 'sw.js'), 'utf8'), px = n => { const b = fs.readFileSync(path.join(ROOT, 'meet', n)); return b.readUInt32BE(16) + 'x' + b.readUInt32BE(20); };
+    sc.eq('⑥ 아이콘: 차림표 · 머리에 적은 파일이 있고 크기가 맞음 · 잘리는 틀(maskable)은 따로', [mf.icons.map(i => px(i.src.split('?')[0]) === i.sizes), mf.icons.find(i => i.purpose === 'maskable').src.startsWith('icon-mask-'), [...HTML.matchAll(/<link rel="(?:icon|apple-touch-icon)" href="([^"?]+)/g)].map(m => px(m[1]))], [[true, true, true], true, ['32x32', '64x64', '180x180']]);
+    sc.eq('⑥ 오프라인에 담는 파일이 모두 있음 · 로고도 담음', [/FILES = \[([^\]]+)\]/.exec(sw)[1].match(/'[^']+'/g).map(x => x.slice(1, -1)).filter(n => n !== './' && !fs.existsSync(path.join(ROOT, 'meet', n))), sw.includes("'logo-96.png'")], [[], true]);
+    sc.eq('⑥ 로고의 빨강은 로고와 둘레 선에만', [...HTML.matchAll(/([^{}\n]*)\{[^{}]*#d70800/g)].map(m => m[1].trim()), ['.lgb', '.lgr .r']); }
   const ver = /const APP_VERSION = "([^"]+)"/.exec(APP)[1]; sc.eq('⑥ 버전 꼴 · 2번째 줄 주석', [/^v\. \d{2}-\d{4}-\d+$/.test(ver), HTML.split('\n')[1]], [true, '<!-- MEET ' + ver + ' -->']);
   let e = ''; try { new vm.Script(CORE); const j = APP.indexOf('<script>') + 8; new vm.Script(APP.slice(j, APP.lastIndexOf('</script>'))); } catch (z) { e = z.message; } sc.eq('⑥ 글 문법', e, '');
   const rules = /const RULES = `([\s\S]*?)`;/.exec(APP)[1].trim(), doc = fs.readFileSync(path.join(ROOT, 'docs', 'meet', 'firestore-rules.md'), 'utf8'), rf = fs.readFileSync(path.join(__dirname, 'rules', 'meet.rules'), 'utf8'); sc.eq('⑥ 보안 규칙 세 곳이 같음(앱 안 · 문서 · 시험)', [doc.includes(rules), rf.includes(rules)], [true, true]);
@@ -73,7 +95,7 @@ const len = d => Object.values(d.cards).every(c => c.text.length === c.tm.length
   sc.eq('⑥ 다음 단계 것은 단추도 없음(공유 · 보내기 꺼짐)', [/const ON = Object\.assign\(\{share:false, send:false\}/.test(APP), /ON\.share && mode === 'after'|mode === 'after' && ON\.share/.test(APP)], [true, true]);
   sc.eq('⑥ 회의를 지우는 길은 하나(del 표지) · 계정 문서를 지우지 않음', [(APP.match(/\{del:true\}/g) || []).length, /\.collection\('m'\)[^;]*\.delete\(/.test(APP)], [1, false]);
   sc.eq('⑥ 쓰는 칸은 길게 눌러도 글을 고를 수 있음 · 손짓 동안 나머지는 잠금', [/\.holding :not\(textarea\):not\(input\)/.test(HTML), /\.tch textarea,\.tch input\{-webkit-user-select:text/.test(HTML)], [true, true]);
-  sc.eq('⑥ 앱 파일(아이콘 · 차림표 · 오프라인)이 있음', ['manifest.json', 'sw.js', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png'].map(n => fs.existsSync(path.join(ROOT, 'meet', n))), Array(6).fill(true));
+  sc.eq('⑥ 앱 파일(아이콘 · 차림표 · 오프라인)이 있음', ['manifest.json', 'sw.js', 'icon-32.png', 'icon-64.png', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-mask-512.png', 'logo-96.png'].map(n => fs.existsSync(path.join(ROOT, 'meet', n))), Array(9).fill(true));
   { let go; const db = {}, e = MC.makeEngine({ now: () => 1, changed: () => { }, tx: async (id, f) => { const r = f(null); await new Promise(r => { go = r; }); db[id] = r.doc; return r; } }); e.put(MC.normDoc(MC.docOf({ id: 'm1', title: '앞 계정', date: '2027-03-02', cards: [] })), null); const p = e.pushAll(); await null; e.clear(); go(); await p;
     sc.eq('③ 보내는 중에 로그아웃: 계정에는 닿고, 늦게 온 답이 비운 엔진(다음 계정)에 섞이지 않음', [!!db.m1, Object.keys(e.docs).length, Object.keys(e.base).length], [true, 0, 0]); }
   /* 뒤섞기: 세 기기가 아무 때나 더하고 · 고치고 · 지우고, 보내기는 늦거나 끊긴다. 끝에는 모두 같고, 지우지 않은 안건은 하나도 안 빠진다.
