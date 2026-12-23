@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1223-2 -->
+<!-- MEET v. 26-1223-3 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -138,13 +138,13 @@ main[data-mode="during"]{--pb:84px}
 .lgo{position:relative;display:block;width:24px;height:24px;flex:none}
 .lgf{position:absolute;inset:0;transform-style:preserve-3d}.lgf[data-side="b"]{transform:rotateY(180deg)}
 .lgf > *{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;-webkit-backface-visibility:hidden;backface-visibility:hidden}
-.lgb{display:flex;align-items:center;justify-content:center;transform:rotateY(180deg);background:#d70800;color:#fff}.lgb svg{width:16px;height:16px;stroke-width:2.6}
-.lgb[data-k="here"]{background:var(--text2);color:var(--side)}.lgb[data-k="here"] svg{width:14px;height:14px;stroke-width:2.2}
+.lgb{display:flex;align-items:center;justify-content:center;transform:rotateY(180deg);background:#d70800;color:#fff}.lgb svg{width:16px;height:16px;stroke-width:2.2px}
+.lgb[data-k="here"]{background:var(--text2);color:var(--side)}.lgb[data-k="here"] svg{width:14px;height:14px;stroke-width:1.6px}
 .lgr{position:absolute;inset:-5px;width:34px;height:34px;transform:rotate(-90deg);fill:none;stroke-width:2;pointer-events:none}
 .lgr .r{stroke:#d70800;stroke-linecap:round;stroke-dasharray:100 100;stroke-dashoffset:100;visibility:hidden}.lgo.ring .lgr .r{visibility:visible;stroke-dashoffset:16}
 .lgr .q{visibility:hidden;stroke:var(--text3);stroke-width:1.6}
 .lgo[data-rest="off"]:not(.ring) .q{visibility:visible;stroke-dasharray:5.1 5}.lgo[data-rest="fail"]:not(.ring) .q{visibility:visible;stroke:var(--s-vague);stroke-width:2.2}
-.lgd{position:absolute;right:-6px;bottom:-5px;width:14px;height:14px;border-radius:50%;display:none;align-items:center;justify-content:center;background:var(--text2);color:var(--side);box-shadow:0 0 0 1.5px var(--side)}.lgd svg{width:10px;height:10px;stroke-width:2.6}
+.lgd{position:absolute;right:-6px;bottom:-5px;width:14px;height:14px;border-radius:50%;display:none;align-items:center;justify-content:center;background:var(--text2);color:var(--side);box-shadow:0 0 0 1.5px var(--side)}.lgd svg{width:9px;height:9px;stroke-width:1.25px}.lgo[data-rest="err"] .lgd svg,.lgo[data-rest="fail"] .lgd svg{width:10px;height:10px;stroke-width:1.9px}
 .lgo[data-rest="local"] .lgd,.lgo[data-rest="off"] .lgd,.lgo[data-rest="err"] .lgd,.lgo[data-rest="fail"] .lgd{display:flex}.lgo[data-rest="fail"] .lgd{background:var(--s-vague)}
 .lgbtn .lgslot{display:block;width:24px;height:24px}
 .search{display:flex;align-items:center;gap:9px;height:44px;margin:4px 8px 6px 0;color:var(--text3)}
@@ -1097,7 +1097,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1223-2";
+const APP_VERSION = "v. 26-1223-3";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:false, send:false}, T0 && T0.on);
@@ -2142,6 +2142,8 @@ function sideGhost(d) {
    화면(글과 숫자)은 이미 다 그려져 있고 점만 그 위를 지나가므로, 도중에 되돌리거나 눌러도 남는 것이 없다 */
 function gatherFrom(m) {
   if (!MO()) return null; const o = liveOrder(m), at = new Map(), A = app.getBoundingClientRect(); main.querySelectorAll('.ticks i').forEach((e, i) => { const r = e.getBoundingClientRect(); if (o[i] && r.width) at.set(o[i].id, [r.left - A.left + r.width / 2, r.top - A.top + r.height / 2]); });
+  // 목차에 색 점이 보이면(넓은 화면의 3열 · 좁은 화면의 오른쪽 가장자리) 그 점이 떠난다
+  app.querySelectorAll('#rail .nav[data-id] .dotc,#dots.on .nav[data-id] .dotc').forEach(e => { const r = e.getBoundingClientRect(); if (r.width && r.height && r.top < A.bottom && r.bottom > A.top) at.set(e.closest('.nav').dataset.id, [r.left - A.left + r.width / 2, r.top - A.top + r.height / 2]); });
   const c = main.querySelector('.ticks'), r = c && c.getBoundingClientRect(); return {at, mid:r && r.width ? [r.left - A.left + r.width / 2, r.top - A.top + r.height / 2] : null};
 }
 function gatherStop() { fxLayer().querySelectorAll('.tdot').forEach(e => e.remove()); }
@@ -3743,7 +3745,7 @@ function paintState() { document.querySelectorAll('.syncs').forEach(e => { const
 /* ----- 로고: 저장하는 동안 둘레로 선이 한 번 돌고, 닿으면 동전처럼 뒤집혀 체크(모든 기기) 또는 기기 그림(이 기기에만)이 됐다가 돌아온다 -----
    계속 쓰는 동안에는 선이 거의 다 돈 자리에서 가만히 기다린다. 글자마다 다시 돌지 않는다. 판단은 MC.makeSave, 여기는 때와 모양만.
    ⚠️ 1열은 자주 다시 그려지므로 로고는 물건 하나를 계속 옮겨 끼운다(lgPut) — 새로 만들면 돌던 선이 끊긴다 */
-const LGT = {in:350, min:1100, quiet:1200, show:1500}, HERE = '<rect x="7" y="3.5" width="10" height="17" rx="2.2"/><path d="M11 17.4h2"/>', LGB = {local:HERE, off:HERE, err:'<path d="M19 12a7 7 0 1 1-2-4.9"/><path d="M19.4 3.6v4.2h-4.2"/>', fail:'<path d="M12 5v8.5M12 18.4v.1"/>'};
+const LGT = {in:350, min:1100, quiet:1200, show:1500}, HERE = '<rect x="3.5" y="5" width="17" height="11.5" rx="1.6"/><path d="M8.5 20.5h7"/>', LGB = {local:HERE, off:HERE, err:'<path d="M4.5 12h.01M12 12h.01M19.5 12h.01"/>', fail:'<path d="M12 4.5v9M12 19.5v.01"/>'};
 const svgOf = d => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const LG = (() => { const e = document.createElement('span'); e.className = 'lgo'; e.dataset.rest = 'ok'; e.innerHTML = `<svg class="lgr" viewBox="0 0 34 34" aria-hidden="true"><circle class="q" cx="17" cy="17" r="15.6" pathLength="100"/><circle class="r" cx="17" cy="17" r="15.6" pathLength="100"/></svg><span class="lgf" data-side="a"><img src="logo-96.png" alt="" draggable="false"><span class="lgb"></span></span><span class="lgd"></span>`;
   return {el:e, ring:e.querySelector('.r'), f:e.querySelector('.lgf'), b:e.querySelector('.lgb'), d:e.querySelector('.lgd'), ph:'idle', at:0, since:0, t:0, t2:0, ra:null}; })();
