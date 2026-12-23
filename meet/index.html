@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1223-5 -->
+<!-- MEET v. 26-1223-6 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -20,7 +20,7 @@
 <meta property="og:title" content="meet">
 <meta property="og:description" content="안건을 준비하고, 적고, 이어 가는 회의록">
 <meta property="og:url" content="https://block7.my/meet/">
-<meta property="og:image" content="https://block7.my/meet/og.png?v=1">
+<meta property="og:image" content="https://block7.my/meet/og.png?v=2">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -1110,7 +1110,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1223-5";
+const APP_VERSION = "v. 26-1223-6";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:false, send:false}, T0 && T0.on);
@@ -1759,7 +1759,10 @@ const fmtHtml = (right='', cls='') => `<div class="fmt ${cls}"><div class="names
   <div class="rtb"><button class="rb" data-op="bul" aria-pressed="false" aria-label="글머리" title="글머리">${I('bul')}</button><button class="rb" data-op="out" aria-label="한 단계 내어쓰기" title="내어쓰기 (Shift+Tab)">${I('outd')}</button><button class="rb" data-op="in" aria-label="한 단계 들여쓰기" title="들여쓰기 (Tab)">${I('ind')}</button><button class="rb" data-op="nx" aria-label="진행 이어 쓰기" title="진행 이어 쓰기 (>>)">${I('cont')}</button></div>${right}</div>`;
 // 회의 전: 안건 목록의 맨 끝에서 이어 쓴다
 // 이름 탭은 다른 종이와 똑같이 분야. 여기서는 들어갈 분야를 고르는 자리라 화살표가 있다. 첫 줄은 언제나 크고 굵은 안건 제목
-const compField = m => { const fs = fieldsOf(m); return S.field[m.id] || fs[0] || FIELDS()[0]; };
+const compField = m => { const fs = fieldsOf(m); return S.field[m.id] || fs[0] || defF(m); };
+// 누구인지 아직 모를 때(새 기기의 첫 로그인 직후) 저절로 들어간 분야를 적어 두었다가, 관리자로 밝혀지면 관리자의 첫 분야로 바로잡는다. 손으로 고른 것은 건드리지 않는다
+const defF = m => { if (!ADM() && !A.known && m) A.guess[m.id] = 1; return FIELDS()[0]; };
+function fixGuess() { for (const m of S.meetings) if (A.guess[m.id]) items(m).forEach(c => { if (c.f === SETS.all[0]) c.f = SETS.hb[0]; }); const sh = S.sheet; if (sh && sh.kind === 'new' && A.guess[S.mid] && sh.f === SETS.all[0]) sh.f = SETS.hb[0]; A.guess = {}; }
 function compHtml(m) {
   const k = bufKey(m), f = compField(m), on = bufOn(k);
   return pg(fldTab(m, 'comp', f), '', compBody(k), `write comp${on ? ' has' : ''}`, 'id="comp"');
@@ -3390,7 +3393,7 @@ const ACT = {
   // 상태는 어디서 눌러도 같은 목록
   stMenu(e) { const [, c] = findCard(e.dataset.id), st = {need:'need', todo:'decided', talked:'none', later:'tbd'}; openMenu(e, [...RES.map(([v, n]) => ({a:'setRes', d:{id:c.id, v}, st:st[v], n, on:c.g === v})), '-', {a:'stSheet', d:{id:c.id}, i:'flag', n:'색과 표시까지'}]); },
   setRes(e) { const [m, c] = findCard(e.dataset.id), v = e.dataset.v; if (modeOf(m) === 'during' && c === curCard(m)) { setRes(c, v); refreshFin(); } else statusTo(m, c, v); },
-  newAg() { const m = meeting(), c = curCard(m); S.sheet = {kind:'new', f:c ? c.f : FIELDS()[0]}; renderLayer(); focusNew('new'); },
+  newAg() { const m = meeting(), c = curCard(m); S.sheet = {kind:'new', f:c ? c.f : defF(m)}; renderLayer(); focusNew('new'); },
   newAdd() { const m = meeting(); if (!bufOn('new')) return; const cs = bufCards('new', S.sheet.f); S.buf.new = blankBuf(); tidyLive(); cs.forEach(c => { c.src = 'live'; insertItem(m, c); }); S.cur[m.id] = cs[0].id; S.sheet = null; S.lastK = null; render(); main.scrollTop = 0; focusBox(); },
   // 상태 시트
   stSheet(e) { saveEdit(); S.sheet = {kind:'stc', id:e.dataset.id}; renderLayer(); },
@@ -3611,7 +3614,7 @@ const LS_U = 'b7meet_user', LS_T = 'b7meet_theme', LS_D = 'b7meet_dev', EMU = wi
 const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return null; } }, lsSet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (_) {} };
 const DEV = (() => { let d = lsGet(LS_D); if (!d) { d = MC.newId('d'); lsSet(LS_D, d); } return d; })();
 // st: ok 맞음 · wait 보내는 중 · off 인터넷 없음 · rules 계정 칸이 잠김 · err 그 밖
-const A = {uid:'', email:'', fb:null, st:'wait', why:'', ready:false, gate:'', busy:false, un:[], at:0, dbErr:false, newVer:'', me:'', staffAt:0, idle:15e3};
+const A = {uid:'', email:'', fb:null, st:'wait', why:'', ready:false, gate:'', busy:false, un:[], at:0, dbErr:false, newVer:'', guess:{}, me:'', staffAt:0, idle:15e3};
 const E = MC.makeEngine({now:() => Date.now(), tx:(id, f) => remoteTx(id, f), changed:() => { applySoon(); }});
 const SV = MC.makeSave();   // 로고가 말하는 저장 상태
 const UI0 = {}, AP = {};   // 화면이 마지막으로 받아 간 모습 (회의 id → 글)
@@ -3708,7 +3711,7 @@ async function onUser(u) {
   if (!u) { stopListen(); if (A.uid && !A.leaving) { A.gate = '다시 로그인해 주세요. 이 기기에 적은 글은 그대로 있어요.'; } if (!A.uid || !A.leaving) showGate(); return; }
   if (A.uid && A.uid !== u.uid) { await saveNow(); wipe(); } A.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:A.email})); if (A.uid !== u.uid) await openStore(u.uid); hideGate(); listen(); staffGet();
 }
-function wipe() { stopListen(); SV.reset(); A.uid = ''; A.ready = false; A.heard = false; LAST = null; E.clear(); for (const o of [UI0, AP]) for (const k of Object.keys(o)) delete o[k]; A.inAt = 0; S.meetings = []; S.inAll = []; S.inbox = []; S.buf = {}; S.field = {}; S.memoDraft = {}; S.mode = {}; S.cur = {}; S.q = ''; S.scope = S.fscope = 'all'; STAFF.length = 0; A.me = ''; A.at = 0; A.staffAt = 0; A.team = A.known = false; A.teamAt = 0; gone(); }
+function wipe() { stopListen(); SV.reset(); A.uid = ''; A.ready = false; A.heard = false; LAST = null; E.clear(); for (const o of [UI0, AP]) for (const k of Object.keys(o)) delete o[k]; A.inAt = 0; S.meetings = []; S.inAll = []; S.inbox = []; S.buf = {}; S.field = {}; S.memoDraft = {}; S.mode = {}; S.cur = {}; S.q = ''; S.scope = S.fscope = 'all'; STAFF.length = 0; A.me = ''; A.at = 0; A.staffAt = 0; A.team = A.known = false; A.teamAt = 0; A.guess = {}; gone(); }
 async function openStore(uid) {
   let s = null; try { s = await IDB.get(uid); } catch (_) { A.dbErr = true; } A.uid = uid; if (s) { E.load(s); LAST = s; const l = s.local || {}; S.buf = l.buf || {}; S.field = l.field || {}; S.memoDraft = l.memoDraft || {}; S.inAll = Array.isArray(s.in) ? s.in : []; A.at = +s.seenAt || 0; A.inAt = +s.inAt || 0; A.me = s.me || ''; A.staffAt = +s.staffAt || 0; A.team = !!s.team; A.teamAt = +s.teamAt || 0; if (Array.isArray(s.staff)) setStaff(s.staff); }
   for (const d of Object.values(E.docs)) if (!d.del) { const m = toUi(d); S.meetings.push(m); UI0[d.id] = uiDoc(m); AP[d.id] = d; } A.ready = true; if (E.dirty().length) SV.pend = true; pickFirst(); inboxNow(); drawAll(); setSt('wait');
@@ -3745,7 +3748,7 @@ function draftCards(text) {
 
 /* ----- 교역자 명단: 섬김 로테이션 책의 사람 탭을 하루 한 번 읽는다 (쓰지 않는다) ----- */
 function setStaff(l) { STAFF.splice(0, STAFF.length, ...l); const p = STAFF.find(x => x.id === A.me) || STAFF.find(x => x.email && x.email === A.email.toLowerCase()); ME = p ? p.id : ''; }
-async function staffGet(force) { if (!A.fb || (!force && Date.now() - A.staffAt < 24 * 3600e3 && STAFF.length)) return; const uid = A.uid; try { const s = await A.fb.db.collection('rota').doc(A.uid).get(); if (A.uid !== uid) return; const l = s.exists ? MC.staffOf(s.data()) : []; A.known = true; if (!l.length) return teamGet(uid); A.staffAt = Date.now(); setStaff(l); saveSoon(); redrawIdle(); paintState(); } catch (_) {} }
+async function staffGet(force) { if (!A.fb || (!force && Date.now() - A.staffAt < 24 * 3600e3 && STAFF.length)) return; const uid = A.uid; try { const s = await A.fb.db.collection('rota').doc(A.uid).get(); if (A.uid !== uid) return; const l = s.exists ? MC.staffOf(s.data()) : []; A.known = true; if (!l.length) { A.guess = {}; return teamGet(uid); } A.staffAt = Date.now(); setStaff(l); fixGuess(); saveSoon(); redrawIdle(); paintState(); } catch (_) {} }
 
 // HB 가 승인한 교역자인가: 섬김 로테이션 책의 팀에 이 계정이 있는지 묻는다(로테이션 앱 findTeam 과 같은 물음 · 지금 규칙 그대로 됨). 답이 책 한 장이라 커서, 교역자 분야가 정해진 뒤에만 하루 한 번
 async function teamGet(uid) { if (!SETS.staff.length || !A.email || Date.now() - (A.teamAt || 0) < 24 * 3600e3) return; try { const q = await A.fb.db.collection('rota').where('team', 'array-contains', A.email).limit(1).get(); if (A.uid !== uid) return; A.team = !q.empty; A.teamAt = Date.now(); saveSoon(); redrawIdle(); } catch (_) {} }
