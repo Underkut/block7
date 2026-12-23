@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1223-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1223-3 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1304,7 +1304,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1223-2';
+const APP_VERSION = 'v. 26-1223-3';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -1316,7 +1316,7 @@ const C0_MAX_ROWS = 10;                  // C0 쓰기 시험은 이 줄 수 이�
 // 응답 탭 오른쪽 끝에 앱이 더하는 열. 폼은 이 열을 건드리지 않는다
 const APP_COLS = ['기록ID', '출처', '심방일', '수정', '확인', '보관'];
 // 1128-P3 이야기 대상 — 이 기록에서 주로 이야기한 다른 분(쉼표). 처음 적을 때 응답 탭 오른쪽 끝에 더한다(없는 옛 시트도 그대로 읽힘)
-const STORY_COL = '이야기 대상', XT_COLS = [STORY_COL];
+const STORY_COL = '이야기 대상', REPORT_COL = '보고문', XT_COLS = [STORY_COL, REPORT_COL];   // 1223 보고문: 응답 탭 오른쪽 끝 열(쓸 때 앱이 더함 · 없는 옛 시트도 그대로 읽힘)
 // 앱이 만드는 탭과 머리글 (시안 2차 '시트 모양')
 const TABS = {
   '성도': ['성도ID', '이름', '부르는 이름', '구분', '메모', '기도노트', 'BLOCK7 연락처', '상태'],
@@ -1428,7 +1428,7 @@ function rowToVisit(row, map, opts) {
     place: norm(at('place')), pay: norm(at('pay')), tags: tags.vals, tagsEtc: tags.etc, acts: acts.vals, actsEtc: acts.etc,
     archived: !!norm(at('@보관')),
     // 1112-N vNext 칸 — 시트에 그 열이 없으면 모두 빈 값(옛 시트 · 운영 시트는 예전과 같다)
-    core: norm(at('@핵심 한줄')), detail: longText(at('@상세 기록')), longObs: longText(at('@장기 관찰')), prio: norm(at('@우선순위')), basis: norm(at('@정보 성격')),
+    core: norm(at('@핵심 한줄')), detail: longText(at('@상세 기록')), longObs: longText(at('@장기 관찰')), report: longText(at('@' + REPORT_COL)), prio: norm(at('@우선순위')), basis: norm(at('@정보 성격')),
     meetId: norm(at('@모임ID')), srcId: norm(at('@원본ID')), hash: norm(at('@가져오기 해시')), mentions: o.alias ? aliasNames(o.alias, splitEtc(at('@언급된 성도'))) : splitEtc(at('@언급된 성도')),
     about: o.alias ? aliasNames(o.alias, splitEtc(at('@' + STORY_COL))) : splitEtc(at('@' + STORY_COL)),   // 1128-P3 이야기 대상 — names 에는 넣지 않는다(셀 inside · 기도노트가 읽는 꼴 그대로)
   };
@@ -1626,7 +1626,7 @@ function talkPaste(text, w) {
 }
 function blankRecord(today, last) {
   return { name: '', ymd: today, roles: (last && last.roles) || [], rolesEtc: '', method: '', methodEtc: '', place: '', pay: '', text: '', pn: {}, depth: '', tags: [], tagsEtc: '', acts: [], actsEtc: '',
-    core: '', detail: '', longObs: '', prio: '', basis: '', qn: '', about: '' };
+    core: '', detail: '', longObs: '', report: '', prio: '', basis: '', qn: '', about: '' };
 }
 // 시트에서 읽은 기록 → 고치기 입력 꼴 (그대로 다시 쓰면 칸이 하나도 안 바뀌어야 한다 — 시험 ⑫)
 // 1109-T: 기록 태그 = 주제 칸 태그 ∪ 직접 고른 태그. 1109-T6(HB): 칸에서 고른 태그는 '정리' 태그 알약에도 켜진다 →
@@ -1634,7 +1634,7 @@ function blankRecord(today, last) {
 function recordFromVisit(v) {
   return { name: v.name, ymd: v.ymd, roles: v.roles.slice(), rolesEtc: v.rolesEtc.join(', '), method: v.method, methodEtc: v.methodEtc,
     place: v.place, pay: v.pay || '', text: v.text, pn: pnOf(v.notes), depth: v.depth, tags: v.tags.slice(), tagsEtc: v.tagsEtc.join(', '), acts: v.acts.slice(), actsEtc: v.actsEtc.join(', '),
-    core: v.core || '', detail: v.detail || '', longObs: v.longObs || '', prio: v.prio || '', basis: v.basis || '', about: (v.about || []).join(', ') };
+    core: v.core || '', detail: v.detail || '', longObs: v.longObs || '', report: v.report || '', prio: v.prio || '', basis: v.basis || '', about: (v.about || []).join(', ') };
 }
 // 사람별 글 목록 → {이름열쇠: {name, text}} (같은 분 칸이 둘이면 이어 붙인다)
 function pnOf(notes) { const o = {}; (notes || []).forEach(n => { const k = nameKey(n.name); if (!k) return; if (o[k]) o[k].text += '\n' + n.text; else o[k] = { name: n.name, text: n.text }; }); return o; }
@@ -1658,7 +1658,7 @@ function validateRecord(r) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(r.ymd || '')) e.push('날짜를 골라 주세요');
   if (!norm(r.text) && !notesOf(r).some(n => norm(n.text)) && !norm(r.method) && !norm(r.methodEtc) && !norm(r.core) && !norm(r.detail)) e.push('나눈 이야기나 방식 중 하나는 적어 주세요');
   const c = recordCells(r);   // 1112-N 구글 시트 한 칸은 5만 자까지 — 넘으면 저장 전에 막는다
-  [['text', '나눈 이야기'], ['@상세 기록', '상세 기록'], ['@장기 관찰', '장기 관찰']].forEach(([k, l]) => { if ((c[k] || '').length > CELL_MAX) e.push(l + '이 너무 깁니다 (' + c[k].length.toLocaleString() + '자 · 한 칸 ' + CELL_MAX.toLocaleString() + '자까지)\n나눠 덧붙임으로 적어 주세요'); });
+  [['text', '나눈 이야기'], ['@상세 기록', '상세 기록'], ['@장기 관찰', '장기 관찰'], ['@' + REPORT_COL, '보고문']].forEach(([k, l]) => { if ((c[k] || '').length > CELL_MAX) e.push(l + '이 너무 깁니다 (' + c[k].length.toLocaleString() + '자 · 한 칸 ' + CELL_MAX.toLocaleString() + '자까지)\n나눠 덧붙임으로 적어 주세요'); });
   return e;
 }
 // 입력 꼴 → { 칸이름: 값 }. 칸이름은 Q 의 열쇠(name · date …)와 '@앱열'
@@ -1672,6 +1672,7 @@ function recordCells(r) {
     '@심방일': y,
     '@핵심 한줄': norm(r.core), '@상세 기록': longText(r.detail), '@장기 관찰': longText(r.longObs), '@우선순위': norm(r.prio), '@정보 성격': norm(r.basis),
     ['@' + STORY_COL]: storyNames(r.about, r.name).join(', '),
+    ['@' + REPORT_COL]: longText(r.report),
   };
 }
 function sheetSerial(nowMs) { const off = new Date(nowMs).getTimezoneOffset(); return nowMs / 86400000 + 25569 - off / 1440; }
@@ -1806,7 +1807,7 @@ function qnSubs(items) { return (items || []).filter(q => q && !q.done && norm(q
 // 다음 질문은 이미 있는 '다음 질문' 탭(1110-Q)을 함께 쓴다 — 열을 따로 만들지 않는다 (HB 2026-11-12 '가').
 // 화면은 시트에 이 열이 **모두** 있을 때만 새 칸을 보여 준다(nxReady) → 열을 더하기 전 시트는 예전과 한 글자도 같다.
 const NX_COLS = ['핵심 한줄', '상세 기록', '장기 관찰', '우선순위', '정보 성격', '모임ID', '원본ID', '가져오기 해시', '언급된 성도'];   // 언급된 성도: 2·3·4단계에 더함(제삼자 — 연결만, 그 분 기록은 안 만듦)
-const NX_LONG = ['@상세 기록', '@장기 관찰'];
+const NX_LONG = ['@상세 기록', '@장기 관찰', '@' + REPORT_COL];
 const NX_PRIO = ['긴급', '이번주', '장기관찰', '일반'];
 const NX_BASIS = ['직접', '전언', '혼합', '미확인'];
 const NX_TABS = {
@@ -5684,7 +5685,8 @@ function lDetail(L) {
   if ((v.notes || []).length) h += '<div class="h-sec">한 분씩<small>' + v.notes.length + '명</small></div>' + v.notes.map(n => '<div class="pnv"><button class="pn-h" data-act="person" data-v="' + esc(n.name) + '">' + nm(n.name) + ' <span>›</span></button><div class="body-txt">' + esc(n.text) + '</div></div>').join('');
   if (v.detail) { const op = !!S.detOpen[v.key]; h += '<div class="h-sec"><span>상세 기록<small style="margin-left:6px">' + v.detail.length.toLocaleString() + '자</small></span><span class="r"><button data-act="detv" data-v="' + esc(v.key) + '">' + (op ? '접기' : '펴기') + '</button></span></div>' + (op ? '<div class="body-txt nx-detail md">' + mdSafe(v.detail) + '</div>' : ''); }
   if (v.longObs) h += '<div class="h-sec">장기 관찰</div><div class="body-txt">' + esc(v.longObs) + '</div>';
-  if (v.meetId) { const mt = (DATA.meets || []).find(x => x.id === v.meetId), n2 = M().visits.filter(x => x.meetId === v.meetId).length; h += '<button class="nx-meetlnk" data-act="meetopen" data-v="' + esc(v.meetId) + '"><span>모임</span><b>' + esc(mt ? mt.title : v.meetId) + '</b><small>함께 기록 ' + n2 + '명</small>' + IC.r + '</button>'; }
+  if (v.report) h += '<div class="h-sec">보고문</div><div class="body-txt" style="white-space:pre-wrap">' + esc(v.report) + '</div>';
+  if (v.meetId) { const mt =(DATA.meets || []).find(x => x.id === v.meetId), n2 = M().visits.filter(x => x.meetId === v.meetId).length; h += '<button class="nx-meetlnk" data-act="meetopen" data-v="' + esc(v.meetId) + '"><span>모임</span><b>' + esc(mt ? mt.title : v.meetId) + '</b><small>함께 기록 ' + n2 + '명</small>' + IC.r + '</button>'; }
   (v.addn || []).forEach(a => { h += '<div class="addn"><small>덧붙임 · ' + esc(a.at) + '</small>' + esc(a.x) + '</div>'; });
   if (S.addn === v.key) h += '<div class="addbox"><textarea id="addnText" class="inp" rows="3" placeholder="나중에 알게 된 것을 적습니다. 원래 이야기는 그대로 둡니다."></textarea><div class="row"><button class="btn pri" data-act="addnsave" data-v="' + esc(v.key) + '">덧붙이기</button><button class="btn" data-act="addnopen" data-v="">그만두기</button></div></div>';
   else h += '<button class="send" data-act="addnopen" data-v="' + esc(v.key) + '" style="margin-top:12px;display:block">+ 덧붙이기</button>';
@@ -6144,10 +6146,14 @@ function aboutAdd(L, n) { n = norm(n); if (!n) return; L.form.about = storyNames
 function aboutFlush(L) { const q = norm(L.aq); L.aq = ''; if (q) splitEtc(q).forEach(n => aboutAdd(L, n)); }
 // 응답 탭에 '이야기 대상' 열이 없으면 오른쪽 끝에 하나 더한다(적을 분이 있을 때만 · 있던 칸은 안 건드림)
 async function storyColReady(rec) {
-  if (!storyNames(rec.about, rec.name).length) return;
+  const need = [];
+  if (storyNames(rec.about, rec.name).length) need.push(STORY_COL);
+  if (longText(rec.report)) need.push(REPORT_COL);   // 1223 보고문 — 적을 때만 열을 더한다
+  if (!need.length) return;
   const s = saved().sheet, title = DATA.tab.title, head = ((await readRange(s.id, title, '1:1'))[0]) || [];
-  if (headerMap(head).map['@' + STORY_COL] != null) return;
-  const m = await sheetMeta(s.id), tp = (m.sheets || []).map(x => x.properties).find(x => x.title === title), pc = planColumns(head, ((tp || {}).gridProperties || {}).columnCount || 0, [STORY_COL]);
+  const hmap = headerMap(head).map, want = need.filter(c => hmap['@' + c] == null);
+  if (!want.length) return;
+  const m = await sheetMeta(s.id), tp = (m.sheets || []).map(x => x.properties).find(x => x.title === title), pc = planColumns(head, ((tp || {}).gridProperties || {}).columnCount || 0, want);
   if (pc.grow) await gapi(SH + s.id + ':batchUpdate', { method: 'POST', body: { requests: [{ appendDimension: { sheetId: tp.sheetId, dimension: 'COLUMNS', length: pc.grow } }] } });
   if (pc.add.length) await batchValues(s.id, [{ range: "'" + title.replace(/'/g, "''") + "'!" + colLetter(pc.start) + '1', values: [pc.add] }]);
 }
@@ -8914,18 +8920,19 @@ function lEdit(L) {
   const prioF = nx ? '<div class="fld"><span class="lb">우선순위</span>' + segOf('prio', NX_PRIO) + '</div>' : '';
   const basisF = nx ? '<div class="fld"><span class="lb">정보 성격</span>' + segOf('basis', NX_BASIS) + '</div>' : '';
   const longF = nx ? '<div class="fld"><span class="lb">장기 관찰</span><textarea class="inp" data-f="longObs" rows="3" placeholder="오래 두고 볼 것 (예: 아버지와의 관계, 직장 스트레스)" aria-label="장기 관찰">' + esc(f.longObs || '') + '</textarea></div>' : '';
+  const rptF = '<div class="fld"><span class="lb">보고문</span><textarea class="inp rpt-t" data-f="report" rows="' + Math.max(8, Math.min(30, String(f.report || '').split('\n').length + 2)) + '" placeholder="보고용으로 정리한 글 — 길게 적어도 됩니다" aria-label="보고문">' + esc(f.report || '') + '</textarea></div>';
   const qnF = nx ? '<div class="fld"><span class="lb">다음 질문</span><textarea class="inp" data-f="qn" rows="3" placeholder="다음 심방 때 여쭤볼 것 — 한 줄에 하나" aria-label="다음 질문">' + esc(f.qn || '') + '</textarea></div>' : '';
   if (wide) {
     h += '<div class="eblk">' + sec('who', '누구를') + nameF + aboutHtml(L) + rolesF + coreF + '</div>';
     h += '<div class="eblk">' + sec('when', '언제 · 어디서 · 어떻게', whereInfo + pillInfo) + attDateHtml(f, 'ymd') + methodF + placeF + payF + planF + '</div>';
     h += '<div class="eblk">' + talkHtml(L) + pnHtml(L) + detF + '</div>';
-    h += '<div class="eblk">' + sec('sum', '정리', pillInfo) + prioF + basisF + depthF + tagsF + ttF + actsF + longF + qnF + '</div>';
+    h += '<div class="eblk">' + sec('sum', '정리', pillInfo) + prioF + basisF + depthF + tagsF + ttF + actsF + longF + qnF + rptF + '</div>';
   } else {
     h += sec('who', '누구를 · 언제') + nameF + aboutHtml(L) + attDateHtml(f, 'ymd') + coreF + planF;
     h += talkHtml(L) + pnHtml(L) + detF;
     h += sec('sum', '정리', whereInfo + pillInfo) + '<div class="crows">' + (nx ? crow(L, 'prio', '우선순위', segOf('prio', NX_PRIO)) + crow(L, 'basis', '정보 성격', segOf('basis', NX_BASIS)) : '') + crow(L, 'roles', '소속 · 역할', rolesF) + crow(L, 'method', '어떻게', methodF) +
       (placeF ? crow(L, 'place', visOptLabel('place'), placeF) : '') + (payF ? crow(L, 'pay', visOptLabel('pay'), payF) : '') +
-      crow(L, 'depth', '대화 깊이', depthF) + crow(L, 'tags', '태그', tagsF) + crow(L, 'acts', '할 일', actsF) + '</div>' + ttF + longF + qnF;
+      crow(L, 'depth', '대화 깊이', depthF) + crow(L, 'tags', '태그', tagsF) + crow(L, 'acts', '할 일', actsF) + '</div>' + ttF + longF + qnF + rptF;
   }
   if (L.key) h += '<p class="muted" style="margin-top:12px">바꾼 칸만 시트에 씁니다. 저장한 뒤 잠깐 \'되돌리기\' 가 뜹니다.</p>';
   h += omenuHtml(L);
@@ -10058,6 +10065,7 @@ document.addEventListener('input', e => {
   if (f === 'nameq') { whoTyping(L, e.target, e.isComposing); return; }   // 1112-M 이름 알약 — 쉼표면 알약으로
   if (L.type === 'edit' && f.startsWith('pn:')) { const x = (L._pn || [])[+f.slice(3)]; if (x) { (L.form.pn = L.form.pn || {})[x.key] = { name: x.name, text: e.target.value }; L.dirty = true; } talkGrow(e.target); return; }
   L.form[f] = e.target.value; L.dirty = true;
+  if (f === 'report') { const t = e.target; t.style.height = 'auto'; t.style.height = Math.max(t.scrollHeight + 2, 160) + 'px'; }   // 1223 보고문 — 적는 만큼 늘어난다
   if (f === 'rolesEtc' && L.type === 'edit') roleHintSync(L);
   if (f === 'ymd' && L.type === 'edit') { render(); return; }
   if (e.target.dataset.etc) document.querySelectorAll('.layer:last-child [data-act="aone"][data-k="' + f + '"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === e.target.value)));
