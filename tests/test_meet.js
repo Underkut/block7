@@ -95,6 +95,19 @@ const len = d => Object.values(d.cards).every(c => c.text.length === c.tm.length
     { const S = new Function('return ' + /const SETS = (\{[\s\S]*?\});/.exec(APP)[1])(), rest = APP.replace(/const SETS = \{[\s\S]*?\};/, '');
       sc.eq('⑥ 기본 분야: 관리자는 예전 그대로 · 다른 분은 따로 · 교역자는 정해질 때까지 비움 · 관리자 분야 이름이 다른 곳(안내 · 예시)에 없음', [S.hb, S.all, Array.isArray(S.staff), S.hb.filter(f => S.all.includes(f) || (f.length > 1 && rest.includes(f)))],
         [['부산', '예배위원', '성도 케어', '셀', '크리스마스', '송구영신', '웰컴팀·새가족'], ['진행 상황', '일정', '예산', '사람', '아이디어', '기타'], true, []]); }
+    { // 색 두 벌(기본 · 로고 톤) × 라이트 · 다크
+      const css = HTML.slice(HTML.indexOf('<style>'), HTML.indexOf('</style>')), blk = k => { const i = css.indexOf(k); return css.slice(i + k.length, css.indexOf('\n}', i)); }, vars = t => Object.fromEntries([...t.matchAll(/--([\w-]+):([^;]+);/g)].map(m => [m[1], m[2].trim()]));
+      const L = vars(blk(':root{')), dk = blk(':root[data-theme="dark"]{'), D = { ...L, ...vars(dk) }, tl = vars(blk(':root[data-tone="logo"]{')), tdk = blk(':root[data-tone="logo"][data-theme="dark"]{'), TL = { ...L, ...tl }, TD = { ...TL, ...D, ...vars(tdk) };
+      const lin = c => c / 255 <= .04045 ? c / 255 / 12.92 : ((c / 255 + .055) / 1.055) ** 2.4, Y = h => { h = h.length === 4 ? '#' + [...h.slice(1)].map(c => c + c).join('') : h; const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16))); return .2126 * r + .7152 * g + .0722 * b; }, cr = (a, b) => { const [x, y] = [Y(a), Y(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
+      const K = ['need', 'decided', 'doing', 'etc', 'vague', 'tbd'], low = [];
+      for (const [n, p] of [['기본 라이트', L], ['기본 다크', D], ['로고 라이트', TL], ['로고 다크', TD]]) { const T = p.title.startsWith('var') ? p.text : p.title;
+        for (const b of ['mat', 'side', 'paper']) for (const [c, q] of [[p.text, 7], [p.text2, 4.5], [p.text3, 3.4], [T, 7]]) if (cr(c, p[b]) < q) low.push([n, b, c]);
+        if (cr(p.ink, p['ink-on']) < 7) low.push([n, 'ink']); for (const k of K) { if (cr(p['i-' + k], p['b-' + k]) < 4.5) low.push([n, 'i-' + k]); if (cr(p.text, p['b-' + k]) < 6) low.push([n, 'b-' + k]); if (cr(p['i-' + k], p.paper) < 4.5) low.push([n, 'p-' + k]); } }
+      sc.eq('⑥ 색: 기본과 로고 톤, 라이트와 다크 모두 글자가 바탕에서 읽힘 · 여섯 색의 글자도', low, []);
+      sc.eq('⑥ 로고 톤: 단추와 큰 제목이 로고의 갈색 · 기본의 단추는 예전 그대로', [tl.ink, tl.title, L.ink, L.mat, D.mat, L.title], ['#5a1f07', '#5a1f07', '#1c1d21', '#f3f4f6', '#17181b', 'var(--text)']);
+      sc.eq('⑥ 다크 값은 고른 다크와 시스템 다크가 같음(두 톤 다)', [css.split(dk.trim()).length - 1, css.split(tdk.trim()).length - 1], [2, 2]);
+      const bar = /var BAR = (\{[^;]*\});/.exec(HTML)[1], B = new Function('return ' + bar)(); sc.eq('⑥ 맨 위 막대 색 = 바탕', [B[''], B.logo], [[L.mat, D.mat], [TL.mat, TD.mat]]);
+      sc.eq('⑥ 톤에서 옛 회색 · 검정이 남지 않게: 그림자와 가림막이 변수', /rgba\((?:20,22,(?:28|30)|28,30,36|66,69,77)/.test(css.slice(css.indexOf('*{box-sizing'))), false); }
     sc.eq('⑥ 로고의 빨강은 로고와 둘레 선에만', [...HTML.matchAll(/([^{}\n]*)\{[^{}]*#d70800/g)].map(m => m[1].trim()), ['.lgb', '.lgr .r']); }
   const ver = /const APP_VERSION = "([^"]+)"/.exec(APP)[1]; sc.eq('⑥ 버전 꼴 · 2번째 줄 주석', [/^v\. \d{2}-\d{4}-\d+$/.test(ver), HTML.split('\n')[1]], [true, '<!-- MEET ' + ver + ' -->']);
   let e = ''; try { new vm.Script(CORE); const j = APP.indexOf('<script>') + 8; new vm.Script(APP.slice(j, APP.lastIndexOf('</script>'))); } catch (z) { e = z.message; } sc.eq('⑥ 글 문법', e, '');
