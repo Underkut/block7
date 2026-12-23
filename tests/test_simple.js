@@ -35,7 +35,8 @@ has('③ 연동 아이콘 alias', 'cx="5.8" cy="17.1" r="3.55"');
 has('③ 읽기 실패하면 오류로 멈춤', 'throw new CorruptStateError(');
 
 // ④ 하루 최대 7개
-has('④ 7개 상한', 'array.length >= SLOT_COUNT');
+has('④ 7개 상한(빈칸이 하나도 없을 때만 가득)', 'if (slotFull(array)) {');
+has('④ 가득 판정은 SLOT_COUNT 기준', 'return arr.length>=SLOT_COUNT&&arr.every(isObject);');
 
 // ⑤ 순서 변경은 배열 순서 교체
 has('⑤ 배열 순서 교체', 'root.tasks = reorderedItems;');
@@ -136,5 +137,100 @@ has('⑱ 연동 일시정지', 't.link.paused=true');
 has('⑱ 연동 전체 날짜 탐색', 'Object.keys(root.days).flatMap');
 has('⑱ 완료목록 두 줄 버튼', 'id="historyButton"');
 has('⑱ 날짜 버튼 숨김', '#prevButton,#nextButton,#todayButton{display:none!important}');
+
+// ⑲ 자동 정렬 온오프 (v. 26-1223-3) — 켜짐: 빈자리를 앞으로 당김 / 꺼짐: 빈칸(null)을 그대로 둠
+function block(src, a, b) { const i = src.indexOf(a), j = src.indexOf(b); if (i < 0 || j < 0) throw new Error('덩어리를 못 찾음: ' + a); return src.slice(i, j); }
+class ConflictError extends Error {}
+const isObject = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const coreSrc = block(HTML, '/* AUTOSORT-CORE', '/* /AUTOSORT-CORE */');
+const A = new Function('isObject', 'SLOT_COUNT', 'ConflictError', coreSrc + '\nreturn {autoOn,slotTrim,slotFull,slotFirst,slotTake,slotPut,slotNormalize,slotOrder,applyAutoSort};')(isObject, 7, ConflictError);
+const card = n => ({ id: String(n), text: 'c' + n });
+const ids = arr => arr.map(x => x ? x.id : null);
+const mk = (auto, tasks) => ({ autoSort: auto, tasks: tasks.map(n => n == null ? null : card(n)), shopping: [], backburner: [] });
+const throwsConflict = fn => { try { fn(); } catch (e) { return e instanceof ConflictError; } return false; };
+
+sc.eq('⑲ 설정 없으면 켜짐', A.autoOn({}), true);
+sc.eq('⑲ 꺼짐 값', A.autoOn({ autoSort: false }), false);
+// 켜짐 — 빠지면 뒤 카드가 당겨진다
+{ const r = mk(true, [1, 2, 3, 4]); A.slotTake(r, 'tasks', 1); sc.eq('⑲ 켜짐: 빠지면 당김', ids(r.tasks), ['1', '3', '4']); }
+// 꺼짐 — 빈칸이 남고 다른 카드는 안 움직인다
+{ const r = mk(false, [1, 2, 3, 4]); A.slotTake(r, 'tasks', 1); sc.eq('⑲ 꺼짐: 빈칸 유지', ids(r.tasks), ['1', null, '3', '4']);
+  A.slotTake(r, 'tasks', 3); sc.eq('⑲ 꺼짐: 끝 빈칸은 잘림', ids(r.tasks), ['1', null, '3']);
+  A.slotTake(r, 'tasks', 2); A.slotTake(r, 'tasks', 0); sc.eq('⑲ 꺼짐: 전부 비면 빈 배열', r.tasks.length, 0); }
+// 새 카드는 첫 빈칸
+{ const r = mk(false, [1, null, 3]); A.slotPut(r, 'tasks', card(9)); sc.eq('⑲ 꺼짐: 새 카드 첫 빈칸', ids(r.tasks), ['1', '9', '3']);
+  A.slotPut(r, 'tasks', card(8)); sc.eq('⑲ 꺼짐: 빈칸 없으면 뒤', ids(r.tasks), ['1', '9', '3', '8']); }
+// 복원: 원래 자리가 비면 그 자리, 아니면 첫 빈칸
+{ const r = mk(false, [1, null, 3, null, null, 6]); A.slotPut(r, 'tasks', card(9), 4); sc.eq('⑲ 복원: 원래 자리', ids(r.tasks), ['1', null, '3', null, '9', '6']);
+  A.slotPut(r, 'tasks', card(8), 0); sc.eq('⑲ 복원: 원래 자리가 차 있으면 첫 빈칸', ids(r.tasks), ['1', '8', '3', null, '9', '6']); }
+// 켜짐 복원은 지금 방식(원래 순서 끼워 넣기)
+{ const r = mk(true, [1, 2, 3]); A.slotPut(r, 'tasks', card(9), 1); sc.eq('⑲ 켜짐: 복원은 끼워 넣기', ids(r.tasks), ['1', '9', '2', '3']); }
+// 7칸 가득은 빈칸이 하나도 없을 때만
+sc.eq('⑲ 가득: 7개', A.slotFull(mk(true, [1, 2, 3, 4, 5, 6, 7]).tasks), true);
+sc.eq('⑲ 가득 아님: 길이 7이어도 빈칸 있음', A.slotFull(mk(false, [1, null, 3, 4, 5, 6, 7]).tasks), false);
+sc.eq('⑲ 가득 아님: 6개', A.slotFull(mk(true, [1, 2, 3, 4, 5, 6]).tasks), false);
+{ const r = mk(false, [1, 2, 3, 4, 5, 6, 7]); A.slotTake(r, 'tasks', 2); A.slotPut(r, 'tasks', card(9));
+  sc.eq('⑲ 꺼짐: 가득 찬 곳 빈칸에 새 카드', ids(r.tasks), ['1', '2', '9', '4', '5', '6', '7']);
+  sc.eq('⑲ 꺼짐: 가득이면 거부', throwsConflict(() => A.slotPut(r, 'tasks', card(10))), true); }
+// 드래그 순서 — 빈칸과 교환
+{ const r = mk(false, [1, null, 3]); A.slotOrder(r, 'tasks', ['1', '3', null, null], x => x.id);
+  sc.eq('⑲ 순서: 빈칸 유지', ids(r.tasks), ['1', '3']);
+  const q = mk(false, [1, 2, 3]); A.slotOrder(q, 'tasks', [null, '1', '2', null, '3'], x => x.id);
+  sc.eq('⑲ 순서: 빈칸 교환', ids(q.tasks), [null, '1', '2', null, '3']);
+  const o = mk(true, [1, 2, 3]); A.slotOrder(o, 'tasks', ['3', null, '1', '2'], x => x.id);
+  sc.eq('⑲ 켜짐 순서: 빈칸 무시하고 당김', ids(o.tasks), ['3', '1', '2']);
+  let bad = 0;
+  for (const wrong of [['1', '2'], ['1', '2', '3', '3'], ['1', '2', '9']]) if (throwsConflict(() => A.slotOrder(mk(false, [1, 2, 3]), 'tasks', wrong, x => x.id))) bad++;
+  sc.eq('⑲ 순서: 빠진 카드·겹침·모르는 카드는 거부', bad, 3); }
+// 꺼짐→켜짐 즉시 세 페이지 모두 정렬
+{ const r = { autoSort: false, tasks: [card(1), null, card(2)], shopping: [null, card(3), null, card(4)], backburner: [null, null, card(5)] };
+  const changed = A.applyAutoSort(r, true);
+  sc.eq('⑲ 켜기: 세 페이지 모두 앞으로', [ids(r.tasks), ids(r.shopping), ids(r.backburner), r.autoSort, changed], [['1', '2'], ['3', '4'], ['5'], true, true]); }
+{ const r = mk(true, [1, 2]); A.applyAutoSort(r, false); sc.eq('⑲ 끄기: 카드는 그대로, 설정만 바뀜', [r.autoSort, ids(r.tasks)], [false, ['1', '2']]); }
+{ const r = mk(true, [1, 2]); sc.eq('⑲ 켜짐→켜짐: 변화 없음', A.applyAutoSort(r, true), false); }
+// 데이터 안전 — 빈칸이 읽기·연동·개수·백업에서 깨지지 않게
+has('⑲ 읽기: null 허용', "if(t===null)continue;if(!isObject(t))throw new CorruptStateError('데이터 형식 오류: '+k);t.source=k;");
+has('⑲ 읽기: 설정값 정리·빈칸 정리', 'slotNormalize(root);');
+has('⑲ 연동 목록 null 안전', '.filter(t=>isObject(t)&&isObject(t.link));');
+has('⑲ 연동 상세 null 안전', 'dayItems(state,target.date).filter(t=>isObject(t)&&t.link&&');
+has('⑲ 백업: null 건너뜀', 'for(const t of list){if(isObject(t)&&t.link){');
+has('⑲ 백업: 개수는 빈칸 제외', 'n+a.filter(isObject).length');
+has('⑲ 현재 개수는 빈칸 제외', 'items.filter(isObject).length : 0');
+has('⑲ 연동 개수 빈칸 제외', 'dayItems(state,transferLocalDay).filter(isObject).length');
+has('⑲ 연동 7칸 판정', "if (l.mode==='mirror'&&slotFull(dayItems(state,day)))");
+has('⑲ 화면 전달 null 유지', 'autoSort:autoOn(state),tasks:state.tasks.map(uiSlot)');
+has('⑲ 화면 id 찾기 null 안전', 'a.filter(x=>isObject(x)&&taskId(x)===String(t.id))');
+has('⑲ 완료/휴지통: 정렬 설정 따름', 'slotTake(r,from,index)');
+has('⑲ 이동: 목적지 첫 빈칸', 'slotTake(r,source,index);item.source=dest;slotPut(r,dest,item);');
+has('⑲ 복원: 원래 자리', 'slotPut(r,dest,item,slot)');
+has('⑲ 새 카드: 첫 빈칸', 'slotPut(r,k,{id:crypto.randomUUID()');
+has('⑲ 순서 저장', 'slotOrder(r,k,ids,taskId)');
+has('⑲ 켜고 끄기 저장', 'applyAutoSort(r,on)');
+// 설정창
+has('⑲ 설정: 자동 정렬 토글', 'id="autoSortToggle"');
+has('⑲ 설정: 스위치 접근성', 'role="switch" aria-checked="true"');
+has('⑲ 설정: 트랜잭션으로 저장', 'await mutate(root => applyAutoSort(root, next))');
+has('⑲ 설정: 다른 기기 값 반영', 'stateRev = revision;\n    syncAutoSortUI();');
+has('⑲ 설정: 스위치 터치 높이', '#settingsBackdrop #autoSortToggle{min-height:54px}');
+has('⑲ 본체 문서는 연동 브리지로만', 'ref.parent.doc("state")');
+// 화면(iframe) 쪽 — srcdoc 을 풀어서 시험한다
+const srcLine = HTML.split('\n').find(l => l.startsWith('frame.srcdoc='));
+const CHILD = JSON.parse(srcLine.match(/^frame\.srcdoc=(".*");$/)[1]);
+sc.eq('⑲ srcdoc 안 </script> 이스케이프 유지', srcLine.includes('<\\/script>') && !/<\/script>/.test(srcLine), true);
+sc.eq('⑲ 화면 버전 = 부모 버전', CHILD.includes('>' + m[1] + '<') && CHILD.includes('· ' + m[1].slice(3) + '<'), true);
+const uiSrc = block(CHILD, '/* AUTOSORT-UI', '/* /AUTOSORT-UI */');
+const mkUI = db => new Function('db', uiSrc + '\nreturn {isFull,isAuto,nextOrder,slotIds};')(db);
+{ const U = mkUI({ tasks: [1, 2, 3, 4, 5, 6, 7].map(card) });
+  sc.eq('⑲ 화면: 가득', U.isFull('tasks'), true);
+  sc.eq('⑲ 화면: 길이 7이어도 빈칸 있으면 가득 아님', mkUI({ tasks: [card(1), null, ...[3, 4, 5, 6, 7].map(card)] }).isFull('tasks'), false);
+  sc.eq('⑲ 화면: 없으면 켜짐', U.isAuto(), true);
+  sc.eq('⑲ 화면: 꺼짐', mkUI({ autoSort: false }).isAuto(), false);
+  const items = [card(1), card(2), card(3)], order = [0, 1, 2, 3, 4, 5, 6];
+  sc.eq('⑲ 화면: 켜짐 드래그는 끼워 넣기', U.nextOrder(order, 0, 2, 0, items, false), [1, 2, 0, 3, 4, 5, 6]);
+  sc.eq('⑲ 화면: 꺼짐 드래그 빈칸이면 교환', U.nextOrder(order, 0, 4, 0, items, true), [4, 1, 2, 3, 0, 5, 6]);
+  sc.eq('⑲ 화면: 꺼짐 드래그 카드 위면 끼워 넣기', U.nextOrder(order, 0, 2, 0, items, true), [1, 2, 0, 3, 4, 5, 6]);
+  sc.eq('⑲ 화면: 꺼짐 저장 순서는 빈칸 포함', U.slotIds([4, 1, 2, 3, 0, 5, 6], items, true), [null, '2', '3', null, '1', null, null]);
+  sc.eq('⑲ 화면: 켜짐 저장 순서는 카드만', U.slotIds([1, 2, 0, 3, 4, 5, 6], items, false), ['2', '3', '1']); }
+sc.eq('⑲ 화면: 길이만 보고 가득이라 하는 곳 없음', /\.length>=7/.test(CHILD.replace(/const isFull=[^\n]*/, '')), false);
 
 sc.done();
