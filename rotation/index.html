@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1224-1 — 새 디자인 전체 적용(생김새 · 움직임 층) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1224-2 — 새 디자인 전체 적용(생김새 · 움직임 층) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1767,6 +1767,7 @@ html.ndb .tabbar{background:var(--bs)}
 /* ── 공통 조각 */
 html.nds .phn{text-decoration-thickness:1px;text-decoration-color:color-mix(in srgb,currentColor 34%,transparent);text-underline-offset:5px}
 html.nds #panel .mename{border-radius:5px;padding:1px 4px;margin:0 -4px}
+html.nds #panel .bulbox p .mename{padding:1px 3px;margin:0 -1px}
 
 /* ════ 부산 · 사역 자료 ════ */
 html.ndt .bsw{border-radius:14px;padding:4px;margin:12px 0 26px;background:color-mix(in srgb,var(--tx) 7%,transparent)}
@@ -1826,7 +1827,7 @@ html.ndt .mapps .vpi{width:28px;height:28px;stroke-width:1.5}
 html.ndm .nav{margin:18px 0 12px;gap:4px}
 html.ndm .nav b{font-size:20px;font-weight:600;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 html.ndm .nav>button:not(.now){width:44px;height:44px;font-size:22px}
-html.ndm .mbar{margin:0 0 14px;min-height:40px}
+html.ndm div.mbar{margin:0 0 14px;min-height:40px}
 html.ndm .vbtn{min-height:40px;padding:0 14px;border:0;border-radius:12px;font-size:15px;font-weight:600;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--line)}
 html.ndm .vbtn .muted{font-weight:400;margin-left:3px}
 html.ndm .mbar .iconbtn{width:40px;height:40px;border-radius:12px}
@@ -2072,8 +2073,8 @@ html.nds .achip[aria-selected="true"]{font-weight:700;box-shadow:var(--sh)}
 html.nds .ahint{line-height:1.5;padding:1px 4px 3px}
 html.nds .alist{gap:6px}
 html.nds .arow{border-radius:13px;padding:9px 11px;min-height:52px;gap:11px}
-html.nds .arow .ad{font-size:13.5px}
-html.nds .arow .ad b{font-weight:700;font-variant-numeric:tabular-nums}
+html.nds .arow .ad{font-size:13.5px;flex-basis:44px}
+html.nds .arow .ad b{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;white-space:nowrap}
 html.nds .arow .am{font-size:14.5px;line-height:1.4;gap:2px}
 html.nds .arow .am small{font-size:12.5px;line-height:1.45}
 html.nds .arow .add{font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 8px;font-variant-numeric:tabular-nums}
@@ -2535,8 +2536,8 @@ html.nds .xpk.has::after{box-shadow:inset 0 0 0 1px var(--hair)}
 .xov tr.fdw>td:not(.fdd)>*{animation:fdw .24s}@keyframes fdw{from{opacity:.7}}
 @media (prefers-reduced-motion:reduce){html.nds .xpk{transition:none}.tsheet td>*{transition:none}.xov tr.fdw>td>*{animation:none!important}}
 
-/* ════════ v1223-7 (pp.js) 새 칸은 새 디자인에서만, 지금 앱의 칸(.now)은 지금 앱에서만 ════════ */
-.bcx,.fpl,.frb{display:none}html.nds .now{display:none!important}
+/* ════════ v1223-7 (pp.js) 새 칸은 새 디자인에서만, 지금 앱의 칸(.ndold)은 지금 앱에서만 ════════ */
+.bcx,.fpl,.frb{display:none}html.nds .ndold{display:none!important}
 /* 주간 부산 카드 — 세 덩어리(누가 · 어디서 어떻게 · 함께), 이름표마다 앱의 그림과 색 */
 html.nds .bcx{display:block;font-size:15.5px;line-height:1.45}
 .bcx .bg{margin:0;padding:11px 0;display:grid;grid-template-columns:86px minmax(0,1fr);gap:9px 10px;align-items:start}.bcx .bg+.bg{border-top:1px solid var(--line)}.bcx .bg:first-child{padding-top:5px}.bcx .bg:last-child{padding-bottom:4px}
@@ -2558,10 +2559,12 @@ html.nds .fpl{display:grid;position:relative;height:26px;overflow:hidden;transit
 .fpl small{font-size:10.5px;line-height:13px;font-weight:500;color:var(--tx3);letter-spacing:-.02em}
 .fpl .z{opacity:0;transform:translateY(12px)}.fpl .z i{font-style:normal;font-size:10.5px;line-height:13px;font-weight:700;letter-spacing:-.02em;color:var(--fri)}
 .open .fpl .a{opacity:0;transform:translateY(-12px)}.open .fpl .z{opacity:1;transform:none}
-html.nds .frw td.rl{padding:0!important}html.nds .frw td.rl .frb{display:flex;align-items:center;gap:3px;width:100%;min-height:38px;padding:0 6px 0 8px;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit;text-align:left}
+html.nds .frw td.rl{padding:0!important}html.nds .frw td.rl .frb{display:flex;align-items:center;gap:3px;width:100%;min-height:38px;padding:0 6px 0 12px;font-size:inherit;font-weight:inherit;letter-spacing:inherit;color:inherit;text-align:left}
 .frb svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .52s cubic-bezier(.33,.62,.08,1)}.frb[aria-expanded="true"] svg{transform:rotate(180deg)}
 html.nds .frw td{vertical-align:middle}
 @media (prefers-reduced-motion:reduce){.fpl,.fpl>span,.frb svg{transition:none!important}}
+
+@media (max-width:480px){html.nds .frw td.rl .frb{padding-left:8px}}
 
 /* ════════ v1223-10 (pq.js) ════════ */
 .dnv,.mtit,.svrow,.wsw.nw{display:none}.dnv{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -2577,8 +2580,8 @@ html.nds .nav .wsw.nw b{font-size:16.5px;font-weight:600;letter-spacing:-.025em;
 html.nds .nav .wsw.nw [aria-pressed="true"]{color:var(--tx)}html.nds .nav .wsw.nw [aria-pressed="true"] b{font-weight:700}html.nds .nav .wsw.nw [aria-pressed="true"] small{color:var(--tx2)}
 html.nds .wsw.nw svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
 /* 월간 제목 */
-html.nds .mbar{align-items:center;gap:8px;margin:2px 0 16px}
-html.nds .mtit{display:flex;align-items:center;gap:12px;min-width:0;flex:0 1 auto}html.nds .mtit>span{display:flex;flex-direction:column;min-width:0;gap:1px}
+html.nds div.mbar{align-items:center;gap:8px;margin:2px 0 16px}
+html.nds .mtit{display:flex;align-items:center;gap:12px;min-width:0;flex:0 1 auto;margin-right:auto}html.nds .mtit>span{display:flex;flex-direction:column;min-width:0;gap:1px}
 .mtit b{font-size:22px;line-height:1.25;font-weight:800;letter-spacing:-.035em;white-space:nowrap}.mtit small{font-size:12.5px;line-height:1.4;font-weight:500;letter-spacing:-.015em;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mtit .mpic{flex:none;width:46px;height:46px;border-radius:14px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}
 .mpic .z{fill:color-mix(in srgb,var(--tx) 13%,transparent)}.mpic .t{fill:var(--tx)}.mpic .t2{fill:color-mix(in srgb,var(--tx) 42%,transparent)}.mpic .me{fill:#f3d566}.mpic .me+.t{fill:#4a3b08}.mpic .sun{fill:var(--sun)}.mpic .fri{fill:var(--fri)}.mpic .wed{fill:var(--wed)}.mpic .bs{fill:var(--bs)}.mpic .lead{fill:var(--lead)}.mpic .hl{fill:color-mix(in srgb,#e0ab1f 62%,var(--paper))}
@@ -2619,9 +2622,12 @@ html.nds .evw>.evq{position:absolute;right:4px;top:4px;width:34px;height:34px;ju
 .e3 .evi{width:42px;height:42px;border-radius:13px;color:var(--on,#fff);background:var(--sp)}.e3 .evi svg{width:22px;height:22px}.e3 .evt{flex-direction:column;gap:0}.e3 .evt small{color:var(--sp)}.e3 .evt b{font-size:19px;line-height:1.35}.e3 .evt span{font-size:15px;line-height:1.5;color:var(--tx)}
 .e3.has .ear{display:block;position:absolute;right:0;bottom:0;width:26px;height:26px;background:linear-gradient(135deg,color-mix(in srgb,var(--sp) 26%,var(--paper)) 50%,transparent 50%);border-radius:9px 0 0 0}.e3.has>.evq{color:var(--sp)}
 html.ndw .whint.evh{position:relative;align-items:flex-end;min-height:26px;margin-bottom:0}.e3.nil{position:absolute;right:16px;bottom:0;z-index:0}.e3 .evz{height:25px;padding:0 10px 0 9px;gap:3px;border-radius:10px 10px 0 0;background:color-mix(in srgb,var(--sp) 9%,var(--paper));box-shadow:0 0 0 1px var(--hair);color:var(--sp)}.e3 .evz span{display:none}.e3 .evz svg{width:15px;height:15px}
-html.ndw .whint.evh+.now+#wbody,html.ndw .whint.evh+#wbody{position:relative;z-index:1}
+html.ndw .whint.evh+.ndold+#wbody,html.ndw .whint.evh+#wbody{position:relative;z-index:1}
 .e3 .evt{flex-wrap:nowrap;align-items:flex-start}.evt>*{max-width:100%}
 html.nds .h>.wfc{margin-left:auto}@media (max-width:480px){html.ndw .card.wf>.h .pill.ok{display:none}}
+
+/* 앱에 있던 같은 이름(.hl 잠깐 비추기 · .bl 점 줄 · .nw 줄)의 모양이 딸려 오지 않게 — 실제 앱에서만 드러난 것(26-1224-2) */
+#nfdock .hl,.mpic .hl{animation:none!important}#nfwk .bl{padding:0}#nfwk .bl::before{content:none}html.nds .wsw.nw{border:0}
 </style>
 </head>
 <body>
@@ -2669,7 +2675,7 @@ html.nds .h>.wfc{margin-left:auto}@media (max-width:480px){html.ndw .card.wf>.h 
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1224-1';
+const APP_VERSION = 'v. 26-1224-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -15999,8 +16005,8 @@ window.PP = (() => {
   /* ── 주차별 '금요예배' 줄: 약자 알약, 이름표를 누르면 전체 이름 */
   const SH = { AWAKE: 'AW', REVIVED: 'REV', ENCOUNTER: 'ENC', 'WORSHIP NIGHT': 'WN' };
   function friRow(g) { const f = q('td .fname', g), tr = f && f.closest('tr'), l = tr && q('td.rl', tr); if (!l) return false; const pray = qa('.fname', tr).some(x => /기도회/.test(x.textContent));
-    l.innerHTML = `<span class="now">${l.innerHTML}</span><button class="frb" data-frow="1" aria-expanded="${st.fri}" aria-label="금요예배 이름 ${st.fri ? '줄여' : '모두'} 보기">${l.textContent}${chv(false)}</button>`; tr.classList.add('frw'); if (st.fri) tr.classList.add('open');
-    qa('.fname', tr).forEach(x => { const t = x.textContent.trim(), p = / 기도회$/.test(t), n = t.replace(/ 기도회$/, ''), full = n.split(' ').map(w => `<i>${w}</i>`).join(''), d = document.createElement('span'); d.className = 'fpl' + (pray ? ' pr' : ''); d.innerHTML = `<span class="a" title="${t}"><b>${SH[n] || n}</b>${p ? '<small>기도회</small>' : ''}</span><span class="z" aria-hidden="true">${full}${p ? '<small>기도회</small>' : ''}</span>`; x.classList.add('now'); x.after(d); }); return true; }
+    l.innerHTML = `<span class="ndold">${l.innerHTML}</span><button class="frb" data-frow="1" aria-expanded="${st.fri}" aria-label="금요예배 이름 ${st.fri ? '줄여' : '모두'} 보기">${l.textContent}${chv(false)}</button>`; tr.classList.add('frw'); if (st.fri) tr.classList.add('open');
+    qa('.fname', tr).forEach(x => { const t = x.textContent.trim(), p = / 기도회$/.test(t), n = t.replace(/ 기도회$/, ''), full = n.split(' ').map(w => `<i>${w}</i>`).join(''), d = document.createElement('span'); d.className = 'fpl' + (pray ? ' pr' : ''); d.innerHTML = `<span class="a" title="${t}"><b>${SH[n] || n}</b>${p ? '<small>기도회</small>' : ''}</span><span class="z" aria-hidden="true">${full}${p ? '<small>기도회</small>' : ''}</span>`; x.classList.add('ndold'); x.after(d); }); return true; }
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-frow]'); if (!b) return; e.stopPropagation(); st.fri = !st.fri; b.setAttribute('aria-expanded', String(st.fri)); b.closest('tr').classList.toggle('open', st.fri); }, true);
 
   /* ── 주간의 부산 카드 */
@@ -16010,7 +16016,7 @@ window.PP = (() => {
     return D.map(g => `<span class="tv ${g.d}"><span class="tvh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g.d === 'down' ? 'M12 5v13M6.5 12.5 12 18l5.5-5.5' : 'M12 19V6M6.5 11.5 12 6l5.5 5.5'}"/></svg>${g.d === 'down' ? '내려감' : '올라옴'}</span><span class="tvl">${g.r.map(r => `<span class="tvr${r.alt ? ' alt' : ''}">${r.alt ? '<em>예비</em>' : ''}<span class="tm">${r.t.time ? part(timeS(r.t.time)) : ''}</span><span class="mo">${esc(r.t.mode || '')}</span></span>`).join('')}</span></span>`).join(''); }
   function busan(root) { let n = 0; for (const c of qa('.card[data-visit]', root)) { const kv = q('dl.kv', c), v = kv && live(S.book.visits).find(x => x.id === c.dataset.visit); if (!v) continue; const M = new Map(); qa('dt', kv).forEach(t => M.set(t.textContent, t.nextElementSibling.innerHTML)); const known = GR.flat(), rest = [...M.keys()].filter(k => !known.includes(k));
       const line = k => { const [i, col] = IC[k] || ['note', '--tx2'], tr = k === '교통'; return `<dt>${vpi(i, col)}<span>${esc(k)}</span></dt><dd class="${tr ? 'trv' : k === '교역자' ? 'who' : ''}">${tr && trip(v) || M.get(k)}</dd>`; };
-      const h = [...GR, rest].map(g => g.filter(k => M.has(k))).filter(g => g.length).map(g => `<dl class="bg">${g.map(line).join('')}</dl>`).join(''); const d = document.createElement('div'); d.className = 'bcx'; d.innerHTML = h; kv.classList.add('now'); kv.after(d); n++; } return n > 0; }
+      const h = [...GR, rest].map(g => g.filter(k => M.has(k))).filter(g => g.length).map(g => `<dl class="bg">${g.map(line).join('')}</dl>`).join(''); const d = document.createElement('div'); d.className = 'bcx'; d.innerHTML = h; kv.classList.add('ndold'); kv.after(d); n++; } return n > 0; }
 
   wrap('viewMonth', r => { let n = 0; for (const box of qa('.extbox', r)) { const w = q('.tblwrap', box), e = q('.edge [data-ext]', box); if (!w || !e) continue; const a = sheet(box, e.dataset.ext, 'b'), b = sheet(box, e.dataset.ext, 'a'); w.before(a); w.after(b); n++; } const g = q('table.grid', r); if (g && friRow(g)) n++; return n; });
   wrap('viewWeek', busan);
@@ -16019,18 +16025,18 @@ window.PP = (() => {
 </script>
 <script>
 // v1223-10 (HB 12/23 23:53) — 주간 머리 두 단추 · 월간 제목 · 예배위원 한 줄 · 챙길 것 꺾쇠를 화면을 그리는 그때 함께 만들고, 펴고 접기와 날짜 넘기기의 움직임을 다듬는다.
-//   지금 앱의 칸(.now)은 그대로 두고 옆에 새 칸을 둔다. 누르면 앱이 원래 쓰던 단추(data-*)로 일한다.
+//   지금 앱의 칸(.ndold)은 그대로 두고 옆에 새 칸을 둔다. 누르면 앱이 원래 쓰던 단추(data-*)로 일한다.
 window.PQ = (() => {
   const q = (s, r = document) => r.querySelector(s), qa = (s, r = document) => [...r.querySelectorAll(s)], root = document.documentElement, on = () => root.classList.contains('nds'), ok = () => on() && window.NX && NX.ok(), EZ = 'cubic-bezier(.33,.62,.08,1)', wrap = PP.wrap;
   const el = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; }, svg = (p, c = '') => `<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg>`, DOWN = 'M6 9.5l6 6 6-6';
 
   /* ── 챙길 것 머리 끝: '접기' 글 대신 아래 꺾쇠 */
-  { const v0 = window.alertPanel; window.alertPanel = function () { return v0.apply(this, arguments).replace(/(<button class="afl" data-act="afold")>(접기[^<]*)<\/button>/, `$1 aria-label="챙길 것 접기"><span class="now">$2</span>${svg(DOWN, 'dnv')}</button>`); }; }
+  { const v0 = window.alertPanel; window.alertPanel = function () { return v0.apply(this, arguments).replace(/(<button class="afl" data-act="afold")>(접기[^<]*)<\/button>/, `$1 aria-label="챙길 것 접기"><span class="ndold">$2</span>${svg(DOWN, 'dnv')}</button>`); }; }
 
   /* ── 주간: 이번 주 · 다가오는 한 주 — 가로를 반씩 채우고, 큰 이름 아래 어느 요일부터인지 */
   wrap('viewWeek', r => { const sw = q('.wsw', r), seg = q('.wseg', r); if (!sw || !seg) return false; const t = todayYmd(), up = S.wm !== 'cal', ts = sunOf(t), sun = up ? ts : S.sun, D = d => DOWS[dowOf(d)], cap = `<b>${sun === ts ? '이번 주' : weekLabel(sun)}</b><small>주일~토</small>`, arr = (n, l, p) => `<button data-week="${n}" aria-label="${l}">${svg(p)}</button>`;
     const n = el(`<span class="wsw nw" role="group" aria-label="보는 날">${up ? `<button class="wc" data-act="wmode" data-v="cal" aria-pressed="false">${cap}</button>` : `<span class="wcal wc" aria-pressed="true">${arr(-1, '지난 주', 'M14.5 6l-6 6 6 6')}<button class="wl" data-week="0" aria-label="이번 주로, 보는 주 ${weekLabel(sun)}">${cap}</button>${arr(1, '다음 주', 'M9.5 6l6 6-6 6')}</span>`}<button class="wc wup" data-act="wmode" data-v="up" aria-pressed="${up}"><b>다가오는 한 주</b><small>${D(t)}~${D(addDays(t, 6))}</small></button></span>`);
-    sw.classList.add('now'); seg.classList.add('now'); sw.after(n); return true; });
+    sw.classList.add('ndold'); seg.classList.add('ndold'); sw.after(n); return true; });
 
   /* ── 월간 제목: 그 보기의 모양을 본뜬 작은 그림 + 이름 + 무엇을 보는 화면인지 */
   const R = (x, y, w, h, c, rx = 2) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" class="${c}"/>`, rows = (a, f) => a.map(f).join('');
@@ -16043,20 +16049,20 @@ window.PQ = (() => {
     matrix: rows([0, 1, 2], j => R(7, 9 + j * 8, 7, 5, 't2', 1.5) + rows([0, 1, 2], i => R(17 + i * 6, 9 + j * 8, 4.6, 5, (i + j) % 2 ? 'z' : 'sun', 1.5))),
     bteam: rows([8, 14, 20, 26], (y, i) => R(7, y, 7, 4, 'bs', 1.2) + R(16, y, 17, 4, 'z', 1.2)), bserve: R(7, 8, 26, 4, 'bs', 1.2) + rows([14, 20, 26], y => R(7, y, 7, 4, 't2', 1.2) + R(16, y, 17, 4, 'z', 1.2)) };
   const SUB = { mine: '한 사람이 맡은 것만 날짜순', sheet: '주마다 설교 · 헌금 · 인도 · 부산', grid: '같은 자리에 누가 돌았는지', cal: '보통 달력 모양으로', busan: '금요예배 · 숙소 · 동행 · 모임', matrix: '누가 몇 번 맡았는지 한눈에', bteam: '줄은 역할, 열은 주', bserve: '줄은 주일, 열은 맡은 일' };
-  wrap('viewMonth', r => { const b = q('.mbar .vbtn', r); if (!b) return false; const k = viewOk(PREF.mview) ? PREF.mview : 'sheet'; b.classList.add('now'); b.before(el(`<div class="mtit" role="heading" aria-level="2"><svg class="mpic" viewBox="0 0 40 40" aria-hidden="true">${PIC[k] || ''}</svg><span><b>${VIEWS[k].name}</b><small>${SUB[k] || ''}</small></span></div>`));
+  wrap('viewMonth', r => { const b = q('.mbar .vbtn', r); if (!b) return false; const k = viewOk(PREF.mview) ? PREF.mview : 'sheet'; b.classList.add('ndold'); b.before(el(`<div class="mtit" role="heading" aria-level="2"><svg class="mpic" viewBox="0 0 40 40" aria-hidden="true">${PIC[k] || ''}</svg><span><b>${VIEWS[k].name}</b><small>${SUB[k] || ''}</small></span></div>`));
     const f = q('[data-act="fold"]', r); if (f) { f.classList.add('fbt'); if (PREF.fold === false) f.classList.add('op'); f.insertAdjacentHTML('beforeend', svg(DOWN, 'dnv')); } return true; });
   // 다른 보기로 바꾸면 그림이 다시 그려지고 이름이 따라 들어온다
   let mv = ''; function title() { const t = q('#panel .mtit'); const k = t ? PREF.mview : ''; if (k === mv) return; const was = mv; mv = k; if (!t || !was || !ok()) return; qa('.mpic rect', t).forEach((e, i) => { e.style.transformBox = 'fill-box'; e.style.transformOrigin = '0 50%'; NX.an(e, [{ transform: 'scaleX(0)' }, { transform: 'none' }], 520, { delay: Math.min(i, 9) * 34, fill: 'backwards' }); }); qa('b,small', t).forEach((e, i) => NX.an(e, [{ transform: 'translateX(14px)', opacity: 0 }, { transform: 'none', opacity: 1 }], 460, { delay: 60 + i * 60, fill: 'backwards' })); }
   new MutationObserver(title).observe(document.getElementById('panel'), { childList: true });
 
   /* ── 예배위원: 보는 방식은 아래 막대로(nf.js), 남은 것은 한 줄에 — 갈래 · 카톡 글 · 예배 시간 */
-  wrap('viewServe', r => { const vs = q('.svvs', r); if (!vs) return false; const parts = q('.svparts', r), kt = q('.svic[data-svv="kt"]', vs), cfg = svCan(); vs.classList.add('now'); if (parts) parts.classList.add('now'); if (!parts && !kt && !cfg) return true;
+  wrap('viewServe', r => { const vs = q('.svvs', r); if (!vs) return false; const parts = q('.svparts', r), kt = q('.svic[data-svv="kt"]', vs), cfg = svCan(); vs.classList.add('ndold'); if (parts) parts.classList.add('ndold'); if (!parts && !kt && !cfg) return true;
     const row = el(`<div class="svrow"><div class="svl">${parts ? parts.innerHTML : isServe() ? '' : '<b class="svone">예배위원</b>'}</div></div>`); if (kt) row.append(kt.cloneNode(true)); if (cfg) row.append(el(`<button class="svic" data-act="svcfg" aria-label="예배 시간 설정" title="예배 시간 설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.6 3.4"/></svg></button>`));
     (parts || vs).before(row); return true; });
 
   /* ── 날짜 · 달 넘기기: 위쪽(탭 · 단추 · 날짜 줄)은 그대로, 그 아래 내용만 밀려 들어온다 */
   const s0 = window.slide; let hot = 0, run = null; document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-svdn],[data-svm],[data-month]')) { hot = 1; setTimeout(() => { hot = 0; }, 0); } }, true);
-  const after = a => { const L = []; for (let x = a && a.nextElementSibling; x; x = x.nextElementSibling) if (x.animate && !x.matches('.svps,.now') && !(x.matches('div') && q(':scope>[data-me]', x))) L.push(x); return L; }, zone = () => PREF.tab === 'serve' ? [after(q('#panel>.svbar')), q('#panel .svmon')] : [after(q('#panel>.mbar')), q('#panel>.nav>b')];
+  const after = a => { const L = []; for (let x = a && a.nextElementSibling; x; x = x.nextElementSibling) if (x.animate && !x.matches('.svps,.ndold') && !(x.matches('div') && q(':scope>[data-me]', x))) L.push(x); return L; }, zone = () => PREF.tab === 'serve' ? [after(q('#panel>.svbar')), q('#panel .svmon')] : [after(q('#panel>.mbar')), q('#panel>.nav>b')];
   window.slide = function (dir, change) { if (!hot || !on() || quiet() || !['serve', 'month'].includes(PREF.tab)) return s0.apply(this, arguments); hot = 0; if (run) run(); const [L, t] = zone(); let did = false; const O = [];
     const go = () => { if (did) return; did = true; run = null; change(); render(); markTab(); O.forEach(a => a.cancel()); const [M, u] = zone(); M.forEach(x => x.animate([{ transform: `translateX(${dir * 34}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: EZ })); if (u) u.animate([{ transform: `translateX(${dir * 12}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 420, easing: EZ }); };
     run = go; for (const x of t ? [...L, t] : L) O.push(x.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-dir * (x === t ? 8 : 20)}px)`, opacity: 0 }], { duration: 110, easing: 'ease-in', fill: 'forwards' })); if (!O.length) return go(); O[0].onfinish = go; setTimeout(go, 160); };
@@ -16119,16 +16125,16 @@ window.PR = (() => {
     e.stopPropagation(); e.preventDefault(); if (c.classList.contains('wf')) return fold(c, false); const s = part(e, c); if (!s && e.detail !== 0) return fold(c, true); openVisitCol(c.dataset.visit); wave(s || 'who'); }, true);
 
   /* ── 분당 특별예배 더하기: 맨 아래 글 대신 분당 머리 오른쪽 끝 + */
-  function plus(r) { const b = q('[data-act="specnew"]', r); if (!b) return; const c = qa('.card', r).filter(x => q(':scope>.wh.sun,:scope>.h>.dot.sun', x)), h = c.length && q(':scope>.wh,:scope>.h', c[c.length - 1]); if (!h) return; b.classList.add('now'); h.append(el(`<button class="spb" data-act="specnew" data-d="${b.dataset.d}" aria-label="분당 특별예배 더하기" title="분당 특별예배 더하기 (성탄 · 송구영신 …)">${svg('M12 5.5v13M5.5 12h13')}</button>`)); }
+  function plus(r) { const b = q('[data-act="specnew"]', r); if (!b) return; const c = qa('.card', r).filter(x => q(':scope>.wh.sun,:scope>.h>.dot.sun', x)), h = c.length && q(':scope>.wh,:scope>.h', c[c.length - 1]); if (!h) return; b.classList.add('ndold'); h.append(el(`<button class="spb" data-act="specnew" data-d="${b.dataset.d}" aria-label="분당 특별예배 더하기" title="분당 특별예배 더하기 (성탄 · 송구영신 …)">${svg('M12 5.5v13M5.5 12h13')}</button>`)); }
 
   /* ── 그 주 행사 메모(교회 일정 표시): 있으면 잘 보이게, 없으면 귀퉁이만 — 쪽지(HB 12/24 01:11 '3번 쪽지') */
   const FL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V4"/><path d="M6 4.6h12l-2.6 4.2L18 13H6"/></svg>', PL = svg('M12 7v10M7 12h10', 'pl');
   function marks(r) { const nav = q('.wnav', r), hint = q('.whint', r), body = q('#wbody', r); if (!nav || !body) return; const own = !isStaff(), t = todayYmd(), up = S.wm !== 'cal', ts = sunOf(t), sun = up ? ts : S.sun, W = weekWindow(up ? 'up' : 'cal', t, S.sun), last = W.suns[W.suns.length - 1], camp = PREF.wlay === 'c', get = s => { const m = weekPlan(S.book, s).mark; return m && (m.tags.length || m.note) ? m : null; }, lab = s => s === ts ? '이번 주' : s === addDays(ts, 7) ? '다음 주' : weekLabel(s);
     const row = s => { const m = get(s), T = m.tags.map(esc).join(' · '), n = own ? 'button' : 'div'; return `<${n} class="evr"${own ? ` data-mark="${s}" aria-label="${lab(s)} 행사 메모 고치기"` : ''}><i class="evi">${FL}</i><span class="evt"><small>${lab(s)}</small>${T ? `<b>${T}</b>` : ''}${m.note ? `<${T ? 'span' : 'b'}>${esc(m.note)}</${T ? 'span' : 'b'}>` : ''}</span><i class="ear" aria-hidden="true"></i></${n}>`; };
     const nil = s => own ? `<button class="evz" data-mark="${s}" aria-label="${lab(s)} 행사 메모 더하기" title="행사 메모 더하기">${FL}<span>행사 메모</span>${PL}</button>` : '';
-    const L = [sun].concat(camp && last !== sun ? [last] : []), has = L.filter(get); qa('.markline', r).forEach(m => { m.classList.add('now'); if (!body.contains(m)) return; const s = m.dataset.mark || last; if (get(s)) m.after(el(`<div class="evw has in e3">${row(s)}</div>`)); else if (own && m.previousElementSibling && m.previousElementSibling.matches('.wsep')) m.previousElementSibling.append(el(`<button class="evq" data-mark="${s}" aria-label="${lab(s)} 행사 메모 더하기" title="행사 메모 더하기">${FL}${PL}</button>`)); });
-    const h = has.map(row).join('') + (has.length && own && !get(sun) ? `<button class="evq" data-mark="${sun}" aria-label="이번 주 행사 메모 더하기">${PL}</button>` : ''), z = nil(sun), box = has.length || z ? el(`<div class="evw ${has.length ? 'has' : 'nil'} e3" data-s="${sun}">${h || z}</div>`) : null, sort = q('[data-act="wsort"]', hint); if (sort) sort.classList.add('now');
-    if (box) { if (!has.length) { hint.append(box); hint.classList.add('evh'); } else body.before(box); } if (camp && !hint.classList.contains('evh')) hint.classList.add('now'); }
+    const L = [sun].concat(camp && last !== sun ? [last] : []), has = L.filter(get); qa('.markline', r).forEach(m => { m.classList.add('ndold'); if (!body.contains(m)) return; const s = m.dataset.mark || last; if (get(s)) m.after(el(`<div class="evw has in e3">${row(s)}</div>`)); else if (own && m.previousElementSibling && m.previousElementSibling.matches('.wsep')) m.previousElementSibling.append(el(`<button class="evq" data-mark="${s}" aria-label="${lab(s)} 행사 메모 더하기" title="행사 메모 더하기">${FL}${PL}</button>`)); });
+    const h = has.map(row).join('') + (has.length && own && !get(sun) ? `<button class="evq" data-mark="${sun}" aria-label="이번 주 행사 메모 더하기">${PL}</button>` : ''), z = nil(sun), box = has.length || z ? el(`<div class="evw ${has.length ? 'has' : 'nil'} e3" data-s="${sun}">${h || z}</div>`) : null, sort = q('[data-act="wsort"]', hint); if (sort) sort.classList.add('ndold');
+    if (box) { if (!has.length) { hint.append(box); hint.classList.add('evh'); } else body.before(box); } if (camp && !hint.classList.contains('evh')) hint.classList.add('ndold'); }
 
   PP.wrap('viewWeek', r => { cards(r); plus(r); marks(r); return true; });
   { const v0 = window.viewWeek; window.viewWeek = function () { const k = PREF.wsort; if (on()) PREF.wsort = 'time'; try { return v0.apply(this, arguments); } finally { PREF.wsort = k; } }; }   // 늘 날짜순

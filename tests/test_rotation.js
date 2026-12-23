@@ -5464,5 +5464,8 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1224-D) 층은 책 · 계정에 쓰지 않는다', /\b(saveBook|saveUi|staffWrite|cloudSave)\(|\bput\(S\.book|\bdrop\(S\.book|FB\.db/.test(LAY), false);
   sc.eq('(1224-D) 화면 함수는 감싸서 만든다(그린 뒤 끼우기 ✗) · 층이 꺼져 있으면 옛 글 그대로', [/wrap\('viewWeek'/.test(LAY), /wrap\('viewMonth'/.test(LAY), /wrap\('viewServe'/.test(LAY), /contains\('nds'\)\) return h; try/.test(LAY)], [true, true, true, true]);
   sc.eq('(1224-D) 층이 기대는 본문 칸 이름이 살아 있다', ['wnav', 'whint', 'markline', 'mbar', 'svvs', 'svseg', 'extbox', 'wsw'].filter(c => !new RegExp('class="[^"]*\\b' + c + '\\b').test(HTML.slice(0, at))), []);
-  sc.eq('(1224-D) 동작 줄이기를 따른다 · 새 칸은 층이 켜졌을 때만 보인다', [/prefers-reduced-motion:reduce/.test(CSS), /html\.nds \.now\{display:none!important\}/.test(CSS), /\.evw/.test(CSS)], [true, true, true]); }
+  sc.eq('(1224-D) 동작 줄이기를 따른다 · 새 칸은 층이 켜졌을 때만 보인다', [/prefers-reduced-motion:reduce/.test(CSS), /html\.nds \.ndold\{display:none!important\}/.test(CSS), /\.evw/.test(CSS)], [true, true, true]);
+  // 1224-E: 층이 옛 칸을 숨기는 이름(ndold)은 본문이 쓰지 않는 이름이어야 — 'now' 를 쓰다 오늘 칸 · 이번 주 줄 · 이번 달 주보가 함께 숨었다
+  sc.eq('(1224-E) 숨기는 이름은 본문이 안 쓴다 · 본문의 now(오늘 · 이번 주 · 이번 달)를 숨기지 않는다', [/\bndold\b/.test(HTML.slice(0, HTML.indexOf('id="nd-css"')) + HTML.slice(HTML.indexOf('</style>', HTML.indexOf('id="nd-css"')), at)), /\.now\s*\{[^}]*display:none/.test(CSS), /\.classList\.add\('now'\)|class="now"/.test(LAY)], [false, false, false]);
+  sc.eq('(1224-E) 이름이 겹친 모양 막기 — 메뉴 밑줄(span.mbar) · 막대 알약(.hl) · 요일 줄(.bl)', [/html\.nd[sm] \.mbar\{/.test(CSS), /#nfdock \.hl,\.mpic \.hl\{animation:none!important\}/.test(CSS), /#nfwk \.bl::before\{content:none\}/.test(CSS)], [false, true, true]); }
 sc.done();
