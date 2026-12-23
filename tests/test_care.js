@@ -2331,6 +2331,8 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/a === 'arwout'\) \{ if \(L\.type === 'abswhy' && dataOk\(true\)\) \{ const n = L\.name; S\.layers\.pop\(\); arOut\(n\)/.test(UI), HTML.indexOf('data-act="arwout">보고에서 빼기') < HTML.indexOf('data-act="arwdrop">'), /\.arwcard\{[^}]*border-radius:16px/.test(HTML)], [true, true, true]);
   sc.eq('(80) 앱 — 여럿 고르기 중 + 단추 숨김 · 끌다 되돌아가면 벗어난 줄은 원래대로(st.orig) · 칸막이 ‖ 는 이 기기(roleDiv) · 더보기 뒤 · 없음은 맨 끝',
     [/S\.view === 'people' && S\.psel \? '' : f/.test(UI), /st\.orig\[j\]/.test(UI), /save\(\{ roleDiv:/.test(UI), /act="rmore"/.test(UI), /shown\.indexOf\(NONE\) >= 0 \? rb\(NONE\)/.test(UI)], [true, true, true, true, true]);
+  sc.eq('(80) 1223 소속 알약 더보기 — 앞 5개만 · 고른 것은 항상 · 펼치면 줄바꿈',
+    [/vis0\.slice\(0, 5\)/.test(UI), /rtabs' \+ \(more \? ' wrap'/.test(UI), /\.rtabs\.wrap\{flex-wrap:wrap/.test(HTML)], [true, true, true]);
   // (81) 1221-10 — 결석 사유 B안 · 부서(싱글즈 · 초등 이하) · 그 외 주일오전 · 레일 당기기 끝내기
   sc.eq('(81) 앱 — 결석 사유 세 카드(arwcard) · 칸막이 여럿 주기 창 · 부서 규칙 · 레일 멈춤 · 목록 잡으면 당기기 놓음',
     [/class="arwcard act arwwhy"/.test(UI), /roleDivChips\(list, f\.roles\) \+ plusHtml\(L, 'roles', '소속 · 역할', false, true\) \+ '<\/div><\/div>'/.test(UI), /REP_DEPT_OK = x => \/부\$\/\.test\(x\) \|\| \/\^\(싱글즈\|초등 \?이하\)\$\//.test(UI), /PR\.n > 80/.test(UI), /\['touchstart', 'wheel'\]\.forEach/.test(UI)], [true, true, true, true, true]);
