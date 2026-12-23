@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1221-10 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1223-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -397,7 +397,7 @@ body.dragging{cursor:grabbing}
 .whs{align-self:center;position:relative;font-size:17px;color:var(--tx2)}
 .pills .opt .otm{display:inline;font-size:10.5px;opacity:.6;margin-left:5px;font-variant-numeric:tabular-nums}
 .pills .opt.pfh{display:none}
-.pills .opt.rdiv{display:inline-flex;gap:3px;align-items:center;justify-content:center;min-width:34px;padding:0 10px;background:transparent;border:1px dashed var(--tx3);color:var(--tx3);touch-action:none}.pills .opt.rdiv i{width:2px;height:16px;border-radius:1px;background:currentColor}.pills .opt.rdiv.lift{color:var(--ac);border-color:var(--ac)}.rtabs .rmore{border:1px dashed var(--tx3);background:transparent}
+.pills .opt.rdiv{display:inline-flex;gap:3px;align-items:center;justify-content:center;min-width:34px;padding:0 10px;background:transparent;border:1px dashed var(--tx3);color:var(--tx3);touch-action:none}.pills .opt.rdiv i{width:2px;height:16px;border-radius:1px;background:currentColor}.pills .opt.rdiv.lift{color:var(--ac);border-color:var(--ac)}.rtabs .rmore{border:1px dashed var(--tx3);background:transparent}.rtabs.wrap{flex-wrap:wrap;overflow-x:visible}
 .pills .opt.pft{border-style:dashed;color:var(--tx3);display:inline-flex;align-items:center;gap:2px}.pills .opt.pft .tv-chev{width:12px;height:12px}.pills .opt.pft[aria-expanded="true"] .tv-chev{transform:rotate(180deg)}
 .omenu .t{padding:10px 12px 8px;font-size:13px;color:var(--tx2)}.omenu button{padding:13px 12px;text-align:left;border-radius:10px;font-size:15px}.omenu button:hover{background:var(--s1)}.omenu .danger{color:var(--warn)}
 .attsum{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:11px 14px;margin:2px 0 12px;border-radius:14px;background:var(--s1);border:1px solid var(--line);text-align:left}
@@ -1304,7 +1304,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1221-10';
+const APP_VERSION = 'v. 26-1223-1';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -5836,8 +5836,9 @@ function vPeople() {
     const has = (p, a) => a.every(k => rs(p).indexOf(k) >= 0), cnt = {}; ks.forEach(k => { cnt[k] = P.filter(p => has(p, sel.concat(sel.indexOf(k) >= 0 ? [] : [k]))).length; });
     const NONE = '소속 · 역할 없음', rb = k => '<button data-act="prole" data-v="' + esc(k) + '" aria-pressed="' + (k === '' ? !sel.length : sel.indexOf(k) >= 0) + '">' + esc(k || '전체') + ' <small>' + (k === '' ? P.length : cnt[k]) + '</small></button>';
     const shown = ks.filter(k => sel.indexOf(k) >= 0 || cnt[k]), dvn = roleDivName(), dvi = dvn ? RO.indexOf(dvn) : -1, isHid = k => dvi >= 0 && k !== NONE && sel.indexOf(k) < 0 && (RO.indexOf(k) < 0 || RO.indexOf(k) >= dvi);   // 1221-9 칸막이 뒤 = 더보기
-    const vis = shown.filter(k => k !== NONE && !isHid(k)), hid = shown.filter(k => k !== NONE && isHid(k)), more = !!S.rMore;
-    h += '<div class="rtabs">' + rb('') + vis.map(rb).join('') + (hid.length ? (more ? hid.map(rb).join('') : '') + '<button class="rmore" data-act="rmore" aria-expanded="' + more + '">' + (more ? '접기' : '더보기 ' + hid.length) + '</button>' : '') + (shown.indexOf(NONE) >= 0 ? rb(NONE) : '') + '</div>';
+    const vis0 = shown.filter(k => k !== NONE && !isHid(k)), hid0 = shown.filter(k => k !== NONE && isHid(k)), more = !!S.rMore;
+    const vis = vis0.slice(0, 5).concat(vis0.slice(5).filter(k => sel.indexOf(k) >= 0)), hid = vis0.slice(5).filter(k => sel.indexOf(k) < 0).concat(hid0);   // 1223 소속 알약 더보기 — 처음엔 앞 5개(고른 것은 항상 보임), 더보기 누르면 줄바꿈으로 전부
+    h += '<div class="rtabs' + (more ? ' wrap' : '') + '">' + rb('') + vis.map(rb).join('') + (hid.length ? (more ? hid.map(rb).join('') : '') + '<button class="rmore" data-act="rmore" aria-expanded="' + more + '">' + (more ? '접기' : '더보기 ' + hid.length) + '</button>' : '') + (shown.indexOf(NONE) >= 0 ? rb(NONE) : '') + '</div>';
     if (sel.length) P = P.filter(p => has(p, sel)); }
   if (S.psel) { const lh = pselListHtml(P, P0); return h + lh + '</div></div>' + prailHtml(S.psel.list, true) + pselFootHtml() + nav(); }   // 1221-8 고르기 모드 — 촘촘한 줄 · 초성 묶음 · 이름 차례
   if (attMode) {
