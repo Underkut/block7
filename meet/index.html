@@ -922,7 +922,9 @@ var MC = (function () {
      docs = 이 기기의 지금 모습, base = 계정과 마지막으로 같았던 모습 { rev, doc }.
      ⚠️ 계정에 글이 없다는 것은 '지웠다' 가 아니다. 지운 회의는 del 표지가 붙은 글로 남는다 — 빈 기기 · 빈 답이 아무것도 지우지 못하게 */
   function makeEngine(io) {   // io: { tx(id, fn), now(), changed(ids, from) }
-    const E = { docs: {}, base: {}, seen: {}, cut: {}, busy: false, err: '' };
+    const E = { docs: {}, base: {}, seen: {}, cut: {}, busy: false, err: '', gen: 0 };
+    // 로그아웃: 모두 비운다. 가고 있던 보내기의 답이 나중에 와도 다음 계정에 섞이지 않게 차례(gen)를 올린다
+    E.clear = () => { E.gen++; for (const o of [E.docs, E.base, E.seen, E.cut]) for (const k of Object.keys(o)) delete o[k]; };
     /* 보내는 사이(또는 답을 못 받은 뒤)에 지운 안건은, 견줄 바탕(base · sent)에 없어서 남이 더한 것처럼 되살아날 수 있다.
        → 이 기기가 지운 것을 cut 에 적어 두고, 견줄 때만 바탕에 있던 것으로 친다 (다음 보내기가 끝나면 잊는다) */
     const baseOf = (id, now, b0) => { const b = b0 || (E.base[id] ? E.base[id].doc : null), g = E.cut[id], l = g ? Object.keys(g).filter(i => !(now && now.cards[i]) && !(b && b.cards[i])) : []; if (!l.length) return b; const o = Object.assign({ id }, b); o.cards = Object.assign({}, b && b.cards); for (const i of l) o.cards[i] = g[i]; return o; };
@@ -937,20 +939,20 @@ var MC = (function () {
       const had = E.docs[id], n = merge3(baseOf(id, had), had, x); E.base[id] = { rev: cur.rev, doc: x }; E.docs[id] = n; if (had && same(had, n)) return false; io.changed([id], 'remote'); return true;
     };
     E.push = async id => {
-      const sent = E.docs[id], b0 = baseOf(id, sent), cut = E.cut[id], rev0 = E.base[id] ? E.base[id].rev : 0; if (!sent) return; const had = cut ? Object.keys(cut) : [];
+      const sent = E.docs[id], b0 = baseOf(id, sent), cut = E.cut[id], rev0 = E.base[id] ? E.base[id].rev : 0, gen = E.gen; if (!sent) return; const had = cut ? Object.keys(cut) : [];
       const seen = Object.assign({}, E.seen); let gone = false;
       const r = await io.tx(id, cur => {   // 여러 번 불릴 수 있다
         const x = cur && normDoc(cur.doc), m = x ? merge3(b0, sent, x) : sent, rev = cur ? cur.rev : 0; gone = !cur; for (const k in seen) delete seen[k]; Object.assign(seen, E.seen);
         if (x && same(m, x)) return { rev, doc: x }; if (bytes(JSON.stringify(m)) > J_MAX) throw Object.assign(new Error('회의 하나가 너무 큽니다'), { code: 'meet/too-big' });
         return { rev: rev + 1, doc: m, write: true, hist: histOf(x, m, seen, io.now()) };
       });
-      E.seen = seen; if (!gone && E.base[id] && E.base[id].rev > r.rev) { const now = E.docs[id], n = merge3(r.doc, now, E.base[id].doc); if (!same(now, n)) { E.docs[id] = n; io.changed([id], 'remote'); } return; }   // 그 사이에 더 새것을 받았다: 방금 닿은 것을 다른 기기가 벌써 지웠을 수 있다
+      if (E.gen !== gen) return; E.seen = seen; if (!gone && E.base[id] && E.base[id].rev > r.rev) { const now = E.docs[id], n = merge3(r.doc, now, E.base[id].doc); if (!same(now, n)) { E.docs[id] = n; io.changed([id], 'remote'); } return; }   // 그 사이에 더 새것을 받았다: 방금 닿은 것을 다른 기기가 벌써 지웠을 수 있다
       const now = E.docs[id], b1 = E.base[id], n = merge3(baseOf(id, now, b1 && b1.rev !== rev0 ? merge3(b0, sent, b1.doc) : sent), now, r.doc);   // 보내는 사이에 받은 것이 있으면 그것까지가 둘의 바탕
       E.base[id] = { rev: r.rev, doc: r.doc }; E.docs[id] = n; if (cut) { for (const i of had) delete cut[i]; if (!Object.keys(cut).length) delete E.cut[id]; } if (!same(now, n)) io.changed([id], 'remote');
     };
     E.pushAll = async () => {
       if (E.busy) { E.again = true; return; } E.busy = true; E.err = '';
-      try { for (let k = 0; k < 5; k++) { E.again = false; const l = E.dirty(); if (!l.length) break; let bad = null; for (const id of l) { try { await E.push(id); } catch (e) { bad = e; if (!e || e.code !== 'meet/too-big') break; } } if (bad) throw bad; } }
+      const gen = E.gen; try { for (let k = 0; k < 5 && E.gen === gen; k++) { E.again = false; const l = E.dirty(); if (!l.length) break; let bad = null; for (const id of l) { if (E.gen !== gen) return; try { await E.push(id); } catch (e) { bad = e; if (!e || e.code !== 'meet/too-big') break; } } if (bad) throw bad; } }
       catch (e) { E.err = String((e && (e.code || e.message)) || 'err'); throw e; } finally { E.busy = false; }
     };
     // 같은 기기의 다른 창이 적어 둔 것과 합친다. last = 내가 마지막으로 읽거나 적은 사본
@@ -3533,7 +3535,7 @@ try { chan = new BroadcastChannel('b7meet'); chan.onmessage = e => { if (e.data 
 const TAB = MC.newId('t');
 const mineOnly = () => ({buf:Object.fromEntries(Object.entries(S.buf).filter(([k, b]) => k !== 'new' && b && (b.t || b.h.t))), field:S.field, memoDraft:S.memoDraft});
 // 회의 글은 고치지 않고 늘 새것으로 갈아 끼우므로(MC) 겉만 베껴도 된다
-function pack() { const d = E.dump(); return Object.assign(d, {docs:{...d.docs}, base:{...d.base}, local:mineOnly(), staff:STAFF.map(p => ({...p})), staffAt:A.staffAt, me:A.me, in:S.inAll, seenAt:A.at}); }
+function pack() { const d = E.dump(); return Object.assign(d, {docs:{...d.docs}, base:{...d.base}, local:mineOnly(), staff:STAFF.map(p => ({...p})), staffAt:A.staffAt, me:A.me, in:S.inAll, seenAt:A.at, inAt:A.inAt || 0}) }
 let saveT = 0, saveP = Promise.resolve(), saveMs = 0;
 // 회의가 많이 쌓여 적는 데 오래 걸리는 기기에서는 조금 더 모아서 적는다
 function saveSoon() { if (!saveT) saveT = setTimeout(saveNow, Math.max(250, Math.min(2000, saveMs * 6))); }
@@ -3611,11 +3613,12 @@ async function onUser(u) {
   if (!u) { stopListen(); if (A.uid && !A.leaving) { A.gate = '다시 로그인해 주세요. 이 기기에 적은 글은 그대로 있어요.'; } if (!A.uid || !A.leaving) showGate(); return; }
   if (A.uid && A.uid !== u.uid) { await saveNow(); wipe(); } A.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:A.email})); if (A.uid !== u.uid) await openStore(u.uid); hideGate(); listen(); staffGet();
 }
-function wipe() { stopListen(); A.uid = ''; A.ready = false; A.heard = false; LAST = null; for (const o of [E.docs, E.base, UI0, AP]) for (const k of Object.keys(o)) delete o[k]; E.seen = {}; E.cut = {}; S.meetings = []; S.inAll = []; S.inbox = []; S.buf = {}; S.field = {}; S.memoDraft = {}; S.mode = {}; S.cur = {}; S.q = ''; STAFF.length = 0; A.me = ''; A.at = 0; A.staffAt = 0; gone(); }
+function wipe() { stopListen(); A.uid = ''; A.ready = false; A.heard = false; LAST = null; E.clear(); for (const o of [UI0, AP]) for (const k of Object.keys(o)) delete o[k]; A.inAt = 0; S.meetings = []; S.inAll = []; S.inbox = []; S.buf = {}; S.field = {}; S.memoDraft = {}; S.mode = {}; S.cur = {}; S.q = ''; STAFF.length = 0; A.me = ''; A.at = 0; A.staffAt = 0; gone(); }
 async function openStore(uid) {
-  let s = null; try { s = await IDB.get(uid); } catch (_) { A.dbErr = true; } A.uid = uid; if (s) { E.load(s); LAST = s; const l = s.local || {}; S.buf = l.buf || {}; S.field = l.field || {}; S.memoDraft = l.memoDraft || {}; S.inAll = Array.isArray(s.in) ? s.in : []; A.at = +s.seenAt || 0; A.me = s.me || ''; A.staffAt = +s.staffAt || 0; if (Array.isArray(s.staff)) setStaff(s.staff); }
+  let s = null; try { s = await IDB.get(uid); } catch (_) { A.dbErr = true; } A.uid = uid; if (s) { E.load(s); LAST = s; const l = s.local || {}; S.buf = l.buf || {}; S.field = l.field || {}; S.memoDraft = l.memoDraft || {}; S.inAll = Array.isArray(s.in) ? s.in : []; A.at = +s.seenAt || 0; A.inAt = +s.inAt || 0; A.me = s.me || ''; A.staffAt = +s.staffAt || 0; if (Array.isArray(s.staff)) setStaff(s.staff); }
   for (const d of Object.values(E.docs)) if (!d.del) { const m = toUi(d); S.meetings.push(m); UI0[d.id] = uiDoc(m); AP[d.id] = d; } A.ready = true; pickFirst(); inboxNow(); drawAll(); setSt('wait');
 }
+const IN_N = EMU && +EMU.inN || 30;   // 시험할 때만 작게
 function stopListen() { A.un.forEach(f => { try { f(); } catch (_) {} }); A.un = []; }
 function listen() {
   stopListen(); if (!A.fb || !A.uid) return; const uid = A.uid, root = A.fb.db.collection('meet').doc(uid), T = firebase.firestore.Timestamp, bad = e => { if (A.uid !== uid) return; stopListen(); setSt(stOf(e), codeOf(e)); if (A.st !== 'rules') { clearTimeout(listen.t); listen.t = setTimeout(listen, 20e3); } };
@@ -3625,7 +3628,13 @@ function listen() {
     let top = A.at; s.docChanges().forEach(c => { if (c.type === 'removed') return; const x = c.doc.data({serverTimestamps:'estimate'}); let doc = null; try { doc = JSON.parse(x.j); } catch (_) { return; } E.pull(c.doc.id, {rev:+x.rev || 0, doc}); if (!s.metadata.fromCache && !c.doc.metadata.hasPendingWrites && x.at) top = Math.max(top, x.at.toMillis()); });
     if (s.metadata.fromCache) return; A.at = top; if (!A.heard) { A.heard = true; redrawIdle(); } saveSoon(); applySoon(); if (E.dirty().length) pushSoon(0); else setSt('ok');
   }, bad));
-  A.un.push(root.collection('in').orderBy('at', 'desc').limit(30).onSnapshot(s => { if (s.metadata.fromCache && !s.size) return; takeIn(s.docs.map(d => { const x = d.data({serverTimestamps:'estimate'}); return MC.draftOf(d.id, {j:x.j, at:x.at ? x.at.toMillis() : 0}); }).filter(Boolean)); saveSoon(); }, () => {}));
+  /* 초안은 새것부터 30개. 더 옛것 가운데 아직 안 받은 것이 있을 수 있으면 30개씩 더 읽는다.
+     끝까지 봤고 옛것을 다 받았으면 그 자리(inAt)를 적어 두어 다음부터는 거기까지만 본다 */
+  let off = null; A.un.push(() => off && off());
+  const inbox = n => { if (off) off(); off = root.collection('in').orderBy('at', 'desc').limit(n).onSnapshot(s => {
+    if (A.uid !== uid || s.metadata.fromCache && !s.size) return; const L = s.docs.map(d => { const x = d.data({serverTimestamps:'estimate'}); return {id:d.id, j:x.j, at:x.at ? x.at.toMillis() : 0}; });
+    takeIn(L.map(x => MC.draftOf(x.id, x)).filter(Boolean)); if (!s.metadata.fromCache && !s.metadata.hasPendingWrites) { const last = L[L.length - 1]; if (L.length >= n && last.at > (A.inAt || 0)) { inbox(n + IN_N); return; } const old = L.slice(IN_N - 1), wait = new Set(S.inbox.map(d => d.id)); if (old.length && !old.some(x => wait.has(x.id))) A.inAt = old[0].at; } saveSoon();
+  }, () => {}); }; inbox(IN_N);
 }
 /* ----- PlaudHub 초안: 받은 것은 회의의 rec 에 적힌다(다시 보낸 것은 새로 온 것) ----- */
 function takeIn(l) { S.inAll = l; const was = S.inbox.map(d => d.id + d.at + d.forMid).join(); inboxNow(); if (S.inbox.map(d => d.id + d.at + d.forMid).join() !== was) redrawIdle(); }

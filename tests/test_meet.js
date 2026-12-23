@@ -74,6 +74,8 @@ const len = d => Object.values(d.cards).every(c => c.text.length === c.tm.length
   sc.eq('⑥ 회의를 지우는 길은 하나(del 표지) · 계정 문서를 지우지 않음', [(APP.match(/\{del:true\}/g) || []).length, /\.collection\('m'\)[^;]*\.delete\(/.test(APP)], [1, false]);
   sc.eq('⑥ 쓰는 칸은 길게 눌러도 글을 고를 수 있음 · 손짓 동안 나머지는 잠금', [/\.holding :not\(textarea\):not\(input\)/.test(HTML), /\.tch textarea,\.tch input\{-webkit-user-select:text/.test(HTML)], [true, true]);
   sc.eq('⑥ 앱 파일(아이콘 · 차림표 · 오프라인)이 있음', ['manifest.json', 'sw.js', 'icon-32.png', 'icon-180.png', 'icon-192.png', 'icon-512.png'].map(n => fs.existsSync(path.join(ROOT, 'meet', n))), Array(6).fill(true));
+  { let go; const db = {}, e = MC.makeEngine({ now: () => 1, changed: () => { }, tx: async (id, f) => { const r = f(null); await new Promise(r => { go = r; }); db[id] = r.doc; return r; } }); e.put(MC.normDoc(MC.docOf({ id: 'm1', title: '앞 계정', date: '2027-03-02', cards: [] })), null); const p = e.pushAll(); await null; e.clear(); go(); await p;
+    sc.eq('③ 보내는 중에 로그아웃: 계정에는 닿고, 늦게 온 답이 비운 엔진(다음 계정)에 섞이지 않음', [!!db.m1, Object.keys(e.docs).length, Object.keys(e.base).length], [true, 0, 0]); }
   /* 뒤섞기: 세 기기가 아무 때나 더하고 · 고치고 · 지우고, 보내기는 늦거나 끊긴다. 끝에는 모두 같고, 지우지 않은 안건은 하나도 안 빠진다.
      홀수 판은 '적혔는데 답만 끊긴' 때까지: 더한 기기는 그것이 계정에 닿았는지 모르므로, 그때 다른 기기가 지운 것은 살리는 쪽으로 둔다(글을 잃지 않는 쪽) */
   { let seed = 7; const R = n => { let t = seed += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) % n; }, bad = [];
