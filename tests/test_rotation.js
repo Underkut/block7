@@ -4690,7 +4690,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   const fix = HTML.slice(HTML.indexOf('function nowFixPaint()'), HTML.indexOf('function mtDayLab('));
   sc.eq('(1212-17) 띠 자리: 머리 줄(붙박이) 안 탭 바로 위 · render 가 그림 · 1분 갱신은 글만(저장 · 다시 그리기 없음) · 부산 탭 두 곳 안 띠 없음 · 띠는 nowOf(교역자 · 미리보기 그분 기준) 한 곳',
     [/id="nowfix"[^>]*><\/div>\s*<nav class="tabs"/.test(hd), /nowFixPaint\(\)/.test(rd), /setInterval/.test(fix) && !/render\(|saveBook|\.set\(/.test(fix),
-     /\$\{topBanner\(\)\}\$\{nowBandHtml\(\)\}/.test(HTML), /function nowBandHtml\(\) \{ const M = nowOf\(\);/.test(HTML)], [true, true, true, false, true]);
+     /\$\{topBanner\(\)\}\$\{nowBandHtml\(\)\}/.test(HTML), /function nowBandHtml\(\) \{ if \(!nowTlDay\(\)\) return ''; const M = nowOf\(\);/.test(HTML) && /function nowTlDay\(\) \{ const w = dowOf\(nowClock\(\)\.today\); return w === 0 \|\| w === 6; \}/.test(HTML) && /function nowOpen\(\) \{ if \(!nowTlDay\(\)\) return false;/.test(HTML)], [true, true, true, false, true]);
 }
 
 // (1212-V) 교역자 화면으로 보기(HB 12/12) — 관리자가 그분 눈으로 미리 본다: 그분 책 · 그분 취향 · 쓰기 막기. 이름 · 이메일은 지어낸 것

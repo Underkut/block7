@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1224-2 — 새 디자인 전체 적용(생김새 · 움직임 층) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1224-3 — 부산 지금 타임라인은 토·주일만 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2675,7 +2675,7 @@ html.nds .h>.wfc{margin-left:auto}@media (max-width:480px){html.ndw .card.wf>.h 
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1224-2';
+const APP_VERSION = 'v. 26-1224-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -9286,10 +9286,11 @@ function nowOf() {
   const c = nowClock(), tl = mtData('mtl');
   return nowModel({ book: S.book, pid: selfPid(), today: c.today, hm: c.hm, tl: tl && tl.type === 'doc' ? tl.m : null, team: gsData('bteam'), serve: gsData('bserve') });
 }
-function nowOpen() { const M = nowOf(); if (!M) return false; openPane({ kind: 'now', open: {} }); nowTick(); return true; }
+function nowTlDay() { const w = dowOf(nowClock().today); return w === 0 || w === 6; }   // 1224 HB: 사역 타임라인은 토·주일만 — 다른 요일 부산 일정이면 '부산 · 지금' 판·띠를 띄우지 않음(섬기는 분 띠·부산 탭 이동은 그대로)
+function nowOpen() { if (!nowTlDay()) return false; const M = nowOf(); if (!M) return false; openPane({ kind: 'now', open: {} }); nowTick(); return true; }
 function nowTick() { clearInterval(nowTick.t); nowTick.t = setInterval(() => { if (!S.pane || S.pane.kind !== 'now') return clearInterval(nowTick.t); if (!editing()) renderPane(); }, 60000); }
 // 머리 줄 붙박이 띠(1212-17, HB 12/12) — 내 부산 일정 머무는 날이면 탭 바로 위에 늘 떠 있어 어느 탭에서나 '지금' 판을 연다(nowFixPaint). 부산 탭 안 띠는 뺐다(중복)
-function nowBandHtml() { const M = nowOf(); if (!M) return '';
+function nowBandHtml() { if (!nowTlDay()) return ''; const M = nowOf(); if (!M) return '';
   const it = M.ci >= 0 ? M.items[M.ci] : null, line = M.svc ? M.svc.label + (M.svc.started ? ' 예배 중' : ' 예배 전') : it ? it.title : M.ahead && M.sec ? '다음 · ' + mtDayLab(M.sec) : '오늘 부산 일정';
   return `<button class="nband" data-act="nowopen"><i class="ndot"></i><span><b>부산 · 지금</b><small>${esc(mtShort(String(line).split('\n')[0], 30))}</small></span><em>›</em></button>`; }
 // 이번 주 내 부산 · 섬기는 분 띠(1212-20, HB 12/12) — 부산에 머무는 날(nowOf 와 같은 판단)이면 '부산 · 지금' 띠 바로 아래에 같이 붙박이. 표가 없으면 없음(기다리는 동안도 안 보임).
@@ -10433,7 +10434,8 @@ function tdCtx() {
   const c = nowClock(), role = tdRole(), times = tdTimes(), X = { c, role };
   if (role === 'serve') return X;
   const pid = selfPid(), ev = (o) => tdPick({ today: c.today, hm: c.hm, evs: tdEvents(Object.assign({ today: c.today, times, from: 0, to: TD_SPAN }, o)) });
-  X.nowM = nowOf(); X.rows = pid ? myItems(S.book, pid, c.today, addDays(c.today, 60), wsExt()) : [];
+  X.nowM = nowTlDay() ? nowOf() : null;   // 1224 HB: 토·주일 아닌 날은 타임라인 카드 끔 — 대신 아래 부산 일정 오늘 예배를 카드에 보임
+  X.rows = pid ? myItems(S.book, pid, c.today, addDays(c.today, 60), wsExt()) : [];
   X.my = tdMyPick({ today: c.today, hm: c.hm, times, rows: X.rows, busanNow: !!X.nowM });
   X.bd = ev({}); X.bs = ev({ bsAll: true });   // 분당 · 부산 성도 섬김 — 캠퍼스마다 지금 · 가장 가까운 예배
   return X;
@@ -10478,6 +10480,8 @@ function tdMyCard(X, hero) {
     const M = X.nowM, v = r && r.v;
     if (M) { const it = M.ci >= 0 ? M.items[M.ci] : null, line = M.svc ? M.svc.label + (M.svc.started ? ' 예배 중' : ' 예배 전') : it ? it.title : M.ahead && M.sec ? '다음 · ' + mtDayLab(M.sec) : '오늘 부산 일정';
       return tdCard('my', 'lead', '내 섬김 · 부산 지금', `<button class="tdbig" data-act="nowopen"><span class="tdwhen">${esc(M.head || '부산에 머무는 중')}</span><b class="tdmain">${esc(mtShort(String(line).split('\n')[0], 30))}</b>${nowPpl(M.svc)}<em>›</em></button>`, '', hero, kc); }
+    const evs = v ? (v.evs || []).filter(e => e.d >= today).sort((a, b) => (a.d + (a.t || '')).localeCompare(b.d + (b.t || ''))) : [], ev = evs[0];
+    if (v && ev) return tdCard('my', 'lead', '내 섬김 · 부산', tdBig(`data-visit="${esc(v.id)}"`, tdWhenTxt(today, ev.d) + ' · ' + tdDateTxt(ev.d), (ev.t ? ev.t + ' ' : '') + ev.n + (ev.m === 'staff' ? ' 인도' : ''), '부산 ' + sortDays(v.date, v.days || defaultDays(v.date)) + (v.title ? ' · ' + v.title : '')), 'data-tab="busan"', hero, kc);   // 1224 HB: 토·주일 아닌 날 부산 일정에 예배가 있으면 오늘 카드에 그 예배를 보임
     return tdCard('my', 'lead', '내 섬김 · 부산 지금', v ? tdBig(`data-visit="${esc(v.id)}"`, '부산에 머무는 중', '부산 ' + sortDays(v.date, v.days || defaultDays(v.date)) + (v.title ? ' · ' + v.title : ''), '') : '<p class="tdnote">부산에 머무는 중입니다</p>', 'data-tab="busan"', hero, kc);
   }
   if (r.kind === 'visit') { const v = r.v;
