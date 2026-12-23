@@ -1656,7 +1656,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(51) 맡은 일: 색 = 어느 예배(h-fri · h-sun · h-ll · h-ev) · 모양 = 누가(staff · lay · relay · none)', [/h-\$\{hue\(x\)\}/.test(row), /x\.ev \? 'ev' : x\.svc/.test(row), /x\.m \|\| 'none'/.test(row)], [true, true, true]);
   sc.eq('(51) 챙길 것은 두 칸 표(왼쪽 갈래 · 오른쪽 내용, 1129-3 B) · 급함(빨강)이 먼저 · 일반 메모는 흐림', [/class="ak\$\{r\.red/.test(row), /mute: 1/.test(row), /join\(' · '\)\}<\/span>`\)\.join/.test(row), /\.vrow \.vaux\{[^}]*grid-template-columns:64px/.test(HTML)], [true, true, false, true]);
   sc.eq('(51) 숙소: 상태 아래 세부, 폰도 오른쪽 위(옛 폰 규칙 display:contents 없음)', [/\.vrow \.vst\{grid-column:3;grid-row:1;[^}]*align-items:flex-end/.test(HTML), /\.vrow \.vst\{display:contents\}/.test(HTML), /\.vrow \.vwk\{grid-column:2\/4;grid-row:2/.test(HTML)], [true, false, true]);
-  sc.eq('(51) 색은 이 목록에서만(--bz-*) — 라이트 하나 · 다크 둘(시스템 · 고름) × 칼라 켜짐 · 꺼짐(1201-N) · 공용 --fri 는 그대로', [(HTML.match(/--bz-fri:/g) || []).length, /--fri:#7b4fc4/.test(HTML)], [6, true]);
+  sc.eq('(51) 색은 이 목록에서만(--bz-*) — 라이트 하나 · 다크 둘(시스템 · 고름) × 칼라 켜짐 · 꺼짐(1201-N) · 공용 --fri 는 그대로', [(HTML.match(/--bz-fri:/g) || []).length, /--fri:#7b4fc4/.test(HTML)], [7, true]);   // 7 = 새 디자인 층(1224-D)이 공용 색에 맞춘 한 줄
   sc.eq('(51) 보통은 목 ~ 주일 네 칸(줄마다 같은 자리) · 많아도 8칸', [/addDays\(sun, -3\)/.test(HTML.slice(HTML.indexOf('function busanCols('), HTML.indexOf('function busanRow('))), /cols\.length < 8/.test(HTML)], [true, true]);
 }
 
@@ -5458,4 +5458,11 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /\.svseg button\{[^}]*background:transparent;transition:color \.2s\}/.test(HTML), /\.gseg button\{[^}]*background:transparent\}/.test(HTML) && /\.gseg\{[^}]*background:var\(--s2\)\}/.test(HTML),
      /const SEG_SEL = '[^']*\.seg3:not\(\.jparts\)[^']*'/.test(HTML), /x: r\.left - o\.left - box\.clientLeft \+ box\.scrollLeft/.test(HTML)],
     [true, true, true, true, true]);
+// ---- 새 디자인 층 (1224-D, HB 12/24) — 생김새 · 움직임만. 저장 · 새 판단 없음 · 그리는 그때 만든다 ----
+{ const at = HTML.indexOf('// ── 새 디자인 층'), LAY = HTML.slice(at), CSS = HTML.slice(HTML.indexOf('<style id="nd-css">'), HTML.indexOf('</head>'));
+  sc.eq('(1224-D) 층은 본문 뒤 · 끄는 길 ?nd=0 · 다 얹은 뒤 한 번 다시 그림', [at > HTML.indexOf('/* ---------- 시작 ---------- */'), /\[\?&\]nd=0\\b/.test(LAY), /childElementCount\) render\(\);/.test(LAY)], [true, true, true]);
+  sc.eq('(1224-D) 층은 책 · 계정에 쓰지 않는다', /\b(saveBook|saveUi|staffWrite|cloudSave)\(|\bput\(S\.book|\bdrop\(S\.book|FB\.db/.test(LAY), false);
+  sc.eq('(1224-D) 화면 함수는 감싸서 만든다(그린 뒤 끼우기 ✗) · 층이 꺼져 있으면 옛 글 그대로', [/wrap\('viewWeek'/.test(LAY), /wrap\('viewMonth'/.test(LAY), /wrap\('viewServe'/.test(LAY), /contains\('nds'\)\) return h; try/.test(LAY)], [true, true, true, true]);
+  sc.eq('(1224-D) 층이 기대는 본문 칸 이름이 살아 있다', ['wnav', 'whint', 'markline', 'mbar', 'svvs', 'svseg', 'extbox', 'wsw'].filter(c => !new RegExp('class="[^"]*\\b' + c + '\\b').test(HTML.slice(0, at))), []);
+  sc.eq('(1224-D) 동작 줄이기를 따른다 · 새 칸은 층이 켜졌을 때만 보인다', [/prefers-reduced-motion:reduce/.test(CSS), /html\.nds \.now\{display:none!important\}/.test(CSS), /\.evw/.test(CSS)], [true, true, true]); }
 sc.done();
