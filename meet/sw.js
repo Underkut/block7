@@ -1,5 +1,5 @@
 // 회의록(meet) — 늘 새것을 먼저 받고, 못 받으면(인터넷 없음) 저장해 둔 것으로 연다. 회의 글은 여기 두지 않는다(IndexedDB).
-const C = 'meet-v1', FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-180.png', 'icon-32.png'], LIB = 'https://www.gstatic.com/firebasejs/';
+const C = 'meet-v2', FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-180.png', 'icon-64.png', 'icon-32.png', 'logo-96.png'], LIB = 'https://www.gstatic.com/firebasejs/';
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C && k.startsWith('meet-')).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
