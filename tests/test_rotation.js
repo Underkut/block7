@@ -5447,6 +5447,12 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /e\.target\.closest\('details > summary'\); if \(!s \|\| quiet\(\)/.test(HTML),
      /if \(d\.dtopen !== undefined\) \{[^\n]*return growKeys\('#pane \.trow\[data-ti\]'/.test(HTML)],
     [true, true, true, true, true, true, true]);
+  sc.eq('(1223-9) 부산 간략히: 예배인도 줄인 이름(주일 · AW · REV · ENC + 인도) · 예배 색 · 이름 오른쪽 글자 한 스텝 작게 · 펼친 줄 글자 = 카드 + 음파 3번, 여백 = 접힘',
+    [/const BRIEF_LEAD = \{ '주일예배': '주일', AWAKE: 'AW', REVIVED: 'REV', ENCOUNTER: 'ENC' \}/.test(HTML) && /\(BRIEF_LEAD\[b\] \|\| b\) \+ '인도'/.test(HTML),
+     /\.vb-service \.vl\.h-fri\{color:var\(--bz-fri\)\}/.test(HTML) && /\.vrow\.brief>\.vb-stay,\.vrow\.brief>\.vb-service,\.vrow\.brief>\.vb-note,\.vrow\.brief>\.vb-lodging\{font-size:12\.5px\}/.test(HTML),
+     /\.vprip\{animation:vpRip 1\.1s ease-out 3\}/.test(HTML),
+     /d\.brow === 'detail' && PREF\.bdet !== true && S\.bexp === d\.visit/.test(HTML) && /if \(!sec\) return growKeys\(VROWS, vrowKey, \(\) => \{ S\.bexp = null; render\(\); \}\)/.test(HTML) && /openVisitCol\(d\.visit\); return vpRipple\(sec\)/.test(HTML)],
+    [true, true, true, true]);
   sc.eq('(1223-7) 칸마다 바탕이 있던 조각 단추(.seg3 · .svseg · .gseg)도 회색 트랙 위 투명 단추로 — 고른 바탕이 미끄러짐 · 둘 다 켜는 .jparts 는 제외 · 줄이 넘치면 접혀 내려감(가로 넘침 ✗)',
     [/\.seg3:not\(\.jparts\)\{display:flex;width:fit-content;max-width:100%;box-sizing:border-box;flex-wrap:wrap;/.test(HTML) && /\.seg3:not\(\.jparts\) button\{border-color:transparent;background:transparent;text-align:center\}/.test(HTML),
      /\.svseg button\{[^}]*background:transparent;transition:color \.2s\}/.test(HTML), /\.gseg button\{[^}]*background:transparent\}/.test(HTML) && /\.gseg\{[^}]*background:var\(--s2\)\}/.test(HTML),
