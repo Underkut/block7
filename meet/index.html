@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1223-9 -->
+<!-- MEET v. 26-1223-10 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -113,6 +113,8 @@
 
 /* 날짜 고르기 · 스크롤 막대처럼 기기가 그리는 것도 고른 밝기를 따른다 */
 :root[data-theme="light"]{color-scheme:light}:root[data-theme="dark"]{color-scheme:dark}
+:root[data-tone="logo"]{scrollbar-color:color-mix(in srgb,var(--title) 32%,transparent) transparent}
+:root[data-tone="logo"] ::selection{background:color-mix(in srgb,var(--title) 20%,transparent)}
 /* 밝기 · 톤이 바뀔 때: 누른 자리에서 원으로 번지고, 끄면 그 자리로 모인다(tint) */
 ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
 .tint-off::view-transition-old(root){z-index:1}.tint-off::view-transition-new(root){z-index:0}
@@ -495,6 +497,8 @@ main[data-mode="during"]{display:flex;flex-direction:column}main[data-mode="duri
 .cap b{font-weight:600;color:var(--text)}
 .ticks{display:inline-flex;gap:4px}.ticks i{width:12px;height:4px;border-radius:2px;background:color-mix(in srgb,var(--text) 13%,transparent);transition:background var(--tm)}
 .ticks i.past{background:color-mix(in srgb,var(--text) 34%,transparent)}.ticks i.on{width:26px;background:var(--text)}
+/* 안건이 열 개를 넘으면 한 줄 막대로 이어 붙인다 — 칸마다 그리면 이름과 화살표를 밀어낸다 */
+.where .cap b,.where .cap .of{flex:none;white-space:nowrap}.ticks.many{width:132px;flex:none;gap:0;border-radius:2px;overflow:hidden}.ticks.many i{flex:1 1 0;width:auto;min-width:0;border-radius:0}.ticks.many i.on{flex:0 0 14px;border-radius:2px}
 .where .ib:last-child{margin-left:-2px}
 .cur{margin-top:12px}
 .cur .tx{font-size:17px}
@@ -1165,7 +1169,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1223-9";
+const APP_VERSION = "v. 26-1223-10";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:false, send:false}, T0 && T0.on);
@@ -1901,7 +1905,7 @@ function vLive(m) {
   const c = curCard(m);
   if (!c) return `<div class="empty big">${I('pen')}<br>아직 안건이 없습니다<br><button class="btn sec2" style="margin-top:12px" data-act="newAg">${I('plus','s')}새 안건</button></div>`;
   const o = liveOrder(m), i = o.indexOf(c);
-  return `<div class="livep"><div class="where"><button class="cap" data-act="agList" aria-label="안건 목록" title="안건 목록"><b>안건 ${i + 1}</b><span class="ticks" aria-hidden="true">${o.map((x, j) => `<i class="${j === i ? 'on' : j < i ? 'past' : ''}${x.st ? ' s-' + x.st : ''}"></i>`).join('')}</span><span class="of">${o.length}개 중</span></button>${S.only[m.id] ? `<button class="onx" data-act="onlyT" aria-label="모든 안건 보기">결정 안 된 것만${I('x','s')}</button>` : ''}<span class="sp"></span>
+  return `<div class="livep"><div class="where"><button class="cap" data-act="agList" aria-label="안건 목록" title="안건 목록"><b>안건 ${i + 1}</b><span class="ticks${o.length > 10 ? ' many' : ''}" aria-hidden="true">${o.map((x, j) => `<i class="${j === i ? 'on' : j < i ? 'past' : ''}${x.st ? ' s-' + x.st : ''}"></i>`).join('')}</span><span class="of">${o.length}개 중</span></button>${S.only[m.id] ? `<button class="onx" data-act="onlyT" aria-label="모든 안건 보기">결정 안 된 것만${I('x','s')}</button>` : ''}<span class="sp"></span>
       <button class="ib" data-act="moveCur" data-v="-1" ${i ? '' : 'disabled'} aria-label="이전 안건">${I('left')}</button><button class="ib" data-act="moveCur" data-v="1" ${i < o.length - 1 ? '' : 'disabled'} aria-label="다음 안건">${I('right')}</button></div>
     ${livePage(m, c)}</div>`;
 }
