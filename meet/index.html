@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1223-6 -->
+<!-- MEET v. 26-1223-7 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1110,7 +1110,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1223-6";
+const APP_VERSION = "v. 26-1223-7";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:false, send:false}, T0 && T0.on);
@@ -1760,9 +1760,10 @@ const fmtHtml = (right='', cls='') => `<div class="fmt ${cls}"><div class="names
 // 회의 전: 안건 목록의 맨 끝에서 이어 쓴다
 // 이름 탭은 다른 종이와 똑같이 분야. 여기서는 들어갈 분야를 고르는 자리라 화살표가 있다. 첫 줄은 언제나 크고 굵은 안건 제목
 const compField = m => { const fs = fieldsOf(m); return S.field[m.id] || fs[0] || defF(m); };
-// 누구인지 아직 모를 때(새 기기의 첫 로그인 직후) 저절로 들어간 분야를 적어 두었다가, 관리자로 밝혀지면 관리자의 첫 분야로 바로잡는다. 손으로 고른 것은 건드리지 않는다
-const defF = m => { if (!ADM() && !A.known && m) A.guess[m.id] = 1; return FIELDS()[0]; };
-function fixGuess() { for (const m of S.meetings) if (A.guess[m.id]) items(m).forEach(c => { if (c.f === SETS.all[0]) c.f = SETS.hb[0]; }); const sh = S.sheet; if (sh && sh.kind === 'new' && A.guess[S.mid] && sh.f === SETS.all[0]) sh.f = SETS.hb[0]; A.guess = {}; }
+// 누구인지 아직 모를 때(새 기기의 첫 로그인 직후) 저절로 들어간 분야를 적어 두었다가, 관리자로 밝혀지면 관리자의 첫 분야로 바로잡는다. 그 회의에서 분야를 한 번이라도 손으로 고르거나 고치면(handF) 그 회의는 건드리지 않는다
+const handF = id => { A.guess[id] = 0; };
+const defF = m => { if (!ADM() && !A.known && m && A.guess[m.id] === undefined) A.guess[m.id] = 1; return FIELDS()[0]; };
+function fixGuess() { for (const m of S.meetings) if (A.guess[m.id]) { items(m).forEach(c => { if (c.f === SETS.all[0]) c.f = SETS.hb[0]; }); if (S.field[m.id] === SETS.all[0]) delete S.field[m.id]; } const sh = S.sheet; if (sh && sh.kind === 'new' && A.guess[S.mid] && sh.f === SETS.all[0]) sh.f = SETS.hb[0]; A.guess = {}; }
 function compHtml(m) {
   const k = bufKey(m), f = compField(m), on = bufOn(k);
   return pg(fldTab(m, 'comp', f), '', compBody(k), `write comp${on ? ' has' : ''}`, 'id="comp"');
@@ -3352,7 +3353,7 @@ const ACT = {
   },
   cardMenu(e) { const [m, c] = findCard(e.dataset.id); openMenu(e, cardList(m, c)); },
   fMenu(e) { const [m, c] = findCard(e.dataset.id), fs = fieldsOf(m); FIELDS().forEach(f => fs.includes(f) || fs.push(f)); const s = S.menu0 || {}; S.menu = {list:fs.map(f => ({a:'fMove', d:{id:c.id, v:f}, st:'none', n:esc(f), on:f === c.f})), by:'ctx', left:s.left === undefined ? 20 : s.left, right:s.left === null ? s.right : null, top:s.top, up:s.up, bottom:s.bottom}; fitMenu(); renderMenu(); },
-  fMove(e) { const [m, c] = findCard(e.dataset.id), o = c.f, v = e.dataset.v; if (o === v) return; c.f = v; render(); toast(`${v}${ro(v)} 옮겼어요`, ['되돌리기', () => { c.f = o; render(); }]); },
+  fMove(e) { const [m, c] = findCard(e.dataset.id), o = c.f, v = e.dataset.v; handF(m.id); if (o === v) return; c.f = v; render(); toast(`${v}${ro(v)} 옮겼어요`, ['되돌리기', () => { c.f = o; render(); }]); },
   setR(e) { const [m, c] = findCard(e.dataset.id); statusTo(m, c, e.dataset.v); },
   mOpen(e) { openMeeting(e.dataset.id); S.mode[S.mid] = e.dataset.v; if (e.dataset.v === 'pick') { S.mode[S.mid] = 'after'; S.pick = true; } render(); if (S.pick) main.scrollTop = 0; },
   mCopy(e) { cpAll(false, S.meetings.find(m => m.id === e.dataset.id)); }, mMemo(e) { if (!ADM()) return; openMeeting(e.dataset.id); S.mode[S.mid] = 'after'; render(); ACT.memoOpen(); },
@@ -3376,7 +3377,7 @@ const ACT = {
   // 회의 전
   // 분야: 새 안건은 고르고, 있는 분야는 이름을 고친다
   compF(e) { const m = meeting(), sh = S.sheet && S.sheet.kind === 'new', cf = sh ? S.sheet.f : compField(m), fs = fieldsOf(m); [...(m.fo || []), ...FIELDS()].forEach(f => fs.includes(f) || fs.push(f)); fs.includes(cf) || fs.unshift(cf); openMenu(e, [...fs.map(f => ({a:'compSet', d:{v:f}, st:'none', n:esc(f), on:f === cf})), '-', {a:'compNew', i:'plus', n:'새 분야'}]); },
-  compSet(e) { const sh = S.sheet && S.sheet.kind === 'new'; if (sh) S.sheet.f = e.dataset.v; else S.field[S.mid] = e.dataset.v; reComp(); focusNew(sh ? 'new' : bufKey(meeting())); },
+  compSet(e) { handF(S.mid); const sh = S.sheet && S.sheet.kind === 'new'; if (sh) S.sheet.f = e.dataset.v; else S.field[S.mid] = e.dataset.v; reComp(); focusNew(sh ? 'new' : bufKey(meeting())); },
   compNew() { const sh = S.sheet && S.sheet.kind === 'new', f = sh ? S.sheet.f : compField(meeting()); S.fEd = {k:'comp', f, nw:1}; reComp(); fInFocus(); },
   fName(e) { if (flushBuf()) S.fEd = null; if (S.ed) endEd(); S.fEd = {k:e.dataset.k, f:e.dataset.f}; render(); fInFocus(); },
   addIn(e) { const m = meeting(), c = IT(e.dataset.f, 'prep', null, '', {src:'prep'}); c.isNew = true; flushBuf(); endEd(); insertItem(m, c); render(); startEdit(c.id, 'title'); const el = $('card-' + c.id); if (el) el.scrollIntoView({block:'center'}); },
@@ -3477,7 +3478,7 @@ function reComp() { if (S.sheet && S.sheet.kind === 'new') { renderLayer(); retu
 function fInFocus() { const t = $('fIn'); if (!t) return; t.focus(); t.select(); }
 // 분야 이름을 고치면 그 분야 안건이 모두 따라온다. 같은 이름이 있으면 그 분야와 합친다
 function saveField() {
-  const e = S.fEd, t = $('fIn'); if (!e) return; S.fEd = null; const m = meeting(), v = t ? t.value.trim().replace(/^<|>$/g, '') : '';
+  const e = S.fEd, t = $('fIn'); if (!e) return; S.fEd = null; if (t && t.value.trim() !== e.f) handF(S.mid); const m = meeting(), v = t ? t.value.trim().replace(/^<|>$/g, '') : '';
   if (e.k === 'comp') { if (v) { if (S.sheet && S.sheet.kind === 'new') S.sheet.f = v; else S.field[m.id] = v; } reComp(); focusNew(S.sheet && S.sheet.kind === 'new' ? 'new' : bufKey(m)); return; }
   if (!v || v === e.f) { render(); return; } const had = fieldsOf(m).includes(v), l = items(m).filter(c => c.f === e.f), fo = m.fo, sf = S.field[m.id];
   const df = fo || (ADM() ? SETS.hb : []); m.fo = df.includes(e.f) ? df.map(f => f === e.f ? v : f).filter((f, i, a) => a.indexOf(f) === i) : [...fieldsOf(m).map(f => f === e.f ? v : f)].filter((f, i, a) => a.indexOf(f) === i); l.forEach(c => { c.f = v; }); if (sf === e.f) S.field[m.id] = v; render();
