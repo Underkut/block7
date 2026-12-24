@@ -19,7 +19,7 @@ npx firebase emulators:exec --only firestore,auth --project demo-plaud "node pla
 npx firebase emulators:exec --only firestore --project demo-meet "node meet.test.mjs"
 npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.e2e.mjs"
 npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.share.e2e.mjs"   # 공유 링크: 만든 사람 두 기기 + 로그인 없는 받는 사람
-npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.team.e2e.mjs"    # 교역자 공유: HB 두 기기 + 교역자 둘 + 명단 밖(ONLY=a|b|c 로 한 묶음만 · SHOT=폴더 면 화면도 찍음)
+npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.team.e2e.mjs"    # 교역자 공유: HB 두 기기 + 교역자 둘 + 명단 밖(ONLY=a|b|c|d 로 **묶음마다 따로** 돌린다 — 이어 돌리면 앞 묶음의 회의가 섞임 · SHOT=폴더 면 화면도 찍음)
 npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.send.e2e.mjs"    # 다른 앱으로 보내기: meet 두 기기 + 실제 Simple 두 기기, BLOCK7 · 기도노트는 꺼내 가는 흉내
 # 교역자 로테이션 알림 서버(1123-B B4) — 실제 서버 파일(wallet-functions/src/rotapush.js)을 붙여 돌림(먼저 wallet-functions/src 에서 npm install)
 npx firebase emulators:exec --only firestore --project demo-rota "node rotapush.e2e.mjs"
@@ -61,4 +61,4 @@ npx firebase emulators:exec --only firestore --project demo-rota "node rotapush.
 - `meet.rules` — 회의록 규칙 덩어리를 감싼 시험용 전체 규칙. **콘솔에 붙이는 덩어리는 `docs/meet/firestore-rules.md`**, 앱 안의 글과도 같은지 `tests/test_meet.js` ⑥ 이 지킨다.
 - `meet.test.mjs` — 본인만 읽고 씀 · 판 번호 하나씩 · 문서 통째 지우기 ✗ · 이력은 더하기만 · 초안 번호 꼴 · 크기 상한 · 남 · 로그인 안 함 — 40가지.
 - `meet.e2e.mjs` — 실제 앱을 여러 기기(창)로: 빈 기기 로그인 · 동시에 쓰기 · 쓰는 중에 온 것 · 인터넷 없이 · 안건과 회의 지우기 · 오래 꺼진 기기 · Plaud 초안 · 같은 기기의 두 창 · 규칙이 잠겼을 때 · 로그아웃 — 44가지.
-- `meet.team.e2e.mjs` — 교역자 공유를 진짜 로테이션 규칙과 함께: ㉠ 새 규칙을 붙이기 전(저장 · 링크는 그대로) ㉡ 나누기 → 카톡 주소 → 로그인 → 읽기 · 맡은 일 · 댓글 ㉢ 새 댓글 표시 → 작은 목록 → 그 안건 ㉣ 새 기기 ㉤ 새 내용으로 ㉥ 인터넷 끊김 ㉦ 명단 밖 · 빼기 · 끄기 ㉧ 지우기와 되돌리기 ㉨ 안내 한 번 ㉩ 카톡 안 · 로그인 문. 구글 창은 띄우지 않고 같은 표를 바로 넣는다(실제 창은 실기기에서).
+- `meet.team.e2e.mjs` — 교역자 공유를 진짜 로테이션 규칙과 함께: ㉠ 새 규칙을 붙이기 전(저장 · 링크는 그대로) ㉡ 나누기 → 카톡 주소 → 로그인 → 읽기 · 맡은 일 · 댓글 ㉢ 새 댓글 표시 → 작은 목록 → 그 안건 ㉣ 새 기기 ㉤ 새 내용으로 ㉥ 인터넷 끊김 ㉦ 명단 밖 · 빼기 · 끄기 ㉧ 지우기와 되돌리기 ㉨ 안내 한 번 ㉩ 카톡 안 · 로그인 문. ㉪~㉭ 고쳐서 제안 → 반영 · 되돌리기 · 두 기기 함께 · 거둠 · 답 흉내 · 끄고 켜기 · 인터넷 끊김 · 적혔는데 답만 못 받음 · 한꺼번에 스물다섯. 구글 창은 띄우지 않고 같은 표를 바로 넣는다(실제 창은 실기기에서).
