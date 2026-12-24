@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1224-1 -->
+<!-- MEET v. 26-1224-2 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1190,7 +1190,7 @@ var MC = (function () {
   }
   /* ----- 공유 링크 (meetShare/{코드}) -----
      담은 글은 다른 사람이 만든 것일 수도 있다(링크로 들어온 화면). 아는 칸만, 아는 꼴로만 받는다 — 모르는 것은 버린다 */
-  const SNAP_T = ['overview', 'summary', 'item', 'prayer'], SNAP_G = ['vision', 'prep', 'need', 'todo', 'handled', 'talked', 'later'], SNAP_S = ['need', 'decided', 'doing', 'etc', 'vague', 'tbd'];
+  const SNAP_T = ['overview', 'summary', 'item', 'prayer'], SNAP_G = ['vision', 'prep', 'need', 'todo', 'handled', 'talked', 'later'], SNAP_S = ['need', 'decided', 'doing', 'etc'];   // 애매 · 미정은 나만 보는 표시라 받지도 않는다
   function snapNorm(x) {
     const d = obj(x); if (!d || !Array.isArray(d.cards)) return null; const seen = new Set(), cards = [], cut = (v, n) => str(v).slice(0, n);
     for (const c of d.cards) {
@@ -1236,7 +1236,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1224-1";
+const APP_VERSION = "v. 26-1224-2";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:false}, T0 && T0.on);
@@ -2362,9 +2362,10 @@ function snapCard(c) {
   if (c.t !== 'item') return {id:c.id, t:c.t, text:c.text};
   const nm = (c.nm || '').padEnd((c.note || '').length, '.'), L = P(c, 'note').filter(l => l.shared).map(l => { let t = '', k = ''; for (let i = l.s; i < l.e; i++) if (!'vt'.includes(nm[i])) { t += c.note[i]; k += nm[i]; } return [t, k]; });
   const note = L.map(x => x[0]).join('\n'), at = {}; for (const k in c.at || {}) if (note.includes(k.replace('>>완료', ''))) at[k] = c.at[k];
-  return {id:c.id, t:'item', text:c.text, tm:dropMarks(c.tm), note, nm:L.map(x => x[1]).join('.'), f:c.f, g:c.g, st:c.st, flags:c.flags.filter(f => f === 'etc'), at};
+  return {id:c.id, t:'item', text:c.text, tm:dropMarks(c.tm), note, nm:L.map(x => x[1]).join('.'), f:c.f, g:c.g, st:['vague', 'tbd'].includes(c.st) ? null : c.st, flags:c.flags.filter(f => f === 'etc'), at};
 }
-const snapOf = (m, ids) => MC.snapNorm({title:m.title, date:m.date, n:m.att.length, fo:fieldsOf(m), cards:m.cards.filter(c => ids.includes(c.id)).map(snapCard).filter(Boolean)});
+// 분야 차례도 담은 안건의 것만 (안 담은 분야의 이름이 따라 나가지 않게)
+const snapOf = (m, ids) => { const cards = m.cards.filter(c => ids.includes(c.id)).map(snapCard).filter(Boolean); return MC.snapNorm({title:m.title, date:m.date, n:m.att.length, fo:fieldsOf(m).filter(f => cards.some(c => c.f === f)), cards}); };
 // 담은 뒤에 원본이 달라졌는지
 const idsOf = s => s.snap.cards.map(c => c.id);
 function diffOf(m, s) {
@@ -2479,6 +2480,8 @@ async function shRun(id, f, say, done) {
   if (S.shBusy) return false; const uid = A.uid; S.shBusy = id; shPaint(); let bad = null; try { await shTx(f); } catch (e) { bad = e || {}; } S.shBusy = '';
   if (A.uid !== uid) return false; if (bad) { render(); shFail(bad, say); return false; } done(); saveSoon(); render(); return true;
 }
+// 하던 일이 있으면 끝난 다음에 차례로 (회의를 지울 때 닫기를 빠뜨리지 않게)
+let shQ = Promise.resolve(); const shNext = f => shQ = shQ.then(async () => { while (S.shBusy) await new Promise(r => setTimeout(r, 120)); return f(); }).catch(() => {});
 function shPaint() { app.querySelectorAll('[data-sh]').forEach(e => e.classList.toggle('busy', e.dataset.sh === S.shBusy)); if (S.pick || scr() === 'check') $('dockWrap').innerHTML = trayHtml(meeting()); }
 const shSet = (l, o, say) => shRun(l[0].id, (t, c) => l.forEach(s => t.update(c.doc(s.id), shDoc(o))), say, () => l.forEach(s => { const x = shOne(s.id); if (x) shHave(Object.assign({}, x, o)); }));
 const pickK = (s, o) => { const r = {}; for (const k in o) r[k] = s[k]; return r; };
@@ -4131,8 +4134,8 @@ Object.assign(ACT, {
 });
 // 지운 회의는 표지(del)로 남아 다른 기기에서도 사라지고 되살아나지 않는다
 function delMeet(m) {
-  const L = shs(m).filter(shLive); collect(); const d = Object.assign({}, E.docs[m.id] || uiDoc(m), {del:true}); E.docs[m.id] = d; S.meetings = S.meetings.filter(x => x !== m); delete UI0[m.id]; if (S.mid === m.id) { gone(); pickFirst(); } inboxNow(); render(); sync(1); pushSoon(); if (L.length) shSet(L, {on:false}, '회의는 지웠지만 공유 링크는 아직 열려 있어요');
-  toast('회의를 지웠어요', ['되돌리기', () => { if (L.length) shSet(L, {on:true}, '공유 링크를 다시 열지 못했어요'); const x = Object.assign({}, E.docs[m.id]); delete x.del; E.docs[m.id] = x; S.meetings.push(m); UI0[m.id] = uiDoc(m); S.mid = m.id; if (layOf() !== 'one') S.screen = 'detail'; inboxNow(); render(); sync(1); pushSoon(); }]);
+  let L = []; collect(); const d = Object.assign({}, E.docs[m.id] || uiDoc(m), {del:true}); E.docs[m.id] = d; S.meetings = S.meetings.filter(x => x !== m); delete UI0[m.id]; if (S.mid === m.id) { gone(); pickFirst(); } inboxNow(); render(); sync(1); pushSoon(); shNext(() => { L = shs(m).filter(shLive); return L.length && shSet(L, {on:false}, '회의는 지웠지만 공유 링크는 아직 열려 있어요').then(ok => { if (!ok) L = []; }); });
+  toast('회의를 지웠어요', ['되돌리기', () => { shNext(() => L.length && shSet(L, {on:true}, '공유 링크를 다시 열지 못했어요')); const x = Object.assign({}, E.docs[m.id]); delete x.del; E.docs[m.id] = x; S.meetings.push(m); UI0[m.id] = uiDoc(m); S.mid = m.id; if (layOf() !== 'one') S.screen = 'detail'; inboxNow(); render(); sync(1); pushSoon(); }]);
 }
 /* ----- 새 버전 ----- */
 async function verCheck() { if (T0 || EMU) return; try { const t = await (await fetch('index.html?v=' + Date.now(), {cache:'no-store'})).text(), m = /const APP_VERSION = "([^"]+)"/.exec(t), v = m && m[1] !== APP_VERSION ? m[1] : ''; if (v !== A.newVer) { A.newVer = v; redrawIdle(); } } catch (_) {} }
