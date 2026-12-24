@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1224-3 -->
+<!-- MEET v. 26-1224-4 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1007,7 +1007,7 @@ var MC = (function () {
   }
   // 밖에서 온 글을 믿지 않고 다시 다듬는다(모르는 칸은 버리고, 빠진 칸은 채운다). 회의가 아니면 null
   function normDoc(x) {
-    const d = obj(x); if (!d || !str(d.id) || !obj(d.cards)) return null;
+    const d = obj(x); if (!d || !str(d.id) || d.id === 'view' || !obj(d.cards)) return null;   // 'view' = 공유받은 복사본(snapNorm). 회의로 저장되면 공유를 꺼도 글이 남는다 — 어디서 와도 받지 않는다
     const ids = arr(d.ord).filter(i => typeof i === 'string' && obj(d.cards[i])), all = [...new Set(ids.concat(Object.keys(d.cards).filter(i => obj(d.cards[i]))))].filter(i => i && !i.includes('|'));
     const o = docOf(Object.assign({}, d, { cards: all.map(i => Object.assign({}, d.cards[i], { id: i, isNew: false })) }));
     if (!isYmd(o.date)) delete o.date; if (!['before', 'during', 'after'].includes(o.phase)) o.phase = 'before'; return o;
@@ -1112,7 +1112,7 @@ var MC = (function () {
     E.dump = () => { const t = io.now(), seen = {}; for (const k in E.seen) if (t - E.seen[k] < HIST_MS) seen[k] = E.seen[k]; E.seen = seen; return { v: V, docs: E.docs, base: E.base, seen, cut: E.cut }; };
     E.dirty = () => Object.keys(E.docs).filter(id => !E.base[id] || !same(E.base[id].doc, E.docs[id]));
     // 이 기기에서 바뀐 모습. was = 화면이 마지막으로 받아 간 모습(그 사이에 들어온 다른 기기의 변경을 되돌리지 않게)
-    E.put = (doc, was) => { const cur = E.docs[doc.id], n = cur ? merge3(was || cur, doc, cur) : doc; if (cur && same(cur, n)) return n;
+    E.put = (doc, was) => { if (doc.id === 'view') return doc; const cur = E.docs[doc.id], n = cur ? merge3(was || cur, doc, cur) : doc; if (cur && same(cur, n)) return n;
       if (cur) { for (const i in cur.cards) if (!n.cards[i]) (E.cut[doc.id] = E.cut[doc.id] || {})[i] = cur.cards[i]; } E.docs[doc.id] = n; return n; };
     E.pull = (id, cur) => {   // 계정에서 온 모습 { rev, doc }
       const x = cur && normDoc(cur.doc), b = E.base[id]; if (!x || x.id !== id || (b && b.rev >= cur.rev)) return false;
@@ -1297,7 +1297,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1224-3";
+const APP_VERSION = "v. 26-1224-4";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:false}, T0 && T0.on);
@@ -2464,7 +2464,7 @@ const curT = () => S.view === 'recv' ? RCV().find(s => s.id === S.rid) || null :
 const pool = () => A.shl.filter(isT).concat(RCV());
 
 /* 할 일의 고정 번호: 복사본의 카드에 td:[{i:번호, w:맡은 분}] 이 할 일 차례대로 있다. 원본에는 적지 않는다(저장 모양을 바꾸지 않게) — 나간 복사본에서 찾아 온다.
-   글이 그대로면 그 번호, 말을 조금 고쳤으면 같은 담당의 비슷한 것에서 이어받고, 아니면 빈칸 */
+   글과 담당이 그대로면 그 번호(담당이 바뀌면 새 일이다 — 앞 분의 끝냄이 따라붙지 않게), 말을 조금 고쳤으면 같은 담당의 비슷한 것에서 이어받고, 아니면 빈칸 */
 let tdIx = null, tdKey = null;
 function tdHad(id) {
   if (tdKey !== A.shl) { tdKey = A.shl; tdIx = new Map(); for (const s of A.shl.filter(isT).sort((a, b) => b.at - a.at)) for (const c of s.snap.cards) if (c.td && c.td.length) { const l = tdIx.get(c.id) || []; todos(c).forEach(a => { if (a.td && !l.some(o => o.i === a.td.i)) l.push({i:a.td.i, x:a.text, w:a.td.w || ''}); }); tdIx.set(c.id, l); } }
@@ -2472,7 +2472,7 @@ function tdHad(id) {
 }
 function tdIds(id, now) {
   const old = tdHad(id).slice(), out = now.map(() => null); if (!old.length) return out; const take = (n, f) => { const k = old.findIndex(o => o && f(o)); if (k >= 0) { out[n] = old[k].i; old[k] = null; } };
-  now.forEach((a, n) => take(n, o => o.x === a.text)); now.forEach((a, n) => { if (out[n]) return; const t = toks(a.text); if (t.length) take(n, o => o.w === (a.w || '') && t.filter(w => hit(w, o.x)).length >= Math.ceil(t.length / 2)); }); return out;
+  now.forEach((a, n) => take(n, o => o.x === a.text && (!a.w || o.w === a.w))); now.forEach((a, n) => { if (out[n]) return; const t = toks(a.text); if (t.length) take(n, o => o.w === (a.w || '') && t.filter(w => hit(w, o.x)).length >= Math.ceil(t.length / 2)); }); return out;
 }
 const tdMake = (id, l) => { const h = tdIds(id, l); return l.map((a, n) => ({i:h[n] || MC.newId('t'), w:a.w || ''})); };
 const dnOf = i => { for (const s of pool()) if (s.dn && s.dn[i]) return Object.assign({s}, s.dn[i]); return null; };
@@ -4254,12 +4254,13 @@ async function readTab() { try { const s = await IDB.get(A.uid); if (s && (!LAST
 /* ----- 화면 ↔ 저장 모습 ----- */
 const uiDoc = m => MC.docOf(Object.assign({}, m, {share:null}));
 // 화면에서 달라진 것을 찾아 적는다. 그 사이에 다른 기기에서 온 것은 되돌리지 않는다(UI0 와 견줌)
+// ⚠️ 받은 회의 · 받는 화면의 복사본은 여기로 오지 않는다(내 회의만)
 function collect(one) {
   let n = 0; for (const m of one ? [one] : S.meetings) { const d = uiDoc(m); if (UI0[m.id] && MC.same(UI0[m.id], d)) continue; E.put(d, UI0[m.id] || null); UI0[m.id] = d; n++; }
   if (n) { SV.edit(); paintState(); pushSoon(); } return n;   // 어디서 찾아 적었든 보내기를 잊지 않게
 }
 let colT = 0, colAll = false; function touch(one) { if (!A.ready) return; if (one !== 1) colAll = true; if (!colT) colT = setTimeout(sync, 200); }   // 1 = 글자만 쳤으니 지금 회의만 견준다
-function sync(e) { clearTimeout(colT); colT = 0; if (!A.ready) return; const m = meeting(), n = collect(colAll || e === 1 ? null : m); colAll = false; saveSoon(); if (n) pushSoon(); if (n) applySoon(); }
+function sync(e) { clearTimeout(colT); colT = 0; if (!A.ready) return; const n = collect(colAll || e === 1 || S.view !== 'mine' ? null : meeting()); colAll = false; saveSoon(); if (n) pushSoon(); if (n) applySoon(); }
 function toUi(d, m) {   // 있던 물건을 그대로 고쳐 쓴다 (되돌리기와 화면이 같은 물건을 쥐고 있다)
   m = m || {id:d.id, cards:[], sh:SH()}; for (const k of ['title', 'time', 'place', 'started', 'src']) m[k] = d[k] || ''; m.date = d.date || MC.ymd(TODAY); m.phase = d.phase || 'before'; m.att = (d.att || []).slice(); m.merged = !!d.merged; m.rec = Object.assign({}, d.rec);
   for (const k of ['fo', 'mergeRes', 'memoRes']) { if (d[k]) m[k] = JSON.parse(JSON.stringify(d[k])); else delete m[k]; }
