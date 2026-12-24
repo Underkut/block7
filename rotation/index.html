@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-4 — 부산 출석: 굴렸을 때 초성 줄 위에 그림자가 겹쳐 비치지 않게 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-5 — 구글 파일에서 온 화면마다 오른쪽 위에 원본 열기 단추(HB 만) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1202,6 +1202,13 @@ ul.wtx li{position:relative;padding-left:14px;margin:0 0 6px}ul.wtx li::before{c
 .mvq.clamp{display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .msc .mmore{color:var(--tx3);font-size:12.5px;text-decoration:underline;text-underline-offset:3px}
 .msrc{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--tx3);padding:10px 0 0;border-top:1px solid var(--line);margin-top:6px}
+/* 원본 열기(1225-B) — 구글 파일에서 온 화면의 오른쪽 위, 닫기 바로 왼쪽(탭은 단추 줄 맨 끝). 옅은 선 그림 하나 */
+.gso{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;color:var(--tx3);text-decoration:none;-webkit-touch-callout:none}
+.gso svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.gso:active{background:var(--s2)} @media (hover:hover){.gso:hover{color:var(--tx);background:var(--s1)}}
+.phead.gsoh{grid-template-columns:72px minmax(0,1fr) 36px 36px}.phead.l2.gsoh{grid-template-columns:112px minmax(0,1fr) 76px 36px}.phead.gsoh>:first-child{justify-self:start}.phead.gsoh .gso{justify-self:end;cursor:pointer} @media (max-width:379px){.phead.gsoh:not(.l2){grid-template-columns:36px minmax(0,1fr) 36px 36px}}
+.gsomenu a small{display:block;font-size:12px;color:var(--tx3)} .gsomenu .gsoa{margin-left:auto;stroke:var(--tx3)!important;width:15px!important;height:15px!important}
+.svvs .gso{height:44px} .mbar .gso{margin-right:-6px}
 .msrc a,.msrc button{color:var(--tx3);text-decoration:underline;text-underline-offset:3px;font-size:12px}
 .vpv{font-size:15px;line-height:1.5;min-width:0;white-space:pre-line}
 .vpbig{display:block;font-size:16px;font-weight:500} .vpsm{display:block;font-size:13.5px;color:var(--tx2)}
@@ -3027,6 +3034,7 @@ html.atz #pane .atzh>b .sub{display:inline;margin:0;font-size:inherit;font-weigh
 html.atz #pane .atzh .bkdt{gap:0;height:32px;margin-top:-1px}html.atz #pane .atzh .bkdt b{font-size:19px;white-space:nowrap;min-width:80px;text-align:center}html.atz #pane .atzh .bkdt .iconbtn{width:36px;height:38px;border-radius:12px}
 html.atz #pane .atze{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:7px;overflow:hidden;height:40px}
 html.atz #pane .atzn{display:block;font-size:12px;color:var(--tx2);white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;transform:translateY(26px);transition:transform .34s cubic-bezier(.22,.8,.24,1),opacity .2s}
+html.atz #pane .atze .gso{transition:width .3s cubic-bezier(.22,.8,.24,1),opacity .2s,margin .3s}html.atz #pane.atzfold .atze .gso{width:0;margin-left:-7px;opacity:0;pointer-events:none;overflow:hidden}
 html.atz #pane .atzn b{font-size:16px;font-weight:700;color:var(--tx)}
 html.atz #pane.atzfold .atzn{opacity:1;transform:none}
 /* 붙박이 = 접히는 묶음(예배 · 세는 줄 · 찾기) + 초성. 아래로 굴리면 묶음이 머리 뒤로 밀려 올라가고 초성만 남는다 */
@@ -3056,7 +3064,7 @@ html.atz #pane[data-k="batt"] .bkfoot .btn{min-height:50px;padding-top:0;padding
 html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;background:none;box-shadow:none;color:var(--tx2);font-size:13.5px;font-weight:500;opacity:1}
 @media (max-width:374px){html.atz #pane .bkp{font-size:13.5px!important}html.atz #pane .bksvc button{font-size:13px!important}}
 @media (min-width:700px){html.atz #pane :is(.bkgrid,.atzg .bkgrid){grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}html.atz #pane[data-k="batt"] .phead{grid-template-columns:116px minmax(0,1fr) 116px}}
-@media (prefers-reduced-motion:reduce){html.atz #pane :is(.bktop,.atzn){transition:none}}
+@media (prefers-reduced-motion:reduce){html.atz #pane :is(.bktop,.atzn,.atze .gso){transition:none}}
 </style>
 </head>
 <body>
@@ -3104,7 +3112,7 @@ html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1225-4';
+const APP_VERSION = 'v. 26-1225-5';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -9698,9 +9706,8 @@ function mtNote(n) { return `<li class="l${Math.min(Math.max(n.lv || 1, 1), 3)}"
 function mtSrcLine(k, p, type) {
   const at = p ? `<span>${gsAgo(p.at)}</span>` : '', r = MTS.res[k] || {};
   if (isStaff()) return `<div class="msrc"><span>구글 ${type === 'doc' ? '문서' : '시트'}에서</span>${at}</div>`;
-  const f = gsFiles()[k], url = f ? `https://docs.google.com/${type === 'doc' ? 'document' : 'spreadsheets'}/d/${encodeURIComponent(f.id)}/edit` : '';
   const note = r.err ? `<div class="alert warn" style="white-space:pre-line;margin-top:8px">${esc(r.err)}</div>` : r.held ? `<div class="alert warn" style="white-space:pre-line;margin-top:8px">${esc(r.held)}</div><button class="btn ghost" data-act="mtforce" data-id="${k}">그래도 올리기</button>` : '';
-  return `${note}<div class="msrc">${url ? `<a href="${url}" target="_blank" rel="noopener">원본 · 구글 ${type === 'doc' ? '문서' : '시트'} ↗</a>` : '<span></span>'}${at}</div>
+  return `${note}<div class="msrc"><span>구글 ${type === 'doc' ? '문서' : '시트'}에서</span>${at}</div>
     <div class="msrc" style="border:0;padding-top:4px"><button data-act="mtpick" data-id="${k}">다른 파일 고르기</button><button data-act="mtread" data-id="${k}"${MTS.busy ? ' disabled' : ''}>${MTS.busy ? '읽는 중…' : '다시 읽기'}</button></div>`;
 }
 /* ---- 부산 '지금' 화면 (1212-N, HB 12/12 시안 C '타임라인 카드') ----
@@ -10614,10 +10621,10 @@ async function mtPick(k) {
 async function mtReadOne(src, f) {
   const id = encodeURIComponent(f.id);
   if (src.type === 'att') {   // 출석부(1201-A) — 첫 탭(응답) · '명단' · '가정' 세 탭만 한 번에(예배 스텝 탭은 섬김이라 안 읽음)
-    const meta = await gsApi(GS_SH + id + '?fields=' + encodeURIComponent('properties.title,sheets.properties(title,index)'));
+    const meta = await gsApi(GS_SH + id + '?fields=' + encodeURIComponent('properties.title,sheets.properties(title,index,sheetId)'));
     const tabs = (meta.sheets || []).map(x => x.properties || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).map(x => x.title).filter(Boolean);
     const resp = /응답/.test(tabs[0] || '') ? tabs[0] : tabs.find(x => /응답/.test(x)) || tabs[0], ros = tabs.find(x => x.trim() === '명단'), fam = tabs.find(x => x.trim() === '가정');
-    if (!resp) throw new Error('시트에 탭이 없습니다');
+    if (!resp) throw new Error('시트에 탭이 없습니다'); gsoNote(f.id, meta.sheets, resp);
     const list = [resp, ros, fam].filter(Boolean), q = list.map(x => 'ranges=' + encodeURIComponent("'" + x.replace(/'/g, "''") + "'")).join('&');
     const vj = await gsApi(GS_SH + id + '/values:batchGet?' + q + '&valueRenderOption=FORMATTED_VALUE&majorDimension=ROWS');
     const val = x => { const i = x ? list.indexOf(x) : -1; return i >= 0 ? (((vj.valueRanges || [])[i] || {}).values || []) : []; };
@@ -10625,9 +10632,9 @@ async function mtReadOne(src, f) {
     return attModel(r, attReadRoster(val(ros)), attReadFam(val(fam)), (meta.properties && meta.properties.title) || f.name || src.name);
   }
   if (src.type === 'doc') return mtDocModel(await gsApi(MT_DOCS + id + '?includeTabsContent=true'), mtIds());
-  const meta = await gsApi(GS_SH + id + '?fields=' + encodeURIComponent('properties.title,sheets.properties(title,index)'));
+  const meta = await gsApi(GS_SH + id + '?fields=' + encodeURIComponent('properties.title,sheets.properties(title,index,sheetId)'));
   const tabs = (meta.sheets || []).map(x => x.properties || {}).sort((a, b) => (a.index || 0) - (b.index || 0)).map(x => x.title).filter(Boolean);
-  const tab = tabs.find(x => /응답|Responses/i.test(x)) || tabs[0]; if (!tab) return mtSheetModel([], src.kind, '');
+  const tab = tabs.find(x => /응답|Responses/i.test(x)) || tabs[0]; if (!tab) return mtSheetModel([], src.kind, ''); gsoNote(f.id, meta.sheets, tab);
   const v = await gsApi(GS_SH + id + '/values/' + encodeURIComponent("'" + tab.replace(/'/g, "''") + "'") + '?valueRenderOption=FORMATTED_VALUE&majorDimension=ROWS');
   return mtSheetModel(v.values || [], src.kind, (meta.properties && meta.properties.title) || f.name || src.name);
 }
@@ -11446,7 +11453,7 @@ function viewMonth() {
   const foldText = (p) => { const g = groupRole(S.book, p, 'preach', SUN4, pm); return g.length === 1 ? g[0].text : ''; };
   const bar = `<div class="mbar"><button class="vbtn" data-act="views">${VIEWS[mview].name} <span class="muted">▾</span></button>
     ${mview === 'mine' ? `<button class="iconbtn${PREF.mgrid ? ' on' : ''}" data-act="mgrid" aria-pressed="${!!PREF.mgrid}" aria-label="8주 한 장 표로 보기" title="8주 한 장 표"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/></svg></button>` : ''}
-    <span class="spacer"></span>${mview === 'sheet' || mview === 'grid' ? `<button class="txtbtn" data-act="fold">${fold ? '주일설교 펴기' : '주일설교 접기'}</button>` : ''}${GS_VIEWS.includes(mview) || !isOwner() ? '' : '<button class="txtbtn todo" data-act="export" title="나중에 다듬을 기능">내보내기</button>'}${isOwner() ? '<button class="btn todo" style="padding:5px 11px;font-size:13px" data-act="auto" title="나중에 다듬을 기능">자동 배열 제안</button>' : ''}</div>`;
+    <span class="spacer"></span>${mview === 'sheet' || mview === 'grid' ? `<button class="txtbtn" data-act="fold">${fold ? '주일설교 펴기' : '주일설교 접기'}</button>` : ''}${GS_VIEWS.includes(mview) || !isOwner() ? '' : '<button class="txtbtn todo" data-act="export" title="나중에 다듬을 기능">내보내기</button>'}${isOwner() ? '<button class="btn todo" style="padding:5px 11px;font-size:13px" data-act="auto" title="나중에 다듬을 기능">자동 배열 제안</button>' : ''}${GS_VIEWS.includes(mview) ? gsoBtn(PREF.gsm === 'cnt' ? [mview].concat(GS_VIEWS.filter(x => x !== mview)) : [mview], S.ym) : ''}</div>`;
   let body = '';
   if (mview === 'mine') body = bodyMine();
   else if (mview === 'matrix') body = bodyMatrix(lv);
@@ -12521,7 +12528,7 @@ function renderPane() { atInfoClose();
   el.classList.toggle('mpage', S.pane.kind === 'mat');
   el.classList.toggle('bxpage', S.pane.kind === 'batab');   // 부산 출석부 표 · 이름 보기(1213-5)
   el.classList.toggle('npage', S.pane.kind === 'now');   // 부산 '지금' 화면(1212-N)   // 사역 자료 전체 페이지(1130 ⑨-1)
-  el.innerHTML = ({ pick: panePick, visit: paneVisit, mark: paneMark, imp: paneImport, auto: paneAuto, views: paneViews, exp: paneExport, myavail: paneMyAvail, chp: paneChp, ccl: paneCcl, nob: paneNob, nobst: paneNobSt, slotv: paneSlotView, namefmt: paneNameFmt, home: paneHome, mail: paneMail, gsrc: paneGsrc, phones: panePhones, svimp: paneSvImp, svday: paneSvDay, svcfg: paneSvCfg, joins: paneJoins, gsweek: paneGsWeek, gscheck: paneGsCheck, ads: paneAds, spec: paneSpec, bul: paneBul, vapick: paneVaPick, alset: paneAlSet, rpush: paneRpush, mat: paneMat, bell: paneBell, batt: paneBatt, batab: paneBatab, atw: paneAtw, now: paneNow }[S.pane.kind])();
+  el.innerHTML = gsoPut(({ pick: panePick, visit: paneVisit, mark: paneMark, imp: paneImport, auto: paneAuto, views: paneViews, exp: paneExport, myavail: paneMyAvail, chp: paneChp, ccl: paneCcl, nob: paneNob, nobst: paneNobSt, slotv: paneSlotView, namefmt: paneNameFmt, home: paneHome, mail: paneMail, gsrc: paneGsrc, phones: panePhones, svimp: paneSvImp, svday: paneSvDay, svcfg: paneSvCfg, joins: paneJoins, gsweek: paneGsWeek, gscheck: paneGsCheck, ads: paneAds, spec: paneSpec, bul: paneBul, vapick: paneVaPick, alset: paneAlSet, rpush: paneRpush, mat: paneMat, bell: paneBell, batt: paneBatt, batab: paneBatab, atw: paneAtw, now: paneNow }[S.pane.kind])(), S.pane);   // gsoPut = 원본 열기 단추(1225-B)
   bellPaintNew(el);   // 종 알림 카드에서 연 판 — 그 알림에서 바뀐 칸에 'NEW' (1207-R R6b)
   // ⚠️ 광고 판: '더 보기' 단추는 숨긴 채 그려지고 adsFit 이 보인다 — 높이를 다 맞춘 **뒤에** 보던 자리를 되돌린다.
   //   먼저 되돌리면 짧아진 판에 맞춰 scrollTop 이 깎이고, 단추가 나타나며 글이 아래로 밀린다(아이패드 사파리는 자리 고정이 없어 그대로 튐 — HB 11/16 사진 A → B)
@@ -13847,7 +13854,7 @@ function phMenu(el) {
   m.addEventListener('click', e => { if (e.target.closest('a')) setTimeout(phClose, 0); });
 }
 // 바깥을 누르면 닫힘 — 아이폰은 누를 수 없는 곳(글 · 빈 곳)에 click 을 안 보내 pointerdown 으로(HB 11/23 사진: 팝업 밖을 눌러도 안 사라짐)
-document.addEventListener('pointerdown', e => { if ($('#phmenu') && !(e.target.closest && e.target.closest('#phmenu,[data-ph]'))) phClose(); }, true);
+document.addEventListener('pointerdown', e => { if ($('#phmenu') && !(e.target.closest && e.target.closest('#phmenu,[data-ph],[data-act="gso"]'))) phClose(); }, true);
 // 앱 곳곳의 이름(phPaint 가 입힌 .phn) — 줄 전체의 누름(고르기 판 열기 등)보다 먼저 잡아 전화 · 문자 메뉴만
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('span.phn[data-ph]'); if (!t) return; e.preventDefault(); e.stopPropagation(); phMenu(t); }, true);
 /* 이름 누르기를 앱 어디서든 (1123-T T3, HB 11/23 '내 일정 등 모두에서') — 그린 뒤 글자에서 번호 있는 이름을 찾아 감싼다(paintMe 와 같은 결).
@@ -14412,7 +14419,7 @@ async function svRead() {
     if (DEMO) { const demo = yms.slice(0, 2).map(svDemoTab); titles = demo.map(x => x.title); get = async list => list.map(t => demo.find(x => x.title === t)); }   // 다음 달 탭은 아직 없는 모습
     else {
       const id = encodeURIComponent(f.id), q = list => list.map(t => 'ranges=' + encodeURIComponent("'" + t.replace(/'/g, "''") + "'")).join('&');
-      const meta = await gsApi(GS_SH + id + '?fields=' + encodeURIComponent('sheets.properties.title'));
+      const meta = await gsApi(GS_SH + id + '?fields=' + encodeURIComponent('sheets.properties(title,sheetId)')); gsoNote(f.id, meta.sheets);
       titles = (meta.sheets || []).map(x => x.properties && x.properties.title).filter(Boolean);
       get = async list => { const [mj, vj] = await Promise.all([gsApi(GS_SH + id + '?' + q(list) + '&fields=' + encodeURIComponent('sheets(properties.title,merges)')),
         gsApi(GS_SH + id + '/values:batchGet?' + q(list) + '&valueRenderOption=FORMATTED_VALUE&majorDimension=ROWS')]);
@@ -14607,7 +14614,7 @@ function svName(svc) { const s = svSvc(svc); return s ? s.name : svc; }
 function svWhen(c, times) { const t = svMin(c, times); return (dowOf(c.date) === 0 ? '주일 ' : '') + svName(c.svc) + (t < 24 * 60 ? ' · ' + svHm(t) : ''); }
 function viewServe() {
   const src = svWhat(), bsn = src.camp === 'bs', gsrc = bsn ? svGsSrc(src.part) : null;
-  svvLoad(bsn ? [] : svvYms());   // 기다리지 않는다 — 오면 다시 그림(svvPaint). 부산은 설정(예배 시각 — 공용)만
+  if (!bsn) gsoSvLoad(); svvLoad(bsn ? [] : svvYms());   // 기다리지 않는다 — 오면 다시 그림(svvPaint). 부산은 설정(예배 시각 — 공용)만
   const now = svNowT(), cfg = svCfg(), bs = bsn ? gsrc.boards : svvBoards();
   SV_TIMES = cfg.times;
   if (isServe()) { const f = serveMe(svWho(bs)); if (f) S.svme = f.k; }   // 성도: 배치표에서도 내 이름 굵게
@@ -14628,7 +14635,7 @@ function viewServe() {
   const svIc = (p) => `<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
   const tabs = `<div class="svvs"><div class="svseg" role="group" aria-label="보는 방식">${vs.filter(([k]) => k !== 'kt').map(([k, l]) => `<button data-svv="${k}" aria-pressed="${svOn(k)}">${k === 'board' ? l + ' - ' + (svbmOf() === 'date' ? '날짜별' : '예배별') : l}</button>`).join('')}</div>`
     + (vs.some(([k]) => k === 'kt') ? `<button class="svic" data-svv="kt" aria-pressed="${svOn('kt')}" aria-label="카톡 글" title="카톡 글">${svIc('<path d="M4 5h16v11H9l-5 4z"/>')}</button>` : '')
-    + (svCan() && !bsn ? `<button class="svic" data-act="svcfg" aria-label="설정" title="설정">${svIc('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>')}</button>` : '') + `</div>`;
+    + (svCan() && !bsn ? `<button class="svic" data-act="svcfg" aria-label="설정" title="설정">${svIc('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>')}</button>` : '') + gsoBtn(vv === 'kt' && bsn ? GS_SRC.map(x => x.k) : [gsoSv()], (vv === 'board' && svbmOf() === 'date' && S.svdate ? S.svdate : S.svym).slice(0, 7)) + `</div>`;
   const dview = vv === 'board' && svbmOf() === 'date';
   if (dview) svDateFix(bs, src.camp === 'bs');
   const ym = S.svym, bar = vv === 'me' ? '' : dview ? `<div class="svbar"><button class="svnav" data-svdn="-1" aria-label="이전 날짜">‹</button><b class="svmon">${S.svdate ? mdd(S.svdate).replace(/^(\d+)\/(\d+)/, '$1월 $2일') : ym.slice(0, 4) + '년 ' + +ym.slice(5) + '월'}</b><button class="svnav" data-svdn="1" aria-label="다음 날짜">›</button></div>` : `<div class="svbar"><button class="svnav" data-svm="-1" aria-label="지난 달">‹</button><b class="svmon">${ym.slice(0, 4)}년 ${+ym.slice(5)}월</b><button class="svnav" data-svm="1" aria-label="다음 달">›</button></div>`;
@@ -14871,6 +14878,7 @@ function listenGs(owner, own, only) {   // only = 부산 성도가 듣는 표(11
     if (MT_SRC.some(x => x.k === k)) mtPaint(k);   // 사역 자료 사본(1130 ⑨-1)
     if (k === 'attwhy') mtPaint('att');   // 안 오심 사유(1202-2 ④) — 교역자도 듣는다(1204 ②, 읽기만)
     if (k === 'phones' || k === 'bteam' || k === 'bserve') laterRender();   // 표가 오면 맨 위 띠(B3e)도 — 예전엔 다른 갱신을 타야 보였다   // 번호가 오면 이름 누르기를 다시 입힘(글자 칸에 쓰는 중이면 rerender 가 기다림)
+    if (k === 'src') laterRender();   // 고른 파일이 오면 원본 열기 단추도(1225-B)
     seen.add(k); gsSet(); if (own && seen.size === keys.length) { gsAuto(); mtAuto(); }
   }, () => { S.gs[k] = null; seen.add(k); if (k === 'bteam' || k === 'bserve') laterRender(); if (own && seen.size === keys.length) { gsAuto(); mtAuto(); } }));   // 규칙을 아직 안 붙였으면 조용히 — 표가 없는 것으로
   FB.unsubG = () => offs.forEach(f => f());
@@ -14943,7 +14951,7 @@ async function gsReadOne(src, f) {
     const yms = [today.slice(0, 7)].concat(src.k === 'bteam' ? [addMonths(today.slice(0, 7), 1)] : []), demo = yms.map(ym => gsDemo(src.k, ym));
     titles = demo.map(x => x.title); getTabs = async list => list.map(t => demo.find(x => x.title === t));
   } else {
-    const id = encodeURIComponent(f.id), meta = await gsApi(GS_SH + id + '?fields=' + encodeURIComponent('sheets.properties.title'));
+    const id = encodeURIComponent(f.id), meta = await gsApi(GS_SH + id + '?fields=' + encodeURIComponent('sheets.properties(title,sheetId)')); gsoNote(f.id, meta.sheets);
     titles = (meta.sheets || []).map(x => x.properties && x.properties.title).filter(Boolean);
     getTabs = async list => {
       const [mj, vj] = await Promise.all([gsApi(GS_SH + id + '?' + q(list) + '&fields=' + encodeURIComponent('sheets(properties.title,merges)')),
@@ -15093,6 +15101,57 @@ function gsChkSkip(key, on) {
   saveUi({ gsk: gsSkipNorm(on ? cur.filter(k => k !== key).concat(key) : cur.filter(k => k !== key)) }); render(); renderPane();
   if (on) toast('넘겼습니다\n앱이나 시트 값이 바뀌면 다시 알립니다');
 }
+
+/* ---------- 원본 열기 (1225-B, HB 12/25) — 구글 파일에서 온 화면마다 오른쪽 위 작은 단추 ----------
+   "너무 잘 보이지는 않지만 찾기는 어렵지는 않은 일관된 위치" — 판은 닫기(×) 바로 왼쪽, 탭(예배위원 · 월간)은 단추 줄 맨 끝. 어느 판이 어느 파일인지는 gsoOf 한 곳.
+   파일 하나면 바로 열고(구글 시트는 그 달 탭으로), 여럿이 섞인 화면이면 파일 이름 메뉴. 값 한두 줄만 가져다 쓰는 카드(지금 · 주간 · 부산 일정)에는 두지 않는다 — 누르면 열리는 판에 있다.
+   ⛔ HB 만(gsCan) — 파일 id 는 gs/src · sv/src 에만 있고 교역자 · 성도는 규칙이 막는다(미리보기 VA 도 gsFiles 가 빈다). id 를 코드 · 사본 · 화면 글에 적지 말 것.
+   탭 번호(gid)는 시트를 읽을 때 이 기기에만 적어 둔다(GSO_KEY — 탭 이름 → 번호). 모르면 파일만 연다(짐작 ✗). */
+const GSO_KEY = DEMO ? 'rota_demo_gso_v1' : 'rota_gso_v1', GSO_MAIN = '#';
+const GSO_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/></svg>';
+function gsoFile(k) { if (!gsCan()) return null; if (DEMO) return { id: 'demo' }; return k === 'sv' ? svSrcNow() : gsFiles()[k] || null; }
+function gsoInfo(k) { if (k === 'sv') return { name: '월별 예배 위원표', type: 'sheet' }; const m = MT_SRC.find(x => x.k === k); return m ? { name: m.name, type: m.type === 'doc' ? 'doc' : 'sheet' } : { name: (GS_SRC.find(x => x.k === k) || {}).name || '', type: 'sheet' }; }
+function gsoNote(id, sheets, main) {   // 읽을 때 받은 탭 이름 · 번호 → 이 기기에(지금 고른 파일 것만 남김)
+  const m = {}; for (const x of sheets || []) { const p = x && x.properties; if (p && p.title && Number.isInteger(p.sheetId)) { m[p.title] = p.sheetId; if (p.title === main) m[GSO_MAIN] = p.sheetId; } }
+  const o = lsGet(GSO_KEY, {}) || {}, sv = svSrcNow(), keep = new Set(Object.values(gsFiles()).map(f => f && f.id).concat(sv ? sv.id : '', id)), n = { [id]: m };
+  for (const k of Object.keys(o)) if (k !== id && keep.has(k)) n[k] = o[k]; lsSet(GSO_KEY, n); }
+function gsoGid(k, id, ym) { const m = (lsGet(GSO_KEY, {}) || {})[id]; if (!m) return null;
+  const t = k === 'sv' ? (svPickTabs(Object.keys(m), [ym])[0] || {}).title : k === 'bteam' || k === 'bserve' ? (((gsData(k) || {}).tabs || []).find(x => x.ym === ym) || {}).title : GSO_MAIN;
+  return t && Number.isInteger(m[t]) ? m[t] : null; }
+function gsoUrl(id, type, gid) { if (!/^[\w-]{1,120}$/.test(id || '')) return ''; return `https://docs.google.com/${type === 'doc' ? 'document' : 'spreadsheets'}/d/${id}/edit` + (type !== 'doc' && Number.isInteger(gid) ? `?gid=${gid}#gid=${gid}` : ''); }
+function gsoList(keys, ym) { return keys.map(k => { const f = gsoFile(k), i = gsoInfo(k); return f && { k, name: i.name, type: i.type, url: DEMO ? '' : gsoUrl(f.id, i.type, gsoGid(k, f.id, ym)) }; }).filter(x => x && (DEMO || x.url)); }
+// 이 판이 읽은 파일 — { keys, ym }. 없으면 null
+function gsoOf(P) { if (!P) return null; const ym0 = todayYmd().slice(0, 7), A = GS_SRC.map(x => x.k), y = d => String(d || '').slice(0, 7) || ym0;
+  switch (P.kind) {
+    case 'mat': return MT_SRC.some(x => x.k === P.id) && !P.whyEd ? { keys: [P.id], ym: ym0 } : null;   // 안 오심 사유 고치기는 앱 자료
+    case 'batt': case 'batab': return { keys: ['att'], ym: ym0 };
+    case 'gsweek': return P.camp === 'bd' ? { keys: ['sv'], ym: y(P.sun) } : { keys: A, ym: y(P.sun) };
+    case 'gscheck': return { keys: A, ym: ym0 };
+    case 'now': return { keys: ['mtl'].concat(A), ym: ym0 };
+    case 'svday': return { keys: [gsoSv()], ym: y(P.id) };
+    case 'svimp': return { keys: ['sv'], ym: ym0 };
+    case 'gsrc': return { keys: A.concat(MT_SRC.map(x => x.k)), ym: ym0 }; }
+  return null; }
+function gsoSv() { const w = svWhat(); return w.camp === 'bs' ? (w.part === 'tm' ? 'bteam' : 'bserve') : 'sv'; }
+function gsoBtn(keys, ym) { if (!gsCan()) return ''; const L = gsoList(keys, ym); if (!L.length) return '';
+  const one = L.length === 1, lab = one ? `원본 열기 — ${L[0].name} (구글 ${L[0].type === 'doc' ? '문서' : '시트'})` : '원본 열기 — 구글 파일 고르기';
+  return one && L[0].url ? `<a class="gso" href="${L[0].url}" target="_blank" rel="noopener" aria-label="${esc(lab)}" title="${esc(lab)}">${GSO_IC}</a>`
+    : `<button class="gso" data-act="gso" data-gk="${keys.join(',')}" data-gy="${ym}"${one ? '' : ' aria-haspopup="menu"'} aria-label="${esc(lab)}" title="${esc(lab)}">${GSO_IC}</button>`; }
+// 판의 글에 단추를 끼워 넣는다 — 화면에 넣기 **전에**(머리 줄의 닫기 바로 왼쪽). 단추가 없으면 글 그대로
+function gsoPut(h, P) { const o = gsoOf(P), b = o ? gsoBtn(o.keys, o.ym) : ''; if (!b || typeof h !== 'string') return h;
+  return h.replace('<div class="phead', '<div class="phead gsoh').replace('<button class="iconbtn modal-x"', m => b + m); }
+function gsoMenu(el) {
+  const was = $('#phmenu'); phClose(); if (was && was.dataset.gso) return;   // 다시 누르면 닫힘
+  const L = gsoList(el.dataset.gk.split(','), el.dataset.gy), no = () => toast('미리보기에서는\n원본을 열지 않습니다'); if (!L.length) return; if (L.length === 1 && DEMO) return no();
+  const m = document.createElement('div'), r = el.getBoundingClientRect(); m.id = 'phmenu'; m.className = 'phmenu gsomenu'; m.dataset.gso = '1'; m.setAttribute('role', 'menu');
+  m.innerHTML = '<div class="t">원본 열기</div>' + L.map(x => `<a ${x.url ? `href="${x.url}" target="_blank" rel="noopener"` : 'href="#" data-no="1"'} role="menuitem"><svg viewBox="0 0 24 24" aria-hidden="true">${x.type === 'doc' ? VPI.note : VPI.sheet}</svg><span>${esc(x.name)}</span>${GSO_IC.replace('<svg', '<svg class="gsoa"')}</a>`).join('');
+  document.body.append(m); const w = m.offsetWidth, h = m.offsetHeight, vw = document.documentElement.clientWidth; let y = r.bottom + 6; if (y + h > innerHeight - 8) y = Math.max(8, r.top - h - 6);
+  m.style.left = Math.min(Math.max(8, r.right - w), vw - w - 8) + 'px'; m.style.top = y + 'px'; popIn(m, y < r.top ? 'bottom right' : 'top right');
+  m.addEventListener('click', e => { const a = e.target.closest('a'); if (!a) return; if (a.dataset.no) { e.preventDefault(); no(); } setTimeout(phClose, 0); });
+}
+// 분당 배치표의 고른 파일(sv/src, HB 만)은 가져오기 판을 열 때만 읽었다 — 배치표를 볼 때 한 번 읽어 단추를 낸다
+function gsoSvLoad() { if (DEMO || gsoSvLoad.on || !svCan()) return; gsoSvLoad.on = true;
+  svRef('src').get().then(d => { if (d.exists && !SV.src) { SV.src = d.data(); laterRender(); } }, () => { }); }
 
 /* ---------- 구글 자료 보이기 (1121-G G3 · G3b, HB 11/21) — HB 와 교역자 모두(결정 ① 가) ----------
    계정 표(S.gs.bteam · bserve, gsUnpack 꼴)를 **그리기만** 한다. 판단은 rotation-core 의 gsWeek · gsSum · gsMine · gsMonthTeam · gsMonthServe · gsPeople.
@@ -15991,6 +16050,7 @@ document.addEventListener('click', (e) => {
   if (S.pane && S.pane.kind === 'visit' && t.closest('#pane') && visitClick(t, d)) return;
   if (S.pane && S.pane.kind === 'spec' && t.closest('#pane') && specClick(t, d)) return;
   if (S.pane && S.pane.kind === 'rpush' && t.closest('#pane') && rpClick(t, d)) return;   // 내 알림 (1123-B B4)
+  if (d.act === 'gso') return gsoMenu(t);   // 원본 열기 — 파일이 여럿인 화면(1225-B)
   if (d.act === 'rpopen') return rpOpen();
   if (d.act === 'baback') return baBackGo();   // 출석 현황 → 출석 기록 돌아가기 알약(1213-5)
   if (d.act === 'batt' && S.pane && S.pane.kind === 'mat' && S.pane.fromBa) return baBackGo();   // 출석 기록에서 온 현황이면 새 판을 쌓지 않고 있던 판으로
@@ -16490,7 +16550,7 @@ window.PQ = (() => {
 
   /* ── 예배위원: 보는 방식은 아래 막대로(nf.js), 남은 것은 한 줄에 — 갈래 · 카톡 글 · 예배 시간 */
   wrap('viewServe', r => { const vs = q('.svvs', r); if (!vs) return false; const parts = q('.svparts', r), kt = q('.svic[data-svv="kt"]', vs), cfg = svCan(); vs.classList.add('ndold'); if (parts) parts.classList.add('ndold'); if (!parts && !kt && !cfg) return true;
-    const row = el(`<div class="svrow"><div class="svl">${parts ? parts.innerHTML : isServe() ? '' : '<b class="svone">예배위원</b>'}</div></div>`); if (kt) row.append(kt.cloneNode(true)); if (cfg) row.append(el(`<button class="svic" data-act="svcfg" aria-label="예배 시간 설정" title="예배 시간 설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.6 3.4"/></svg></button>`));
+    const row = el(`<div class="svrow"><div class="svl">${parts ? parts.innerHTML : isServe() ? '' : '<b class="svone">예배위원</b>'}</div></div>`); if (kt) row.append(kt.cloneNode(true)); if (cfg) row.append(el(`<button class="svic" data-act="svcfg" aria-label="예배 시간 설정" title="예배 시간 설정"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.2l3.6 3.4"/></svg></button>`)); const so = q('.gso', vs); if (so) row.append(so.cloneNode(true));   // 원본 열기(1225-B)
     (parts || vs).before(row); return true; });
 
   /* ── 날짜 · 달 넘기기: 위쪽(탭 · 단추 · 날짜 줄)은 그대로, 그 아래 내용만 밀려 들어온다 */
