@@ -27,6 +27,23 @@ service cloud.firestore {
           && d().v == 'hb-meet.v1' && d().j is string && d().j.size() <= 400000 && d().at == request.time;
       }
     }
+    // 공유 링크 한 장씩(회의록). 코드를 아는 사람은 열려 있는 동안 그 한 장만 읽는다. 목록은 만든 사람만
+    match /meetShare/{code} {
+      function mine() { return request.auth != null && resource.data.owner == request.auth.uid; }
+      function live() { return resource.data.on == true && (resource.data.exp == null || request.time < resource.data.exp); }
+      function good() {
+        let d = request.resource.data;
+        return request.auth != null && d.owner == request.auth.uid && code.matches('^[A-Za-z0-9]{22}$')
+          && d.keys().hasOnly(['v', 'kind', 'owner', 'mid', 'on', 'exp', 'expk', 'named', 'at', 'upd', 'j']) && d.keys().hasAll(['v', 'kind', 'owner', 'on', 'exp', 'j'])
+          && d.v == 1 && d.kind == 'link' && d.on is bool && (d.exp == null || d.exp is timestamp)
+          && d.mid is string && d.mid.size() <= 40 && d.expk is string && d.expk.size() <= 2 && d.named is bool
+          && d.at is timestamp && (d.upd == null || d.upd is timestamp) && d.j is string && d.j.size() <= 950000;
+      }
+      allow get: if live() || mine();
+      allow list, delete: if mine();
+      allow create: if good();
+      allow update: if mine() && good();
+    }
     // ── 회의록 — 여기까지 ──
   }
 }

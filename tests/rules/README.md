@@ -18,6 +18,7 @@ npx firebase emulators:exec --only firestore,auth --project demo-plaud "node pla
 # 회의록(meet) — 규칙 · 실제 앱 화면을 여러 기기로 (playwright 가 있어야 한다: npm i playwright)
 npx firebase emulators:exec --only firestore --project demo-meet "node meet.test.mjs"
 npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.e2e.mjs"
+npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.share.e2e.mjs"   # 공유 링크: 만든 사람 두 기기 + 로그인 없는 받는 사람
 # 교역자 로테이션 알림 서버(1123-B B4) — 실제 서버 파일(wallet-functions/src/rotapush.js)을 붙여 돌림(먼저 wallet-functions/src 에서 npm install)
 npx firebase emulators:exec --only firestore --project demo-rota "node rotapush.e2e.mjs"
 ```
