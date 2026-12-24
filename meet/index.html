@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1224-5 -->
+<!-- MEET v. 26-1224-6 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1288,7 +1288,7 @@ var MC = (function () {
   const SD_BOX = { b7: 'b7inbox', pray: 'inbox', sim: 'simbox' }, SD_CAP = 50, SD_LOG = 500, SD_BYTES = 6e5;
   function sdRec(x) {
     x = obj(x); if (!x || !/^[\w-]{4,48}$/.test(str(x.id)) || !SD_BOX[x.to] || !str(x.t)) return null; const s = (k, n) => str(x[k]).slice(0, n);
-    return { id: x.id, mid: s('mid', 48), c: s('c', 48), x: s('x', 4000), t: s('t', 200), k: x.k === 'pray' ? 'pray' : 'todo', to: x.to, date: isYmd(x.date) ? x.date : '', box: x.box === 'backburner' ? 'backburner' : x.to === 'sim' ? 'tasks' : '', gid: s('gid', 80), gn: s('gn', 130), at: +x.at || 0, w: +x.w || 0 };
+    return { id: x.id, mid: s('mid', 48), c: s('c', 48), x: s('x', 4000), t: s('t', 200), k: x.k === 'pray' ? 'pray' : 'todo', to: x.to, date: isYmd(x.date) ? x.date : '', box: x.box === 'backburner' ? 'backburner' : x.to === 'sim' ? 'tasks' : '', gid: s('gid', 80), gn: s('gn', 130), wh: s('wh', 48), n: Math.min(99, Math.max(0, x.n | 0)), at: +x.at || 0, w: +x.w || 0 };
   }
   const sdNote = o => Object.assign({ id: o.id, from: 'meet', text: o.t, at: o.at }, o.to === 'b7' ? { date: o.date, sec: '' } : o.to === 'sim' ? { box: o.box } : { gid: o.gid });
   function sdPut(list, log, box, now) {
@@ -1304,7 +1304,14 @@ var MC = (function () {
   const sdHit = (ids, box) => { const s = new Set(); for (const k in box) for (const n of arr(box[k])) if (n && ids.includes(n.id)) s.add(n.id); return s; };
   // 거두기: 아직 쪽지함에 있는 것만. 이미 꺼내 간 것은 그 앱의 것이다
   function sdCut(ids, log, box) { const h = sdHit(ids, box), r = { done: [...h], box: {}, log: null }; if (!h.size) return r; for (const k in box) if (arr(box[k]).some(n => n && h.has(n.id))) r.box[k] = arr(box[k]).filter(n => !(n && h.has(n.id))); r.log = arr(log).filter(o => !(o && h.has(o.id))); return r; }
-  function sdMod(ids, x, t, log, box) { const h = sdHit(ids, box), r = { done: [...h], box: {}, log: null }; if (!h.size) return r; for (const k in box) if (arr(box[k]).some(n => n && h.has(n.id))) r.box[k] = arr(box[k]).map(n => n && h.has(n.id) ? Object.assign({}, n, { text: t }) : n); r.log = arr(log).map(o => o && h.has(o.id) ? Object.assign({}, o, { x, t }) : o); return r; }
+  function sdMod(ids, p, log, box) { const h = sdHit(ids, box), r = { done: [...h], box: {}, log: null }; if (!h.size) return r; for (const k in box) if (arr(box[k]).some(n => n && h.has(n.id))) r.box[k] = arr(box[k]).map(n => n && h.has(n.id) ? Object.assign({}, n, { text: p.t }) : n); r.log = arr(log).map(o => o && h.has(o.id) ? Object.assign({}, o, p) : o); return r; }
+  // 줄마다 보낸 기록을 붙인다. l = 지금 줄 [{id, x, w}] · os = 기록 [{x, wh 담당, n 같은 글 · 같은 담당 가운데 몇째}] · near(옛 글, 지금 글) = 조금 고친 같은 일인가
+  const sdNth = (l, a) => l.filter(b => b.x === a.x && str(b.w) === str(a.w)).indexOf(a);
+  function sdPair(l, os, near) {
+    const M = new Map(l.map(a => [a.id, []])), pick = (c, o) => { const s = c.filter(a => str(a.w) === str(o.wh)); return s[Math.min(o.n | 0, s.length - 1)]; }, give = (a, o) => !!a && !!M.get(a.id).push(o), same = o => l.filter(a => a.x === o.x);
+    let left = arr(os).filter(o => !give(pick(same(o), o), o)); left = left.filter(o => { const c = same(o); return !give(c.find(a => !M.get(a.id).length) || c[0], o); });
+    left.forEach(o => { const c = l.filter(a => near(o.x, a.x) && !M.get(a.id).some(q => q.x === a.x)); give(pick(c, o) || c[0], o); }); return M;
+  }
   // Simple 문서는 읽기만: 할일과 백번에 몇 칸을 쓰고 있나
   function simUsed(json) { let d = null; try { d = JSON.parse(str(json)); } catch (_) {} const n = k => arr(d && d[k]).filter(obj).length; return { tasks: n('tasks'), backburner: n('backburner') }; }
   // 파이어베이스 도구 없이 한 장 읽을 때의 답(REST) → 칸들
@@ -1330,13 +1337,13 @@ var MC = (function () {
   function mainSt(c) { if (MAIN.includes(c.st)) return c.st; const f = arr(c.flags), l = str(c.tm) + str(c.nm); return ['tbd', 'vague', 'etc'].find(k => f.includes(k)) || ['tbd', 'vague', 'etc'].find(k => l.includes(LINE[k])) || 'none'; }
   function tallyOf(cards) { const n = {}; for (const c of arr(cards)) if (c && c.t === 'item') { const k = mainSt(c); n[k] = (n[k] || 0) + 1; } return MAIN.concat('none').filter(k => n[k]).map(k => [k, n[k]]); }
 
-  return { makeSave, mainSt, tallyOf, V, FMT, J_MAX, bytes, HIST_MS, newId, isYmd, ymd, md, nearYmd, kstYmd, fitM, docOf, normDoc, cardUi, cardDoc, canon, same, mergeText, mergeCard, merge3, histOf, makeEngine, draftOf, lenLabel, dueOf, parseDraft, mdSections, matchMeet, staffOf, snapNorm, snapPack, shareOf, teamOf, replyOf, useMerge, SD_BOX, SD_CAP, sdRec, sdPut, sdCut, sdMod, simUsed, restVals };
+  return { makeSave, mainSt, tallyOf, V, FMT, J_MAX, bytes, HIST_MS, newId, isYmd, ymd, md, nearYmd, kstYmd, fitM, docOf, normDoc, cardUi, cardDoc, canon, same, mergeText, mergeCard, merge3, histOf, makeEngine, draftOf, lenLabel, dueOf, parseDraft, mdSections, matchMeet, staffOf, snapNorm, snapPack, shareOf, teamOf, replyOf, useMerge, SD_BOX, SD_CAP, sdRec, sdPut, sdCut, sdMod, sdNth, sdPair, simUsed, restVals };
 })();
 </script>
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1224-5";
+const APP_VERSION = "v. 26-1224-6";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -2705,12 +2712,7 @@ function srcOf(c) {
 }
 const srcAll = m => m.cards.flatMap(srcOf), srcBy = id => { const [m, c] = findCard(id.split('|')[0]); return [m, c, c && srcOf(c).find(a => a.id === id)]; };
 // 줄마다 보낸 기록. 보낸 뒤에 글을 조금 고쳤어도 같은 일로 알아본다(할 일 번호와 같은 잣대)
-function sdMap(c) {
-  const l = srcOf(c), os = outOf(c), M = new Map(l.map(a => [a.id, []])), left = [];
-  os.forEach(o => { const a = l.find(a => a.x === o.x); a ? M.get(a.id).push(o) : left.push(o); });
-  left.forEach(o => { const t = toks(o.x), a = t.length && l.find(a => t.filter(w => hit(w, a.x)).length >= Math.ceil(t.length / 2) && !os.some(q => q.x === a.x)); if (a) M.get(a.id).push(o); });
-  return M;
-}
+const sdNear = (o, x) => { const t = toks(o); return !!t.length && t.filter(w => hit(w, x)).length >= Math.ceil(t.length / 2); }, sdMap = (c, os = outOf(c)) => MC.sdPair(srcOf(c), os, sdNear);
 const recs = a => sdMap(a.c).get(a.id) || [];
 const dLab = d => d === MC.ymd(TODAY) ? '오늘' : d === addDays(1) ? '내일' : dshow(d);
 const whr = f => f.to === 'b7' ? `BLOCK7 ${dLab(f.date)}` : f.to === 'sim' ? `Simple ${BXN[f.box]}` : `기도앱${f.gn || grpN(f.gid) ? ' ' + (f.gn || grpN(f.gid)) : ''}`;
@@ -2792,7 +2794,7 @@ const sdBare = o => { const r = Object.assign({}, o); for (const k of ['go', 'p'
 function sdKeep(put, del = []) { if (T0 || !A.uid) return; IDB.mix(sdKey(A.uid), old => { const o = Object.assign({}, old); put.forEach(r => { o[r.id] = sdBare(r); }); del.forEach(i => { delete o[i]; }); return o; }).then(() => put.forEach(r => { r.sv = true; }), () => {}); }
 function sdMake() { if (T0) return; const s = new Set(A.outS.map(o => o.id)), dup = A.outL.filter(o => s.has(o.id)); if (dup.length) { A.outL = A.outL.filter(o => !s.has(o.id)); sdKeep([], dup.map(o => o.id)); } A.out = A.outS.concat(A.outL); }
 function sdSend(l) {   // l = [[줄, 보낼 모양]]
-  const m = meeting(), at = NOW(), n = l.map(([a, f], i) => ({id:MC.newId('o'), mid:m.id, c:a.c.id, x:a.x, t:f.t.replace(/\s+/g, ' ').trim(), k:a.k, to:f.to, date:f.to === 'b7' ? f.date : '', box:f.to === 'sim' ? f.box : '', gid:f.to === 'pray' ? f.gid : '', gn:f.to === 'pray' ? grpN(f.gid) : '', at:at + (f.to === 'pray' ? l.length - i : i), st:'hold'}));   // 기도앱은 온 차례대로 맨 위에 쌓으므로 거꾸로
+  const m = meeting(), at = NOW(), n = l.map(([a, f], i) => ({id:MC.newId('o'), mid:m.id, c:a.c.id, x:a.x, wh:a.w || '', n:MC.sdNth(srcOf(a.c), srcOf(a.c).find(b => b.id === a.id)), t:f.t.replace(/\s+/g, ' ').trim(), k:a.k, to:f.to, date:f.to === 'b7' ? f.date : '', box:f.to === 'sim' ? f.box : '', gid:f.to === 'pray' ? f.gid : '', gn:f.to === 'pray' ? grpN(f.gid) : '', at:at + (f.to === 'pray' ? l.length - i : i), st:'hold'}));   // 기도앱은 온 차례대로 맨 위에 쌓으므로 거꾸로
   n.forEach(o => { if (o.gid) A.lastG = o.gid; }); if (T0) A.out = OUT().concat(n); else { A.outL = A.outL.concat(n); sdKeep(n); sdMake(); } const ids = n.map(o => o.id), T = setTimeout(() => { sdT.delete(ids[0]); sdOut(ids); }, SDWAIT); sdT.set(ids[0], [T, ids]);
   render(); sdFly(n); toast(n.length > 1 ? `${n.length}개를 보내요` : `${whr(n[0])}${ro(whr(n[0]))} 보내요`, ['취소', () => { if (sdT.has(ids[0])) { clearTimeout(T); sdT.delete(ids[0]); } sdUndo(ids); }]);
 }
@@ -2820,7 +2822,7 @@ const sdTx = (tos, f) => A.fb && A.fb.auth.currentUser ? rTx(async t => { const 
   const r = f(it(sn[0]), box); if (r.log) t.set(sdRef('meetout'), {v:1, items:r.log, at:A.fb.fv.serverTimestamp()}); for (const k in r.box) t.set(sdRef(MC.SD_BOX[k]), {items:r.box[k]}, {merge:true}); return r; }) : Promise.reject({code:'unavailable'});
 const sdPut = l => sdTx(l.map(o => o.to), (log, box) => MC.sdPut(l, log, box, Date.now()));
 // 다시 고를 수 있게
-const sdAgain = l => { if (S.sd && S.sd.mid === S.mid) srcAll(meeting()).forEach(a => { if (l.some(o => o.c === a.c.id && o.x === a.x)) S.sd.on.add(a.id); }); };
+const sdAgain = l => { if (S.sd && S.sd.mid === S.mid) meeting().cards.forEach(c => { const os = l.filter(o => o.c === c.id); if (os.length) sdMap(c, os).forEach((r, id) => { if (r.some(o => o.x === srcBy(id)[2].x)) S.sd.on.add(id); }); }); };
 function sdDrop(ids) { const l = OUT().filter(o => ids.includes(o.id)); if (!l.length) return; if (T0) A.out = OUT().filter(o => !l.includes(o)); else { A.outL = A.outL.filter(o => !l.includes(o)); sdKeep([], ids); sdMake(); } sdAgain(l); redrawSd(); toast(l.length > 1 ? `${l.length}개를 보내지 않았어요` : '보내지 않았어요'); }
 async function sdUndo(ids) {
   const uid = A.uid; if (!T0) await Promise.all(A.outL.filter(o => ids.includes(o.id) && o.go).map(o => o.p)); if (A.uid !== uid) return; const loc = T0 ? ids : ids.filter(i => A.outL.some(o => o.id === i)), l = T0 ? [] : A.outS.filter(o => ids.includes(o.id)); if (loc.length) sdDrop(loc); if (!l.length) return;
@@ -2828,9 +2830,9 @@ async function sdUndo(ids) {
   catch (e) { if (A.uid === uid) toast('거두지 못했어요\n' + (stOf(e) === 'off' ? '인터넷 연결을 확인해 주세요' : '잠시 뒤 다시 해 주세요')); }
 }
 // 아직 쪽지함에 있는 것은 두 개가 되지 않게 글만 바꿔 넣는다
-async function sdSwapTo(l, x, t) {
-  const say = () => { sdMake(); saveSoon(); redrawSd(); }, put = o => { o.x = x; o.t = t; }, uid = A.uid, loc = l.filter(o => T0 || A.outL.includes(o) && !o.go), sv = l.filter(o => !loc.includes(o)); loc.forEach(put); if (loc.length) sdKeep(loc); if (!sv.length) { say(); toast('고친 글로 바꿨어요'); return; }
-  try { const r = await sdTx(sv.map(o => o.to), (log, box) => MC.sdMod(sv.map(o => o.id), x, t, log, box)); if (A.uid !== uid) return; const k = sv.find(o => !r.done.includes(o.id)); sv.filter(o => r.done.includes(o.id)).forEach(put); say(); toast(k ? `이미 ${APN[k.to]}에 들어갔어요\n${APN[k.to]}에서 고쳐 주세요` : '고친 글로 바꿨어요'); }
+async function sdSwapTo(l, p) {
+  const say = () => { sdMake(); saveSoon(); redrawSd(); }, put = o => { Object.assign(o, p); }, uid = A.uid, loc = l.filter(o => T0 || A.outL.includes(o) && !o.go), sv = l.filter(o => !loc.includes(o)); loc.forEach(put); if (loc.length) sdKeep(loc); if (!sv.length) { say(); toast('고친 글로 바꿨어요'); return; }
+  try { const r = await sdTx(sv.map(o => o.to), (log, box) => MC.sdMod(sv.map(o => o.id), p, log, box)); if (A.uid !== uid) return; const k = sv.find(o => !r.done.includes(o.id)); sv.filter(o => r.done.includes(o.id)).forEach(put); say(); toast(k ? `이미 ${APN[k.to]}에 들어갔어요\n${APN[k.to]}에서 고쳐 주세요` : '고친 글로 바꿨어요'); }
   catch (e) { if (A.uid === uid) { say(); toast('글을 바꾸지 못했어요\n' + (stOf(e) === 'off' ? '인터넷 연결을 확인해 주세요' : '잠시 뒤 다시 해 주세요')); } }
 }
 // 쪽지함에 남아 있나 → wait · 없으면 받는 앱이 꺼내 간 것 → in. 기록과 쪽지함은 따로 오므로 막 보낸 것은 한 번 더 본다
@@ -4256,7 +4258,7 @@ const ACT = {
   sdGoAll() { const m = meeting(), l = sdPicked(m).map(a => [a, fOf(a)]); if (l.length && !overS(m).length && l.every(([, f]) => f.to !== 'pray' || f.gid)) { sdSend(l); main.scrollTop = 0; } },
   sdBack(e) { S.sheet = null; renderLayer(); sdUndo([e.dataset.id]); }, async sdRetry(e) { const id = e.dataset.id; S.sheet = null; renderLayer(); await sdOut([id]); if (OUT().some(o => o.id === id && !bad(o))) toast('다시 보냈어요'); },
   sdOpen(e) { const o = OUT().find(o => o.id === e.dataset.id); S.sheet = null; renderLayer(); if (o) window.open(APU[o.to], '_blank', 'noopener'); },
-  sdSwap(e) { const [m, , a] = srcBy(e.dataset.id); if (!a) return; const l = recs(a).filter(o => o.x !== a.x && o.st !== 'in'); S.sheet = null; renderLayer(); if (l.length) sdSwapTo(l, a.x, dflt(m, a).t); },
+  sdSwap(e) { const [m, , a] = srcBy(e.dataset.id); if (!a) return; const l = recs(a).filter(o => o.x !== a.x && o.st !== 'in'); S.sheet = null; renderLayer(); if (l.length) { const q = srcOf(a.c); sdSwapTo(l, {x:a.x, t:dflt(m, a).t, wh:a.w || '', n:MC.sdNth(q, q.find(b => b.id === a.id))}); } },
   close() {
     const sh = S.sheet, m = meeting(); S.fEd = null;
     if (sh && sh.kind === 'new' && bufOn('new')) {   // 새 안건을 쓰다가 닫아도 글은 남는다
