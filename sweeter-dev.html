@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BLOCK7  v. 26-1224-5  [SWEETER DEV — no Firebase]  -->
+<!-- BLOCK7  v. 26-1225-5  [SWEETER DEV — no Firebase]  -->
 <html lang="ko" data-product="sweeter">
 <head>
 <meta charset="UTF-8">
@@ -1131,7 +1131,7 @@ body.vb-on:not(.lay-multi) .gnb-rp-dots{display:flex;gap:2.5px;position:absolute
    삼각형은 모서리를 둥글린 도형 하나(12×14 칸) — 칸 안에서 오른쪽으로 0.6 치우쳐 있어 무게중심이 가운데로 보인다.
    크기는 그 줄 굵은 한글 높이에 맞춘다: 시안(17px 글)에서 12×14 → em 으로 두어 글자 크기를 따라간다.
    색은 태그와 같은 강조색 — 회색 글 사이에서 '누르는 것'으로 읽힌다. 보이는 칸은 작고 누르는 자리는 44×44.
-   지금 화면의 구간이 도크에 열려 있으면 삼각형이 펼친 책으로 바뀌고 점이 책에서 피어오른다(멈추면 점도 멈춤). */
+   지금 화면의 구간이 도크에 열려 있으면 삼각형이 펼친 책으로 바뀌고 점이 책에서 피어오르며 가끔 책장이 넘어간다(멈추면 점 · 책장도 멈춤). */
 .vf-catrow{display:flex;align-items:center;max-width:100%;margin-bottom:5px;}
 .vf-catrow #vfCat{margin-bottom:0;min-width:0;}
 .vf-tsbtn{position:relative;flex:none;display:flex;align-items:center;align-self:center;height:1.3em;margin-left:.6em;
@@ -1142,22 +1142,25 @@ body.vb-on:not(.lay-multi) .gnb-rp-dots{display:flex;gap:2.5px;position:absolute
 .vf-tsico{position:relative;display:grid;place-items:center;width:.706em;height:.824em;}
 .vf-tstri{display:block;width:100%;height:100%;fill:currentColor;transition:transform .12s;}
 .vf-tsbtn:active .vf-tstri{transform:scale(.86);}
-/* 재생 중 = 펼친 책에서 점이 위로 올라가며 작아지고 사라진다 (v26-1224-5, HB — 예전 이퀄라이저 막대 셋을 바꿈).
-   책과 점은 한 색(currentColor). 칸(.vf-tsico)은 그대로 두고 책만 그 위에 겹쳐 그린다 — 줄 높이 · 자리가 안 바뀐다.
-   책은 칸 아래쪽에 앉고 점은 칸 위로 넘쳐 올라간다(overflow visible). */
-.vf-tsbook{display:none;position:absolute;left:50%;bottom:.1em;width:1.2em;height:1.44em;overflow:visible;
-  transform:translateX(-50%);transform-origin:50% 100%;transition:transform .12s;}
-.vf-tsbtn:active .vf-tsbook{transform:translateX(-50%) scale(.86);}
-.vf-tsbook path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;}
-.vf-tsbook circle{fill:currentColor;opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:vfTsUpC 2s cubic-bezier(.3,.1,.6,1) infinite;}
-.vf-tsbook circle:nth-of-type(1){animation-name:vfTsUpL;animation-delay:0s}
-.vf-tsbook circle:nth-of-type(2){animation-delay:-.4s}
-.vf-tsbook circle:nth-of-type(3){animation-name:vfTsUpR;animation-delay:-.8s}
-.vf-tsbook circle:nth-of-type(4){animation-name:vfTsUpR;animation-delay:-1.2s}
-.vf-tsbook circle:nth-of-type(5){animation-name:vfTsUpL;animation-delay:-1.6s}
-@keyframes vfTsUpC{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(0,-12px) scale(.25)}}
-@keyframes vfTsUpL{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(-1.5px,-11px) scale(.25)}}
-@keyframes vfTsUpR{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(1.5px,-11px) scale(.25)}}
+/* 재생 중 = 펼친 책에서 점이 위로 올라가며 사라지고, 4초에 한 번 오른쪽 책장이 왼쪽으로 넘어간다
+   (v26-1225-5, HB 승인 시안 C2 — v26-1224-5 의 납작한 책을 세로로 긴 구성으로 바꿈. 시안 코드 그대로 옮김).
+   상자 24×34 칸(이 줄 15px 글에서 약 26×37px) · 책 x 5~19 · y 21~29 · 굽음 1.6 · 아래 두께선 없음.
+   점 다섯은 책 가운데 높이(y 25)에서 나와 22 칸 올라가며 사라진다(2초). 책 · 점 · 책장은 한 색(currentColor).
+   칸(.vf-tsico)은 그대로 두고 책을 그 위에 겹쳐 그린다 — 책 가운데가 ▶ 자리(줄 가운데)에 온다. 줄 높이 · 자리가 안 바뀐다.
+   그림은 누름을 받지 않는다(점이 44px 밖으로 넘쳐도 누르는 자리는 ::before 44×44 그대로).
+   책장은 선 굵기가 변하지 않게 크기 변형이 아니라 경로를 움직여 그린다(_vfTsFlip). 면은 전체화면 배경 첫 색으로 채워 뒤 선을 가린다. */
+.vf-tsbook{display:none;position:absolute;left:50%;top:50%;width:1.734em;height:2.456em;overflow:visible;pointer-events:none;
+  transform:translate(-50%,-75.6%);transform-origin:50% 75.6%;transition:transform .12s;}
+.vf-tsbtn:active .vf-tsbook{transform:translate(-50%,-75.6%) scale(.86);}
+.vf-tsbook .vf-tsbk{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;}
+.vf-tsbook .vf-tspage{fill:var(--vf-bg1,var(--bg));stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;opacity:0;}
+.vf-tsbook circle{fill:currentColor;transform-box:fill-box;transform-origin:center;animation:vfTsRise 2s linear infinite both;}
+@keyframes vfTsRise{
+  0%{opacity:0;transform:translate(0,0) scale(.5)}
+  18%{opacity:1;transform:translate(calc(var(--dx) * .18),calc(var(--h) * -.18)) scale(1)}
+  60%{opacity:.75}
+  100%{opacity:0;transform:translate(var(--dx),calc(var(--h) * -1)) scale(.4)}
+}
 .vf-tsbtn.on .vf-tsbook{display:block}
 .vf-tsbtn.on .vf-tstri{display:none}
 #verseFull:not(.vf-playing) .vf-tsbook circle{animation-play-state:paused}
@@ -1208,7 +1211,7 @@ body.vb-on:not(.lay-multi) .gnb-rp-dots{display:flex;gap:2.5px;position:absolute
 #verseFull.vf-has-player .vf-nav-d{bottom:var(--vf-dock,0px);}
 /* 영상이 펼쳐진 동안은 태그 그림을 감춰 본문 자리를 지킨다 (시안의 선 그림 접기 — 자리는 그대로라 visibility) */
 #verseFull.vf-has-player:not(.vf-dock-folded) .vf-art{visibility:hidden;}
-@media (prefers-reduced-motion:reduce){.vfp-mini{animation:none;transition:none}.vfp-screen{transition:none}.vf-tsbook circle{animation:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.vfp-mini{animation:none;transition:none}.vfp-screen{transition:none}.vf-tsbook circle{animation-play-state:paused}.vf-tsbook .vf-tspage{display:none}}
 /* 우측 세로 액션 스택 */
 .vf-actions{
   display:flex;flex-direction:column;gap:13px;align-items:center;
@@ -7277,7 +7280,7 @@ if(DEV_MODE){
 // ═══════════════════════════════════════════════════════════
 // Format: v. YY-MMDD-N  (기준년도-기준날짜-그날의 배포번호)
 // Update this one line with every deploy to GitHub Pages.
-const APP_VERSION = "v. 26-1224-5";
+const APP_VERSION = "v. 26-1225-5";
 
 // 제품마다 따로 가져가야 하는 설정. **여기 없는 것은 두 제품이 공유한다.**
 // ⚠️ 공유가 명백히 틀린 것만 넣는다. 목록이 길어질수록 "한쪽에서 바꿨는데
@@ -9565,7 +9568,7 @@ try{
            #vfCat 의 글자(textContent)는 공유 이미지·시트 열기가 그대로 쓴다. -->
       <div class="vf-catrow">
         <div id="vfCat" onclick="vfCatTap()"></div>
-        <button class="vf-tsbtn" id="vfTsBtn" type="button" hidden onclick="event.stopPropagation();_vfpGo()"><span class="vf-tsico"><svg class="vf-tstri" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L2.7.9a.8.8 0 0 0-1.2.7z"/></svg><svg class="vf-tsbook" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 16.2C8.4 15 6 14.6 2 14.8v6.8c4-.2 6.4.2 8 1.4 1.6-1.2 4-1.6 8-1.4v-6.8c-4-.2-6.4.2-8 1.4zM10 16.2V23"/><circle cx="6.5" cy="13.6" r="1.1"/><circle cx="10" cy="13" r="1.2"/><circle cx="13.5" cy="13.6" r="1.1"/><circle cx="8.2" cy="13.8" r=".9"/><circle cx="11.8" cy="13.8" r=".9"/></svg></span></button>
+        <button class="vf-tsbtn" id="vfTsBtn" type="button" hidden onclick="event.stopPropagation();_vfpGo()"><span class="vf-tsico"><svg class="vf-tstri" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L2.7.9a.8.8 0 0 0-1.2.7z"/></svg><svg class="vf-tsbook" viewBox="0 0 24 34" aria-hidden="true"><path class="vf-tsbk" d="M12 22.6 Q8.5 20.6 5 21 L5 29 Q8.5 28.6 12 30.6 Q15.5 28.6 19 29 L19 21 Q15.5 20.6 12 22.6 Z M12 22.6 L12 30.6"/><path class="vf-tspage" data-cx="12" data-x1="19" data-yt="21" data-yb="29" data-k="1.6" d=""/><circle cx="8" cy="25" r="1.35" style="--h:22px;--dx:-1.2px;animation-delay:0s"/><circle cx="10" cy="25" r="1.35" style="--h:22px;--dx:-.5px;animation-delay:-1.2s"/><circle cx="12" cy="25" r="1.35" style="--h:22px;--dx:.2px;animation-delay:-.4s"/><circle cx="14" cy="25" r="1.35" style="--h:22px;--dx:.6px;animation-delay:-1.6s"/><circle cx="16" cy="25" r="1.35" style="--h:22px;--dx:1.2px;animation-delay:-.8s"/></svg></span></button>
       </div>
       <div id="vfTopic" onclick="_vgOpenFromReels('topic')"></div>
       <div id="vfTag"></div>
@@ -23334,6 +23337,50 @@ function _vfpSyncOn(){
   const b=_vfpEl('vfTsBtn');if(!b)return;
   const on=!b.hidden&&_vfpOpen()&&_VFP.curKey===_vfpKey(_vfCurrentVerse());
   b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+  _vfTsFlip();
+}
+// 재생 중 책장 넘김 (v26-1225-5, HB 승인 시안 C2 — 시안의 drawPage · tick 그대로).
+// 선 굵기가 변하지 않게 크기 변형(scaleX)이 아니라 경로 자체를 움직이고, 면은 배경색(CSS .vf-tspage)으로 채워 뒤 선을 가린다.
+// 도는 때는 ▶ 가 책일 때(.on) + 도크가 재생 중(#verseFull.vf-playing)일 때뿐 — 멈추면 점과 같이 그 모양 그대로 선다.
+// 4초 주기 시계는 도는 동안만 흐른다(멈춘 시간 · 화면 밖 시간은 세지 않음). 움직임 줄이기면 돌리지 않는다(CSS 가 책장을 숨김).
+const _VFT={raf:0,ms:0,last:0};
+function _vfTsDrawPage(el,t){
+  const f=n=>+n.toFixed(2);
+  const cx=+el.dataset.cx,x1=+el.dataset.x1,yt=+el.dataset.yt,yb=+el.dataset.yb,k=+el.dataset.k,c=k*.25;
+  const ex=cx+(x1-cx)*Math.cos(Math.PI*t);        // 오른쪽 끝 → 왼쪽 끝
+  const mx=(cx+ex)/2,lift=Math.sin(Math.PI*t)*1.6;  // 중간에서 살짝 들림
+  el.setAttribute('d',
+    'M'+cx+' '+f(yt+k)+
+    ' Q'+f(mx)+' '+f(yt-c-lift)+' '+f(ex)+' '+f(yt-lift)+
+    ' L'+f(ex)+' '+f(yb-lift)+
+    ' Q'+f(mx)+' '+f(yb-c-lift)+' '+cx+' '+f(yb+k)+' Z');
+}
+function _vfTsPaint(el,ms){
+  const cycle=(ms%4000)/4000;
+  if(cycle<.55||cycle>.95){el.style.opacity=0;return;}
+  let t=(cycle-.55)/.4;
+  t=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  el.style.opacity=1;
+  _vfTsDrawPage(el,t);
+}
+function _vfTsRun(){
+  const b=_vfpEl('vfTsBtn'),f=_vfpEl('verseFull');
+  if(!b||b.hidden||!b.classList.contains('on')||!f||!f.classList.contains('vf-playing'))return false;
+  return !(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+function _vfTsFlip(){
+  if(_VFT.raf||!_vfTsRun())return;
+  _VFT.last=0;
+  const step=now=>{
+    _VFT.raf=0;
+    if(!_vfTsRun())return;                       // 멈춤 · 꺼짐 — 그 모양 그대로 선다
+    const el=_vfpEl('vfTsBtn').querySelector('.vf-tspage');if(!el)return;
+    if(_VFT.last)_VFT.ms+=Math.min(now-_VFT.last,100);   // 화면 밖에 있다 돌아와도 건너뛰지 않게
+    _VFT.last=now;
+    _vfTsPaint(el,_VFT.ms);
+    _VFT.raf=requestAnimationFrame(step);
+  };
+  _VFT.raf=requestAnimationFrame(step);
 }
 function _vfpLoadAPI(){
   if(window.YT&&YT.Player)return Promise.resolve();
@@ -23372,6 +23419,7 @@ function _vfpSetPlaying(on){
   const d=_vfpEl('vfDock'),f=_vfpEl('verseFull'),b=_vfpEl('vfpPP');
   if(d)d.classList.toggle('is-playing',on);if(f)f.classList.toggle('vf-playing',on);
   if(b)b.setAttribute('aria-label',on?'일시정지':'재생');
+  _vfTsFlip();   // 다시 틀면 책장도 이어서 (멈추면 다음 그림에서 스스로 선다)
 }
 // 다른 영상으로 바뀌면 옛 플레이어를 버리고 새로 만든다
 function _vfpUseVideo(id){
