@@ -7,6 +7,6 @@ self.addEventListener('fetch', e => {
   const keep = r => { if (r && (r.ok || r.type === 'opaque')) { const cp = r.clone(); caches.open(C).then(c => c.put(u.search ? u.origin + u.pathname : e.request, cp)).catch(() => {}); } return r; };
   // 파이어베이스 도구는 주소에 판 번호가 있어 바뀌지 않는다: 한 번 받은 것을 쓴다 (인터넷 없이도 로그인이 풀리지 않게)
   if (e.request.url.startsWith(LIB)) { e.respondWith(caches.match(e.request).then(m => m || fetch(e.request).then(keep))); return; }
-  if (u.origin !== location.origin || !u.pathname.includes('/meet/')) return;
+  if (u.origin !== location.origin || !u.pathname.includes('/meet/') || u.pathname.includes('/meet/s/')) return;   // 공유 링크 문(s/)은 저장하지도, 앱으로 대신 열지도 않는다
   e.respondWith(fetch(e.request).then(keep).catch(() => caches.match(e.request, {ignoreSearch:true}).then(m => m || caches.match('index.html'))));
 });
