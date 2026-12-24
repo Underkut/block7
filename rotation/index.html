@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1224-3 — 부산 지금 타임라인은 토·주일만 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1224-4 — 안쪽 화면(부산 일정 입력 판 · 사역 자료 · 예배위원 · 교역자 · 알림과 설정)까지 새 디자인 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2629,6 +2629,388 @@ html.nds .h>.wfc{margin-left:auto}@media (max-width:480px){html.ndw .card.wf>.h 
 /* 앱에 있던 같은 이름(.hl 잠깐 비추기 · .bl 점 줄 · .nw 줄)의 모양이 딸려 오지 않게 — 실제 앱에서만 드러난 것(26-1224-2) */
 #nfdock .hl,.mpic .hl{animation:none!important}#nfwk .bl{padding:0}#nfwk .bl::before{content:none}html.nds .wsw.nw{border:0}
 </style>
+<style id="in-css">
+/* ══ 안쪽 화면 새 디자인 층 (시안 v1224) ══
+   바탕 < 종이(카드) < 눌린 칸(쓰는 자리 · 고르는 자리). 선 대신 밝기와 그림자로 나눈다 — 위 탭들과 같은 말.
+   글 · 차례 · 색의 뜻 · 누름은 앱 그대로. html.ndi 를 떼면 지금 앱 모습. */
+html.nds.ndi{--sunk:color-mix(in srgb,var(--tx) 4.6%,var(--paper));--sunk2:color-mix(in srgb,var(--tx) 7.5%,var(--paper));--rim:color-mix(in srgb,var(--tx) 11%,transparent);--thumb:var(--paper);--ie:cubic-bezier(.33,.62,.08,1)}
+html.nds.ndi[data-theme="dark"]{--thumb:color-mix(in srgb,var(--tx) 20%,var(--paper));--rim:color-mix(in srgb,var(--tx) 14%,transparent)}
+@media (prefers-color-scheme:dark){html.nds.ndi:not([data-theme="light"]){--thumb:color-mix(in srgb,var(--tx) 20%,var(--paper));--rim:color-mix(in srgb,var(--tx) 14%,transparent)}}
+.inkn>.inink{display:block}.indash{display:none}html:not(.ndi) .indash{display:inline;font-style:normal}
+
+/* ── 판 껍데기 */
+html.ndi #pane{background:var(--bg);border-radius:28px 28px 0 0}
+html.ndi #pane:not(.npage){padding-left:max(14px,env(safe-area-inset-left));padding-right:max(14px,env(safe-area-inset-right))}
+html.ndi #pane .phead{z-index:6;margin:0 -14px;padding:24px 14px 12px;background:var(--bg);transition:box-shadow .3s var(--ie)}
+html.ndi #pane.insc .phead{box-shadow:0 1px 0 var(--hair),0 14px 22px -20px rgba(16,20,28,.5)}
+html.ndi #pane:not(.npage) .phead::before{content:"";position:absolute;left:50%;top:9px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:color-mix(in srgb,var(--tx) 17%,transparent)}
+html.ndi #pane .phead b{font-size:19px;font-weight:700;letter-spacing:-.025em;line-height:1.3}
+html.ndi #pane .phead .sub{font-size:13.5px;letter-spacing:-.005em;margin-top:3px;color:var(--tx2)}
+html.ndi #pane .inic{display:inline-block;vertical-align:-7px;width:28px;height:28px;margin:0 9px 0 0;padding:5px;box-sizing:border-box;border-radius:9px;background:color-mix(in srgb,var(--kt) 15%,var(--paper));color:var(--kt)}
+html.ndi #pane .inic svg{display:block;width:18px;height:18px;--c:var(--kt);stroke-width:1.9}
+html.ndi #pane .phead .modal-x{width:36px;height:36px;border-radius:50%;background:color-mix(in srgb,var(--tx) 6%,transparent);color:var(--tx)}
+html.ndi #pane .phead .modal-x svg{width:16px;height:16px}
+html.ndi #pane .phead>.iconbtn:first-child{font-size:24px;border-radius:50%;background:color-mix(in srgb,var(--tx) 6%,transparent);height:36px;width:36px;padding-bottom:3px}
+html.ndi #pane .phead .ktbtn{border:0;min-height:36px;padding:0 15px;font-weight:600;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}
+html.ndi #pane .pbody{gap:14px;padding:4px 0 8px}
+html.ndi #pane .pfoot{margin:10px -14px 0;padding:22px 14px 4px;background:linear-gradient(transparent,var(--bg) 24px)}
+html.ndi #pane .pfoot .btn{padding:0;min-height:54px;border-radius:17px;font-size:17px;font-weight:700;letter-spacing:-.01em;box-shadow:0 12px 24px -14px color-mix(in srgb,var(--tx) 80%,transparent)}
+
+/* ── 종이 */
+html.ndi #pane :is(.incard,.inlist:not(.incard .inlist)){background:var(--paper);border-radius:20px;box-shadow:var(--sh),0 0 0 1px var(--hair);padding:17px 18px 19px;display:grid;gap:18px;min-width:0}
+html.ndi #pane .incard>*{min-width:0}
+html.ndi #pane .field{gap:10px}
+/* 이름표 — 이름은 굵게, 설명은 그 아래 한 줄로 옅게 */
+html.ndi :is(#pane,.ped) :is(.flabel,.field>label){font-size:13px;line-height:1.45;color:var(--tx2)}
+html.ndi :is(#pane,.ped) .inl1{font-size:15.5px;font-weight:700;letter-spacing:-.02em;color:var(--tx);margin-right:2px}
+html.ndi :is(#pane,.ped) .inl2{display:block;margin-top:2px;font-size:13px;line-height:1.5;color:var(--tx3);letter-spacing:-.005em}
+html.ndi #pane .inval{display:inline;margin-left:8px;font-size:15px;font-weight:600;color:var(--tx);font-variant-numeric:tabular-nums}
+html.ndi #pane .frow{gap:10px}
+html.ndi #pane .frow>.flabel{flex:1 1 0;margin:0;min-width:max-content}
+html.ndi #pane .frow>.flabel.inhint{min-width:0}
+html.ndi #pane .frow:has(>.flabel):has(>.seg3)>.flabel{flex-basis:100%}
+html.ndi #pane .frow>.flabel+.spacer{display:none}
+html.ndi #pane .inbar{padding:0 4px;flex-wrap:nowrap}
+html.ndi #pane .inbar>.flabel,html.ndi #pane .inbar>p{flex:1 1 0;min-width:0;font-size:13.5px;color:var(--tx2)}
+/* '관리' 처럼 다른 일로 가는 글 단추 — 작은 알약, 이름표와 한 줄 */
+html.ndi #pane .txtbtn[data-vmanage]{flex:none;min-height:32px;padding:0 13px;border-radius:16px;font-size:13px;font-weight:500;color:var(--tx2);background:color-mix(in srgb,var(--tx) 5.5%,transparent)}
+html.ndi #pane .inbar .txtbtn[data-vmanage]{background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}
+/* 한 줄에 하나씩 정하는 값(박 · 금액 · 취소 기한) — 이름 왼쪽, 값 오른쪽 */
+html.ndi #pane .inrows{padding:4px 18px;gap:0}
+html.ndi #pane .inrows>*{padding:12px 0;min-height:68px;align-content:center}
+html.ndi #pane .inrows>*+*{border-top:1px solid var(--hair)}
+html.ndi #pane .inrows>.field{padding:16px 0 17px}
+
+/* ── 고르는 것: 알약(여럿 · 껐다 켬) */
+html.ndi :is(#pane,.ped) .toggles{gap:8px}
+html.ndi :is(#pane,.ped) .tg{position:relative;border:0;min-height:40px;padding:0 16px;font-size:15px;font-weight:500;letter-spacing:-.015em;color:var(--tx);background:var(--sunk2);box-shadow:none;border-radius:20px;transition:background .3s,color .25s}
+html.ndi :is(#pane,.ped) .tg.sm{min-height:36px;padding:0 13px;font-size:14px;border-radius:18px}
+html.ndi :is(#pane,.ped) .tg[aria-pressed="true"]{background:var(--tx);color:var(--bg);box-shadow:0 6px 14px -9px color-mix(in srgb,var(--tx) 90%,transparent)}
+html.ndi #pane .tg.bsr[aria-pressed="true"],html.ndi .ped .tg.bsr[aria-pressed="true"]{background:var(--bs);color:var(--on);box-shadow:0 6px 14px -9px var(--bs)}
+html.ndi #pane .tg.sunb[aria-pressed="true"]{background:var(--sun);color:var(--on)}html.ndi #pane .tg.llb[aria-pressed="true"]{background:var(--ll);color:var(--on)}html.ndi #pane .tg.frib[aria-pressed="true"]{background:var(--fri);color:var(--on)}
+html.ndi #pane .tg.spnew,html.ndi #pane .tg.spmore{background:none;color:var(--tx2);box-shadow:inset 0 0 0 1.25px var(--line2)}
+html.ndi #pane .tg.spmore{color:var(--tx3)}
+html.ndi #pane .tg.spnew[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+html.ndi #pane .field>.tiny.muted{font-size:12.5px}
+/* 고르는 순간 — 손끝에서 잉크가 퍼진다 */
+html.ndi .inkn{overflow:hidden;isolation:isolate;transition:none!important}
+html.ndi .inkn[aria-pressed="true"]{background:var(--sunk2)!important}
+html.ndi .inink{position:absolute;z-index:-1;border-radius:50%;background:var(--tx);pointer-events:none}
+html.ndi .bsr>.inink{background:var(--bs)}html.ndi .sunb>.inink{background:var(--sun)}html.ndi .llb>.inink{background:var(--ll)}html.ndi .frib>.inink{background:var(--fri)}html.ndi .nobc>.inink{background:var(--bad)}
+
+/* ── 고르는 것: 조각 단추(하나만) — 눌린 홈 안에서 종이가 미끄러진다. 위 탭들의 분당 | 부산과 같은 모양 */
+html.ndi :is(#pane,.ped,#menu) .seg3:not(.jparts),html.ndi #pane :is(.mseg,.aseg,.trseg){display:flex;gap:2px;padding:4px;border-radius:15px;background:color-mix(in srgb,var(--tx) 7%,transparent);box-shadow:var(--dip);flex-wrap:nowrap}
+html.ndi :is(#pane,.ped,#menu) .seg3:not(.jparts){width:100%}
+html.ndi #pane .frow>.seg3:not(:only-child):not(.flabel~*){flex:1 1 0;width:auto}
+html.ndi :is(#pane,.ped,#menu) .seg3:not(.jparts) button,html.ndi #pane :is(.mseg,.aseg,.trseg) button{flex:1 1 auto;min-width:0;min-height:38px;height:auto;padding:0 8px;border:0;border-radius:11px;font-size:15px;font-weight:500;letter-spacing:-.02em;text-align:center;color:var(--tx2);background:none;box-shadow:none;transition:color .25s}
+html.ndi :is(#pane,.ped,#menu) .seg3:not(.jparts) button[aria-pressed="true"],html.ndi #pane :is(.mseg:not(.inspy),.aseg) button[aria-selected="true"]{background:var(--thumb);color:var(--tx);font-weight:700;box-shadow:var(--sh2)}
+html.ndi #pane .segmvbox .segmv.segmv{background:transparent!important;box-shadow:none!important}
+html.ndi #pane .trseg{display:grid;gap:0}
+html.ndi #pane .trseg .trth{top:4px;bottom:4px;left:4px;width:calc((100% - 8px)/var(--n));border-radius:11px;background:var(--thumb);box-shadow:var(--sh2);transition-duration:.42s;transition-timing-function:var(--ie)}
+html.ndi #pane .trseg button[aria-pressed="true"]{color:var(--tx);font-weight:700}
+html.ndi #pane .seg3.jparts button{min-height:36px;border-radius:18px;padding:0 14px}
+
+/* ── 쓰는 칸 · 고르는 칸 — 종이에 옅게 눌린 자리 */
+html.ndi :is(#pane,.ped,#menu) .inp{border:0;border-radius:14px;min-height:48px;padding:11px 14px;font-size:16.5px;background-color:var(--sunk);box-shadow:inset 0 0 0 1px var(--rim);transition:box-shadow .25s,background-color .25s}
+html.ndi :is(#pane,.ped,#menu) .inp::placeholder{color:var(--tx3);opacity:.85}
+html.ndi :is(#pane,.ped,#menu) .inp:focus{outline:0;background-color:var(--paper);box-shadow:inset 0 0 0 2px var(--tx)}
+html.ndi :is(#pane,.ped) .inp[type=date]{padding-left:40px;background-position:14px 50%}
+html.ndi #pane textarea.inp{line-height:1.65;padding:13px 15px}
+html.ndi #pane .inp:disabled{opacity:.45}
+html.ndi :is(#pane,.ped) .minirow{gap:9px}
+html.ndi #pane .svtm{gap:4px}html.ndi #pane .svtm i{font-weight:700;color:var(--tx3)}
+html.ndi #pane .svtm .inp{height:48px;padding:0 4px;font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+html.ndi #pane .frow>.tmpick{flex:0 0 168px}html.ndi #pane .dtpair .tmpick{flex:1 1 0}
+html.ndi #pane .dtpair .inp{height:48px}
+/* 늘리고 줄이기 — 금액 칸의 '상자 속 상자' 를 하나로 */
+html.ndi #pane .stepper{border:0;gap:0;padding:4px;border-radius:15px;background:var(--sunk2);box-shadow:var(--dip)}
+html.ndi #pane .stepper button{width:42px;height:38px;border-radius:11px;font-size:20px;font-weight:500;color:var(--tx);background:var(--thumb);box-shadow:var(--sh2)}
+html.ndi #pane .stepper button:active{transform:scale(.94)}
+html.ndi #pane .stepper b{min-width:78px;font-size:16.5px;font-weight:700}
+html.ndi #pane .stepper .inp.cost{width:104px;height:38px;min-height:0;padding:0 2px 0 8px;background:none;box-shadow:none;font-size:17px;font-weight:700;border-radius:11px}
+html.ndi #pane .stepper .inp.cost:focus{background:var(--paper);box-shadow:inset 0 0 0 2px var(--tx)}
+html.ndi #pane .stepper .inp.cost.redf{color:var(--bad)}
+html.ndi #pane .stepper .won{font-size:14px;color:var(--tx2);margin:0 9px 0 1px}
+html.ndi #pane .chk{gap:8px;min-height:36px;font-size:14.5px;color:var(--tx)}
+html.ndi #pane .chk input{appearance:none;-webkit-appearance:none;width:22px;height:22px;border-radius:7px;background:var(--sunk);box-shadow:inset 0 0 0 1.5px var(--line2);transition:background .2s,box-shadow .2s;display:grid;place-items:center}
+html.ndi #pane .chk input::after{content:"";width:11px;height:6px;margin-top:-3px;border-left:2.2px solid var(--bg);border-bottom:2.2px solid var(--bg);transform:rotate(-45deg) scale(0);transition:transform .28s var(--ie)}
+html.ndi #pane .chk input:checked{background:var(--tx);box-shadow:none}html.ndi #pane .chk input:checked::after{transform:rotate(-45deg)}
+/* 사진 */
+html.ndi #pane .thumbs{gap:10px}
+html.ndi #pane .thumbs .addimg{width:72px;height:72px;border:0;border-radius:16px;font-size:13px;font-weight:500;color:var(--tx2);background:var(--sunk);box-shadow:none;border:1.5px dashed var(--line2)}
+html.ndi #pane .thumbs .thb,html.ndi #pane .thumbs .thb img{width:72px;height:72px;border-radius:16px}
+html.ndi #pane .thumbs .thb{border:0;box-shadow:var(--sh),0 0 0 1px var(--hair)}
+/* 단추 */
+html.ndi :is(#pane,.ped,#menu) .btn{border-radius:14px;min-height:46px;padding:0 18px;font-size:15px;font-weight:600;letter-spacing:-.01em}
+html.ndi :is(#pane,.ped,#menu) .btn.ghost{border:0;color:var(--tx);background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}
+html.ndi :is(#pane .incard,.ped) .btn.ghost{background:var(--sunk2);box-shadow:none}
+html.ndi :is(#pane,.ped) .btn.danger{background:none;box-shadow:none;padding:0 10px;color:var(--bad)}
+html.ndi :is(#pane,.ped) .btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:12px}
+html.ndi #pane .addbtn{border:0;border-radius:14px;min-height:46px;margin:0;font-size:14.5px;font-weight:500;color:var(--tx2);background:none;border:1.5px dashed var(--line2)}
+html.ndi #pane .txtbtn{font-size:14px;min-height:34px}
+html.ndi #pane .note,html.ndi #pane p.tiny{font-size:13px;line-height:1.6;color:var(--tx3);padding:0 4px}
+html.ndi #pane .incard p.tiny,html.ndi #pane .incard .note{padding:0}
+html.ndi #pane .grp{font-size:14px;font-weight:600;color:var(--tx2);margin:8px 6px -4px}
+html.ndi #pane .alerts{gap:8px}
+html.ndi #pane .alert{border-radius:16px;padding:13px 16px;font-size:14.5px;line-height:1.5}
+html.ndi #pane .alert.warn{background:var(--warn-soft);border:1.25px dashed color-mix(in srgb,var(--warn) 62%,transparent)}
+html.ndi #pane .alert.bad{font-weight:600}
+html.ndi #pane .pill{font-size:12.5px;padding:2px 9px;font-weight:600}
+
+/* ── 한 사람 · 한 가지 고르는 줄(동그라미) */
+html.ndi #pane .inlist{padding:7px 10px;gap:0}
+html.ndi #pane .incard .inlist{padding:0;margin:-10px -8px -12px}
+html.ndi #pane .inlist .prow2{position:relative;grid-template-columns:24px 1fr auto;gap:13px;min-height:54px;padding:7px 10px;border:0;border-radius:14px;font-size:16.5px;letter-spacing:-.015em}
+html.ndi #pane .inlist .prow2+.prow2::before{content:"";position:absolute;left:47px;right:10px;top:0;height:1px;background:var(--hair)}
+html.ndi #pane .inlist .prow2[aria-pressed="true"]{background:var(--sunk2);font-weight:700}
+html.ndi #pane .inlist .prow2[aria-pressed="true"]::before,html.ndi #pane .inlist .prow2[aria-pressed="true"]+.prow2::before{opacity:0}
+html.ndi #pane .inlist .prow2:not(:has(.ck))+.prow2::before{left:10px}
+html.ndi #pane .nobold{padding:12px 16px;border-radius:20px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}html.ndi #pane .nobold summary{min-height:28px;line-height:28px;font-size:15px;font-weight:600}html.ndi #pane .nobold[open] .field{padding:10px 0 6px}
+html.ndi #pane .prow2 .ck{width:24px;height:24px;border:0;background:var(--sunk);box-shadow:inset 0 0 0 1.75px var(--line2)}
+html.ndi #pane .prow2[aria-pressed="true"] .ck{background:var(--tx);box-shadow:none}html.ndi #pane .prow2[aria-pressed="true"] .ck::after{width:9px;height:9px}
+html.ndi #pane .prow2 .why{font-size:13.5px;font-weight:400;font-variant-numeric:tabular-nums}html.ndi #pane .prow2 .why.bad{font-weight:600}
+html.ndi #pane .inlist .grp{margin:12px 10px 4px;padding-top:0}html.ndi #pane .inlist .grp:not(:first-child){margin-top:14px;padding-top:15px;border-top:1px solid var(--line)}
+/* ── 예배 하나 · 모임 하나 — 종이 안의 눌린 판 */
+html.ndi #pane .evbox,html.ndi #pane .incard .subrow,html.ndi #pane .tsafe{border:0;border-radius:17px;padding:15px 15px 17px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair);gap:16px}
+html.ndi #pane .evtop b{font-size:17px;font-weight:700}
+html.ndi #pane .evbox .inl1{font-size:14px;font-weight:600;color:var(--tx2)}
+html.ndi #pane :is(.evbox,.trow,.incard .subrow) .inp{background-color:var(--paper)}
+html.ndi #pane :is(.evbox,.trow) .tg:not([aria-pressed="true"]):not(.spnew){background:var(--paper);box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(28,32,42,.05)}
+html.ndi #pane .ldrow{grid-template-columns:112px 1fr;margin-top:0;padding:13px 0 0;border-top:1px solid var(--hair)}
+html.ndi #pane .ldn{font-size:15.5px;font-weight:700;letter-spacing:-.02em}html.ndi #pane .ldn .tiny{font-size:13px;margin-top:2px}
+
+/* ── 부산 일정 카드(들어가는 문) — 회색 칸들이 바탕 위의 종이로. 그림은 뜻 색 이름표로 */
+html.ndi #pane .vpg,html.ndi #pane .vpc,html.ndi #pane .vpp,html.ndi #pane .vprest{gap:12px}
+html.ndi #pane .vpt{background:var(--paper);border-radius:20px;box-shadow:var(--sh),0 0 0 1px var(--hair);transition:transform .3s var(--ie)}
+html.ndi #pane .vpt:has(>.vpb:active){transform:scale(.988)}
+html.ndi #pane .vpb{padding:15px 16px 17px;gap:9px}html.ndi #pane .vpb:active{background:none}
+html.ndi #pane .vph{gap:10px;font-size:14px}
+html.ndi #pane .vph .vpk{font-size:14.5px;font-weight:600;letter-spacing:-.015em}
+html.ndi #pane .vph .vpi{width:30px;height:30px;padding:5.5px;box-sizing:border-box;border-radius:10px;background:color-mix(in srgb,var(--c,var(--tx2)) 14%,var(--paper))}
+html.ndi #pane .vph>i,html.ndi #pane .vpad>i{color:var(--tx3);font-size:20px;line-height:1}
+html.ndi #pane .vpv{font-size:16px;line-height:1.55}
+html.ndi #pane .vpbig{font-size:21px;font-weight:700;letter-spacing:-.03em;line-height:1.3}
+html.ndi #pane .vpsm{font-size:15px;margin-top:3px}
+html.ndi #pane .vpm{font-size:12.5px}
+html.ndi #pane .vpl{gap:6px 12px;font-size:16.5px;font-weight:600;font-variant-numeric:tabular-nums}html.ndi #pane .vpl .vpd{font-size:13.5px;font-weight:500;color:var(--tx2)}
+html.ndi #pane .vpa{font-size:13.5px;padding:0 16px 14px}
+html.ndi #pane .vpt.vbad{background:color-mix(in srgb,var(--bad) 9%,var(--paper));box-shadow:0 0 0 1px color-mix(in srgb,var(--bad) 20%,transparent),var(--sh)}
+html.ndi #pane .vpt.vbad .vph .vpi{background:color-mix(in srgb,var(--bad) 17%,var(--paper))}
+html.ndi #pane .vpiss{gap:7px 14px;font-size:16px}html.ndi #pane .vpcat{font-size:14px;font-weight:700}
+html.ndi #pane .lchip{font-size:14px;padding:2px 9px;border-radius:8px;font-weight:600}
+html.ndi #pane .vpchips{gap:9px;padding:6px 2px 2px}html.ndi #pane .vpchips>.vpk{font-size:13.5px;margin-right:3px}
+html.ndi #pane .vpchip{border:0;min-height:38px;padding:0 14px 0 11px;font-size:14px;font-weight:500;color:var(--tx2);border:1.5px dashed var(--line2)}
+html.ndi #pane .vpchip svg{width:17px;height:17px}
+html.ndi #pane .vpad{min-height:52px;padding:0 16px;border-radius:17px;font-size:15px;color:var(--tx);background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}
+html.ndi #pane .vpg .btnrow{padding:4px 4px 0}
+html.ndi #pane .bnote{border-radius:16px;padding:12px 16px}
+html.ndi #pane .pbody>.subrow{border:0;border-radius:20px;padding:16px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}
+html.ndi #pane .subrow .inlist.inlist{background:none;box-shadow:none}
+
+/* ── 교통 — 내려감 · 올라옴이 한 장씩. 1순위는 파란 결 */
+html.ndi #pane[data-s="travel"] .incard:has([data-tdir]) .inl1::before{display:inline-grid;place-items:center;width:24px;height:24px;margin-right:8px;border-radius:8px;font-size:15px;line-height:1;color:var(--wed);background:var(--wed-soft)}
+html.ndi #pane[data-s="travel"] .incard:has([data-tdir="down"]) .inl1::before{content:"↓"}html.ndi #pane[data-s="travel"] .incard:has([data-tdir="up"]) .inl1::before{content:"↑"}
+html.ndi #pane .trgrp{gap:10px}
+html.ndi #pane .trow{border:0;border-radius:17px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair)}
+html.ndi #pane .trow.top{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--wed) 48%,transparent)}
+html.ndi #pane .trhd,html.ndi #pane .trsum{min-height:56px}html.ndi #pane .trsum{padding:0 15px;font-size:17px;gap:9px}html.ndi #pane .trtx{font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+html.ndi #pane .trbody{gap:14px;padding:2px 15px 17px}
+html.ndi #pane .trbody .frow{gap:7px}html.ndi #pane .tradd{gap:10px;margin-top:0}
+html.ndi #pane .tc{font-size:12px;padding:1px 7px;border-radius:7px}
+/* ── 특이사항 · 메모 */
+html.ndi #pane[data-s="issue"] .incard>.frow{flex-wrap:nowrap}html.ndi #pane[data-s="issue"] .incard>.frow>.flabel{min-width:0}
+html.ndi #pane[data-s="note"] .incard:has(.hot) .inl1{color:var(--bad)}
+/* ── 목록 관리 — 손잡이 줄 */
+html.ndi #pane #mglist .mgitem{background:none}
+html.ndi #pane .mgrow{min-height:54px;border-bottom:1px solid var(--hair)}html.ndi #pane .mgitem:last-child .mgrow{border-bottom:0}
+html.ndi #pane .mgname{font-size:16.5px;padding:10px 4px;letter-spacing:-.015em}html.ndi #pane .mgname small{font-size:14px}
+html.ndi #pane .mghd{width:38px}html.ndi #pane .mgmorel{font-size:13.5px}html.ndi #pane .mgmorel span{background:var(--sunk);border-color:transparent;padding:4px 13px}
+html.ndi #pane .tsafe .tsh b{font-size:16px;font-weight:700}
+
+/* ══ 사역 자료 ══ */
+html.ndi #pane .mjump{top:var(--phh,64px);margin:0 -14px;padding:2px 14px 12px;gap:8px;background:var(--bg);min-height:0}
+html.ndi #pane .mjump button{height:38px;line-height:38px;padding:0 15px;border-radius:19px;font-size:14.5px;font-weight:500;letter-spacing:-.015em;color:var(--tx);background:var(--paper);box-shadow:0 1px 2px rgba(28,32,42,.05),0 0 0 1px var(--hair)}
+html.ndi #pane .mjump button.now{color:var(--bs);font-weight:700}
+/* 사역 타임라인 — 한 줄 시간표: 때는 부산 초록, 일마다 종이 한 장 */
+html.ndi #pane .mseg.mstk{top:calc(var(--phh,64px) - 1px);margin:0 0 6px;box-shadow:0 0 0 8px var(--bg);background:var(--bg);isolation:isolate}
+html.ndi #pane .mseg.mstk::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:15px;background:color-mix(in srgb,var(--tx) 7%,transparent);box-shadow:var(--dip)}
+html.ndi #pane .inspy .inth{position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - 2px*(var(--n) - 1))/var(--n));border-radius:11px;background:var(--thumb);box-shadow:var(--sh2);transform:translateX(calc(var(--i)*(100% + 2px)));transition:transform .42s var(--ie)}
+html.ndi #pane .inspy button{flex:1 1 0;background:none;box-shadow:none}html.ndi #pane .inspy button.inseen{color:var(--tx);font-weight:700}
+html.ndi #pane .inspy button.intd::after{content:"";display:inline-block;width:6px;height:6px;margin-left:6px;border-radius:50%;background:var(--bs);vertical-align:2px}
+html.ndi #pane .tld{font-size:22px;font-weight:700;letter-spacing:-.03em;margin:24px 4px 14px;scroll-margin-top:calc(var(--phh,64px) + 58px)}html.ndi #pane .tld span{font-size:16px;font-weight:600;letter-spacing:-.01em}
+html.ndi #pane .tl{padding:0 0 0 27px}html.ndi #pane .tl::before{left:7px;top:24px;bottom:30px;width:2px;background:color-mix(in srgb,var(--bs) 26%,var(--line))}
+html.ndi #pane .tli{margin:0 0 12px;padding:15px 18px 17px;border-radius:19px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair);scroll-margin-top:calc(var(--phh,64px) + 64px)}
+html.ndi #pane .tli::before{left:-27px;top:19px;width:16px;height:16px;background:var(--bg);border:3px solid var(--bs)}
+html.ndi #pane .tli>small{font-size:15px;font-weight:700;color:var(--bs);letter-spacing:-.01em}html.ndi #pane .tli>small:empty{display:none}
+html.ndi #pane .tli>b{font-size:18px;font-weight:700;letter-spacing:-.025em;margin-top:1px}
+html.ndi #pane .tli.cur{background:color-mix(in srgb,var(--bs) 11%,var(--paper));box-shadow:var(--sh2),0 0 0 1.5px color-mix(in srgb,var(--bs) 42%,transparent)}html.ndi #pane .tli.cur::before{background:var(--bs)}
+html.ndi #pane .tli.past::before{border-color:var(--line2)}html.ndi #pane .tli.past>small{color:var(--tx3)}
+html.ndi #pane .tli.past{box-shadow:0 0 0 1px var(--hair)}
+/* 문서 글머리 — 단이 깊어질수록 옅고 작게 */
+html.ndi #pane :is(.tli,.mfi) ul,html.ndi #pane .mintro{margin:9px 0 0;padding:0;list-style:none;font-size:15px;line-height:1.62;color:var(--tx)}
+html.ndi #pane :is(.tli ul,.mfi ul,.mintro)>li{position:relative;padding-left:17px;margin:0 0 4px;list-style:none}
+html.ndi #pane :is(.tli ul,.mfi ul,.mintro)>li::before{content:"";position:absolute;left:3px;top:.68em;width:5px;height:5px;border-radius:50%;background:var(--tx3)}
+html.ndi #pane :is(.tli ul,.mfi ul,.mintro)>li.l2{margin-left:17px;color:var(--tx2)}html.ndi #pane :is(.tli ul,.mfi ul,.mintro)>li.l2::before{width:5px;height:5px;background:none;box-shadow:inset 0 0 0 1.25px var(--tx3)}
+html.ndi #pane :is(.tli ul,.mfi ul,.mintro)>li.l3{margin-left:34px;font-size:14.5px;color:var(--tx2)}html.ndi #pane :is(.tli ul,.mfi ul,.mintro)>li.l3::before{width:7px;height:1.5px;border-radius:1px;top:.8em;left:2px}
+html.ndi #pane :is(.tli,.mfi) li>b{font-weight:700;color:var(--tx)}
+html.ndi #pane .mchips{gap:7px;margin:8px 0 6px}
+html.ndi #pane .mchip{min-height:34px;padding:0 13px;gap:7px;border-radius:12px;font-size:14px;font-weight:600;letter-spacing:-.015em;background:var(--wed-soft)}
+html.ndi #pane .mchip .vpi{width:17px;height:17px}
+/* 사역 필요 정보 — 제목마다 종이 한 장, 글은 왼쪽 끝에서 */
+html.ndi #pane .mfi{margin:0 0 14px;padding:18px 20px 20px;border:0;border-radius:20px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair);scroll-margin-top:calc(var(--phh,64px) + 58px)}
+html.ndi #pane .mfi.innot{grid-template-columns:minmax(0,1fr)}html.ndi #pane .mfi.innot>.t{display:none}
+html.ndi #pane .mfi>.t{font-size:17px;text-align:left}
+html.ndi #pane .mfi h5{font-size:19px;font-weight:700;letter-spacing:-.03em;margin:0}
+html.ndi #pane .mfi.now{box-shadow:var(--sh2),0 0 0 1.5px color-mix(in srgb,var(--bs) 42%,transparent)}
+html.ndi #pane .mintro{background:var(--paper);border-radius:20px;box-shadow:var(--sh),0 0 0 1px var(--hair);padding:15px 18px;margin:0 0 14px}
+/* 보고 글들 — 편마다 종이 한 장 */
+html.ndi #pane .msc{margin:0 0 13px;padding:17px 18px 18px;border:0;border-radius:20px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}
+html.ndi #pane .msc .top b{font-size:17px;font-weight:700;letter-spacing:-.025em}html.ndi #pane .msc .top small{font-size:13px}
+html.ndi #pane .msc .mvq{border:0;border-radius:14px;margin:11px 0;padding:13px 15px;font-size:15.5px;line-height:1.65;background:var(--sunk);box-shadow:inset 3px 0 0 var(--sun)}
+html.ndi #pane .msc dl{grid-template-columns:86px minmax(0,1fr);gap:0 14px;margin:11px 0 0;font-size:15px;line-height:1.6}html.ndi #pane .msc :is(dt,dd){padding:8px 0;border-top:1px solid var(--hair)}html.ndi #pane .msc dt{font-size:13.5px;line-height:1.75}
+html.ndi #pane .msc.chauto{background:color-mix(in srgb,var(--tue) 9%,var(--paper))}html.ndi #pane .msc.chdn{opacity:1;background:none;box-shadow:inset 0 0 0 1px var(--line)}html.ndi #pane .msc.chdn .top b{color:var(--tx2)}
+html.ndi #pane .chh{font-size:15px;font-weight:700;color:var(--tx2);margin:24px 4px 10px}
+html.ndi #pane .mkids{gap:7px;margin:10px 0}html.ndi #pane .mkids span{font-size:13.5px;padding:3px 11px;font-weight:600}
+html.ndi #pane .mfch{gap:8px;margin:0 0 14px}html.ndi #pane .mfch button{min-height:38px;padding:0 15px;border-radius:19px;font-size:14.5px;color:var(--tx);background:var(--paper);box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(28,32,42,.05)}html.ndi #pane .mfch button[aria-pressed="true"]{color:var(--sun);background:color-mix(in srgb,var(--sun) 15%,var(--paper));font-weight:700}
+html.ndi #pane .msrc{border:0;font-size:13px;padding:12px 4px 0;margin-top:4px}html.ndi #pane .msrc :is(a,button){font-size:13px}
+html.ndi #pane .wr{margin:0 0 14px;padding:6px 20px 20px;border-radius:20px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}
+html.ndi #pane .wrh b{font-size:22px;font-weight:700;letter-spacing:-.03em}
+html.ndi #pane .wwho{gap:7px}html.ndi #pane .wwho button{border:0;min-height:34px;padding:0 13px;font-size:14.5px;font-weight:500;background:var(--sunk2)}
+html.ndi #pane .wdir{border-radius:17px;padding:16px 18px 10px;box-shadow:inset 3px 0 0 var(--bs)}html.ndi #pane .wdir h3{font-size:14px;font-weight:700}
+html.ndi #pane .wgh{font-size:15px;font-weight:700;border-bottom-color:color-mix(in srgb,var(--bs) 30%,transparent);padding-bottom:8px}
+html.ndi #pane .wit{border-bottom-color:var(--hair);padding:14px 0}html.ndi #pane .wit h4{font-size:15.5px;font-weight:700;letter-spacing:-.02em}
+html.ndi #pane .wsum{font-size:15px;padding:6px 4px 2px}html.ndi #pane .wsum b{font-weight:700}
+html.ndi #pane .ccell{border:0;border-radius:20px;margin:13px 0 0;box-shadow:var(--sh),0 0 0 1px var(--hair)}html.ndi #pane .cch{padding:15px 18px 12px;background:color-mix(in srgb,var(--sp) 9%,var(--paper));box-shadow:inset 0 -1px 0 color-mix(in srgb,var(--sp) 14%,transparent)}html.ndi #pane .cch b{font-size:18px;font-weight:700;letter-spacing:-.025em}
+html.ndi #pane .ccg{padding:7px 18px 15px;column-gap:14px}html.ndi #pane .ccg>dt{font-size:13.5px;padding-top:12px}html.ndi #pane .ccg>dd{padding:10px 0;font-size:15.5px;border-bottom-color:var(--hair)}
+html.ndi #pane .ccmiss{border:0;border-radius:18px;padding:15px 18px;border:1.5px dashed var(--line2)}
+html.ndi #pane .nw{margin:0 0 13px;padding:17px 18px 14px;border:0;border-radius:20px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}html.ndi #pane .nw.hot{box-shadow:var(--sh),0 0 0 1.5px color-mix(in srgb,var(--bad) 38%,transparent)}
+html.ndi #pane .nwt b{font-size:18px;font-weight:700;letter-spacing:-.025em}html.ndi #pane .nwc{font-size:13px;font-weight:600;padding:2px 9px;border-radius:8px}
+/* 출석 현황 — 숫자와 그림은 앱 그대로, 종이와 제목만 */
+html.ndi #pane .atsh{margin:30px 4px 11px;gap:10px;scroll-margin-top:calc(var(--phh,64px) + 58px)}html.ndi #pane .atsh h4{font-size:19px;font-weight:700;letter-spacing:-.03em}html.ndi #pane .atsh .no{display:inline-grid;place-items:center;min-width:26px;height:26px;border-radius:9px;font-size:15px;font-weight:700;background:color-mix(in srgb,var(--bs) 15%,var(--paper));align-self:center}
+html.ndi #pane :is(#at-s5sp,#at-s5rk,#at-s3c){scroll-margin-top:calc(var(--phh,64px) + 58px)}
+html.ndi #pane .atcard{border:0;border-radius:20px;padding:17px 18px;margin-bottom:12px;box-shadow:var(--sh),0 0 0 1px var(--hair)}
+html.ndi #pane[data-k="atw"] .atcard{padding:4px 0}html.ndi #pane .atwho,html.ndi #pane .atnx{border:0;border-radius:18px;padding:14px 18px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}html.ndi #pane .atsv{padding:13px 18px;border-top-color:var(--hair);font-size:15.5px}html.ndi #pane .atsec{font-size:14px;font-weight:600;margin:8px 6px -4px}
+html.ndi #pane[data-s="att"] .atcard .atwho{padding:0;background:none;box-shadow:none;border-radius:0}
+html.ndi #pane .atlane,html.ndi #pane .atcamp,html.ndi #pane .atstat div{border-radius:14px;background:var(--sunk);padding:10px 12px 8px}
+html.ndi #pane .atp{padding:14px 0;border-top-color:var(--hair)}html.ndi #pane .atn{font-size:16.5px;font-weight:700;letter-spacing:-.02em}html.ndi #pane .atr b{font-weight:700}
+html.ndi #pane .inone{padding:16px 16px 18px;border-radius:20px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}html.ndi #pane .inone .atstat{margin:0 0 14px}html.ndi #pane .inone+.attiny{margin:14px 6px 0}
+html.ndi #pane .atmeta{font-size:13.5px;margin:0 4px 10px}
+html.ndi #pane .atrkc{border-radius:13px;background:var(--sunk)}html.ndi #pane .atrkc.emp{background:none}
+
+/* 출석 기록 · 출석부 표 */
+html.ndi #pane .bktop{top:var(--phh,64px);margin:0 -14px;padding:2px 14px 12px;background:var(--bg);border-bottom:0;box-shadow:0 1px 0 var(--hair);z-index:5}
+html.ndi #pane .bkdt b{font-size:19px;font-weight:700;letter-spacing:-.025em}html.ndi #pane .bkdt .iconbtn{width:42px;height:42px}
+html.ndi #pane .bksvc{gap:8px;margin:6px -14px 0;padding:2px 14px 4px}html.ndi #pane .bksvc button{min-height:40px;padding:0 16px;border-radius:20px;font-size:15px;color:var(--tx);background:var(--paper);box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(28,32,42,.05)}html.ndi #pane .bksvc button[aria-pressed="true"]{background:var(--tx);color:var(--bg);box-shadow:none;font-weight:700}
+html.ndi #pane .bkcnt{font-size:14px;margin:10px 4px 8px}html.ndi #pane .bkcnt b{font-size:18px;font-weight:700}html.ndi #pane .bkcnt button{font-size:13.5px;min-height:32px}
+html.ndi #pane .bksrch input{border:0;border-radius:15px;height:46px;padding:0 40px 0 16px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}html.ndi #pane .bksrch input:focus{outline:0;box-shadow:inset 0 0 0 2px var(--tx)}
+html.ndi #pane .bkjump button{font-size:14px;font-weight:600;padding:7px 0}
+html.ndi #pane .bkgh{font-size:15px;font-weight:700;color:var(--tx2);margin:18px 4px 9px}html.ndi #pane .bkgrid{gap:8px}
+html.ndi #pane .bkp{min-width:72px;min-height:52px;padding:7px 13px;border-radius:15px;font-size:15.5px}html.ndi #pane .bkp small{font-size:11.5px}
+html.ndi #pane .bkp.no{border:0;color:var(--tx2);background:var(--paper);box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(28,32,42,.05)}
+html.ndi #pane .bkfoot{margin:0 -14px;padding:14px 14px 4px;border:0;background:linear-gradient(transparent,var(--bg) 18px)}html.ndi #pane .bkfoot .btn{min-height:56px;border-radius:17px;font-size:16.5px;font-weight:700;justify-content:center}
+html.ndi #pane .bknote{margin:22px 0 8px;padding:16px 18px 18px;border-radius:20px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}html.ndi #pane .bknote label{font-size:15.5px;font-weight:700;color:var(--tx)}html.ndi #pane .bknote textarea{border:0;border-radius:14px;padding:13px 15px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--rim)}html.ndi #pane .bknote textarea:focus{outline:0;background:var(--paper);box-shadow:inset 0 0 0 2px var(--tx)}
+html.ndi #pane .bxbar{background:var(--bg);padding:2px 2px 12px}html.ndi #pane .bxbar small{font-size:13px}
+html.ndi #pane .bxwrap{border:0;border-radius:18px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}
+html.ndi #pane .bxt th,html.ndi #pane .bxt td{border-color:var(--hair)}html.ndi #pane .bxt th.nm{font-weight:600;padding-left:12px}html.ndi #pane .bxt thead th{background:var(--s1)}
+html.ndi #pane .bxd{margin:0 0 13px;padding:15px 18px 7px;border-radius:20px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}html.ndi #pane .bxdh{margin:0;font-size:16.5px;font-weight:700;border-bottom-color:var(--hair);padding-bottom:9px}html.ndi #pane .bxr{border-bottom-color:var(--hair);padding:11px 0}html.ndi #pane .bxr:last-child{border-bottom:0}html.ndi #pane .bxl b{font-size:14px;font-weight:700}html.ndi #pane .bxn{font-size:15px}
+
+/* ══ 알림 · 설정 · 배치 ══ */
+html.ndi #pane .btabs{gap:8px}html.ndi #pane .btab{position:relative;min-height:40px;padding:0 17px;border-radius:20px;font-size:15px;color:var(--tx);background:var(--paper);box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(28,32,42,.05)}html.ndi #pane .btab[aria-pressed="true"]{background:var(--tx);color:var(--bg);box-shadow:none;font-weight:700}
+html.ndi #pane .bgrp{font-size:14.5px;margin:12px 6px 0}
+html.ndi #pane .bcard{border:0;border-radius:20px;padding:16px 18px 17px;gap:5px;font-size:15.5px;box-shadow:var(--sh),0 0 0 1px var(--hair)}html.ndi #pane .bcard.un{background:color-mix(in srgb,var(--wed) 9%,var(--paper));box-shadow:var(--sh),0 0 0 1.25px color-mix(in srgb,var(--wed) 26%,transparent)}
+html.ndi #pane .bch b{font-size:17px;font-weight:700;letter-spacing:-.025em}html.ndi #pane .btag{font-size:12.5px;padding:2px 9px;border-radius:8px}html.ndi #pane .bsub{font-size:13.5px}
+html.ndi #pane .mlrow{min-height:64px;padding:12px 0;border-bottom-color:var(--hair);font-size:16px}html.ndi #pane .mlrow b{font-weight:700;letter-spacing:-.02em}html.ndi #pane .mlrow .sub{font-size:13.5px;line-height:1.5}html.ndi #pane .mlrow:last-child{border-bottom:0}
+html.ndi #pane .incard:has(>.mlrow:first-child),html.ndi #pane .incard:has(>div:only-child>.mlrow){padding:5px 18px;gap:0}
+html.ndi #pane .rpdev,html.ndi #pane .rpitem{border:0;border-radius:0;padding:0}html.ndi #pane .rplist{gap:0}html.ndi #pane .rpmain{padding:4px 0}html.ndi #pane .rpmain b,html.ndi #pane .rpdt b{font-size:16.5px;font-weight:700;letter-spacing:-.02em}html.ndi #pane .rpmain small,html.ndi #pane .rpdt small{font-size:13.5px;line-height:1.55}
+html.ndi #pane .rpsw{width:50px;height:30px}html.ndi #pane .rpsw i{width:24px;height:24px;background:#fff;transition-duration:.34s;transition-timing-function:var(--ie)}html.ndi #pane .rpsw[aria-checked="true"] i{transform:translateX(20px)}
+html.ndi #pane .ktc.add{min-height:48px;border-radius:16px;font-size:15px;color:var(--tx2);background:none;border:0;border:1.5px dashed var(--line2)}
+html.ndi #pane .jinv,html.ndi #pane .jrow{border:0;padding:0}html.ndi #pane .jinv{font-size:13.5px;gap:10px}html.ndi #pane .jrow{gap:13px}html.ndi #pane .jnm b{font-size:18px;font-weight:700;letter-spacing:-.025em}
+html.ndi #pane .nobcal{background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair);padding:10px 11px 13px;border-radius:20px}html.ndi #pane .nobd{--nbc:var(--sunk)}html.ndi #pane .nobhc{--nbc:var(--sunk)}
+html.ndi #pane .nobseg button{min-height:44px}html.ndi #pane .nobseg button[aria-selected="true"]{background:var(--thumb)}
+html.ndi #pane .nobst{border-radius:16px;padding:13px 16px}
+html.ndi #pane .nobrow{border-bottom-color:var(--hair);padding:12px 4px}html.ndi #pane .nobrow b{font-size:16px;font-weight:700}
+html.ndi #pane .adcard{border:0;border-radius:20px;padding:15px 18px 18px;gap:12px;box-shadow:var(--sh),0 0 0 1px var(--hair);overflow:hidden}html.ndi #pane .adcard h4{margin:-15px -18px 0;padding:11px 18px;border-radius:0;font-size:14.5px;font-weight:700}
+html.ndi #pane .adwho{font-size:16px;font-weight:600;padding:0 5px}html.ndi #pane .adwho span{font-size:13.5px;font-weight:400}html.ndi #pane .advt{font-size:18px;font-weight:700;letter-spacing:-.025em}html.ndi #pane .adtxpre{font-size:15.5px;line-height:1.7}html.ndi #pane .adtxbub{padding:14px 15px 15px}html.ndi #pane .adnb{border-radius:15px;padding:14px;background:var(--sunk)}html.ndi #pane .adtx{font-size:14.5px}html.ndi #pane .adol{font-size:16px}
+html.ndi #pane .adbs{gap:8px}html.ndi #pane .adbs button{border:0;min-height:42px;border-radius:13px;font-size:14.5px;background:var(--sunk2);color:var(--tx)}html.ndi #pane .adbs button[aria-pressed="true"]{background:var(--tx);color:var(--bg)}
+html.ndi #pane .gsc{padding:16px 18px;border-radius:20px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair);gap:9px;scroll-margin-top:calc(var(--phh,64px) + 8px)}html.ndi #pane .gsc.on{box-shadow:var(--sh2),0 0 0 2px var(--warn)}html.ndi #pane .gsch{font-size:15.5px}
+html.ndi #pane .gsline{min-height:52px;padding:0 18px;align-items:center;border-radius:17px;font-size:15px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair);margin:0}
+html.ndi #pane .vsec{border:0;padding:0}html.ndi #pane .vv{font-size:17px;font-weight:600}html.ndi #pane .vh{font-size:13.5px}
+html.ndi #pane .nobgo{border-radius:18px;padding:15px 18px}
+html.ndi #pane .btnrow{gap:10px}
+html.ndi #pane[data-k="views"] .pbody,html.ndi #pane[data-k="home"] .hometree{padding-top:7px}
+html.ndi #pane .nfprev{border-radius:16px;padding:18px 12px;font-size:17px;background:var(--sunk)}html.ndi #pane .nfbar{border-radius:15px;padding:5px;background:var(--sunk2)}html.ndi #pane .nfb{height:42px;border-radius:11px}html.ndi #pane .nfb[aria-pressed="true"],html.ndi #pane .nfb[aria-expanded="true"]{background:var(--thumb);box-shadow:var(--sh2)}
+html.ndi #pane .ccl{font-size:16px;font-weight:600}
+html.ndi #pane .svgrid{gap:9px 8px}html.ndi #pane .svgrid b{font-size:13.5px}html.ndi #pane .svgrid .svn{font-size:15px;font-weight:600;color:var(--tx)}html.ndi #pane .svgrid .svtm{gap:1px}html.ndi #pane .svgrid .svtm .inp{height:44px;min-height:44px;font-size:15.5px;border-radius:11px}
+html.ndi #pane .atitle b{font-size:19px;font-weight:700;letter-spacing:-.025em}html.ndi #pane .atitle small{font-size:13.5px}html.ndi #pane .apre{border-radius:20px;font-size:14.5px;color:var(--tx);background:var(--paper);box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(28,32,42,.05)}html.ndi #pane .apre.on.bs{background:var(--bs);color:var(--on);box-shadow:none}html.ndi #pane .apre button{min-height:40px;padding:0 15px}html.ndi #pane .acal{padding:12px;border-radius:20px;background:var(--paper);box-shadow:var(--sh),0 0 0 1px var(--hair)}
+/* 섬기는 분 표 */
+html.ndi #pane .gswt{box-shadow:none;border-radius:0}html.ndi #pane .gswt table{font-size:15px;line-height:1.5}html.ndi #pane .gswt th,html.ndi #pane .gswt td{padding:9px 6px;border-bottom-color:var(--hair)}html.ndi #pane .gswt thead th{background:var(--bg);font-size:14.5px;font-weight:700}html.ndi #pane .gswt tbody th{font-size:14px;font-weight:600;color:var(--tx2);padding-left:12px}html.ndi #pane .gswt td{font-weight:600}html.ndi #pane .gswt tbody.gb.team .gh th{color:var(--on)}html.ndi #pane .gswt tbody.gb.serve .gh th{color:var(--bs)}
+/* 교통 카톡 글 상자 · 묻는 창 · 이름 누르기 */
+html.ndi #pane .ktpop{border-radius:24px;padding:20px}html.ndi #pane .ktpop h3{font-size:18px;font-weight:700;letter-spacing:-.025em}html.ndi #pane .ktpop textarea.msg,html.ndi #pane .ktpop .tpl input{border:0;border-radius:15px;padding:14px 15px;font-size:15.5px;line-height:1.65;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--rim)}html.ndi #pane .ktpop .iconb{width:42px;height:42px;border:0;border-radius:13px;background:var(--sunk2)}
+html.ndi #ask{border-radius:28px 28px 0 0;padding-top:30px}html.ndi #ask p{font-size:18px;font-weight:600;letter-spacing:-.02em;margin-bottom:24px}html.ndi #ask .askb button{height:54px;border-radius:17px;font-size:16.5px;font-weight:600}html.ndi #ask .askb .yes{font-weight:700}
+html.ndi .phmenu{border:0;border-radius:20px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 20px 46px -12px rgba(16,20,28,.36),0 0 0 1px var(--hair)}
+/* 메뉴 */
+html.ndi #menu{border:0;border-radius:24px;width:min(364px,calc(100vw - 24px));box-shadow:0 1px 2px rgba(0,0,0,.08),0 26px 60px -16px rgba(16,20,28,.42),0 0 0 1px var(--hair)}
+html.ndi #menu .mtab{font-size:16px;padding:8px 13px 10px}html.ndi #menu .mtab.on{font-weight:700}html.ndi #menu .mpage{gap:12px;padding:6px 0 4px}
+html.ndi #menu .btn.ghost{background:var(--sunk);box-shadow:none;border-radius:15px;min-height:50px}html.ndi #menu .btn.mi{min-height:62px;padding:9px 15px}html.ndi #menu .btn.mi .mn{font-size:15.5px;font-weight:600}html.ndi #menu .btn.mi .muted{font-size:13px}html.ndi #menu .mgh{font-size:14px;font-weight:600;margin:8px 4px -3px}html.ndi #menu .flabel{font-size:14.5px;font-weight:600;color:var(--tx)}html.ndi #menu .field{gap:9px}
+
+/* ══ 위 탭 안쪽: 예배위원 표 · 성도 화면 · 교역자 고치기 ══ */
+/* 그림자가 옆에서 일자로 잘리던 것 — 옆으로 넘기는 틀을 화면 여백까지 넓혀 그림자가 자연히 사라지게 */
+html.ndi .stage{margin-inline:-16px;padding-inline:16px}
+html.ndi.ndv #panel .tblwrap{border-radius:20px}
+html.ndi.ndv .svtbl thead th{padding:14px 5px 13px;background:var(--s1);border-bottom:1px solid var(--line)}
+html.ndi.ndv .svtbl th,html.ndi.ndv .svtbl td{padding:13px 6px}html.ndi.ndv table.svtbl{font-size:16px;line-height:1.55}
+html.ndi.ndv .svtbl .nm+.nm{margin-top:3px}
+html.ndi.ndv .svtbl th.rl{width:86px;font-size:14px;line-height:1.45;padding-left:17px;color:var(--tx2);box-shadow:inset -1px 0 0 var(--hair)}
+html.ndi.ndv .svtbl thead button{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+html.ndi.ndv .svtbl thead .gchip{font-size:14px;font-weight:700;line-height:28px;padding:0 13px;border-radius:14px}
+html.ndi.ndv .svtbl td.svrelay{font-size:13.5px;background-image:none;background-color:color-mix(in srgb,var(--tx) 2.6%,var(--paper))}
+html.ndi.ndv .svtbl td.near{background:var(--hl2)}
+html.ndi.ndv .svps{gap:9px}html.ndi.ndv .svp{min-height:40px;padding:0 17px;font-size:15px;border-radius:20px}
+html.ndi.ndv .svsrc{margin:16px 4px 0;font-size:13px}
+/* 성도 화면 — 그 예배 색이 왼쪽 띠와 옅은 번짐으로(월간 '다음 차례' 카드와 같은 말) */
+html.ndi.ndv .mhello{padding:0 4px}html.ndi.ndv .mhello b{font-size:21px;letter-spacing:-.03em}html.ndi.ndv .mhello .txtbtn{font-size:14.5px;font-weight:600}html.ndi.ndv .svnow{font-size:14.5px;margin:0 4px 11px}
+html.ndi.ndv .svcard{position:relative;overflow:hidden;--gc:var(--tx3);border-radius:24px;padding:23px 22px 21px 27px;gap:12px;background-image:linear-gradient(90deg,color-mix(in srgb,var(--gc) 10%,transparent),transparent 52%)}
+html.ndi.ndv .svcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--gc)}
+html.ndi.ndv .svcard:has(.svtop .gchip.sun){--gc:var(--sun)}html.ndi.ndv .svcard:has(.svtop .gchip.ll){--gc:var(--ll)}html.ndi.ndv .svcard:has(.svtop .gchip.fri){--gc:var(--fri)}html.ndi.ndv .svcard:has(.svtop .gchip.wed){--gc:var(--wed)}html.ndi.ndv .svcard:has(.svtop .gchip.tue){--gc:var(--tue)}
+html.ndi.ndv .svtop .gchip{font-size:14.5px;font-weight:700;line-height:29px;padding:0 12px}html.ndi.ndv .svcard .tiny{font-size:14px}
+html.ndi.ndv .svttl{font-size:29px;line-height:1.28;letter-spacing:-.04em}html.ndi.ndv .svsub{font-size:16px}
+html.ndi.ndv .svcard .svlist{font-size:16.5px;gap:10px;padding-top:16px;margin-top:3px}html.ndi.ndv .svlist>div>span:first-child{font-size:14.5px;width:104px}
+/* 교역자 고치기 — 고친 사람 줄이 한 장으로 떠오르고, 그 안은 세 판 */
+html.ndi.ndq #panel .prow.inopen{margin:12px 0;border-radius:22px;border:0;box-shadow:var(--sh2),0 0 0 1px var(--hair)}html.ndi.ndq #panel .prow.inopen+.prow{border-top-left-radius:18px;border-top-right-radius:18px}html.ndi.ndq #panel .prow:has(+.inopen){border-bottom:0;border-bottom-left-radius:18px;border-bottom-right-radius:18px;box-shadow:var(--sh)}
+html.ndi.ndq .prow.inopen>button .nm{font-size:20px}
+html.ndi.ndq:not(#_) .ped{padding:4px 14px 16px;gap:12px}
+html.ndi.ndq .inpan{display:grid;gap:20px;padding:17px 16px 19px;border-radius:18px;background:var(--sunk);box-shadow:inset 0 0 0 1px var(--hair)}
+html.ndi.ndq:not(#_) .ped .field{gap:10px}html.ndi.ndq:not(#_) .ped .inp{background-color:var(--paper)}
+html.ndi.ndq:not(#_) .ped .tg:not([aria-pressed="true"]){background:var(--paper);box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(28,32,42,.05)}
+html.ndi.ndq:not(#_) .ped .tg.sm[data-nosvc]{text-decoration-color:color-mix(in srgb,currentColor 55%,transparent)}html.ndi.ndq:not(#_) .ped .tg.sm[data-nosvc][aria-pressed="true"]{background:color-mix(in srgb,var(--tx) 15%,var(--paper));color:var(--tx);font-weight:600;box-shadow:inset 0 0 0 1.25px color-mix(in srgb,var(--tx) 34%,transparent)}html.ndi.ndq:not(#_) .ped .tg.sm[data-nosvc][aria-pressed="false"]{color:var(--tx3);background:none;box-shadow:inset 0 0 0 1px var(--line)}
+html.ndi.ndq:not(#_) .ped .subrow{border:0;padding:0}html.ndi.ndq:not(#_) .ped .subrow .flabel{font-size:15.5px;font-weight:700;color:var(--tx)}html.ndi.ndq:not(#_) .ped .small{font-size:15px}
+html.ndi.ndq:not(#_) .ped .btn.ghost{background:var(--paper);box-shadow:0 0 0 1px var(--hair),0 1px 2px rgba(28,32,42,.05)}
+html.ndi.ndq:not(#_) .ped>.btnrow{padding:2px 2px 0}
+
+@media (min-width:700px){
+  html.ndi #pane.vpane,html.ndi #pane:not(.mpage):not(.npage):not(.bxpage){max-width:min(760px,100vw)}
+  html.ndi #pane:not(.npage){padding-left:max(22px,env(safe-area-inset-left));padding-right:max(22px,env(safe-area-inset-right))}
+  html.ndi #pane :is(.phead,.pfoot,.mjump,.bktop,.bkfoot){margin-left:-22px;margin-right:-22px;padding-left:22px;padding-right:22px}
+  html.ndi #pane .incard{padding:21px 24px 24px;gap:22px}html.ndi #pane .inrows{padding:6px 24px}html.ndi #pane .inlist{padding:9px 12px}html.ndi #pane .pbody{gap:16px}
+  html.ndi #pane .incard:has(>.mlrow:first-child),html.ndi #pane .incard:has(>div:only-child>.mlrow){padding:7px 24px}
+  html.ndi #pane .mfi{padding:23px 26px 26px}html.ndi #pane .tli{padding:18px 22px 20px}html.ndi #pane .tl{padding-left:36px}html.ndi #pane .tl::before{left:9px}html.ndi #pane .tli::before{left:-35px;top:22px}
+  html.ndi #pane .vpb{padding:17px 20px 19px}html.ndi #pane :is(.msc,.nw,.atcard,.adcard,.bcard){padding-left:22px;padding-right:22px}html.ndi #pane .adcard h4{margin-inline:-22px;padding-inline:22px}html.ndi #pane[data-k="atw"] .atcard{padding-inline:0}
+  html.ndi.ndq:not(#_) .ped{padding:4px 18px 20px;gap:14px}html.ndi.ndq .inpan{padding:21px 22px 24px;gap:22px}
+  html.ndi.ndv .svcard{padding:29px 30px 27px 35px}html.ndi.ndv .svttl{font-size:33px}
+  html.ndi.ndv .svtbl th.rl{width:104px;padding-left:22px}
+}
+@media (max-width:480px){
+  html.ndi #pane :is(.incard){padding:16px 15px 18px}html.ndi #pane .inrows{padding:3px 15px}
+  html.ndi :is(#pane,.ped) .tg{padding:0 14px}
+  html.ndi #pane :is(.toggles:has(>[data-dday]),.frow:has(>[data-dtday])){flex-wrap:nowrap;gap:5px}html.ndi #pane .tg:is([data-dday],[data-dtday]){flex:1 1 0;min-width:0;padding:0;font-size:14.5px}
+ html.ndi #pane .phead b{font-size:18px}
+  html.ndi :is(#pane,.ped,#menu) .seg3:not(.jparts) button,html.ndi #pane :is(.mseg,.aseg,.trseg) button{font-size:14.5px;padding:0 5px}
+  html.ndi.ndv table.svtbl{font-size:15px}html.ndi.ndv .svtbl th.rl{width:72px;padding-left:12px;font-size:13px}html.ndi.ndv .svtbl td{padding:12px 3px}html.ndi.ndv .svtbl thead .gchip{padding:0 9px;font-size:13px}
+  html.ndi #pane .ldrow{grid-template-columns:1fr;gap:9px}html.ndi #pane .ldn .tiny{display:inline;margin-left:7px}
+  html.ndi.ndv .svttl{font-size:26px}html.ndi #pane .dtpair{flex-wrap:nowrap}html.ndi #pane .dtpair .inp[type=date]{flex:1.15 1 0;padding-left:34px;padding-right:6px;background-position:10px 50%;font-size:15.5px}
+}
+@media (prefers-reduced-motion:reduce){html.ndi #pane *,html.ndi .ped *{transition:none!important}}
+</style>
 </head>
 <body>
 <div class="wrap" id="wrap">
@@ -2675,7 +3057,7 @@ html.nds .h>.wfc{margin-left:auto}@media (max-width:480px){html.ndw .card.wf>.h 
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1224-3';
+const APP_VERSION = 'v. 26-1224-4';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -16394,6 +16776,102 @@ window.NX = (() => {
   new MutationObserver(soon).observe(panel, { childList: true, subtree: true }); { const sd = q('#side'); if (sd) new MutationObserver(m => { if (on() && m.some(x => ![...x.addedNodes].every(n => n.classList && n.classList.contains('face')))) alPaint(); }).observe(sd, { childList: true, subtree: true }); } new MutationObserver(m => { if (m.some(x => (x.oldValue || '').includes('nds') !== on())) { if (!on()) { rClose(1); popup(false); } soon(); } }).observe(root, { attributes: true, attributeFilter: ['class'], attributeOldValue: true });
   addEventListener('resize', soon); if (document.fonts && document.fonts.ready) document.fonts.ready.then(soon); sync();
   window.NF = { sync, alSet, open, rClose, goTo, geo: () => geo, items: () => R };
+})();
+</script>
+<script>
+// ── 안쪽 화면 층 (HB 2026-12-24 '전체 배포', 시안 v1224-3) ──
+// 앱의 판(HTML) · 글 · 차례 · 누름 · 저장은 본문 그대로. 여기서는 판을 그리는 함수가 돌려준 글을 화면에 넣기 **전에** 종이(카드)로 묶고 이름표를 다듬기만 한다(넣은 뒤에 끼우면 보던 자리가 튄다).
+// 표시: html.ndi = 안쪽 층 켜짐(위 탭들의 nds 층과 함께) · #pane[data-k] = 어느 판 · [data-s] = 부산 일정의 어느 칸
+(() => {
+  const root = document.documentElement, st = { x: -1, y: -1 };
+  const live = () => root.classList.contains('nds');   // ?nd=0 이면 위 탭의 층과 함께 꺼진다
+  root.classList.toggle('ndi', live());
+  // 판마다 머리 그림 — 부산 일정 카드의 그림과 색이 그 안쪽 판 머리로 이어진다(어느 칸을 고치는 중인지). 나머지는 메뉴 · 사역 자료 타일이 이미 쓰는 그림
+  const KIC = { visit: ['ev', '--bs'], mark: ['flag', '--tue'], nob: ['calx', '--bad'], nobst: ['calx', '--bad'], bell: ['bell', '--wed'], ads: ['ad', '--ll'], phones: ['phone', '--tue'], gsrc: ['sheet', '--bs'], gscheck: ['sheet', '--warn'], svimp: ['sheet', '--sun'], svcfg: ['clock', '--sun'],
+    mail: ['mailf', '--wed'], rpush: ['bell', '--wed'], vapick: ['monitor', '--tue'], joins: ['newp', '--warn'], atw: ['batt', '--bs'], batt: ['batt', '--bs'], batab: ['batt', '--bs'], ccl: ['tag', '--sp'], chp: ['eye', '--wed'], gsweek: ['order', '--bs'], bul: ['rep', '--tue'], myavail: ['calx', '--tue'], spec: ['ev', '--sp'] };
+  function kindIc() { const P = S.pane || {};
+    if (P.kind === 'visit' && P.edit) return P.edit.manage ? null : (typeof VP_KEY === 'object' && VP_KEY[P.edit.sec]) || null;
+    if (P.kind === 'mat') { const t = mtTile(P.id); return t && !P.who ? [t.ic, t.c] : null; }
+    if (P.kind === 'pick' || P.kind === 'slotv') { const [, svc, role] = String(P.id).split('|'); return [{ preach: 'pulpit', offer: 'offer', lead: 'lead', notice: 'ad' }[role] || 'who', /^sun/.test(svc) ? '--sun' : '--' + svc]; }
+    return KIC[P.kind] || null; }
+
+  /* 이름표 '이름 — 설명' 을 굵은 이름과 옅은 설명으로. 글은 그대로 · 값(취소 기한 · 머무는 요일)은 설명이 아니라 값이라 또렷하게 */
+  function label(el) {
+    if (el.querySelector('.inl1')) return; const n = el.firstChild; if (!n) return;
+    if (n.nodeType === 1 && n.tagName === 'B') { n.classList.add('inl1'); return; }
+    if (n.nodeType !== 3) return; const tx = n.nodeValue, i = tx.indexOf(' — '); const next = n.nextSibling;
+    const b = document.createElement('b'); b.className = 'inl1';
+    if (i < 0) { if (next && next.nodeType === 1 && next.classList.contains('muted')) { b.textContent = tx.trimEnd(); n.replaceWith(b); next.classList.add('inl2'); if (/^— /.test(next.textContent) && next.firstChild.nodeType === 3) { next.firstChild.nodeValue = next.firstChild.nodeValue.slice(2); const d = document.createElement('i'); d.className = 'indash'; d.textContent = '— '; next.prepend(d); } return; }
+      if (!next && tx.length > 24) { el.classList.add('inhint'); return; } b.textContent = tx; n.replaceWith(b); return; }
+    b.textContent = tx.slice(0, i); const s = document.createElement('span'), d = document.createElement('i'); d.className = 'indash'; d.textContent = ' — ';
+    s.className = /^(취소 기한|머무는 요일)/.test(b.textContent) ? 'inval' : 'inl2'; s.append(d, tx.slice(i + 3)); while (n.nextSibling) s.append(n.nextSibling); n.replaceWith(b, s); }
+
+  const bare = e => e.matches('.note,.alert,.alerts,.btn,.btnrow,.grp,p.tiny,p.muted,p.small,.empty,.bempty,.nobguide,.nobseg,.nobnav,.nobst,.noblg,.bktop,.bkgh,.bkgrid,.bkfoot,.bknote,.btabs,.bgrp,.bcard,.atsec,.atcard,.atwho,.atnx,.adwho,.adcard,.adfoot,.ktbtns,.gsc,.nobsep,.txtbtn,.gsline,.ktc,.vpg,.alerts,.wt,.tblwrap,.bxbar,.bxwrap,.bxex,.bnote,.msrc,.nobcal,.nobgo,details,hr,script');
+  const row = e => e.matches('.frow') || (e.matches('.field') && e.children.length === 1 && e.firstElementChild.matches('.frow'));
+  // 부산 일정 안쪽 판은 뜻이 가까운 칸끼리 한 장으로 (차례 그대로 · 이웃한 것끼리만)
+  const SETS = { stay: [[/for/, /kind/, 'pills'], ['status', 'bk'], ['nights', 'cost', 'cancel'], ['img']] };
+  function part(e) { const t = (e.querySelector('.flabel') || {}).textContent || ''; if (e.querySelector('#spills')) return 1; if (/^숙소 쓰는/.test(t) || e.querySelector('[data-dset="kind"]')) return 1; if (/^(상태|예약처)/.test(t)) return 2; if (/^(박|금액|취소 기한)/.test(t)) return 3; if (/^예약 화면/.test(t)) return 4; return 0; }
+  function group(body, sec) {
+    let box = null, tag = null; const kids = [...body.children];
+    for (const e of kids) {
+      if (bare(e) || (!e.childElementCount && !e.textContent.trim())) { box = null; continue; }
+      if (sec === 'travel' && e.matches('.frow')) { e.classList.add('inbar'); box = null; continue; }
+      if (sec === 'sat' && e.matches('.frow')) { e.classList.add('inbar'); box = null; continue; }
+      const t = sec === 'stay' ? part(e) : sec === 'issue' ? 'i' : e.matches('.prow2') ? 'r' : null;
+      if (!box || t === null || t !== tag) { box = document.createElement('div'); box.className = 'incard'; if (t === 3) box.classList.add('inrows'); e.before(box); tag = t; }
+      box.append(e); } }
+
+  function deco(html, kind) {
+    const tp = document.createElement('template'); tp.innerHTML = html; const f = tp.content, P = S.pane || {}, sec = kind === 'visit' && P.edit && !P.edit.manage ? P.edit.sec : '';
+    const h = f.querySelector('.phead b'), ic = h && kindIc(); if (ic) { h.insertAdjacentHTML('afterbegin', `<i class="inic" style="--kt:var(${ic[1]})">${vpi(ic[0])}</i>`); }
+    f.querySelectorAll('.flabel,.field>label').forEach(label);
+    const pb = f.querySelector('.pbody'); if (pb && !pb.classList.contains('bk') && !pb.classList.contains('bx')) group(pb, sec);
+    // 고르는 줄(동그라미) 묶음 — 묶음 이름은 종이 안 첫 줄
+    f.querySelectorAll('.prow2').forEach(r => { const p = r.parentElement; if (p && !p.classList.contains('inlist')) p.classList.add('inlist'); });
+    // 사역 필요 정보: 잘린 바로 가기 이름(6글자)을 온전한 제목으로 · 시각이 없는 항목은 시각 칸을 비워 두지 않음
+    f.querySelectorAll('.mjump [data-act="mtjump"]').forEach(b => { const t = f.querySelector(`#mfi-${b.dataset.i} h5`), v = f.querySelector(`#mfi-${b.dataset.i}>.t`); if (t && v && !v.textContent.trim()) b.textContent = t.textContent; });
+    f.querySelectorAll('.mfi').forEach(m => { const t = m.querySelector('.t'); if (t && !t.textContent.trim()) m.classList.add('innot'); });
+    // 한 분의 출석 지문: 바탕에 흩어진 값을 종이 한 장에
+    if (kind === 'mat' && P.who) { const st0 = f.querySelector('.atstat'); if (st0) { const c = document.createElement('div'); c.className = 'inone'; st0.before(c); while (c.nextSibling && !(c.nextSibling.nodeType === 1 && /^×/.test(c.nextSibling.textContent))) c.append(c.nextSibling); } }
+    const sg = f.querySelector('.mseg.mstk'); if (sg) { const n = sg.children.length, on = Math.max(0, [...sg.children].findIndex(b => b.getAttribute('aria-selected') === 'true')); sg.classList.add('inspy'); sg.style.setProperty('--n', n); sg.style.setProperty('--i', on); [...sg.children].forEach((b, i) => { if (b.getAttribute('aria-selected') === 'true') b.classList.add('intd'); b.classList.toggle('inseen', i === on); }); sg.insertAdjacentHTML('afterbegin', '<i class="inth" aria-hidden="true"></i>'); }
+    const o = document.createElement('div'); o.append(f); return o.innerHTML; }
+
+  // 판을 그리는 함수 감싸기 — 꺼져 있으면 앱 것 그대로
+  const W = { pick: 'panePick', visit: 'paneVisit', mark: 'paneMark', imp: 'paneImport', auto: 'paneAuto', views: 'paneViews', exp: 'paneExport', myavail: 'paneMyAvail', chp: 'paneChp', ccl: 'paneCcl', nob: 'paneNob', nobst: 'paneNobSt', slotv: 'paneSlotView', namefmt: 'paneNameFmt', home: 'paneHome', mail: 'paneMail', gsrc: 'paneGsrc', phones: 'panePhones', svimp: 'paneSvImp', svday: 'paneSvDay', svcfg: 'paneSvCfg', joins: 'paneJoins', gsweek: 'paneGsWeek', gscheck: 'paneGsCheck', ads: 'paneAds', spec: 'paneSpec', bul: 'paneBul', vapick: 'paneVaPick', alset: 'paneAlSet', rpush: 'paneRpush', mat: 'paneMat', bell: 'paneBell', batt: 'paneBatt', batab: 'paneBatab', atw: 'paneAtw' };
+  for (const k in W) { const f = window[W[k]]; if (typeof f !== 'function') continue; window[W[k]] = function () { const h = f.apply(this, arguments); return live() && typeof h === 'string' ? deco(h, k) : h; }; }
+  // 교역자 정보 고치기 — 펼친 칸을 '누구 · 맡는 일 · 못 오는 날' 세 판으로 나눠 앉힌다(차례 · 글 그대로)
+  const vp = window.viewPeople; window.viewPeople = function () { const h = vp.apply(this, arguments); if (!live()) return h;
+    const tp = document.createElement('template'); tp.innerHTML = h; const f = tp.content.querySelector('.ped'); if (!f) return h; f.closest('.prow').classList.add('inopen');
+    f.querySelectorAll('.flabel,.field>label').forEach(label);
+    let step = 0, box = null; for (const e of [...f.children]) { const t = (e.querySelector('.flabel,label') || {}).textContent || ''; if (e.matches('.btnrow')) { box = null; continue; }
+      const s = /^맡는 일/.test(t) ? 1 : e.matches('.subrow') || /^(가능 일정|부재|고정)/.test(t) ? 2 : step; if (!box || s !== step) { box = document.createElement('div'); box.className = 'inpan'; e.before(box); step = s; } box.append(e); }
+    const o = document.createElement('div'); o.append(tp.content); return o.innerHTML; };
+
+  /* 움직임 — 뜻마다 하나: 고름 = 손끝에서 잉크가 퍼짐 / 뺌 = 잉크가 걷힘 · 숫자 = 오른 쪽으로 굴러감 · 저장 줄 = 떠 있음. '동작 줄이기' 면 모두 바로 */
+  const EZ = 'cubic-bezier(.33,.62,.08,1)', SEG = '.seg3:not(.jparts),.trseg,.mseg,.aseg,.nobseg,.pseg,.svseg,.svcamp,.wseg,.wsw';
+  addEventListener('pointerdown', e => { st.x = e.clientX; st.y = e.clientY; st.t = Date.now(); }, true);
+  const keyOf = b => JSON.stringify(b.dataset), press = r => { const m = new Map(); if (r) r.querySelectorAll('button[aria-pressed]').forEach(b => { if (!b.closest(SEG)) m.set(keyOf(b), b.getAttribute('aria-pressed')); }); return m; };
+  const nums = r => { const m = new Map(); if (r) r.querySelectorAll('.stepper').forEach((s, i) => { const b = s.querySelector('b,input'); if (b) m.set(i, b.value != null && b.tagName === 'INPUT' ? b.value : b.textContent); }); return m; };
+  const nv = s => +String(s).replace(/[^\d.-]/g, '') || 0;
+  function ink(r, was) { if (quiet() || !was.size) return; r.querySelectorAll('button[aria-pressed]').forEach(b => { const w = was.get(keyOf(b)), n = b.getAttribute('aria-pressed'); if (w === undefined || w === n || !b.animate) return;
+    if (n === 'true') { const q = b.getBoundingClientRect(), near = st.x >= q.left && st.x <= q.right && st.y >= q.top && st.y <= q.bottom && Date.now() - st.t < 900, x = near ? st.x - q.left : q.width / 2, y = near ? st.y - q.top : q.height / 2, rad = Math.hypot(Math.max(x, q.width - x), Math.max(y, q.height - y)) + 2;
+      b.animate([{ transform: 'scale(.95)' }, { transform: 'scale(1.025)', offset: .55 }, { transform: 'none' }], { duration: 420, easing: EZ });
+      if (b.matches('.tg,.nobc,.btab,.ktc')) { const i = document.createElement('i'); i.className = 'inink'; i.style.cssText = `left:${x - rad}px;top:${y - rad}px;width:${rad * 2}px;height:${rad * 2}px`; b.classList.add('inkn'); b.prepend(i); const a = i.animate([{ transform: 'scale(.05)' }, { transform: 'none' }], { duration: 440, easing: EZ }); a.onfinish = () => { i.remove(); b.classList.remove('inkn'); }; }
+      const c = b.querySelector('.ck'); if (c && c.animate) c.animate([{ transform: 'scale(.6)' }, { transform: 'scale(1.14)', offset: .5 }, { transform: 'none' }], { duration: 420, easing: EZ }); }
+    else if (b.matches('.tg,.nobc,.btab')) { const i = document.createElement('i'); i.className = 'inink out'; i.style.cssText = 'inset:-1px;border-radius:inherit'; b.classList.add('inkn'); b.prepend(i); const a = i.animate([{ transform: 'none', opacity: .5 }, { transform: 'scale(.2)', opacity: 0 }], { duration: 300, easing: EZ }); a.onfinish = () => { i.remove(); b.classList.remove('inkn'); }; } }); }
+  function roll(r, was) { if (quiet()) return; r.querySelectorAll('.stepper').forEach((s, i) => { const b = s.querySelector('b,input'); if (!b || !was.has(i) || !b.animate) return; const o = was.get(i), n = b.tagName === 'INPUT' ? b.value : b.textContent; if (o === n) return; const d = nv(n) > nv(o) ? 1 : -1; b.animate([{ transform: `translateY(${d * 12}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: EZ }); }); }
+  /* 타임라인 — 위 날짜 단추가 지금 보고 있는 날을 따라간다 (앱: 오늘이 그 날일 때만 켜져 평일에는 아무것도 안 켜져 보였다) */
+  function spy(p) { const sg = p.querySelector('.inspy'); if (!sg) return; const ds = [...p.querySelectorAll('.tld')]; if (!ds.length) return; let i = 0; const top = p.getBoundingClientRect().top + 150; ds.forEach((d, k) => { if (d.getBoundingClientRect().top <= top) i = k; });
+    if (p.scrollTop + p.clientHeight >= p.scrollHeight - 4 && p.scrollTop > 0) i = ds.length - 1; if (st.go && Date.now() < st.go.t) i = st.go.i; sg.style.setProperty('--i', i); [...sg.querySelectorAll('button')].forEach((b, k) => b.classList.toggle('inseen', k === i)); }
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.inspy button'); if (!b) return; st.go = { i: +b.dataset.i, t: Date.now() + 900 }; const p = $('#pane'); if (p) { spy(p); setTimeout(() => { st.go = null; const q = $('#pane'); if (q) spy(q); }, 950); } }, true);
+  const rp = window.renderPane; window.renderPane = function () { const p = $('#pane'); if (!p) return rp.apply(this, arguments);
+    const P = S.pane || {}; p.dataset.k = P.kind || ''; const s = P.kind === 'visit' ? (P.edit ? (P.edit.manage ? 'manage' : P.edit.sec) : 'hub') : P.kind === 'mat' ? P.id : ''; p.dataset.s = s;
+    if (!p._ins) { p._ins = 1; p.addEventListener('scroll', () => { p.classList.toggle('insc', p.scrollTop > 6); spy(p); }, { passive: true }); }
+    if (!live()) return rp.apply(this, arguments);
+    const k = p._ink, k2 = P.kind + '|' + s, w = k === k2 ? press(p) : new Map(), n = k === k2 ? nums(p) : new Map(); p._ink = k2;
+    const r = rp.apply(this, arguments); ink(p, w); roll(p, n); p.classList.toggle('insc', p.scrollTop > 6); spy(p); return r; };
+  // 교역자 탭의 알약도 같은 잉크
+  const rd = window.render; if (typeof rd === 'function') window.render = function () { const p = $('#panel'), w = live() && PREF.tab === 'people' ? press(p) : null, r = rd.apply(this, arguments); if (w) ink($('#panel'), w); return r; };
 })();
 </script>
 <script>

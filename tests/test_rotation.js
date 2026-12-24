@@ -5468,4 +5468,12 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   // 1224-E: 층이 옛 칸을 숨기는 이름(ndold)은 본문이 쓰지 않는 이름이어야 — 'now' 를 쓰다 오늘 칸 · 이번 주 줄 · 이번 달 주보가 함께 숨었다
   sc.eq('(1224-E) 숨기는 이름은 본문이 안 쓴다 · 본문의 now(오늘 · 이번 주 · 이번 달)를 숨기지 않는다', [/\bndold\b/.test(HTML.slice(0, HTML.indexOf('id="nd-css"')) + HTML.slice(HTML.indexOf('</style>', HTML.indexOf('id="nd-css"')), at)), /\.now\s*\{[^}]*display:none/.test(CSS), /\.classList\.add\('now'\)|class="now"/.test(LAY)], [false, false, false]);
   sc.eq('(1224-E) 이름이 겹친 모양 막기 — 메뉴 밑줄(span.mbar) · 막대 알약(.hl) · 요일 줄(.bl)', [/html\.nd[sm] \.mbar\{/.test(CSS), /#nfdock \.hl,\.mpic \.hl\{animation:none!important\}/.test(CSS), /#nfwk \.bl::before\{content:none\}/.test(CSS)], [false, true, true]); }
+// ---- 안쪽 화면 층 (1224-G, HB 12/24 '전체 배포') — 판 · 교역자 고치기 · 예배위원 표. 판의 글을 넣기 전에 종이로 묶기만 한다 ----
+{ const at = HTML.indexOf('// ── 안쪽 화면 층'), LAY = HTML.slice(at, HTML.indexOf('</script>', at)), c0 = HTML.indexOf('<style id="in-css">'), CSS = HTML.slice(c0, HTML.indexOf('</style>', c0)), REST = HTML.slice(0, c0) + HTML.slice(HTML.indexOf('</style>', c0), at);
+  sc.eq('(1224-G) 층은 새 디자인 층 뒤 · 다시 그리기 앞 · ?nd=0 이면 함께 꺼진다(ndi 는 nds 일 때만)', [at > HTML.indexOf('// ── 새 디자인 층'), at < HTML.indexOf("childElementCount) render();"), /classList\.toggle\('ndi', live\(\)\)/.test(LAY), /live\(\) && typeof h === 'string' \? deco\(h, k\) : h/.test(LAY)], [true, true, true, true]);
+  sc.eq('(1224-G) 층은 책 · 계정 · 취향에 쓰지 않는다', /\b(saveBook|saveUi|savePref|staffWrite|cloudSave)\(|\bput\(S\.book|\bdrop\(S\.book|FB\.db|localStorage/.test(LAY), false);
+  sc.eq('(1224-G) 층이 감싸는 판 함수가 본문에 모두 있다(이름을 바꾸면 층도 함께)', [...LAY.matchAll(/: '(pane[A-Z]\w*)'/g)].map(m => m[1]).filter(n => !new RegExp('function ' + n + '\\(').test(REST)), []);
+  const own = [...new Set([...CSS.matchAll(/\.(in[a-z0-9]+)/g)].map(m => m[1]))].filter(n => n !== 'inp');
+  sc.eq('(1224-G) 층의 칸 이름은 본문이 안 쓴다(1224-E 와 같은 까닭)', [own.length > 10, own.filter(n => new RegExp('\\.' + n + '(?![\\w-])|["\' ]' + n + '["\' ]').test(REST))], [true, []]);
+  sc.eq('(1224-G) 모양은 모두 html.ndi 아래 · 동작 줄이기를 따른다', [/html\.ndi[^{]*\{display:none!important\}/.test(CSS), /prefers-reduced-motion:reduce/.test(CSS), /quiet\(\)/.test(LAY)], [false, true, true]); }
 sc.done();
