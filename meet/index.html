@@ -1301,7 +1301,7 @@ var MC = (function () {
   function sugOf(x) {
     if (!obj(x) || !SGID.test(str(x.id)) || !/^[\w-]{1,45}$/.test(str(x.c)) || !['text', 'note'].includes(x.f)) return null;
     const a = one(x.a), b = a ? one(x.b) : str(x.b).slice(0, 4000).split(/\r?\n/).map(l => l.trimEnd()).filter(Boolean).join('\n'); if (a === b) return null;
-    return { id: x.id, w: str(x.w).slice(0, 48), at: +x.at || 0, n: Math.max(0, Math.min(999, x.n | 0)), c: x.c, f: x.f, a, aft: a ? '' : one(x.aft), b, why: str(x.why).trim().slice(0, 600) };
+    return { id: x.id, w: str(x.w).slice(0, 48), at: +x.at || 0, n: Math.max(0, Math.min(999, x.n | 0)), c: x.c, f: x.f, a, aft: a ? '' : one(x.aft), af2: a ? '' : one(x.af2), nx: a ? '' : one(x.nx), b, why: str(x.why).trim().slice(0, 600) };
   }
   const ansOf = x => obj(x) && ['y', 'n', 'o'].includes(x.v) ? { v: x.v, at: +x.at || 0, t: str(x.t).trim().slice(0, 600) } : null;
   // 돌아온 것 한 장: 댓글(c) · 맡은 일 끝냄(d) · 고칠 내용 제안(s)과 그 답(a). 뒤의 둘은 댓글 칸에 실려 오고 c 의 앞글자로 가른다
@@ -2908,7 +2908,7 @@ function sdFly(n) { if (!MO()) return; app.querySelectorAll('.sdt.go svg').forEa
 
 /* ---------- 공유 3단계: 고쳐서 제안하고, 만든 사람이 정한다 ----------
    받은 분은 안건을 그 자리에서 고치듯 쓰고, 달라진 줄만 제안이 된다. 원본은 만든 사람이 '반영'을 눌러야 바뀐다.
-   제안 하나 = 한 줄: {id, w:제안한 분, at, n:한 번에 보낸 차례, c:카드 번호, f:'text'|'note', a:고치기 전 줄('' 이면 줄 더하기), aft:더할 자리의 앞 줄, b:새 줄('' 이면 줄 빼기), why:까닭}  → s.sg
+   제안 하나 = 한 줄: {id, w:제안한 분, at, n:한 번에 보낸 차례, c:카드 번호, f:'text'|'note', a:고치기 전 줄('' 이면 줄 더하기), aft:더할 자리의 앞 줄(af2 그 줄도 함께 고쳤으면 고친 글, nx 뒤 줄), b:새 줄('' 이면 줄 빼기), why:까닭}  → s.sg
    답 하나 = {v:'y' 반영 | 'n' 그대로 | 'o' 다른 제안으로 정함, at, t:한마디}  → s.sa[제안 번호]
    ⚠️ 줄은 번호가 아니라 글로 찾는다(sgAt). 제안한 뒤에 원본이 바뀌어도 엉뚱한 줄을 고치지 않게
    ⚠️ sg · sa 도 댓글처럼 복사본(snap) 밖에 둔다 */
@@ -2925,16 +2925,18 @@ const near = (a, b) => { const G = s => { const o = new Map(), x = bare(s).repla
 function lcsOf(a, b) { const n = a.length, m = b.length, T = Array.from({length:n + 1}, () => new Uint16Array(m + 1)), o = []; for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = a[i] === b[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]); for (let i = 0, j = 0; i < n && j < m;) if (a[i] === b[j]) o.push([i++, j++]); else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; return o; }
 // 고친 글에서 제안들을 뽑는다. 제목(첫 줄)은 빠지지 않는다. 빈 줄은 세지 않는다
 function sgDiff(f, t0, t1, title) {
-  const A0 = lns(t0).map(l => l.trimEnd()).filter(l => l.trim()), B0 = lns(t1).map(l => l.trimEnd()).filter(l => bare(l)), P = lcsOf(A0, B0), out = []; let i = 0, j = 0, aft = '';
+  const A0 = lns(t0).map(l => l.trimEnd()).filter(l => l.trim()), B0 = lns(t1).map(l => l.trimEnd()).filter(l => bare(l)), P = lcsOf(A0, B0), out = [], stay = A0.slice(); let i = 0, j = 0;   // stay: 고친 뒤 그 줄의 글, 빠지는 줄은 null
   const hunk = (x, y) => {
     const o = A0.slice(i, x), n = B0.slice(j, y), to = o.map(() => -1); let from = 0;
     if (title && !i && o.length && n.length) { to[0] = 0; from = 1; }
     o.forEach((l, k) => { if (to[k] >= 0) return; let best = -1, q = .3; for (let z = from; z < n.length; z++) { const v = near(l, n[z]); if (v > q) { q = v; best = z; } } if (best >= 0) { to[k] = best; from = best + 1; } });
     if (o.length === n.length && to.every(z => z < 0)) o.forEach((_, k) => { to[k] = k; });
-    let add = [], z = 0; const flush = () => { if (add.length) out.push({f, a:'', aft, b:add.join('\n')}); add = []; };
-    o.forEach((l, k) => { const e = to[k]; if (e >= 0) { while (z < e) add.push(n[z++]); flush(); z = e + 1; if (l !== n[e]) out.push({f, a:l, aft:'', b:n[e]}); } else if (!(title && !i && !k)) out.push({f, a:l, aft:'', b:''}); aft = l; }); while (z < n.length) add.push(n[z++]); flush();
+    let add = [], z = 0; const flush = p => { if (add.length) out.push({f, a:'', p, b:add.join('\n')}); add = []; };
+    o.forEach((l, k) => { const e = to[k]; if (e >= 0) { while (z < e) add.push(n[z++]); flush(i + k); z = e + 1; stay[i + k] = n[e]; if (l !== n[e]) out.push({f, a:l, aft:'', b:n[e]}); } else if (!(title && !i && !k)) { stay[i + k] = null; out.push({f, a:l, aft:'', b:''}); } }); while (z < n.length) add.push(n[z++]); flush(x);
   };
-  for (const [x, y] of [...P, [A0.length, B0.length]]) { hunk(x, y); if (x < A0.length) aft = A0[x]; i = x + 1; j = y + 1; } return out;
+  for (const [x, y] of [...P, [A0.length, B0.length]]) { hunk(x, y); i = x + 1; j = y + 1; }
+  // 더할 자리는 끝까지 남는 줄로 적는다(함께 빼는 줄을 기준으로 삼으면 자리를 잃는다)
+  return out.map(g => { if (g.a) return g; let u = g.p - 1, d = g.p; while (u >= 0 && stay[u] === null) u--; while (d < A0.length && stay[d] === null) d++; return {f, a:'', aft:u < 0 ? '' : A0[u], af2:u < 0 || stay[u] === A0[u] ? '' : stay[u], nx:A0[d] || '', b:g.b}; });
 }
 // 그 사이에 다른 곳만 바뀐 줄(뒤에 '>> 완료'가 붙은 것 같은)에는 바뀐 토막만 끼워 넣는다. 못 하면 null
 function sgFit(cur, a, b) {
@@ -2945,7 +2947,11 @@ function sgFit(cur, a, b) {
 // 이 카드의 어느 줄 이야기인가. st: ok 그대로 있음 · moved 그 사이 바뀜 · same 이미 그렇게 됨 · gone 없음.  i 줄 자리, cur 지금 줄, nb 새 줄
 function sgAt(c, g) {
   const m = (c[MF[g.f]] || '').padEnd((c[g.f] || '').length, '.'); let s = 0; const L = lns(c[g.f] || '').map(t => { const k = m.slice(s, s + t.length); s += t.length + 1; return {t:t.trimEnd(), o:g.f === 'note' ? [...t].filter((_, i) => !'vt'.includes(k[i])).join('').trimEnd() : t.trimEnd()}; }), at = f => L.findIndex(f);
-  if (!g.a) { const h = lns(g.b), i0 = at(l => l.t === h[0]); if (i0 >= 0 && h.every((x, k) => L[i0 + k] && L[i0 + k].t === x)) return {st:'same', i:i0 + h.length - 1, n:h.length}; let i = g.aft ? at(l => l.o === g.aft) : -1; if (i < 0 && g.aft) { let q = .5; L.forEach((l, k) => { const v = near(l.o, g.aft); if (v > q) { q = v; i = k; } }); } return {st:'ok', i:i < 0 ? L.length - 1 : i, nb:g.b}; }
+  if (!g.a) {   // 줄 더하기: 앞 줄과 뒤 줄 사이. 이미 있는지도 그 사이에서만 본다(다른 자리의 같은 글은 따로다)
+    const h = lns(g.b), nx = g.nx || '', on = (l, x) => x && (l.o === x || l.t === x), up = l => on(l, g.aft) || on(l, g.af2); let i = L.findIndex((l, k) => up(l) && nx && L[k + 1] && on(L[k + 1], nx)); if (i < 0) i = at(up);
+    let e = nx ? L.findIndex((l, k) => k > i && on(l, nx)) : L.length; if (i < 0 && nx && e >= 0) i = e - 1; else if (i < 0 && g.aft) { let q = .5; L.forEach((l, k) => { const v = near(l.o, g.aft); if (v > q) { q = v; i = k; } }); if (i < 0) i = L.length - 1; } else if (i < 0) i = L.length - 1;
+    if (e < 0) e = i + 1 + h.length; for (let k = i < 0 || !up(L[i]) ? 0 : i + 1; k + h.length <= Math.min(e, L.length); k++) if (h.every((x, z) => L[k + z].t === x)) return {st:'same', i:k + h.length - 1, n:h.length}; return {st:'ok', i, nb:g.b};
+  }
   let i = at(l => l.o === g.a); if (i >= 0) return {st:'ok', i, cur:L[i].t, nb:g.b && (sgFit(L[i].t, g.a, g.b) || g.b)};
   if (!g.b) { let q = .55, b = -1; L.forEach((l, k) => { const v = near(l.o, g.a); if (v > q) { q = v; b = k; } }); return b < 0 ? {st:'same', i:-1} : {st:'moved', i:b, cur:L[b].t, nb:''}; }
   i = at(l => l.t === g.b); if (i >= 0) return {st:'same', i, cur:L[i].t, nb:g.b};
@@ -3055,17 +3061,19 @@ function sgSheet() {
 
 /* 저장: 댓글과 같은 칸(meetTeam/…/r)에 싣는다 — 새 규칙이 필요 없다. 제안 = {k:'c', c:'sg_카드', t:글(JSON)}, 답 = {k:'c', c:'sa_제안'} 이고 만든 사람이 쓴 것만 답으로 친다(rIn).
    답의 문서 번호는 제안마다 하나(sgAid)라 두 기기에서 함께 눌러도 답은 하나. 답과 복사본(받은 분이 보는 글)은 한 트랜잭션, 원본은 늘 하던 대로 저장된다 */
-const sgAid = id => 'ca' + id.slice(1), sgTx = g => JSON.stringify(Object.fromEntries(['f','a','aft','b','why','n'].filter(k => g[k]).map(k => [k, g[k]]))), sgErr = c => Object.assign(new Error(c), {code:'meet/' + c});
+const sgAid = id => 'ca' + id.slice(1), sgTx = g => JSON.stringify(Object.fromEntries(['f','a','aft','af2','nx','b','why','n'].filter(k => g[k]).map(k => [k, g[k]]))), sgOwnAns = (s, d) => d.exists && d.data().by === s.o, sgErr = c => Object.assign(new Error(c), {code:'meet/' + c});
 const sgRd = (s, d) => { const x = d.exists ? d.data() : null, n = x && x.del !== true && MC.teamOf(d.id, Object.assign({}, x, {o:s.o, at:msOf(x.at), upd:msOf(x.upd)})); if (!n) throw sgErr('closed'); return n; };
 // ⚠️ 적혔는데 답만 끊기면 파이어베이스가 처음부터 다시 부른다. 그때 이미 있는 것이 방금 내가 쓴 것인지는 key 로 안다(다른 기기가 먼저 정한 것과 다르다)
 const sgNet = {
   send:(s, l) => { let k = 0; return rTx(async t => { if (k++ && (await t.get(rCol(s).doc(l[0].id))).exists) return; l.forEach(g => t.set(rCol(s).doc(g.id), rNew1({k:'c', c:'sg_' + g.c, t:sgTx(g)}))); }); },
-  drop:(s, ids) => rTx(async t => { const g = f => Promise.all(ids.map(i => t.get(rCol(s).doc(f(i))))), [a, b] = await Promise.all([g(sgAid), g(i => i)]), l = ids.filter((_, i) => !a[i].exists); l.forEach(i => { if (b[ids.indexOf(i)].exists) t.delete(rCol(s).doc(i)); }); return l; }),
+  // 답 자리에 만든 사람이 아닌 분이 쓴 것은 답이 아니다
+  drop:(s, ids) => rTx(async t => { const g = f => Promise.all(ids.map(i => t.get(rCol(s).doc(f(i))))), [a, b] = await Promise.all([g(sgAid), g(i => i)]), l = ids.filter((_, i) => !sgOwnAns(s, a[i])); l.forEach(i => { if (b[ids.indexOf(i)].exists) t.delete(rCol(s).doc(i)); }); return l; }),
   open:(s, id) => rTx(t => { t.delete(rCol(s).doc(sgAid(id))); }),
-  put:(L, at) => { const key = MC.newId('k'); return rTx(async t => {
-    const R = []; for (const [s, ops] of L) { const [d, ...x] = await Promise.all([t.get(shRef(s)), ...ops.flatMap(o => [t.get(rCol(s).doc(o.x.g.id)), t.get(rCol(s).doc(sgAid(o.x.g.id)))])]), was = sgRd(s, d); if (!was.on) throw sgErr('closed'); ops.forEach((_, i) => { const a = x[i * 2 + 1]; if (a.exists) throw sgErr(String(a.data().t).includes(key) ? 'slow' : 'done'); if (!x[i * 2].exists) throw sgErr('cut'); }); R.push({s, ops, was, now:sgSnap(was, ops, at)}); }
+  put:async (L, at) => { const key = MC.newId('k'), go = () => rTx(async t => {
+    const R = [], bad = []; for (const [s, ops] of L) { const [d, ...x] = await Promise.all([t.get(shRef(s)), ...ops.flatMap(o => [t.get(rCol(s).doc(o.x.g.id)), t.get(rCol(s).doc(sgAid(o.x.g.id)))])]), was = sgRd(s, d); if (!was.on) throw sgErr('closed'); ops.forEach((_, i) => { const a = x[i * 2 + 1]; if (a.exists && !sgOwnAns(s, a)) bad.push(a.ref); else if (a.exists) throw sgErr(String(a.data().t).includes(key) ? 'slow' : 'done'); if (!x[i * 2].exists) throw sgErr('cut'); }); R.push({s, ops, was, now:sgSnap(was, ops, at)}); }
+    if (bad.length) throw Object.assign(sgErr('fake'), {bad});
     for (const {s, ops, was, now} of R) { ops.forEach(o => t.set(rCol(s).doc(sgAid(o.x.g.id)), rNew1({k:'c', c:'sa_' + o.x.g.id, t:JSON.stringify(Object.assign({v:o.v, k:key}, o.t ? {t:o.t} : {}))}))); if (now) t.update(shRef(s), tmPart(Object.assign({}, was, now), now)); } return R;
-  }); },
+  }); try { return await go(); } catch (e) { if (codeOf(e) !== 'meet/fake') throw e; await rTx(t => { e.bad.forEach(r => t.delete(r)); }); return go(); } },
   undo:(R) => rTx(async t => { const N = []; for (const r of R) N.push(r.now ? sgBack(sgRd(r.s, await t.get(shRef(r.s))), r) : null); R.forEach((r, i) => { r.ops.forEach(o => t.delete(rCol(r.s).doc(sgAid(o.x.g.id)))); if (N[i]) t.update(shRef(r.s), tmPart(Object.assign({}, r.was, N[i]), N[i])); }); return N; }),
 };
 // 복사본에서 그 줄만 바꾼 모습. 바뀔 것이 없으면 null. 원본의 다른 바뀐 곳은 '새 내용으로 바꾸기'를 누를 때까지 나가지 않는다
