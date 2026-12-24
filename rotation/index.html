@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-2 — 입력 판의 붙어 있는 저장 단추 아래로 글이 비치지 않게 · 단추 그림자 안 잘리게 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-3 — 부산 출석: 헤더를 올리고 줄여 명단이 두 배쯤 보이게 · 아래로 굴리면 초성만 남음 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -3012,6 +3012,50 @@ html.ndi.ndq:not(#_) .ped>.btnrow{padding:2px 2px 0}
 }
 @media (prefers-reduced-motion:reduce){html.ndi #pane *,html.ndi .ped *{transition:none!important}}
 </style>
+<style id="at-css">
+/* 부산 출석 — 명단 자리 넓히기 (1225-A, HB 12/25 '1번으로 배포'). html.atz = 켜짐(ndi 일 때만). 제목 한 줄 + 날짜, 아래로 굴리면 예배 · 세는 줄 · 찾기가 접히고 초성만 남는다 */
+html.atz #pane[data-k="batt"]{--atzb:max(10px,calc(env(safe-area-inset-bottom,0px) - 14px));padding-bottom:var(--atzb)}
+@media (max-width:699px){html.atz:not(.va-on) #pane[data-k="batt"]{height:calc(100% - env(safe-area-inset-top,0px) - 8px);max-height:calc(100% - env(safe-area-inset-top,0px) - 8px);display:flex;flex-direction:column}html.atz:not(.va-on) #pane[data-k="batt"]>*{flex:none}html.atz:not(.va-on) #pane[data-k="batt"]>.pbody{flex:1 0 auto}}
+/* 머리 = 제목 한 줄 + 날짜(제목 아래 겹쳐 적던 날짜 자리에 넘기는 날짜가 들어간다) */
+html.atz #pane[data-k="batt"] .phead{grid-template-columns:102px minmax(0,1fr) 102px;padding-top:16px;padding-bottom:5px}
+html.atz #pane[data-k="batt"]:not(.npage) .phead::before{top:7px}
+html.atz #pane .bkhb{margin-left:-6px}html.atz #pane .bkhb .iconbtn{width:35px;height:40px}
+.atzh{display:none}
+html.atz #pane .atzh{display:flex;flex-direction:column;align-items:center;min-width:0}
+html.atz #pane .atzh>b{display:block;font-size:12.5px;font-weight:600;line-height:16px;letter-spacing:-.02em;color:var(--tx2);white-space:nowrap}
+html.atz #pane .atzh>b .sub{display:inline;margin:0;font-size:inherit;font-weight:700;color:var(--tx);letter-spacing:inherit}
+html.atz #pane .atzh .bkdt{gap:0;height:32px;margin-top:-1px}html.atz #pane .atzh .bkdt b{font-size:19px;white-space:nowrap;min-width:80px;text-align:center}html.atz #pane .atzh .bkdt .iconbtn{width:36px;height:38px;border-radius:12px}
+html.atz #pane .atze{position:relative;display:flex;justify-content:flex-end;align-items:center;gap:7px;overflow:hidden;height:40px}
+html.atz #pane .atzn{display:block;font-size:12px;color:var(--tx2);white-space:nowrap;font-variant-numeric:tabular-nums;opacity:0;transform:translateY(26px);transition:transform .34s cubic-bezier(.22,.8,.24,1),opacity .2s}
+html.atz #pane .atzn b{font-size:16px;font-weight:700;color:var(--tx)}
+html.atz #pane.atzfold .atzn{opacity:1;transform:none}
+/* 붙박이 = 접히는 묶음(예배 · 세는 줄 · 찾기) + 초성. 아래로 굴리면 묶음이 머리 뒤로 밀려 올라가고 초성만 남는다 */
+html.atz #pane .bktop{top:calc(var(--phh,64px) - var(--atzf,0px));padding-top:0;padding-bottom:4px;transition:top .36s cubic-bezier(.22,.8,.24,1)}
+html.atz #pane.atzshow .bktop{top:var(--phh,64px)}
+html.atz #pane .atzf{display:flow-root}
+html.atz #pane .bksvc{position:relative;display:grid;grid-template-columns:.8fr 1fr 1fr 1.1fr .8fr;gap:0;margin:2px 0 0;padding:3px;border-radius:15px;background:var(--s2);overflow:visible}
+html.atz #pane .bksvc button,html.atz #pane .bksvc button[aria-pressed="true"]{position:relative;min-height:34px;padding:0;border-radius:12px;font-size:14px;letter-spacing:-.03em;text-align:center;background:none;box-shadow:none;color:var(--tx2);transition:color .25s}
+html.atz #pane .bksvc button[aria-pressed="true"]{color:var(--bg);font-weight:700}
+.atzt{position:absolute;left:0;top:3px;bottom:3px;border-radius:12px;background:var(--tx)}
+html.atz #pane .bkcnt{margin:5px 4px 3px;gap:8px;min-height:30px;flex-wrap:nowrap;white-space:nowrap}html.atz #pane .bkcnt button{min-height:30px;padding:0}html.atz #pane .bkcnt .bkbt{gap:10px}html.atz #pane .bkcnt button{font-size:13px;letter-spacing:-.02em}
+html.atz #pane .bksrch input{height:40px;border-radius:13px}
+html.atz #pane .bkjump{margin:4px 0 0}html.atz #pane .bkjump button{padding:0;height:32px}
+/* 이름 = 오른쪽 빈 곳까지 고르게 다섯 칸 */
+html.atz #pane .bkgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+html.atz #pane .bkp{min-width:0;min-height:48px;padding:4px 2px;border-radius:14px;font-size:15px;letter-spacing:-.03em}
+html.atz #pane .bkp small{letter-spacing:0;margin-top:1px}
+html.atz #pane .bkgh{margin:11px 4px 6px;font-size:13.5px}html.atz #pane .bktop+.bkgh{margin-top:9px}
+html.atz #pane .atzg{display:grid;grid-template-columns:18px minmax(0,1fr);column-gap:6px;align-items:start;margin-top:11px}html.atz #pane .atzg>.bkgh{margin:0;height:48px;justify-content:center;align-items:center;font-size:14px;text-align:center;line-height:1.2}
+html.atz #pane .atzg .bkgrid{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px 6px}html.atz #pane .atzg .bkp{font-size:14.5px}
+/* 저장 줄 — 고른 것이 없을 때는 안내 한 줄, 고르면 단추로 올라온다 */
+html.atz #pane[data-k="batt"] .bkfoot{padding:12px 14px 0}
+html.atz #pane[data-k="batt"] .bkfoot::after{height:var(--atzb)}
+html.atz #pane[data-k="batt"] .bkfoot .btn{min-height:50px;padding-top:0;padding-bottom:0}
+html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;background:none;box-shadow:none;color:var(--tx2);font-size:13.5px;font-weight:500;opacity:1}
+@media (max-width:374px){html.atz #pane .bkp{font-size:13.5px!important}html.atz #pane .bksvc button{font-size:13px!important}}
+@media (min-width:700px){html.atz #pane :is(.bkgrid,.atzg .bkgrid){grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}html.atz #pane[data-k="batt"] .phead{grid-template-columns:116px minmax(0,1fr) 116px}}
+@media (prefers-reduced-motion:reduce){html.atz #pane :is(.bktop,.atzn){transition:none}}
+</style>
 </head>
 <body>
 <div class="wrap" id="wrap">
@@ -3058,7 +3102,7 @@ html.ndi.ndq:not(#_) .ped>.btnrow{padding:2px 2px 0}
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1225-2';
+const APP_VERSION = 'v. 26-1225-3';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -16873,6 +16917,48 @@ window.NX = (() => {
     const r = rp.apply(this, arguments); ink(p, w); roll(p, n); p.classList.toggle('insc', p.scrollTop > 6); spy(p); return r; };
   // 교역자 탭의 알약도 같은 잉크
   const rd = window.render; if (typeof rd === 'function') window.render = function () { const p = $('#panel'), w = live() && PREF.tab === 'people' ? press(p) : null, r = rd.apply(this, arguments); if (w) ink($('#panel'), w); return r; };
+})();
+</script>
+<script>
+// ── 부산 출석 층 ── 명단 자리 넓히기 (1225-A)
+// 글 · 누름 · 저장은 본문 그대로. 출석 판의 글을 넣기 전에 자리만 다시 앉힌다. 저장 · 새 판단 ✗
+(() => {
+  const root = document.documentElement, st = { lock: 0 }, EZ = 'cubic-bezier(.22,.8,.24,1)';
+  const on = () => root.classList.contains('ndi');
+  root.classList.toggle('atz', on());
+  const pb = window.paneBatt; window.paneBatt = function () { const h = pb.apply(this, arguments); return on() ? lay(h) : h; };
+  function lay(h) {
+    const tp = document.createElement('template'); tp.innerHTML = h; const f = tp.content, q = s => f.querySelector(s), hd = q('.phead'), top = q('.bktop'); if (!hd || !top) return h;
+    // 머리: 제목(한 줄) + 날짜 넘기기. 제목 아래에 겹쳐 적던 날짜는 넘기는 날짜 하나로, 예배 이름은 제목 옆에
+    const b = q('.phead>b'), dt = q('.bkdt'), x = q('.phead .modal-x'), c = document.createElement('div'), e = document.createElement('div'); c.className = 'atzh'; e.className = 'atze';
+    b.querySelectorAll('.inic').forEach(i => i.remove()); const sb = b.querySelector('.sub'); if (sb) sb.textContent = ' · ' + sb.textContent.split(' · ').pop();
+    b.before(c); c.append(b, dt); x.before(e); const n = q('.bkcnt>span'); if (n) { const m = /(\d+)\s*\/\s*(\d+)/.exec(n.textContent); if (m) e.insertAdjacentHTML('beforeend', `<span class="atzn" aria-hidden="true"><b>${m[1]}</b>/${m[2]}</span>`); } e.append(x);
+    // 접히는 묶음: 예배 · 세는 줄 · 찾기 / 남는 줄: 초성
+    const box = document.createElement('div'); box.className = 'atzf'; top.prepend(box); [q('.bksvc'), q('.bkcnt'), q('.bksrch')].forEach(k => k && box.append(k));
+    q('.bksvc').insertAdjacentHTML('afterbegin', '<i class="atzt" aria-hidden="true"></i>');
+    // 초성 이름표를 이름 왼쪽에 나란히 — 묶음마다 비던 한 줄이 없어진다
+    f.querySelectorAll('.bkgh[data-g]').forEach(g => { const k = g.nextElementSibling; if (!k || !k.matches('.bkgrid')) return; const w = document.createElement('div'); w.className = 'atzg'; g.before(w); w.append(g, k); });
+    f.querySelectorAll('.bkp').forEach(p => { if (p.dataset.v.length > 4) p.style.gridColumn = 'span 2'; });
+    const o = document.createElement('div'); o.append(f); return o.innerHTML; }
+
+  function thumb(p, from) { const s = p.querySelector('.bksvc'), t = s && s.querySelector('.atzt'), b = s && s.querySelector('[aria-pressed="true"]'); if (!t || !b) return null; const r = { x: b.offsetLeft, w: b.offsetWidth }; t.style.width = r.w + 'px'; t.style.transform = `translateX(${r.x}px)`;
+    if (from && from.x !== r.x && !quiet() && t.animate) t.animate([{ transform: `translateX(${from.x}px)`, width: from.w + 'px' }, { transform: `translateX(${r.x}px)`, width: r.w + 'px' }], { duration: 420, easing: EZ }); return r; }
+  function fold(p) { const y = p.scrollTop, fh = p._azf || 0, m = p._azm || (p._azm = { y, a: 0 }), max = p.scrollHeight - p.clientHeight; if (y < 0 || y > max + 1) return;
+    const d = y - m.y; m.y = y; if ((d > 0) !== (m.a > 0)) m.a = 0; m.a += d;
+    if (document.activeElement && document.activeElement.matches('#pane [data-baq]')) { p.classList.add('atzshow'); m.a = 0; }   // 찾는 동안은 찾기 칸을 접지 않는다
+    else if (y < 2) { p.classList.remove('atzshow'); m.a = 0; } else if (Date.now() < st.lock || m.a > 6) p.classList.remove('atzshow'); else if (m.a < -36 && y > 8) p.classList.add('atzshow');
+    p.classList.toggle('atzfold', y > Math.max(8, fh - 14) && !p.classList.contains('atzshow')); }
+  const rp = window.renderPane; window.renderPane = function () { const p = $('#pane'), a0 = p && p.querySelector('.bkfoot .btn'), idle = a0 && a0.disabled, was = p && p._azt, r = rp.apply(this, arguments); if (!p) return r;
+    if (!on() || !S.pane || S.pane.kind !== 'batt') { p.classList.remove('atzshow', 'atzfold'); p._azt = null; return r; }
+    if (!p._azl) { p._azl = 1; p.addEventListener('scroll', () => { if (on() && S.pane && S.pane.kind === 'batt') fold(p); }, { passive: true }); }
+    const bf = p.querySelector('.atzf'); p._azf = bf ? bf.offsetHeight : 0; p.style.setProperty('--atzf', p._azf + 'px'); p._azt = thumb(p, was); if (p._azm) p._azm.y = p.scrollTop; fold(p);
+    const a1 = p.querySelector('.bkfoot .btn'); if (a1 && idle && !a1.disabled && !quiet() && a1.animate) a1.animate([{ minHeight: '28px', height: '28px', transform: 'scale(.97)' }, { minHeight: '50px', height: '50px', transform: 'none' }], { duration: 320, easing: EZ });
+    return r; };
+  // 초성으로 가기 — 접힌 높이에 맞춰 (본문은 접히기 전 높이로 셈하므로 그만큼 아래에 멈춘다)
+  const bk = window.baClick; window.baClick = function (t, d) { if (!on() || d.act !== 'bajump' || !S.pane || S.pane.kind !== 'batt') return bk.apply(this, arguments);
+    const p = $('#pane'), g = p.querySelector('.bkgh[data-g="' + d.v + '"]'), hd = p.querySelector('.phead'), tp = p.querySelector('.bktop'); if (!g) return true;
+    if (document.activeElement && document.activeElement.matches('#pane [data-baq]')) document.activeElement.blur();
+    st.lock = Date.now() + 900; p.scrollTo({ top: Math.max(0, g.offsetTop - hd.offsetHeight - (tp.offsetHeight - (p._azf || 0)) - 4), behavior: quiet() ? 'auto' : 'smooth' }); return true; };
 })();
 </script>
 <script>

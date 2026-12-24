@@ -5476,4 +5476,11 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   const own = [...new Set([...CSS.matchAll(/\.(in[a-z0-9]+)/g)].map(m => m[1]))].filter(n => n !== 'inp');
   sc.eq('(1224-G) 층의 칸 이름은 본문이 안 쓴다(1224-E 와 같은 까닭)', [own.length > 10, own.filter(n => new RegExp('\\.' + n + '(?![\\w-])|["\' ]' + n + '["\' ]').test(REST))], [true, []]);
   sc.eq('(1224-G) 모양은 모두 html.ndi 아래 · 동작 줄이기를 따른다', [/html\.ndi[^{]*\{display:none!important\}/.test(CSS), /prefers-reduced-motion:reduce/.test(CSS), /quiet\(\)/.test(LAY)], [false, true, true]); }
+// ---- 부산 출석 층 (1225-A, HB 12/25 '1번으로 배포') — 헤더를 올리고 줄여 명단 자리를 넓힘. 자리만 바꾼다 ----
+{ const at = HTML.indexOf('// ── 부산 출석 층'), LAY = HTML.slice(at, HTML.indexOf('</script>', at)), c0 = HTML.indexOf('<style id="at-css">'), CSS = HTML.slice(c0, HTML.indexOf('</style>', c0)), REST = HTML.slice(0, c0) + HTML.slice(HTML.indexOf('</style>', c0), at);
+  sc.eq('(1225-A) 안쪽 화면 층 뒤 · 다시 그리기 앞 · ndi 가 꺼지면(?nd=0) 함께 꺼진다', [c0 > HTML.indexOf('<style id="in-css">'), at > HTML.indexOf('// ── 안쪽 화면 층'), at < HTML.indexOf('childElementCount) render();'), /classList\.toggle\('atz', on\(\)\)/.test(LAY), /return on\(\) \? lay\(h\) : h/.test(LAY)], [true, true, true, true, true]);
+  sc.eq('(1225-A) 저장하지 않는다', /\b(saveBook|saveUi|savePref|staffWrite|cloudSave|baSave)\(|\bput\(S\.book|FB\.db|localStorage/.test(LAY), false);
+  sc.eq('(1225-A) 기대는 본문 칸 · 함수가 살아 있다', ['bkdt', 'bksvc', 'bkcnt', 'bksrch', 'bkjump', 'bkgrid', 'bkfoot', 'bktop'].filter(c => !new RegExp('class="' + c + '[" ]').test(REST)).concat(['paneBatt', 'renderPane', 'baClick'].filter(n => !new RegExp('function ' + n + '\\(').test(REST))), []);
+  const own = [...new Set([...CSS.matchAll(/\.(atz[a-z]*)/g)].map(m => m[1]))];
+  sc.eq('(1225-A) 층의 칸 이름은 본문이 안 쓴다 · 동작 줄이기를 따른다', [own.length > 5, own.filter(n => new RegExp('["\' .]' + n + '(?![\\w-])').test(REST)), /prefers-reduced-motion:reduce/.test(CSS), /quiet\(\)/.test(LAY)], [true, [], true, true]); }
 sc.done();
