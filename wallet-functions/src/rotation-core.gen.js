@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1225-5';
+const APP_VERSION = 'v. 26-1225-6';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -2615,7 +2615,7 @@ function gsDemo(kind, ym) {
 }
 /* ---- 계정에 두기 (1121-G G2, HB 결정 ① 가 · ② 가 · 11/21) ----
    읽은 표는 rota/{HB uid}/gs/{bteam|bserve} 한 장씩 — HB 가 쓰고 팀 교역자는 읽기만(보안 규칙 gs).
-   고른 파일(id · 이름)은 rota/{HB uid}/gs/src — HB 만 읽는다(교역자에게 시트 id 를 보이지 않게).
+   고른 파일(id · 이름)은 rota/{HB uid}/gs/src — HB 만 읽는다. 교역자의 원본 열기 단추 재료(id · 탭 번호)는 gs/link(1225-B, HB 12/25 '교역자도 보이게').
    ⚠️ 시트의 '사본' 이다: 시트가 바뀌면 다음 읽기에서 통째로 바꿔 끼운다. 책(book)과 섞지 않고 absorb 도 읽지 않는다.
    ⚠️ 견줄 때 계정 문서를 JSON.stringify 차례로 견주지 말 것(1117-F) — 쓸 때 만든 지문(h)끼리만 견준다. */
 const GS_DOC_V = 1, GS_ENTRY_MAX = 400, GS_STALE_MS = 60 * 60 * 1000;
@@ -5248,7 +5248,7 @@ function ccDemo(today) {
    만든 책은 깊은 사본이라 화면 쪽 어디서 고쳐도 HB 책(원본)에 닿지 않는다. 판단은 여기 한 곳 · 배선(저장 막기)은 앱 VA. */
 const VA_SELF = ['bell', 'rpopen', 'notion', 'chlogin', 'chsend', 'chverify', 'chread', 'ccread', 'chout', 'login', 'glogin', 'logout'];   // 본인만 쓰는 것 — 미리보기에서는 열지 않는다(logout 은 앱이 '미리보기 나가기' 로 바꾼다)
 const VA_WRITE = ['avadd', 'ktnew', 'ktedit', 'ktsave', 'ktdel', 'kttok', 'chdone', 'chundo', 'adtxedit', 'adtxreset', 'baadd', 'basave', 'baundo'];   // 쓰는 것
-const VA_BA_VIEW = ['bagrid', 'baname', 'bagraph'];   // 출석 입력 판 안에서도 읽기만 하는 표 · 현황 단추(1213-5)
+const VA_BA_VIEW = ['bagrid', 'baname', 'bagraph', 'gso'];   // 출석 입력 판 안에서도 읽기만 하는 표 · 현황 단추(1213-5)
 const VA_PANE_VIEW = ['myavail', 'nob', 'rpush', 'batt', 'home', 'namefmt', 'alset'];   // 열어서 보기만 — 안에서는 닫기뿐
 function vaStaffDoc(staffs, person) {
   const em = String((person && person.email) || '').toLowerCase(); if (!em) return null;
