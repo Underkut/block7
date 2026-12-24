@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1224-6 -->
+<!-- MEET v. 26-1224-7 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1306,9 +1306,9 @@ var MC = (function () {
   function sdCut(ids, log, box) { const h = sdHit(ids, box), r = { done: [...h], box: {}, log: null }; if (!h.size) return r; for (const k in box) if (arr(box[k]).some(n => n && h.has(n.id))) r.box[k] = arr(box[k]).filter(n => !(n && h.has(n.id))); r.log = arr(log).filter(o => !(o && h.has(o.id))); return r; }
   function sdMod(ids, p, log, box) { const h = sdHit(ids, box), r = { done: [...h], box: {}, log: null }; if (!h.size) return r; for (const k in box) if (arr(box[k]).some(n => n && h.has(n.id))) r.box[k] = arr(box[k]).map(n => n && h.has(n.id) ? Object.assign({}, n, { text: p.t }) : n); r.log = arr(log).map(o => o && h.has(o.id) ? Object.assign({}, o, p) : o); return r; }
   // 줄마다 보낸 기록을 붙인다. l = 지금 줄 [{id, x, w}] · os = 기록 [{x, wh 담당, n 같은 글 · 같은 담당 가운데 몇째}] · near(옛 글, 지금 글) = 조금 고친 같은 일인가
-  const sdNth = (l, a) => l.filter(b => b.x === a.x && str(b.w) === str(a.w)).indexOf(a);
+  const sdNth = (l, a) => Math.max(0, l.filter(b => b.x === a.x && str(b.w) === str(a.w)).findIndex(b => b.id === a.id));   // 줄은 부를 때마다 새로 만들어지므로 번호로 찾는다
   function sdPair(l, os, near) {
-    const M = new Map(l.map(a => [a.id, []])), pick = (c, o) => { const s = c.filter(a => str(a.w) === str(o.wh)); return s[Math.min(o.n | 0, s.length - 1)]; }, give = (a, o) => !!a && !!M.get(a.id).push(o), same = o => l.filter(a => a.x === o.x);
+    const M = new Map(l.map(a => [a.id, []])), pick = (c, o) => { const s = c.filter(a => str(a.w) === str(o.wh)); return s[Math.max(0, Math.min(o.n | 0, s.length - 1))]; }, give = (a, o) => !!a && !!M.get(a.id).push(o), same = o => l.filter(a => a.x === o.x);
     let left = arr(os).filter(o => !give(pick(same(o), o), o)); left = left.filter(o => { const c = same(o); return !give(c.find(a => !M.get(a.id).length) || c[0], o); });
     left.forEach(o => { const c = l.filter(a => near(o.x, a.x) && !M.get(a.id).some(q => q.x === a.x)); give(pick(c, o) || c[0], o); }); return M;
   }
@@ -1343,7 +1343,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1224-6";
+const APP_VERSION = "v. 26-1224-7";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -2794,7 +2794,7 @@ const sdBare = o => { const r = Object.assign({}, o); for (const k of ['go', 'p'
 function sdKeep(put, del = []) { if (T0 || !A.uid) return; IDB.mix(sdKey(A.uid), old => { const o = Object.assign({}, old); put.forEach(r => { o[r.id] = sdBare(r); }); del.forEach(i => { delete o[i]; }); return o; }).then(() => put.forEach(r => { r.sv = true; }), () => {}); }
 function sdMake() { if (T0) return; const s = new Set(A.outS.map(o => o.id)), dup = A.outL.filter(o => s.has(o.id)); if (dup.length) { A.outL = A.outL.filter(o => !s.has(o.id)); sdKeep([], dup.map(o => o.id)); } A.out = A.outS.concat(A.outL); }
 function sdSend(l) {   // l = [[줄, 보낼 모양]]
-  const m = meeting(), at = NOW(), n = l.map(([a, f], i) => ({id:MC.newId('o'), mid:m.id, c:a.c.id, x:a.x, wh:a.w || '', n:MC.sdNth(srcOf(a.c), srcOf(a.c).find(b => b.id === a.id)), t:f.t.replace(/\s+/g, ' ').trim(), k:a.k, to:f.to, date:f.to === 'b7' ? f.date : '', box:f.to === 'sim' ? f.box : '', gid:f.to === 'pray' ? f.gid : '', gn:f.to === 'pray' ? grpN(f.gid) : '', at:at + (f.to === 'pray' ? l.length - i : i), st:'hold'}));   // 기도앱은 온 차례대로 맨 위에 쌓으므로 거꾸로
+  const m = meeting(), at = NOW(), n = l.map(([a, f], i) => ({id:MC.newId('o'), mid:m.id, c:a.c.id, x:a.x, wh:a.w || '', n:MC.sdNth(srcOf(a.c), a), t:f.t.replace(/\s+/g, ' ').trim(), k:a.k, to:f.to, date:f.to === 'b7' ? f.date : '', box:f.to === 'sim' ? f.box : '', gid:f.to === 'pray' ? f.gid : '', gn:f.to === 'pray' ? grpN(f.gid) : '', at:at + (f.to === 'pray' ? l.length - i : i), st:'hold'}));   // 기도앱은 온 차례대로 맨 위에 쌓으므로 거꾸로
   n.forEach(o => { if (o.gid) A.lastG = o.gid; }); if (T0) A.out = OUT().concat(n); else { A.outL = A.outL.concat(n); sdKeep(n); sdMake(); } const ids = n.map(o => o.id), T = setTimeout(() => { sdT.delete(ids[0]); sdOut(ids); }, SDWAIT); sdT.set(ids[0], [T, ids]);
   render(); sdFly(n); toast(n.length > 1 ? `${n.length}개를 보내요` : `${whr(n[0])}${ro(whr(n[0]))} 보내요`, ['취소', () => { if (sdT.has(ids[0])) { clearTimeout(T); sdT.delete(ids[0]); } sdUndo(ids); }]);
 }
@@ -4258,7 +4258,7 @@ const ACT = {
   sdGoAll() { const m = meeting(), l = sdPicked(m).map(a => [a, fOf(a)]); if (l.length && !overS(m).length && l.every(([, f]) => f.to !== 'pray' || f.gid)) { sdSend(l); main.scrollTop = 0; } },
   sdBack(e) { S.sheet = null; renderLayer(); sdUndo([e.dataset.id]); }, async sdRetry(e) { const id = e.dataset.id; S.sheet = null; renderLayer(); await sdOut([id]); if (OUT().some(o => o.id === id && !bad(o))) toast('다시 보냈어요'); },
   sdOpen(e) { const o = OUT().find(o => o.id === e.dataset.id); S.sheet = null; renderLayer(); if (o) window.open(APU[o.to], '_blank', 'noopener'); },
-  sdSwap(e) { const [m, , a] = srcBy(e.dataset.id); if (!a) return; const l = recs(a).filter(o => o.x !== a.x && o.st !== 'in'); S.sheet = null; renderLayer(); if (l.length) { const q = srcOf(a.c); sdSwapTo(l, {x:a.x, t:dflt(m, a).t, wh:a.w || '', n:MC.sdNth(q, q.find(b => b.id === a.id))}); } },
+  sdSwap(e) { const [m, , a] = srcBy(e.dataset.id); if (!a) return; const l = recs(a).filter(o => o.x !== a.x && o.st !== 'in'); S.sheet = null; renderLayer(); if (l.length) sdSwapTo(l, {x:a.x, t:dflt(m, a).t, wh:a.w || '', n:MC.sdNth(srcOf(a.c), a)}); },
   close() {
     const sh = S.sheet, m = meeting(); S.fEd = null;
     if (sh && sh.kind === 'new' && bufOn('new')) {   // 새 안건을 쓰다가 닫아도 글은 남는다
