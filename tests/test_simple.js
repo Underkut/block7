@@ -233,4 +233,22 @@ const mkUI = db => new Function('db', uiSrc + '\nreturn {isFull,isAuto,nextOrder
   sc.eq('⑲ 화면: 켜짐 저장 순서는 카드만', U.slotIds([1, 2, 0, 3, 4, 5, 6], items, false), ['2', '3', '1']); }
 sc.eq('⑲ 화면: 길이만 보고 가득이라 하는 곳 없음', /\.length>=7/.test(CHILD.replace(/const isFull=[^\n]*/, '')), false);
 
+// ⑳ 회의록에서 온 것 받기 (v. 26-1224-1) — 빈칸에만 놓고 있던 것은 그대로, 자리가 없으면 쪽지함에 남긴다
+const boxSrc = block(HTML, '/* MEETBOX-CORE', '/* /MEETBOX-CORE */');
+const M = new Function('isObject', 'SLOT_COUNT', 'ConflictError', coreSrc + boxSrc + '\nreturn {meetBoxTake,meetBoxKey};')(isObject, 7, ConflictError);
+{ let k = 0; const take = (r, items) => M.meetBoxTake(r, items, 1000, '2030-01-02', () => 'n' + (++k)), note = (id, text, box) => ({ id, from: 'meet', box, text, at: 1 });
+  { const r = mk(true, [1, 2]), was = JSON.stringify(r.tasks), o = take(r, [note('a', ' 의자  빌리기 ', 'tasks'), note('b', '창고 정리', 'backburner')]);
+    sc.eq('⑳ 빈칸에 들어감 · 있던 것은 그대로 · 고른 칸으로', [JSON.stringify(r.tasks.slice(0, 2)) === was, r.tasks[2].text, r.backburner[0].text, r.shopping.length, o], [true, '의자 빌리기', '창고 정리', 0, { n: 2, rest: [] }]);
+    sc.eq('⑳ 새 할 일의 모양은 앱에서 적은 것과 같음', r.tasks[2], { id: 'n1', ct: 1000, source: 'tasks', started: '2030-01-02', text: '의자 빌리기', subs: [], done: false, progress: 0, completedAt: null }); }
+  { const r = mk(true, [1, 2, 3, 4, 5, 6]), o = take(r, [note('a', '하나', 'tasks'), note('b', '둘', 'tasks'), note('c', '셋', 'backburner')]);
+    sc.eq('⑳ 칸이 모자라면 앞의 것만 · 나머지는 쪽지함에 그대로 · 다른 칸은 들어감', [ids(r.tasks).length, r.tasks[6].text, r.backburner.length, o.n, o.rest.map(x => x.id)], [7, '하나', 1, 2, ['b']]); }
+  { const r = mk(true, [1, 2, 3, 4, 5, 6, 7]), was = JSON.stringify(r), o = take(r, [note('a', '하나', 'tasks')]); sc.eq('⑳ 가득이면 아무것도 바꾸지 않음', [JSON.stringify(r) === was, o.n, o.rest.length], [true, 0, 1]); }
+  { const r = mk(false, [1, null, 3]), o = take(r, [note('a', '하나', 'tasks')]); sc.eq('⑳ 자동 정렬이 꺼져 있으면 첫 빈칸에 · 다른 카드는 안 움직임', [ids(r.tasks), o.n], [['1', 'n' + k, '3'], 1]); }
+  { const r = mk(true, []), o = take(r, [null, 'x', note('a', '   ', 'tasks'), note('b', '가'.repeat(300), 'shopping')]); sc.eq('⑳ 깨진 쪽지는 버림 · 모르는 칸은 할일 · 글은 200자까지', [o.n, o.rest.length, r.tasks[0].text.length, r.shopping.length], [1, 0, 200, 0]); } }
+{ const pull = HTML.slice(HTML.indexOf('function meetBoxPull()'), HTML.indexOf('Task mutations'));
+  sc.eq('⑳ 꺼내기와 넣기가 한 트랜잭션 · 저장 차례(writeQueue)를 지킴 · 시연 화면에서는 안 돎', [/transaction\.set\(ref, encodeState\(root, rev \+ 1\)/.test(pull), /transaction\.set\(box, \{ items: rest \}/.test(pull), /writeQueue = writeQueue\.then\(job, job\)/.test(pull), /if \(DEMO \|\| halted \|\| !state \|\| !serverReady/.test(pull)], [true, true, true, true]);
+  sc.eq('⑳ 심플이 닿는 다른 문서는 쪽지함 하나뿐', [(HTML.match(/\.collection\("pray"\)/g) || []).length, /collection\("pray"\)\.doc\(uid\)\.collection\("c"\)\.doc\("simbox"\)/.test(HTML)], [1, true]);
+  has('⑳ 칸이 비면 기다리던 것을 다시 꺼냄', 'if (meetBoxItems.length) queueMicrotask(meetBoxPull);');
+  has('⑳ 로그아웃하면 쪽지함도 그만 봄', 'meetBoxStop();\n\n    stateRef = null;'); }
+
 sc.done();

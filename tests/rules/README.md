@@ -20,6 +20,7 @@ npx firebase emulators:exec --only firestore --project demo-meet "node meet.test
 npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.e2e.mjs"
 npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.share.e2e.mjs"   # 공유 링크: 만든 사람 두 기기 + 로그인 없는 받는 사람
 npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.team.e2e.mjs"    # 교역자 공유: HB 두 기기 + 교역자 둘 + 명단 밖(ONLY=a|b|c 로 한 묶음만 · SHOT=폴더 면 화면도 찍음)
+npx firebase emulators:exec --only firestore,auth --project demo-meet "node meet.send.e2e.mjs"    # 다른 앱으로 보내기: meet 두 기기 + 실제 Simple 두 기기, BLOCK7 · 기도노트는 꺼내 가는 흉내
 # 교역자 로테이션 알림 서버(1123-B B4) — 실제 서버 파일(wallet-functions/src/rotapush.js)을 붙여 돌림(먼저 wallet-functions/src 에서 npm install)
 npx firebase emulators:exec --only firestore --project demo-rota "node rotapush.e2e.mjs"
 ```
