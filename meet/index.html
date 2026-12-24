@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1224-7 -->
+<!-- MEET v. 26-1225-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -241,18 +241,18 @@ main[data-mode="during"]{--pb:84px}
 /* ---------- 2열 머리: 한 줄. 쓰는 동안에는 같은 자리가 글 도구로 바뀐다 ---------- */
 /* 본문 위에 떠 있다. 바탕은 아래로 갈수록 풀려서 글이 유리 밑으로 스며든다 */
 .bar{position:absolute;top:0;left:0;right:0;z-index:6}
-.bar::before{content:"";position:absolute;inset:0 0 -20px;z-index:-1;pointer-events:none;background:linear-gradient(color-mix(in srgb,var(--mat) 94%,transparent) 40%,color-mix(in srgb,var(--mat) 60%,transparent));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);-webkit-mask-image:linear-gradient(#000 58%,transparent);mask-image:linear-gradient(#000 58%,transparent);transition:opacity var(--tf) var(--ez)}
+.bar::before{content:"";position:absolute;inset:0 0 -20px;z-index:-1;pointer-events:none;background:linear-gradient(var(--mat) calc(100% - 26px),color-mix(in srgb,var(--mat) 72%,transparent) calc(100% - 15px),color-mix(in srgb,var(--mat) 24%,transparent) calc(100% - 6px),transparent);transition:opacity var(--tf) var(--ez)}
 .bar.lh{position:relative;flex:none;background:var(--side)}.bar.lh::before{display:none}
-#app.writing .bar::before{inset:0 0 -10px;background:var(--mat);-webkit-mask-image:linear-gradient(#000 86%,transparent);mask-image:linear-gradient(#000 86%,transparent)}
+#app.writing .bar::before{inset:0 0 -10px;background:linear-gradient(var(--mat) calc(100% - 10px),transparent)}
 /* 읽는 동안: 자리는 그대로, 작고 옅게 비쳐 남는다. 누르는 넓이는 ::after로 지킨다 */
 .bar .idle > *,.cap2{transition:transform var(--tf) var(--ez),opacity var(--tf) var(--ez),background var(--tf)}
-#app.faint .bar:not(.lh)::before{opacity:0}
-#app.faint .bar .idle > *{opacity:.8;transform:scale(.88)}#app.faint .bar .idle:not(.r) > *{transform-origin:0 50%}#app.faint .bar .idle.r > *{transform-origin:100% 50%}
+#app.faint .bar:not(.lh,.tt)::before{opacity:0}
+#app.faint .bar:not(.tt) .idle > *{opacity:.8;transform:scale(.88)}#app.faint .bar:not(.tt) .idle:not(.r) > *{transform-origin:0 50%}#app.faint .bar:not(.tt) .idle.r > *{transform-origin:100% 50%}
 /* 전환 버튼은 지금 고른 것 하나만 작게 남는다. 한 번 누르면 다시 셋이 된다 */
 .bar .life{transition:transform var(--tf) var(--ez),opacity var(--tf) var(--ez),background var(--tf)}.bar .life button{transition:color .2s,opacity var(--tm)}
-#app.faint .bar .life{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:1}#app.faint .bar .life button{color:var(--text2)}#app.faint .bar .ib.glass{background:var(--glass0)}#app.faint .bar .life .pill{background:var(--glass0);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 .5px var(--gl),var(--gsh);border-radius:17px}#app.faint .bar .life button{pointer-events:none}#app.faint .bar .life button[aria-pressed="false"]{opacity:0}
-#app.faint .bar .btn.pri,#app.faint .bar .tbtn{background:var(--glass0);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);color:var(--text2);box-shadow:inset 0 0 0 .5px var(--gl),var(--gsh)}
-#app.faint .bar .tbtn{border-radius:22px;padding:0 14px}
+#app.faint .bar:not(.tt) .life{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;opacity:1}#app.faint .bar:not(.tt) .life button{color:var(--text2)}#app.faint .bar:not(.tt) .ib.glass{background:var(--glass)}#app.faint .bar:not(.tt) .idle > .btn,#app.faint .bar:not(.tt) .idle > .tbtn{opacity:1}#app.faint .bar:not(.tt) .life .pill{background:var(--glass2);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 0 0 .5px var(--gl),var(--gsh);border-radius:17px}#app.faint .bar:not(.tt) .life button{pointer-events:none}#app.faint .bar:not(.tt) .life button[aria-pressed="false"]{opacity:0}
+#app.faint .bar:not(.tt) .btn.pri,#app.faint .bar:not(.tt) .tbtn{background:var(--glass2);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);color:var(--text2);box-shadow:inset 0 0 0 .5px var(--gl),var(--gsh)}
+#app.faint .bar:not(.tt) .tbtn{border-radius:22px;padding:0 14px}
 .bar .btn.pri,.bar .tbtn,.life .pill{transition:background var(--tf),color var(--tf),opacity var(--tf) var(--ez),transform var(--tf) var(--ez)}
 .bar .ib.glass::after,.cap2 button::after{content:"";position:absolute;inset:-4px}.cap2 button{position:relative}
 /* 유리: 밑이 비치고, 쉬는 동안에는 더 비친다 */
@@ -950,6 +950,31 @@ kbd{font:600 12px/1 ui-sans-serif,-apple-system,system-ui,sans-serif;letter-spac
 .sbx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}.sbx button{display:flex;flex-direction:column;align-items:flex-start;gap:9px;padding:14px 16px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);text-align:left;transition:background var(--ts),box-shadow var(--ts)}.sbx button[aria-pressed="true"]{background:var(--fill);box-shadow:inset 0 0 0 1.6px var(--ink)}.sbx b{font-size:16px;font-weight:600}.sbx span:last-child{font-size:13.5px;color:var(--text3)}.sbx button:disabled{opacity:.5}
 .grl{margin:-6px 0 0}.grl button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;font-size:16px;text-align:left}.grl .sub{padding-left:20px;font-size:15px;color:var(--text2)}.grl svg{width:18px;height:18px;opacity:0}.grl [aria-checked="true"]{font-weight:650;color:var(--text)}.grl [aria-checked="true"] svg{opacity:1}
 .sdft{flex:none;padding:10px 24px 12px}.sdgo{width:100%;min-height:50px;border-radius:14px}.sdx .srow{margin-top:12px}.sdx .hint + .hint{margin-top:6px}.rail .ol .lgrp + .lgrp > div.st{margin-top:22px}.sdmo{width:100%;margin-top:14px}.hint.dupl{color:var(--text);font-weight:600}.sdrec{align-items:center;padding:12px 0}.sdrec .labx{min-width:0}.sdrec .labx span{display:block;line-height:1.5}.sdrec .was{margin-top:3px;overflow-wrap:anywhere}#sdmore{margin-top:14px;border-top:1px solid var(--line)}.sheet .sdx > .lbl:first-child{margin-top:8px}#sdmore > .lbl:first-child{margin-top:18px!important}
+/* ---------- 공유 3단계: 제안 ---------- */
+/* 뺀 글은 가로줄, 넣은 글은 굵게. 색은 여섯 뜻에만 쓴다 */
+.sgx{position:relative;margin:10px 0 16px;padding:13px 16px 10px 18px;border-radius:16px;background:var(--fill);cursor:default;font-size:15.5px;line-height:1.7;color:var(--text);scroll-margin:120px 0}.sgx.dn{padding-bottom:13px}
+.sgw{display:flex;align-items:center;flex-wrap:wrap;gap:0 8px;font-size:13.5px;line-height:1.6;margin-bottom:3px}.sgw b{font-weight:600}.sgw span{color:var(--text3);font-variant-numeric:tabular-nums}.sgw .sgs{margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:var(--text2)}.sgs svg{width:14px;height:14px}.sgs.v-y{color:var(--text);font-weight:600}
+.sgl{overflow-wrap:anywhere;color:var(--text2)}.sgl .gg{color:var(--text3);letter-spacing:-.08em}.sgl .tg{font-size:.84em;font-weight:600;color:var(--text3);margin-right:7px}.sgq{font-style:normal;color:var(--text3);margin-right:8px}
+.sgx del{color:var(--text3);text-decoration-thickness:1.3px;text-decoration-color:color-mix(in srgb,var(--text) 48%,transparent)}.sgx ins{text-decoration:none;font-weight:650;color:var(--text);background:color-mix(in srgb,var(--text) 9%,transparent);border-radius:5px;padding:1px 5px 2px;margin:0 -1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.sgy{margin-top:5px;font-size:14.5px;color:var(--text2);white-space:pre-line}.sgy::before{content:"까닭";font-size:12.5px;color:var(--text3);margin-right:8px}.sgm{margin-top:9px;padding-top:9px;border-top:1px solid var(--line);font-size:14.5px;color:var(--text2);white-space:pre-line}.sgm b{font-weight:600;font-size:13.5px;margin-right:8px;color:var(--text)}
+.sgt{font-size:14px;line-height:1.55;color:var(--text2);margin:6px 0 2px}
+.sgb{display:flex;align-items:center;gap:8px;margin:9px 0 2px -4px}.sgb .tbtn{min-height:34px}.sgk{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 14px;border-radius:18px;font-size:14px;font-weight:500;color:var(--text2)}.sgk::after{content:"";position:absolute;inset:-5px -2px}.sgk.y{background:var(--paper);color:var(--text);font-weight:600;box-shadow:0 1px 2px rgba(var(--shc),.07)}.sgk svg{width:16px;height:16px;margin-left:-3px;stroke-width:2px}
+.sgx .cmp button{background:var(--paper)}.sgx .cmp{margin-bottom:6px}
+.sgg{position:relative;margin:10px 0 16px;padding-left:14px;box-shadow:inset 2px 0 0 color-mix(in srgb,var(--text) 14%,transparent)}.sgg .sgx{margin:8px 0}.sgg > .tbtn{margin-left:8px}
+.txb .sgx,.nt .sgx,.tx.plain .sgx{-webkit-user-select:none;user-select:none}
+.cfoot .sgn{padding-right:0}.cfoot{gap:0 8px}
+/* 쓰는 자리 */
+.sge{padding-top:2px}.sge .lab.mine{margin-top:20px;margin-bottom:12px}.sge .sgt{margin-top:18px}.sgc{margin:20px -4px 0}.sge .composer{background:var(--fill)}.sgf{display:flex;align-items:center;flex-wrap:wrap;gap:4px 12px;margin-top:14px}.sgcn{flex:1 1 130px;font-size:14px;line-height:1.5;color:var(--text2)}.sge .hint{margin-top:10px;padding:0}
+/* 내 제안 */
+.sgp + .cards{margin-top:44px}.sgr{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;text-align:left}.sgr .mid{flex:1;min-width:0}.sgr .t{display:block;font-size:16px;font-weight:550;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sgr .s{display:block;font-size:13.5px;line-height:1.5;color:var(--text3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sgi{flex:none;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--fill);color:var(--text2)}.sgi svg{width:15px;height:15px;stroke-width:2px}.sgi.v-y{background:var(--ink);color:var(--ink-on)}
+/* 만든 사람: 맨 위 한 줄, 목록의 표시, 하나씩 보기 */
+.now.sgtop{margin-top:22px}.quick + .now.sgtop{margin-top:16px}.nwb.sgq2{background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--text)}.row .mid > .nwb + .nwb{margin-left:6px}
+.sgh{font-size:17px;font-weight:650;line-height:1.45;letter-spacing:-.014em;color:var(--title);margin:2px 0 12px}.sgh small{display:block;font-size:13.5px;font-weight:400;color:var(--text3);letter-spacing:0}
+.sgsb{min-height:248px}.sgx.big{margin:0;padding:16px 18px 17px 20px;font-size:17px}.sgx.big .sgl{margin-top:4px;line-height:1.75}.sgv2 small{display:block;margin-top:9px;font-size:13px;color:var(--text3)}.sgx.big .sgv2 .sgl{margin-top:0}
+.sgo{display:grid;gap:8px;margin-top:10px}.sgo .sgx{display:flex;align-items:flex-start;width:100%;margin:0;text-align:left;cursor:pointer;white-space:normal;transition:box-shadow var(--ts)}.sgo .sgx > div{flex:1;min-width:0}.sgo .sgx[aria-checked="true"]{box-shadow:inset 0 0 0 1.6px var(--ink)}.sgo .sgx[aria-checked="true"] .pickc{background:var(--ink);color:var(--ink-on);box-shadow:none}
+.sheet .sgc{margin:14px 0 0;background:var(--fill)}.sgez{margin:10px 0 -6px}.sgft{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center}.sgft .tbtn{padding:0 10px 0 2px}.sgft .btn{min-height:50px;border-radius:14px;padding:0 8px}
+.sgbz .sgb button,.sgbz .sgft button,.sgbz .cmp button,.sgbz .sgez{opacity:.45;pointer-events:none}
 </style>
 </head>
 <body>
@@ -1269,11 +1294,20 @@ var MC = (function () {
     if (!/^[A-Za-z0-9]{22}$/.test(str(id)) || !obj(x) || !str(x.o)) return null; const snap = snapNorm(un(x.j)); if (!snap) return null; const n = v => Number.isFinite(+v) ? +v : 0, ids = new Set(), ppl = [];
     for (const p of arr(un(x.ppl))) { if (!obj(p) || !PID.test(str(p.id)) || ids.has(p.id) || ppl.length >= 120) continue; ids.add(p.id); const q = { id: p.id, name: str(p.name).slice(0, 40), title: str(p.title).slice(0, 40), email: str(p.email).slice(0, 120).toLowerCase() }; if (p.own === true) q.own = true; if (p.out === true) q.out = true; ppl.push(q); }
     if (!ppl.some(p => p.own)) return null; const dn = {}; for (const k in obj(x.dn) || {}) if (obj(x.dn[k])) dn[k] = { w: str(x.dn[k].w), at: n(x.dn[k].at) };
-    return { id, kind: 'team', o: x.o, mid: str(x.mid), on: x.on === true, exp: 0, expk: '0', named: x.named === true, at: n(x.at), upd: n(x.upd), snap, ppl, chg: arr(un(x.chg)).filter(i => typeof i === 'string').slice(0, 1000), cm: arr(x.cm).filter(c => obj(c) && /^c[a-z0-9]{8,40}$/.test(str(c.id))).map(c => ({ id: c.id, c: str(c.c), w: str(c.w), at: n(c.at), text: str(c.text) })), dn };
+    return { id, kind: 'team', o: x.o, mid: str(x.mid), on: x.on === true, exp: 0, expk: '0', named: x.named === true, at: n(x.at), upd: n(x.upd), snap, ppl, chg: arr(un(x.chg)).filter(i => typeof i === 'string').slice(0, 1000), cm: arr(x.cm).filter(c => obj(c) && /^c[a-z0-9]{8,40}$/.test(str(c.id))).map(c => ({ id: c.id, c: str(c.c), w: str(c.w), at: n(c.at), text: str(c.text) })), dn, sg: arr(x.sg).map(sugOf).filter(Boolean), sa: Object.fromEntries(Object.entries(obj(x.sa) || {}).map(([k, a]) => [k, SGID.test(k) && ansOf(a)]).filter(a => a[1])) };
   }
-  // 돌아온 것 한 장: 댓글(c) 또는 맡은 일 끝냄(d)
+  // 고칠 내용 제안과 답: 남이 쓴 글이므로 아는 칸만. 고치는 제안(a 있음)은 줄 하나를 줄 하나로
+  const SGID = /^c[a-z0-9]{8,39}$/, one = v => str(v).slice(0, 4000).replace(/[\r\n]+/g, ' ').trimEnd();
+  function sugOf(x) {
+    if (!obj(x) || !SGID.test(str(x.id)) || !/^[\w-]{1,45}$/.test(str(x.c)) || !['text', 'note'].includes(x.f)) return null;
+    const a = one(x.a), b = a ? one(x.b) : str(x.b).slice(0, 4000).split(/\r?\n/).map(l => l.trimEnd()).filter(Boolean).join('\n'); if (a === b) return null;
+    return { id: x.id, w: str(x.w).slice(0, 48), at: +x.at || 0, n: Math.max(0, Math.min(999, x.n | 0)), c: x.c, f: x.f, a, aft: a ? '' : one(x.aft), af2: a ? '' : one(x.af2), nx: a ? '' : one(x.nx), b, why: str(x.why).trim().slice(0, 600) };
+  }
+  const ansOf = x => obj(x) && ['y', 'n', 'o'].includes(x.v) ? { v: x.v, at: +x.at || 0, t: str(x.t).trim().slice(0, 600) } : null;
+  // 돌아온 것 한 장: 댓글(c) · 맡은 일 끝냄(d) · 고칠 내용 제안(s)과 그 답(a). 뒤의 둘은 댓글 칸에 실려 오고 c 의 앞글자로 가른다
   function replyOf(id, x) {
     if (!obj(x) || !str(x.by)) return null; const o = { id, k: x.k, by: x.by, em: str(x.em).toLowerCase(), at: +x.at || 0 };
+    if (x.k === 'c' && /^s[ga]_/.test(str(x.c))) { const j = obj(un(x.t)), i = x.c.slice(3); if (!j) return null; const g = x.c[1] === 'g' ? sugOf(Object.assign({}, j, { id, c: i, at: o.at })) : ansOf(Object.assign({}, j, { at: o.at })); return g && (x.c[1] === 'g' || SGID.test(i)) ? Object.assign(o, x.c[1] === 'g' ? { k: 's', g } : { k: 'a', i, a: g }) : null; }
     if (x.k === 'c' && /^c[a-z0-9]{8,40}$/.test(str(id)) && /^[\w-]{1,48}$/.test(str(x.c)) && str(x.t)) return Object.assign(o, { c: x.c, t: x.t.slice(0, 4000) }); if (x.k === 'd' && /^[\w-]{1,48}$/.test(str(x.i)) && id === 'd_' + x.i) return Object.assign(o, { i: x.i }); return null;
   }
   /* ----- 이 계정이 본 것 ----- g 본 안내 · saw 본 댓글 · opd 받은 회의를 마지막으로 연 때 · from 받은 회의를 보낸 분 이름. 두 기기의 것을 어느 차례로 합쳐도 같다 */
@@ -1343,7 +1377,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1224-7";
+const APP_VERSION = "v. 26-1225-1";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -1549,7 +1583,7 @@ function IT(f, g, st, text, o={}) {
 }
 const SH = (o={}) => Object.assign({target:'all', picks:[], link:false, exp:'7', code:''}, o);
 
-const S = { fEd:null, only:{}, sumO:{}, vp:false,
+const S = { sgO:{}, sgD:{}, sgE:{}, fresh:{}, fEd:null, only:{}, sumO:{}, vp:false,
   view:'mine', screen:'list', mid:null, theme:document.documentElement.getAttribute('data-theme') || 'auto', tone:document.documentElement.getAttribute('data-tone') || '', q:'', listTab:'meet', fscope:'all',
   mode:{}, cur:{}, field:{}, buf:{}, openX:{}, flash:null, titleEd:false,
   ed:null, sheet:null, menu:null, openC:{}, drafts:{}, copied:false, scroll:{}, pick:false, info:{}, chips:false, noMemo:{},
@@ -1820,7 +1854,7 @@ function animSegs(sn) {   // 지금 보이던 자리에서 새 자리로
 }
 
 function render() {
-  if (S.view === 'recv') rSee();
+  if (S.view === 'recv') rSee(); sgSee(); sgP = null;
   if (lastKey) S.scroll[lastKey] = main.scrollTop;
   const sn = snapM(), nd = descOf(), mk = sn ? kindOf(PS, nd) : null;
   const sb = side.querySelector('.sbody'); if (sb) sideTop = sb.scrollTop;
@@ -1891,10 +1925,10 @@ function vRows() {
     const tag = m.phase === 'before' ? `<span class="tag">준비 중</span>`
       : m.phase === 'during' ? `<span class="tag live"><i class="rec"></i>기록 중</span>`
       : r ? `<span class="tag">할 일 <b>${r}</b></span>` : '';
-    const nw = newsNew(m), sub = m.phase === 'before' ? `${dshow(m.date)} ${wd(m.date)}${m.time ? ' ' + tshow(m.time) : ''} · 안건 ${its}` : `${dshow(m.date)} ${wd(m.date)} ${st ? ' · ' + st : ''} · 안건 ${its}`;
+    const nw = newsNew(m).filter(x => x.k !== 'sg'), sub = m.phase === 'before' ? `${dshow(m.date)} ${wd(m.date)}${m.time ? ' ' + tshow(m.time) : ''} · 안건 ${its}` : `${dshow(m.date)} ${wd(m.date)} ${st ? ' · ' + st : ''} · 안건 ${its}`;
     const head = h !== g ? `<div class="gh">${h}</div>` : ''; g = h;
     return head + `<button class="row" data-act="open" data-id="${m.id}" ${wideSel && S.view === 'mine' && m.id === S.mid ? 'aria-current="true"' : ''}>
-      <span class="mid"><span class="t">${esc(m.title)}</span><span class="s">${sub}</span>${nwBadge(nw.length, nw.every(x => x.k === 'cm') ? '새 댓글' : '새 소식', `data-mid="${m.id}"`)}</span>${tag}</button>`;
+      <span class="mid"><span class="t">${esc(m.title)}</span><span class="s">${sub}</span>${nwBadge(nw.length, nw.every(x => x.k === 'cm') ? '새 댓글' : '새 소식', `data-mid="${m.id}"`)}${sgChip(m)}</span>${tag}</button>`;
   }).join('');
 }
 function vFollow() {
@@ -1913,7 +1947,7 @@ function vFollow() {
 
 /* ---------- 2열 머리: 이름 · 지금 할 일 버튼 하나 ---------- */
 function renderBar(cls) {
-  const bar = $('bar'), m = meeting(), s = scr(), row = h => { const was = bar.dataset.k, nk = S.view + s + !!S.pick; bar.className = 'bar'; bar.dataset.k = nk; bar.innerHTML = `<div class="b1">${h}</div>`; if (MO() && was && was !== nk && layOf() !== 'one') an(bar.firstElementChild, [{opacity:0, transform:'translateY(-10px)'}, {opacity:1, transform:'none'}], TM.s); };
+  const bar = $('bar'), m = meeting(), s = scr(), row = h => { const was = bar.dataset.k, nk = S.view + s + !!S.pick; bar.className = /class="(hd|vwh)"/.test(h) ? 'bar tt' : 'bar'; bar.dataset.k = nk; bar.innerHTML = `<div class="b1">${h}</div>`; if (MO() && was && was !== nk && layOf() !== 'one') an(bar.firstElementChild, [{opacity:0, transform:'translateY(-10px)'}, {opacity:1, transform:'none'}], TM.s); };
   if (S.view === 'recv') return row(`${cls === 'one' ? `<button class="ib back glass rbk" data-act="rBack" aria-label="목록">${I('back')}</button>` : ''}<div class="hd">받은 회의</div>`);
   if (S.view === 'viewer') return row((VW ? '' : `<button class="ib back glass vwb" data-act="vwBack" aria-label="공유로 돌아가기">${I('back')}</button>`) + vwHead(isT(curSh())));
   if (s === 'none') return row('');
@@ -1969,7 +2003,7 @@ function lineHtml(c, f, l, o, cls='') {
   const k = /^>(?!>)/.test(x) ? ' ans' : /^["“]/.test(x) ? ' quo' : '';
   return `<div class="ln${k}${cls}" style="--lv:${l.lv}"${o.ro || (f === 'text' && !l.s && c.t === 'item') ? '' : ` data-sw="${c.id}|${f}|${l.s}"`}>${l.b ? `<i aria-hidden="true">${glyph(l.lv, l.g)}</i>` : ''}<span data-ln="${esc(h)}"${priv ? ' data-priv="1"' : ''}>${l.segs.map(g => segHtml(c, f, l, g, o)).join(' ')}${o.ro ? '' : sdEnd(c, f, l, 'tag')}</span>${o.ro ? '' : sdEnd(c, f, l)}</div>`;
 }
-const fieldHtml = (c, f, o, from=0) => P(c, f).slice(from).filter(l => !(o.ro && f === 'note') || l.shared).map(l => lineHtml(c, f, l, o)).join('');
+const fieldHtml = (c, f, o, from=0) => P(c, f).map((l, i) => [l, i]).slice(from).filter(([l]) => !(o.ro && f === 'note') || l.shared).map(([l, i]) => lineHtml(c, f, l, o) + sgHere(c, f, i)).join('');
 // 색 없는 글(요약, 전사 정리, 메모)
 const richHtml = (t, o={}) => { const c = {id:'', text:t, tm:''}; return P(c, 'text').map(l => l.segs.length ? `<div class="ln" style="--lv:${l.lv}">${l.b ? `<i aria-hidden="true">${glyph(l.lv, l.g)}</i>` : ''}<span data-ln="${esc(t.slice(l.s, l.s + l.n))}"${o.priv ? ' data-priv="1"' : ''}>${esc(l.x)}</span></div>` : '<div class="gap"></div>').join(''); };
 
@@ -1977,13 +2011,14 @@ const richHtml = (t, o={}) => { const c = {id:'', text:t, tm:''}; return P(c, 't
 // 글자는 보통 textarea가 받고(한글 조합 · 되돌리기 · 붙여넣기 그대로), 뒤에 깔린 판이 색을 보여 준다.
 const bufKey = m => `buf|${m.id}`, blankBuf = () => ({h:{t:'', m:''}, t:'', m:'', multi:false}), hdKey = k => k === 'new' ? 'newh' : 'buft|' + k.slice(4);   // 새 안건 = 제목 칸 + 내용 칸
 function box(k) {
+  if (k.startsWith('sg|')) { const [, id, f] = k.split('|'), d = sgDr(id); return d && {get t() { return d[f].t; }, get m() { return d[f].m.padEnd(d[f].t.length, '.'); }, d, sf:f}; }
   if (k.startsWith('buft|') || k === 'newh') return box(k === 'newh' ? 'new' : 'buf|' + k.slice(5)).h;
   if (k.startsWith('buf|') || k === 'new') return S.buf[k] || (S.buf[k] = blankBuf());
   const [id, f] = k.split('|'), [, c] = findCard(id); if (!c) return null;
   if (f === 'title') return {get t() { return c.text.split('\n')[0]; }, get m() { const n = c.text.split('\n')[0].length; return (c.tm || '').slice(0, n).padEnd(n, '.'); }, c, f};
   return {get t() { return c[f]; }, get m() { return (c[MF[f]] || '').padEnd(c[f].length, '.'); }, c, f};
 }
-function boxSet(k, t, m) { const b = box(k); if (!b) return; if (b.f === 'title') { const c = b.c, n = b.t.length, tm = (c.tm || '').padEnd(c.text.length, '.'); put(c, 'text', t.replace(/\n/g, ' ') + c.text.slice(n), m.padEnd(t.length, '.').slice(0, t.length) + tm.slice(n)); }
+function boxSet(k, t, m) { const b = box(k); if (!b) return; if (b.d) { b.d[b.sf] = {t, m:m.padEnd(t.length, '.').slice(0, t.length)}; return; } if (b.f === 'title') { const c = b.c, n = b.t.length, tm = (c.tm || '').padEnd(c.text.length, '.'); put(c, 'text', t.replace(/\n/g, ' ') + c.text.slice(n), m.padEnd(t.length, '.').slice(0, t.length) + tm.slice(n)); }
   else if (b.c) put(b.c, b.f, t, m); else { b.t = t; b.m = m.padEnd(t.length, '.').slice(0, t.length); } }
 const mx = (k, ph, label) => { const b = box(k); return `<div class="mx"><div class="bk" aria-hidden="true"></div><textarea data-mx="${k}" rows="1" placeholder="${esc(ph)}" aria-label="${esc(label)}" spellcheck="false" autocapitalize="off">${esc(b.t)}</textarea></div>`; };
 function backdrop(ta) {
@@ -2106,7 +2141,7 @@ function vAfter(m) {
   const its = items(m);
   const sum = m.cards.find(c => c.t === 'summary');
   const shown = its.filter(c => (!S.filter || hasSt(c, S.filter)) && (S.scope !== 'todo' || hasTodo(c)));
-  return tallyHtml(m) + quickHtml(m, sum) + nowHtml(m) + stagesHtml(m, shown, 'after') + tailHtml(m, 'after');
+  return tallyHtml(m) + quickHtml(m, sum) + sgTop(m) + nowHtml(m) + stagesHtml(m, shown, 'after') + tailHtml(m, 'after');
 }
 function tailHtml(m, mode) {
   const tail = m.cards.filter(c => ['prayer','sensitive','mine'].includes(c.t)); if (!tail.length) return '';
@@ -2150,7 +2185,7 @@ function txHtml(c, f, o) {
   const ls = P(c, 'text'), it = c.t === 'item';
   const ed = f => o.ro ? '' : `data-act="edit" data-id="${c.id}" data-f="${f}"`; if (!it) return `<div class="tx plain${o.ro ? '' : ' ed'}" ${ed('text')}>${fieldHtml(c, 'text', o)}</div>`;
   const body = o.shut ? '' : fieldHtml(c, 'text', o, 1);   // 제목을 누르면 제목만 그 자리에서, 내용을 누르면 글 전체를 고친다
-  return `<div class="tx${o.ro ? '' : ' ed'}">${isEd(c, 'title') ? `<div class="tt tin">${mx(c.id + '|title', '안건 이름', '안건 이름')}</div>` : `<div class="tt" ${ed('title')}>${ls[0] && ls[0].segs.length ? lineHtml(c, 'text', ls[0], o) : ''}</div>`}${body ? `<div class="txb" ${ed('text')}>${body}</div>` : ''}</div>`;
+  return `<div class="tx${o.ro ? '' : ' ed'}">${isEd(c, 'title') ? `<div class="tt tin">${mx(c.id + '|title', '안건 이름', '안건 이름')}</div>` : `<div class="tt" ${ed('title')}>${ls[0] && ls[0].segs.length ? lineHtml(c, 'text', ls[0], o) : ''}</div>`}${o.shut ? '' : sgHere(c, 'text', 0)}${body ? `<div class="txb" ${ed('text')}>${body}</div>` : ''}</div>`;
 }
 const trHtml = c => `<div class="blk trb"><div class="lab">${I('wave','s')}전사 정리</div>${richHtml(c.tr)}</div>`;
 const bold = s => esc(s).replace(DATE, d => `<b>${d}</b>`);
@@ -2164,8 +2199,8 @@ function foldOf(c, mode) {
 }
 function cMine(c, mode) {
   const fo = foldOf(c, mode), shut = fo && !fo.open;
-  const it = c.t === 'item', after = mode === 'after', any = !!S.ed && S.ed.id === c.id && S.ed.f !== 'title';
-  let x = '';
+  const it = c.t === 'item', after = mode === 'after', any = !!S.ed && S.ed.id === c.id && S.ed.f !== 'title', sgr = after ? shut ? (sgP = null, sgLoose(c)) : sgPlan(c) : (sgP = null, '');
+  let x = it ? '' : sgr;
   if (it) {
     if (c.conflict && !shut) {
       const k = c.conflict;
@@ -2178,6 +2213,7 @@ function cMine(c, mode) {
     if (isEd(c, 'note')) x += edHtml(c, 'note');
     else if (c.note && !shut) x += `<div class="nwrap" data-act="edit" data-id="${c.id}" data-f="note"><div class="lab mine">${I('pen','s')}내 기록</div><div class="blk tx nt ed">${fieldHtml(c, 'note', {})}</div></div>`;
     if (c.memo && !shut) x += `<div class="blk mymemo"><div class="lab">${I('lock','s')}내 메모</div>${richHtml([[c.memo.head + (c.memo.q ? '?' : ''), ...c.memo.chain].join(' >> '), c.memo.body].filter(Boolean).join('\n'), {priv:1})}${c.memo.note ? `<div class="mn"><span data-ln="" data-priv="1">내 의견: ${esc(c.memo.note)}</span></div>` : ''}</div>`;
+    x += sgr;
     const quiet = c.g === 'prep' && !c.st && !c.flags.length, bd = (shut && c.memo ? '<span class="flag">내 메모</span>' : '') + badges(c), more = fo ? `<button class="unf" data-act="unfold" data-id="${c.id}" aria-expanded="${fo.open}">${fo.open ? '접기' : fo.more + '줄 더'}${I('chev','s')}</button>` : '', upd = after && !shut && !['done','prep'].includes(stageOf(c));
     if (!any && (!quiet || bd || more)) x += `<div class="cft">${quiet ? '' : `<button class="stbtn" data-act="stMenu" data-id="${c.id}" aria-label="상태 바꾸기">${stHtml(c, true)}${I('chev','s sc')}</button>`}${bd}${more}${upd ? `<button class="upd" data-act="more" data-id="${c.id}">${I('cont','s')}진행 쓰기</button>` : ''}</div>`;
   }
@@ -2188,12 +2224,13 @@ function cMine(c, mode) {
 }
 // 공유본 카드: 내 기록 가운데 색(결정·기록, 실행) 칠한 줄만. 메모 · 의견 · 애매 · 미정 · 출처는 그리지 않는다.
 function cRead(c, mode) {
-  const it = c.t === 'item', o = {ro:true, mode}, note = it ? fieldHtml(c, 'note', o) : '';
+  if (mode === 'staff' && S.view === 'recv' && S.sgE[c.id] && sgDr(c.id)) return `<article class="card t-${c.t}${c.st ? ' s-' + c.st : ''}" id="card-${c.id}" data-mode="${mode}">${sgEdit(c)}</article>`;
+  const it = c.t === 'item', o = {ro:true, mode}, sgr = sgPlan(c, mode !== 'staff'), note = it ? fieldHtml(c, 'note', o) : '';
   let foot = '';
   if (mode === 'staff') foot = cmHtml(c);
   return `<article class="card t-${c.t}${it && c.st ? ' s-' + c.st : ''}" id="card-${c.id}" data-mode="${mode}">
     <div class="ct1"><div class="tb">${it ? '' : `<span class="tl">${TY[c.t]}</span>`}${S.tags && S.tags[c.id] ? `<span class="newt">${S.tags[c.id]}</span>` : ''}${txHtml(c, 'text', o)}</div></div>
-    ${c.tr ? trHtml(c) : ''}${note ? `<div class="blk tx nt">${note}</div>` : ''}${it && (c.st || !['prep'].includes(c.g)) ? `<div class="cft" style="margin-left:0;min-height:30px">${stHtml(c, false)}</div>` : ''}${foot}</article>`;
+    ${c.tr ? trHtml(c) : ''}${note ? `<div class="blk tx nt">${note}</div>` : ''}${sgr}${it && (c.st || !['prep'].includes(c.g)) ? `<div class="cft" style="margin-left:0;min-height:30px">${stHtml(c, false)}</div>` : ''}${foot}</article>`;
 }
 
 /* ---------- 아래 줄 ---------- */
@@ -2266,7 +2303,7 @@ function dead(n) {
   const f = x => { ['id','data-act','data-mx','data-in','data-rt','data-op','data-sw','data-seg','data-ln','for'].forEach(a => x.removeAttribute(a)); };
   f(n); n.querySelectorAll('*').forEach(f); n.setAttribute('aria-hidden', 'true'); n.classList.add('gho'); return n;
 }
-const FK = '.sdr,.doc,.quick,.infob,.now,.pg,.fld,.card,.crow,.more,.row,.arr,.gh,.nav,.lh,.st';
+const FK = '.sgx,.sge,.sdr,.doc,.quick,.infob,.now,.pg,.fld,.card,.crow,.more,.row,.arr,.gh,.nav,.lh,.st';
 function kOf(e) {
   const d = e.dataset, c = e.classList[0]; if (e.id) return '#' + e.id; if (c === 'nav') return 'nav' + d.t;
   if (c === 'crow' || c === 'arr') return c + e.querySelector('[data-id]').dataset.id; if (c === 'gh' || c === 'lh') return c + [...e.childNodes].filter(n => n.nodeType === 3).map(n => n.data).join('');
@@ -2420,7 +2457,7 @@ function moved(f) { const s = snapM(); f(); placeSel(s); play(s); }
    읽다 말다 할 때마다 바뀌면 어지러우므로 한 번 옅어지면 짧은 멈춤에는 그대로 둔다. 완전히 비키는 것은 글을 쓸 때뿐 */
 let faint = false, lastY = 0, runY = 0, userAt = 0, faintT;
 const barH = () => { const b = $('bar'); return b.classList.contains('lh') ? 0 : b.offsetHeight; };
-const topY = () => main.getBoundingClientRect().top + (faint ? 0 : barH());
+const barOff = () => faint && !$('bar').classList.contains('tt'), topY = () => main.getBoundingClientRect().top + (barOff() ? 0 : barH());
 function setFaint(v) { clearTimeout(faintT); if (v) faintT = setTimeout(() => setFaint(false), 2200); if (v === faint) return; faint = v; runY = 0; app.classList.toggle('faint', v); }
 ['wheel','touchmove','keydown'].forEach(n => document.addEventListener(n, () => { userAt = Date.now(); }, {passive:true, capture:true}));
 document.addEventListener('pointerdown', e => { if (faint && e.target.closest && e.target.closest('.bar,.cap2')) setFaint(false); }, {passive:true, capture:true});
@@ -2550,7 +2587,7 @@ const cmN = (s, w) => s.cm.filter(x => !w || x.w === w).length;
 const tdAll = s => s.snap.cards.flatMap(c => todos(c).map(a => Object.assign({c}, a))).filter(a => a.td);
 function teamRow(s, p) {
   const t = tdAll(s).filter(a => a.td.w === p.id), d = t.filter(a => a.done).length, n = cmN(s, p.id), out = !onRoll(p);
-  return `<div class="ppr${out ? ' out' : ''}"><b>${esc(p.name)}<small>${esc(p.title)}</small></b><span>${out ? '로테이션 명단의 이메일과 달라 볼 수 없어요' : [t.length && `맡은 일 ${t.length}`, d && (d === t.length ? '모두 끝냄' : `끝냄 ${d}`), n && `댓글 ${n}`].filter(Boolean).join(' · ')}</span></div>`;
+  return `<div class="ppr${out ? ' out' : ''}"><b>${esc(p.name)}<small>${esc(p.title)}</small></b><span>${out ? '로테이션 명단의 이메일과 달라 볼 수 없어요' : [t.length && `맡은 일 ${t.length}`, d && (d === t.length ? '모두 끝냄' : `끝냄 ${d}`), n && `댓글 ${n}`, (k => k && `제안 ${k}`)((s.sg || []).filter(g => g.w === p.id).length)].filter(Boolean).join(' · ')}</span></div>`;
 }
 const teamBody = s => `<div class="lbl2 lbx"><span>받는 분</span><button class="tbtn" data-act="ppl" data-id="${s.id}">바꾸기</button></div><div class="ppl">${toOf(s).map(p => teamRow(s, p)).join('')}</div>`;
 const nmTeam = s => `교역자 ${toOf(s).length}명`;
@@ -2560,8 +2597,8 @@ const cmCtx = c => { const t = curT(); if (t) return [[t, t.cm.filter(x => x.c =
 const SAW = () => A.use.saw, isNw = (s, x) => x.w !== meIn(s) && !SAW()[x.id], sawIt = ids => { let n = 0; for (const i of ids) if (!SAW()[i]) { SAW()[i] = Date.now(); n++; } if (n) useTouch(); };
 const cmAble = c => ['item','prayer'].includes(c.t);   // 개요와 요약에는 달지 않는다
 function cmHtml(c, quiet) {
-  if (!cmAble(c)) return ''; const l = cmCtx(c), n = l.reduce((a, x) => a + x[1].length, 0), open = !!S.openC[c.id]; if (!l.length || quiet && !n && !open) return ''; const nw = l.flatMap(([s, a]) => a.filter(x => isNw(s, x))).length;
-  return `<div class="cfoot"><button class="cbtn" data-act="cm" data-id="${c.id}" aria-expanded="${open}">${I('comment','s')}<span>${n ? `댓글 ${n}` : '댓글'}</span>${nw && !open ? `<b class="nwb">새 ${nw}</b>` : ''}</button></div>${open ? l.map(([s, a]) => cmBox(s, c, a, l.length > 1)).join('') : ''}`;
+  if (!cmAble(c)) return ''; const l = cmCtx(c), n = l.reduce((a, x) => a + x[1].length, 0), open = !!S.openC[c.id]; const sg = sgFoot(c); if (!l.length || quiet && !n && !open) return sg && `<div class="cfoot">${sg}</div>`; const nw = l.flatMap(([s, a]) => a.filter(x => isNw(s, x))).length;
+  return `<div class="cfoot"><button class="cbtn" data-act="cm" data-id="${c.id}" aria-expanded="${open}">${I('comment','s')}<span>${n ? `댓글 ${n}` : '댓글'}</span>${nw && !open ? `<b class="nwb">새 ${nw}</b>` : ''}</button>${sg}</div>${open ? l.map(([s, a]) => cmBox(s, c, a, l.length > 1)).join('') : ''}`;
 }
 const cmList = (s, id, a) => { const me = meIn(s); return a.map(x => `<div class="cm${x.wait ? ' wait' : ''}" id="cm-${x.id}"><div class="who">${esc(ppN(s, x.w))}<span>${x.wait ? '보내는 중' : stampOf(x.at)}</span>${(S.nwc || {})[x.id] ? '<b class="nwb">새 댓글</b>' : ''}${x.w === me && !x.wait ? `<button class="cdel" data-act="cmDel" data-id="${id}" data-s="${s.id}" data-x="${x.id}">지우기</button>` : ''}</div><div class="body">${esc(x.text)}</div></div>`).join(''); };
 function cmBox(s, c, a, many) {
@@ -2574,19 +2611,19 @@ function cmLive(s) { main.querySelectorAll('.cml').forEach(e => { const [sid, id
 
 /* 돌아온 소식: 공유한 사람에게는 댓글과 끝낸 일, 받은 사람에게는 댓글. 본 것은 계정에 적어 다른 기기에서도 다시 새것이 되지 않는다 */
 const inSnap = (s, id) => s.snap.cards.some(c => c.id === id), noAt = x => x.replace(/\s*@\S+/g, '').trim();
-const newsAll = () => A.shl.filter(isT).flatMap(s => { const m = S.meetings.find(m => m.id === s.mid), me = meIn(s); if (!m) return []; return s.cm.filter(x => x.w !== me && !x.wait && (inSnap(s, x.c) || m.cards.some(c => c.id === x.c))).map(x => ({k:'cm', s, m, c:x.c, w:x.w, at:x.at, id:x.id, text:x.text})).concat(tdAll(s).filter(a => s.dn[a.td.i] && s.dn[a.td.i].w !== me).map(a => { const d = s.dn[a.td.i]; return {k:'dn', s, m, c:a.c.id, w:d.w, at:d.at, id:a.td.i + '@' + d.at, text:noAt(a.text)}; })); }).sort((a, b) => b.at - a.at);
+const newsAll = () => A.shl.filter(isT).flatMap(s => { const m = S.meetings.find(m => m.id === s.mid), me = meIn(s); if (!m) return []; return s.cm.filter(x => x.w !== me && !x.wait && (inSnap(s, x.c) || m.cards.some(c => c.id === x.c))).map(x => ({k:'cm', s, m, c:x.c, w:x.w, at:x.at, id:x.id, text:x.text})).concat(tdAll(s).filter(a => s.dn[a.td.i] && s.dn[a.td.i].w !== me).map(a => { const d = s.dn[a.td.i]; return {k:'dn', s, m, c:a.c.id, w:d.w, at:d.at, id:a.td.i + '@' + d.at, text:noAt(a.text)}; })).concat((s.on ? s.sg : []).filter(g => g.w !== me && !s.sa[g.id]).map(g => ({k:'sg', s, m, c:g.c, w:g.w, at:g.at, id:g.id, text:sgText(g)}))); }).sort((a, b) => b.at - a.at);
 const newsNew = m => newsAll().filter(x => !SAW()[x.id] && (!m || x.m === m));
-const newsIn = s => s.cm.filter(x => isNw(s, x) && inSnap(s, x.c)).map(x => ({k:'cm', s, m:null, c:x.c, w:x.w, at:x.at, id:x.id, text:x.text})).sort((a, b) => b.at - a.at);
-const sayN = l => { const c = l.filter(x => x.k === 'cm').length, d = l.length - c; return [c && `댓글 ${c}`, d && `끝낸 일 ${d}`].filter(Boolean).join(', '); };
+const newsIn = s => s.cm.filter(x => isNw(s, x) && inSnap(s, x.c)).map(x => ({k:'cm', s, m:null, c:x.c, w:x.w, at:x.at, id:x.id, text:x.text})).concat(sgMine(s).filter(x => x.a && !SAW()[saKey(x)] && inSnap(s, x.g.c)).map(x => ({k:'sa', s, m:null, c:x.g.c, w:ownOf(s).id, at:x.a.at, id:saKey(x), text:sgText(x.g), v:x.a.v}))).sort((a, b) => b.at - a.at);
+const sayN = l => { const n = k => l.filter(x => x.k === k).length, c = n('cm'), d = n('dn'), g = n('sg'), a = n('sa'); return [g && `제안 ${g}`, a && `제안에 온 답 ${a}`, c && `댓글 ${c}`, d && `끝낸 일 ${d}`].filter(Boolean).join(', '); };
 const newsEntry = () => { const l = newsNew(); return l.length && !S.q.trim() ? `<button class="syncl shl nws" data-act="news"><b><i class="nwd"></i>새 소식</b><span>${sayN(l)}</span></button>` : ''; };
 const nwCard = x => (x.m && x.m.cards.find(c => c.id === x.c)) || x.s.snap.cards.find(c => c.id === x.c);
 const nwBadge = (n, say, d) => n ? `<b class="nwb go" role="button" tabindex="0" data-act="nwPop" ${d}>${say} ${n}</b>` : '';   // 줄 안의 새 표시: 누르면 줄이 아니라 새 댓글 목록이 뜬다
 function newsHtml() {
-  const l = newsAll().slice(0, 40), row = x => { const c = nwCard(x); return `<button class="row nwr" data-act="newsGo" data-id="${x.c}" data-s="${x.s.id}" data-k="${x.id}"><i class="nwd${SAW()[x.id] ? ' z' : ''}"></i><span class="mid"><span class="t">${x.k === 'dn' ? `${ga(esc(ppN(x.s, x.w)))} 할 일을 끝냈어요` : esc(ppN(x.s, x.w))}</span><span class="nx2">${x.k === 'dn' ? `<span class="ci">${I('check','s')}</span>` : ''}${esc(x.text)}</span><span class="s">${stampOf(x.at)} · ${c ? esc(nameOf(c)) : ''}</span></span></button>`; };
+  const l = newsAll().slice(0, 40), row = x => { const c = nwCard(x); return `<button class="row nwr" data-act="newsGo" data-id="${x.c}" data-s="${x.s.id}" data-k="${x.id}"><i class="nwd${SAW()[x.id] ? ' z' : ''}"></i><span class="mid"><span class="t">${x.k === 'dn' ? `${ga(esc(ppN(x.s, x.w)))} 할 일을 끝냈어요` : x.k === 'sg' ? `${ga(esc(ppN(x.s, x.w)))} 고칠 내용을 제안했어요` : esc(ppN(x.s, x.w))}</span><span class="nx2">${x.k === 'dn' ? `<span class="ci">${I('check','s')}</span>` : ''}${esc(x.text)}</span><span class="s">${stampOf(x.at)} · ${c ? esc(nameOf(c)) : ''}</span></span></button>`; };
   return l.length ? l.map(row).join('') + (l.some(x => !SAW()[x.id]) ? '<button class="btn sec2" style="width:100%;margin-top:14px" data-act="nwAll">모두 읽음</button>' : '') : '<div class="empty">아직 돌아온 소식이 없어요</div>';
 }
 // 새 표시를 누르면 뜨는 작은 목록: 무슨 안건에 무슨 댓글인지
-const nwItem = x => { const c = nwCard(x), n = x.text.replace(/\s+/g, ' '); return {a:'newsGo', d:{id:x.c, s:x.s.id, k:x.id}, h:n.length > 26 ? 92 : 71, nw:`<b>${c ? esc(nameOf(c)) : ''}</b><em>${x.k === 'dn' ? `<span class="ci">${I('check','s')}</span>끝냄: ` : ''}${esc(n)}</em><small>${esc(ppN(x.s, x.w))} · ${stampOf(x.at)}</small>`}; };
+const nwItem = x => { const c = nwCard(x), n = x.text.replace(/\s+/g, ' '); return {a:'newsGo', d:{id:x.c, s:x.s.id, k:x.id}, h:n.length > 26 ? 92 : 71, nw:`<b>${c ? esc(nameOf(c)) : ''}</b><em>${x.k === 'dn' ? `<span class="ci">${I('check','s')}</span>끝냄: ` : x.k === 'sg' ? '제안: ' : x.k === 'sa' ? SGV[x.v][1] + ': ' : ''}${esc(n)}</em><small>${esc(ppN(x.s, x.w))} · ${stampOf(x.at)}</small>`}; };
 
 /* 받은 회의 (받는 쪽) */
 const OPD = () => A.use.opd, opSet = id => { OPD()[id] = Date.now(); useTouch(); };   // 공유마다 마지막으로 연 때
@@ -2597,7 +2634,7 @@ const myTd = s => { const me = meIn(s); return tdAll(s).filter(a => a.td.w === m
 const rcvRows = () => {
   const q = S.q.trim().toLowerCase(), l = RCV().filter(s => !q || [s.snap.title, dshow(s.snap.date), ...s.snap.cards.map(c => c.text + ' ' + (c.note || ''))].join(' ').toLowerCase().includes(q)).sort((a, b) => dkey(b.snap.date) - dkey(a.snap.date) || b.at - a.at);
   if (!l.length) return `<div class="empty">${q ? `"${esc(S.q)}" 결과 없음` : '받은 회의가 없어요'}</div>`;
-  return '<div class="rcg"></div>' + l.map(s => { const n = myTd(s).filter(a => !a.done).length, nw = rNew(s), k = nw ? 0 : newsIn(s).length; return `<button class="row" data-act="rOpen" data-id="${s.id}" ${layOf() !== 'one' && S.view === 'recv' && S.rid === s.id ? 'aria-current="true"' : ''}><span class="mid"><span class="t">${esc(s.snap.title)}</span><span class="s">${dshow(s.snap.date)} ${wd(s.snap.date)} · ${esc(ppN(s, ownOf(s).id))}</span>${nw ? `<b class="nwb">${nw}</b>` : nwBadge(k, '새 댓글', `data-s="${s.id}"`)}</span>${n ? `<span class="tag">내 할 일 <b>${n}</b></span>` : ''}</button>`; }).join('');
+  return '<div class="rcg"></div>' + l.map(s => { const n = myTd(s).filter(a => !a.done).length, nw = rNew(s), k = nw ? 0 : newsIn(s).length; return `<button class="row" data-act="rOpen" data-id="${s.id}" ${layOf() !== 'one' && S.view === 'recv' && S.rid === s.id ? 'aria-current="true"' : ''}><span class="mid"><span class="t">${esc(s.snap.title)}</span><span class="s">${dshow(s.snap.date)} ${wd(s.snap.date)} · ${esc(ppN(s, ownOf(s).id))}</span>${nw ? `<b class="nwb">${nw}</b>` : nwBadge(k, newsIn(s).every(x => x.k === 'cm') ? '새 댓글' : '새 소식', `data-s="${s.id}"`)}</span>${n ? `<span class="tag">내 할 일 <b>${n}</b></span>` : ''}</button>`; }).join('');
 };
 function mineStrip(s) {
   const l = myTd(s); if (!l.length) return ''; const left = l.filter(a => !a.done).length;
@@ -2605,7 +2642,7 @@ function mineStrip(s) {
 }
 function teamDoc(s) {
   const own = ownOf(s), ch = (S.chgT || {})[s.id] || []; S.tags = {}; ch.forEach(i => { S.tags[i] = '바뀜'; }); const cs = s.snap.cards.filter(c => ch.includes(c.id));
-  return `${readHead(s.snap)}<div class="frm">${s.o === A.uid ? '교역자에게 보이는 화면' : `${ga(esc(ppN(s, own.id)))} 공유`} · ${s.upd ? `${stampOf(s.upd)}에 새 내용` : stampOf(s.at)}</div>${cs.length ? `<div class="chg nwc"><div><b>지난번에 본 뒤로 ${cs.length}개가 바뀌었어요</b><span>${cs.slice(0, 5).map(c => `<button class="jmp" data-act="jump" data-t="card-${c.id}">${esc(nameOf(c))}</button>`).join('')}</span></div></div>` : ''}${mineStrip(s)}${readBody(s.snap, s.snap.cards, 'staff')}`;
+  return `${readHead(s.snap)}<div class="frm">${s.o === A.uid ? '교역자에게 보이는 화면' : `${ga(esc(ppN(s, own.id)))} 공유`} · ${s.upd ? `${stampOf(s.upd)}에 새 내용` : stampOf(s.at)}</div>${cs.length ? `<div class="chg nwc"><div><b>지난번에 본 뒤로 ${cs.length}개가 바뀌었어요</b><span>${cs.slice(0, 5).map(c => `<button class="jmp" data-act="jump" data-t="card-${c.id}">${esc(nameOf(c))}</button>`).join('')}</span></div></div>` : ''}${mineStrip(s)}${sgStrip(s)}${readBody(s.snap, s.snap.cards, 'staff')}`;
 }
 // 못 보는 때: 여는 중 / 이 계정은 받은 적이 없음 / 받았는데 끝났거나 빠짐(보낸 분 이름만 남는다). 회의 이름은 어디에도 나오지 않는다
 function vRecv() {
@@ -2631,7 +2668,7 @@ const shNew = (t, s) => t.set(shRef(s), isT(s) ? tmFull(s) : Object.assign({v:1,
 async function fromPut(t, l) { const g = []; for (const s of l) g.push([s, await t.get(fromRef(s.id))]); g.forEach(([s, x]) => t.set(fromRef(s.id), {v:1, owner:A.uid, nm:ppN(s, ownOf(s).id).slice(0, 40), to:[...new Set((x.exists && x.data().to || []).concat(tmTo(s)))].slice(-300), at:A.fb.fv.serverTimestamp()})); }
 const msOf = v => v && v.toMillis ? v.toMillis() : 0, tmIn = (o, d) => { const x = d.data(), s = MC.teamOf(d.id, Object.assign({}, x, {o, at:msOf(x.at), upd:msOf(x.upd)})); return s && repOn(s); };
 // 댓글과 끝냄은 공유마다 하나의 묶음(REP)에 두고 모두 그것을 본다. 목록이 새로 와도 끊기지 않게
-const REP = new Map(), repOf = id => REP.get(id) || REP.set(id, {cm:[], dn:{}, pd:{}, off:null}).get(id), repOn = s => { const r = repOf(s.id); if (s.cm.length && !r.cm.length && !r.on) r.cm.push(...s.cm); if (!r.on) for (const k in s.dn) r.dn[k] = r.dn[k] || s.dn[k]; s.cm = r.cm; s.dn = r.dn; return s; };
+const REP = new Map(), repOf = id => REP.get(id) || REP.set(id, {cm:[], dn:{}, sg:[], sa:{}, pd:{}, off:null}).get(id), repOn = s => { const r = repOf(s.id); if (s.cm.length && !r.cm.length && !r.on) r.cm.push(...s.cm); if (!r.on) for (const k in s.dn) r.dn[k] = r.dn[k] || s.dn[k]; if (!r.on) { if (!r.sg.length) r.sg.push(...(s.sg || [])); for (const k in s.sa || {}) r.sa[k] = r.sa[k] || s.sa[k]; } s.cm = r.cm; s.dn = r.dn; s.sg = r.sg; s.sa = r.sa; return s; };
 const wBy = (s, by, em) => by === s.o ? ownOf(s).id : (s.ppl.find(p => !p.own && p.email === em) || {}).id || '-';
 const R_MAX = 30;   // 새것부터 이만큼은 늘 듣고, 더 옛것은 열어 볼 때 듣는다
 function rWatch() {
@@ -2640,8 +2677,9 @@ function rWatch() {
   for (const s of l) { const r = repOf(s.id); if (r.off || !want.has(s.id)) continue; const uid = A.uid; r.off = rCol(s).onSnapshot(q => { if (A.uid !== uid || q.metadata.fromCache) return; const n = pool().find(x => x.id === s.id); if (n) rIn(n, q.docs); }, () => { r.off = null; }); }
 }
 function rIn(s, docs) {
-  const r = repOf(s.id), cm = [], dn = {}; for (const d of docs) { const x = d.data({serverTimestamps:'estimate'}), y = MC.replyOf(d.id, Object.assign({}, x, {at:msOf(x.at)})); if (!y) continue; const w = wBy(s, y.by, y.em); if (y.k === 'c') cm.push({id:y.id, c:y.c, w, at:y.at, text:y.t}); else dn[y.i] = {w, at:y.at}; }
+  const r = repOf(s.id), cm = [], dn = {}, sg = [], sa = {}; for (const d of docs) { const x = d.data({serverTimestamps:'estimate'}), y = MC.replyOf(d.id, Object.assign({}, x, {at:msOf(x.at)})); if (!y) continue; const w = wBy(s, y.by, y.em); if (y.k === 'c') cm.push({id:y.id, c:y.c, w, at:y.at, text:y.t}); else if (y.k === 'd') dn[y.i] = {w, at:y.at}; else if (y.k === 's') { if (y.by !== s.o) sg.push(Object.assign(y.g, {w})); } else if (y.by === s.o && y.id === sgAid(y.i)) sa[y.i] = y.a; }   // 답은 만든 사람이 쓴 것만
   cm.push(...r.cm.filter(x => x.wait && !cm.some(y => y.id === x.id))); cm.sort((a, b) => a.at - b.at); r.on = true; r.cm.splice(0, r.cm.length, ...cm.filter(x => !r.pd[x.id])); for (const k in r.dn) if (!(k in r.pd)) delete r.dn[k]; for (const k in dn) if (!(k in r.pd)) r.dn[k] = dn[k];
+  sg.sort((a, b) => a.at - b.at || a.n - b.n); r.sg.splice(0, r.sg.length, ...sg); for (const k in r.sa) delete r.sa[k]; Object.assign(r.sa, sa); if (s.o === A.uid) sgLateIn(s); else sgSent(s);
   if (s.o === A.uid) saveSoon(); cmLive(s); redrawIdle();
 }
 const within = p => { let t = 0; return Promise.race([p, new Promise((_, no) => { t = setTimeout(() => no({code:'meet/slow'}), 15e3); })]).finally(() => clearTimeout(t)); };
@@ -2868,6 +2906,207 @@ const redrawSd = () => { if (S.view === 'mine' && !S.ed) render(); else renderLa
 // 비행기가 앱 쪽으로 날아간다
 function sdFly(n) { if (!MO()) return; app.querySelectorAll('.sdt.go svg').forEach(s => an(s, [{transform:'translate(-7px,7px)', opacity:0}, {opacity:1, offset:.35}, {transform:'none', opacity:1}], TM.m)); }
 
+/* ---------- 공유 3단계: 고쳐서 제안하고, 만든 사람이 정한다 ----------
+   받은 분은 안건을 그 자리에서 고치듯 쓰고, 달라진 줄만 제안이 된다. 원본은 만든 사람이 '반영'을 눌러야 바뀐다.
+   제안 하나 = 한 줄: {id, w:제안한 분, at, n:한 번에 보낸 차례, c:카드 번호, f:'text'|'note', a:고치기 전 줄('' 이면 줄 더하기), aft:더할 자리의 앞 줄(af2 그 줄도 함께 고쳤으면 고친 글, nx 뒤 줄), b:새 줄('' 이면 줄 빼기), why:까닭}  → s.sg
+   답 하나 = {v:'y' 반영 | 'n' 그대로 | 'o' 다른 제안으로 정함, at, t:한마디}  → s.sa[제안 번호]
+   ⚠️ 줄은 번호가 아니라 글로 찾는다(sgAt). 제안한 뒤에 원본이 바뀌어도 엉뚱한 줄을 고치지 않게
+   ⚠️ sg · sa 도 댓글처럼 복사본(snap) 밖에 둔다 */
+const sgCard = c => ['item','prayer'].includes(c.t), sgX = s => l => ({s, g:l, a:s.sa[l.id] || null});
+const sgAll = s => (s.sg || []).map(sgX(s));
+const sgCtx = c => (curT() ? [curT()] : S.view === 'mine' ? A.shl.filter(s => isT(s) && s.mid === S.mid) : []).flatMap(s => sgAll(s).filter(x => x.g.c === c.id));
+const sgWait = m => A.shl.filter(s => isT(s) && s.on && s.mid === m.id).flatMap(sgAll).filter(x => !x.a);   // 끈 공유의 제안은 세지 않는다(답을 쓸 수 없다). 다시 켜면 그대로 있다
+const sgKind = g => !g.a ? 'add' : !g.b ? 'del' : 'rep';
+
+/* 글 견주기 */
+const lns = t => t ? t.split('\n') : [], bare = l => plain(l).replace(/\s+/g, ' ').trim();
+const near = (a, b) => { const G = s => { const o = new Map(), x = bare(s).replace(/\s/g, ''); for (let i = 0; i < x.length - 1; i++) { const k = x.slice(i, i + 2); o.set(k, (o.get(k) || 0) + 1); } return [o, Math.max(0, x.length - 1)]; }, [p, n] = G(a), [q, m] = G(b); if (!n || !m) return bare(a) === bare(b) ? 1 : 0; let c = 0; for (const [k, v] of p) c += Math.min(v, q.get(k) || 0); return 2 * c / (n + m); };
+// 두 글의 같은 토막 짝 (줄 · 낱말 공용)
+function lcsOf(a, b) { const n = a.length, m = b.length, T = Array.from({length:n + 1}, () => new Uint16Array(m + 1)), o = []; for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = a[i] === b[j] ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]); for (let i = 0, j = 0; i < n && j < m;) if (a[i] === b[j]) o.push([i++, j++]); else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; return o; }
+// 고친 글에서 제안들을 뽑는다. 제목(첫 줄)은 빠지지 않는다. 빈 줄은 세지 않는다
+function sgDiff(f, t0, t1, title) {
+  const A0 = lns(t0).map(l => l.trimEnd()).filter(l => l.trim()), B0 = lns(t1).map(l => l.trimEnd()).filter(l => bare(l)), P = lcsOf(A0, B0), out = [], stay = A0.slice(); let i = 0, j = 0;   // stay: 고친 뒤 그 줄의 글, 빠지는 줄은 null
+  const hunk = (x, y) => {
+    const o = A0.slice(i, x), n = B0.slice(j, y), to = o.map(() => -1); let from = 0;
+    if (title && !i && o.length && n.length) { to[0] = 0; from = 1; }
+    o.forEach((l, k) => { if (to[k] >= 0) return; let best = -1, q = .3; for (let z = from; z < n.length; z++) { const v = near(l, n[z]); if (v > q) { q = v; best = z; } } if (best >= 0) { to[k] = best; from = best + 1; } });
+    if (o.length === n.length && to.every(z => z < 0)) o.forEach((_, k) => { to[k] = k; });
+    let add = [], z = 0; const flush = p => { if (add.length) out.push({f, a:'', p, b:add.join('\n')}); add = []; };
+    o.forEach((l, k) => { const e = to[k]; if (e >= 0) { while (z < e) add.push(n[z++]); flush(i + k); z = e + 1; stay[i + k] = n[e]; if (l !== n[e]) out.push({f, a:l, aft:'', b:n[e]}); } else if (!(title && !i && !k)) { stay[i + k] = null; out.push({f, a:l, aft:'', b:''}); } }); while (z < n.length) add.push(n[z++]); flush(x);
+  };
+  for (const [x, y] of [...P, [A0.length, B0.length]]) { hunk(x, y); i = x + 1; j = y + 1; }
+  // 더할 자리는 끝까지 남는 줄로 적는다(함께 빼는 줄을 기준으로 삼으면 자리를 잃는다)
+  return out.map(g => { if (g.a) return g; let u = g.p - 1, d = g.p; while (u >= 0 && stay[u] === null) u--; while (d < A0.length && stay[d] === null) d++; return {f, a:'', aft:u < 0 ? '' : A0[u], af2:u < 0 || stay[u] === A0[u] ? '' : stay[u], nx:A0[d] || '', b:g.b}; });
+}
+// 그 사이에 다른 곳만 바뀐 줄(뒤에 '>> 완료'가 붙은 것 같은)에는 바뀐 토막만 끼워 넣는다. 못 하면 null
+function sgFit(cur, a, b) {
+  if (cur === a) return b; let p = 0, z = 0; const n = Math.min(a.length, b.length); while (p < n && a[p] === b[p]) p++; while (z < n - p && a[a.length - 1 - z] === b[b.length - 1 - z]) z++;
+  const X = a.slice(p, a.length - z), Y = b.slice(p, b.length - z), L = a.slice(Math.max(0, p - 10), p), R = a.slice(a.length - z, a.length - z + 10), k = L + X + R; if (k.trim().length < 4) return null; const i = cur.indexOf(k); if (i < 0 || cur.indexOf(k, i + 1) >= 0) return null;
+  return cur.slice(0, i) + L + Y + cur.slice(i + (L + X).length);
+}
+// 이 카드의 어느 줄 이야기인가. st: ok 그대로 있음 · moved 그 사이 바뀜 · same 이미 그렇게 됨 · gone 없음.  i 줄 자리, cur 지금 줄, nb 새 줄
+function sgAt(c, g) {
+  const m = (c[MF[g.f]] || '').padEnd((c[g.f] || '').length, '.'); let s = 0; const L = lns(c[g.f] || '').map(t => { const k = m.slice(s, s + t.length); s += t.length + 1; return {t:t.trimEnd(), o:g.f === 'note' ? [...t].filter((_, i) => !'vt'.includes(k[i])).join('').trimEnd() : t.trimEnd()}; }), at = f => L.findIndex(f);
+  if (!g.a) {   // 줄 더하기: 앞 줄과 뒤 줄 사이. 이미 있는지도 그 사이에서만 본다(다른 자리의 같은 글은 따로다)
+    const h = lns(g.b), nx = g.nx || '', on = (l, x) => x && (l.o === x || l.t === x), up = l => on(l, g.aft) || on(l, g.af2); let i = L.findIndex((l, k) => up(l) && nx && L[k + 1] && on(L[k + 1], nx)); if (i < 0) i = at(up);
+    let e = nx ? L.findIndex((l, k) => k > i && on(l, nx)) : L.length; if (i < 0 && nx && e >= 0) i = e - 1; else if (i < 0 && g.aft) { let q = .5; L.forEach((l, k) => { const v = near(l.o, g.aft); if (v > q) { q = v; i = k; } }); if (i < 0) i = L.length - 1; } else if (i < 0) i = L.length - 1;
+    if (e < 0) e = i + 1 + h.length; for (let k = i < 0 || !up(L[i]) ? 0 : i + 1; k + h.length <= Math.min(e, L.length); k++) if (h.every((x, z) => L[k + z].t === x)) return {st:'same', i:k + h.length - 1, n:h.length}; return {st:'ok', i, nb:g.b};
+  }
+  let i = at(l => l.o === g.a); if (i >= 0) return {st:'ok', i, cur:L[i].t, nb:g.b && (sgFit(L[i].t, g.a, g.b) || g.b)};
+  if (!g.b) { let q = .55, b = -1; L.forEach((l, k) => { const v = near(l.o, g.a); if (v > q) { q = v; b = k; } }); return b < 0 ? {st:'same', i:-1} : {st:'moved', i:b, cur:L[b].t, nb:''}; }
+  i = at(l => l.t === g.b); if (i >= 0) return {st:'same', i, cur:L[i].t, nb:g.b};
+  let q = .34, b = -1; L.forEach((l, k) => { const v = Math.max(near(l.o, g.a), near(l.o, g.b)); if (v > q) { q = v; b = k; } }); if (b < 0) return {st:'gone', i:-1, nb:g.b};
+  const nb = sgFit(L[b].t, g.a, g.b); return nb ? {st:'ok', i:b, cur:L[b].t, nb} : {st:'moved', i:b, cur:L[b].t, nb:g.b};
+}
+// 줄 하나를 바꾼다. 색은 바뀐 토막의 앞 글자를 따르고, 새로 더한 기록 줄은 색을 칠한다(색 없는 기록은 나만 보는 줄이라 받은 분에게서 사라진다)
+const sgInk = (f, l, t) => { const h = pl(l), z = autoPaint(l, ''.padEnd(l.length, '.')); return t.t === 'item' && f === 'note' && !/[dx]/.test(z) ? '.'.repeat(h.n) + 'd'.repeat(l.length - h.n) : z; };
+function sgPut(c, g, fixed) {
+  const r = fixed || sgAt(c, g); if (r.st === 'same') return; const t = c[g.f] || '', m = (c[MF[g.f]] || '').padEnd(t.length, '.'); let s = 0; const L = lns(t).map(l => { const o = {t:l, m:m.slice(s, s + l.length)}; s += l.length + 1; return o; }), nw = x => lns(x).map(l => ({t:l, m:sgInk(g.f, l, c)}));
+  if (!g.a) L.splice(r.i + 1, 0, ...nw(g.b)); else if (r.i < 0) L.push(...nw(r.nb)); else if (!r.nb) L.splice(r.i, 1);
+  else { const o = L[r.i].t, k = L[r.i].m, b = r.nb; let p = 0, z = 0; const n = Math.min(o.length, b.length); while (p < n && o[p] === b[p]) p++; while (z < n - p && o[o.length - 1 - z] === b[b.length - 1 - z]) z++; const ink = p ? k[p - 1] : k[p] || '.'; L[r.i] = {t:b, m:k.slice(0, p) + ink.repeat(b.length - p - z) + (z ? k.slice(-z) : '')}; }
+  put(c, g.f, L.map(l => l.t).join('\n'), L.map(l => l.m).join('.'));
+}
+
+/* 달라진 곳 그리기: 색이 아니라 가로줄과 굵기로 (색은 여섯 뜻에만) */
+const sgSay = (x, own) => { const p = pl(x), n = /^>>+\s*/.exec(p.x), y = n ? p.x.slice(n[0].length) : p.x; return {h:(p.b ? `<i class="sgq">${glyph(p.lv, p.g)}</i>` : '') + (n ? own ? '<span class="gg">&gt;&gt;</span> ' : '<em class="tg">할 일</em>' : ''), x:y}; };
+function sgLine(a, b, own) {
+  if (!a) return lns(b).map(l => { const y = sgSay(l, own); return `<div class="sgl">${y.h}<ins>${esc(y.x)}</ins></div>`; }).join('');
+  const p = sgSay(a, own); if (!b) return `<div class="sgl">${p.h}<del>${esc(p.x)}</del></div>`;
+  const q = sgSay(b, own), W = s => s.match(/\s+|[^\s]+/g) || [], x = W(p.x), y = W(q.x), M = lcsOf(x, y), wr = k => l => { const s = l.join(''), m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); return m[2] ? `${m[1]}<${k}>${esc(m[2])}</${k}>${m[3]}` : s; }, del = wr('del'), ins = wr('ins');
+  // 사이에 낀 빈칸 하나 때문에 잘게 끊기지 않게 이어 붙인다
+  const R = []; let i = 0, j = 0; for (const [u, v] of [...M, [x.length, y.length]]) { if (u > i || v > j) R.push([x.slice(i, u), y.slice(j, v)]); if (u < x.length) R.push(x[u]); i = u + 1; j = v + 1; }
+  for (let k = 1; k < R.length - 1; k++) if (typeof R[k] === 'string' && !R[k].trim() && Array.isArray(R[k - 1]) && Array.isArray(R[k + 1])) { R.splice(k - 1, 3, [[...R[k - 1][0], R[k], ...R[k + 1][0]], [...R[k - 1][1], R[k], ...R[k + 1][1]]]); k--; }
+  return `<div class="sgl">${q.h}${R.map(z => typeof z === 'string' ? esc(z) : del(z[0]) + (z[0].join('').trim() && z[1].join('').trim() ? ' ' : '') + ins(z[1])).join('')}</div>`;
+}
+const sgText = g => { const l = lns(g.b || g.a).map(bare).join(' '); return (g.b ? '' : '빼기: ') + l.replace(/^>>+\s*/, ''); };
+const SGN = {add:'줄 더하기', del:'줄 빼기', rep:''}, SGV = {y:['check','반영됨'], n:['x','그대로 둠'], o:['x','다른 제안으로 정함']};
+
+/* 제안 한 칸. 만든 사람에게는 정하는 단추가, 제안한 분에게는 어떻게 되었는지가 보인다 */
+const sgHb = s => S.view === 'mine' || s.o === A.uid && S.view !== 'recv';
+function sgHead(x, st) { const k = SGN[sgKind(x.g)]; return `<div class="sgw"><b>${esc(ppN(x.s, x.g.w))}</b>${k ? `<span>${k}</span>` : ''}<span>${stampOf(x.g.at)}</span>${st || ''}</div>`; }
+const sgWhy = g => g.why ? `<div class="sgy">${esc(g.why)}</div>` : '';
+const sgEnd = x => { const v = SGV[x.a.v]; return `<span class="sgs v-${x.a.v}">${I(v[0],'s')}${v[1]}</span>`; }, sgMemo = x => x.a && x.a.t ? `<div class="sgm"><b>${esc(ppN(x.s, ownOf(x.s).id))}</b>${esc(x.a.t)}</div>` : '';
+function sgBox(x, c, alone) {   // alone: 그 줄 밑이 아니라 따로 놓일 때
+  const {s, g, a} = x, own = S.view === 'mine', r = sgAt(c, g), id = `id="sg-${g.id}" data-act="sgNo0"`, base = r.st === 'ok' && r.cur && !a ? sgLine(r.cur, r.nb, own) : sgLine(g.a, g.b, own);
+  if (a) return `<div class="sgx dn" ${id}>${sgHead(x, sgEnd(x))}${base}${sgWhy(g)}${sgMemo(x)}${!own || !s.on ? '' : a.v !== 'y' ? `<div class="sgb"><button class="tbtn g" data-act="sgRe" data-id="${g.id}">다시 정하기</button></div>` : g.a && r.st === 'ok' && r.cur === g.a ? `<div class="sgt">원본에는 아직 전 글이 있어요</div><div class="sgb"><button class="tbtn g" data-act="sgIn" data-id="${g.id}">원본에도 넣기</button></div>` : ''}</div>`;
+  if (!own) { const me = meIn(s) === g.w; return `<div class="sgx" ${id}>${sgHead(x, `<span class="sgs">${I('later','s')}기다리는 중</span>`)}${base}${sgWhy(g)}${me ? `<div class="sgb"><button class="tbtn g" data-act="sgCut" data-id="${g.id}">거두기</button></div>` : ''}</div>`; }
+  const bt = (act, n, ic) => `<button class="sgk${ic ? ' y' : ''}" data-act="${act}" data-id="${g.id}">${ic ? I(ic,'s') : ''}${n}</button>`;
+  if (r.st === 'moved') return `<div class="sgx" ${id}>${sgHead(x)}<div class="sgt">제안한 뒤에 이 줄이 바뀌었어요. 맞는 쪽을 눌러 주세요</div>${sgWhy(g)}<div class="cmp"><button data-act="sgN" data-id="${g.id}"><small>지금 글</small><span>${esc(bare(r.cur))}</span></button><button data-act="sgY" data-id="${g.id}"><small>제안</small><span>${g.b ? esc(bare(g.b)) : '이 줄 빼기'}</span></button></div></div>`;
+  const no = r.st === 'same' ? `<div class="sgt">원본은 이미 이렇게 되어 있어요. 받은 분들은 아직 전 글을 봐요</div>` : r.st === 'gone' ? '<div class="sgt">제안한 뒤에 이 줄이 없어졌어요. 반영하면 맨 아래에 새로 들어가요</div>' : '';
+  return `<div class="sgx" ${id}>${sgHead(x)}${base}${no}${sgWhy(g)}<div class="sgb">${bt('sgY', r.st === 'same' ? '받은 분들께도 반영' : '반영', 'check')}${bt('sgN', '그대로 두기')}</div></div>`;
+}
+// 같은 줄에 온 제안끼리 묶는다
+const sgKey = x => x.g.a ? x.s.id + x.g.c + x.g.f + '|' + x.g.a : x.g.id;
+function sgGroups(l) { const G = new Map(); for (const x of l) { const k = sgKey(x); G.has(k) ? G.get(k).push(x) : G.set(k, [x]); } return [...G.values()]; }
+const sgPack = (l, c) => l.length > 1 ? `<div class="sgg"><div class="sgt">같은 줄에 제안이 ${l.length}개예요. 하나를 반영하면 다른 제안에는 '다른 제안으로 정함'이라고 답이 가요</div>${l.map(x => sgBox(x, c)).join('')}<button class="tbtn g" data-act="sgNA" data-id="${l.map(x => x.g.id).join()}">${l.length > 2 ? '모두' : '둘 다'} 그대로 두기</button></div>` : sgBox(l[0], c);
+/* 카드 안 어디에 놓을지: 이야기하는 줄 바로 밑 */
+let sgP = null;
+const sgShown = c => { const l = sgCtx(c), own = S.view === 'mine', o = S.sgO[c.id], me = curT() && meIn(curT()); return l.filter(x => own ? x.a ? o : x.s.on : o !== undefined ? o : x.g.w === me && (!x.a || S.fresh[x.g.id])); };
+function sgPlan(c, off) { sgP = null; if (off || !sgCard(c)) return ''; const l = sgShown(c); if (!l.length) return ''; const at = {text:{}, note:{}}, own = S.view === 'mine', rest = []; for (const g of [...sgGroups(l.filter(x => !x.a)), ...l.filter(x => x.a).map(x => [x])]) { const r = sgAt(c, g[0].g), h = own ? sgPack(g, c) : g.map(x => sgBox(x, c)).join(''); if (r.i < 0) rest.push(h); else at[g[0].g.f][r.i] = (at[g[0].g.f][r.i] || '') + h; } sgP = {id:c.id, at}; return rest.join(''); }
+const sgHere = (c, f, i) => sgP && sgP.id === c.id && sgP.at[f][i] || '';
+const sgLoose = c => sgGroups(sgShown(c).filter(x => !x.a)).map(l => sgPack(l, c)).join('');   // 접힌 카드에서는 한자리에
+/* 카드 밑 줄의 단추: 댓글 옆 */
+function sgFoot(c) {
+  if (!sgCard(c)) return ''; const l = sgCtx(c), t = curT(), own = S.view === 'mine', d = l.filter(x => x.a).length, sh = !own && sgShown(c).length > 0, k = t && t.id + '|' + c.id, dr = k && S.sgD[k];
+  const b = own ? d ? `<button class="cbtn" data-act="sgT" data-id="${c.id}" aria-expanded="${!!S.sgO[c.id]}">${I('pen','s')}<span>지난 제안 ${d}</span></button>` : '' : l.length ? `<button class="cbtn" data-act="sgT" data-id="${c.id}" aria-expanded="${sh}">${I('pen','s')}<span>제안 ${l.length}</span></button>` : '';
+  return b + (t && S.view === 'recv' && meIn(t) ? `<span class="sp"></span><button class="cbtn sgn" data-act="sgOpen" data-id="${c.id}">${dr ? '쓰던 제안 이어 쓰기' : '고쳐서 제안'}</button>` : '');
+}
+
+/* 쓰는 자리: 자기 회의를 고칠 때와 같은 칸 */
+const sgDr = id => { const t = curT(); return t ? S.sgD[t.id + '|' + id] : null; };
+const sgNow = d => [...sgDiff('text', d.t0.text, d.text.t, d.item), ...sgDiff('note', d.t0.note, d.note.t)];
+const sgCnt = d => { const l = sgNow(d), n = k => l.filter(g => sgKind(g) === k).length, a = [n('rep') && `${n('rep')}줄 고침`, n('add') && `${n('add')}곳에 더함`, n('del') && `${n('del')}줄 뺌`].filter(Boolean); return a.length ? a.join(', ') : '글을 눌러 그대로 고쳐요'; };
+function sgEdit(c) {
+  const d = sgDr(c.id), t = curT(), nm = ppN(t, ownOf(t).id), oth = sgAll(t).filter(x => x.g.c === c.id && !x.a && x.g.w !== meIn(t)), n = sgNow(d).length;
+  return `<div class="sge" id="sge-${c.id}"><div class="edwrap">${mx(`sg|${c.id}|text`, '안건 이름\n내용', '고칠 내용')}</div>${d.t0.note ? `<div class="lab mine">기록</div><div class="edwrap">${mx(`sg|${c.id}|note`, '기록', '고칠 기록')}</div>` : ''}
+    ${oth.length ? `<div class="sgt">${ga([...new Set(oth.map(x => ppN(t, x.g.w)))].map(esc).join(', '))} 이미 제안한 줄이 있어요. 원래 글에서 고쳐 쓰시면 돼요</div>` : ''}
+    <div class="composer sgc"><textarea rows="1" maxlength="600" data-in="sgwhy" data-id="${c.id}" placeholder="까닭 (안 써도 돼요)" aria-label="까닭">${esc(d.why)}</textarea></div>
+    <div class="sgf"><span class="sgcn">${sgCnt(d)}</span><button class="tbtn g" data-act="sgX" data-id="${c.id}">그만두기</button><button class="btn pri sm" data-act="sgSend" data-id="${c.id}" ${n ? '' : 'disabled'}>제안 보내기</button></div>
+    <div class="hint cmh">${ga(esc(nm))} 보고 정해요. 함께 받은 분들에게도 보여요</div></div>`;
+}
+function sgLive(id) { const e = $('sge-' + id), d = sgDr(id); if (!e || !d) return; e.querySelector('.sgcn').textContent = sgCnt(d); e.querySelector('[data-act="sgSend"]').disabled = !sgNow(d).length; }
+
+/* 받은 분의 '내 제안': 기다리는 것과 방금 답이 온 것만 */
+const sgMine = s => { const me = meIn(s); return sgAll(s).filter(x => x.g.w === me); };
+function sgStrip(s) {
+  if (S.view !== 'recv') return ''; const l = sgMine(s).filter(x => !x.a || S.fresh[x.g.id]); if (!l.length) return ''; const w = l.filter(x => !x.a).length;
+  return pg(tab('내 제안', w || ''), '', l.map(x => { const c = s.snap.cards.find(c => c.id === x.g.c), v = x.a ? SGV[x.a.v] : ['later','기다리는 중']; return `<button class="sgr" data-act="sgGo" data-id="${x.g.id}"><span class="sgi v-${x.a ? x.a.v : 'w'}">${I(v[0],'s')}</span><span class="mid"><span class="t">${esc(sgText(x.g))}</span><span class="s">${v[1]}${x.a && x.a.t ? `: ${esc(x.a.t)}` : ''} · ${c ? esc(nameOf(c)) : '지금은 없는 안건'}</span></span></button>`; }).join(''), 'mwp sgp', 'data-k="sgp"');
+}
+// 답이 온 것을 보고 있으면 본 것이다. 보는 동안에는 새 답으로 남겨 둔다
+const saKey = x => x.g.id + '~' + x.a.at;
+function sgSee() { const s = curT(); if (S.view === 'recv' && s) { const l = sgMine(s).filter(x => x.a && !SAW()[saKey(x)]); l.forEach(x => { S.fresh[x.g.id] = 1; }); if (l.length) sawIt(l.map(saKey)); } else if (S.view === 'mine' && scr() === 'detail' && !S.pick) { const m = meeting(); if (m && modeOf(m) === 'after') sawIt(sgWait(m).map(x => x.g.id)); } }
+
+/* 만든 사람: 맨 위 한 줄과 하나씩 보기 */
+const sgBy = l => { const n = new Map(); l.forEach(x => { const k = ppN(x.s, x.g.w); n.set(k, (n.get(k) || 0) + 1); }); return [...n].map(([k, v]) => `${esc(k)} ${v}`).join(', '); };
+const sgTop = m => { const l = sgWait(m); return l.length ? `<div class="now sgtop"><span>제안 ${l.length}개가 왔어요<small>${sgBy(l)}</small></span><button class="btn pri sm" data-act="sgRev" data-mid="${m.id}">하나씩 보기</button></div>` : ''; };
+const sgChip = m => { const l = sgWait(m); return l.length ? `<b class="nwb go${l.some(x => !SAW()[x.g.id]) ? '' : ' sgq2'}" role="button" tabindex="0" data-act="sgRev" data-mid="${m.id}">제안 ${l.length}</b>` : ''; };
+function sgQueue(m) {   // 회의록에 놓인 차례대로
+  const o = m.cards.map(c => c.id), i = x => { const k = o.indexOf(x.g.c); return k < 0 ? 1e6 : k; }, c = x => m.cards.find(c => c.id === x.g.c), p = x => { const d = c(x); return d ? (x.g.f === 'note' ? 1e3 : 0) + sgAt(d, x.g).i : 0; };
+  const st = x => { const d = c(x); return d && d.t === 'item' ? STAGES.findIndex(s => s.k === stageOf(d)) : 9; };
+  return sgGroups(sgWait(m).sort((a, b) => st(a) - st(b) || i(a) - i(b) || p(a) - p(b) || a.g.at - b.g.at)).map(l => l.map(x => x.g.id));
+}
+const sgFind = id => { for (const s of pool()) { const g = (s.sg || []).find(g => g.id === id); if (g) return sgX(s)(g); } return null; };
+const sgLeft = l => l.map(sgFind).filter(x => x && !x.a && x.s.on), sgEasy = l => l.length === 1 && (x => { if (!x || x.a) return false; const m = S.meetings.find(m => m.id === x.s.mid), c = m && m.cards.find(c => c.id === x.g.c); return !!c && sgAt(c, x.g).st === 'ok'; })(sgFind(l[0]));
+function sgSheet() {
+  const sh = S.sheet, m = S.meetings.find(m => m.id === sh.mid), n = sh.q.length; if (!m) return ['제안', '<div class="sb"></div>']; while (sh.i < n && !sgLeft(sh.q[sh.i]).length) { sh.i++; sh.step = 's' + sh.i; }   // 그사이 거두었거나 다른 기기에서 정한 것은 건너뛴다
+  if (sh.i >= n) { const k = v => sh.res.filter(x => x === v).length; return ['제안을 모두 봤어요', `<div class="sb">${rrow(k('y'), '반영', '원본과 받은 분들의 회의록이 함께 바뀌었어요')}${rrow(k('n'), '그대로 둠', '제안한 분에게 그렇게 보여요')}${rrow(k('l'), '나중에', '그 줄 밑에 그대로 남아 있어요')}<button class="btn pri" style="width:100%;margin-top:18px" data-act="close">닫기</button></div>`]; }
+  const l = sgLeft(sh.q[sh.i]), x0 = l[0], c = m.cards.find(c => c.id === x0.g.c), old = x0.s.snap.cards.find(c => c.id === x0.g.c), many = l.length > 1, r = c && sgAt(c, x0.g), mv = c && !many && r.st === 'moved', ez = !sh.i && n > 1 && sh.q.every(sgEasy);
+  const one = x => { const r = c && sgAt(c, x.g); return `${sgHead(x)}${c && r.st === 'ok' && r.cur ? sgLine(r.cur, r.nb, true) : sgLine(x.g.a, x.g.b, true)}${sgWhy(x.g)}`; };
+  const body = many ? `<div class="sgt">같은 줄에 온 제안이에요. 하나를 골라 주세요</div><div class="sgo" role="radiogroup">${l.map(x => `<button class="sgx" role="radio" aria-checked="${sh.pick === x.g.id}" data-act="sgPick" data-id="${x.g.id}"><div>${one(x)}</div><span class="pickc">${I('check','s')}</span></button>`).join('')}</div>${sh.pick ? `<div class="hint">다른 제안에는 '다른 제안으로 정함'이라고 답이 가요</div>` : ''}`
+    : `<div class="sgx big">${mv ? sgHead(x0) + `<div class="sgt">제안한 뒤에 이 줄이 바뀌었어요</div><div class="sgv2"><small>지금 글</small><div class="sgl">${esc(bare(r.cur))}</div><small>제안</small><div class="sgl">${x0.g.b ? `<ins>${esc(bare(x0.g.b))}</ins>` : '이 줄 빼기'}</div></div>` + sgWhy(x0.g) : one(x0)}${!c ? '<div class="sgt">원본에서 지운 안건이라 반영할 자리가 없어요</div>' : r.st === 'same' ? '<div class="sgt">원본은 이미 이렇게 되어 있어요. 반영하면 받은 분들께도 보여요</div>' : r.st === 'gone' ? '<div class="sgt">제안한 뒤에 이 줄이 없어졌어요. 반영하면 맨 아래에 새로 들어가요</div>' : ''}</div>`;
+  const d = c || old; return [`${n}곳 중 ${sh.i + 1}번째`, `<div class="sb sgsb"><div class="sgh">${d ? esc(nameOf(d)) : ''}<small>${d && d.f ? esc(d.f) : '기도'}</small></div>${body}
+    <div class="composer sgc"><textarea rows="1" maxlength="600" data-in="sgmemo" placeholder="한마디 (안 써도 돼요)" aria-label="제안한 분에게 한마디">${esc(sh.t || '')}</textarea></div><div class="hint">한마디는 함께 받은 분들에게도 보여요</div>${ez ? `<button class="tbtn g sgez" data-act="sgYA">${n}개 모두 반영</button>` : ''}</div>
+    <div class="sdft sgft"><button class="tbtn g" data-act="sgL">나중에</button><button class="btn sec2" data-act="sgSN">${many ? '모두 ' : ''}그대로 두기</button><button class="btn pri" data-act="sgSY" ${!c || many && !sh.pick ? 'disabled' : ''}>반영</button></div>`];
+}
+
+/* 저장: 댓글과 같은 칸(meetTeam/…/r)에 싣는다 — 새 규칙이 필요 없다. 제안 = {k:'c', c:'sg_카드', t:글(JSON)}, 답 = {k:'c', c:'sa_제안'} 이고 만든 사람이 쓴 것만 답으로 친다(rIn).
+   답의 문서 번호는 제안마다 하나(sgAid)라 두 기기에서 함께 눌러도 답은 하나. 답과 복사본(받은 분이 보는 글)은 한 트랜잭션, 원본은 늘 하던 대로 저장된다 */
+const sgAid = id => 'ca' + id.slice(1), sgTx = g => JSON.stringify(Object.fromEntries(['f','a','aft','af2','nx','b','why','n'].filter(k => g[k]).map(k => [k, g[k]]))), sgOwnAns = (s, d) => d.exists && d.data().by === s.o, sgErr = c => Object.assign(new Error(c), {code:'meet/' + c});
+const sgRd = (s, d) => { const x = d.exists ? d.data() : null, n = x && x.del !== true && MC.teamOf(d.id, Object.assign({}, x, {o:s.o, at:msOf(x.at), upd:msOf(x.upd)})); if (!n) throw sgErr('closed'); return n; };
+// ⚠️ 적혔는데 답만 끊기면 파이어베이스가 처음부터 다시 부른다. 그때 이미 있는 것이 방금 내가 쓴 것인지는 key 로 안다(다른 기기가 먼저 정한 것과 다르다)
+const sgNet = {
+  send:(s, l) => { let k = 0; return rTx(async t => { if (k++ && (await t.get(rCol(s).doc(l[0].id))).exists) return; l.forEach(g => t.set(rCol(s).doc(g.id), rNew1({k:'c', c:'sg_' + g.c, t:sgTx(g)}))); }); },
+  // 답 자리에 만든 사람이 아닌 분이 쓴 것은 답이 아니다
+  drop:(s, ids) => rTx(async t => { const g = f => Promise.all(ids.map(i => t.get(rCol(s).doc(f(i))))), [a, b] = await Promise.all([g(sgAid), g(i => i)]), l = ids.filter((_, i) => !sgOwnAns(s, a[i])); l.forEach(i => { if (b[ids.indexOf(i)].exists) t.delete(rCol(s).doc(i)); }); return l; }),
+  open:(s, id) => rTx(t => { t.delete(rCol(s).doc(sgAid(id))); }),
+  put:async (L, at) => { const key = MC.newId('k'), go = () => rTx(async t => {
+    const R = [], bad = []; for (const [s, ops] of L) { const [d, ...x] = await Promise.all([t.get(shRef(s)), ...ops.flatMap(o => [t.get(rCol(s).doc(o.x.g.id)), t.get(rCol(s).doc(sgAid(o.x.g.id)))])]), was = sgRd(s, d); if (!was.on) throw sgErr('closed'); ops.forEach((_, i) => { const a = x[i * 2 + 1]; if (a.exists && !sgOwnAns(s, a)) bad.push(a.ref); else if (a.exists) throw sgErr(String(a.data().t).includes(key) ? 'slow' : 'done'); if (!x[i * 2].exists) throw sgErr('cut'); }); R.push({s, ops, was, now:sgSnap(was, ops, at)}); }
+    if (bad.length) throw Object.assign(sgErr('fake'), {bad});
+    for (const {s, ops, was, now} of R) { ops.forEach(o => t.set(rCol(s).doc(sgAid(o.x.g.id)), rNew1({k:'c', c:'sa_' + o.x.g.id, t:JSON.stringify(Object.assign({v:o.v, k:key}, o.t ? {t:o.t} : {}))}))); if (now) t.update(shRef(s), tmPart(Object.assign({}, was, now), now)); } return R;
+  }); try { return await go(); } catch (e) { if (codeOf(e) !== 'meet/fake') throw e; await rTx(t => { e.bad.forEach(r => t.delete(r)); }); return go(); } },
+  undo:(R) => rTx(async t => { const N = []; for (const r of R) N.push(r.now ? sgBack(sgRd(r.s, await t.get(shRef(r.s))), r) : null); R.forEach((r, i) => { r.ops.forEach(o => t.delete(rCol(r.s).doc(sgAid(o.x.g.id)))); if (N[i]) t.update(shRef(r.s), tmPart(Object.assign({}, r.was, N[i]), N[i])); }); return N; }),
+};
+// 복사본에서 그 줄만 바꾼 모습. 바뀔 것이 없으면 null. 원본의 다른 바뀐 곳은 '새 내용으로 바꾸기'를 누를 때까지 나가지 않는다
+function sgSnap(s, ops, at) {
+  const G = ops.filter(o => o.v === 'y' && s.snap.cards.some(k => k.id === o.x.g.c)).map(o => o.x.g); if (!G.length) return null; const hit = new Set(G.map(g => g.c));
+  const cards = s.snap.cards.map(k => { if (!hit.has(k.id)) return k; const n = Object.assign({}, k); G.filter(g => g.c === k.id).forEach(g => sgPut(n, g)); if (n.td) n.td = tdMake(n.id, todos(Object.assign({}, n, {td:null}))); return n; });
+  return {snap:MC.snapNorm(Object.assign({}, s.snap, {cards})), upd:at, chg:[...new Set([...(s.upd && at - s.upd < 36e5 ? s.chg : []), ...hit])]};
+}
+// 되돌리기: 그 사이 다른 것이 바뀌지 않은 카드만 앞 모습으로
+function sgBack(cur, r) {
+  const f = (s, id) => s.snap.cards.find(k => k.id === id), hit = r.now.snap.cards.filter(k => !MC.same(k, f(r.was, k.id))).map(k => k.id), cards = cur.snap.cards.map(k => hit.includes(k.id) && f(r.was, k.id) && MC.same(k, f(r.now, k.id)) ? f(r.was, k.id) : k);
+  return Object.assign({snap:MC.snapNorm(Object.assign({}, cur.snap, {cards}))}, cur.upd === r.now.upd ? {upd:r.was.upd, chg:r.was.chg} : {});
+}
+// 원본에 넣는다. 돌려주는 것은 되돌리는 함수(그 뒤에 또 고친 칸은 건드리지 않는다)
+function sgOwn(l) {
+  const B = new Map(); for (const {s, g} of l) { const m = S.meetings.find(m => m.id === s.mid), c = m && m.cards.find(c => c.id === g.c); if (!c) continue; if (!B.has(c.id)) B.set(c.id, {mid:m.id, was:{text:c.text, tm:c.tm, note:c.note, nm:c.nm}}); const r = sgAt(c, g); sgPut(c, g, r.st === 'moved' ? r : null); B.get(c.id).now = {text:c.text, note:c.note}; }
+  return () => { for (const [id, b] of B) { const m = S.meetings.find(m => m.id === b.mid), c = m && m.cards.find(c => c.id === id); if (!c) continue; if (c.text === b.now.text) { c.text = b.was.text; c.tm = b.was.tm; } if (c.note === b.now.note) { c.note = b.was.note; c.nm = b.was.nm; } } };
+}
+const sgBusy = v => { S.sgBz = v; app.classList.toggle('sgbz', v); };
+const sgBad = e => { const c = codeOf(e), m = {'meet/cut':'제안한 분이 그사이 거두었어요', 'meet/done':'다른 기기에서 이미 정한 제안이에요', 'meet/closed':'공유를 꺼 두어서 답을 보낼 수 없어요', 'meet/slow':'연결이 느려 되었는지 확인하지 못했어요\n잠시 뒤 다시 봐 주세요'}[c]; if (m) { toast(m); render(); } else rFail(e, '정한 것을 저장하지 못했어요. 제안은 그대로 있어요'); };
+const sgLate = new Map();   // 답이 늦어 되었는지 모르는 것: 계정에서 '반영'이 오면 그때 원본에도 넣는다
+function sgLateIn(s) { for (const [id, g] of sgLate) { const a = s.sa[id]; if (!a || !s.sg.some(x => x.id === id)) continue; sgLate.delete(id); if (a.v === 'y') { sgOwn([{s, g}]); saveSoon(); toast('반영했어요. 받은 분들 화면도 바뀌었어요'); } } }
+/* 정하기. 닿은 뒤에야 바뀐다. ops = [{x, v, t}] */
+async function sgDecide(ops) {
+  if (S.sgBz) return null; const at = NOW(), uid = A.uid, G = new Map(); ops.forEach(o => { const l = G.get(o.x.s.id); l ? l[1].push(o) : G.set(o.x.s.id, [o.x.s, [o]]); }); const ys = ops.filter(o => o.v === 'y').map(o => o.x); sgBusy(true); let R;
+  try { R = await sgNet.put([...G.values()], at); } catch (e) { sgBusy(false); if (A.uid !== uid) return null; sgBad(e); if (codeOf(e) === 'meet/slow') { ys.forEach(x => sgLate.set(x.g.id, x.g)); G.forEach(([s]) => sgLateIn(shOne(s.id) || s)); } return null; }
+  sgBusy(false); if (A.uid !== uid) return null; const back = sgOwn(ys), on = (r, n) => { const s = shOne(r.s.id); if (s && n) shHave(Object.assign({}, s, n)); }; for (const r of R) { r.ops.forEach(o => { r.s.sa[o.x.g.id] = {v:o.v, at, t:o.t || ''}; }); on(r, r.now); } saveSoon();
+  return async () => { if (S.sgBz) return false; sgBusy(true); let N; try { N = await sgNet.undo(R); } catch (e) { sgBusy(false); rFail(e, '되돌리지 못했어요'); return false; } sgBusy(false); if (A.uid !== uid) return false; back(); R.forEach((r, i) => { r.ops.forEach(o => { delete r.s.sa[o.x.g.id]; }); on(r, N[i]); }); saveSoon(); return true; };
+}
+const sgUndo = back => () => { back().then(() => render()); };
+const sgMates = x => { const k = sgKey(x); return x.g.a ? sgAll(x.s).filter(y => !y.a && y.g.id !== x.g.id && sgKey(y) === k) : []; };   // 같은 줄의 다른 제안: 똑같은 글이면 함께 반영, 아니면 다른 제안으로 정함
+const sgYes = (x, t) => [{x, v:'y', t}, ...sgMates(x).map(y => ({x:y, v:y.g.b === x.g.b ? 'y' : 'o', t:''}))];
+
 /* 고르기 */
 const SEL = () => S.sel && S.sel.mid === S.mid ? S.sel : (S.sel = {mid:S.mid, ids:new Set(), edit:'', from:'pick'});
 const selCards = m => m.cards.filter(c => canSh(c) && SEL().ids.has(c.id));
@@ -3073,6 +3312,8 @@ function drawLayer() {
     L.innerHTML = wrap('저장과 공유 열기', `<div class="sb"><div class="hint" style="margin-top:0">${A.st === 'rules' ? '지금은 이 기기에만 저장되고, 공유도 할 수 없어요. 아래 글을 파이어베이스에 한 번만 붙이면 모두 돼요.' : A.shSt !== 'rules' ? '교역자 공유를 켜려면 파이어베이스에 붙인 글을 아래 새 글로 한 번 바꿔야 해요. 회의 저장과 링크 공유는 지금도 잘 되고 있어요.' : '공유 링크를 만들려면 아래 글을 파이어베이스에 한 번 붙여야 해요. 회의 저장은 지금도 잘 되고 있어요.'} 이 안내는 관리자에게만 보여요.</div>
       <ol class="rst"><li><b>붙일 글 복사</b>를 눌러요.<button class="btn pri" data-act="rulesCopy">붙일 글 복사</button></li><li><b>붙일 곳 열기</b>를 눌러 평소 쓰는 구글 계정으로 들어가요. 컴퓨터가 편해요.<a class="btn sec2" href="https://console.firebase.google.com/project/block7-8f24e/firestore/rules" target="_blank" rel="noopener">붙일 곳 열기</a></li><li>글 속에서 <b>회의록(meet) — 여기서부터</b> 줄을 찾아요. 컴퓨터에서는 글 칸을 한 번 누르고 찾기(⌘F)에 '회의록'을 치면 빨라요.</li><li>그 줄부터 <b>회의록 — 여기까지</b> 줄까지 골라, 그 자리에 <b>새 글로 바꿔 붙여요</b>. 그런 덩어리가 두 개 있으면 하나는 지워요. 그 밖의 글은 그대로 두세요.<br>그 줄이 없으면 <b>교역자 로테이션(rota) — 여기서부터</b> 줄 바로 위에 붙여요.</li><li>위쪽의 <b>게시</b>를 눌러요. 빨간 표시가 나오면 게시하지 말고 창을 닫으면 돼요. 아무것도 바뀌지 않아요.</li><li>여기로 돌아와 <b>다시 확인</b>을 눌러요. '이제 교역자 공유도 할 수 있어요'가 나오면 끝이에요.<button class="btn sec2" data-act="rulesTry">다시 확인</button></li></ol>
       <div class="hint">회의록 덩어리만 새것으로 바뀌고, 다른 앱의 규칙은 바뀌지 않아요.</div><div class="lbl">붙일 글</div><pre class="rul">${esc(RULES)}</pre></div>`);
+  } else if (sh.kind === 'sgv') {
+    L.innerHTML = wrap(...sgSheet());
   } else if (sh.kind === 'send') {
     const x = sdSheet(); if (!x) { S.sheet = null; return drawLayer(); } L.innerHTML = wrap(...x);
   } else if (sh.kind === 'memo') {
@@ -3327,7 +3568,7 @@ function copyOf(e) { const c = e.cloneNode(true), cs = getComputedStyle(e); dead
 /* 줄 쓸기: 줄이 손가락에 붙고, 밑에서 할 일의 색과 이름이 드러난다. 정해진 만큼 넘기면 또렷해지고, 놓으면 그 일이 된다 */
 function rowLift(g) {
   const e = g.s.el, A = app.getBoundingClientRect(), r = e.getBoundingClientRect(), box0 = e.closest('.pgb,.sbody,.rbody,.sb') || main, H = box0.getBoundingClientRect(), V = (e.closest('.sbody,.rbody,.sb') || main).getBoundingClientRect(), card = e.matches('.card');
-  const L = Math.max(H.left, card ? H.left : r.left), R = Math.min(H.right, card ? H.right : r.right), T = Math.max(r.top - (card ? 10 : 0), V.top + (V.top === main.getBoundingClientRect().top && !faint ? barH() : 0)), B = Math.min(r.bottom + (card ? 10 : 0), V.bottom), acts = g.s.sw(), b = document.createElement('div'); b.className = 'rsw';
+  const L = Math.max(H.left, card ? H.left : r.left), R = Math.min(H.right, card ? H.right : r.right), T = Math.max(r.top - (card ? 10 : 0), V.top + (V.top === main.getBoundingClientRect().top && !barOff() ? barH() : 0)), B = Math.min(r.bottom + (card ? 10 : 0), V.bottom), acts = g.s.sw(), b = document.createElement('div'); b.className = 'rsw';
   b.style.cssText = `left:${L - A.left}px;top:${T - A.top}px;width:${R - L}px;height:${B - T}px`; const lab = (d, x) => `<div class="act ${d}${x.k ? ' s-' + x.k : ''}${x.off ? ' off' : ''}"><span style="${card ? 'height:' + Math.min(B - T, 58) + 'px' : ''}">${I(x.i, 's')}<b>${x.off ? '이미 ' : ''}${x.n}</b></span></div>`;
   b.innerHTML = lab('r', acts.r) + lab('l', acts.l) + `<div class="lift" style="background:${bgOf(e)}"></div>`; const li = b.querySelector('.lift'), c = copyOf(e); c.style.cssText += `;position:absolute;left:${r.left - L}px;top:${r.top - T}px;width:${r.width}px;height:${r.height}px;background:none`; li.append(c); app.append(b); e.style.visibility = 'hidden';
   Object.assign(g, {b, li, acts, w:R - L, lim:Math.min(112, (R - L) * .42)});
@@ -3401,7 +3642,7 @@ function dragMove(x, y) {
   if (d.slot.parentNode === G && (nx ? d.slot.nextElementSibling === nx || (d.slot.nextElementSibling === d.el && d.el.nextElementSibling === nx) : !its.some(n => d.slot.compareDocumentPosition(n) & 4))) return;
   const sn = MO() ? [...d.root.querySelectorAll('.nav,.card,.lh,.fh,.pg,.st')].map(n => [n, n.getBoundingClientRect().top]) : []; G.insertBefore(d.slot, ref); flipFrom(sn);
 }
-function dragAuto() { const d = dg; if (!d || d.hit) return; const R = d.root.getBoundingClientRect(), top = R.top + (d.root === main && !faint ? barH() : 0), bot = d.root === main ? d.tray.getBoundingClientRect().top - 8 : R.bottom, v = d.y < top + 46 ? -(top + 46 - d.y) / 5 : d.y > bot - 46 && d.y < bot + 30 ? (d.y - bot + 46) / 5 : 0; if (!v || d.x < R.left - 40 || d.x > R.right + 40) return; const o = d.root.scrollTop; d.root.scrollTop += Math.max(-13, Math.min(13, v)); if (d.root.scrollTop !== o) dragMove(d.x, d.y); }
+function dragAuto() { const d = dg; if (!d || d.hit) return; const R = d.root.getBoundingClientRect(), top = R.top + (d.root === main && !barOff() ? barH() : 0), bot = d.root === main ? d.tray.getBoundingClientRect().top - 8 : R.bottom, v = d.y < top + 46 ? -(top + 46 - d.y) / 5 : d.y > bot - 46 && d.y < bot + 30 ? (d.y - bot + 46) / 5 : 0; if (!v || d.x < R.left - 40 || d.x > R.right + 40) return; const o = d.root.scrollTop; d.root.scrollTop += Math.max(-13, Math.min(13, v)); if (d.root.scrollTop !== o) dragMove(d.x, d.y); }
 function dragEnd(cancel) {
   const d = dg; if (!d) return; dg = null; clearInterval(d.auto); app.classList.remove('dragging'); geEnd = Date.now(); const {c, m, slot, el} = d, br = d.b.getBoundingClientRect(), T = d.tray; if (MO()) an(T, [{transform:'none'}, {transform:'translateY(130%)'}], TM.m).onfinish = () => T.remove(); else T.remove(); setTimeout(() => T.remove(), TM.m + 300);
   const old = {c:keep(c), o:m.cards.slice()}; let stage = null, f = null, moved = false;
@@ -3842,6 +4083,7 @@ function after(ta) {
     if (JSON.stringify(snap(b.c)) !== s) refreshFin();
     clearTimeout(after.t); after.t = setTimeout(() => renderRail(shellClass()), 300);
   }
+  if (b.d) sgLive(k.split('|')[1]);
   const cp = ta.closest('.comp'); if (cp && (isBuf(k) || isNew(k))) { const q = isNew(k) ? 'new' : 'buf|' + k.split('|')[1]; cp.classList.toggle('has', bufOn(q)); const n = cp.querySelector('.cn'); if (n) n.textContent = multiN(q); }
   backdrop(ta); grow(ta); if (activeTa() === ta) keepCaret(ta); syncTools();
 }
@@ -4073,7 +4315,7 @@ const ACT = {
   // 누른 자리에서 복사를 맡기고(clipLater), 저장이 된 뒤에야 링크가 생겼다고 말한다
   shMake() {
     if (S.shBusy) return; const m = meeting(), tm = KIND() === 'team', sn = snapOf(m, selCards(m).map(c => c.id), tm), j = MC.snapPack(sn); if (!sn.cards.length) return; if (tm && A.tmSt === 'rules') { if (ADM()) ACT.rules(); return; } if (tm && !toNow().length) return; if (MC.bytes(j) > (tm ? 8e5 : 9e5)) { toast('담은 것이 너무 많아요. 나누어 담아 주세요'); return; }
-    const s = {id:newCode(), mid:m.id, kind:tm ? 'team' : 'link', on:true, exp:tm ? 0 : endOf(addDays(7)), expk:tm ? '0' : '7', named:false, at:Date.now(), upd:0, snap:sn}; if (tm) repOn(Object.assign(s, {o:A.uid, ppl:[own1(), ...toNow().map(pack1)], cm:[], dn:{}, chg:[]})); let ok, no; const job = new Promise((a, b) => { ok = a; no = b; }); job.catch(() => {}); const cp = clipLater(sayOf(s), job);
+    const s = {id:newCode(), mid:m.id, kind:tm ? 'team' : 'link', on:true, exp:tm ? 0 : endOf(addDays(7)), expk:tm ? '0' : '7', named:false, at:Date.now(), upd:0, snap:sn}; if (tm) repOn(Object.assign(s, {o:A.uid, ppl:[own1(), ...toNow().map(pack1)], cm:[], dn:{}, sg:[], sa:{}, chg:[]})); let ok, no; const job = new Promise((a, b) => { ok = a; no = b; }); job.catch(() => {}); const cp = clipLater(sayOf(s), job);
     shRun(s.id, async t => { if (tm) await fromPut(t, [s]); shNew(t, s); }, tm ? '공유하지 못했어요' : '링크를 만들지 못했어요', () => { ok(); shHave(s); if (tm) rWatch(); S.shO = S.cs = s.id; if (S.mid === m.id && scr() === 'check') { S.sel = null; S.screen = 'share'; } }).then(async done => {
       if (!done) { no(); return; } main.scrollTop = 0; const c = await Promise.race([cp, new Promise(r => setTimeout(r, 1200))]); if (c) { shCopied(s.id); if (scr() === 'share') render(); } toast(tm ? (c ? `${toOf(s).length}명에게 공유하고 주소를 복사했어요. 카톡에 붙여 넣으세요` : `${toOf(s).length}명에게 공유했어요. 복사를 눌러 카톡에 알려 주세요`) : c ? '링크를 만들고 복사했어요. 카톡에 붙여 넣으세요' : '링크를 만들었어요. 복사를 눌러 카톡에 붙여 넣으세요');
     });
@@ -4090,7 +4332,7 @@ const ACT = {
   shDate(id, v) { const s = shOne(id); if (s && MC.isYmd(v) && v >= MC.ymd(TODAY)) shSet([s], {expk:'d', exp:endOf(v), on:true}, '기간을 바꾸지 못했어요'); else render(); },
   async shOn(e) {
     const s = shOne(e.dataset.id), live = shLive(s), o = live ? {on:false} : isExp(s) ? {on:true, exp:endOf(addDays(7)), expk:'7'} : {on:true}, was = pickK(s, o);
-    if (await shSet([s], o, isT(s) ? (live ? '공유를 끄지 못했어요. 아직 볼 수 있어요' : '공유를 켜지 못했어요') : live ? '링크를 끄지 못했어요. 아직 열려 있어요' : '링크를 열지 못했어요')) toast(isT(s) ? (live ? '공유를 껐어요. 받은 분들은 이제 볼 수 없어요' : '다시 공유했어요. 댓글도 그대로예요') : live ? '링크를 껐어요. 이미 보낸 링크도 열리지 않아요' : '링크를 열었어요. 주소는 전과 같아요', ['되돌리기', () => shSet([s], was, '되돌리지 못했어요')]);
+    if (await shSet([s], o, isT(s) ? (live ? '공유를 끄지 못했어요. 아직 볼 수 있어요' : '공유를 켜지 못했어요') : live ? '링크를 끄지 못했어요. 아직 열려 있어요' : '링크를 열지 못했어요')) toast(isT(s) ? (live ? '공유를 껐어요. 받은 분들은 이제 볼 수 없어요' + (k => k ? `\n기다리던 제안 ${k}개는 다시 켜면 보여요` : '')(sgAll(s).filter(x => !x.a).length) : '다시 공유했어요. 댓글도 그대로예요') : live ? '링크를 껐어요. 이미 보낸 링크도 열리지 않아요' : '링크를 열었어요. 주소는 전과 같아요', ['되돌리기', () => shSet([s], was, '되돌리지 못했어요')]);
   },
   shName(e) { const s = shOne(e.dataset.id); S.copied = ''; shSet([s], {named:!s.named}, '바꾸지 못했어요'); },
   shFold(e) { const l = shs(meeting()), cur = S.shO || l[l.length - 1].id; S.shO = cur === e.dataset.id ? '-' : e.dataset.id; render(); },
@@ -4134,17 +4376,45 @@ const ACT = {
     const back = () => { delete r.pd[x]; if (!r.cm.some(a => a.id === x)) { r.cm.push(was); r.cm.sort((a, b) => a.at - b.at); } re(); }, ref = () => rCol(s).doc(x);
     rTx(t => t.delete(ref())).then(() => toast('댓글을 지웠어요', ['되돌리기', () => rTx(t => t.set(ref(), rNew1({k:'c', c:was.c, t:was.text}))).then(back, err => rFail(err, '되돌리지 못했어요'))]), err => { back(); rFail(err, '댓글을 지우지 못했어요'); });
   },
+  // 고쳐서 제안
+  sgNo0() {},
+  sgT(e) { const id = e.dataset.id, c = findCard(id)[1]; S.sgO[id] = S.view === 'mine' ? !S.sgO[id] : !sgShown(c).length; rerenderCard(c); },
+  sgOpen(e) {
+    const id = e.dataset.id, [, c] = findCard(id), t = curT(); if (!t) return; const k = t.id + '|' + id;
+    if (!S.sgD[k]) S.sgD[k] = {t0:{text:c.text, note:c.note || ''}, text:{t:c.text, m:c.tm || ''}, note:{t:c.note || '', m:c.nm || ''}, why:'', item:c.t === 'item'};
+    S.sgE = {[id]:1}; render(); const ta = taOf(`sg|${id}|text`); if (ta && !TOUCH) focusTa(ta, ta.value.length); const el = $('card-' + id); if (el) { const r = el.getBoundingClientRect(), M = main.getBoundingClientRect(); if (r.top < M.top + 70 || r.bottom > M.bottom) main.scrollTop += r.top - M.top - 84; }
+  },
+  sgX(e) { const id = e.dataset.id, k = curT().id + '|' + id, d = S.sgD[k], n = sgNow(d).length || d.why.trim(); delete S.sgD[k]; delete S.sgE[id]; rerenderCard(findCard(id)[1]); if (n) toast('쓰던 제안을 지웠어요', ['되돌리기', () => { S.sgD[k] = d; S.sgE = {[id]:1}; render(); }]); },
+  sgSend(e) {
+    const id = e.dataset.id, s = curT(), k = s.id + '|' + id, d = S.sgD[k], l = sgNow(d); if (!l.length || S.sgBz) return; const n = l.map((g, i) => Object.assign({id:MC.newId('c'), w:meIn(s), at:NOW(), n:i, c:id, why:i ? '' : d.why.trim()}, g)); if (n.length > 60 || n.some(g => sgTx(g).length > 4000)) { toast('한 번에 보내기에는 글이 너무 길어요\n나누어 제안해 주세요'); return; }
+    S.sgBz = true; d.sent = null; const b = document.querySelector(`#sge-${id} [data-act="sgSend"]`); if (b) { b.disabled = true; b.textContent = '보내는 중'; }
+    sgNet.send(s, n).then(() => { S.sgBz = false; const s1 = pool().find(x => x.id === s.id) || s; s1.sg.push(...n.filter(g => !s1.sg.some(x => x.id === g.id))); delete S.sgD[k]; delete S.sgE[id]; S.sgO[id] = true; if (document.activeElement) document.activeElement.blur(); render(); toast(`제안 ${n.length}개를 보냈어요`, ['거두기', () => { sgDrop(s, n.map(g => g.id)); }]); }, x => { S.sgBz = false; if (codeOf(x) === 'meet/slow') { d.sent = n.map(g => g.id); sgSent(s); } if (b) b.textContent = '제안 보내기'; sgLive(id); if (S.sgD[k]) rFail(x, '제안을 보내지 못했어요. 쓴 글은 그대로 있어요'); });
+  },
+  sgCut(e) { const x = sgFind(e.dataset.id); if (x) sgDrop(x.s, [x.g.id]); },
+  sgGo(e) { const x = sgFind(e.dataset.id); if (!x) return; S.sgO[x.g.c] = true; const c = findCard(x.g.c)[1]; if (!c) { toast('지금은 볼 수 없는 안건이에요'); return; } render(); const t = $('sg-' + x.g.id) || $('card-' + x.g.c); if (t) t.scrollIntoView({behavior:calm() ? 'auto' : 'smooth', block:'center'}); },
+  // 만든 사람이 정하기
+  sgY(e) { const x = sgFind(e.dataset.id); if (x) sgSet(sgYes(x), '반영했어요. 받은 분들 화면도 바뀌었어요'); },
+  sgN(e) { const x = sgFind(e.dataset.id); if (x) sgSet([{x, v:'n'}], '그대로 두었어요'); },
+  sgNA(e) { sgSet(sgLeft(e.dataset.id.split(',')).map(x => ({x, v:'n'})), '그대로 두었어요'); },
+  sgRe(e) { const x = sgFind(e.dataset.id); if (x) sgNet.open(x.s, x.g.id).then(() => { delete x.s.sa[x.g.id]; saveSoon(); render(); }, er => rFail(er, '다시 열지 못했어요')); },
+  sgIn(e) { const x = sgFind(e.dataset.id); if (!x) return; const back = sgOwn([x]); saveSoon(); render(); toast('원본에 넣었어요', ['되돌리기', () => { back(); saveSoon(); render(); }]); },
+  sgRev(e) { const m = S.meetings.find(m => m.id === (e.dataset.mid || S.mid)), q = sgQueue(m); if (!q.length) return; if (S.mid !== m.id || S.view !== 'mine' || scr() !== 'detail' || modeOf(m) !== 'after') { S.view = 'mine'; openMeeting(m.id); S.mode[m.id] = 'after'; render(); } S.sheet = {kind:'sgv', mid:m.id, q, i:0, step:'s0', res:[], t:'', pick:''}; renderLayer(); },
+  sgPick(e) { S.sheet.pick = S.sheet.pick === e.dataset.id ? '' : e.dataset.id; renderLayer(); },
+  async sgSY() { const sh = S.sheet, l = sgLeft(sh.q[sh.i]), x = l.length > 1 ? l.find(x => x.g.id === sh.pick) : l[0]; if (!x) return; await sgStep(sgYes(x, (sh.t || '').trim()), 'y'); },
+  async sgSN() { const sh = S.sheet, l = sgLeft(sh.q[sh.i]); await sgStep(l.map(x => ({x, v:'n', t:(sh.t || '').trim()})), 'n'); },
+  sgL() { sgNext('l'); },
+  async sgYA() { const sh = S.sheet, t = (sh.t || '').trim(), l = sh.q.flatMap(sgLeft), n = l.length, back = n && await sgDecide(l.map(x => ({x, v:'y', t}))); if (!back) return; S.sheet = null; render(); toast(`제안 ${n}개를 반영했어요. 받은 분들 화면도 바뀌었어요`, ['되돌리기', sgUndo(back)]); },
   cmOpen(e) { const id = e.dataset.id; S.openC[id] = true; rerenderCard(findCard(id)[1]); const t = document.querySelector(`#card-${id} .composer textarea`); if (t) t.focus(); },
   news() { S.sheet = {kind:'news'}; renderLayer(); },
   nwPop(e) {
-    const s = e.dataset.s && RCV().find(s => s.id === e.dataset.s), l = s ? newsIn(s) : newsNew(S.meetings.find(m => m.id === e.dataset.mid)); if (!l.length) return;
-    const n = l.slice(0, 5); openMenu(e, [{hd:s || l.every(x => x.k === 'cm') ? `새 댓글 ${l.length}` : `새 소식 ${l.length}`, h:34}, ...n.map(nwItem), '-', {a:'nwAll', d:s ? {s:s.id} : {mid:e.dataset.mid}, i:'check', n:l.length > n.length ? `남은 ${l.length - n.length}개까지 모두 읽음` : '모두 읽음'}]);
+    const s = e.dataset.s && RCV().find(s => s.id === e.dataset.s), l = s ? newsIn(s) : newsNew(S.meetings.find(m => m.id === e.dataset.mid)).filter(x => x.k !== 'sg'); if (!l.length) return;
+    const n = l.slice(0, 5); openMenu(e, [{hd:l.every(x => x.k === 'cm') ? `새 댓글 ${l.length}` : `새 소식 ${l.length}`, h:34}, ...n.map(nwItem), '-', {a:'nwAll', d:s ? {s:s.id} : {mid:e.dataset.mid}, i:'check', n:l.length > n.length ? `남은 ${l.length - n.length}개까지 모두 읽음` : '모두 읽음'}]);
   },
   nwAll(e) { const {s, mid} = e.dataset; sawIt((s ? newsIn(RCV().find(x => x.id === s)) : newsNew(S.meetings.find(m => m.id === mid))).map(x => x.id)); if (S.sheet) S.sheet = null; render(); },
   newsGo(e) {
     const {id, s:sid, k} = e.dataset, s = pool().find(s => s.id === sid); if (!s) return; const cm = s.cm.find(x => x.id === k), nw = !SAW()[k]; sawIt([k]); S.sheet = null;
     if (s.o === A.uid) { S.view = 'mine'; const m = S.meetings.find(m => m.id === s.mid); if (!m || !m.cards.some(c => c.id === id)) { render(); toast('원본에서 지운 안건이에요'); return; } S.nwc = {}; if (cm) { S.openC[id] = true; if (nw) S.nwc[k] = 1; } ACT.goCard({dataset:{mid:m.id, id}}); } else { ACT.rOpen({dataset:{id:sid}}); S.nwc = nw ? {[k]:1} : {}; if (cm) S.openC[id] = true; render(); }
-    if (cm) { const c = findCard(id)[1]; if (c) { cmSaw(c); rerenderCard(c); sideNow(); } } const t = cm && $('cm-' + k) || $('card-' + id); if (t) { t.scrollIntoView({block:'center'}); const f = $('card-' + id); if (f) { f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); } }
+    if (cm) { const c = findCard(id)[1]; if (c) { cmSaw(c); rerenderCard(c); sideNow(); } } if (!cm && k.includes('~') && S.view === 'recv') { S.fresh[k.split('~')[0]] = 1; rerenderCard(findCard(id)[1]); } const t = cm && $('cm-' + k) || $('sg-' + k.split('~')[0]) || $('card-' + id); if (t) { t.scrollIntoView({block:'center'}); const f = $('card-' + id); if (f) { f.classList.remove('flash'); void f.offsetWidth; f.classList.add('flash'); } }
   },
   rOpen(e) {
     const s = RCV().find(s => s.id === e.dataset.id); if (!s) return; flushBuf(); endEd(); const o = OPD()[s.id] || 0; S.chgT = {[s.id]:o && s.upd > o ? s.chg || [] : []}; opSet(s.id);
@@ -4267,6 +4537,13 @@ const ACT = {
     S.sheet = null; renderLayer();
   },
 };
+// 제안: 한 번에 하나씩 정하고 바로 되돌릴 수 있게
+async function sgSet(ops, say) { if (!ops.length) { render(); return; } const back = await sgDecide(ops); if (!back) return; render(); toast(say, ['되돌리기', sgUndo(back)]); }
+function sgNext(r) { const sh = S.sheet; if (!sh || sh.kind !== 'sgv') return; sh.res.push(r); sh.i++; sh.step = 's' + sh.i; sh.t = ''; sh.pick = ''; render(); }
+async function sgStep(ops, r) { if (!ops.length) { render(); return; } const sh = S.sheet, i = sh.i, back = await sgDecide(ops); if (!back) return; if (S.sheet === sh) sgNext(r); else render(); toast(r === 'y' ? '반영했어요' : '그대로 두었어요', ['되돌리기', () => { back().then(ok => { if (ok && S.sheet === sh) { sh.i = i; sh.step = 's' + i; sh.res.length = i; } render(); }); }]); }
+function sgDrop(s, ids) { sgNet.drop(s, ids).then(l => { if (!l.length) { toast('이미 답이 온 제안이에요'); return; } const s1 = pool().find(x => x.id === s.id) || s, had = s1.sg.filter(g => l.includes(g.id)).concat(s.sg.filter(g => l.includes(g.id) && !s1.sg.includes(g))), rm = a => a.splice(0, a.length, ...a.filter(g => !l.includes(g.id))); rm(s1.sg); render(); toast('제안을 거두었어요', ['되돌리기', () => { sgNet.send(s1, had).then(() => { const s2 = pool().find(x => x.id === s.id) || s1; s2.sg.push(...had.filter(g => !s2.sg.some(x => x.id === g.id))); render(); }, e => rFail(e, '되돌리지 못했어요')); }]); }, e => rFail(e, '제안을 거두지 못했어요')); }
+// 되었는지 모르던 제안이 계정에 닿아 있으면 쓰던 칸을 닫는다(두 번 보내지 않게)
+function sgSent(s) { for (const k in S.sgD) { const d = S.sgD[k], [sid, id] = k.split('|'); if (sid !== s.id || !d.sent || !d.sent.some(i => s.sg.some(g => g.id === i))) continue; delete S.sgD[k]; delete S.sgE[id]; S.sgO[id] = true; if (S.view === 'recv') { const a = document.activeElement; if (a && a.closest && a.closest('.sge')) a.blur(); render(); toast('제안을 보냈어요'); } } }
 function shutView() { if (!S.vp) return; const e = document.querySelector('#dockWrap .vp'); S.vpEl = e && MO() ? {r:e.getBoundingClientRect(), e:dead(e.cloneNode(true))} : null; S.vp = false; renderDock(); }
 // 우상단 둥근 단추: 어디를 읽고 있든 바로 필요한 일만. 옆에 늘 있는 '공유'와 안건마다 있는 것은 넣지 않는다
 const foldAllState = m => modeOf(m) === 'after' ? STAGES.some(s => items(m).some(c => stageOf(c) === s.k) && !S.fold[m.id + '|' + s.k]) : !items(m).some(c => foldOf(c, 'before') && !S.openX[c.id]);   // true면 접을 차례
@@ -4340,6 +4617,7 @@ document.addEventListener('input', e => {
     }
     S.lastK = el.dataset.mx; if (!e.isComposing) autoBul(el); track(el); return; }
   if (el.dataset.rt && !busy && !e.isComposing) autoBul(el);
+  if (k === 'sgwhy') { const d = sgDr(el.dataset.id); if (d) d.why = el.value; grow(el); return; } if (k === 'sgmemo') { if (S.sheet) S.sheet.t = el.value; grow(el); return; }
   if (k === 'find') { S.sheet.q = el.value; const l = $('fres'); if (l) l.innerHTML = findHtml(); return; }
   if (k === 'q') { S.q = el.value; const l = $('lbody'); if (l) moved(() => { l.innerHTML = vListBody(); }); }
   else if (k === 'memo') { S.memoDraft[memoKey()] = el.value; grow(el); }
@@ -4378,7 +4656,7 @@ document.addEventListener('keydown', e => {
     }
     if (e.key === 'Enter') {
       shiftEnter = e.shiftKey; if (composing(e)) return;
-      if (e.metaKey || e.ctrlKey) { e.preventDefault(); if (S.ed) saveEdit(); else if (S.sheet && S.sheet.kind === 'new') ACT.newAdd(); else if (isBuf(rt)) submitBuf(); return; }
+      if (e.metaKey || e.ctrlKey) { e.preventDefault(); if (/^sg\|/.test(rt)) ACT.sgSend({dataset:{id:rt.split('|')[1]}}); else if (S.ed) saveEdit(); else if (S.sheet && S.sheet.kind === 'new') ACT.newAdd(); else if (isBuf(rt)) submitBuf(); return; }
       if (!e.shiftKey && onEnter(el)) e.preventDefault(); return;
     }
     if (e.key === 'Backspace' && !composing(e) && onBack(el)) { e.preventDefault(); return; }
@@ -4386,7 +4664,7 @@ document.addEventListener('keydown', e => {
   if (k === 'draft' && e.key === 'Enter' && !e.shiftKey && !composing(e) && !TOUCH) { e.preventDefault(); ACT.cmSend(el); return; }
   if (k === 'fname' && e.key === 'Enter' && !composing(e)) { e.preventDefault(); saveField(); return; }
   if (k === 'title' && e.key === 'Enter' && !composing(e)) { e.preventDefault(); saveTitle(); return; }
-  if ((e.key === ' ' || e.key === 'Enter') && el.getAttribute && el.getAttribute('data-act') === 'nwPop') { e.preventDefault(); ACT.nwPop(el); return; }
+  if ((e.key === ' ' || e.key === 'Enter') && el.getAttribute && ['nwPop','sgRev'].includes(el.getAttribute('data-act')) && el.tagName === 'B') { e.preventDefault(); ACT[el.getAttribute('data-act')](el); return; }
   if (e.key === ' ' && el.getAttribute && el.getAttribute('data-act') === 'inc') { e.preventDefault(); ACT.inc(el); return; }
   if (!inField && e.key === '/' && $('q')) { e.preventDefault(); $('q').focus(); return; }
   if (e.key === 'Escape') { if (dg) dragEnd(true); else if (S.menu) ACT.menuClose(); else if (S.vp) shutView(); else if (S.sheet) ACT.close(); else if (S.ed) saveEdit(); else if (S.titleEd) saveTitle(); else if (S.fEd) { S.fEd = null; S.sheet ? renderLayer() : render(); } else if (inField) el.blur(); }
@@ -4463,7 +4741,7 @@ try { chan = new BroadcastChannel('b7meet'); chan.onmessage = e => { if (e.data 
 const TAB = MC.newId('t');
 const mineOnly = () => ({buf:Object.fromEntries(Object.entries(S.buf).filter(([k, b]) => k !== 'new' && b && (b.t || b.h.t))), field:S.field, memoDraft:S.memoDraft});
 // 회의 글은 고치지 않고 늘 새것으로 갈아 끼우므로(MC) 겉만 베껴도 된다
-function pack() { const d = E.dump(); return Object.assign(d, {docs:{...d.docs}, base:{...d.base}, local:mineOnly(), staff:STAFF.map(p => ({...p})), staffAt:A.staffAt, team:!!A.team, teamAt:A.teamAt || 0, me:A.me, in:S.inAll, seenAt:A.at, inAt:A.inAt || 0, sh:A.shl.map(s => isT(s) ? Object.assign({}, s, {cm:s.cm.filter(x => !x.wait), dn:Object.assign({}, s.dn)}) : s), own:A.own, use:A.use, sd:sdPack()}) }
+function pack() { const d = E.dump(); return Object.assign(d, {docs:{...d.docs}, base:{...d.base}, local:mineOnly(), staff:STAFF.map(p => ({...p})), staffAt:A.staffAt, team:!!A.team, teamAt:A.teamAt || 0, me:A.me, in:S.inAll, seenAt:A.at, inAt:A.inAt || 0, sh:A.shl.map(s => isT(s) ? Object.assign({}, s, {cm:s.cm.filter(x => !x.wait), dn:Object.assign({}, s.dn), sg:s.sg.slice(), sa:Object.assign({}, s.sa)}) : s), own:A.own, use:A.use, sd:sdPack()}) }
 let saveT = 0, saveP = Promise.resolve(), saveMs = 0;
 // 회의가 많이 쌓여 적는 데 오래 걸리는 기기에서는 조금 더 모아서 적는다
 function saveSoon() { if (!saveT) saveT = setTimeout(saveNow, Math.max(250, Math.min(2000, saveMs * 6))); }
@@ -4496,7 +4774,7 @@ document.addEventListener('input', () => { lastIn = Date.now(); touch(1); }); ['
 function uiFree(ids) {
   if (S.ed || S.titleEd || S.fEd || S.menu || S.sheet || dg || ge || dScrub || compOn || S.vp || app.classList.contains('holding')) return false; const a = document.activeElement; if (!a || !/^(TEXTAREA|INPUT)$/.test(a.tagName) || !app.contains(a)) return true;
   const idle = Date.now() - lastIn, away = !document.hasFocus();
-  if (idle < 2500 || (TOUCH && !away)) return false; if (away || idle > A.idle) return true; const k = a.dataset.mx; if (!k) return a.id === 'q';   // 손가락 화면은 글을 쓰는 동안 다시 그리면 자판이 내려간다
+  if (idle < 2500 || (TOUCH && !away)) return false; if (away || idle > A.idle) return true; const k = a.dataset.mx; if (!k || /^sg\|/.test(k)) return a.id === 'q';   // 손가락 화면은 글을 쓰는 동안 다시 그리면 자판이 내려간다
   const [id, f] = k.split('|'); if (isBuf(k)) return true; const [m, c] = findCard(id); if (!c || !ids.includes(m.id)) return true; const d = E.docs[m.id].cards[id]; return !!d && f === 'note' && (d.note || '') === c.note && (d.nm || '') === (c.nm || '');
 }
 const stale = () => Object.keys(E.docs).filter(id => { const d = E.docs[id]; return d.del ? !!UI0[id] : !UI0[id] || (AP[id] !== d && !MC.same(UI0[id], d)); });
@@ -4542,7 +4820,7 @@ async function onUser(u) {
   if (!u) { stopListen(); if (A.uid && !A.leaving) { A.gate = '다시 로그인해 주세요. 이 기기에 적은 글은 그대로 있어요.'; } if (!A.uid || !A.leaving) showGate(); return; }
   if (A.uid && A.uid !== u.uid) { await saveNow(); wipe(); } { const pw = (u.providerData || []).some(p => p && p.providerId === 'password'); lsSet(LS_P, pw ? '1' : null); } A.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:A.email})); if (A.uid !== u.uid) await openStore(u.uid); hideGate(); wantShow(); listen(); staffGet(); if (S.wantT) { drawAll(); tmWant(); }
 }
-function wipe() { stopListen(); sdWipe(); SV.reset(); A.uid = ''; A.ready = false; A.heard = false; LAST = null; E.clear(); for (const o of [UI0, AP]) for (const k of Object.keys(o)) delete o[k]; A.inAt = 0; S.meetings = []; S.inAll = []; S.inbox = []; S.buf = {}; S.field = {}; S.memoDraft = {}; S.mode = {}; S.cur = {}; S.q = ''; S.scope = S.fscope = 'all'; STAFF.length = 0; A.me = ''; A.at = 0; A.staffAt = 0; A.shl = []; A.shSt = A.tmSt = 'wait'; A.shTry = A.tmOk = A.rcvOk = false; A.own = []; A.rcv = []; REP.clear(); A.use = useNew(); A.useRd = A.useNo = false; clearTimeout(useT); S.rid = ''; S.miss = null; S.wantB = false; S.nwc = {}; S.chgT = {}; S.drafts = {}; S.openC = {}; S.listTab = 'meet'; S.shBusy = ''; S.sel = null; S.view = 'mine'; A.team = A.known = false; A.teamAt = 0; A.guess = {}; gone(); }
+function wipe() { stopListen(); sdWipe(); SV.reset(); A.uid = ''; A.ready = false; A.heard = false; LAST = null; E.clear(); for (const o of [UI0, AP]) for (const k of Object.keys(o)) delete o[k]; A.inAt = 0; S.meetings = []; S.inAll = []; S.inbox = []; S.buf = {}; S.field = {}; S.memoDraft = {}; S.mode = {}; S.cur = {}; S.q = ''; S.scope = S.fscope = 'all'; STAFF.length = 0; A.me = ''; A.at = 0; A.staffAt = 0; A.shl = []; A.shSt = A.tmSt = 'wait'; A.shTry = A.tmOk = A.rcvOk = false; A.own = []; A.rcv = []; REP.clear(); A.use = useNew(); A.useRd = A.useNo = false; clearTimeout(useT); S.rid = ''; S.miss = null; S.wantB = false; S.nwc = {}; S.chgT = {}; S.drafts = {}; S.openC = {}; S.sgO = {}; S.sgD = {}; S.sgE = {}; S.fresh = {}; sgLate.clear(); sgBusy(false); S.listTab = 'meet'; S.shBusy = ''; S.sel = null; S.view = 'mine'; A.team = A.known = false; A.teamAt = 0; A.guess = {}; gone(); }
 async function openStore(uid) {
   let s = null, q = null; try { s = await IDB.get(uid); q = await IDB.get(sdKey(uid)); } catch (_) { A.dbErr = true; } A.uid = uid; if (s) { E.load(s); LAST = s; const l = s.local || {}; S.buf = l.buf || {}; S.field = l.field || {}; S.memoDraft = l.memoDraft || {}; S.inAll = Array.isArray(s.in) ? s.in : []; A.at = +s.seenAt || 0; A.inAt = +s.inAt || 0; A.shl = (Array.isArray(s.sh) ? s.sh : []).map(x => { const y = Object.assign({}, x, {j:x && x.snap}); if (!x || x.kind !== 'team') return MC.shareOf(x && x.id, y); const t = MC.teamOf(x.id, y); return t && t.o === uid ? repOn(t) : null; }).filter(Boolean); A.own = (Array.isArray(s.own) ? s.own : []).filter(x => typeof x === 'string' && x); A.use = MC.useMerge(A.use, s.use); A.me = s.me || ''; A.staffAt = +s.staffAt || 0; A.team = !!s.team; A.teamAt = +s.teamAt || 0; if (Array.isArray(s.staff)) setStaff(s.staff); } sdLoad(s, q);
   coachFrom(); for (const d of Object.values(E.docs)) if (!d.del) { const m = toUi(d); S.meetings.push(m); UI0[d.id] = uiDoc(m); AP[d.id] = d; } A.ready = true; if (E.dirty().length) SV.pend = true; pickFirst(); inboxNow(); drawAll(); setSt('wait');
@@ -4781,7 +5059,7 @@ if (!T0 && !VW) {
 }
 
 // 시험용 내부 접근 (시험할 때만 열린다)
-if (T0 || EMU) window.__meet = {RCV, pool, tdAll, tdIds, newsNew, SEEN, REP, VW, VS, viewLoad, shOne, shBy, shAll, shs, snapOf, snapCard, diffOf, sayOf, shLive, shIn, shDoc, KEYS, S, ACT, ICON, A, E, MC, applyMemo, applyDraft, items, render, findCard, followups, carryable, parseWho, todos, shellClass, setRes, parse, norm, pl, parseBlocks, copyLines, toPlain, toHtml, hasSt, box, stageOf, sync, saveNow, pushNow, takeIn, RULES, verGet, SV, LG, LGT, paintState, setStaff, fitSel, SETS, FIELDS, fieldsOf, staffGet, OUT, recs, srcAll, sdLeft, free, sdSend, sdOut, sdFlush, sdUndo, sdWake, sdNow, sdStart, sdMap, dflt, openMeeting};
+if (T0 || EMU) window.__meet = {sgFind, RCV, pool, tdAll, tdIds, newsNew, SEEN, REP, VW, VS, viewLoad, shOne, shBy, shAll, shs, snapOf, snapCard, diffOf, sayOf, shLive, shIn, shDoc, KEYS, S, ACT, ICON, A, E, MC, applyMemo, applyDraft, items, render, findCard, followups, carryable, parseWho, todos, shellClass, setRes, parse, norm, pl, parseBlocks, copyLines, toPlain, toHtml, hasSt, box, stageOf, sync, saveNow, pushNow, takeIn, RULES, verGet, SV, LG, LGT, paintState, setStaff, fitSel, SETS, FIELDS, fieldsOf, staffGet, OUT, recs, srcAll, sdLeft, free, sdSend, sdOut, sdFlush, sdUndo, sdWake, sdNow, sdStart, sdMap, dflt, openMeeting};
 app.classList.toggle('tch', TOUCH); fitVV();
 if (T0) { (T0.staff || []).forEach(p => STAFF.push(p)); ME = T0.me || ''; if (T0.seed) T0.seed({C, IT, SH, N, S}); lastCls = shellClass() + layOf(); render(); } else VW ? viewBoot() : boot();
 }
