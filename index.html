@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BLOCK7  v. 26-1223-3  [production]  -->
+<!-- BLOCK7  v. 26-1224-5  [production]  -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -1131,7 +1131,7 @@ body.vb-on:not(.lay-multi) .gnb-rp-dots{display:flex;gap:2.5px;position:absolute
    삼각형은 모서리를 둥글린 도형 하나(12×14 칸) — 칸 안에서 오른쪽으로 0.6 치우쳐 있어 무게중심이 가운데로 보인다.
    크기는 그 줄 굵은 한글 높이에 맞춘다: 시안(17px 글)에서 12×14 → em 으로 두어 글자 크기를 따라간다.
    색은 태그와 같은 강조색 — 회색 글 사이에서 '누르는 것'으로 읽힌다. 보이는 칸은 작고 누르는 자리는 44×44.
-   지금 화면의 구간이 도크에 열려 있으면 삼각형이 막대 셋으로 바뀐다(멈추면 막대도 멈춤). */
+   지금 화면의 구간이 도크에 열려 있으면 삼각형이 펼친 책으로 바뀌고 점이 책에서 피어오른다(멈추면 점도 멈춤). */
 .vf-catrow{display:flex;align-items:center;max-width:100%;margin-bottom:5px;}
 .vf-catrow #vfCat{margin-bottom:0;min-width:0;}
 .vf-tsbtn{position:relative;flex:none;display:flex;align-items:center;align-self:center;height:1.3em;margin-left:.6em;
@@ -1142,13 +1142,25 @@ body.vb-on:not(.lay-multi) .gnb-rp-dots{display:flex;gap:2.5px;position:absolute
 .vf-tsico{position:relative;display:grid;place-items:center;width:.706em;height:.824em;}
 .vf-tstri{display:block;width:100%;height:100%;fill:currentColor;transition:transform .12s;}
 .vf-tsbtn:active .vf-tstri{transform:scale(.86);}
-.vf-tseq{display:none;align-items:flex-end;justify-content:center;gap:2px;height:100%;}
-.vf-tseq i{width:2px;height:100%;background:currentColor;border-radius:1px;transform-origin:50% 100%;animation:vfTsEq .9s ease-in-out infinite;}
-.vf-tseq i:nth-child(2){animation-delay:-.3s}.vf-tseq i:nth-child(3){animation-delay:-.6s}
-@keyframes vfTsEq{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
-.vf-tsbtn.on .vf-tseq{display:flex}
+/* 재생 중 = 펼친 책에서 점이 위로 올라가며 작아지고 사라진다 (v26-1224-5, HB — 예전 이퀄라이저 막대 셋을 바꿈).
+   책과 점은 한 색(currentColor). 칸(.vf-tsico)은 그대로 두고 책만 그 위에 겹쳐 그린다 — 줄 높이 · 자리가 안 바뀐다.
+   책은 칸 아래쪽에 앉고 점은 칸 위로 넘쳐 올라간다(overflow visible). */
+.vf-tsbook{display:none;position:absolute;left:50%;bottom:.1em;width:1.2em;height:1.44em;overflow:visible;
+  transform:translateX(-50%);transform-origin:50% 100%;transition:transform .12s;}
+.vf-tsbtn:active .vf-tsbook{transform:translateX(-50%) scale(.86);}
+.vf-tsbook path{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round;}
+.vf-tsbook circle{fill:currentColor;opacity:0;transform-box:fill-box;transform-origin:50% 50%;animation:vfTsUpC 2s cubic-bezier(.3,.1,.6,1) infinite;}
+.vf-tsbook circle:nth-of-type(1){animation-name:vfTsUpL;animation-delay:0s}
+.vf-tsbook circle:nth-of-type(2){animation-delay:-.4s}
+.vf-tsbook circle:nth-of-type(3){animation-name:vfTsUpR;animation-delay:-.8s}
+.vf-tsbook circle:nth-of-type(4){animation-name:vfTsUpR;animation-delay:-1.2s}
+.vf-tsbook circle:nth-of-type(5){animation-name:vfTsUpL;animation-delay:-1.6s}
+@keyframes vfTsUpC{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(0,-12px) scale(.25)}}
+@keyframes vfTsUpL{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(-1.5px,-11px) scale(.25)}}
+@keyframes vfTsUpR{0%{opacity:0;transform:translate(0,0) scale(1)}15%{opacity:1}100%{opacity:0;transform:translate(1.5px,-11px) scale(.25)}}
+.vf-tsbtn.on .vf-tsbook{display:block}
 .vf-tsbtn.on .vf-tstri{display:none}
-#verseFull:not(.vf-playing) .vf-tseq i{animation-play-state:paused}
+#verseFull:not(.vf-playing) .vf-tsbook circle{animation-play-state:paused}
 /* 컴퓨터(마우스)에서만 ▶ 위에 올리면 '설교 2:31로 바로가기' (HB 12/23). 글은 _vfpSync 가 data-tip 에 넣는다.
    손가락 화면에는 안 뜬다 — 누르면 바로 틀어지므로 알릴 틈이 없다. 잠깐 머문 뒤(0.3초) 스르륵. */
 @media (hover:hover) and (pointer:fine){
@@ -1196,7 +1208,7 @@ body.vb-on:not(.lay-multi) .gnb-rp-dots{display:flex;gap:2.5px;position:absolute
 #verseFull.vf-has-player .vf-nav-d{bottom:var(--vf-dock,0px);}
 /* 영상이 펼쳐진 동안은 태그 그림을 감춰 본문 자리를 지킨다 (시안의 선 그림 접기 — 자리는 그대로라 visibility) */
 #verseFull.vf-has-player:not(.vf-dock-folded) .vf-art{visibility:hidden;}
-@media (prefers-reduced-motion:reduce){.vfp-mini{animation:none;transition:none}.vfp-screen{transition:none}.vf-tseq i{animation:none}}
+@media (prefers-reduced-motion:reduce){.vfp-mini{animation:none;transition:none}.vfp-screen{transition:none}.vf-tsbook circle{animation:none;opacity:1}}
 /* 우측 세로 액션 스택 */
 .vf-actions{
   display:flex;flex-direction:column;gap:13px;align-items:center;
@@ -7265,7 +7277,7 @@ if(DEV_MODE){
 // ═══════════════════════════════════════════════════════════
 // Format: v. YY-MMDD-N  (기준년도-기준날짜-그날의 배포번호)
 // Update this one line with every deploy to GitHub Pages.
-const APP_VERSION = "v. 26-1223-3";
+const APP_VERSION = "v. 26-1224-5";
 
 // 제품마다 따로 가져가야 하는 설정. **여기 없는 것은 두 제품이 공유한다.**
 // ⚠️ 공유가 명백히 틀린 것만 넣는다. 목록이 길어질수록 "한쪽에서 바꿨는데
@@ -9553,7 +9565,7 @@ try{
            #vfCat 의 글자(textContent)는 공유 이미지·시트 열기가 그대로 쓴다. -->
       <div class="vf-catrow">
         <div id="vfCat" onclick="vfCatTap()"></div>
-        <button class="vf-tsbtn" id="vfTsBtn" type="button" hidden onclick="event.stopPropagation();_vfpGo()"><span class="vf-tsico"><svg class="vf-tstri" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L2.7.9a.8.8 0 0 0-1.2.7z"/></svg><span class="vf-tseq" aria-hidden="true"><i></i><i></i><i></i></span></span></button>
+        <button class="vf-tsbtn" id="vfTsBtn" type="button" hidden onclick="event.stopPropagation();_vfpGo()"><span class="vf-tsico"><svg class="vf-tstri" viewBox="0 0 12 14" aria-hidden="true"><path d="M1.5 1.6v10.8a.8.8 0 0 0 1.2.7l8.6-5.4a.8.8 0 0 0 0-1.4L2.7.9a.8.8 0 0 0-1.2.7z"/></svg><svg class="vf-tsbook" viewBox="0 0 20 24" aria-hidden="true"><path d="M10 16.2C8.4 15 6 14.6 2 14.8v6.8c4-.2 6.4.2 8 1.4 1.6-1.2 4-1.6 8-1.4v-6.8c-4-.2-6.4.2-8 1.4zM10 16.2V23"/><circle cx="6.5" cy="13.6" r="1.1"/><circle cx="10" cy="13" r="1.2"/><circle cx="13.5" cy="13.6" r="1.1"/><circle cx="8.2" cy="13.8" r=".9"/><circle cx="11.8" cy="13.8" r=".9"/></svg></span></button>
       </div>
       <div id="vfTopic" onclick="_vgOpenFromReels('topic')"></div>
       <div id="vfTag"></div>
