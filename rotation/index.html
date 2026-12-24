@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-5 — 구글 파일에서 온 화면마다 오른쪽 위에 원본 열기 단추(HB 만) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-6 — 원본 열기 단추를 교역자 화면에도(구글 파일에서 온 화면마다 오른쪽 위) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -3112,7 +3112,7 @@ html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1225-5';
+const APP_VERSION = 'v. 26-1225-6';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -5707,7 +5707,7 @@ function gsDemo(kind, ym) {
 }
 /* ---- 계정에 두기 (1121-G G2, HB 결정 ① 가 · ② 가 · 11/21) ----
    읽은 표는 rota/{HB uid}/gs/{bteam|bserve} 한 장씩 — HB 가 쓰고 팀 교역자는 읽기만(보안 규칙 gs).
-   고른 파일(id · 이름)은 rota/{HB uid}/gs/src — HB 만 읽는다(교역자에게 시트 id 를 보이지 않게).
+   고른 파일(id · 이름)은 rota/{HB uid}/gs/src — HB 만 읽는다. 교역자의 원본 열기 단추 재료(id · 탭 번호)는 gs/link(1225-B, HB 12/25 '교역자도 보이게').
    ⚠️ 시트의 '사본' 이다: 시트가 바뀌면 다음 읽기에서 통째로 바꿔 끼운다. 책(book)과 섞지 않고 absorb 도 읽지 않는다.
    ⚠️ 견줄 때 계정 문서를 JSON.stringify 차례로 견주지 말 것(1117-F) — 쓸 때 만든 지문(h)끼리만 견준다. */
 const GS_DOC_V = 1, GS_ENTRY_MAX = 400, GS_STALE_MS = 60 * 60 * 1000;
@@ -8340,7 +8340,7 @@ function ccDemo(today) {
    만든 책은 깊은 사본이라 화면 쪽 어디서 고쳐도 HB 책(원본)에 닿지 않는다. 판단은 여기 한 곳 · 배선(저장 막기)은 앱 VA. */
 const VA_SELF = ['bell', 'rpopen', 'notion', 'chlogin', 'chsend', 'chverify', 'chread', 'ccread', 'chout', 'login', 'glogin', 'logout'];   // 본인만 쓰는 것 — 미리보기에서는 열지 않는다(logout 은 앱이 '미리보기 나가기' 로 바꾼다)
 const VA_WRITE = ['avadd', 'ktnew', 'ktedit', 'ktsave', 'ktdel', 'kttok', 'chdone', 'chundo', 'adtxedit', 'adtxreset', 'baadd', 'basave', 'baundo'];   // 쓰는 것
-const VA_BA_VIEW = ['bagrid', 'baname', 'bagraph'];   // 출석 입력 판 안에서도 읽기만 하는 표 · 현황 단추(1213-5)
+const VA_BA_VIEW = ['bagrid', 'baname', 'bagraph', 'gso'];   // 출석 입력 판 안에서도 읽기만 하는 표 · 현황 단추(1213-5)
 const VA_PANE_VIEW = ['myavail', 'nob', 'rpush', 'batt', 'home', 'namefmt', 'alset'];   // 열어서 보기만 — 안에서는 닫기뿐
 function vaStaffDoc(staffs, person) {
   const em = String((person && person.email) || '').toLowerCase(); if (!em) return null;
@@ -10664,7 +10664,7 @@ async function mtReadAll(list, loud) {
     }
     mtPaint(src.k);
   }
-  MTS.busy = false; mtPaint();
+  MTS.busy = false; mtPaint(); gsoShare(todo.map(x => x.k));
   if (loud) { const bad = todo.map(x => MTS.res[x.k]).find(r => r && (r.err || r.held)); toast(bad ? (bad.err || bad.held) : '읽어서 계정에 두었습니다\n교역자 분들도 이 사본을 봅니다'); }
 }
 async function mtForce(k) { const r = MTS.res[k]; if (!r || !r.model) return; await mtStore(k, r.model, true); mtPaint(k); if (MTS.res[k].ok) toast('계정에 올렸습니다'); }
@@ -14379,7 +14379,7 @@ function svOpen() {
 }
 async function svPick() {
   const put = (id, name) => { const o = { id: String(id), name: String(name || '예배 위원표').slice(0, 80), at: Date.now() }; lsSet(SV_SRC_KEY, o); SV.src = o; SV.res = null;
-    if (!DEMO && FB.user) svRef('src').set(o).catch(() => { }); toast('예배위원 시트를 골랐습니다\n' + o.name); svPaint(); };
+    if (!DEMO && FB.user) svRef('src').set(o).catch(() => { }); gsoShare(['sv']); toast('예배위원 시트를 골랐습니다\n' + o.name); svPaint(); };
   if (DEMO) return put('demo-sv', '월별 예배 위원표 (미리보기)');
   try {
     const P = await gsPickerLib(), t = await gsToken();
@@ -14434,7 +14434,7 @@ async function svRead() {
     else if (e.status === 404 || e.status === 403) SV.res = { err: "그 시트를 열 수 없습니다\n'다시 고르기' 로 한 번 더 골라 주세요" };
     else SV.res = { err: '읽지 못했습니다\n' + String((e && e.message) || '').slice(0, 80) };
   }
-  SV.busy = false; svPaint();
+  SV.busy = false; svPaint(); gsoShare(['sv']);
 }
 // 넣을 계획 — 그 달 탭이 있으면 그 달 날짜는 그 탭만, 없으면 앞 · 뒤 달 탭에서(12/2 처럼 — svImportTabs, HB 11/26 S2c). 명단은 달을 이어 가며
 // 빼야 할 칸(stale) = 계정 판에서 그 달 탭에 없는 가져오기 칸(svStale) — 보여 주기만, 빼는 것은 HB 가 누를 때(svPruneApply)
@@ -14872,15 +14872,17 @@ async function gsStore(k, force) {
 async function gsForce(k) { const r = GS.res[k]; if (!r) return; await gsStore(k, true); gsSet(); if (r.saved && r.saved.state === 'ok') toast('계정에 올렸습니다\n교역자 분들도 이 표를 봅니다'); }
 // 계정의 표 · 고른 파일 듣기 — HB(own)는 src 까지, 교역자는 표 둘만
 function listenGs(owner, own, only) {   // only = 부산 성도가 듣는 표(1130 ③-B2 — 규칙이 연 것만)
-  const keys = GS_SRC.map(x => x.k).concat(['phones'], MT_SRC.map(x => x.k), ['attwhy', 'attnames'], own ? ['src'] : []).filter(k => !only || only.includes(k)), seen = new Set(), offs = [];   // phones = 연락처(1123-T) — 팀도 듣는다
+  const keys = GS_SRC.map(x => x.k).concat(['phones'], MT_SRC.map(x => x.k), ['attwhy', 'attnames', 'link'], own ? ['src'] : []).filter(k => !only || only.includes(k)), seen = new Set(), offs = [];   // phones = 연락처(1123-T) — 팀도 듣는다
   for (const k of keys) offs.push(FB.db.collection('rota').doc(owner).collection('gs').doc(k).onSnapshot(d => {
-    S.gs[k] = k === 'src' ? (d.exists ? gsSrcNorm(d.data()) : null) : k === 'attnames' ? (d.exists ? { names: (Array.isArray(d.data().names) ? d.data().names : []).filter(n => typeof n === 'string' && n.trim()).map(n => n.trim().slice(0, ATT_MAX.name)).slice(0, 400) } : null) : k === 'attwhy' ? (d.exists ? whyNorm(d.data()) : null) : k === 'phones' ? (d.exists ? phDoc(d.data()) : null) : MT_SRC.some(x => x.k === k) ? (d.exists ? mtUnpack(d.data()) : null) : (d.exists ? gsUnpack(d.data()) : null);
+    const link0 = k === 'link' && !('link' in S.gs);
+    S.gs[k] = k === 'link' ? (d.exists ? gsoLink(d.data()) : null) : k === 'src' ? (d.exists ? gsSrcNorm(d.data()) : null) : k === 'attnames' ? (d.exists ? { names: (Array.isArray(d.data().names) ? d.data().names : []).filter(n => typeof n === 'string' && n.trim()).map(n => n.trim().slice(0, ATT_MAX.name)).slice(0, 400) } : null) : k === 'attwhy' ? (d.exists ? whyNorm(d.data()) : null) : k === 'phones' ? (d.exists ? phDoc(d.data()) : null) : MT_SRC.some(x => x.k === k) ? (d.exists ? mtUnpack(d.data()) : null) : (d.exists ? gsUnpack(d.data()) : null);
     if (MT_SRC.some(x => x.k === k)) mtPaint(k);   // 사역 자료 사본(1130 ⑨-1)
     if (k === 'attwhy') mtPaint('att');   // 안 오심 사유(1202-2 ④) — 교역자도 듣는다(1204 ②, 읽기만)
     if (k === 'phones' || k === 'bteam' || k === 'bserve') laterRender();   // 표가 오면 맨 위 띠(B3e)도 — 예전엔 다른 갱신을 타야 보였다   // 번호가 오면 이름 누르기를 다시 입힘(글자 칸에 쓰는 중이면 rerender 가 기다림)
-    if (k === 'src') laterRender();   // 고른 파일이 오면 원본 열기 단추도(1225-B)
+    if (k === 'src' || k === 'link') laterRender();   // 고른 파일이 오면 원본 열기 단추도(1225-B)
+    if (own && k === 'src' && d.exists) gsoShare(GS_SRC.concat(MT_SRC).map(x => x.k)); if (own && link0) { gsoShare([]); gsoSvLoad(); }   // 교역자용 원본 주소 — link 가 다시 와도 쓰지 않는다
     seen.add(k); gsSet(); if (own && seen.size === keys.length) { gsAuto(); mtAuto(); }
-  }, () => { S.gs[k] = null; seen.add(k); if (k === 'bteam' || k === 'bserve') laterRender(); if (own && seen.size === keys.length) { gsAuto(); mtAuto(); } }));   // 규칙을 아직 안 붙였으면 조용히 — 표가 없는 것으로
+  }, () => { if (k !== 'link') S.gs[k] = null; seen.add(k); if (k === 'bteam' || k === 'bserve') laterRender(); if (own && seen.size === keys.length) { gsAuto(); mtAuto(); } }));   // 규칙을 아직 안 붙였으면 조용히 — 표가 없는 것으로
   FB.unsubG = () => offs.forEach(f => f());
 }
 // 조용히 다시 읽기 — HB 앱 · 고른 파일이 있고 · 계정 표가 한 시간 넘었을 때. 10분에 한 번까지. 구글이 연결 안 됐으면 아무것도 안 함
@@ -14977,7 +14979,7 @@ async function gsReadAll() {
     }
     gsSet();
   }
-  GS.busy = false; gsSet();
+  GS.busy = false; gsSet(); gsoShare(todo.map(x => x.k));
 }
 function gsAgoU(at) { return gsAgo(at).replace(/읽음$/, '업데이트'); }   // 1208-D F4 — 'n시간 전 업데이트'
 function gsAgo(at) { const m = Math.round((Date.now() - at) / 60000); return m < 1 ? '방금 읽음' : m < 60 ? m + '분 전 읽음' : Math.round(m / 60) + '시간 전 읽음'; }
@@ -15105,17 +15107,21 @@ function gsChkSkip(key, on) {
 /* ---------- 원본 열기 (1225-B, HB 12/25) — 구글 파일에서 온 화면마다 오른쪽 위 작은 단추 ----------
    "너무 잘 보이지는 않지만 찾기는 어렵지는 않은 일관된 위치" — 판은 닫기(×) 바로 왼쪽, 탭(예배위원 · 월간)은 단추 줄 맨 끝. 어느 판이 어느 파일인지는 gsoOf 한 곳.
    파일 하나면 바로 열고(구글 시트는 그 달 탭으로), 여럿이 섞인 화면이면 파일 이름 메뉴. 값 한두 줄만 가져다 쓰는 카드(지금 · 주간 · 부산 일정)에는 두지 않는다 — 누르면 열리는 판에 있다.
-   ⛔ HB 만(gsCan) — 파일 id 는 gs/src · sv/src 에만 있고 교역자 · 성도는 규칙이 막는다(미리보기 VA 도 gsFiles 가 빈다). id 를 코드 · 사본 · 화면 글에 적지 말 것.
-   탭 번호(gid)는 시트를 읽을 때 이 기기에만 적어 둔다(GSO_KEY — 탭 이름 → 번호). 모르면 파일만 연다(짐작 ✗). */
+   보는 분 = HB + 팀 교역자(HB 12/25 '교역자도 보이게'). 교역자는 gs/src 를 못 읽으므로 HB 앱이 원본 주소 재료(파일 id · 달 탭 번호)만 gs/link 한 장에 옮겨 둔다(규칙 그대로 — 팀 읽기 · HB 쓰기 · 부산 성도 ✗).
+   ⛔ 성도 화면에는 없음 · id 를 bteam · bserve 사본(부산 성도도 읽음) · 코드 · 화면 글에 적지 말 것. 파일이 열리는지는 구글 공유가 정한다(앱이 공유를 바꾸지 않는다).
+   ⚠️ gs/link 에 쓰는 곳은 gsoShare 하나 — link 를 듣고 다시 쓰지 말 것(두 기기가 서로 고쳐 끝없이 돈다). 쓰는 때 = 고른 파일이 왔을 때 · 시트를 읽은 뒤뿐, 같으면 안 쓴다.
+   탭 번호(gid)는 HB 가 시트를 읽을 때 이 기기에만 적어 둔다(GSO_KEY — 탭 이름 → 번호). 모르면 파일만 연다(짐작 ✗). */
 const GSO_KEY = DEMO ? 'rota_demo_gso_v1' : 'rota_gso_v1', GSO_MAIN = '#';
 const GSO_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5H5V6h5"/></svg>';
-function gsoFile(k) { if (!gsCan()) return null; if (DEMO) return { id: 'demo' }; return k === 'sv' ? svSrcNow() : gsFiles()[k] || null; }
+function gsoCan() { return gsCan() || isStaff(); }
+function gsoFile(k) { if (!gsoCan()) return null; if (DEMO) return { id: 'demo' }; if (isStaff()) return gsoLink(S.gs.link).f[k] || null; return k === 'sv' ? svSrcNow() : gsFiles()[k] || null; }
 function gsoInfo(k) { if (k === 'sv') return { name: '월별 예배 위원표', type: 'sheet' }; const m = MT_SRC.find(x => x.k === k); return m ? { name: m.name, type: m.type === 'doc' ? 'doc' : 'sheet' } : { name: (GS_SRC.find(x => x.k === k) || {}).name || '', type: 'sheet' }; }
 function gsoNote(id, sheets, main) {   // 읽을 때 받은 탭 이름 · 번호 → 이 기기에(지금 고른 파일 것만 남김)
   const m = {}; for (const x of sheets || []) { const p = x && x.properties; if (p && p.title && Number.isInteger(p.sheetId)) { m[p.title] = p.sheetId; if (p.title === main) m[GSO_MAIN] = p.sheetId; } }
   const o = lsGet(GSO_KEY, {}) || {}, sv = svSrcNow(), keep = new Set(Object.values(gsFiles()).map(f => f && f.id).concat(sv ? sv.id : '', id)), n = { [id]: m };
   for (const k of Object.keys(o)) if (k !== id && keep.has(k)) n[k] = o[k]; lsSet(GSO_KEY, n); }
-function gsoGid(k, id, ym) { const m = (lsGet(GSO_KEY, {}) || {})[id]; if (!m) return null;
+function gsoGid(k, id, ym) { if (isStaff()) { const f = gsoLink(S.gs.link).f[k], g = f && f.g[k === 'sv' || GS_SRC.some(x => x.k === k) ? ym : GSO_MAIN]; return Number.isInteger(g) ? g : null; }
+  const m = (lsGet(GSO_KEY, {}) || {})[id]; if (!m) return null;
   const t = k === 'sv' ? (svPickTabs(Object.keys(m), [ym])[0] || {}).title : k === 'bteam' || k === 'bserve' ? (((gsData(k) || {}).tabs || []).find(x => x.ym === ym) || {}).title : GSO_MAIN;
   return t && Number.isInteger(m[t]) ? m[t] : null; }
 function gsoUrl(id, type, gid) { if (!/^[\w-]{1,120}$/.test(id || '')) return ''; return `https://docs.google.com/${type === 'doc' ? 'document' : 'spreadsheets'}/d/${id}/edit` + (type !== 'doc' && Number.isInteger(gid) ? `?gid=${gid}#gid=${gid}` : ''); }
@@ -15133,7 +15139,7 @@ function gsoOf(P) { if (!P) return null; const ym0 = todayYmd().slice(0, 7), A =
     case 'gsrc': return { keys: A.concat(MT_SRC.map(x => x.k)), ym: ym0 }; }
   return null; }
 function gsoSv() { const w = svWhat(); return w.camp === 'bs' ? (w.part === 'tm' ? 'bteam' : 'bserve') : 'sv'; }
-function gsoBtn(keys, ym) { if (!gsCan()) return ''; const L = gsoList(keys, ym); if (!L.length) return '';
+function gsoBtn(keys, ym) { if (!gsoCan()) return ''; const L = gsoList(keys, ym); if (!L.length) return '';
   const one = L.length === 1, lab = one ? `원본 열기 — ${L[0].name} (구글 ${L[0].type === 'doc' ? '문서' : '시트'})` : '원본 열기 — 구글 파일 고르기';
   return one && L[0].url ? `<a class="gso" href="${L[0].url}" target="_blank" rel="noopener" aria-label="${esc(lab)}" title="${esc(lab)}">${GSO_IC}</a>`
     : `<button class="gso" data-act="gso" data-gk="${keys.join(',')}" data-gy="${ym}"${one ? '' : ' aria-haspopup="menu"'} aria-label="${esc(lab)}" title="${esc(lab)}">${GSO_IC}</button>`; }
@@ -15151,7 +15157,19 @@ function gsoMenu(el) {
 }
 // 분당 배치표의 고른 파일(sv/src, HB 만)은 가져오기 판을 열 때만 읽었다 — 배치표를 볼 때 한 번 읽어 단추를 낸다
 function gsoSvLoad() { if (DEMO || gsoSvLoad.on || !svCan()) return; gsoSvLoad.on = true;
-  svRef('src').get().then(d => { if (d.exists && !SV.src) { SV.src = d.data(); laterRender(); } }, () => { }); }
+  svRef('src').get().then(d => { if (d.exists) { if (!SV.src) SV.src = d.data(); laterRender(); gsoShare(['sv']); } }, () => { }); }
+// 교역자용 한 장(gs/link) — { v, at, f: { 파일: { id, g: { 달 | '#': 탭 번호 } } } }. 모양이 틀린 것은 버린다
+function gsoLink(d) { const f = {}, src = (d && d.f) || {}; for (const k of GS_SRC.concat(MT_SRC).map(x => x.k).concat('sv')) { const x = src[k]; if (!x || !/^[\w-]{1,120}$/.test(x.id || '')) continue;
+    const g = {}; for (const y of Object.keys(x.g || {})) if ((y === GSO_MAIN || /^\d{4}-\d{2}$/.test(y)) && Number.isInteger(x.g[y])) g[y] = x.g[y]; f[k] = { id: x.id, g }; } return { f }; }
+// 지금 것(cur)에 이 기기가 아는 것을 얹은 다음 것 — 파일이 바뀌면 탭 번호는 새로, 모르는 탭은 있던 번호 그대로, 지난 달들은 걷음
+function gsoNext(cur, ks, fileOf, gidOf, yms) { const n = Object.assign({}, cur.f);
+  for (const k of ks) { const f = fileOf(k); if (!f || !f.id) continue; const was = n[k] && n[k].id === f.id ? n[k].g : {}, g = {}, mon = k === 'sv' || GS_SRC.some(x => x.k === k);
+    for (const y of mon ? yms : gsoInfo(k).type === 'doc' ? [] : [GSO_MAIN]) { const v = gidOf(k, f.id, y); if (Number.isInteger(v)) g[y] = v; else if (Number.isInteger(was[y])) g[y] = was[y]; }
+    n[k] = { id: f.id, g }; } return { f: n }; }
+const GSO_P = new Set();
+function gsoShare(ks) { if (DEMO || !FB.user || FB.role !== 'owner') return; ks.forEach(k => GSO_P.add(k)); if (!('link' in S.gs) || !GSO_P.size) return;   // 지금 것을 아직 못 들었으면 기다렸다가(처음 들을 때 한 번 더 부름)
+  const src = gsSrcNorm(S.gs.src), sv = svSrcNorm(SV.src), cur = gsoLink(S.gs.link), next = gsoNext(cur, [...GSO_P], k => k === 'sv' ? sv : src[k], gsoGid, svYms()); GSO_P.clear();
+  if (gsCanon(next) === gsCanon(cur)) return; S.gs.link = next; gsRef('link').set({ v: 1, at: Date.now(), f: next.f }).catch(() => { }); }
 
 /* ---------- 구글 자료 보이기 (1121-G G3 · G3b, HB 11/21) — HB 와 교역자 모두(결정 ① 가) ----------
    계정 표(S.gs.bteam · bserve, gsUnpack 꼴)를 **그리기만** 한다. 판단은 rotation-core 의 gsWeek · gsSum · gsMine · gsMonthTeam · gsMonthServe · gsPeople.
@@ -16339,7 +16357,7 @@ document.addEventListener('click', (e) => {
   if (a === 'addtag') { const el = $('#mk-new'); const tg = (el && el.value || '').trim(); if (!tg) return; return markApply(m => { if (!m.tags.includes(tg)) m.tags.push(tg); }); }
 });
 /* 교역자(보기만)가 누를 수 있는 것 — 보기 · 넘기기 · 내 일정 · 자기 방문의 숙소 · 교통 · 자기 부재 · 가능 일정. 나머지는 HB 몫 (R6) */
-const STAFF_ACTS = new Set(['nobopen', 'chout', 'nowopen', 'bview', 'mfold', 'mtapp', 'mpill', 'mtile', 'mtsl', 'notion', 'notihow', 'menu', 'pastmore', 'pastless', 'pastreset', 'bdet', 'close', 'closepane', 'login', 'glogin', 'logout', 'upd', 'views', 'mgrid', 'export', 'expcopy', 'expcsv', 'expall', 'wsort', 'wlay', 'wmode', 'wpast', 'wday', 'fold', 'closelb', 'myavail', 'avadd', 'namefmt', 'home', 'ads', 'afold', 'alset', 'alclose', 'alreset', 'alpsave', 'ktsel', 'ktcopy', 'ktnew', 'ktedit', 'ktcancel', 'ktsave', 'ktdel', 'kttok', 'gsweek', 'gsback', 'rpopen', 'svreload', 'svpast', 'vpics', 'vtrx', 'vtpics', 'pvprev', 'pvnext', 'pvsave', 'pvsaveall', 'bell', 'batt', 'baback', 'tdback']);   // vpics · pv… = 숙소 사진 보기 · 받기 (1207-R R5 — 빼기 pvdel 은 HB 만)   // kt… = 카톡 글(1123-B B3) — 교역자는 자기 프리셋만 쓴다(ktWrite 가 자기 칸 kt/{uid} 로)
+const STAFF_ACTS = new Set(['nobopen', 'chout', 'nowopen', 'bview', 'mfold', 'mtapp', 'mpill', 'mtile', 'mtsl', 'notion', 'notihow', 'menu', 'pastmore', 'pastless', 'pastreset', 'bdet', 'close', 'closepane', 'login', 'glogin', 'logout', 'upd', 'views', 'mgrid', 'export', 'expcopy', 'expcsv', 'expall', 'wsort', 'wlay', 'wmode', 'wpast', 'wday', 'fold', 'closelb', 'myavail', 'avadd', 'namefmt', 'home', 'ads', 'afold', 'alset', 'alclose', 'alreset', 'alpsave', 'ktsel', 'ktcopy', 'ktnew', 'ktedit', 'ktcancel', 'ktsave', 'ktdel', 'kttok', 'gsweek', 'gsback', 'rpopen', 'svreload', 'svpast', 'vpics', 'vtrx', 'vtpics', 'pvprev', 'pvnext', 'pvsave', 'pvsaveall', 'bell', 'gso', 'batt', 'baback', 'tdback']);   // vpics · pv… = 숙소 사진 보기 · 받기 (1207-R R5 — 빼기 pvdel 은 HB 만)   // kt… = 카톡 글(1123-B B3) — 교역자는 자기 프리셋만 쓴다(ktWrite 가 자기 칸 kt/{uid} 로)
 function staffOk(t, d) {
   if (t.closest('#pane') && S.pane && S.pane.kind === 'visit') {
     if (d.act === 'closepane' || d.act === 'vback' || d.act === 'closelb' || ((d.act === 'ads' || d.act === 'gsweek') && !S.pane.edit)) return true;   // 예배 순서(1121-G G3)도 누구 방문이든 본다   // 주일 광고는 누구 방문이든 볼 수 있다 (R12 C)
