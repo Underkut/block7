@@ -15168,8 +15168,9 @@ function gsoNext(cur, ks, fileOf, gidOf, yms) { const n = Object.assign({}, cur.
     n[k] = { id: f.id, g }; } return { f: n }; }
 const GSO_P = new Set();
 function gsoShare(ks) { if (DEMO || !FB.user || FB.role !== 'owner') return; ks.forEach(k => GSO_P.add(k)); if (!('link' in S.gs) || !GSO_P.size) return;   // 지금 것을 아직 못 들었으면 기다렸다가(처음 들을 때 한 번 더 부름)
-  const src = gsSrcNorm(S.gs.src), sv = svSrcNorm(SV.src), cur = gsoLink(S.gs.link), next = gsoNext(cur, [...GSO_P], k => k === 'sv' ? sv : src[k], gsoGid, svYms()); GSO_P.clear();
-  if (gsCanon(next) === gsCanon(cur)) return; S.gs.link = next; gsRef('link').set({ v: 1, at: Date.now(), f: next.f }).catch(() => { }); }
+  const src = gsSrcNorm(S.gs.src), sv = svSrcNorm(SV.src), ks1 = [...GSO_P], mk = d => { const cur = gsoLink(d), next = gsoNext(cur, ks1, k => k === 'sv' ? sv : src[k], gsoGid, svYms()); return gsCanon(next) === gsCanon(cur) ? null : next; }; GSO_P.clear();
+  if (!mk(S.gs.link)) return; const ref = gsRef('link');   // 쓸 때는 계정의 지금 것을 다시 읽어 합친다 — HB 의 두 기기가 거의 함께 써도 서로의 파일 · 탭 번호를 지우지 않게
+  FB.db.runTransaction(tx => tx.get(ref).then(d => { const n = mk(d.exists ? d.data() : null); if (n) tx.set(ref, { v: 1, at: Date.now(), f: n.f }); })).catch(() => { }); }
 
 /* ---------- 구글 자료 보이기 (1121-G G3 · G3b, HB 11/21) — HB 와 교역자 모두(결정 ① 가) ----------
    계정 표(S.gs.bteam · bserve, gsUnpack 꼴)를 **그리기만** 한다. 판단은 rotation-core 의 gsWeek · gsSum · gsMine · gsMonthTeam · gsMonthServe · gsPeople.
