@@ -12,6 +12,7 @@
 //   ⑤ 발행 · 구독 · 화면 조립(ACTIVE_VERSES · ALL_VERSES)까지 값이 간다
 //   ⑥ ▶ 는 #vfCat 밖 형제 — 공유 이미지 · 시트 열기가 쓰는 #vfCat 글자는 그대로
 //   ⑦ ▶ → 도크 → 다른 구절 → 닫기 흐름 (가짜 화면 · 가짜 유튜브)
+//   ⑧ 재생 중 그림은 승인 시안 C2 그대로 — 책 · 점 · 책장 넘김, 멈추면 다 선다 (v26-1225-5, ⑥ · ⑦ 안)
 const { SRC, slice, makeScorer } = require('./_load');
 const sc = makeScorer();
 const asVar = s => s.replace(/^(?:const|let) /gm, 'var ');
@@ -156,18 +157,35 @@ console.log('\n시나리오 6 — 화면 자리 (#vfCat 밖 형제 · 도크는 
   const row = vf.slice(vf.indexOf('<div class="vf-catrow">'), vf.indexOf('<div id="vfTopic"'));
   sc.eq('▶ 는 예배·날짜 줄 안, #vfCat 뒤', row.indexOf('id="vfCat"') >= 0 && row.indexOf('id="vfTsBtn"') > row.indexOf('id="vfCat"'), true);
   sc.eq('▶ 는 처음엔 숨김', /id="vfTsBtn" type="button" hidden/.test(row), true);
-  // 재생 중 그림 = 펼친 책 + 피어오르는 점 (v26-1224-4, HB — 예전 이퀄라이저 막대 셋)
+  // 재생 중 그림 = 세로로 긴 펼친 책 + 피어오르는 점 + 가끔 넘어가는 책장 (v26-1225-5, HB 승인 시안 C2 —
+  // v26-1224-5 납작한 책 · 그 전 이퀄라이저 막대 셋을 바꿈)
   const book = row.slice(row.indexOf('<svg class="vf-tsbook"'), row.indexOf('</svg>', row.indexOf('<svg class="vf-tsbook"')));
-  sc.eq('▶ 안에 책 그림이 있다', book.length > 0 && /<path d="/.test(book), true);
-  sc.eq('책에서 오르는 점 여럿', (book.match(/<circle /g) || []).length >= 3, true);
-  sc.eq('옛 이퀄라이저 막대는 없다', /vf-tseq|vfTsEq/.test(SRC), false);
+  sc.eq('▶ 안에 책 그림이 있다 — 상자 24×34 (세로로 긴 구성)', /<svg class="vf-tsbook" viewBox="0 0 24 34"/.test(book), true);
+  // 시안 bookPath({ x0:5, x1:19, yt:21, yb:29, k:1.6, thick:0 }) 결과 그대로 — 아래 두께선 없음
+  sc.eq('책 경로 = 시안 bookPath 그대로', /<path class="vf-tsbk" d="M12 22\.6 Q8\.5 20\.6 5 21 L5 29 Q8\.5 28\.6 12 30\.6 Q15\.5 28\.6 19 29 L19 21 Q15\.5 20\.6 12 22\.6 Z M12 22\.6 L12 30\.6"\/>/.test(book), true);
+  sc.eq('책장 경로는 비어 있고 JS 가 그린다 (책 치수를 data- 로)', /<path class="vf-tspage" data-cx="12" data-x1="19" data-yt="21" data-yb="29" data-k="1\.6" d=""\/>/.test(book), true);
+  // 시안 DOTS 다섯 — 가로 자리 · 옆 흐름 · 시작 시점, 모두 책 가운데 높이(y 25)에서 22 칸 오른다
+  const dots = (book.match(/<circle [^>]*\/>/g) || []);
+  sc.eq('점 다섯', dots.length, 5);
+  sc.eq('점은 시안 DOTS 그대로', dots.map(d => (d.match(/cx="([^"]+)" cy="25" r="1\.35" style="--h:22px;--dx:([^;]+)px;animation-delay:([^s]+)s"/) || []).slice(1).join('|')),
+    ['8|-1.2|0', '10|-.5|-1.2', '12|.2|-.4', '14|.6|-1.6', '16|1.2|-.8']);
+  sc.eq('옛 이퀄라이저 막대 · 옛 납작한 책 키프레임은 없다', /vf-tseq|vfTsEq|vfTsUp[CLR]/.test(SRC), false);
   const bcss = SRC.slice(SRC.indexOf('/* ── 설교 영상 ▶'), SRC.indexOf('/* 컴퓨터(마우스)에서만 ▶ 위에 올리면'));
-  sc.eq('책 · 점은 한 색 (currentColor)', /\.vf-tsbook path\{[^}]*stroke:currentColor/.test(bcss) && /\.vf-tsbook circle\{[^}]*fill:currentColor/.test(bcss), true);
+  sc.eq('책 · 점 · 책장은 한 색 (currentColor)', /\.vf-tsbook \.vf-tsbk\{[^}]*stroke:currentColor/.test(bcss) && /\.vf-tsbook circle\{[^}]*fill:currentColor/.test(bcss)
+    && /\.vf-tsbook \.vf-tspage\{[^}]*stroke:currentColor/.test(bcss), true);
+  sc.eq('책장 면은 전체화면 배경 첫 색으로 채워 뒤 선을 가린다 (어두운 · 밝은 테마 모두)', /\.vf-tsbook \.vf-tspage\{[^}]*fill:var\(--vf-bg1,var\(--bg\)\)/.test(bcss), true);
+  sc.eq('점은 시안 rise 키프레임 그대로 (2초 · 22 칸)', /animation:vfTsRise 2s linear infinite both/.test(bcss)
+    && /@keyframes vfTsRise\{\s*0%\{opacity:0;transform:translate\(0,0\) scale\(\.5\)\}\s*18%\{opacity:1;transform:translate\(calc\(var\(--dx\) \* \.18\),calc\(var\(--h\) \* -\.18\)\) scale\(1\)\}\s*60%\{opacity:\.75\}\s*100%\{opacity:0;transform:translate\(var\(--dx\),calc\(var\(--h\) \* -1\)\) scale\(\.4\)\}\s*\}/.test(bcss), true);
   sc.eq('재생 중에만 책 · 그때 ▶ 숨김', /\.vf-tsbtn\.on \.vf-tsbook\{display:block\}/.test(bcss) && /\.vf-tsbtn\.on \.vf-tstri\{display:none\}/.test(bcss), true);
   sc.eq('멈추면 점도 멈춤', /#verseFull:not\(\.vf-playing\) \.vf-tsbook circle\{animation-play-state:paused\}/.test(bcss), true);
-  sc.eq('점은 시차를 두고 오른다', (bcss.match(/\.vf-tsbook circle:nth-of-type\(\d\)\{[^}]*animation-delay:-/g) || []).length >= 3, true);
   sc.eq('책은 칸 위에 겹쳐 그림 (줄 높이 그대로)', /\.vf-tsbook\{[^}]*position:absolute/.test(bcss) && /\.vf-tsico\{position:relative;display:grid;place-items:center;width:\.706em;height:\.824em;\}/.test(bcss), true);
-  sc.eq('움직임 줄이기면 점을 세운다', /@media \(prefers-reduced-motion:reduce\)\{[^\n]*\.vf-tsbook circle\{animation:none/.test(SRC), true);
+  sc.eq('그림은 누름을 받지 않는다 (누르는 자리는 44×44 그대로)', /\.vf-tsbook\{[^}]*pointer-events:none/.test(bcss) && /\.vf-tsbtn::before\{[^}]*width:44px;height:44px/.test(bcss), true);
+  sc.eq('움직임 줄이기면 점을 세우고 책장을 숨긴다', /@media \(prefers-reduced-motion:reduce\)\{[^\n]*\.vf-tsbook circle\{animation-play-state:paused\}\.vf-tsbook \.vf-tspage\{display:none\}/.test(SRC), true);
+  // 책장 넘김 JS — 선 굵기가 그대로이게 크기 변형이 아니라 경로를 움직인다
+  const flip = slice('// 재생 중 책장 넘김 (v26-1225-5', 'function _vfpLoadAPI(');
+  sc.eq('책장은 scaleX 가 아니라 경로로', /setAttribute\('d',/.test(flip) && !/\.style\.transform|setAttribute\('transform'/.test(flip), true);
+  sc.eq('▶ 를 켜고 끌 때 · 재생 상태가 바뀔 때 책장을 깨운다',
+    /_vfTsFlip\(\);\n\}/.test(slice('function _vfpSyncOn(', '// 재생 중 책장 넘김')) && /_vfTsFlip\(\)/.test(slice('function _vfpSetPlaying(', '// 다른 영상으로 바뀌면')), true);
   sc.eq('도크가 전체화면 안에 있다', vf.indexOf('id="vfDock"') > 0, true);
   sc.eq('도크 버튼 넷 (재생 · 유튜브 · 접기 · 닫기)', ['vfpPP', 'vfpYt', 'vfpFold', 'vfpClose'].every(id => vf.indexOf('id="' + id + '"') > 0), true);
   const close = slice('function closeVerseFull(', 'function _vfSyncPageBg(');
@@ -249,6 +267,45 @@ console.log('\n시나리오 7 — ▶ → 도크 → 다른 구절 → 닫기 (�
   sc.eq('도크가 열린다', [els.vfDock.hidden, els.verseFull._cls.has('vf-has-player')], [false, true]);
   sc.eq('본문을 도크 높이만큼 올린다', els.verseFull.style['--vf-dock'], '300px');
   sc.eq('▶ 가 켜진다 (책 그림)', els.vfTsBtn._cls.has('on'), true);
+
+  // 책장 넘김 (v26-1225-5, 시안 C2 drawPage · tick) — 경로가 오른쪽 끝 → 왼쪽 끝, 4초 중 55~95% 만 보임,
+  // 도는 때는 ▶ 켜짐 + 도크 재생 중 + 움직임 줄이기 아님뿐, 멈추면 그 모양 그대로 선다
+  {
+    const pg = { dataset: { cx: '12', x1: '19', yt: '21', yb: '29', k: '1.6' }, style: {}, attr: {},
+      setAttribute(k, v) { this.attr[k] = v; } };
+    _vfTsDrawPage(pg, 0);
+    sc.eq('책장 처음 = 오른쪽 끝(19)', pg.attr.d, 'M12 22.6 Q15.5 20.6 19 21 L19 29 Q15.5 28.6 12 30.6 Z');
+    _vfTsDrawPage(pg, 1);
+    sc.eq('책장 끝 = 왼쪽 끝(5)', pg.attr.d, 'M12 22.6 Q8.5 20.6 5 21 L5 29 Q8.5 28.6 12 30.6 Z');
+    _vfTsDrawPage(pg, .5);
+    sc.eq('넘기는 중간엔 살짝 들린다', /L12 27\.4 /.test(pg.attr.d), true);
+    _vfTsPaint(pg, 1000);
+    sc.eq('4초 중 앞부분은 책장을 감춘다', pg.style.opacity, 0);
+    _vfTsPaint(pg, 3000);
+    sc.eq('넘기는 동안 보인다', pg.style.opacity, 1);
+    _vfTsPaint(pg, 3900);
+    sc.eq('다 넘긴 뒤엔 다시 감춘다', pg.style.opacity, 0);
+    sc.eq('도크가 멈춰 있으면 안 돈다', _vfTsRun(), false);
+    els.verseFull.classList.add('vf-playing');
+    sc.eq('움직임 줄이기면 안 돈다', _vfTsRun(), false);
+    const mm = global.window.matchMedia, raf = global.requestAnimationFrame, q = [];
+    global.window.matchMedia = () => ({ matches: false });
+    global.requestAnimationFrame = f => { q.push(f); return q.length; };
+    els.vfTsBtn.querySelector = s => s === '.vf-tspage' ? pg : null;
+    sc.eq('켜짐 + 재생 중이면 돈다', _vfTsRun(), true);
+    _vfTsFlip(); _vfTsFlip();
+    sc.eq('두 번 깨워도 한 줄기만', q.length, 1);
+    const ms0 = _VFT.ms;
+    q[0](1000); q[1](1016);
+    sc.eq('도는 동안만 시계가 흐른다', _VFT.ms - ms0, 16);
+    q[2](5000);
+    sc.eq('오래 비웠다 돌아와도 건너뛰지 않는다 (한 번에 0.1초까지)', _VFT.ms - ms0, 116);
+    els.verseFull.classList.remove('vf-playing');
+    const d0 = pg.attr.d, o0 = pg.style.opacity;
+    q[3](5016);
+    sc.eq('멈추면 더 그리지 않고 그 모양 그대로', [q.length, _VFT.raf, _VFT.ms - ms0, pg.attr.d, pg.style.opacity], [4, 0, 116, d0, o0]);
+    global.window.matchMedia = mm; global.requestAnimationFrame = raf; delete els.vfTsBtn.querySelector;
+  }
   sc.eq('도크 시간 · 제목', [els.vfpTime.textContent, els.vfpTitle.textContent], ['명제 · 2:31', '이해해야만 순종?']);
   sc.eq('유튜브 앱으로 열기 = 그 초', els.vfpYt.href, ytUrl(VID, 151));
   sc.eq('iframe 이 그 초에서 시작', /\/embed\/kvIfP4j0mO8\?.*start=151/.test(els.vfpRatio.kids[0].src), true);
