@@ -3034,7 +3034,7 @@ html.atz #pane .bktop{top:calc(var(--phh,64px) - var(--atzf,0px));padding-top:0;
 html.atz #pane.atzshow .bktop{top:var(--phh,64px)}
 html.atz #pane .atzf{display:flow-root}
 /* 굴렸을 때 그림자는 머리가 아니라 초성 줄 아래에 하나만 — 접혀 올라간 찾기 칸의 그림자도 비치지 않게 */
-html.atz #pane[data-k="batt"].insc .phead{box-shadow:none}html.atz #pane[data-k="batt"].insc .bktop{box-shadow:0 1px 0 var(--hair),0 14px 22px -20px rgba(16,20,28,.5)}html.atz #pane .bksrch input{transition:box-shadow .25s}html.atz #pane.atzfold .bksrch input{box-shadow:none}
+html.atz #pane[data-k="batt"].atzdn .phead{box-shadow:none}html.atz #pane[data-k="batt"].atzdn .bktop{box-shadow:0 1px 0 var(--hair),0 14px 22px -20px rgba(16,20,28,.5)}html.atz #pane .bksrch input{transition:box-shadow .25s}html.atz #pane.atzfold .bksrch input{box-shadow:none}
 html.atz #pane .bksvc{position:relative;display:grid;grid-template-columns:.8fr 1fr 1fr 1.1fr .8fr;gap:0;margin:2px 0 0;padding:3px;border-radius:15px;background:var(--s2);overflow:visible}
 html.atz #pane .bksvc button,html.atz #pane .bksvc button[aria-pressed="true"]{position:relative;min-height:34px;padding:0;border-radius:12px;font-size:14px;letter-spacing:-.03em;text-align:center;background:none;box-shadow:none;color:var(--tx2);transition:color .25s}
 html.atz #pane .bksvc button[aria-pressed="true"]{color:var(--bg);font-weight:700}
@@ -16945,13 +16945,13 @@ window.NX = (() => {
 
   function thumb(p, from) { const s = p.querySelector('.bksvc'), t = s && s.querySelector('.atzt'), b = s && s.querySelector('[aria-pressed="true"]'); if (!t || !b) return null; const r = { x: b.offsetLeft, w: b.offsetWidth }; t.style.width = r.w + 'px'; t.style.transform = `translateX(${r.x}px)`;
     if (from && from.x !== r.x && !quiet() && t.animate) t.animate([{ transform: `translateX(${from.x}px)`, width: from.w + 'px' }, { transform: `translateX(${r.x}px)`, width: r.w + 'px' }], { duration: 420, easing: EZ }); return r; }
-  function fold(p) { const y = p.scrollTop, fh = p._azf || 0, m = p._azm || (p._azm = { y, a: 0 }), max = p.scrollHeight - p.clientHeight; if (y < 0 || y > max + 1) return;
+  function fold(p) { const y = p.scrollTop, fh = p._azf || 0, m = p._azm || (p._azm = { y, a: 0 }), max = p.scrollHeight - p.clientHeight; p.classList.toggle('atzdn', y > 6); if (y < 0 || y > max + 1) return;
     const d = y - m.y; m.y = y; if ((d > 0) !== (m.a > 0)) m.a = 0; m.a += d;
     if (document.activeElement && document.activeElement.matches('#pane [data-baq]')) { p.classList.add('atzshow'); m.a = 0; }   // 찾는 동안은 찾기 칸을 접지 않는다
     else if (y < 2) { p.classList.remove('atzshow'); m.a = 0; } else if (Date.now() < st.lock || m.a > 6) p.classList.remove('atzshow'); else if (m.a < -36 && y > 8) p.classList.add('atzshow');
     p.classList.toggle('atzfold', y > Math.max(8, fh - 14) && !p.classList.contains('atzshow')); }
   const rp = window.renderPane; window.renderPane = function () { const p = $('#pane'), a0 = p && p.querySelector('.bkfoot .btn'), idle = a0 && a0.disabled, was = p && p._azt, r = rp.apply(this, arguments); if (!p) return r;
-    if (!on() || !S.pane || S.pane.kind !== 'batt') { p.classList.remove('atzshow', 'atzfold'); p._azt = null; return r; }
+    if (!on() || !S.pane || S.pane.kind !== 'batt') { p.classList.remove('atzshow', 'atzfold', 'atzdn'); p._azt = null; return r; }
     if (!p._azl) { p._azl = 1; p.addEventListener('scroll', () => { if (on() && S.pane && S.pane.kind === 'batt') fold(p); }, { passive: true }); }
     const bf = p.querySelector('.atzf'); p._azf = bf ? bf.offsetHeight : 0; p.style.setProperty('--atzf', p._azf + 'px'); p._azt = thumb(p, was); if (p._azm) p._azm.y = p.scrollTop; fold(p);
     const a1 = p.querySelector('.bkfoot .btn'); if (a1 && idle && !a1.disabled && !quiet() && a1.animate) a1.animate([{ minHeight: '28px', height: '28px', transform: 'scale(.97)' }, { minHeight: '50px', height: '50px', transform: 'none' }], { duration: 320, easing: EZ });
