@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-3 — 부산 출석: 헤더를 올리고 줄여 명단이 두 배쯤 보이게 · 아래로 굴리면 초성만 남음 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-4 — 부산 출석: 굴렸을 때 초성 줄 위에 그림자가 겹쳐 비치지 않게 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -3033,6 +3033,8 @@ html.atz #pane.atzfold .atzn{opacity:1;transform:none}
 html.atz #pane .bktop{top:calc(var(--phh,64px) - var(--atzf,0px));padding-top:0;padding-bottom:4px;transition:top .36s cubic-bezier(.22,.8,.24,1)}
 html.atz #pane.atzshow .bktop{top:var(--phh,64px)}
 html.atz #pane .atzf{display:flow-root}
+/* 굴렸을 때 그림자는 머리가 아니라 초성 줄 아래에 하나만 — 접혀 올라간 찾기 칸의 그림자도 비치지 않게 */
+html.atz #pane[data-k="batt"].insc .phead{box-shadow:none}html.atz #pane[data-k="batt"].insc .bktop{box-shadow:0 1px 0 var(--hair),0 14px 22px -20px rgba(16,20,28,.5)}html.atz #pane .bksrch input{transition:box-shadow .25s}html.atz #pane.atzfold .bksrch input{box-shadow:none}
 html.atz #pane .bksvc{position:relative;display:grid;grid-template-columns:.8fr 1fr 1fr 1.1fr .8fr;gap:0;margin:2px 0 0;padding:3px;border-radius:15px;background:var(--s2);overflow:visible}
 html.atz #pane .bksvc button,html.atz #pane .bksvc button[aria-pressed="true"]{position:relative;min-height:34px;padding:0;border-radius:12px;font-size:14px;letter-spacing:-.03em;text-align:center;background:none;box-shadow:none;color:var(--tx2);transition:color .25s}
 html.atz #pane .bksvc button[aria-pressed="true"]{color:var(--bg);font-weight:700}
@@ -3102,7 +3104,7 @@ html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1225-3';
+const APP_VERSION = 'v. 26-1225-4';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
