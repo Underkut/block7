@@ -156,6 +156,18 @@ console.log('\n시나리오 6 — 화면 자리 (#vfCat 밖 형제 · 도크는 
   const row = vf.slice(vf.indexOf('<div class="vf-catrow">'), vf.indexOf('<div id="vfTopic"'));
   sc.eq('▶ 는 예배·날짜 줄 안, #vfCat 뒤', row.indexOf('id="vfCat"') >= 0 && row.indexOf('id="vfTsBtn"') > row.indexOf('id="vfCat"'), true);
   sc.eq('▶ 는 처음엔 숨김', /id="vfTsBtn" type="button" hidden/.test(row), true);
+  // 재생 중 그림 = 펼친 책 + 피어오르는 점 (v26-1224-4, HB — 예전 이퀄라이저 막대 셋)
+  const book = row.slice(row.indexOf('<svg class="vf-tsbook"'), row.indexOf('</svg>', row.indexOf('<svg class="vf-tsbook"')));
+  sc.eq('▶ 안에 책 그림이 있다', book.length > 0 && /<path d="/.test(book), true);
+  sc.eq('책에서 오르는 점 여럿', (book.match(/<circle /g) || []).length >= 3, true);
+  sc.eq('옛 이퀄라이저 막대는 없다', /vf-tseq|vfTsEq/.test(SRC), false);
+  const bcss = SRC.slice(SRC.indexOf('/* ── 설교 영상 ▶'), SRC.indexOf('/* 컴퓨터(마우스)에서만 ▶ 위에 올리면'));
+  sc.eq('책 · 점은 한 색 (currentColor)', /\.vf-tsbook path\{[^}]*stroke:currentColor/.test(bcss) && /\.vf-tsbook circle\{[^}]*fill:currentColor/.test(bcss), true);
+  sc.eq('재생 중에만 책 · 그때 ▶ 숨김', /\.vf-tsbtn\.on \.vf-tsbook\{display:block\}/.test(bcss) && /\.vf-tsbtn\.on \.vf-tstri\{display:none\}/.test(bcss), true);
+  sc.eq('멈추면 점도 멈춤', /#verseFull:not\(\.vf-playing\) \.vf-tsbook circle\{animation-play-state:paused\}/.test(bcss), true);
+  sc.eq('점은 시차를 두고 오른다', (bcss.match(/\.vf-tsbook circle:nth-of-type\(\d\)\{[^}]*animation-delay:-/g) || []).length >= 3, true);
+  sc.eq('책은 칸 위에 겹쳐 그림 (줄 높이 그대로)', /\.vf-tsbook\{[^}]*position:absolute/.test(bcss) && /\.vf-tsico\{position:relative;display:grid;place-items:center;width:\.706em;height:\.824em;\}/.test(bcss), true);
+  sc.eq('움직임 줄이기면 점을 세운다', /@media \(prefers-reduced-motion:reduce\)\{[^\n]*\.vf-tsbook circle\{animation:none/.test(SRC), true);
   sc.eq('도크가 전체화면 안에 있다', vf.indexOf('id="vfDock"') > 0, true);
   sc.eq('도크 버튼 넷 (재생 · 유튜브 · 접기 · 닫기)', ['vfpPP', 'vfpYt', 'vfpFold', 'vfpClose'].every(id => vf.indexOf('id="' + id + '"') > 0), true);
   const close = slice('function closeVerseFull(', 'function _vfSyncPageBg(');
@@ -236,7 +248,7 @@ console.log('\n시나리오 7 — ▶ → 도크 → 다른 구절 → 닫기 (�
   _vfpGo();
   sc.eq('도크가 열린다', [els.vfDock.hidden, els.verseFull._cls.has('vf-has-player')], [false, true]);
   sc.eq('본문을 도크 높이만큼 올린다', els.verseFull.style['--vf-dock'], '300px');
-  sc.eq('▶ 가 켜진다 (막대 셋)', els.vfTsBtn._cls.has('on'), true);
+  sc.eq('▶ 가 켜진다 (책 그림)', els.vfTsBtn._cls.has('on'), true);
   sc.eq('도크 시간 · 제목', [els.vfpTime.textContent, els.vfpTitle.textContent], ['명제 · 2:31', '이해해야만 순종?']);
   sc.eq('유튜브 앱으로 열기 = 그 초', els.vfpYt.href, ytUrl(VID, 151));
   sc.eq('iframe 이 그 초에서 시작', /\/embed\/kvIfP4j0mO8\?.*start=151/.test(els.vfpRatio.kids[0].src), true);
