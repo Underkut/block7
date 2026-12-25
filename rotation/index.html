@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-8 — 특별예배 출석을 출석 현황에 · 예배별 자세히 · 안 오신 기간은 달로 · 부산 성탄 카드에 예배 섬김 -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-9 — 성탄 주 섬기는 분 표를 특별예배 · 주일 둘로(폰에서 이름이 세로로 깨지던 것) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1351,7 +1351,7 @@ table.mgrid td.wk{white-space:nowrap;text-align:left}
 .gswt thead th{font-weight:500;font-size:12.5px;color:var(--tx);border-bottom:1.5px solid var(--tx3);white-space:nowrap}
 .gswt thead th small{display:block;font-weight:400;font-size:11px;color:var(--tx3)} .gswt thead th.on{color:var(--bs)}
 .gswt tbody th{font-weight:400;color:var(--tx3);white-space:nowrap;width:1%;padding-right:10px;text-align:left}
-.gswt td{font-weight:500;word-break:keep-all} .gswt td span{display:block} .gswt td.e{color:var(--tx3);font-weight:400}
+.gswt td{font-weight:500;word-break:keep-all} .gswt td span{display:block;white-space:nowrap} .gswt.gsx thead th{white-space:normal;overflow-wrap:normal;vertical-align:bottom} .gswt+.gswt{margin-top:22px} .gswt td.e{color:var(--tx3);font-weight:400}
 .gswt tr.nt td{font-weight:400;font-size:12px;color:var(--tx2)}
 .gswt td.rl{color:var(--tx3);opacity:.75;font-weight:400;font-size:12px;text-align:center;vertical-align:middle;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--s1) 6px 7px)}
 .gswt tbody.gb th{border-bottom:0;text-align:left;font-weight:400} .gswt .gh th span{font-size:13.5px;font-weight:700;letter-spacing:.05em}
@@ -3137,7 +3137,7 @@ html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1225-8';
+const APP_VERSION = 'v. 26-1225-9';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -5798,8 +5798,9 @@ function gsRoleChunk(label) { const t = gsN(label);
   if (/인도|싱어|건반|피아노|기타|베이스|드럼|퍼커|악기|밴드|워십|보컬|코러스/.test(t)) return 1;
   return 0; }
 function gsChunkRows(rows) { let ck = 1; return rows.map(r => { const c = gsRoleChunk(r.label); if (c > ck) ck = c; return ck; }); }
-function gsWeekTable(team, serve, sun) {
-  const wk = gsWeek(team, serve, sun), m = gsMain(wk, sun), groups = [];
+//   part 'sp' = 특별예배만 · 'reg' = 그 밖(금요 · 주일) — 성탄 주처럼 예배가 여섯이면 폰 폭에 한 표로 안 들어가 판이 표를 둘로 나눈다(26-1225-9)
+function gsWeekTable(team, serve, sun, part) {
+  const all = gsWeek(team, serve, sun), m = gsMain(all, sun), groups = [], wk = part ? all.filter(x => (x.side === 'sp') === (part === 'sp')) : all;
   const cols = wk.map(x => ({ id: x.id, label: x.label, sub: x.side === 'fri' ? gsMd(x.date) + ' 금' : x.side === 'sp' ? gsMd(x.date) + ' ' + '일월화수목금토'[dowOf(x.date)] : x.date === sun ? '주일' : gsMd(x.date), side: x.side, date: x.date, relay: !!x.relay, main: !!m && x.id === m.id }));
   for (const [src, d, name] of [['team', team, '예배팀'], ['serve', serve, '예배위원']]) { const j = gsJ(d); if (!j) continue;
     const order = [], lab = {};
@@ -15250,18 +15251,22 @@ function paneGsWeek() {
   else if (ppl) {   // 사람별 (1123-B B1) — 그 주 섬기는 분 이름순, 한 분이 맡은 것 한 줄
     body = `${vw}${people.map(x => `<div class="mlrow"><div><b>${phName(x.name)}</b><span class="sub">${esc(gsPartsText(x.parts))}</span></div></div>`).join('') || '<p class="empty">이 주는 시트에 적힌 이름이 없습니다.</p>'}`;
   } else {   // 예배별 = 한 장 표 (1123-B B2b 시안 A2) — 예배가 열, 알약 전환 없음. 내 일정 줄에서 온 예배(P.sel)는 열 머리를 진하게
-    const tb = gsWeekTable(T, V, P.sun), on = (cur && cur.id) || '';
-    const head = `<tr><th></th>${tb.cols.map(c => `<th class="${c.id === on ? 'on' : ''}">${esc(c.label)}<small>${esc(c.sub)}${c.relay ? ' · 중계' : ''}</small></th>`).join('')}</tr>`;
-    const nc = tb.cols.length + 1, onc = tb.cols.findIndex(c => c.id === on);
-    // 묶음 머리 = 채운 띠(예배팀) · 옅은 띠(예배위원) · 예배팀 안은 덩어리마다 tbody(바탕 결만 다름 — 표 하나라 열이 어긋나지 않음, 1212 Muse 시안). 분당 중계 칸은 덩어리 안에서만 합친다(tbody 를 넘는 rowspan ✗)
-    const cell = (r, ci, g, ri, a, z) => { const f = g.fold[ci], hit = ci === onc ? ' on' : '';
-      if (f && ri < f) { if (ri !== a) return ''; return `<td class="rl${hit}" rowspan="${Math.min(f, z) - a}">${a === 0 ? '분당 중계' : ''}</td>`; }
-      const ns = r.cells[ci]; return ns.length ? `<td${hit ? ' class="on"' : ''}>${r.note ? esc(ns.join(', ')) : ns.map(n => `<span>${phName(n)}</span>`).join('')}</td>` : `<td class="e${hit}">·</td>`; };
-    const grp = (g) => { const chunks = []; g.rows.forEach((r, ri) => { const c = chunks[chunks.length - 1]; if (c && c.ck === r.ck) c.to = ri + 1; else chunks.push({ ck: r.ck, from: ri, to: ri + 1 }); });
-      return `<tbody class="gb ${g.src}"><tr class="gh"><th colspan="${nc}"><span>${esc(g.name)}</span></th></tr></tbody>` + chunks.map(c =>
-        `<tbody class="ck c${g.src === 'team' ? c.ck : 1}">${g.rows.slice(c.from, c.to).map((r, k) => { const ri = c.from + k;
-          return `<tr${r.note ? ' class="nt"' : ''}><th>${esc(r.label)}</th>${tb.cols.map((_, ci) => cell(r, ci, g, ri, c.from, c.to)).join('')}</tr>`; }).join('')}</tbody>`).join(''); };
-    body = `${vw}${tb.groups.length ? `<div class="tblwrap gswt"><table><thead>${head}</thead>${tb.groups.map(grp).join('')}</table></div>` : '<p class="empty">이 주는 시트에 적힌 이름이 없습니다.</p>'}`;
+    const on = (cur && cur.id) || '', spW = wk.some(x => x.side === 'sp') && wk.some(x => x.side !== 'sp');   // 특별예배가 있는 주 = 표 둘(특별예배 · 금요 주일) — 옆으로 밀리지 않고 이름이 안 깨지게
+    const one = tb => {
+      const head = `<tr><th></th>${tb.cols.map(c => `<th class="${c.id === on ? 'on' : ''}">${esc(c.label)}<small>${esc(c.sub)}${c.relay ? ' · 중계' : ''}</small></th>`).join('')}</tr>`;
+      const nc = tb.cols.length + 1, onc = tb.cols.findIndex(c => c.id === on);
+      // 묶음 머리 = 채운 띠(예배팀) · 옅은 띠(예배위원) · 예배팀 안은 덩어리마다 tbody(바탕 결만 다름 — 표 하나라 열이 어긋나지 않음, 1212 Muse 시안). 분당 중계 칸은 덩어리 안에서만 합친다(tbody 를 넘는 rowspan ✗)
+      const cell = (r, ci, g, ri, a, z) => { const f = g.fold[ci], hit = ci === onc ? ' on' : '';
+        if (f && ri < f) { if (ri !== a) return ''; return `<td class="rl${hit}" rowspan="${Math.min(f, z) - a}">${a === 0 ? '분당 중계' : ''}</td>`; }
+        const ns = r.cells[ci]; return ns.length ? `<td${hit ? ' class="on"' : ''}>${r.note ? esc(ns.join(', ')) : ns.map(n => `<span>${phName(n)}</span>`).join('')}</td>` : `<td class="e${hit}">·</td>`; };
+      const grp = (g) => { const chunks = []; g.rows.forEach((r, ri) => { const c = chunks[chunks.length - 1]; if (c && c.ck === r.ck) c.to = ri + 1; else chunks.push({ ck: r.ck, from: ri, to: ri + 1 }); });
+        return `<tbody class="gb ${g.src}"><tr class="gh"><th colspan="${nc}"><span>${esc(g.name)}</span></th></tr></tbody>` + chunks.map(c =>
+          `<tbody class="ck c${g.src === 'team' ? c.ck : 1}">${g.rows.slice(c.from, c.to).map((r, k) => { const ri = c.from + k;
+            return `<tr${r.note ? ' class="nt"' : ''}><th>${esc(r.label)}</th>${tb.cols.map((_, ci) => cell(r, ci, g, ri, c.from, c.to)).join('')}</tr>`; }).join('')}</tbody>`).join(''); };
+      return tb.groups.length ? `<div class="tblwrap gswt${tb.cols.some(c => c.side === 'sp') ? ' gsx' : ''}"><table><thead>${head}</thead>${tb.groups.map(grp).join('')}</table></div>` : '';
+    };
+    const tbs = (spW ? ['sp', 'reg'].map(x => one(gsWeekTable(T, V, P.sun, x))) : [one(gsWeekTable(T, V, P.sun))]).join('');
+    body = `${vw}${tbs || '<p class="empty">이 주는 시트에 적힌 이름이 없습니다.</p>'}`;
   }
   return `<div class="phead">${back}<b>${mdd(P.sun)} 주일 · 부산<span class="sub">${kt ? '카톡 글' : ppl ? '섬기는 분 ' + people.length : band ? '섬기는 분' : '예배 순서'}${who ? ' · ' + esc(who) : ''}</span></b>${xBtn}</div>
   <div class="pbody" style="gap:8px">${body}

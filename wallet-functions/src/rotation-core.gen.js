@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1225-8';
+const APP_VERSION = 'v. 26-1225-9';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -2681,8 +2681,9 @@ function gsRoleChunk(label) { const t = gsN(label);
   if (/인도|싱어|건반|피아노|기타|베이스|드럼|퍼커|악기|밴드|워십|보컬|코러스/.test(t)) return 1;
   return 0; }
 function gsChunkRows(rows) { let ck = 1; return rows.map(r => { const c = gsRoleChunk(r.label); if (c > ck) ck = c; return ck; }); }
-function gsWeekTable(team, serve, sun) {
-  const wk = gsWeek(team, serve, sun), m = gsMain(wk, sun), groups = [];
+//   part 'sp' = 특별예배만 · 'reg' = 그 밖(금요 · 주일) — 성탄 주처럼 예배가 여섯이면 폰 폭에 한 표로 안 들어가 판이 표를 둘로 나눈다(26-1225-9)
+function gsWeekTable(team, serve, sun, part) {
+  const all = gsWeek(team, serve, sun), m = gsMain(all, sun), groups = [], wk = part ? all.filter(x => (x.side === 'sp') === (part === 'sp')) : all;
   const cols = wk.map(x => ({ id: x.id, label: x.label, sub: x.side === 'fri' ? gsMd(x.date) + ' 금' : x.side === 'sp' ? gsMd(x.date) + ' ' + '일월화수목금토'[dowOf(x.date)] : x.date === sun ? '주일' : gsMd(x.date), side: x.side, date: x.date, relay: !!x.relay, main: !!m && x.id === m.id }));
   for (const [src, d, name] of [['team', team, '예배팀'], ['serve', serve, '예배위원']]) { const j = gsJ(d); if (!j) continue;
     const order = [], lab = {};
