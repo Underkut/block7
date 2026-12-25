@@ -9,6 +9,8 @@
  *   부산 주보 'TLCB 주보' — 주일마다 그룹(이름 'YY-MMDD'). '구두 광고' 상태 열이 숫자인 아이템의 **제목만**, 숫자 순.
  *     (HB: 글 내용 · '글' 열은 읽지 않는다)  '영상 사용' 은 따로 · '해당 없음' 은 뺌 · '확인 필요' 는 따로.
  *   '주일 영상 소식' — 방영일 = 그 주일인 아이템(제목 · 유튜브). 없으면 그 주엔 영상이 없다.
+ *     보드가 둘 (1226-A, 12/26 두 보드를 읽어 확인): 2026-12-27 주일부터는 새 보드 '주일 영상 소식', 그 전 주일은 옛 보드 '주일 영상 소식 (~261221)'. 열 이름은 같다.
+ *     ⚠️ 옛 보드에도 12/27 뒤 아이템의 사본이 남아 있다 — 두 보드를 함께 읽어 합치지 말 것(같은 영상이 두 번 나온다).
  *     '분당만 / 부산 다른 버전' 은 적는 칸이 없고 업데이트 · 댓글에 그때그때 적힌다(HB) → '부산' 이 든 묶음(업데이트 + 답글)만 골라 준다.
  *   설교 본문 'Bible verse for worship service' (1123-B B3b, HB 11/23 · 실제 보드를 읽어 확인 11/24) — 카톡 글 프리셋의 {본문}.
  *     열 'Date'(날짜) · 'Bible verse'(긴 글) 만 읽는다. 'Preacher'(사람) · 'Title' · 파일 열은 묻지 않는다.
@@ -19,7 +21,10 @@
 "use strict";
 
 // 보드 id — 보드가 수백 개라 이름으로 훑지 않는다. 담당자가 새 보드를 만들면 여기를 고친다.
-const BOARDS = { busan: "3731160063", video: "1369332975", verse: "6353654594" };
+const BOARDS = { busan: "3731160063", video: "18444976411", videoOld: "1369332975", verse: "6353654594" };
+// 영상 소식은 이 주일부터 새 보드(video), 그 전은 옛 보드(videoOld)
+const VIDEO_FROM = "2026-12-27";
+const videoBoard = (sun) => (sun >= VIDEO_FROM ? BOARDS.video : BOARDS.videoOld);
 
 // 보내는 질문은 이 넷뿐 (모두 query — 읽기). 값은 변수로만 넣는다(글을 이어 붙이지 않는다).
 const QUERIES = {
@@ -53,7 +58,7 @@ function colBy(cols, title, type) {
 
 // 첫 질문(meta)의 답에서 이번 주에 쓸 것을 고른다. 모자라면 { err: '…' }
 function plan(meta, sun) {
-  const bs = (meta || []).find(b => String(b.id) === BOARDS.busan), vb = (meta || []).find(b => String(b.id) === BOARDS.video);
+  const bs = (meta || []).find(b => String(b.id) === BOARDS.busan), vb = (meta || []).find(b => String(b.id) === videoBoard(sun));
   if (!bs || !vb) return { err: "board" };
   const spoken = colBy(bs.columns, "구두 광고", "status"), date = colBy(vb.columns, "방영일", "date");
   if (!spoken || !date) return { err: "shape" };
@@ -134,7 +139,7 @@ function videoOf(it, repCol) {
 function weekVars(p, sun) {
   return {
     b: [BOARDS.busan], g: [p.group || "__none__"], c: [p.spokenCol],
-    v: [BOARDS.video], vr: [{ column_id: p.dateCol, compare_value: ["EXACT", sun], operator: "any_of" }],
+    v: [videoBoard(sun)], vr: [{ column_id: p.dateCol, compare_value: ["EXACT", sun], operator: "any_of" }],
   };
 }
 
@@ -197,4 +202,4 @@ function verseOut(data, p, sun) {
   return { sun, list: out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)) };
 }
 
-module.exports = { BOARDS, QUERIES, okSun, groupTitle, colBy, plan, spokenOf, busanNotes, videoOf, weekVars, weekOut, addDay, versePlan, verseVars, verseKind, verseOut };
+module.exports = { BOARDS, VIDEO_FROM, videoBoard, QUERIES, okSun, groupTitle, colBy, plan, spokenOf, busanNotes, videoOf, weekVars, weekOut, addDay, versePlan, verseVars, verseKind, verseOut };
