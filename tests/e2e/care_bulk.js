@@ -28,7 +28,7 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   const TD = new Date(Date.now() + 9 * 3600e3), ymd = d => d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');   // 화면은 한국 시각 — 서버 시계(UTC)로 오늘을 정하면 밤 9시 뒤에 하루 어긋난다
   const ymdAdd0 = n => ymd(new Date(TD.getTime() + n * 864e5)), T0 = ymd(TD), wk = n => ymd(new Date(TD.getTime() - n * 7 * 864e5));
   const row = (id, n, d, svc, abs) => H.map(k => ({ '출석ID': id, '성도': n, '날짜': d, '예배 · 모임': svc || '주일 2부', '결석': abs ? '결석' : '' })[k] || '');
-  SHEET.tabs.push({ id: 71, title: '출석 선택지', cols: 26, rows: [['칸', '값', '시간'], ['예배 · 모임', '주일 2부', ''], ['예배 · 모임', '주일 1부', ''], ['예배 · 모임', '라이프라인', ''], ['바로 적을 분', '하늘'], ['바로 적을 분', '아라']] });
+  SHEET.tabs.push({ id: 71, title: '출석 선택지', cols: 26, rows: [['칸', '값', '시간'], ['예배 · 모임', '주일 1부', ''], ['예배 · 모임', '주일 2부', ''], ['예배 · 모임', '라이프라인', ''], ['예배 · 모임', '금요예배', ''], ['예배 · 모임', '수요예배', ''], ['바로 적을 분', '하늘'], ['바로 적을 분', '아라']] });
   const base = [row('T1', '가온', wk(1)), row('T2', '가온', wk(2)), row('T3', '가온', wk(3)), row('T4', '나래', wk(3)), row('T5', '다솜', T0, '주일 1부'), row('T6', '보람', T0, '주일 2부', true), row('T7', '자람', wk(2), '라이프라인'), row('T8', '다솜', wk(1))];
   SHEET.tabs.push({ id: 73, title: '성도', cols: 9, rows: [['성도ID', '이름', '부르는 이름', '구분', '메모', '기도노트', 'BLOCK7 연락처', '상태', '예전 이름'], ['P1', '가온', '', '부산', '', '', '', '', ''], ['P2', '나래', '', '청년', '', '', '', '', '']] });
   SHEET.tabs.push({ id: 72, title: '출석', cols: 15, rows: [H.slice()].concat(base) });
@@ -53,11 +53,11 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   const icons = await page.$$eval('#app .ph-head .acts button', x => x.map(e => e.dataset.act));
   eq('① 출석 탭 머리 — 출석 한꺼번에 · 사람 찾기 · 설정 차례', icons, ['bulk', 'search', 'layer']);
   await page.click('#app [data-act="bulk"]'); await wait();
-  eq('① 겹 화면 제목 · 예배 여덟', [await page.$eval(LY + ' .ph-head h3', e => e.textContent), await page.$$eval(LY + ' .bksvc button', x => x.map(e => e.textContent))], ['출석 한꺼번에', ['1부', '2부', '3부', '주일 오전', '라이프라인', '금요', '수요', '날짜만']]);
+  eq('① 겹 화면 제목 · 예배 = 출석 선택지 차례 · 줄임말(1225-3)', [await page.$eval(LY + ' .ph-head h3', e => e.textContent), await page.$$eval(LY + ' .bksvc button', x => x.map(e => e.textContent))], ['출석 한꺼번에', ['1부', '2부', '오전', '라이프라인', '금요', '수요', '특별', '날짜만']]);
 
   // ② 주일 오전
   // 1207-3 ⑥ 요일에 안 맞는 예배 알약은 막고 토스트 — 오늘 요일에 안 맞는 것 하나를 눌러 봄
-  { const bad = await page.evaluate(() => BULK_KINDS.map(x => x[0]).find(k => !bulkDayOk(today(), k)));
+  { const bad = await page.evaluate(() => bulkKinds(ATTO().svc).map(x => x.k).find(k => !bulkDayOk(today(), k)));
     if (bad) { const k0 = await page.evaluate(() => topLayer().k); await page.click(LY + ' [data-act="bkkind"][data-v="' + bad + '"]'); await wait();
       eq('⑥ 요일에 안 맞는 예배 — 흐림 · 안 바뀜 · 토스트', [await page.$eval(LY + ' [data-act="bkkind"][data-v="' + bad + '"]', e => e.classList.contains('off')), await page.evaluate(() => topLayer().k), /에만 고를 수 있습니다/.test(await page.$eval('.toast', e => e.textContent))], [true, k0, true]); } }
   await page.evaluate(() => { const L = topLayer(); L.k = 'sun'; render(); }); await wait();   // 시험 자료는 오늘 날짜라, 요일과 상관없이 주일 오전으로
@@ -80,11 +80,11 @@ const eq = (name, got, want) => { const a = JSON.stringify(got), b = JSON.string
   // ③ 누름
   await page.click(LY + ' .bkp[data-v="나래"]'); await wait(200);
   await page.click(LY + ' .bkp[data-v="하늘"]'); await wait(200);
-  await page.$eval(LY + ' .bkp[data-v="보람"]', e => e.click()); await wait(200);   // 위 고정 칸 밑에 가려질 수 있어 알약을 바로 누른다
-  const tDone = await toasts();
+  const abT = async () => { await page.$eval(LY + ' .bkp[data-v="보람"]', e => e.click()); await wait(200); return (await pills())['보람']; };   // 위 고정 칸 밑에 가려질 수 있어 알약을 바로 누른다
+  eq('③ (1225-3) 적힌 결석 누름 = 풀림 → 출석 → 풀림 · 시트는 그대로', [await abT(), await abT(), await abT(), tab('출석').rows.some(r => r[0] === 'T6')], ['no rel:결석 풀림', 'me:출석으로', 'no rel:결석 풀림', true]);
+  await page.evaluate(() => { bkAbsToggle(topLayer(), '보람'); render(); }); await wait(200);   // 길게 누름 = 다시 결석
   P = await pills();
   eq('③ 나래 빠짐 · 하늘 내가 누름 · 결석 보람 그대로 · 네모는 일부', [P['나래'], P['하늘'], P['보람'], await all()], ['no:1/3', 'me', 'done ab:결석', 'mixed']);
-  eq('③ 결석은 빼지 않고 토스트', [tDone.some(t => t.includes('보람 님은') && t.includes('결석')), tab('출석').rows.some(r => r[0] === 'T6')], [true, true]);
   eq('③ 저장 단추 — 내가 · 미리 나눠', await page.$eval(LY + ' [data-act="bksave"]', e => e.textContent), '2명 출석 저장');
 
   // ④ 위 모음 끄기 · 켜기
