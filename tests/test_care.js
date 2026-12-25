@@ -2015,15 +2015,15 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const pl = A.bulkPlan(['마루', '가온', '마루', ' 차 오', '보람', ''], T, 'sun', present, absent, ['주일 1부']);
   sc.eq('(67) 저장 계획 — 이미 적힌 분(출석 · 결석) 빼고 · 같은 분 한 번 · 띄어쓰기 무시', [pl.rows.map(r => r.name + '|' + r.svc + '|' + r.date), pl.skip.map(x => x.name + (x.abs ? '결석' : '출석'))],
     [['마루|주일 오전|2026-12-06', '차 오|주일 오전|2026-12-06'], ['가온출석', '보람결석']]);
-  const big = A.bulkPlan(Array.from({ length: A.BULK_MAX + 1 }, (_, i) => '가' + i), T, 'date', [], [], []);
-  sc.eq('(67) 상한 — 80줄 넘으면 over · 날짜만은 예배 칸 비움', [big.over, A.bulkPlan(['가1'], T, 'date', [], [], []).rows[0].svc, A.bulkPlan(['가1'], T, 'sun', [], [], []).over], [true, '', false]);
+  const big = A.bulkPlan(Array.from({ length: 10000 }, (_, i) => '가' + i), T, 'date', [], [], []);
+  sc.eq('(67) 한도 없음 — 10000줄도 over 아님 · 날짜만은 예배 칸 비움', [big.over, A.bulkPlan(['가1'], T, 'date', [], [], []).rows[0].svc, A.bulkPlan(['가1'], T, 'sun', [], [], []).over], [false, '', false]);
   sc.eq('(67) 같은 날 두 번 저장해도 두 줄이 안 생김 — 첫 저장 줄이 이미 출석이 된다',
     A.bulkPlan(['마루'], T, 'sun', present.concat([{ id: 'n1', date: T, name: '마루', svc: '주일 오전' }]), absent, []).rows.length, 0);
   // 되돌리기
   const V = [['출석ID', '날짜', '성도'], ['T1', T, '가'], ['T2', T, '나'], ['X', T, '다'], ['T3', T, '라'], ['T3', T, '라2'], ['T4', T, '마']];
   const U = A.bulkUndoRows(V, ['T1', 'T2', 'T3', 'T4', 'T9']);
   sc.eq('(67) 되돌리기 — 아래 줄부터 · 같은 ID 둘(T3) · 없는 ID 는 건드리지 않음', [U.rows, U.miss, U.over], [[7, 3, 2], 2, false]);
-  sc.eq('(67) 되돌리기 상한 · 출석ID 칸 없음', [A.bulkUndoRows(V, Array.from({ length: 401 }, (_, i) => 'Z' + i)).over, A.bulkUndoRows([['날짜']], ['T1']).rows.length], [true, 0]);
+  sc.eq('(67) 되돌리기 상한 · 출석ID 칸 없음', [A.bulkUndoRows(V, Array.from({ length: 401 }, (_, i) => 'Z' + i)).over, A.bulkUndoRows([['날짜']], ['T1']).rows.length], [false, 0]);
 }
 
 // (68) 1206-E2 출석 빼기 — 회색 알약을 누르면 그 날 · 그 예배 출석 줄을 뺀다. 이 화면 꼴은 바로, 다른 길로 적은 줄은 묻고
@@ -2420,9 +2420,9 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(85) 이미 출석 대조 — 특별 기록만 특별로 침', [A.bulkHit('특별', 'special'), A.bulkHit('금요예배', 'special'), A.bulkHit('특별', 'fri')], [true, false, false]);
 }
 
-// ── (86) 1225-2 출석 한꺼번에 상한 400명 — 연합예배 134명도 한 번에 (HB 12/25 사진) ──
+// ── (86) 1225-2 출석 한꺼번에 한도 없음 — 연합예배 134명도 한 번에 (HB 12/25 사진) ──
 {
-  sc.eq('(86) 상한 400 — 134명은 넘지 않는다', [A.BULK_MAX, 134 > A.BULK_MAX], [400, false]);
+  sc.eq('(86) 한도 없음 — 134명도, 명단 전체도 한 번에', [A.BULK_MAX, 134 > A.BULK_MAX, 10000 > A.BULK_MAX], [Infinity, false, false]);
 }
 
 sc.done();
