@@ -13,14 +13,13 @@
 //  ⑩ 겹침 검사: 부산에 머무는 날의 판교 자리(주일 · 금요 · 수요) = 빨강, 맡지 않는 일 · 두 주 연속 · 숙소 미정 · 극동방송 동행 없음 = 노랑
 //  ⑪ 자리 넣고 빼기: 비면 지우기 표지 · 같은 값이면 안 씀
 //  ⑫ 예배마다 들어가는지(HB 11/14): 일을 맡아도 빼 둔 예배가 있다 · 예전 자료는 '모두'
-//  ㉔ 가능 일정(R6c): 고르기 판 '가능 일정' · 자동 배열이 먼저 고려(부산 +60 · 분당 자리 먼저) · 두 주 연속은 못 넘음
+//  ㉔ 가능 일정(R6c): 고르기 판 '가능 일정' · 부재가 먼저
 //  ㉓ 함께 쓰기(R6): 들어올 이메일 · 교역자 칸 · 받아들이기(자기 것만 · 칸마다 나중 것)
 //  ⑬ 낡은 앱과 함께: 새 앱은 b2 칸에만 쓰고 book · b2 를 합쳐 읽는다 · 같은 때면 긴 사본이 이긴다
 //  ⑭ 시트 기록 가져오기: 이름 → 사람 · 이미 적은 칸은 그대로 · 지운 것 안 살아남 · 두 번 해도 같음 · 지우지 않음
 //  ⑮ 화요예배(옛 기록) · 지난 주 노랑 안 깔기
-//  ⑰ 자동 배열 제안(R4): 빈 칸만 · 지운 칸 · 잠근 칸 그대로 · 부산 오래 안 간 분 먼저 · 두 주 연속 피함 · 겹침 피함 · 헌금 두 사람 · 인도 둘 다르게
 //  ⑱ 보기 틀(R4b) 읽기: 사람 × 주 · 내 일정 · 하루
-//  ⑲ R5: 부재(빨강) · 고정 조건(노랑) · 자동 배열이 피함 · 챙길 것 · 지난 방문 복사 · 시트로 내보내기 · 사람 한눈에
+//  ⑲ R5: 부재(빨강) · 고정 조건(노랑) · 챙길 것 · 지난 방문 복사 · 사람 한눈에
 //  ⑳ HB 3차(R5b): 금요 이름 · WN 광고(마지막 금요일만) · 설교 접기(빈 칸 무시) · 담임 · 초청 사람 · 글 → 사람 · 계정 이메일 · 월 달력 줄 · 금요 · 수요 표 날들
 //  ㉒ 부산 입력 A안(R5b-C): 고르는 목록(숙소 · 교통편 · 특이사항 갈래) 기본값 · 더하기 · 순서 · 고치기(지난 기록도) · 합치기 · 지우기 · 맞추기 / 특이사항 / 박수 / 가져오기 3판
 //  ㉕ 내 일정(R8b): 오늘 · 다음 차례 · 가까운 부산 · 그다음 · 횟수 / 한 줄이 한 주 / 부산 준비 / 내 화면 취향(첫 화면 · 이름 서식) · 책에 안 섞임 / 내 이름 자리
@@ -29,13 +28,13 @@
 //  ㉘ 부산 인도(R11): 머무는 날과 따로 · 기본 비움 · 옛 칸 옮겨 읽기
 //  ㉙ 부산 인도 세 갈래(R12 A): 금요 · 주일 · LL 마다 교역자 / 성도(이름) / 중계 · 성도 인도자 겹침 · b9 · 낡은 앱(b8)과 합치기 · 방문 창
 //  ㉛ 부산 상영 계정 저장(R12 C4b): 주일 줄 shows · b10 · 낡은 앱(b9)과 합치기 · 교역자는 자기 방문 줄에(absorb) · 경고(금 · 토 · 주일 · 읽은 광고 기준) · 경고 자리
-//  ㉜ 인도 싣기 · 내보내기 새 판(R12 B): 칸 글(교역자 / 성도 이름 / 중계) · 시트 내보내기 · 부산 요약 · 내 일정(성도 인도자 줄) · 보기마다 글 배열 · CSV · 화면 자리
+//  ㉜ 인도 싣기(R12 B): 내 일정(성도 인도자 줄) · 화면 자리
 //  ㉞ 부산 요약 칸 누르기 · 동행 / 모임 나눔(1116-2 B): 칸 → 고칠 판 · 동행 = 성도 인도자 잇기 · 모임 셋 · 옛 글 옮겨 읽기 · b11 · 교역자도 모임(absorb)
 //  ㉟ 숙소 판(1116-2 C): 호텔 / 성도님 댁 상태 · 옛 값 옮겨 읽기 · b12 · 숙소 쓰는 사람(동행 있을 때만) · 댁은 취소 기한 없음 · 알약 끌어 순서(optReorder)
 //  ㊲ 특별예배(1116-2 D): 부산 일정 이름 · 더한 예배(날짜 · 때 · 이름 · 인도) · 범위 밖 버림 · 날짜순 · 인도 알약 · 성도 인도자 겹침 · 두 주 연속 빼기 ·
-//     주일 광고 · 상영은 주일에 머무는 일정만 · 교역자 인도 날 저절로 머무는 날 · 내 일정 · 내보내기 · b13 · 교역자는 못 씀 · 화면 용어
+//     주일 광고 · 상영은 주일에 머무는 일정만 · 교역자 인도 날 저절로 머무는 날 · 내 일정 · b13 · 교역자는 못 씀 · 화면 용어
 //  ㊴ 이번 주 표(C) 분당 판 축 바꿈(1117-G): 줄 = 설교 · 헌금 · 인도, 칸 = 예배(부산 띠와 같은 결)
-//  ㊳ 분당 특별예배(1116-2 E): specs 한 줄 · 자리 '날짜|xk|역할' · 그 날 정해진 예배 쉼 · 부산 겹침 · 내 일정 · 시트 내보내기 · 지우면 자리도 · b14 · 화면
+//  ㊳ 분당 특별예배(1116-2 E): specs 한 줄 · 자리 '날짜|xk|역할' · 그 날 정해진 예배 쉼 · 부산 겹침 · 내 일정 · 지우면 자리도 · b14 · 화면
 //  ㊵ 숙소 금액 · 취소 기한은 HB 전용(1117-Z 1): 교역자 화면 책에서 걷어 냄 · 교역자 칸의 값은 안 받음(이미 든 값은 그대로) · 교역자는 못 고침 · HB 화면은 그대로
 //  (87)~(90) 내 자리 변경 알림(1128 F1): 바뀐 것 고르기(내 자리 · 내 부산 일정 · 남의 것 · 지난 날 안 셈) · 되돌림 · 기다리는 줄 · 글 · 앱 쓰기 자리
 //  (60) 구글 자료 계정에 두기(1121-G G2): 지문(칸 차례 무관) · 다듬기 · 올릴지(같음 · 비면 · 절반 넘게 줄면 멈춤 · 그래도) · 고른 파일 · 한 시간
@@ -64,7 +63,7 @@
 //  ㊼ 부산 광고 판(1117-Z 4): 전달용 텍스트 — 고친 글은 책 adtx(공통) · ↻ = 지우기 표지 · 교역자 칸 tx → absorb(상영 고르는 사람만) · b16 · 아래 줄 · 날짜 칸 한 줄
 //  ㊽ 숙소 목록 손잡이 · '더 보기' 줄(1117-Z 5): optReorder 가 OPT_MORE 를 받아 more 표시 · b17 · 달력표 꺾쇠 · 부산 목록 줄(날짜 아래 이름 · 인도 알약 · 빨간 특이사항 · 오른쪽 숙소)
 //  ㊾ 메모 중요 · 일반(1117-Z 5b): hot = 빨강(목록 · 표) · note = 판 안만 · b18 · 부산 요약 특이사항 칸 · 분당 주일 꺾쇠 · 꺾쇠 삼등분 자리
-//  (1201-3) 부산 불가한 날(1130 ⑨-2): 열림 · 마감 · 대상 달 · 다듬기 · 교역자 칸 → absorb · 상태 셋 · 빨강 · 자동 배열 피함 · 고르기 판 · 알림 때 · 아직인 분만 · 화면 자리 · 규칙
+//  (1201-3) 부산 불가한 날(1130 ⑨-2): 열림 · 마감 · 대상 달 · 다듬기 · 교역자 칸 → absorb · 상태 셋 · 빨강 · 고르기 판 · 알림 때 · 아직인 분만 · 화면 자리 · 규칙
 //  ⑧ 저장 자리: rota/{uid} 한 장 · users · cellbook 는 안 건드림 · block7.my 로 열리면 sweeter.my 로 넘김
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const { makeScorer } = require('./_load');
@@ -78,10 +77,10 @@ vm.createContext(ctx);
 vm.runInContext(m[1] + `
 this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, monthSundays, addMonths, svcDate, slotId, visitId, markId,
   normBook, mergeBook, sameBook, pickBook, isEmptyBook, put, drop, live, weekPlan, groupRole, whoText, stayState, slotLabel,
-  stayPeriod, dayS, stayWhole, visitLeads, normLead, leadOf, leadIs, leadOpen, leadDate, LEAD_SVC, myAhead, myWeeks, tripChecks, normUi, homeTo, nameSpans, HOMES, dayGap, stayDates, busyOn, conflicts, conflictText, levelMap, wkeysOf, sameWkeys, worshipOn, worshipClash, pickNote, countRole, setSlot, weekVisits, defaultDays, canDo, friKey, roleSvcsUI, friNoOpen, svcShortUI, FRI4K, normPerson, pickDoc, importBook, personIdFor, svcShown, sortDays, dayChoices, weekLabel, propose, applyProposal, weekTags, myItems, dayItems, visitSun, weekFriName, weekStays, nearCls, busanOn, optList, optAdd, optMove, optEdit, optMerge, optId, ensureOpts, strayStays, autoNights, teamOf, normStaff, absorb, staffPatch, staffMerge, personByEmail, staffEdits, canOn, awayOn, pinOn, chores, copyVisit, sheetTSV, personStats, friName, isLastFri, preachFold, textToPerson, countTextFor, dayLines, weekdayRows, bookingPrompt, normBooking, parseBookings, bookingNights, bookingVisit, bookingSeen, bookingToDraft, bookingLine, normStay, MAIL_Q, htmlText, mailClean, mailPrompt, mailBookings, mailRows, mailSlot, normAds, adsText, adsRep, adsRich, adsLinkLabel, adsByDay, ADS_NOGROUP, showId, normShow, showOf, bsWarnSun, leadCell, leadsAt, leadLine, tsvOf, csvOf, sheetRows, exportRows, itemLabel, mineRange,
+  stayPeriod, dayS, stayWhole, visitLeads, normLead, leadOf, leadIs, leadOpen, leadDate, LEAD_SVC, myAhead, myWeeks, tripChecks, normUi, homeTo, nameSpans, HOMES, dayGap, stayDates, busyOn, conflicts, conflictText, levelMap, wkeysOf, sameWkeys, worshipOn, worshipClash, pickNote, countRole, setSlot, weekVisits, defaultDays, canDo, friKey, roleSvcsUI, friNoOpen, svcShortUI, FRI4K, normPerson, pickDoc, importBook, personIdFor, svcShown, sortDays, dayChoices, weekLabel, weekTags, myItems, dayItems, visitSun, weekFriName, weekStays, nearCls, busanOn, optList, optAdd, optMove, optEdit, optMerge, optId, ensureOpts, strayStays, autoNights, teamOf, normStaff, absorb, staffPatch, staffMerge, personByEmail, staffEdits, canOn, awayOn, pinOn, chores, copyVisit, personStats, friName, isLastFri, preachFold, textToPerson, countTextFor, dayLines, weekdayRows, bookingPrompt, normBooking, parseBookings, bookingNights, bookingVisit, bookingSeen, bookingToDraft, bookingLine, normStay, MAIL_Q, htmlText, mailClean, mailPrompt, mailBookings, mailRows, mailSlot, normAds, adsText, adsRep, adsRich, adsLinkLabel, adsByDay, ADS_NOGROUP, showId, normShow, showOf, bsWarnSun,
   normVisit, normMeet, MEET_K, MEET_G, meetText, mateText, mateLink, linkMates, colTarget, STAFF_COLS, OLD_FIELDS, WRITE_FIELD,
   STAY_ST, stayStOf, stayStName, STAY_FOR, stayForAsk, stayHotel, optReorder, OPT_MORE, normOpt, optList, optId,
-  normEvs, evFixDays, evDates, vSun, titleGuess, evNameChips, evLine, TITLE_CHIPS,
+  normEvs, evFixDays, evDates, vSun, titleGuess, evNameChips, TITLE_CHIPS,
   normSpec, specOf, specsIn, restOn, slotLabelB, dropSpec, nextSpecK, specId, isSpec,
   STAY_PRIV, STAY_HB, stayPub, stayShow, stayKeep, hidePriv, visitPics,
   adtxId, normAdtx, adtxOf, adtxPick, adtxClean, ADTX_MAX,
@@ -346,39 +345,6 @@ const edited = J(v1); A.put(edited, 'visits', Object.assign({}, edited.visits.fi
 sc.eq('⑯ 앱에서 고친 방문은 2판이 덮지 않는다', A.importBook(edited, imp2, 'u').book.visits.find(v => v.id === 'v|2026-11-15').mates[0].n, 'HB 가 고침');
 sc.eq('⑯ 모르는 판(4)은 안 받는다', A.importBook(hb, Object.assign(J(imp), { v: 4 }), 'u'), null);
 
-// ⑰ 자동 배열 제안 — 2026년 11월 (주일 11/1 · 8 · 15 · 22 · 29), 지어낸 이름
-const ab = A.normBook(null);
-const P4 = ['가가', '나나', '다다', '라라', '마마'];
-P4.forEach((n, i) => A.put(ab, 'people', { id: 'q' + i, name: n, roles: ['preach', 'offer', 'lead', 'busan'] }, 'u', 1));
-A.put(ab, 'people', { id: 'qL', name: '바바', kind: 'lay', roles: ['lead'] }, 'u', 1);
-A.put(ab, 'visits', { id: 'v|2026-10-25', who: ['q0'] }, 'u', 1);          // 가가: 바로 앞 주에 다녀옴
-A.put(ab, 'visits', { id: 'v|2026-10-04', who: ['q1'] }, 'u', 1);          // 나나: 오래전
-A.put(ab, 'visits', { id: 'v|2026-11-15', who: ['q3'] }, 'u', 1);          // 11/15 은 이미 정함
-A.put(ab, 'visits', { id: 'v|2026-11-22', who: ['q2'] }, 'u', 1); A.drop(ab, 'visits', 'v|2026-11-22', 'u', 2);   // 11/22 은 사람이 비움
-A.put(ab, 'slots', { id: '2026-11-01|sun1|offer', who: ['q4'] }, 'u', 1);  // 마마: 11/1 분당 헌금 → 11/1 부산 못 감
-A.put(ab, 'slots', { id: '2026-11-08|sun2|lead', who: ['q2'], lock: true }, 'u', 1);
-const pr = A.propose(ab, '2026-11');
-const vby = Object.fromEntries(pr.visits.map(v => [v.date, v.pid]));
-sc.eq('⑰ 부산 제안은 비어 있는 주일만 (11/15 정함 · 11/22 사람이 비움은 건너뜀)', Object.keys(vby), ['2026-11-01', '2026-11-08', '2026-11-29']);
-sc.eq('⑰ 11/1: 바로 앞 주 다녀온 가가 · 분당 자리 있는 마마는 빼고, 기록 없는 분(다다) → 그다음 나나', [vby['2026-11-01'] !== 'q0' && vby['2026-11-01'] !== 'q4', vby['2026-11-01']], [true, 'q2']);
-sc.eq('⑰ 성도 인도자는 부산 제안에 안 들어감', pr.visits.some(v => v.pid === 'qL' || (v.alts || []).includes('qL')), false);
-sc.eq('⑰ 앞 주일 제안도 셈에 넣어 같은 분이 연달아 나오지 않음', new Set(Object.values(vby)).size, 3);
-sc.eq('⑰ 이유 글', typeof pr.visits[0].why === 'string' && pr.visits[0].why.length > 0, true);
-const sl = Object.fromEntries(pr.slots.map(s => [s.id, s.pid]));
-sc.eq('⑰ 이미 적힌 칸 · 잠근 칸은 제안하지 않음', ['2026-11-01|sun1|offer', '2026-11-08|sun2|lead'].some(id => id in sl), false);
-sc.eq('⑰ 주일 설교는 제안하지 않음', Object.keys(sl).some(id => id.includes('|preach') && /sun|ll/.test(id.split('|')[1])), false);
-sc.eq('⑰ 주일 헌금: 1 · 3부 같은 분, 2부 · LL 같은 분, 두 무리는 다른 분 (11/8)', (k => [sl[k + 'sun1|offer'] === sl[k + 'sun3|offer'], sl[k + 'sun2|offer'] === sl[k + 'll|offer'], sl[k + 'sun1|offer'] !== sl[k + 'sun2|offer']])('2026-11-08|'), [true, true, true]);
-sc.eq('⑰ 11/1 은 1부가 이미 마마 → 3부만 채우고, 2부 · LL 은 마마가 아닌 분', [!!sl['2026-11-01|sun3|offer'], sl['2026-11-01|sun2|offer'] !== 'q4'], [true, true]);
-sc.eq('⑰ 2부 · LL 인도는 서로 다른 분 (잠근 2부 인도 다다와도 다름, 11/8)', sl['2026-11-08|ll|lead'] !== 'q2', true);
-sc.eq('⑰ 성도 인도자도 인도 후보', Object.entries(sl).some(([k, v]) => k.endsWith('|lead') && v === 'qL'), true);
-sc.eq('⑰ 금요 · 수요 설교와 헌금은 다른 분', pr.slots.filter(s => /fri|wed/.test(s.id)).every(s => { const [d, sv, r] = s.id.split('|'); const o = sl[d + '|' + sv + '|' + (r === 'preach' ? 'offer' : 'preach')]; return !o || o !== s.pid; }), true);
-sc.eq('⑰ 제안한 부산 방문자는 그 주 분당 자리에 안 들어감 (겹침 없음)', (() => { const nb = A.normBook(J(ab)); A.applyProposal(nb, pr, 'u', 9); return A.conflicts(nb, '2026-10-26', '2026-11-29', '').filter(c => c.level === 'bad').length; })(), 0);
-const ap = A.normBook(J(ab)); A.put(ap, 'slots', { id: '2026-11-08|sun1|offer', who: ['q1'] }, 'u', 5);   // 그 사이 다른 기기가 채움
-const pr2 = J(pr); pr2.slots.find(s => s.id === '2026-11-01|sun3|offer').on = false;
-const nApplied = A.applyProposal(ap, pr2, 'u', 9);
-sc.eq('⑰ 적용: 끈 줄 · 그 사이 채워진 칸은 건너뜀', [ap.slots.find(s => s.id === '2026-11-08|sun1|offer').who, ap.slots.some(s => s.id === '2026-11-01|sun3|offer'), nApplied], [['q1'], false, pr.visits.filter(v => v.pid).length + pr.slots.length - 2]);
-sc.eq('⑰ 제안은 원래 책을 바꾸지 않는다', A.live(ab.visits).length, 3);
-
 // ⑱ 보기 틀 읽기 (지어낸 이름)
 const vb = A.normBook(null);
 A.put(vb, 'people', { id: 'a', name: '가가', roles: ['preach', 'offer', 'lead', 'busan'] }, 'u', 1);
@@ -407,10 +373,6 @@ const rc = A.conflicts(rb, '2026-11-16', '2026-12-06', '');
 sc.eq('⑲ 부재인 날 자리 = 빨강, 고정 조건 주의 부산 = 노랑', rc.filter(c => c.kind === 'away' || c.kind === 'pin').map(c => [c.level, c.kind, c.date]), [['bad', 'away', '2026-11-22'], ['warn', 'pin', '2026-12-06']]);
 sc.eq('⑲ 글', rc.filter(c => c.kind === 'away' || c.kind === 'pin').map(c => A.conflictText(rb, c)), ['가가 — 11/22 부재(수술)인데 분당 1부 헌금인도', '가가 — 성찬주 주에는 분당에 있어야 하는데 부산 일정 (12/6)']);
 sc.eq('⑲ 고르기 판: 부재가 먼저 보인다', A.pickNote(rb, 'a', '2026-11-21', 'offer'), { level: 'bad', text: '부재 · 수술' });
-const rp = A.propose(A.normBook(Object.assign(J(rb), { visits: [] , slots: [] })), '2026-11');
-sc.eq('⑲ 자동 배열: 부재인 주(11/22) 부산 · 그 날 분당 자리에 가가를 넣지 않는다', [rp.visits.find(v => v.date === '2026-11-22').pid !== 'a', rp.slots.filter(x => x.id.startsWith('2026-11-22') && x.pid === 'a').length], [true, 0]);
-const rp2 = A.propose(A.normBook(Object.assign(J(rb), { visits: [], slots: [] })), '2026-12');
-sc.eq('⑲ 자동 배열: 성찬주(12/6)에 분당 고정인 가가는 부산 후보에서 빠진다', rp2.visits.find(v => v.date === '2026-12-06').pid !== 'a', true);
 const cb2 = A.normBook({ visits: [
   { id: 'v|2026-11-22', stay: [] }, { id: 'v|2026-11-29', stay: [{ status: 'done', name: '호텔 가', cancelBy: '2026-11-16', cancelAt: '18:00' }] },
   { id: 'v|2026-12-27', stay: [] }, { id: 'v|2026-11-08', stay: [] }] });
@@ -425,9 +387,6 @@ A.put(tb, 'people', { id: 'a', name: '가가', roles: [] }, 'u', 1); A.put(tb, '
 for (const sv of ['sun1', 'sun2', 'sun3', 'll']) A.put(tb, 'slots', { id: '2026-11-01|' + sv + '|preach', txt: '담임목사님' }, 'u', 1);
 A.put(tb, 'slots', { id: '2026-11-01|sun1|offer', who: ['a'] }, 'u', 1); A.put(tb, 'slots', { id: '2026-11-01|sun2|lead', who: ['b'] }, 'u', 1);
 A.put(tb, 'visits', { id: 'v|2026-11-01', who: ['b'] }, 'u', 1); A.put(tb, 'slots', { id: '2026-11-06|fri|preach', who: ['a', 'b'] }, 'u', 1);
-const tsv = A.sheetTSV(tb, '2026-11').split('\n');
-sc.eq('⑲ 내보내기: 머리 · 첫 주 설교 줄(인도 · 부산 포함) · 헌금 줄', [tsv[1].split('\t').length, tsv[2], tsv[3]], [11, '11/1\t설교\t담임목사님\t담임목사님\t담임목사님\t담임목사님\t나나\t\t나나\t\t', '\t헌금인도\t가가\t\t\t\t\t\t\t\t']);
-sc.eq('⑲ 내보내기: 금요 표 (여럿은 · 로, 부산 금요 이름)', tsv.find(r => r.startsWith('11/6\t')), '11/6\t가가 · 나나\t\t\tAWAKE\t');
 const ps1 = A.personStats(Object.assign(A.normBook(J(rb)), {}), 'a', '2026-11-14');
 sc.eq('⑲ 사람 한눈에: 다가오는 자리 · 앞으로의 부재', [ps1.next.map(r => r.date), ps1.away.length], [['2026-11-22', '2026-12-05'], 2]);
 
@@ -601,19 +560,9 @@ sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘�
     ['가가', '나나', '다다'].forEach((n, i) => A.put(b, 'people', { id: 'c' + i, name: n, roles: ['preach', 'offer', 'lead', 'busan'] }, 'u', 1));
     A.put(b, 'visits', { id: 'v|2026-10-04', who: ['c0'] }, 'u', 1); A.put(b, 'visits', { id: 'v|2026-10-11', who: ['c1'] }, 'u', 1); A.put(b, 'visits', { id: 'v|2026-10-18', who: ['c2'] }, 'u', 1);
     return b; };
-  const b0 = mk(), p0 = A.propose(b0, '2026-11'), v0 = p0.visits.find(v => v.date === '2026-11-01');
-  sc.eq('㉔ (기준) 가능 일정이 없으면 가장 오래 안 간 분(가가)', v0.pid, 'c0');
   const b1 = mk(); A.put(b1, 'people', Object.assign({}, b1.people.find(p => p.id === 'c1'), { can: [{ from: '2026-10-31', to: '2026-11-01', note: '이 주 좋아요' }] }), 'u', 2);
-  const p1 = A.propose(b1, '2026-11'), v1 = p1.visits.find(v => v.date === '2026-11-01');
-  sc.eq('㉔ 그 주 가능 일정을 적은 분(나나)이 먼저 · 이유 글에 표시', [v1.pid, /가능 일정 적음/.test(v1.why)], ['c1', true]);
   sc.eq('㉔ 고르기 판에 \'가능 일정 · 까닭\'(초록)', [A.canOn(b1, 'c1', '2026-11-01').note, (A.pickNote(b1, 'c1', '2026-11-01', 'offer', ['sun1']) || {}).level, (A.pickNote(b1, 'c1', '2026-11-01', 'offer', ['sun1']) || {}).text], ['이 주 좋아요', 'ok', '가능 일정 · 이 주 좋아요']);
   sc.eq('㉔ 부재가 가능 일정보다 먼저(같은 날이면 빨강)', (() => { const b = mk(); A.put(b, 'people', Object.assign({}, b.people.find(p => p.id === 'c1'), { can: [{ from: '2026-11-01' }], away: [{ from: '2026-11-01' }] }), 'u', 2); return A.pickNote(b, 'c1', '2026-11-01', 'offer', ['sun1']).level; })(), 'bad');
-  const b2 = mk(); A.put(b2, 'visits', { id: 'v|2026-10-25', who: ['c1'] }, 'u', 1);
-  A.put(b2, 'people', Object.assign({}, b2.people.find(p => p.id === 'c1'), { can: [{ from: '2026-11-01' }] }), 'u', 2);
-  sc.eq('㉔ 바로 앞 주에 다녀왔으면 가능 일정이 있어도 두 주 연속은 피한다', A.propose(b2, '2026-11').visits.find(v => v.date === '2026-11-01').pid !== 'c1', true);
-  const b3 = mk(); A.put(b3, 'people', Object.assign({}, b3.people.find(p => p.id === 'c2'), { can: [{ from: '2026-11-04' }] }), 'u', 2);
-  const s3 = Object.fromEntries(A.propose(b3, '2026-11').slots.map(s => [s.id, s.pid]));
-  sc.eq('㉔ 분당 자리도 그 날 가능 일정을 적은 분이 먼저(11/4 수요 설교)', s3['2026-11-04|wed|preach'], 'c2');
 }
 
 // ㉕ 내 일정 (R8b) — 지어낸 이름. 오늘 = 2026-11-15(주일)
@@ -750,9 +699,6 @@ sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘�
     [['fri:ENCOUNTER 인도', 'sun:주일예배 인도', 'll:LL 인도'], ['lay:주일예배 · 오세움'], ['lay:주일예배 · 성도 인도자'], 0]);
   sc.eq('㉘ 금요일에 머물지 않으면 교역자 금요 인도는 없다 · 주일에 머물지 않으면 교역자 주일 · LL 도 없다',
     [A.visitLeads(nb, NV({ days: '토일', fri: true })).length, A.visitLeads(nb, A.normBook({ visits: [{ id: 'v|2026-11-18', days: '수', sunLead: 'staff', ll: true, at: 1 }] }).visits[0]).length], [0, 0]);
-  const pb = A.normBook({ people: [{ id: 'a', name: '가', roles: ['busan'] }], visits: [] });
-  const pp = A.propose(pb, '2026-11'), pw = A.applyProposal(J(pb), pp, 'u', 5);
-  sc.eq('㉘ 자동 배열 제안 · 적용도 인도를 비워 둔다(머무는 날은 금토일 그대로)', [pp.visits.some(v => v.fri || v.lead), A.live(pb.visits).concat(A.live((pw && pw.book || pb).visits)).some(v => v.lead), pp.visits.filter(v => v.days === '금토일').length > 0], [false, false, true]);
   sc.eq('㉘ 새 방문을 만들 때 인도는 비움', /put\(S\.book, 'visits', Object\.assign\(\{ id, who: \[\], days: [^}]*'' \}, tt \? \{ title: tt \} : \{\}\), byNow\(\)/.test(HTML), true);
 }
 
@@ -928,7 +874,7 @@ sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘�
   sc.eq('㉛ 광고를 새로 읽어 경고가 바뀌면 뒤 화면도 다시 그린다', /if \(bsWarn\(\) !== w0 && !editing\(\)\) render\(\);/.test(HTML), true);
 }
 
-// ㉜ 인도 싣기 · 내보내기 새 판 (R12 B, HB 11/16) — 지어낸 이름
+// ㉜ 인도 싣기 (R12 B, HB 11/16) — 지어낸 이름 · 내보내기는 1225-C 에서 없앰
 {
   const b = A.normBook(null);
   A.put(b, 'people', { id: 'a', name: '가가', roles: ['busan', 'preach'] }, 'u', 1); A.put(b, 'people', { id: 'b', name: '나나', roles: ['busan'] }, 'u', 1);
@@ -937,40 +883,10 @@ sc.eq('⑧ 페이지는 옆으로 움직이지 않는다 (아이폰 왼쪽 잘�
   A.put(b, 'visits', { id: 'v|2026-11-08', who: ['a'], days: '금토일', lead: { fri: { m: 'staff' }, sun: { m: 'lay', p: 'l' }, ll: { m: 'relay' } }, stay: [{ name: '호텔 가', status: 'done', cost: 90000, cancelBy: '2026-11-05' }], staff: '스텝' }, 'u', 1);
   A.put(b, 'visits', { id: 'v|2026-11-22', who: ['b'], days: '토일', lead: { fri: { m: 'staff' }, sun: { m: 'staff' } } }, 'u', 1);
   A.put(b, 'slots', { id: '2026-11-08|sun1|preach', who: ['a'] }, 'u', 1);
-  const v8 = b.visits.find(v => v.id === 'v|2026-11-08'), v22 = b.visits.find(v => v.id === 'v|2026-11-22');
-  sc.eq('㉜ 칸 글: 교역자 = \'교역자\' · 성도 = 그분 이름 · 중계 = \'중계\' · 안 머무는 교역자 인도 · 비움 = 빈칸',
-    [A.leadCell(b, v8, 'fri'), A.leadCell(b, v8, 'sun'), A.leadCell(b, v8, 'll'), A.leadCell(b, v22, 'fri'), A.leadCell(b, v22, 'sun'), A.leadCell(b, v22, 'll')], ['교역자', '라라', '중계', '', '교역자', '']);
-  sc.eq('㉜ 그 날의 인도(금요는 금요일 날짜로) · 한 줄 글', [A.leadsAt(b, '2026-11-06', 'fri'), A.leadsAt(b, '2026-11-08', 'sun'), A.leadsAt(b, '2026-11-08', 'll'), A.leadsAt(b, '2026-11-15', 'sun'), A.leadLine(b, v8)],
-    ['교역자', '라라', '중계', '', 'AWAKE 인도, 주일예배 · 라라, LL 중계']);
-  const all = A.exportRows(b, 'all', '2026-11', { today: '2026-11-01' });
-  sc.eq('㉜ 이번달 전체 = 시트 모양 그대로(sheetTSV 와 같은 글) + 끝에 부산 주일 · LL 인도 · 금요 인도 열', [A.tsvOf(all) === A.sheetTSV(b, '2026-11'), all[1].slice(-3), all.find(r => r[0] === '11/8' && r[1] === '설교').slice(-3), all.find(r => r[0] === '11/6').slice(-2)],
-    [true, ['부산 교역자', '부산 주일 인도', '부산 LL 인도'], ['가가', '라라', '중계'], ['AWAKE', '교역자']]);
-  sc.eq('㉜ 예배별 = 제목 줄 없이 같은 표 · 화면에서 편 \'한 주 더\' 도 싣는다', [A.exportRows(b, 'sheet', '2026-11', {})[0][0], A.exportRows(b, 'sheet', '2026-11', { ext: { fri: { b: 1, a: 0 } } }).find(r => r[0] === '10/30') ? 1 : 0], ['주일', 1]);
-  const gr = A.exportRows(b, 'grid', '2026-11', {});
-  sc.eq('㉜ 주간형 = 줄이 자리, 칸이 주 · 맨 아래 부산 · 금요 · 주일 · LL 인도', [gr[0].length, gr.find(r => r[0] === '1부 설교')[2], gr.slice(-4).map(r => [r[0], r[2], r[3]])],
-    [6, '가가', [['부산', '가가', ''], ['부산 금요 인도', '', ''], ['부산 주일 인도', '라라', ''], ['부산 LL 인도', '중계', '']]]);
-  sc.eq('㉜ 주간형 금요 인도는 그 주 금요일(11/1 주의 금요일 11/6 = 11/8 방문의 AWAKE)', gr.find(r => r[0] === '부산 금요 인도')[1], '교역자');
-  const bs = A.exportRows(b, 'busan', '2026-11', {});
-  sc.eq('㉜ 부산 요약: 머리 · 금요 · 주일 · LL 인도 칸 · 숙소 · 금액(숫자) · 취소 기한 · 동행',
-    [bs[0].slice(0, 13), bs[1].slice(0, 13), bs[2].slice(4, 8)], [['날짜', '요일', '교역자', '머무는 날', '금요예배', '금요 인도', '주일 인도', 'LL 인도', '숙소', '금액', '취소 기한', '동행', '모임'],
-      ['11/8', '주일', '가가', '금토일', 'AWAKE', '교역자', '라라', '중계', '호텔 가', 90000, '11/5(목)', '스텝', ''], ['ENCOUNTER', '', '교역자', '']]);
-  const mine = A.exportRows(b, 'mine', '2026-11', { today: '2026-11-01', pid: 'a' });
-  sc.eq('㉜ 내 일정(목록): 이름 머리 · 날짜순 · 부산 줄에 인도 한 줄', [mine[0][0], mine[1], mine.slice(2).map(r => [r[0], r[2], r[3], r[4]])],
-    ['가가 님의 일정 · 11/1 ~ 12/26', ['날짜', '요일', '갈래', '맡은 일', '부산 인도'], [['11/6~11/8', '부산', '금토일 · 호텔 가', 'AWAKE 인도, 주일예배 · 라라, LL 중계'], ['11/8', '주일', '1부 설교', '']]]);
-  const mg = A.exportRows(b, 'mine', '2026-11', { today: '2026-11-01', pid: 'a', grid: true });
-  sc.eq('㉜ 내 일정(8주 표): 한 줄이 한 주 · 부산 칸 · 부산 인도 칸', [mg[1], mg.length, mg[2].slice(4)], [['주', '주일', '수', '금', '부산', '부산 인도'], 10, ['11/6~11/8 금토일', 'AWAKE 인도, 주일예배 · 라라, LL 중계']]);
   sc.eq('㉜ 성도 인도자의 내 일정: 부산 방문에 들지 않아도 그 예배 날에 부산 "주일예배 인도" 한 줄(내 이름은 빼고 · 인도 갈래로 셈)',
-    [A.myItems(b, 'l', '2026-11-01', '2026-11-30').map(r => [r.kind, r.date, A.itemLabel(r)]), A.myAhead(b, 'l', '2026-11-01', 8).tally.lead, A.myWeeks(b, 'l', '2026-11-08', 1)[0].bl.length,
-      A.exportRows(b, 'mine', '2026-11', { today: '2026-11-01', pid: 'l' })[2].slice(2, 4)], [[['blead', '2026-11-08', '주일예배 인도']], 1, 1, ['부산', '주일예배 인도']]);
-  sc.eq('㉜ 사람 × 주 · 월 달력(부산이면 인도도) · 모르는 보기 · 고를 사람 없음',
-    [A.exportRows(b, 'matrix', '2026-11', {}).find(r => r[0] === '가가').slice(1, 3), A.exportRows(b, 'cal', '2026-11', { calf: 'busan' })[3][0], A.exportRows(b, 'cal', '2026-11', { calf: 'busan' })[2][0], A.exportRows(b, 'x', '2026-11', {}), A.exportRows(b, 'mine', '2026-11', { pid: 'zz' })],
-    [['', '설 부'], '8일 가가 · 주일예배 · 라라 · LL 중계', '1일', [], [['사람을 골라 주세요']]]);
-  sc.eq('㉜ CSV: 쉼표 · 따옴표는 감싸고 줄바꿈 · 탭은 빈칸 · TSV 는 탭', [A.csvOf([['a,b', 'c"d', 'e\nf'], [1]]), A.tsvOf([['a\tb', 2]])], ['"a,b","c""d",e f\r\n1', 'a b\t2']);
+    [A.myItems(b, 'l', '2026-11-01', '2026-11-30').map(r => [r.kind, r.date, r.text]), A.myAhead(b, 'l', '2026-11-01', 8).tally.lead, A.myWeeks(b, 'l', '2026-11-08', 1)[0].bl.length], [[['blead', '2026-11-08', '주일예배 인도']], 1, 1]);
   sc.eq('㉜ 자료 모양은 그대로 — 쓰는 칸 b10 (1116-2 B 에서 b11 · C 에서 b12 로 — ㉞ ㉟)', /OLD_FIELDS = \[[^\]]*'b10', 'b11', 'b12', 'b13', 'b14', 'b15', 'b16', 'b17'\], WRITE_FIELD = 'b18'/.test(HTML), true);
   // 화면 자리
-  sc.eq('㉜ 내보내기 판: 보기 고르기(지금 보던 보기) · 이번달 전체(누르면 고르기가 흐려짐) · 복사 · CSV 오른쪽 · exportRows 한 곳에서',
-    [/openPane\(\{ kind: 'exp', v: viewOk\(PREF\.mview\) \? PREF\.mview : 'sheet', all: false \}\)/.test(HTML), /<select class="inp expsel\$\{all \? ' dim' : ''\}" id="exp-view"/.test(HTML) && /if \(t\.id === 'exp-view'\) \{ S\.pane\.v = t\.value; S\.pane\.all = false;/.test(HTML), /data-act="expall" aria-pressed="\$\{all\}"/.test(HTML) && /if \(a === 'expall'\) return paneGrow\(\(\) => \{ S\.pane\.all = !S\.pane\.all;/.test(HTML),
-      /<span class="spacer"><\/span><button class="btn" data-act="expcopy">복사<\/button><button class="btn ghost" data-act="expcsv">CSV<\/button>/.test(HTML), (HTML.match(/exportRows\(S\.book/g) || []).length], [true, true, true, true, 1]);
   sc.eq('㉜ 주차별: 금요 영역 첫 줄에 금요예배 이름(머리줄 아님) · 마지막 금요일은 WORSHIP NIGHT · 넷째 금요일이 마지막이 아니면 비움',
     [/svc === 'fri' && role === 'preach' \? `<tr\$\{sep\}><td class="rl h-fri">금요예배<\/td>/.test(HTML), /weekFriName\(p\.sun\) \? weekFriName\(p\.sun\) \+ \(friPray\(p\.fri\) \? ' 기도회' : ''\) : \(isLastFri\(p\.fri\) \? 'WORSHIP NIGHT' : ''\)/.test(HTML), /\$\{weekLabel\(p\.sun\)\}\$\{p\.mark/.test(HTML), ['2026-11-27', '2026-11-20', '2026-11-06', '2026-11-13'].map(d => A.isLastFri(d))], [true, true, true, [true, false, false, false]]);
   sc.eq('㉜ 화면: 부산 요약 \'예배 인도\' 칸 · 내 일정 부산 줄 · 8주 표 부산 칸 · 부산 준비 카드에 인도 알약',
@@ -1029,7 +945,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     A.mateText(A.normBook({ people: [{ id: 'pl', name: '오새이름', kind: 'lay' }] }), NV({ mates: [{ n: '오세움', p: 'pl' }, { n: '가족' }, { n: '지운', p: 'pzz' }] })), '오새이름 · 가족 · 지운');
   sc.eq('㉞ 모임 글', [A.meetText({ k: 'dept', g: '청년셀', memo: '저녁' }), A.meetText({ k: 'dept', g: '기타', memo: '여전도회' }), A.meetText({ k: 'dept' }), A.meetText({ k: 'new', who: '라새가', n: 2 }), A.meetText({ k: 'bapt', n: 3 }), A.meetText(null)],
     ['청년셀 · 저녁', '기타 · 여전도회', '부서모임', '새가족교육 2차 · 라새가', '침례교육 3차', '']);
-  // 겹침 · 복사 · 내보내기가 새 칸을 본다
+  // 겹침 · 복사가 새 칸을 본다
   const cb = A.normBook({ visits: [{ id: 'v|2026-11-22', who: [], days: '토일', at: 1 }], marks: [{ id: 'm|2026-11-22', tags: ['극동방송'], at: 1 }] });
   sc.eq('㉞ 극동방송 주: 동행이 비면 노랑 · 동행을 넣으면 풀림', [A.conflicts(cb, '2026-11-16', '2026-11-22', '').some(c => c.kind === 'staff'),
     (() => { const b = J(cb); A.put(b, 'visits', Object.assign({}, b.visits[0], { mates: [{ n: '가스텝' }] }), 'u', 2); return A.conflicts(b, '2026-11-16', '2026-11-22', '').some(c => c.kind === 'staff'); })()], [true, false]);
@@ -1085,10 +1001,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㉞ 숙소가 없으면 새 숙소 판 · 기한이 없으면 첫 숙소(환불 불가 먼저)', [J(A.colTarget(NV({}), 'cost')), J(A.colTarget(NV({ stay: [{ name: '가' }, { name: '나', nofree: true }] }), 'cancel')), J(A.colTarget(NV({ stay: [{ kind: 'home', name: '댁' }] }), 'cost')), A.colTarget(sv, 'xx')],
     [{ sec: 'stay', i: -1, focus: 'cost' }, { sec: 'stay', i: 1, focus: 'cancel' }, { sec: 'stay', i: 0, focus: 'cost' }, null]);
   sc.eq('㉞ 교역자가 자기 방문에서 바로 고칠 수 있는 칸 = 숙소 · 모임 · 교통(알림 판 줄 — 1117-Z 2c) (금액 · 취소 기한은 HB 전용 — 1117-Z 1)', A.STAFF_COLS, ['stay', 'meet', 'travel']);
-  // 내보내기 · 화면
-  const eb = A.normBook({ people: [{ id: 'pa', name: '가교역', roles: ['busan'] }, { id: 'pl', name: '오세움', kind: 'lay' }], visits: [{ id: 'v|2026-11-22', who: ['pa'], days: '토일', mates: [{ n: '옛이름', p: 'pl' }, { n: '가족' }], meet: { k: 'new', who: '라새가', n: 2 }, at: 1 }] });
-  const ex = A.exportRows(eb, 'busan', '2026-11', {});
-  sc.eq('㉞ 부산 요약 내보내기: 끝에 동행(이은 분은 지금 이름) · 모임', [ex[0].slice(11, 13), ex[1].slice(11, 13)], [['동행', '모임'], ['오세움 · 가족', '새가족교육 2차 · 라새가']]);
+  // 화면
   sc.eq('㉞ 표: 열 아홉(동행 · 모임 따로) · 칸마다 누르면 그 판(data-vcol) · 숙소는 숙소마다',
     [/<th class="h-bs">동행<\/th><th class="h-bs">모임<\/th><\/tr>/.test(HTML), ['who', 'days', 'lead', 'stay', 'cost', 'cancel', 'mate', 'meet'].every(c => HTML.includes(`cb_(v, '${c}'`)) && HTML.includes('data-vcol="${col}"'), /data-vcol="stay" data-i="\$\{v\.stay\.indexOf\(x\)\}"/.test(HTML)], [true, true, true]);
   sc.eq('㉞ 누른 칸으로 열기 · 교역자는 자기 방문의 숙소 · 금액 · 취소 기한 · 모임만', [/if \(d\.visit\) return openVisitCol\(d\.visit, d\.vcol, d\.i\);/.test(HTML), /STAFF_COLS\.includes\(col\) && myVisit\(v\)/.test(HTML)], [true, true]);
@@ -1216,15 +1129,9 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㊲ 나나(성도 인도자) 내 일정: 일정에 들지 않아도 12/25 성탄 예배 인도 한 줄', ni.map(r => [r.date, r.text]), [['2026-12-25', '금 10:30 성탄 예배 인도']]);
   const tc = A.tripChecks(SB, sv, 'pa');
   sc.eq('㊲ 가가 부산 준비: 예배 줄(알림만 — 셈에 안 넣음)', [tc.items.filter(x => x.key === 'ev').map(x => [x.state, x.text]), tc.total], [[['info', '목 저녁 성탄 전야 예배 인도 · 금 10:30 성탄 예배 · 나나 · 금 오후 성탄 발표회']], 4]);
-  // 내보내기 · 달력
-  const ex = A.exportRows(SB, 'busan', '2026-12', {}), r24 = ex.find(r => r[0] === '12/24');
-  sc.eq('㊲ 부산 요약 내보내기: 앞 열 차례 그대로 + 끝에 이름 · 예배', [ex[0].slice(-3), r24.slice(-2), ex.find(r => r[0] === '12/20').slice(-2)],
-    [['모임', '이름', '예배'], ['성탄', '12/24 저녁 성탄 전야 예배(교역자), 12/25 10:30 성탄 예배(나나), 12/25 오후 성탄 발표회'], ['', '']]);
-  sc.eq('㊲ 예배별 시트: 그 주 부산 교역자 칸 = \'다다 / 가가(성탄 12/24)\'', A.sheetRows(SB, '2026-12').find(r => r[0] === '12/20')[8], '다다 / 가가(성탄 12/24)');
+  // 달력
   sc.eq('㊲ 월 달력 \'부산\': 머무는 날 줄에 이름 · 그 날 더한 예배 이름', [A.dayLines(SB, '2026-12-24', 'busan').map(l => l.text), A.dayLines(SB, '2026-12-25', 'busan').map(l => l.text)],
     [['가가 · 성탄', '저녁 성탄 전야 예배 인도'], ['10:30 성탄 예배 · 나나', '오후 성탄 발표회']]);
-  const cal = A.exportRows(SB, 'cal', '2026-12', { calf: 'busan' }), c25 = cal.flat().find(x => /^25일/.test(x));
-  sc.eq('㊲ 월 달력 내보내기: 더한 예배가 두 번 나오지 않음', (c25.match(/성탄 예배/g) || []).length, 1);
   // 저장 칸 · 낡은 앱 · 교역자
   sc.eq('㊲ 쓰는 칸 b13 · b12 는 옛 칸 (title · evs 를 낡은 앱이 떨군다 — 1116-2 E 에서 b14, ㊳)', [A.OLD_FIELDS.includes('b12'), A.OLD_FIELDS.includes('b13')], [true, true]);
   const old = J(SB); old.visits.forEach(v => { delete v.title; delete v.evs; });
@@ -1270,17 +1177,10 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㊳ 맡지 않는 일이면 노랑(라라는 설교 안 맡음)', (() => { const b = A.normBook(J(XB)); A.setSlot(b, '2026-12-24|x1|preach', ['pb'], '', 'u', 5); return A.conflicts(b, '2026-12-24', '2026-12-24', '2026-12-01').some(c => c.kind === 'role' && c.pid === 'pb'); })(), true);
   // 내 일정 · 사람 × 주 · 월 달력
   const mi = A.myItems(XB, 'pa', '2026-12-20', '2026-12-31').filter(r => r.kind === 'slot');
-  sc.eq('㊳ 내 일정: 특별예배 줄은 이름과 함께 · 예배가 없는 자리(x9)는 안 보임', mi.map(r => [r.date, r.grp, A.itemLabel(r)]), [['2026-12-24', 'sp', '성탄 전야 예배 설교']]);
-  sc.eq('㊳ 내 일정(라라): 성탄 예배 헌금 · 지워진 예배(x9) 자리는 안 보임', A.myItems(XB, 'pb', '2026-12-20', '2026-12-31').filter(r => r.kind === 'slot').map(r => A.itemLabel(r)), ['성탄 예배 헌금인도']);
+  sc.eq('㊳ 내 일정: 특별예배 줄은 이름과 함께 · 예배가 없는 자리(x9)는 안 보임', mi.map(r => [r.date, r.grp, r.name, r.role]), [['2026-12-24', 'sp', '성탄 전야 예배', 'preach']]);
+  sc.eq('㊳ 내 일정(라라): 성탄 예배 헌금 · 지워진 예배(x9) 자리는 안 보임', A.myItems(XB, 'pb', '2026-12-20', '2026-12-31').filter(r => r.kind === 'slot').map(r => [r.name, r.role]), [['성탄 예배', 'offer']]);
   sc.eq('㊳ 사람 × 주: 특별예배는 한 무리 sp · 예배가 없는 자리(x9)는 안 보임', [A.weekTags(XB, 'pa', '2026-12-20').map(t => [t.t, t.svc]), A.weekTags(XB, 'pb', '2026-12-20').map(t => [t.t, t.svc])], [[['설', 'sp']], [['헌', 'sp'], ['부', 'bs']]]);
   sc.eq('㊳ 월 달력 \'설교\': 그 날 특별예배 줄(이름표 \'특별\')', A.dayLines(XB, '2026-12-24', 'preach').map(l => [l.label, l.text, l.grp]), [['특별', '가가', 'sp']]);
-  // 시트 내보내기
-  const sr = A.sheetRows(XB, '2026-12'), at = sr.findIndex(r => r[0] === '특별예배');
-  sc.eq('㊳ 예배 구성 시트: 맨 아래 특별예배 표(없는 자리는 —)', sr.slice(at), [['특별예배', '때', '예배', '설교', '헌금인도', '예배인도'], ['12/24', '저녁', '성탄 전야 예배', '가가', '', ''], ['12/25', '10:30', '성탄 예배', '', '라라', '—'], ['12/31', '', '송구영신 예배', '', '', '—']]);
-  sc.eq('㊳ 특별예배가 없는 달은 표가 없다(예전 모양 그대로)', A.sheetRows(XB, '2026-11').some(r => r[0] === '특별예배'), false);
-  // 자동 배열: 쉬는 금요일(12/25)은 채우지 않음
-  const pr = A.propose(XB, '2026-12');
-  sc.eq('㊳ 자동 배열: 특별예배로 쉬는 금요일(12/25) 칸은 제안하지 않고 다른 금요일은 그대로', [pr.slots.some(x => x.id.startsWith('2026-12-25|fri')), pr.slots.some(x => x.id.startsWith('2026-12-18|fri'))], [false, true]);
   // 지우기 · 번호
   const db = A.normBook(J(XB)); A.dropSpec(db, 'x|2026-12-24|1', 'u', 9);
   sc.eq('㊳ 지우면 예배와 그 자리들(지운 표지) · 다음 번호', [A.specOf(db, '2026-12-24', 'x1'), db.slots.find(x => x.id === '2026-12-24|x1|preach').del, A.nextSpecK(db, '2026-12-24'), A.nextSpecK(XB, '2026-12-26')], [null, true, 2, 1]);
@@ -1326,14 +1226,10 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㊵ hidePriv 는 넣은 책을 고치지 않는다(HB 책 그대로)', [bk.visits[0].stay[0].cost, bk.visits[0].stay[0].cancelBy, bk.opts.find(o => o.type === 'stay').cost], [120000, '2026-11-19', 60000]);
   const txt = JSON.stringify(hv);
   sc.eq('㊵ 교역자 화면 책 글 어디에도 금액 · 기한 날짜가 없다', [/120000|80000|60000/.test(txt), /2026-11-19|23:59|nofree/.test(txt)], [false, false]);
-  // 교역자 화면에 쓰이는 글 — 챙길 것 · 부산 준비 · 내보내기
+  // 교역자 화면에 쓰이는 글 — 챙길 것 · 부산 준비
   sc.eq('㊵ 교역자 화면: 챙길 것에 취소 기한 줄이 없다 (HB 화면에는 있다)', [A.chores(hv, '2026-11-17').filter(c => c.kind === 'cancel').length, A.chores(bk, '2026-11-17').filter(c => c.kind === 'cancel').length], [0, 1]);
   const vh = hv.visits[0], vb = bk.visits[0];
   sc.eq('㊵ 교역자 화면: 부산 준비의 숙소 줄에 취소 기한이 없다 (HB 는 11/19)', [A.tripChecks(hv, vh, 'pa').items[0].cancelBy, A.tripChecks(bk, vb, 'pa').items[0].cancelBy], ['', '2026-11-19']);
-  const exS = A.exportRows(hv, 'busan', '2026-11', { noPriv: true }), exH = A.exportRows(bk, 'busan', '2026-11', {});
-  sc.eq('㊵ 교역자 내보내기: 금액 · 취소 기한 열이 없다 · HB 는 그대로(열 차례 · 값)',
-    [exS[0].includes('금액') || exS[0].includes('취소 기한'), exS[0].length, exS[1].length, exH[0].slice(8, 11), exH[1].slice(9, 11)],
-    [false, 13, 13, ['숙소', '금액', '취소 기한'], [200000, '11/19(목)']]);
   // 교역자가 쓰는 조각 · 받아들이기
   const pt = A.staffPatch('ga@example.com', 'stay', V, [{ kind: 'hotel', name: '바다 호텔', status: 'done', cost: 1, cancelBy: '2026-12-31', nofree: true, imgs: ['zzzzzz99'] }], 5000);
   sc.eq('㊵ 교역자가 쓰는 조각에 금액 · 기한 · 사진을 싣지 않는다', pt.visits[V].stay, [{ kind: 'hotel', name: '바다 호텔', status: 'done', cost: 0 }]);
@@ -1365,7 +1261,6 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('㊵ 금액 칸 · 취소 기한 날짜 · 시각을 쳐도 교역자는 초안에 안 담긴다', [/if \(t\.dataset\.dcost && !isStaff\(\)\)/.test(HTML), /if \(isStaff\(\) && \(t\.dataset\.df === 'cancelBy' \|\| t\.dataset\.df === 'cancelAt'\)\) return;/.test(HTML)], [true, true]);
   const bb = HTML.slice(HTML.indexOf('function bodyBusan('), HTML.indexOf('function bodyBusan(') + 4000);
   sc.eq('㊵ 부산 요약 표: 금액 · 취소 기한 열(머리 · 칸)은 HB 만(pv)', [/const pv = !isStaff\(\)[,;]/.test(bb), /\$\{pv \? `<td>\$\{cb_\(v, 'cost'/.test(bb), /\$\{pv \? '<th class="h-bs">금액<\/th><th class="h-bs">취소 기한<\/th>' : ''\}/.test(bb)], [true, true, true]);
-  sc.eq('㊵ 교역자 내보내기: noPriv = isStaff()', /noPriv: isStaff\(\) \};/.test(HTML), true);
   sc.eq('㊵ 숙소 목록 관리 · AI 사진 읽기 · 메일은 교역자에게 원래 없다', [/own = !isStaff\(\)/.test(ped), /function aiCan\(\) \{ return \(DEMO && !VA\.on\) \|\| \(!!FB\.user && !isStaff\(\)\); \}/.test(HTML)], [true, true]);
 }
 
@@ -1977,7 +1872,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   // ── 화면 · 지킬 것 (코드에서)
   const ui = HTML.slice(HTML.indexOf('/* ---------- 구글 자료 보이기 (1121-G G3'), HTML.indexOf('/* ---------- 부산 주일 광고 (R12 C)'));
   sc.eq('(61) 화면 구역이 있음 · 계정 · 시트 · 책에 안 씀(set · update · delete · fetch · saveBook 없음)', [ui.length > 1000, /\.(set|update|delete)\(|fetch\(|saveBook|cloudSave|gsStore|gsApi/.test(ui)], [true, false]);
-  sc.eq('(61) 월간 보기 둘을 VIEWS 에 · 첫 화면에도 · 내보내기에는 없음', [/bteam: \{ name: '부산 예배팀'/.test(HTML), /bserve: \{ name: '부산 예배위원'/.test(HTML), A.HOMES.includes('month:bteam') && A.HOMES.includes('month:bserve'), /viewKeys\(\)\.filter\(k => !GS_VIEWS\.includes\(k\)\)/.test(HTML), /GS_VIEWS\.includes\(mview\) \|\| !isOwner\(\) \? '' : '<button class="txtbtn todo" data-act="export"/.test(HTML)], [true, true, true, true, true]);
+  sc.eq('(61) 월간 보기 둘을 VIEWS 에 · 첫 화면에도', [/bteam: \{ name: '부산 예배팀'/.test(HTML), /bserve: \{ name: '부산 예배위원'/.test(HTML), A.HOMES.includes('month:bteam') && A.HOMES.includes('month:bserve')], [true, true, true]);
   sc.eq('(61) 사람별은 HB 만(교역자에게 알약이 없음) · 교역자도 예배 순서 · 알약은 누름', [/const gsCntOk = \(\) => !isStaff\(\);/.test(ui), /ms\.length && gsCntOk\(\) \? \['cnt'\]/.test(ui), /'gsweek', 'gsback'(, '\w+')*\]\);/.test(HTML), /d\.gsv \|\| d\.gsm/.test(HTML), /\(d\.act === 'ads' \|\| d\.act === 'gsweek'\) && !S\.pane\.edit/.test(HTML)], [true, true, true, true, true]);
   sc.eq('(61) 카드 · 부산 일정 판 · 내 일정 · 주 머리에서 예배 순서 판으로', [/row\('예배 섬김', gsSumSpan\(v\), true\)/.test(HTML), /\$\{gsSumLine\(v\)\}/.test(HTML), /\$\{gsVisitSec\(v\)\}/.test(HTML), /gsMine\(gsData\('bteam'\), gsData\('bserve'\), gsKeys\(S\.book, me\.id\), from, to\)/.test(HTML), /data-act="gsweek" data-sun="\$\{sun\}"><b>\$\{label\}/.test(ui), /gsweek: paneGsWeek/.test(HTML)], [true, true, true, true, true, true]);
   sc.eq('(61) 미리보기는 gsDemo 표 · 실제는 계정 표(S.gs)만', [/if \(!DEMO\) return \(S\.gs && S\.gs\[k\]\) \|\| null;/.test(ui), /gsDemo\(x\.k, m\)/.test(ui)], [true, true]);
@@ -2993,9 +2888,9 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1202-U ②-2) 8주 표 · 다가오는 것 · 사람 한눈에도 같은 길', [A.myWeeks(b, 'pb', '2026-11-29', 3, ext)[1].sunItems.map(r => r.role), A.myAhead(b, 'pb', '2026-12-01', 4, ext).tally.lead, A.personStats(b, 'pb', '2026-12-01', ext).next.length], [['lead'], 2, 2]);
   sc.eq('(1202-U ②-2) 책은 그대로', (() => { const x = J(b); A.myItems(x, 'pb', '2026-12-01', '2026-12-31', ext); A.countRole(x, 'pb', 'lead', '2026-12', ext); return JSON.stringify(x) === JSON.stringify(b); })(), true);
   const ui = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="rotation-core">')));
-  sc.eq('(1202-U ②-2) 화면이 예배팀 일정을 넘김: 내 일정(목록 · 8주 · 주) · 사람 판 · 고르기 판 횟수 · 내보내기',
+  sc.eq('(1202-U ②-2) 화면이 예배팀 일정을 넘김: 내 일정(목록 · 8주 · 주) · 사람 판 · 고르기 판 횟수',
     [/myAhead\(S\.book, me\.id, today, MINE_WEEKS, wsExt\(\)\)/.test(ui), /myWeeks\(S\.book, me\.id, sun0, MINE_WEEKS, wsExt\(\)\)/.test(ui), /myItems\(S\.book, me\.id, sw\.sun, addDays\(sw\.sun, 6\), wsExt\(\)\)/.test(ui),
-      /personStats\(S\.book, p\.id, todayYmd\(\), wsExt\(\)\)/.test(ui), /countRole\(S\.book, p\.id, role, ym, wsExt\(\)\)/.test(ui), /ws: wsExt\(\), noPriv/.test(ui)], [true, true, true, true, true, true]);
+      /personStats\(S\.book, p\.id, todayYmd\(\), wsExt\(\)\)/.test(ui), /countRole\(S\.book, p\.id, role, ym, wsExt\(\)\)/.test(ui)], [true, true, true, true, true]);
   sc.eq('(1202-U ②-2) 고르기 판: 밀린 옛 시트 인도는 빈 것으로 보고(pickCur) · 예배팀 값 안내 · 넣기도 같은 값에서',
     [/const cur = pickCur\(\);/.test(ui), /const now = Date\.now\(\), cur = pickCur\(\);/.test(ui), /예배팀 일정: \$\{w\.src === 'ws'/.test(ui), /if \(s\.role === 'lead' && slotImp\(s\)\)/.test(ui)], [true, true, true, true]);
 }
@@ -3305,7 +3200,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const empty = A.staffMerge(later, A.staffPatch('na@example.com', 'nob', '2027-01', { d: [], ok: 0 }, 50));
   sc.eq('(1201-3) absorb: 모두 비우면 지우기 표지 · 남의 사람 줄은 못 건드림(이메일의 사람 것만)', [A.nobRec(A.absorb(r2.book, [empty]).book, 'pb', '2027-01'),
     A.absorb(bk, [{ email: 'zz@example.com', nob: { '2027-01': { d: ['2027-01-02'], ok: 9, at: 99 } } }]).changed], [null, []]);
-  // 빨강 · 자동 배열 · 알림 판
+  // 빨강 · 알림 판
   const SUN = '2027-01-10', bk2 = A.normBook(Object.assign(J(r2.book), { visits: [{ id: A.visitId('2027-01-24'), who: ['pb'], days: '토일' }, { id: A.visitId(SUN), who: ['pa'], days: '토일' }] }));
   const cf = A.conflicts(bk2, '2027-01-01', '2027-01-31', '2026-12-20').filter(c => c.kind === 'bno');
   sc.eq('(1201-3) 불가한 날이 머무는 날에 들면 빨강(완료 전 적은 날도) · 방문 줄 칠함 · 글', [J(cf.map(c => [c.level, c.pid, c.date, c.days])), A.levelMap(cf)[A.visitId(SUN)], A.levelMap(cf)[A.visitId('2027-01-24')], A.conflictText(bk2, cf[0])],
@@ -3313,10 +3208,6 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1201-3) 부재와 따로 — 분당 자리는 안 막음(부재 겹침 없음)', A.conflicts(A.normBook(Object.assign(J(bk2), { slots: [{ id: A.slotId('2027-01-10', 'sun2', 'offer'), who: ['pa'] }], visits: [] })), '2027-01-01', '2027-01-31', '2026-12-20').filter(c => c.kind === 'bno' || c.kind === 'away').length, 0);
   const al = A.alertsOf(bk2, '2026-12-28', { endB: '2027-02-28', endD: '2027-02-28' }).items.filter(x => x.kind === 'bno');
   sc.eq('(1201-3) 알림 판 급함 · 누르면 그 부산 일정 교역자 칸', J(al.map(x => [x.cat, x.sub, x.go, x.to.col])), [['urgent', '부산 불가', '부산 일정 판', 'who'], ['urgent', '부산 불가', '부산 일정 판', 'who']]);
-  const bk3 = A.normBook({ people: [{ id: 'pa', name: '가교역', roles: ['busan'] }, { id: 'pb', name: '나교역', roles: ['busan'] }], visits: [{ id: A.visitId('2026-12-27'), who: ['pb'], days: '토일' }],
-    bnos: [{ id: 'n|2027-01|pa', d: ['2027-01-09'], ok: 1, at: 1 }] });
-  const pr = A.propose(bk3, '2027-01');
-  sc.eq('(1201-3) 자동 배열: 불가한 주말은 피함(다른 분 · 오래 안 간 분이어도) · 그 밖의 주는 그대로', [pr.visits.find(x => x.date === '2027-01-10').pid, pr.visits.find(x => x.date === '2027-01-03').pid], ['pb', 'pa']);
   // 알림 때 · 대상 · 글 — R7 에서 바뀜: 아래 (1207-R R7)
   // 화면 · 규칙 자리
   const rules = fs.readFileSync(path.join(__dirname, '..', 'docs', 'rotation', 'firestore-rules.md'), 'utf8');
@@ -3368,7 +3259,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [['k|pb', 'n|2027-01|pd', 'q|2027-01|pd'], ['2027-01-24'], ['2027-01-09'], '2027-02-21', 'staff:pd', []]);
   const r2 = A.absorb(r1.book, [A.staffMerge(sb, A.staffPatch('ra@example.com', 'pno', '2027-01', { d: [], ok: 0 }, 50))]);
   sc.eq('(1207-R R7) absorb: 분당만 모두 비우면 그 줄만 지우기 표지(부산 줄은 그대로)', [A.pnoRec(r2.book, 'pd', '2027-01'), A.nobRec(r2.book, 'pd', '2027-01').d], [null, ['2027-01-09']]);
-  // 빨강 · 자동 배열 · 고르기 판
+  // 빨강 · 고르기 판
   const bk3 = A.normBook({ people: P, slots: [{ id: A.slotId('2027-01-17', 'sun2', 'offer'), who: ['pd'] }], pnos: [{ id: 'q|2027-01|pd', d: ['2027-01-17'], at: 1 }] });
   const cf = A.conflicts(bk3, '2027-01-01', '2027-01-31', '2026-12-20').filter(c => c.kind === 'pno');
   sc.eq('(1207-R R7) 분당 불가한 날에 분당 자리 → 빨강 · 그 자리 줄 칠함 · 글 · 급함', [J(cf.map(c => [c.level, c.pid, c.date])), A.levelMap(cf)[A.slotId('2027-01-17', 'sun2', 'offer')], A.conflictText(bk3, cf[0]),
@@ -3905,9 +3796,9 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq('(1202-2) 첫째 금요일(AWAKE)만 금요기도회 · 기도인도 — 둘째 · 셋째 · 마지막 금요일 · 금요 아닌 날은 그대로',
     [A.friWord('2026-12-04'), A.friWord('2026-12-11'), A.friWord('2026-11-27'), A.friPray('2026-12-03'), A.roleWord('preach', 'fri', '2026-12-04'), A.roleWord('preach', 'fri', '2026-12-11'), A.roleWord('offer', 'fri', '2026-12-04'), A.roleWord('preach', 'sun1', '2026-12-06')],
     ['금요기도회', '금요예배', '금요예배', false, '기도인도', '설교', '헌금인도', '설교']);
-  sc.eq('(1202-1 · 5 · 3) 내보내기 · 자동 배열 제안 · 분당 특별예배 더하기는 HB(owner)만 · 점선(todo) · 내 일정 알약은 교역자만(성도 인도자 · 담임 · 초청 뺌)',
-    [/function isOwner\(\) \{ return FB\.role === 'owner'; \}/.test(HTML), /isOwner\(\) \? '<button class="btn todo"[^`]*data-act="auto"/.test(HTML), /own && isOwner\(\) \? `<p style="margin:6px 0 0"><button class="txtbtn" data-act="specnew"/.test(HTML), /칸을 누르면 사람을 고릅니다/.test(HTML), /ps\.filter\(p => !p\.kind \|\| p\.id === self\)\.map\(p => `<button class="tg sm" data-me=/.test(HTML)],
-    [true, true, true, false, true]);
+  sc.eq('(1202-1 · 5 · 3) 분당 특별예배 더하기는 HB(owner)만 · 점선(todo) · 내 일정 알약은 교역자만(성도 인도자 · 담임 · 초청 뺌)',
+    [/function isOwner\(\) \{ return FB\.role === 'owner'; \}/.test(HTML), /own && isOwner\(\) \? `<p style="margin:6px 0 0"><button class="txtbtn" data-act="specnew"/.test(HTML), /칸을 누르면 사람을 고릅니다/.test(HTML), /ps\.filter\(p => !p\.kind \|\| p\.id === self\)\.map\(p => `<button class="tg sm" data-me=/.test(HTML)],
+    [true, true, false, true]);
 }
 // (1202-U ③) 사역 자료 카드 줄 (HB 12/2 A가 9 · 10 · 11 · 13 · 14) — 지어낸 이름 · 가짜 id 만
 {
@@ -4722,8 +4613,8 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     ['bell', 'rpopen', 'notion', 'chlogin', 'chsend', 'chverify', 'chread', 'ccread', 'chout', 'login', 'glogin', 'logout'].map(a => no({ act: a })), Array(12).fill('self'));
   sc.eq('(1212-V) 누름 거르기: 쓰는 것(가능 일정 · 카톡 글 저장 · 교회 이어받았음 · 부산 상영 · 전달 글 · 출석 저장 · 되돌리기) = write',
     ['avadd', 'ktnew', 'ktedit', 'ktsave', 'ktdel', 'kttok', 'chdone', 'chundo', 'adtxedit', 'adtxreset', 'baadd', 'basave', 'baundo'].map(a => no({ act: a })).concat(no({ act: undefined, adsbs: true })), Array(14).fill('write'));
-  sc.eq('(1212-V) 누름 거르기: 순수 보기(탭 · 접기 · 복사 · 내보내기 · 부산 판 · 사진 · 열기)는 통과',
-    ['', 'ads', 'ktsel', 'ktcopy', 'export', 'bview', 'mfold', 'nobopen', 'myavail', 'batt', 'namefmt', 'home', 'vpics', 'nowopen'].map(a => no({ act: a })), Array(14).fill(''));
+  sc.eq('(1212-V) 누름 거르기: 순수 보기(탭 · 접기 · 복사 · 부산 판 · 사진 · 열기)는 통과',
+    ['', 'ads', 'ktsel', 'ktcopy', 'bview', 'mfold', 'nobopen', 'myavail', 'batt', 'namefmt', 'home', 'vpics', 'nowopen'].map(a => no({ act: a })), Array(13).fill(''));
   sc.eq('(1212-V) 누름 거르기: 열어서 보기만 하는 판(내 부재 · 불가 체크 · 알림 · 부산 출석 · 첫 화면 · 이름 모양 · 기간) 안에서는 닫기뿐',
     VA_PV_KINDS().map(k => [no({ pane: k, inPane: true, act: 'nobok' }), no({ pane: k, inPane: true, act: undefined }), no({ pane: k, inPane: true, act: 'closepane' }), no({ pane: k, inPane: false, act: 'nobopen' })]), VA_PV_KINDS().map(() => ['write', 'write', '', '']));
   function VA_PV_KINDS() { return M.VA_PANE_VIEW.slice(); }
@@ -5441,7 +5332,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1223-5) 매끄럽게: 부산 줄 펴기 · 자세히 · 예비 교통 · 사람 카드는 높이 스르륵(growKeys) · 달력 날 · 판 안 펴기는 flipH · 판 안 화면 바뀜은 밀려 들어옴 · 조각 단추 미끄럼 · 접는 글 스르륵 · 모두 동작 줄이기면 바로',
     [/function growKeys\(sel, key, change\) \{ if \(quiet\(\)\) return change\(\);/.test(HTML),
      /PREF\.tab === 'busan' && !S\.pane\) return growKeys\(VROWS, vrowKey/.test(HTML) && /if \(d\.act === 'bdet'\) return growKeys\(VROWS/.test(HTML) && /if \(d\.act === 'vtrx'\) return growKeys\(VROWS/.test(HTML) && /if \(d\.open !== undefined\) return growKeys\('#panel \.prow'/.test(HTML),
-     /if \(d\.calday\) return flipH\(/.test(HTML) && /if \(a === 'expall'\) return paneGrow\(/.test(HTML),
+     /if \(d\.calday\) return flipH\(/.test(HTML),
      /if \(pk0 !== undefined && pk0 !== pk\) paneMove\(el, pk0, pk, ph0\); el\._pk = pk;/.test(HTML) && /function paneMove\(el, a, b, h0\) \{ queueMicrotask\(\(\) => \{\n  if \(quiet\(\)/.test(HTML),
      /const SEG_SEL = '[^']*\.mseg[^']*'/.test(HTML) && !/const SEG_SEL = '[^']*\.trseg/.test(HTML) && /\.segmv\{background:transparent!important/.test(HTML) && /x\.closest\(SEG_SEL\) === nb && !\/\^\(transparent/.test(HTML),
      /e\.target\.closest\('details > summary'\); if \(!s \|\| quiet\(\)/.test(HTML),
@@ -5485,11 +5376,13 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1225-A) 층의 칸 이름은 본문이 안 쓴다 · 동작 줄이기를 따른다', [own.length > 5, own.filter(n => new RegExp('["\' .]' + n + '(?![\\w-])').test(REST)), /prefers-reduced-motion:reduce/.test(CSS), /quiet\(\)/.test(LAY)], [true, [], true, true]); }
 // ---- 원본 열기 단추 (1225-B, HB 12/25) — 구글 파일에서 온 화면마다 오른쪽 위 같은 자리. HB · 교역자(gs/link) · 파일 id 는 계정에서만 ----
 { const at = HTML.indexOf('/* ---------- 원본 열기 (1225-B'), SRC = HTML.slice(at, HTML.indexOf('/* ---------- 구글 자료 보이기 (1121-G G3', at));
-  const mk = (o = {}) => { const LS = {}, W = [], c = { DEMO: false, LS, W, files: { bteam: { id: 'fileTeam' }, bserve: { id: 'fileServe' }, mtl: { id: 'docTl' }, att: { id: 'fileAtt' }, at: 9 }, sv: { id: 'fileSv' }, can: true, camp: { camp: 'bs', part: 'tm' }, tabs: [{ ym: '2026-12', title: '26년 12월 1201-2' }, { ym: '2027-01', title: '' }], ...o };
-    const f = new Function('c', `const DEMO = c.DEMO, VPI = { note: '', sheet: '' }, S = { gs: c.gs || {} }, SV = { src: c.sv }, FB = { user: {}, role: c.role || 'owner', db: { runTransaction: f => { const now = c.cloud || (c.gs || {}).link; f({ get: () => ({ then: g => g({ exists: !!now, data: () => now }) }), set: (r, v) => { c.W.push([r, JSON.parse(JSON.stringify(v))]); c.cloud = v; } }); return { catch: () => {} }; } } }, PREF = {}, isStaff = () => FB.role === 'staff', gsCanon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v), gsSrcNorm = x => x || {}, svSrcNorm = x => x || null, svYms = () => ['2026-11', '2026-12', '2027-01'], gsRef = k => k, $ = () => null, phClose = () => {}, laterRender = () => {}, esc = s => String(s), todayYmd = () => '2026-12-25', lsGet = (k, d) => c.LS[k] || d, lsSet = (k, v) => { c.LS[k] = v; }, gsCan = () => c.can, svCan = gsCan, gsFiles = () => c.files, svSrcNow = () => c.sv, svWhat = () => c.camp, gsData = () => ({ tabs: c.tabs }),
+  const LN = HTML.slice(HTML.indexOf('const LN_SRC = '), HTML.indexOf("const GS_RELAY = '"));
+  const mk = (o = {}) => { const LS = {}, W = [], T = [], CL = [], c = { DEMO: false, LS, W, T, CL, files: { bteam: { id: 'fileTeam' }, bserve: { id: 'fileServe' }, mtl: { id: 'docTl' }, att: { id: 'fileAtt' }, at: 9 }, sv: { id: 'fileSv' }, can: true, camp: { camp: 'bs', part: 'tm' }, tabs: [{ ym: '2026-12', title: '26년 12월 1201-2' }, { ym: '2027-01', title: '' }], ...o };
+    const f = new Function('c', `const DEMO = c.DEMO, VPI = { note: '', sheet: '' }, S = { gs: c.gs || {} }, SV = { src: c.sv }, FB = { user: {}, role: c.role || 'owner', db: { runTransaction: f => { const now = c.cloud || (c.gs || {}).link; f({ get: () => ({ then: g => g({ exists: !!now, data: () => now }) }), set: (r, v) => { c.W.push([r, JSON.parse(JSON.stringify(v))]); c.cloud = v; } }); return { catch: () => {} }; } } }, PREF = {}, isStaff = () => FB.role === 'staff', gsCanon = x => JSON.stringify(x, (k, v) => v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort()) : v), gsSrcNorm = x => x || {}, svSrcNorm = x => x || null, svYms = () => ['2026-11', '2026-12', '2027-01'], gsRef = k => k, $ = q => (c.inp && c.inp[q] !== undefined ? { value: c.inp[q] } : null), phClose = () => {}, laterRender = () => {}, xBtn = '', GS_KEY = 'gs', toast = t => { c.T.push(t); }, openPane = p => c.T.push('판:' + p.kind), closePane = () => c.T.push('닫음'), renderPane = () => {}, render = () => {}, gsCloudSrc = o => c.CL.push(JSON.parse(JSON.stringify(o))), esc = s => String(s), todayYmd = () => '2026-12-25', lsGet = (k, d) => c.LS[k] || d, lsSet = (k, v) => { c.LS[k] = v; }, gsCan = () => c.can, svCan = gsCan, gsFiles = () => c.files, svSrcNow = () => c.sv, svWhat = () => c.camp, gsData = () => ({ tabs: c.tabs }),
       GS_SRC = [{ k: 'bteam', name: '부산 예배팀' }, { k: 'bserve', name: '부산 예배위원' }], MT_SRC = [{ k: 'mtl', name: '사역 타임라인', type: 'doc' }, { k: 'att', name: '부산 예배 출석부', type: 'att' }],
       svPickTabs = (ts, yms) => yms.map(ym => ({ ym, title: ts.find(t => t === (+ym.slice(2, 4)) + '.' + (+ym.slice(5, 7)) + '월') || '' }));
-      ${SRC}; return { gsoUrl, gsoNote, gsoGid, gsoOf, gsoBtn, gsoPut, gsoList, gsoLink, gsoNext, gsoShare, S, FB };`); return Object.assign(f(c), { LS, W }); };
+      ${LN}
+${SRC}; return { LN_SRC, gsoParse, gsoNeed, gslPut, gslSave, gsoUrl, gsoNote, gsoGid, gsoOf, gsoBtn, gsoPut, gsoList, gsoLink, gsoNext, gsoShare, S, FB };`); return Object.assign(f(c), { LS, W, T, CL }); };
   const sh = (...xs) => xs.map(([title, sheetId]) => ({ properties: { title, sheetId } })), A = mk();
   sc.eq('(1225-B) 주소: 문서 · 시트 · 시트는 탭 번호까지(0 도) · 모르면 파일만 · 이상한 id 는 단추 없음', [A.gsoUrl('ab_C-1', 'doc', 3), A.gsoUrl('ab', 'sheet', 0), A.gsoUrl('ab', 'sheet', null), A.gsoUrl('a"b', 'sheet', 1), A.gsoUrl('', 'doc')],
     ['https://docs.google.com/document/d/ab_C-1/edit', 'https://docs.google.com/spreadsheets/d/ab/edit?gid=0#gid=0', 'https://docs.google.com/spreadsheets/d/ab/edit', '', '']);
@@ -5524,5 +5417,24 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   sc.eq('(1225-B) 교역자: 같은 자리에 같은 단추 · 그 달 탭까지 · 여럿 = 메뉴 · 분당도 · 아직 안 왔으면 글 그대로 · 교역자 앱은 쓰지 않음', [t1 === one, /data-gk="bteam,bserve"/.test(t2), T().gsoList(['bteam', 'sv'], '2026-12').map(x => x.url), T({ gs: {} }).gsoPut(X, { kind: 'batt' }) === X, (() => { const t = T({ gs: { src, link: null } }); t.gsoShare(all); return t.W.length; })()],
     [true, true, ['https://docs.google.com/spreadsheets/d/fileTeam/edit?gid=77#gid=77', 'https://docs.google.com/spreadsheets/d/fileSv/edit?gid=5#gid=5'], true, 0]);
   sc.eq('(1225-B) 이상한 link 는 버림(id · 탭 번호 · 달)', O.gsoLink({ f: { att: { id: 'a"b' }, mtl: { id: 'ok', g: { x: 1, '#': '3', '2026-12': 4 } }, zz: { id: 'q' } } }), { f: { mtl: { id: 'ok', g: { '2026-12': 4 } } } });
-  sc.eq('(1225-B) 배선: 교역자도 link 를 들음 · link 가 와도 다시 쓰지 않음(처음 한 번만) · 메뉴 단추는 교역자 · 미리보기에서 눌림 · 못 읽으면 못 들은 것으로', [/'attnames', 'link'\], own \? \['src'\]/.test(HTML), /if \(own && k === 'src' && d\.exists\) gsoShare\(/.test(HTML), /if \(own && link0\) \{ gsoShare\(\[\]\); gsoSvLoad\(\); \}/.test(HTML), /STAFF_ACTS = new Set\([^\]]*'gso'/.test(HTML), /VA_BA_VIEW = \[[^\]]*'gso'\]/.test(HTML), /if \(k !== 'link'\) S\.gs\[k\] = null/.test(HTML)], [true, true, true, true, true, true]); }
+  sc.eq('(1225-B) 배선: 교역자도 link 를 들음 · link 가 와도 다시 쓰지 않음(처음 한 번만) · 메뉴 단추는 교역자 · 미리보기에서 눌림 · 못 읽으면 못 들은 것으로', [/'attnames', 'link'\], own \? \['src'\]/.test(HTML), /if \(own && k === 'src' && d\.exists\) gsoShare\(/.test(HTML), /if \(own && link0\) \{ gsoShare\(\[\]\); gsoSvLoad\(\); \}/.test(HTML), /STAFF_ACTS = new Set\([^\]]*'gso'/.test(HTML), /VA_BA_VIEW = \[[^\]]*'gso'\]/.test(HTML), /if \(k !== 'link'\) S\.gs\[k\] = null/.test(HTML)], [true, true, true, true, true, true]);
+  // ---- 월간 · 주간 · 부산 일정의 원본 둘(1225-C) — 열기만 · 주소는 HB 가 한 번 붙여 넣음 ----
+  const U = (id, u = '') => 'https://docs.google.com/spreadsheets/' + u + 'd/' + id + '/edit?usp=sharing', wid = 'W'.repeat(30), bid = 'B'.repeat(30);
+  sc.eq('(1225-C) 주소 읽기: 이름과 함께 둘 · 이름만 바뀐 차례 · 이름 없는 하나 = 넣은 칸 · 계정 번호(/u/0/) · 어느 것인지 모르면 비움 · 시트 주소가 아니면 비움',
+    [A.gsoParse('예배 구성 ' + U(wid) + '\n부산 교역자 로테이션 ' + U(bid), ''), A.gsoParse('부산 교역자 로테이션\n' + U(bid) + '\n예배 구성\n' + U(wid), ''), A.gsoParse(U(bid, 'u/0/'), 'brot'), A.gsoParse(U(wid), ''), A.gsoParse('https://example.com/d/' + wid, 'wor'), A.gsoParse(null, 'wor')],
+    [{ wor: wid, brot: bid }, { brot: bid, wor: wid }, { brot: bid }, {}, {}, {}]);
+  const n0 = mk(), nS = mk({ can: false, role: 'staff', gs: { link: null } }), nL = mk({ can: false, role: 'serve' });
+  sc.eq('(1225-C) 주소를 넣기 전: HB 에게만 단추(누르면 넣는 판) · 교역자 · 성도에게는 없음', [/<button class="gso" data-act="gso" data-gk="wor,brot"/.test(n0.gsoBtn(['wor', 'brot'], '2026-12')), n0.gsoList(['wor', 'brot'], '2026-12').every(x => x.need && !x.url), n0.gsoNeed('bteam'), nS.gsoBtn(['wor', 'brot'], '2026-12'), nL.gsoBtn(['wor', 'brot'], '2026-12')], [true, true, false, '', '']);
+  const lk = { f: { wor: { id: wid, g: {} }, brot: { id: bid, g: {} } } }, sf = mk({ can: false, role: 'staff', gs: { link: lk } });
+  sc.eq('(1225-C) 주소를 넣은 뒤 교역자: 둘 = 메뉴 · 부산 일정 = 바로 열기 · 성도에게는 주소가 있어도 없음', [/data-act="gso" data-gk="wor,brot"/.test(sf.gsoBtn(['wor', 'brot'], '2026-12')), sf.gsoBtn(['brot'], '2026-12').includes('href="https://docs.google.com/spreadsheets/d/' + bid + '/edit"'), mk({ can: false, role: 'serve', gs: { link: lk } }).gsoBtn(['brot'], '2026-12')], [true, true, '']);
+  const g1 = mk({ gs: { src: null }, inp: { '#gsl-wor': U(wid), '#gsl-brot': '' } }); g1.gslSave();
+  const g2 = mk({ gs: {} }); g2.gslPut({ wor: wid }); const g3 = mk({ gs: { src: null } }); g3.gslPut({}); const g4 = mk({ can: false, role: 'staff', gs: { src: null } }); g4.gslPut({ wor: wid });
+  sc.eq('(1225-C) 저장: 고른 파일은 그대로 두고 새 주소만 더함 · 계정 것을 듣기 전 · 주소가 없을 때 · HB 가 아니면 안 씀',
+    [g1.CL.length, g1.CL[0] && g1.CL[0].wor, g1.CL[0] && g1.CL[0].bteam, g1.CL[0] && g1.CL[0].att, [g2, g3, g4].map(x => x.CL.length + Object.keys(x.LS).length)], [1, { id: wid, name: '예배 구성' }, { id: 'fileTeam' }, { id: 'fileAtt' }, [0, 0, 0]]);
+  const g5 = mk({ gs: { src: null } }); g5.gslPut({ wor: wid, brot: bid }); sc.eq('(1225-C) 둘 다 넣으면 판을 닫음', g5.T.includes('닫음'), true); }
+{ sc.eq('(1225-C) 자리: 월간 단추 줄 끝(부산 요약은 로테이션 하나) · 주간 두 단추 오른쪽 · 부산 일정 자세히 오른쪽 — 화면마다 하나',
+    [/mview === 'busan' \? \['brot'\] : \['wor', 'brot'\]/.test(HTML), /\$\{calB\}\$\{upB\}<\/span>\$\{gsoBtn\(\['wor', 'brot'\], today\.slice\(0, 7\)\)\}<\/div>/.test(HTML), /'간략히' : '자세히'\}<\/button>\$\{gsoBtn\(\['brot'\], today\.slice\(0, 7\)\)\}<\/div>/.test(HTML), (HTML.match(/gsoBtn\(\['wor', 'brot'\], today/g) || []).length], [true, true, true, 1]);
+  sc.eq('(1225-C) 두 시트는 열기만: 읽는 · 고르는 길(MT_SRC · GS_SRC)에 없음 · 코드에 구글 파일 주소 ✗ · 넣는 판은 HB 만(교역자 누름 ✗)', [/k: 'wor'/.test(HTML.slice(HTML.indexOf('const MT_SRC'), HTML.indexOf('const MT_SRC') + 1200)), /spreadsheets\/d\/[\w-]{25,}/.test(HTML), /STAFF_ACTS = new Set\([^\]]*'gsl/.test(HTML)], [false, false, false]);
+  sc.eq('(1225-C) 특별예배 카드 머리(단추)는 카드 폭을 다 채움 — 바깥 여백 -18px 두 쪽만큼 넓게', /html\.ndw \.card>button\.h\{width:calc\(100% \+ 36px\)\}/.test(HTML), true);
+  sc.eq('(1225-C) 내보내기 · 자동 배열 제안은 코드에 없음(함수 · 단추 · 판)', ['function propose(', 'function applyProposal(', 'function exportRows(', 'function sheetTSV(', 'function paneExport(', 'function paneAuto(', 'data-act="export"', 'data-act="auto"', 'data-act="autogo"', 'data-act="expcopy"', '내보내기</button>', '>자동 배열 제안<'].filter(x => HTML.includes(x)), []); }
 sc.done();
