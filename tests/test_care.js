@@ -2023,7 +2023,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const V = [['출석ID', '날짜', '성도'], ['T1', T, '가'], ['T2', T, '나'], ['X', T, '다'], ['T3', T, '라'], ['T3', T, '라2'], ['T4', T, '마']];
   const U = A.bulkUndoRows(V, ['T1', 'T2', 'T3', 'T4', 'T9']);
   sc.eq('(67) 되돌리기 — 아래 줄부터 · 같은 ID 둘(T3) · 없는 ID 는 건드리지 않음', [U.rows, U.miss, U.over], [[7, 3, 2], 2, false]);
-  sc.eq('(67) 되돌리기 상한 · 출석ID 칸 없음', [A.bulkUndoRows(V, Array.from({ length: 81 }, (_, i) => 'Z' + i)).over, A.bulkUndoRows([['날짜']], ['T1']).rows.length], [true, 0]);
+  sc.eq('(67) 되돌리기 상한 · 출석ID 칸 없음', [A.bulkUndoRows(V, Array.from({ length: 401 }, (_, i) => 'Z' + i)).over, A.bulkUndoRows([['날짜']], ['T1']).rows.length], [true, 0]);
 }
 
 // (68) 1206-E2 출석 빼기 — 회색 알약을 누르면 그 날 · 그 예배 출석 줄을 뺀다. 이 화면 꼴은 바로, 다른 길로 적은 줄은 묻고
@@ -2418,6 +2418,11 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(85) 특별은 아무 요일이나 고를 수 있다', ['2026-12-25', '2026-12-27', '2026-12-28'].map(d => A.bulkDayOk(d, 'special')), [true, true, true]);
   sc.eq('(85) 시트 예배 칸에는 특별 그대로 · 갈래도 특별', [A.bulkSvcName('special', []), A.svcKind('특별'), A.svcKind('특별예배'), A.repSvcLabel('특별'), A.flowSvcOf('special'), A.flowAutoK('특별')], ['특별', 'special', 'special', '특별', '특별', 'special']);
   sc.eq('(85) 이미 출석 대조 — 특별 기록만 특별로 침', [A.bulkHit('특별', 'special'), A.bulkHit('금요예배', 'special'), A.bulkHit('특별', 'fri')], [true, false, false]);
+}
+
+// ── (86) 1225-2 출석 한꺼번에 상한 400명 — 연합예배 134명도 한 번에 (HB 12/25 사진) ──
+{
+  sc.eq('(86) 상한 400 — 134명은 넘지 않는다', [A.BULK_MAX, 134 > A.BULK_MAX], [400, false]);
 }
 
 sc.done();
