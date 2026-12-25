@@ -370,7 +370,7 @@ console.log('⑭ (1116-2 E) 분당 특별예배 — HB 가 더하고 자리를 �
     closePane(); S.sun = '2026-12-20'; S.wm = 'cal'; PREF.tab = 'week'; render(); await new Promise(r => setTimeout(r, 200));
     const hasEdit = !!document.querySelector('[data-spec],[data-act="specnew"]'); const b = document.querySelector('[data-pick="2026-12-24|x1|preach"]'); if (b) b.click(); await new Promise(r => setTimeout(r, 300));
     const k = S.pane && S.pane.kind; closePane();
-    return [hasEdit, k, myItems(S.book, 'pa', '2026-12-20', '2026-12-31').filter(r => r.kind === 'slot').map(r => itemLabel(r))]; })), [false, 'slotv', ['성탄 전야 예배 설교']]);
+    return [hasEdit, k, myItems(S.book, 'pa', '2026-12-20', '2026-12-31').filter(r => r.kind === 'slot').map(r => [r.name, r.role])]; })), [false, 'slotv', [['성탄 전야 예배', 'preach']]]);
   // 낡은 앱(b13 — specs · 특별예배 자리를 모름)이 떨군 사본을 써도
   const old = JSON.parse(JSON.stringify(d14b.b18)); delete old.specs; old.slots = old.slots.filter(x => !/\|x\d\|/.test(x.id));
   await admin(db => db.doc('rota/' + HB).set({ b13: old }, { merge: true }));
