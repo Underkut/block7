@@ -1612,7 +1612,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const pn = HTML.slice(HTML.indexOf('function openPane('), HTML.indexOf('const xBtn = '));
   const pg = pn.slice(pn.indexOf('function paneGest('));
   sc.eq('(56) A 제목줄 끌어내리기 · 왼쪽 가장자리 24px 밀기 · 4분의 1 또는 빠른 튕김 40px · 반대쪽 고무줄 · 그늘 옅어짐', [/const PG_EDGE = 24;/.test(pn), /tg\.closest\('\.phead'\)/.test(pg), /g\.d > big \/ 4 \|\| fast/.test(pg), /g\.d > 40/.test(pg), /Math\.max\(v \* 0\.2, -16\)/.test(pg), /bg\.style\.opacity = String\(1 - /.test(pg)], [true, true, true, true, true, true]);
-  sc.eq('(56) A 닫기는 × 와 같은 길 — 편집 중이면 요약으로(paneStays), 표에서 바로 연 항목은 놓은 자리에서 이어 나감(closeVEdit → closePane(o))', [/if \(!paneStays\(\)\) return closePane\(\{ from, to:/.test(pg), /return closeVEdit\(false, o\)/.test(pn), /if \(S\.pane\.direct\) return closePane\(o\);/.test(HTML), /function paneStays\(\) \{ const P = S\.pane; return !!\(P && \(\(P\.kind === 'visit' && P\.edit && \(P\.edit\.manage \|\| !P\.direct\)\) \|\| \(P\.kind === 'mat' && \(P\.who \|\| P\.whyEd\)\)( \|\| \(P\.bback && [^\n]*\))?\)\); \}/.test(pn)], [true, true, true, true]);
+  sc.eq('(56) A 닫기는 × 와 같은 길 — 편집 중이면 요약으로(paneStays), 표에서 바로 연 항목은 놓은 자리에서 이어 나감(closeVEdit → closePane(o))', [/if \(!paneStays\(\)\) return closePane\(\{ from, to:/.test(pg), /return closeVEdit\(false, o\)/.test(pn), /if \(S\.pane\.direct\) return closePane\(o\);/.test(HTML), /function paneStays\(\) \{ const P = S\.pane; return !!\(P && \(\(P\.kind === 'visit' && P\.edit && \(P\.edit\.manage \|\| !P\.direct\)\) \|\| \(P\.kind === 'mat' && \(P\.who \|\| P\.whyEd \|\| P\.svc\)\)( \|\| \(P\.bback && [^\n]*\))?\)\); \}/.test(pn)], [true, true, true, true]);
   sc.eq('(56) A 목록 끌기(MG) · 알약 끌기(SP) · 사진 보기 · 글자 칸과 안 엉킴 · 손짓 끝 누름은 버림 · 제목줄 touch-action:none', [/MG\.el \|\| MG\.pend \|\| \(SP\.el && \(SP\.lift \|\| SP\.drag\)\) \|\| \$\('#lightbox'\)/.test(pg), /tg\.closest\('input,textarea,select'\)/.test(pg), /PG\.eat = Date\.now\(\)/.test(pg), /\.phead\{touch-action:none/.test(HTML)], [true, true, true, true]);
   sc.eq('(56) C 판을 붙이기 전에 뒤 화면 잠금 · 닫힌 뒤(다른 판 없으면) 풀고 보던 자리로 · body fixed · 붙은 것(제목줄 · 기둥)은 제자리', [pn.indexOf('pageLock(true)') < pn.indexOf("el.id = 'pane'"), /if \(!\$\('#pane'\)\) pageLock\(false\)/.test(pn), /window\.scrollTo\(0, PL\.y\)/.test(pn), /html\.plock body\{position:fixed/.test(HTML), /header\.top, #side/.test(pn)], [true, true, true, true, true]);
   sc.eq('(56) 닫히는 중에 다시 열면 닫기 움직임을 멈추고 그 판을 다시 올림', /if \(el && el\.dataset\.closing\) \{ delete el\.dataset\.closing;/.test(pn), true);
@@ -1757,7 +1757,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 
   // ── 미리보기 탭(지어낸 이름)도 같은 규칙으로 읽힘
   const dm = ['bteam', 'bserve'].map(k => { const x = A.gsDemo(k, '2026-12'); return [A.gsTabInfo(x.title).ym, J(A.gsRead(k, x.values, x.merges, '2026-12').warn), A.gsCount(A.gsRead(k, x.values, x.merges, '2026-12'))]; });
-  sc.eq('(59) 미리보기 탭 두 시트: 그 달 탭 이름 · 경고 없음 · 주일 · 금요 수', dm, [['2026-12', [], '주일 4 · 금요 4'], ['2026-12', [], '주일 4 · 금요 4']]);
+  sc.eq('(59) 미리보기 탭 두 시트: 그 달 탭 이름 · 경고 없음 · 주일 · 금요 · 특별예배(12월) 수', dm, [['2026-12', [], '주일 4 · 금요 4 · 특별 3'], ['2026-12', [], '주일 4 · 금요 4 · 특별 3']]);
 
   // ── (60) 계정에 두기 (G2) — 지어낸 이름
   const RES = (sun, fri, tabs) => ({ tabs: tabs || [{ ym: '2026-11', title: '26년 11월 1117-1', ver: '1117-1' }, { ym: '2026-12', title: '', ver: '' }],
@@ -3445,7 +3445,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const pa = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre('));
   const order = ['at-s0', 'at-s1', 'at-s2', 'at-s3', 'at-s4'].map(k => pa.indexOf("attSecHead('" + k + "'"));
   sc.eq('(1201-A) 전체 페이지 차례 0 전체 → 1 갑자기 → 2 새가족 → 3 오래 → 4 꾸준(HB ①) · 바로가기 알약 · 사람 누르면 지문 판 · × · 손짓은 목록으로',
-    [order.every((x, i) => x > 0 && (!i || x > order[i - 1])), /data-act="attjump"/.test(pa), /if \(P\.who\)/.test(pa), /if \(S\.pane && S\.pane\.kind === 'mat' && \(S\.pane\.who \|\| S\.pane\.whyEd\)\) \{ S\.pane\.who = null;/.test(HTML), /\(P\.kind === 'mat' && \(P\.who \|\| P\.whyEd\)\)/.test(HTML)],
+    [order.every((x, i) => x > 0 && (!i || x > order[i - 1])), /data-act="attjump"/.test(pa), /if \(P\.who\)/.test(pa), /if \(S\.pane && S\.pane\.kind === 'mat' && \(S\.pane\.who \|\| S\.pane\.whyEd \|\| S\.pane\.svc\)\) \{ const Q = S\.pane, inSv = Q\.who && Q\.svc; if \(!inSv\) Q\.svc = ''; Q\.who = null;/.test(HTML), /\(P\.kind === 'mat' && \(P\.who \|\| P\.whyEd \|\| P\.svc\)\)/.test(HTML)],
     [true, true, true, true, true]);
   sc.eq("(1201-A) 그림 색 — 출석 = --bs 채움 · 마지막 출석 뒤 빠짐만 --bad 테두리 · 칼라 꺼짐 · 켜짐 둘 다 같은 칸 이름(박힌 색 없음)",
     [/fill="var\(--bs\)"/.test(pa + HTML.slice(HTML.indexOf('function attFp('), HTML.indexOf('function attSpark('))), /stroke="var\(--bad\)"/.test(HTML.slice(HTML.indexOf('function attFp('), HTML.indexOf('function attSpark('))),
@@ -3971,9 +3971,9 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq("(1204 ③) 기준 다듬기(attCfg) — 오신 때 0 ~ 12주 전(기본 0 ~ 2) · 그 전 빠짐 2 ~ 52주(기본 4 ~ 52) · 정수 · 아래 > 위면 맞바꿈 · 글자는 기본값 · 띄엄띄엄 값은 그대로",
     [cf(null), cf({ bkLo: 5, bkHi: 1 }), cf({ bkHi: 99, awLo: 0, awHi: '가' }), cf({ awLo: 10.6, awHi: 8 }), T.attCfg({ sparse: 6 }).sparse, T.attCfg({ bkHi: 4 }).rhi],
     ['0 2 4 52', '1 5 4 52', '0 12 2 52', '0 2 8 11', 6, 5]);
-  sc.eq("(1204 ③) 기간 글 — 4주까지는 주 · 넘으면 달(반올림, 1달부터) · 12달부터 해 · 오신 때는 이번 주 · 지난주 · n주 전",
-    [[1, 4, 5, 9, 13, 26, 52, 60].map(T.attSpan), [0, 1, 2, 4, 6].map(T.attAgo)],
-    [['1주', '4주', '1달', '2달', '3달', '6달', '1년', '1년 2달'], ['이번 주', '지난주', '2주 전', '4주 전', '1달 전']]);
+  sc.eq("(1204 ③ → 1225-D ④) 기간 글 — 5주까지는 주 · 넘으면 가장 가까운 반 달(6주 = 1달 반 · 20주 = 4달 반 · 21주 = 5달) · 12달부터 해 · 오신 때는 이번 주 · 지난주 · n주 전",
+    [[0, 1, 4, 5, 6, 7, 8, 9, 10, 13, 20, 21, 24, 26, 50, 51, 52, 60].map(T.attSpan), [0, 1, 2, 4, 6].map(T.attAgo)],
+    [['0주', '1주', '4주', '5주', '1달 반', '1달 반', '2달', '2달', '2달 반', '3달', '4달 반', '5달', '5달 반', '6달', '11달 반', '11달 반', '1년', '1년 2달'], ['이번 주', '지난주', '2주 전', '4주 전', '1달 반 전']]);
   const PP = { '돌아옴': i => (i === 1 || (i >= 20 && i <= 40) ? 4 : 0), '이번주': i => (i === 0 || i >= 7 ? 4 : 0), '연달아': i => (i <= 2 || i >= 15 ? 4 : 0), '짧게': i => (i === 0 || i >= 3 ? 4 : 0),
     '늘봄': () => 4, '먼옛': i => (i === 0 ? 4 : 0), '새봄': i => (i === 0 || i === 5 ? 4 : 0), '띄엄': i => (i % 5 === 0 ? 4 : 0), '옛적': i => (i === 30 ? 4 : 0) };
   const base = sheet(PP); base.push([ts(wkOf(60), 12), md(wkOf(60)), '가온 목사', SVN[2], ''].concat(Object.keys(PP).map(n => (n === '먼옛' ? 'O' : '')), ['']));   // 먼옛 = 52주 창 앞에 한 번 오신 분(창 밖 기록)
@@ -3981,16 +3981,16 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   const bt = n => { const x = v0.ret.find(y => y.n === n); return x ? T.attBackTxt(x) : null; };
   sc.eq("(1204 ③) 오랜만에 오신 분 — 그 전 4주 이상 빠졌다가 이번 주 ~ 2주 전에 오신 분 · 최근에 오신 차례(같으면 오래 빠진 분 먼저) · 짧게(2주) · 늘 · 새가족 · 띄엄띄엄(평소 간격) · 처음 한 번만 오신 분(옛적)은 뺌",
     [rn(v0), v0.P.find(x => x.n === '띄엄').sp, v0.newf.map(x => x.n)], [['먼옛', '이번주', '돌아옴', '연달아'], true, ['새봄']]);
-  sc.eq("(1204 ③) 줄 글 'n주 전 m주 만에'(m = 빠진 주 + 1 · 4주 넘으면 달) · 창(52주) 앞에만 오셨던 분은 아는 만큼 '넘게' · 오신 뒤 또 오셨으면 '그 뒤 n번 더'",
+  sc.eq("(1204 ③) 줄 글 'n주 전 m주 만에'(m = 빠진 주 + 1 · 5주 넘으면 반 달 단위) · 창(52주) 앞에만 오셨던 분은 아는 만큼 '넘게' · 오신 뒤 또 오셨으면 '그 뒤 n번 더'",
     [bt('이번주'), bt('돌아옴'), bt('연달아'), bt('먼옛'), v0.ret.map(x => x.bk.away + (x.bk.far ? '+' : '') + '/' + x.bk.ago + '/' + x.bk.after)],
-    ['이번 주 2달 만에', '지난주 4달 만에', '2주 전 3달 만에 · 그 뒤 2번 더', '이번 주 1년 넘게 만에', ['51+/0/0', '6/0/0', '18/1/0', '12/2/2']]);
+    ['이번 주 1달 반 만에', '지난주 4달 반 만에', '2주 전 3달 만에 · 그 뒤 2번 더', '이번 주 1년 넘게 만에', ['51+/0/0', '6/0/0', '18/1/0', '12/2/2']]);
   sc.eq("(1204 ③) 손잡이 — 오신 때 이번 주만 · 빠짐 10주 이상 · 빠짐 2 ~ 5주(짧게 · 띄엄띄엄은 빼고) · 빠짐 위 끝을 52 밑으로 내리면 '넘게' 분도 아는 만큼으로 견줌",
     [rn(vb({ bkHi: 0 })), rn(vb({ awLo: 10 })), rn(vb({ awLo: 2, awHi: 5 })), rn(vb({ awHi: 40 }))], [['먼옛', '이번주'], ['먼옛', '돌아옴', '연달아'], ['짧게'], ['이번주', '돌아옴', '연달아']]);
   const vh = V({ '이번주': i => (i === 0 || i >= 7 ? 4 : 0) }, { held: i => (i === 3 ? 0 : 13) });
   sc.eq("(1204 ③) 기록 없는 주(폼을 안 적은 주)는 빠진 주로 안 셈(6 → 5주) · 셈은 다른 묶음(챙길 분 · 갑자기 · 오래)을 건드리지 않음",
     [vh.ret.map(x => x.n + x.bk.away), JSON.stringify(v0.care.map(x => x.n)) === JSON.stringify(T.attView(T.attModel(T.attReadResp(base), null, null, '출석부'), { bkHi: 12, awLo: 2 }).care.map(x => x.n))], [['이번주5'], true]);
   const dv = T.attView(T.attDemoModel(END));
-  sc.eq("(1204 ③) 미리보기 출석부에도 오랜만에 오신 분(지어낸 이름) — 이번 주 · 2주 전", dv.ret.map(x => x.n + ' ' + T.attBackTxt(x)), ['소다윤 이번 주 4달 만에', '채이든 2주 전 3달 만에 · 그 뒤 1번 더']);
+  sc.eq("(1204 ③) 미리보기 출석부에도 오랜만에 오신 분(지어낸 이름) — 이번 주 · 2주 전", dv.ret.map(x => x.n + ' ' + T.attBackTxt(x)), ['소다윤 이번 주 4달 만에', '채이든 2주 전 2달 반 만에 · 그 뒤 1번 더']);
   const inf = T.attInfo(v0);
   sc.eq("(1204 ③) ⓘ 설명 글 — 묶음마다 하나(0 ~ 5 · 많은 순 · 띄엄띄엄) · 기준 값이 글에 들어감(이 기기 기준)",
     [Object.keys(inf).sort(), /4주 이상 빠지셨다가/.test(inf.s3) && /이번 주 ~ 2주 전/.test(inf.s3), /1년\(52주\)에 4 ~ 52번/.test(inf.sp), /최근 8주 중 주일 6번 이상/.test(inf.s5)],
@@ -4006,7 +4006,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
   sc.eq("(1204 ③) 4 오래 점 그림 x축 뒤집기 — 왼쪽 = 오래전 · 오른쪽 = 최근(1 - 비율) · 옅은 칸(6주 넘게)은 왼쪽 · 글 '왼쪽일수록 오래'",
     [/const X = a => L \+ \(w - L - 10\) \* \(1 - Math\.min\(a, mxX\) \/ mxX\)/.test(pa), /왼쪽일수록 오래/.test(pa), /오른쪽일수록 오래/.test(pa), /x="\$\{X\(mxX\)\}" y="10" width="\$\{X\(ATT_C\.dMax\) - X\(mxX\)\}"/.test(pa)], [true, true, false, true]);
   sc.eq("(1204 ③) 사람 줄 사유 — '안 오심' 아래 알약(꺾쇠 그림 없음 · 교역자는 같은 알약 모양 글자만) · 메뉴에 '되돌리기' 알약 없음 · 고른 알약을 다시 누르면 미정 · 항목 관리는 그대로",
-    [/`<b>\$\{x\.gap\}주<\/b>안 오심` : ''\) \+ \(wc \? whyBtn\(x\)/.test(pa), !/<svg/.test(ws.slice(ws.indexOf('function whyBtn('), ws.indexOf('function whyMenu('))), /되돌리기/.test(ws.slice(ws.indexOf('function whyMenu('), ws.indexOf('function whyChips('))), /cur && cur\.id === d\.k \? '' : d\.k/.test(ws), /data-act="attwed"/.test(ws),
+    [/`<b>\$\{attSpan\(x\.gap\)\}<\/b>안 오심` : ''\) \+ \(wc \? whyBtn\(x\)/.test(pa), !/<svg/.test(ws.slice(ws.indexOf('function whyBtn('), ws.indexOf('function whyMenu('))), /되돌리기/.test(ws.slice(ws.indexOf('function whyMenu('), ws.indexOf('function whyChips('))), /cur && cur\.id === d\.k \? '' : d\.k/.test(ws), /data-act="attwed"/.test(ws),
       /\.atwb\{[^}]*border-radius:99px/.test(HTML) && /\.atwb\{[^}]*display:flex/.test(HTML), /atwb has ro/.test(pa)],
     [true, true, false, true, true, true, true]);
   sc.eq("(1204 ③) ⓘ 팝업 — 묶음 제목 · 카드 머리에 ⓘ(data-act=\"atinfo\") · 긴 설명 글은 카드에서 빠짐 · 바깥 누름 · 다시 그리기 · 판 닫기에 닫힘 · '5 꾸준' 화살표 아래 옮긴 분 이름(누르면 그분 판)",
@@ -4060,7 +4060,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
 // (1207-R R3) 사역 자료 카드 넘기기 — 보고 · 출석 타일(HB 12/7 원문 + 시안 답). 이름은 모두 지어낸 것
 {
   const c8 = { console, Math, JSON, Number, Object, Array, String, Date, Map, Set, isNaN, TextEncoder, TextDecoder }; vm.createContext(c8);
-  vm.runInContext(m[1] + ';this.M = { mtDeck, mtFace, mtTile, mtRepDeck, mtNewsDeck, mtCellDeck, mtAttDeck, mtSheetSlide, mtDemo, mtSheetModel, mtPack, mtUnpack, chDemo, chWeeks, chView, ccDemo, ccWeeks, ccNoteWeeks, ccNeed, attDemoModel, attView, attCfg, whyShow, whyNorm, ATT_C, ATT_WHY0, mtJid };', c8);
+  vm.runInContext(m[1] + ';this.M = { mtDeck, mtFace, mtTile, mtRepDeck, mtNewsDeck, mtCellDeck, mtAttDeck, mtSheetSlide, mtDemo, mtSheetModel, mtPack, mtUnpack, chDemo, chWeeks, chView, ccDemo, ccWeeks, ccNoteWeeks, ccNeed, attDemoModel, attView, attCfg, whyShow, whyNorm, ATT_C, ATT_WHY0, mtJid, attSpan };', c8);
   const M = c8.M, TD = '2026-12-02';
   // 3-1 주간 보고 — 가장 최근 주 보고 안의 섹션 하나씩(사역 방향 먼저 → 부서 차례) · 다른 주 보고는 장에 안 들어감
   const chD = M.chDemo(TD), chW = M.chWeeks(chD.reports), rd = M.mtRepDeck({ st: 'ok', weeks: chW }, TD), V0 = M.chView(chW[0].reps[0]);
@@ -4094,7 +4094,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [0, ['갑자기 빠진 분', '새가족', '오랜만에 오신 분', '오래 안 오시는 분', '띄엄띄엄 꾸준히', '최근 예배 달라진 분'], ['at-s1', 'at-s2', 'at-s3', 'at-s4', 'at-s5sp', 'at-s5mv']]);
   const nm = (a, f) => a.map(x => x.n + ' ' + f(x)).join(', ');
   sc.eq("(1207-R R3) 3-3 장 글: 갑자기 '이름 n주째' · 새가족 '이름 마지막 오신 때' · 오래 '이름 n주' · 띄엄띄엄 '이름 n주마다' · 달라진 분 '→ 저녁까지 / → 주일만' · 칩 = 명 수",
-    [ad.slides[0].title === nm(v.drop, x => x.gap + '주째'), ad.slides[1].title.split(', ').length === v.newf.length && /이번 주|지난주|주 전|달 전/.test(ad.slides[1].title), ad.slides[3].title === v.longShow.map(x => x.n + ' ' + (x.last >= 0 ? x.gap + '주' : '1년 넘게')).join(', '),
+    [ad.slides[0].title === nm(v.drop, x => M.attSpan(x.gap) + '째'), ad.slides[1].title.split(', ').length === v.newf.length && /이번 주|지난주|주 전|달 전/.test(ad.slides[1].title), ad.slides[3].title === v.longShow.map(x => x.n + ' ' + (x.last >= 0 ? M.attSpan(x.gap) : '1년 넘게')).join(', '),
       ad.slides[5].title === v.up.map(x => x.n + ' → 저녁까지').concat(v.down.map(x => x.n + ' → 주일만')).join(', '), ad.slides[0].chip === v.drop.length + '명', ad.slides[0].warn],
     [true, true, true, true, true, true]);
   sc.eq('(1207-R R3) 3-3 사람이 없는 섹션 = 빈 글 한 줄 · 칩 없음', J(M.mtAttDeck(Object.assign({}, v, { ret: [] })).slides[2]).title + '|' + M.mtAttDeck(Object.assign({}, v, { ret: [] })).slides[2].chip, '이 기준에 맞는 분이 없습니다|');
@@ -4105,8 +4105,8 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     [[3, 52, 1, 5], [3, 52, 1, 5], ['', 'mil', 'far'], ['', 'mil'], [''], [], ['mv']]);
   const vw = M.attView(am, null, wy), vw2 = M.attView(am, null, wy, ['']);
   sc.eq("(1207-R R3) 카드와 판이 같은 설정 한 벌 — 처음(값 없음)이면 판 알약도 미정 · 군대 · 장거리가 켜짐 · 카드 '오래' 장 = 판의 longShow · 알약을 바꾸면 카드도",
-    J([vw.whyTabs.filter(x => x.on).map(x => x.id).every(x => ['', 'mil', 'far'].includes(x)) && vw.whyTabs[0].on, M.mtAttDeck(vw).slides[3].title === vw.longShow.map(x => x.n + ' ' + (x.last >= 0 ? x.gap + '주' : '1년 넘게')).join(', '),
-      M.mtAttDeck(vw2).slides[3].title === vw2.longShow.map(x => x.n + ' ' + (x.last >= 0 ? x.gap + '주' : '1년 넘게')).join(', ')]), [true, true, true]);
+    J([vw.whyTabs.filter(x => x.on).map(x => x.id).every(x => ['', 'mil', 'far'].includes(x)) && vw.whyTabs[0].on, M.mtAttDeck(vw).slides[3].title === vw.longShow.map(x => x.n + ' ' + (x.last >= 0 ? M.attSpan(x.gap) : '1년 넘게')).join(', '),
+      M.mtAttDeck(vw2).slides[3].title === vw2.longShow.map(x => x.n + ' ' + (x.last >= 0 ? M.attSpan(x.gap) : '1년 넘게')).join(', ')]), [true, true, true]);
   const ws = HTML.slice(HTML.indexOf('function mtOpts('), HTML.indexOf('function mtOpts(') + 400), pa = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPre('));
   sc.eq("(1207-R R3) 화면: 출석 타일은 판과 같은 attViewOf · 판 알약 · 슬라이더 읽기는 whyShowNow(처음 값 포함) 한 곳 · 판 글자 '최근 예배 달라진 분'('진영' ✗) · 누르면 그 장의 판 자리(jump · wk) · 판에 자리 id · 장이 많으면 'i / n'",
     [/t\.id === 'att' \? attViewOf\(\)/.test(ws), !/whyShow\(PREF\.attws\)/.test(HTML) && /function whyShowNow\(\)/.test(HTML), /최근 예배 달라진 분/.test(pa) && !/진영/.test(HTML), /jump: f\.jump \|\| ''/.test(HTML) && /wk: f\.wk \|\| 0/.test(HTML),
@@ -5437,4 +5437,81 @@ ${SRC}; return { LN_SRC, gsoParse, gsoNeed, gslPut, gslSave, gsoUrl, gsoNote, gs
   sc.eq('(1225-C) 두 시트는 열기만: 읽는 · 고르는 길(MT_SRC · GS_SRC)에 없음 · 코드에 구글 파일 주소 ✗ · 넣는 판은 HB 만(교역자 누름 ✗)', [/k: 'wor'/.test(HTML.slice(HTML.indexOf('const MT_SRC'), HTML.indexOf('const MT_SRC') + 1200)), /spreadsheets\/d\/[\w-]{25,}/.test(HTML), /STAFF_ACTS = new Set\([^\]]*'gsl/.test(HTML)], [false, false, false]);
   sc.eq('(1225-C) 특별예배 카드 머리(단추)는 카드 폭을 다 채움 — 바깥 여백 -18px 두 쪽만큼 넓게', /html\.ndw \.card>button\.h\{width:calc\(100% \+ 36px\)\}/.test(HTML), true);
   sc.eq('(1225-C) 내보내기 · 자동 배열 제안은 코드에 없음(함수 · 단추 · 판)', ['function propose(', 'function applyProposal(', 'function exportRows(', 'function sheetTSV(', 'function paneExport(', 'function paneAuto(', 'data-act="export"', 'data-act="auto"', 'data-act="autogo"', 'data-act="expcopy"', '내보내기</button>', '>자동 배열 제안<'].filter(x => HTML.includes(x)), []); }
+// (1225-D) 출석 현황 · 부산 성탄 카드 피드백 A ~ E (HB 12/25). 이름 · 자료는 모두 지어낸 것
+{ const cd = {}; vm.createContext(cd); vm.runInContext(m[1] + ';this.T = { attReadResp, attModel, attView, attLane, attSpan, attSvcOf, attInfo, baLast, bxActive, addDays, ATT_C, attDropTxt, attFace, mtPack, mtUnpack };', cd); const T = cd.T;
+  const E = '2026-12-27', wk = i => T.addDays(E, -7 * i), dm = d => +d.slice(5, 7) + '. ' + +d.slice(8, 10), ts = d => d.slice(0, 4) + '. ' + +d.slice(5, 7) + '. ' + +d.slice(8, 10) + ' 오후 9:00:00';
+  const N = ['가람', '나린', '다온', '라온', '마루', '바다'], rows = [['타임스탬프', '예배 날짜', '작성자', '예배 이름', '출석\n인원'].concat(N)];
+  const put = (d, sv, on, t) => rows.push([t || ts(d), dm(d), '하람', sv, String(on.length)].concat(N.map(n => (on.includes(n) ? 'O' : ''))));
+  // 다온 = 20주 전까지 꾸준 → 특별예배에만 다시 · 라온 = 20주 전까지 꾸준, 그 뒤 없음 · 마루 = 매주 · 바다 = 특별예배 두 번뿐
+  for (let i = 30; i >= 1; i--) put(wk(i), '주일 2부 대예배', ['마루'].concat(i > 20 ? ['다온', '라온'] : [], i % 2 ? ['가람'] : []));
+  put('2026-12-24', '크리스마스 이브 특별예배', ['가람'], '2026. 12. 24 오후 8:00:00'); put('2026-12-24', '크리스마스 이브 특별예배', ['다온', '마루', '바다']); put('2026-12-25', '특별예배', ['마루', '바다', '나린']);
+  put('2026-12-23', '수요 예배', ['가람']);
+  const r = T.attReadResp(rows), md0 = T.attModel(r, {}, [], '출석부'), v = T.attView(md0), g = n => v.P.find(x => x.n === n), M0 = JSON.parse(JSON.stringify(md0));
+  sc.eq("(1225-D ①) 특별예배 = 날짜마다 따로(한 주에 둘 · 늦게 적은 줄) · 네 예배 · 수요는 그대로 · 사람마다 온 날만 글로(없으면 칸 ✗) · 마지막 기록도 특별예배",
+    [md0.x, N.map(n => (md0.ppl.find(p => p.n === n).x || '-')), md0.other, md0.lastD, md0.lastSvc, md0.held.slice(-2), ['성탄 특별예배', '금요 예배', '수요 예배'].map(x => (T.attSvcOf(x) || {}).k || '')],
+    [['2026-12-24', '2026-12-25'], ['-', '01', '10', '-', '11', '11'], 1, '2026-12-25', 'X', '40', ['X', 'F', '']]);
+  sc.eq('(1225-D ①) 특별예배에 오신 분은 오신 것 — 마지막 온 날 = 그 특별예배 날 · 안 오신 기간 0 · 이번 주 오신 분에 들어감 · 오래 안 오시는 분에서 빠짐',
+    [g('다온').lastW, g('다온').gap, v.now, v.long.map(x => x.n), g('다온').rk12, g('다온').xn, g('마루').lastW], ['2026-12-25'.replace('25', '24'), 0, 4, ['라온'], 1, 1, '2026-12-25']);
+  sc.eq('(1225-D ①) 특별예배에 안 오신 것은 아무 데도 안 셈 — 안 오신 기간 · 연속 빠짐 · 꾸준 · 저녁 · 많은 순의 기준 주 수가 특별예배를 안 적었을 때와 같음',
+    (() => { const q = rows.filter(x => !/특별/.test(x[3])), v2 = T.attView(T.attModel(T.attReadResp(q), {}, [], '')), p = (w, n) => { const x = w.P.find(y => y.n === n); return [x.gap, x.missed, x.e8, x.he8, x.steady]; };
+      return [p(v, '라온'), p(v2, '라온'), p(v, '가람').slice(0, 4), p(v2, '가람').slice(0, 4), v.rank.h, g('마루').rk12 <= v.rank.h, g('마루').e8]; })(), [[20, 20, 0, 0, false], [20, 20, 0, 0, false], [0, 0, 0, 0], [0, 0, 0, 0], 11, true, 0]);
+  const grid = n => v.rank.rows.filter(z => z.c.some(c => c.some(x => x.n === n))).map(z => z.l)[0];
+  sc.eq("(1225-D ①) 많은 순 격자: 특별예배에만 오신 분은 '안 오심' 이 아니라 '가끔'(특별이 든 12주면 줄 글도 '주일 · 특별') · 한 번도 안 오신 분만 '안 오심'", [grid('다온'), grid('라온'), v.rank.x, /주일\$\{R\.x \? ' · 특별' : ''\}/.test(HTML)], ['가끔', '안 오심', true, true]);
+  sc.eq('(1225-D ①) 출석 기록 알약의 마지막 온 날 · 오래 기록 없는 분 판단에도 특별예배 · 그날 자신은 안 셈', [T.baLast(M0, [], '2026-12-26')[' 다온'.trim()], T.baLast(M0, [], '2026-12-25')['다온'], T.baLast(M0, [], '2026-12-24')['다온'], T.bxActive(M0, 4).has('다온'), T.bxActive(M0, 4).has('라온')],
+    ['2026-12-24', '2026-12-24', wk(21), true, false]);
+  const old = JSON.parse(JSON.stringify(md0)); delete old.x; old.ppl.forEach(p => delete p.x);
+  sc.eq("(1225-D ①) 옛 사본(특별 칸 없음)도 그대로 열림 · 다시 읽을 것으로 봄(한 시간을 안 기다림) · 출석을 적거나 되돌리면 사본도 바로 다시 읽음", [T.attView(old).spec, T.attView(old).P.find(x => x.n === '다온').gap, /x\.type === 'att' && x\.k in S\.gs && S\.gs\[x\.k\] && !Array\.isArray\(S\.gs\[x\.k\]\.m\.x\)/.test(HTML), (HTML.match(/attReread\(\);/g) || []).length], [[], 20, true, 2]);
+  // ③ 예배 하나 자세히
+  put('2026-12-04', '금요 예배', ['가람', '마루']); put('2026-12-18', '금요 예배', []);
+  const v3 = T.attView(T.attModel(T.attReadResp(rows), {}, [], '')), F = T.attLane(v3, 'F'), L2 = T.attLane(v3, '2'), X = T.attLane(v3, 'X'), lane2 = v3.lanes.find(x => x.k === '2');
+  sc.eq('(1225-D ③) 예배 자세히: 금요는 금요일 날짜 · 처음 기록부터 · 기록 없는 주는 null(0명과 다름) · 처음 고를 칸 = 마지막 기록 · 기록 없는 예배는 없음',
+    [F.cols.map(c => c.d.slice(5) + ':' + c.n), F.at, F.top.d, T.attLane(v3, 'L'), T.attLane(v3, '1')], [['12-04:2', '12-11:null', '12-18:0', '12-25:null'], 2, '2026-12-04', null, null]);
+  sc.eq('(1225-D ③) 26주 · 평균은 요약 칸과 같은 값 · 그날 오신 분은 가나다 · 특별은 날짜마다', [L2.cols.length, L2.avg === lane2.avg && L2.avg != null, L2.cols[L2.at].d, L2.cols[L2.at].names, X.cols.map(c => c.d + ' ' + c.names.join('')), X.avg], [26, true, wk(1), ['가람', '마루'], ['2026-12-24 다온마루바다', '2026-12-25 나린마루바다'], null]);
+  const pa = HTML.slice(HTML.indexOf('function paneAtt('), HTML.indexOf('function attPerson('));
+  sc.eq('(1225-D ③) 화면: 칸은 단추(기록이 있을 때) · 작은 막대는 그대로 · 같은 판이 바뀌고 × 는 온 길로(자세히에서 연 사람 → 자세히) · 날짜를 눌러도 다시 그리지 않음 · 막대 폭 46px 넘게 · 이름 44px',
+    [/tg = go \? 'button' : 'div'/.test(pa) && /attSpark\(L\.v\)/.test(pa), /data-act="attwk"/.test(pa), !/renderPane/.test(pa.slice(pa.indexOf('function attWkPick('))), /inSv \? Q\.svTop : Q\.top/.test(HTML), /minmax\(46px,1fr\)/.test(HTML), /\.atlwn button\{[^}]*min-height:44px/.test(HTML), /기록<br>없음/.test(pa)], [true, true, true, true, true, true, true]);
+  // ② · ④
+  sc.eq("(1225-D ②) 부산 출석부 제목 옆 그림 없음(왼쪽 둥근 단추는 그대로)", [/batab: \['batt'/.test(HTML), /const P = S\.pane, view = P\.view, head = sub => `<div class="phead">\$\{baBackBtn\(\)\}<b>부산 출석부/.test(HTML)], [false, true]);
+  sc.eq("(1225-D ④) 안 오신 기간은 어디서나 attSpan 한 곳 — 'n주째' · 'n주 안 오심' 을 따로 적지 않음 · 범위 글 2주~1달 반 · 점 그림 눈금은 달", [/x\.gap\}주|x\.gap \+ '주/.test(HTML), T.attDropTxt(), /Math\.round\(a \/ ATT_WM\) \+ '달'/.test(HTML), /5주가 넘으면 반 달 단위/.test(T.attInfo(v).s1)], [false, '2주~1달 반', true, true]);
+  // ⑤ 시트의 특별예배 판 — 실제 2026-12 탭 꼴(이름 · 옆 표 · 합친 '분당 중계' · 날짜 오타 12/31)로 지어낸 것
+  const ce = {}; vm.createContext(ce); vm.runInContext(m[1] + ';this.G = { gsReadTeam, gsReadServe, gsJoin, gsPack, gsUnpack, gsOld, gsStale, gsWeek, gsWeekTable, gsWeekPeople, gsMine, gsCount, gsModes, gsMonthTeam, gsMonthServe, gsPeople, gsEvMap, gsSpecLines, gsSpDate, gsSum, nowSvc, nowSvcOf, normBook, GS_READ_V };', ce); const G = ce.G;
+  const sheet = () => { const v = [], mg = []; return { v, mg, set: (r, c, x) => { while (v.length <= r) v.push([]); while (v[r].length < c) v[r].push(''); v[r][c] = x; } }; };
+  const team = (typo) => { const t = sheet(), R = ['예배 인도', '싱어 1', '음향 & 중계', '교역자']; t.set(0, 0, '주  일  예  배'); t.set(1, 1, '12/20'); t.set(1, 2, '12/27'); t.set(2, 1, '2부'); t.set(2, 2, '2부'); R.forEach((x, i) => { t.set(3 + i, 0, x); t.set(3 + i, 1, '갑' + i); t.set(3 + i, 2, '을' + i); });
+    t.set(9, 0, '금 요 예 배'); ['어웨이크', '워십나잇'].forEach((x, i) => t.set(9, 1 + i, x)); t.set(10, 1, '12/4'); t.set(10, 2, '12/25'); R.forEach((x, i) => { t.set(11 + i, 0, x); t.set(11 + i, 1, '병' + i); }); t.set(11, 2, '분당 중계'); t.mg.push({ startRowIndex: 11, endRowIndex: 15, startColumnIndex: 2, endColumnIndex: 3 });
+    ['크리스마스\n이브예배 (목 저녁)', '크리스마스\n오전예배 (금)', '송구영신 (목)'].forEach((x, i) => t.set(9, 4 + i, x)); ['12/24', typo ? '12/31' : '12/25', '12/31'].forEach((x, i) => t.set(10, 4 + i, x)); R.forEach((x, i) => { t.set(11 + i, 3, x); t.set(11 + i, 4, '정' + i); t.set(11 + i, 6, '무' + i); });
+    t.set(11, 5, '분당 중계'); t.mg.push({ startRowIndex: 11, endRowIndex: 13, startColumnIndex: 5, endColumnIndex: 6 }); t.set(13, 5, '기음'); t.set(9, 8, '예배팀 청소(토요일)'); t.set(10, 9, '12/5'); return t; };
+  const serve = () => { const t = sheet(); ['주일', '구분', '1부 예배', '2부 예배'].forEach((x, i) => t.set(1, i, x)); t.set(2, 0, '12/27'); t.set(2, 1, '안내위원'); t.set(2, 3, '경일'); t.set(1, 6, '헌금 위원'); t.set(2, 5, '금요예배'); t.set(3, 5, '12/4'); t.set(3, 6, '신일'); t.set(4, 5, '12/25'); t.set(4, 6, '신이');
+    [['크리스마스 이브 예배\n(목 저녁)', '12/24', '임일'], ['크리스마스 \n전 성도 연합예배', '12/25', '임이'], ['송구영신 예배', '12/31', '임삼']].forEach(([n, d, w], i) => { const r = 6 + i * 2; t.set(r, 5, n); t.set(r, 6, '안내위원'); t.set(r, 7, w); t.set(r + 1, 5, d); t.set(r + 1, 6, '헌금위원'); t.set(r + 1, 7, '계' + i + ', 자' + i); }); t.set(13, 5, '안내 글은 읽지 않음'); return t; };
+  const tt = team(true), ss = serve(), rt = G.gsReadTeam(tt.v, tt.mg, '2026-12'), rs = G.gsReadServe(ss.v, ss.mg, '2026-12');
+  sc.eq('(1225-D ⑤) 예배팀 시트: 금요 판 오른쪽 특별예배 판을 읽음(빈 칸 너머 · 줄바꿈 이름 · 요일 글 걷음) · 금요 판 · 청소 표는 그대로 · 합친 분당 중계', [rt.sp.map(e => e.date + ' ' + e.name + (e.relay ? ' 중계' : '')), rt.sp[0].cells['예배인도'], rt.sp[1].rl, rt.sp[1].cells, rt.fri.map(e => e.date), rt.roles.sp.length],
+    [['2026-12-24 크리스마스 이브예배', '2026-12-25 크리스마스 오전예배 중계', '2026-12-31 송구영신'], ['정0'], ['예배인도', '싱어1'], { '음향&중계': ['기음'] }, ['2026-12-04', '2026-12-25'], 4]);
+  sc.eq("(1225-D ⑤) 시트 날짜 오타(성탄 오전 (금) 에 12/31) — 이름표의 요일 · 성탄 날로 12/25 로 읽고 알림 · 맞게 고치면 알림 없음", [rt.warn, G.gsReadTeam(team(false).v, team(false).mg, '2026-12').warn], [["'크리스마스 오전예배' 시트 날짜 12/31(목) 를 12/25(금) 로 읽었습니다"], []]);
+  const sd = (n, d) => { const x = G.gsSpDate(n, d); return x.date.slice(5) + (x.warn ? '!' : ''); };
+  sc.eq('(1225-D ⑤) 날짜와 이름이 안 맞아 알 수 없으면 붙이지 않고 알림 — 요일도 이름 날도 어긋남 · 요일 글 없이 다른 특별예배 날 · 요일은 맞는데 다른 특별예배 날 / 그대로: 콘서트 12/19 · 이름 모르는 예배',
+    [sd('크리스마스 예배 (월)', '2026-12-31'), sd('성탄 예배', '2026-12-31'), sd('성탄 예배 (목)', '2026-12-31'), sd('크리스마스 콘서트 (토)', '2026-12-19'), sd('크리스마스 콘서트', '2026-12-19'), sd('새해 예배', '2026-12-30'), sd('송구영신 (목)', '2026-12-31')], ['!', '!', '!', '12-19', '12-19', '12-30', '12-31']);
+  sc.eq('(1225-D ⑤) 예배위원 시트: 금요 줄 아래 특별예배(이름 줄 + 날짜 줄 · 안내 · 헌금) · 금요 줄은 그대로 · 아래 안내 글은 안 읽음', [rs.sp.map(e => [e.date, e.name, e.cells['안내'], e.cells['헌금']]), rs.fri.length, rs.warn],
+    [[['2026-12-24', '크리스마스 이브 예배', ['임일'], ['계0', '자0']], ['2026-12-25', '크리스마스 전 성도 연합예배', ['임이'], ['계1', '자1']], ['2026-12-31', '송구영신 예배', ['임삼'], ['계2', '자2']]], 2, []]);
+  const pk = (x, ym) => G.gsUnpack(J(G.gsPack({ tabs: [], parts: [], joined: G.gsJoin([Object.assign({ ym }, x)]) }, 5))), T5 = pk(rt, '2026-12'), V5 = pk(rs, '2026-12'), W5 = G.gsWeek(T5, V5, '2026-12-27');
+  const nos = G.gsPack({ tabs: [], parts: [], joined: { sun: [], fri: [], roles: { sun: [], fri: [] } } }, 5);
+  sc.eq('(1225-D ⑤) 사본: 특별예배까지 돌아옴 · 없는 달은 칸도 없음(지문 예전 그대로) · 옛 규칙 사본은 다시 읽을 것 · 두 달 탭에 다 있으면 그 달 탭', [T5.joined.sp.length, G.gsCount(T5.joined), 'sp' in nos, 'sp' in nos.roles, G.gsOld(T5), G.gsOld({ at: 1 }), G.gsOld(null),
+    G.gsJoin([{ ym: '2027-01', sp: [{ date: '2026-12-31', name: '송구영신 예배', cells: { a: ['다음달'] } }] }, { ym: '2026-12', sp: [{ date: '2026-12-31', name: '송구영신', cells: { a: ['그달'] } }] }]).sp.map(e => e.cells.a[0])], [3, '주일 2 · 금요 2 · 특별 3', false, false, false, true, false, ['그달']]);
+  sc.eq('(1225-D ⑤) 한 주로 모음: 두 시트 이름이 달라도 그 날 하나씩이면 한 예배 · 차례 = 24일 → 25일 특별 → 25일 금요 → 주일 · 표 · 사람별에도', [W5.map(x => x.label + ':' + (x.team ? 1 : 0) + (x.serve ? 1 : 0)), G.gsWeekTable(T5, V5, '2026-12-27').cols.map(c => c.sub), G.gsWeekPeople(T5, V5, '2026-12-27').find(p => p.name === '임이').parts],
+    [['크리스마스 이브예배:11', '크리스마스 오전예배:11', '워십나잇:11', '1부:01', '2부:11'], ['12/24 목', '12/25 금', '12/25 금', '주일', '주일'], [{ whats: ['크리스마스 오전예배'], roles: ['안내'] }]]);
+  const vv = (id, date, days, evs) => ({ id, date, days, who: [], evs, at: 1 }), bk = { visits: [vv('v24', '2026-12-24', '목', [{ d: '2026-12-24', t: '20:00', n: '크리스마스 이브 예배' }]), vv('v25', '2026-12-25', '금', [{ d: '2026-12-25', t: '', n: '크리스마스 워십나잇 중계' }, { d: '2026-12-25', t: '11:00', n: '크리스마스 전 성도 연합예배 중계' }]), vv('v27', '2026-12-26', '토일', []), vv('v31', '2026-12-31', '목', [])] };
+  const SL = id => G.gsSpecLines(bk, bk.visits.find(v => v.id === id), T5, V5).map(x => [x.id, x.sun, x.label, x.text]);
+  sc.eq('(1225-D ⑤) 주간 카드에 붙는 줄 — 24일 · 25일(특별 + 워십나잇, 이름으로 짝) · 토 · 주일 일정에는 없음 · 더한 예배가 없어도 그 날 머물면(송구영신)', [SL('v24'), SL('v25'), SL('v27'), SL('v31')],
+    [[['sp|2026-12-24|크리스마스이브', '2026-12-27', '크리스마스 이브예배', '예배 인도 정0 · 안내 임일 · 헌금 계0 자0']],
+     [['sp|2026-12-25|크리스마스오전', '2026-12-27', '크리스마스 오전예배', '분당 중계 · 음향 기음 · 안내 임이 · 헌금 계1 자1'], ['fri|2026-12-25|', '2026-12-27', '워십나잇', '분당 중계 · 헌금 신이']], [],
+     [['sp|2026-12-31|송구영신', '2027-01-03', '송구영신', '예배 인도 무0 · 안내 임삼 · 헌금 계2 자2']]]);
+  const wk1 = [{ side: 'sp', date: '2026-12-25', name: '성탄 1부', names: ['성탄 1부'] }, { side: 'sp', date: '2026-12-25', name: '성탄 2부', names: ['성탄 2부'] }], mp = evs => G.gsEvMap(evs.map(n => ({ d: '2026-12-25', n })), wk1).map(x => x && x.name);
+  sc.eq('(1225-D ⑤) 짝이 하나로 정해지지 않으면 잇지 않음(짐작 ✗) · 이름이 같으면 그것끼리 · 남은 하나씩은 짝', [mp(['성탄 예배']), mp(['성탄 2부 예배', '성탄 1부 예배']), mp(['성탄 2부 예배', '가족 예배']), mp(['가족 예배', '연합 예배'])], [[null], ['성탄 2부', '성탄 1부'], ['성탄 2부', '성탄 1부'], [null, null]]);
+  sc.eq('(1225-D ⑤) 지금 화면: 특별예배 시작 시각은 부산 일정에 적은 때로(없으면 치지 않음) · 금요 · 주일은 예전 시각 그대로', [(G.nowSvc(W5, '2026-12-24', '19:30', bk.visits[0].evs) || {}).label, G.nowSvc(W5, '2026-12-24', '19:30'), (G.nowSvc(W5, '2026-12-25', '11:20', bk.visits[1].evs) || {}).label, (G.nowSvc(W5, '2026-12-25', '19:40', bk.visits[1].evs) || {}).label, (G.nowSvc(W5, '2026-12-27', '10:30') || {}).k],
+    ['크리스마스 이브예배', null, '크리스마스 오전예배', '금요 워십나잇', '2']);
+  sc.eq("(1225-D ⑤) 월간 '특별' 알약(있는 달만) · 예배 이름이 열 머리에 · 내 일정 · 사람별 횟수에도", [G.gsModes(T5, '2026-12'), G.gsModes(T5, '2026-11'), G.gsMonthTeam(T5, '2026-12', 'sp').cols.map(c => c.name), G.gsMonthServe(V5, '2026-12', 'sp').rows.length, G.gsMine(T5, V5, ['정0'], '2026-12-01', '2026-12-31'), G.gsPeople(T5, V5, '2026-12').find(p => p.name === '임이').n],
+    [['2', 'fri', 'sp'], [], ['크리스마스 이브예배', '크리스마스 오전예배', '송구영신'], 3, [{ date: '2026-12-24', sun: '2026-12-27', items: [{ whats: ['크리스마스 이브예배'], roles: ['예배 인도'] }] }], 1]);
+  const two = (...a) => ({ joined: { sun: [], fri: [], roles: { sun: [], fri: [], sp: [{ k: '안내', label: '안내' }] }, sp: a.map(n => ({ date: '2026-12-25', name: n, cells: { 안내: ['가람'] } })) } }), cn = (t, v) => G.gsPeople(t, v, '2026-12')[0].n;
+  sc.eq('(1225-D ⑤) 사람별 횟수: 같은 날 다른 특별예배 둘은 두 번 · 두 시트에 적힌 같은 예배는 이름이 달라도 한 번 (Codex #1584)', [cn(null, two('성탄 1부', '성탄 2부')), cn(two('크리스마스 오전예배'), two('전 성도 연합예배')), cn(two('성탄 1부', '성탄 2부'), two('성탄 2부 예배', '성탄 1부 예배'))], [2, 1, 2]);
+  sc.eq('(1225-D ⑤) 화면: 주간 카드 · 예배 섬김 칸 · 달력 주 줄이 같은 gsLines 하나 · 지금 탭 특별예배도 시트와 짝 · 옛 규칙 사본은 앱을 열 때 바로 다시 읽음 · 시트에는 쓰지 않음',
+    [/function gsSumSpan\(v\) \{ const L = gsLines\(v\)/.test(HTML), /function gsSumLine\(v\) \{ return gsLines\(v\)/.test(HTML), /e\.k === 'bsX' \? gsEvMap\(evs, wk\)/.test(HTML), /gsStale\(S\.gs\[x\.k\], now\) \|\| gsOld\(S\.gs\[x\.k\]\)/.test(HTML), /set\(\{ at: doc\.at, rv: doc\.rv \}, \{ merge: true \}\)/.test(HTML)], [true, true, true, true, true]);
+}
 sc.done();
