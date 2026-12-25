@@ -107,7 +107,7 @@ exports.monday = onRequest({ region: REGION, cors: true }, async (req, res) => {
         res.json(C.verseOut(vd, vp, sun));
         return;
       }
-      const meta = await mon(token, "meta", { ids: [C.BOARDS.busan, C.BOARDS.video] });
+      const meta = await mon(token, "meta", { ids: [C.BOARDS.busan, C.videoBoard(sun)] });
       const p = C.plan(meta.boards, sun);
       if (p.err) { res.status(409).json({ error: MSG[p.err], code: p.err }); return; }
       const w = await mon(token, "week", C.weekVars(p, sun));

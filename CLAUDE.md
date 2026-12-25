@@ -304,6 +304,7 @@ BLOCK7·Sweeter 작업과 **같은 때에 돌려도 된다** (2026-10-10 HB 물�
 - **Monday 주일 광고(R12 C, HB 11/16)**: 부산 영상 광고 · 구두 광고를 Monday('주일 영상 소식' · 'TLCB 주보')에서 **읽기만** — 구글 열쇠 서버 묶음의 함수 `monday`(`gcal-functions/src/monday.js` · 판단은 `monday-core.js`).
   HB 개인 토큰(쓰기까지 되는 열쇠)은 서버 `mondayKeys/{uid}`(규칙 없음 = 서버만)에만 — 앱 · 교역자 · 이 기기에 두지 말 것. 앱이 `api.monday.com` 을 직접 부르게 하지 말 것.
   보내는 질문은 `QUERIES` 넷(읽기)뿐 — 쓰기 질문을 더하지 말 것(`test_monday` ①). 부산 주보는 **제목만**(글 내용 · '글' 열 · 분당 주보는 안 읽음, HB). 결과는 책에 넣지 않는다(이 기기 사본 `rota_ads_v1` 만).
+  영상 소식 보드는 둘(1226-A) — 2026-12-27 주일부터 새 보드, 그 전은 옛 보드 '(~261221)'. 고르는 곳은 `videoBoard` 하나 · 옛 보드에 사본이 남아 있으니 둘을 합쳐 읽지 말 것.
   **설교 본문(1123-B B3b)**: 'Bible verse for worship service' 보드에서 그 부산 주의 아이템 이름 · Date · Bible verse 열만(`verses` · 길 `/verses`, 설교자 열은 묻지 않음). 예배 갈래는 아이템 이름에서(`verseKind`).
   영어 · 한글 · 줄임말 본문 글을 한글로 바꾸는 것은 앱 `rotation-core` 의 `verseKo`(66권 표 `BV_BOOKS`, `test_rotation` (75)) — **AI 에 맡기지 말 것** · 모르는 꼴은 짐작하지 말고 빈 글(원문은 판에만). 결과는 이 기기 사본(`rota_vrs_v1`)만 — 책 · 계정에 넣지 말 것.
   **부산 상영(C4b)** 은 사람이 고른 것이라 책에 둔다 — 주일 줄 `shows`(`s|주일`, `bs` = same · diff · none). 고르는 사람은 HB(책에)와 **그 주일 부산 방문에 든 교역자**(자기 칸의 그 방문 줄 `bs` · `bsAt` → `absorb` 가 옮김 — 보안 규칙이 이미 허락하는 `visits` 칸 안이라 규칙을 안 고침). 다른 교역자는 보기만(`bsCan` · `staffOk`).

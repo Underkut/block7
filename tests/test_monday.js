@@ -4,7 +4,7 @@
 //   ① **읽기만** — 보내는 질문은 QUERIES 셋(모두 query)뿐 · 쓰기 질문이 코드에 없다 · 목록 밖 이름은 멈춘다
 //   ② 부산 주보: 그 주일 그룹('YY-MMDD')의 '구두 광고' 숫자 아이템 **제목만**, 숫자 순 · '영상 사용' · '확인 필요' 는 따로 · 나머지는 뺌
 //   ③ 영상 소식: 방영일 = 그 주일 · 유튜브 주소 · 업데이트 + 답글 묶음 중 '부산' 이 하나라도 든 묶음째, 최근 것부터(상한) · Monday 주소 · 리포터는 있다 · 없다만(이름 X)
-//   ④ 보드 · 열이 바뀌면 짐작하지 않고 알린다
+//   ④ 보드 · 열이 바뀌면 짐작하지 않고 알린다 · 영상 소식은 2026-12-27 주일부터 새 보드, 그 전은 옛 보드 — 한 주에 하나만(1226-A)
 //   ⑤ 서버: 로그인 필수 · 광고는 주인 본인이나 rota/{주인}.team 의 확인된 이메일만 · 주인의 열쇠로 · 결과를 저장하지 않는다
 //   ⑥ 열쇠는 mondayKeys/{uid} 에만 · Monday 에 맞는지 물어본 뒤에만 맡긴다
 //   ⑦ 설교 본문(1123-B B3b): 'Bible verse for worship service' 의 Date · Bible verse 열만 · 그 부산 주(월 ~ 주일) · 갈래는 아이템 이름에서 · 보드가 바뀌면 알림 · 서버 /verses
@@ -97,9 +97,9 @@ console.log('\n③ 영상 소식');
 
 console.log('\n④ 보드 · 열이 바뀌면');
 {
-  const meta = (bcols, vcols, groups) => [
+  const meta = (bcols, vcols, groups, vid = C.BOARDS.videoOld) => [
     { id: C.BOARDS.busan, columns: bcols, groups },
-    { id: C.BOARDS.video, columns: vcols, groups: [] },
+    { id: vid, columns: vcols, groups: [] },
   ];
   const B = [{ id: 'color1', title: '구두 광고', type: 'status' }], V = [{ id: 'date__1', title: '방영일', type: 'date' }];
   sc.eq('④ 보드가 없으면 board', C.plan([], '2026-11-22').err, 'board');
@@ -109,6 +109,12 @@ console.log('\n④ 보드 · 열이 바뀌면');
   sc.eq('④ 그룹 찾기 (빈칸 무시 · 복사본은 아님) · 리포터 열이 없으면 repCol null', J(p), { group: 'g1', groupTitle: '26-1122', spokenCol: 'color1', dateCol: 'date__1', repCol: null });
   const p2 = C.plan(meta(B, V, [{ id: 'g0', title: 'Duplicate of 26-1115' }]), '2026-11-22');
   sc.eq('④ 그룹이 아직 없으면 found:false', J(C.weekOut({ bus: [{ groups: [] }], vid: [{ items_page: { items: [] } }] }, p2, '2026-11-22').busan), { found: false, group: '26-1122', spoken: [], video: [], check: [] });
+  // 1226-A: 담당자가 2026-12-27 주일부터 새 보드를 쓴다 (옛 보드 = '주일 영상 소식 (~261221)')
+  sc.eq('④ 영상 소식 보드: 12/20 까지 옛 보드 · 12/27 부터 새 보드', ['2026-11-22', '2026-12-20', '2026-12-27', '2027-01-03'].map(C.videoBoard), ['1369332975', '1369332975', '18444976411', '18444976411']);
+  sc.eq('④ 질문도 그 보드 하나에만 (두 보드를 함께 묻지 않음)', ['2026-12-20', '2026-12-27'].map(s => J(C.weekVars({ group: 'g', spokenCol: 'c', dateCol: 'd' }, s).v)), [['1369332975'], ['18444976411']]);
+  sc.eq('④ 그 주의 보드가 답에 없으면 board — 다른 쪽 보드로 대신하지 않는다',
+    [['2026-12-20', C.BOARDS.videoOld], ['2026-12-20', C.BOARDS.video], ['2026-12-27', C.BOARDS.video], ['2026-12-27', C.BOARDS.videoOld]].map(([s, id]) => C.plan(meta(B, V, [], id), s).err || 'ok'), ['ok', 'board', 'ok', 'board']);
+  sc.eq('④ 새 보드도 방영일이 날짜 열이 아니면 shape', C.plan(meta(B, [{ id: 'x', title: '방영일', type: 'text' }], [], C.BOARDS.video), '2026-12-27').err, 'shape');
 }
 
 console.log('\n⑦ 설교 본문 (B3b)');
@@ -164,7 +170,7 @@ console.log('\n⑤ ⑥ 서버');
     if (b.query === C.QUERIES.me) data = { me: { id: '42' } };
     if (b.query === C.QUERIES.meta) data = { boards: [
       { id: C.BOARDS.busan, columns: [{ id: 'color1', title: '구두 광고', type: 'status' }], groups: [{ id: 'g1', title: '26-1122' }] },
-      { id: C.BOARDS.video, columns: [{ id: 'date__1', title: '방영일', type: 'date' }, { id: 'rep1', title: '리포터', type: 'dropdown' }], groups: [] }] };
+      { id: b.variables.ids[1], columns: [{ id: 'date__1', title: '방영일', type: 'date' }, { id: 'rep1', title: '리포터', type: 'dropdown' }], groups: [] }] };
     if (b.query === C.QUERIES.meta && b.variables.ids[0] === C.BOARDS.verse) data = { boards: [{ id: C.BOARDS.verse, columns: [{ id: 'date4', title: 'Date', type: 'date' }, { id: 'long_text', title: 'Bible verse', type: 'long_text' }, { id: 'person', title: 'Preacher', type: 'people' }], groups: [] }] };
     if (b.query === C.QUERIES.verses) data = { boards: [{ items_page: { items: [{ id: '1', name: '11/22 Sunday Morning', column_values: [{ id: 'date4', text: '2026-11-22' }, { id: 'long_text', text: 'Matt. 9:9-13' }] }] } }] };
     if (b.query === C.QUERIES.week) data = { bus: [{ groups: [{ title: '26-1122', items_page: { items: [{ name: '새벽 기도회', column_values: [{ text: '1' }] }] } }] }],
@@ -199,6 +205,9 @@ console.log('\n⑤ ⑥ 서버');
     sc.eq('⑤ 결과 모양', st.body, { sun: '2026-11-22', busan: { found: true, group: '26-1122', spoken: [{ n: 1, title: '새벽 기도회' }], video: [], check: [] }, video: [{ title: '가을 음악회 안내', url: '', link: '', notes: [], rep: true }] });
     sc.eq('⑤ 보낸 질문은 목록 안의 것뿐 (meta · week)', sent.map(s => Object.keys(C.QUERIES).find(k => C.QUERIES[k] === s.query)), ['meta', 'week']);
     sc.eq('⑤ 결과를 저장하지 않는다', J(Object.keys(store)).sort(), before);
+    const vids = async (sun) => { sent.length = 0; const r = await call('/ads', 'tokHB', { owner: 'hbUID0001', sun }); return [r.code, r.body.sun, sent[0].variables.ids, sent[1].variables.v]; };
+    sc.eq('⑤ 12/20 은 옛 보드 · 12/27 은 새 보드 — 보드 모양도 광고도 같은 보드에 (1226-A)', [await vids('2026-12-20'), await vids('2026-12-27')],
+      [[200, '2026-12-20', [C.BOARDS.busan, '1369332975'], ['1369332975']], [200, '2026-12-27', [C.BOARDS.busan, '18444976411'], ['18444976411']]]);
     sent.length = 0;
     const vs = await call('/verses', 'tokST', { owner: 'hbUID0001', sun: '2026-11-22' });
     sc.eq('⑦ /verses: 교역자도 주인 열쇠로 · 결과 모양 · 질문은 meta(본문 보드만) · verses', [vs.code, vs.body, sent.map(s => Object.keys(C.QUERIES).find(k => C.QUERIES[k] === s.query)), sent[0].variables.ids, sent[1].variables.c],
