@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1225-6';
+const APP_VERSION = 'v. 26-1225-7';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -1505,7 +1505,7 @@ function visitLeads(book, v) {
 function stayWhole(v) { const ds = stayDates(v).slice().sort(); return ds.every((d, i) => !i || d === addDays(ds[i - 1], 1)); }
 function weekLabel(sun) { const sat = addDays(sun, 6); return mdOf(sun) + '~' + (sat.slice(5, 7) === sun.slice(5, 7) ? +sat.slice(8, 10) : mdOf(sat)); }
 // 그 날 그 사람이 부재인가 — 있으면 그 기간
-// 가능 일정(R6 — 교역자가 직접 적음): 그 날 '맡을 수 있다' 고 한 분. 자동 배열이 먼저 고려하고, 고르기 판에 '가능 일정' 으로 보인다
+// 가능 일정(R6 — 교역자가 직접 적음): 그 날 '맡을 수 있다' 고 한 분. 고르기 판에 '가능 일정' 으로 보인다
 function canOn(book, pid, date) { const p = book.people.find(x => x.id === pid); return (p && !p.del && (p.can || []).find(a => date >= a.from && date <= a.to)) || null; }
 function awayOn(book, pid, date) { const p = book.people.find(x => x.id === pid); return (p && !p.del && (p.away || []).find(a => date >= a.from && date <= a.to)) || null; }
 // 그 주에 그 사람이 분당에 있어야 하나(고정 조건) — 있으면 걸린 표시
@@ -1697,89 +1697,7 @@ function pickNote(book, pid, date, role, svcs, ext) {
   const c = canOn(book, pid, date); if (c) return { level: 'ok', text: '가능 일정' + (c.note ? ' · ' + c.note : '') };
   return null;
 }
-/* ---- 자동 배열 제안 (R4) ----
-   **빈 칸만** 채운다 — 이미 적힌 칸 · 잠근 칸 · 지운 칸(표지)은 건드리지 않는다. 결과는 제안일 뿐, 화면에서 '적용' 을 눌러야 들어간다.
-   부산 순번: 그 달 주일마다 방문이 없으면, '부산' 을 맡는 교역자(성도 인도자 빼고) 가운데
-     그 주에 이미 방문이 있거나 · 머무를 날(금n 주면 금토일, 아니면 토일) 분당 자리를 맡은 사람은 빼고,
-     점수 = 마지막 부산에서 지난 날 수 − 최근 8주 부산 횟수 × 21 − (바로 앞 주에 갔으면 100) 가 가장 큰 사람. 같으면 이름순.
-     앞 주일의 제안도 다음 주일 셈에 넣는다(한 달 안에서 고르게).
-   분당 자리: 주일 헌금은 두 사람이 나눠(1 · 3부 / 2부 · LL — 시트에서 늘 그렇게 했다), 2부 · LL 인도는 서로 다른 사람,
-     금요 · 수요는 설교와 헌금을 다른 사람. 후보 = 그 예배 그 일을 맡고(canDo) 그 날 부산에 없는 사람(제안된 방문 포함).
-     그 달 그 일을 적게 맡은 사람부터(날 수), 같으면 마지막으로 맡은 날이 이른 사람. 주일 설교(담임목사님)는 제안하지 않는다. */
-function propose(book, ym, force) {
-  force = force || {};
-  book = normBook(book);
-  const suns = monthSundays(ym), work = normBook(book), out = { visits: [], slots: [] };
-  const staff = live(work.people).filter(p => p.kind !== 'lay').sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  const busanOf = (pid) => live(work.visits).filter(v => v.who.includes(pid)).map(v => v.date).sort();
-  for (const sun of suns) {
-    const mon = addDays(sun, -6);
-    if (work.visits.some(v => v.id === visitId(sun))) continue;   // 이미 있음(지운 표지도 — 사람이 비운 주는 채우지 않는다)
-    const bf = busanFri(sun), days = bf ? '금토일' : '토일';
-    const probe = { date: sun, days };
-    const dates = stayDates(probe);
-    const cand = staff.filter(p => p.roles.includes('busan')
-      && !live(work.visits).some(v => v.who.includes(p.id) && v.date >= mon && v.date <= sun)
-      && !live(work.slots).some(s => dates.includes(s.date) && s.who.includes(p.id))
-      && !dates.some(d => awayOn(work, p.id, d) || nobOn(work, p.id, d)) && !pinOn(work, p.id, sun));   // 부재 · 고정 조건(R5) · 부산 불가한 날(1130 ⑨-2)도 뺀다
-    if (!cand.length) { out.visits.push({ date: sun, pid: null, why: '갈 수 있는 분이 없습니다', alts: [] }); continue; }
-    const score = (p) => { const ds = busanOf(p.id).filter(d => d < sun); const last = ds[ds.length - 1];
-      const gap = last ? Math.round((Date.parse(sun) - Date.parse(last)) / 864e5) : 365;
-      const recent = ds.filter(d => d >= addDays(sun, -56)).length;
-      const prevWeek = ds.some(d => d >= addDays(sun, -13) && d <= addDays(sun, -7));
-      const can = dates.some(d => canOn(work, p.id, d));   // 가능 일정을 적은 분은 먼저(+60 — 두 주 연속 벌점은 못 넘는다)
-      return { s: gap - recent * 21 - (prevWeek ? 100 : 0) + (can ? 60 : 0), gap, recent, last, can }; };
-    const ranked = cand.map(p => Object.assign({ p }, score(p))).sort((a, b) => b.s - a.s || a.p.name.localeCompare(b.p.name, 'ko'));
-    const forced = force[sun] && ranked.find(r => r.p.id === force[sun]);
-    const best = forced || ranked[0];
-    out.visits.push({ date: sun, pid: best.p.id, days,   // 인도(금요 · 주일 · LL)는 비워 둔다 — 머무는 날과 따로(R11 · R12)
-      why: (best.can ? '가능 일정 적음 · ' : '') + (best.last ? `마지막 부산 ${mdOf(best.last)} · ${best.gap}일 전${best.recent ? ' · 8주에 ' + best.recent + '번' : ''}` : '부산 기록 없음'),
-      alts: ranked.filter(r => r !== best).slice(0, 3).map(r => r.p.id) });
-    put(work, 'visits', { id: visitId(sun), who: [best.p.id], days }, 'auto', 1);
-  }
-  // 분당 자리
-  const everyone = live(work.people).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  const empty = (id) => !work.slots.some(x => x.id === id);   // 지운 표지도 '사람이 비운 것' 이라 채우지 않는다
-  const used = (role) => { const m = {}; for (const s of live(work.slots)) if (s.role === role && s.date.slice(0, 7) === ym) for (const pid of s.who) { m[pid] = m[pid] || { n: new Set(), last: '' }; m[pid].n.add(s.date); if (s.date > m[pid].last) m[pid].last = s.date; } return m; };
-  const pick = (svcs, role, date, not) => {
-    const u = used(role);
-    const c = everyone.filter(p => svcs.every(sv => canDo(p, sv, role, date)) && !(not || []).includes(p.id) && !busyOn(work, p.id, date) && !awayOn(work, p.id, date) && !pnoOn(work, p.id, date));   // 분당 불가한 날(R7)도 뺀다
-    c.sort((a, b) => (!!canOn(work, b.id, date) - !!canOn(work, a.id, date)) || ((u[a.id] ? u[a.id].n.size : 0) - (u[b.id] ? u[b.id].n.size : 0)) || ((u[a.id] ? u[a.id].last : '') < (u[b.id] ? u[b.id].last : '') ? -1 : (u[a.id] ? u[a.id].last : '') > (u[b.id] ? u[b.id].last : '') ? 1 : 0) || a.name.localeCompare(b.name, 'ko'));
-    return c;
-  };
-  const fill = (id, pid) => { out.slots.push({ id, pid }); put(work, 'slots', { id, who: [pid] }, 'auto', 1); };
-  for (const sun of suns) {
-    // 주일 헌금: 1 · 3부 한 사람, 2부 · LL 한 사람
-    const pairs = [['sun1', 'sun3'], ['sun2', 'll']]; let first = null;
-    for (const pair of pairs) {
-      const ids = pair.map(sv => slotId(sun, sv, 'offer')).filter(empty); if (!ids.length) continue;
-      const svs = ids.map(id => id.split('|')[1]);
-      const c = pick(svs, 'offer', sun, first ? [first] : []); const who = c[0] || pick(svs, 'offer', sun)[0];
-      if (who) { ids.forEach(id => fill(id, who.id)); first = first || who.id; }
-    }
-    // 인도: 2부 · LL 서로 다른 사람
-    let leadA = null;
-    for (const sv of ['sun2', 'll']) { const id = slotId(sun, sv, 'lead'); if (!empty(id)) { const s = work.slots.find(x => x.id === id); leadA = leadA || (s && s.who[0]); continue; }
-      const c = pick([sv], 'lead', sun, leadA ? [leadA] : []); if (c[0]) { fill(id, c[0].id); leadA = leadA || c[0].id; } }
-    // 금요 · 수요: 설교와 헌금 다른 사람
-    for (const sv of ['fri', 'wed']) {
-      const date = svcDate(sun, sv); let pre = null; if (restOn(work, date)) continue;   // 특별예배로 쉬는 날 (1116-2 E)
-      for (const role of ['preach', 'offer'].concat(sv === 'fri' && isLastFri(date) ? ['notice'] : [])) { const id = slotId(date, sv, role);
-        if (!empty(id)) { const s = work.slots.find(x => x.id === id); pre = pre || (s && s.who[0]); continue; }
-        const c = pick([sv], role, date, pre ? [pre] : []); if (c[0]) { fill(id, c[0].id); pre = pre || c[0].id; } }
-    }
-  }
-  return out;
-}
-// 제안 중 고른 것만 넣는다 (넣는 순간에도 빈 칸인지 다시 본다 — 그 사이 다른 기기에서 채웠으면 건너뜀)
-function applyProposal(book, prop, by, now) {
-  let n = 0;
-  for (const v of prop.visits) if (v.pid && v.on !== false && !book.visits.some(x => x.id === visitId(v.date))) { put(book, 'visits', { id: visitId(v.date), who: [v.pid], days: v.days }, by, now); n++; }
-  for (const s of prop.slots) if (s.on !== false && !book.slots.some(x => x.id === s.id)) { put(book, 'slots', { id: s.id, who: [s.pid] }, by, now); n++; }
-  return n;
-}
-
-/* ---- R5: 챙길 것 · 지난 방문 복사 · 시트로 내보내기 · 사람 한눈에 ---- */
+/* ---- R5: 챙길 것 · 지난 방문 복사 · 사람 한눈에 ---- */
 // 챙길 것 — 오늘부터 3주 안 방문의 숙소 미정, 사흘 안에 다가온 취소 기한(예약 완료인 숙소). 날짜순.
 //   ⚠️ 화면은 1117-Z 2 부터 알림 판(alertsOf — 두 달 · 7일 기준 하나)을 쓴다. 이것은 옛 시험(⑲ · ㊵)을 위해서만 남김 — 화면에 다시 쓰지 말 것.
 function chores(book, today) {
@@ -1940,120 +1858,6 @@ function copyVisit(src, dst) {
   if (src.meet && src.meet.k === 'dept' && !dst.meet) out.meet = Object.assign({}, src.meet);
   return out;
 }
-/* ---- 부산 예배 인도 싣기 · 내보내기 (R12 B, HB 11/16) ----
-   인도는 visitLeads 가 거른 그대로(교역자 인도는 머무는 날만, 금요는 금1~3 주만). 한 칸 글: 교역자 = '교역자', 성도 = 그분 이름, 중계 = '중계', 비면 빈칸. */
-function leadCell(book, v, svc) {
-  const x = visitLeads(book, v).find(y => y.svc === svc); if (!x) return '';
-  if (x.m === 'staff') return '교역자'; if (x.m === 'relay') return '중계';
-  const p = live(book.people).find(q => q.id === x.p); return p ? p.name : '성도';
-}
-// 그 날 그 예배(금요 · 주일 · LL)의 부산 인도 — 방문이 여럿이면 ' / '
-function leadsAt(book, date, svc) { return live(book.visits).filter(v => leadDate(v, svc) === date).map(v => leadCell(book, v, svc)).filter(Boolean).join(' / '); }
-// 한 줄 글: 'AWAKE 인도, 주일예배 · 가가, LL 중계' (알약 글 그대로)
-function leadLine(book, v) { return visitLeads(book, v).map(x => x.text).join(', '); }
-// 더한 예배 한 칸 글(내보내기): '12/24 저녁 성탄 전야 예배(교역자), 12/25 10:30 성탄 예배(나나)'
-function evLine(book, v) { return visitLeads(book, v).filter(x => x.ev).map(x => {
-  const who = x.m === 'staff' ? '교역자' : x.m === 'relay' ? '중계' : x.m === 'lay' ? x.bare.split(' · ').pop() : '';
-  return mdOf(x.date) + (x.t ? ' ' + x.t : '') + ' ' + x.n + (who ? '(' + who + ')' : ''); }).join(', '); }
-const tsvOf = (rows) => rows.map(r => r.map(x => String(x == null ? '' : x).replace(/[\t\n]/g, ' ')).join('\t')).join('\n');
-const csvOf = (rows) => rows.map(r => r.map(x => { const c = String(x == null ? '' : x).replace(/[\t\n]/g, ' '); return /[",]/.test(c) ? '"' + c.replace(/"/g, '""') + '"' : c; }).join(',')).join('\r\n');
-// 예배 구성 시트 모양 — title 이 있으면 맨 위 제목 줄(이번달 전체), ext 는 화면의 금요 · 수요 '한 주 더'(예배별 보기), tue 는 화요(옛 기록)가 있는 달만
-function sheetRows(book, ym, o) {
-  o = o || {}; const pm = peopleMap(book), suns = monthSundays(ym), ext = o.ext || {}, cell = (id) => { const s = book.slots.find(x => x.id === id && !x.del); return s ? whoText(book, s.who, s.txt, pm) : ''; };
-  const rows = o.title === false ? [] : [[`${ym.slice(0, 4)}년 ${+ym.slice(5)}월 예배 구성`]];
-  rows.push(['주일', '구분', '1부', '2부', '3부', '라이프라인', '2부 예배인도', '라이프라인 예배인도', '부산 교역자', '부산 주일 인도', '부산 LL 인도']);
-  for (const sun of suns) {
-    const busan = weekVisits(book, sun).map(v => whoText(book, v.who, '', pm) + (v.title ? '(' + v.title + ' ' + mdOf(v.date) + ')' : '')).filter(Boolean).join(' / ');
-    for (const role of ['preach', 'offer']) { const p = role === 'preach';
-      rows.push([p ? mdOf(sun) : '', p ? '설교' : '헌금인도', ...SUN4.map(sv => cell(slotId(sun, sv, role))),
-        p ? cell(slotId(sun, 'sun2', 'lead')) : '', p ? cell(slotId(sun, 'll', 'lead')) : '', p ? busan : '', p ? leadsAt(book, sun, 'sun') : '', p ? leadsAt(book, sun, 'll') : '']); }
-  }
-  const e = (svc) => ext[svc] || { b: 0, a: 0 };
-  rows.push([], ['금요예배', '설교', '헌금', 'WN 광고', '부산 금요', '부산 금요 인도']);
-  for (const d of weekdayRows(ym, 'fri', e('fri').b, e('fri').a)) rows.push([mdOf(d), cell(slotId(d, 'fri', 'preach')), cell(slotId(d, 'fri', 'offer')), isLastFri(d) ? cell(slotId(d, 'fri', 'notice')) : '', friName(addDays(d, 2)), leadsAt(book, d, 'fri')]);
-  rows.push([], ['수요예배', '설교', '헌금인도']);
-  for (const d of weekdayRows(ym, 'wed', e('wed').b, e('wed').a)) rows.push([mdOf(d), cell(slotId(d, 'wed', 'preach')), cell(slotId(d, 'wed', 'offer'))]);
-  if (o.tue && svcShown(book, 'tue', suns)) { rows.push([], ['화요예배', '설교', '헌금인도']);
-    for (const d of weekdayRows(ym, 'tue', e('tue').b, e('tue').a)) rows.push([mdOf(d), cell(slotId(d, 'tue', 'preach')), cell(slotId(d, 'tue', 'offer'))]); }
-  // 분당 특별예배 (1116-2 E) — 그 달에 있을 때만 맨 아래 표 하나. 없는 자리는 '—'
-  const sps = specsIn(book, ym + '-01', addDays(addMonths(ym, 1) + '-01', -1));
-  if (sps.length) { rows.push([], ['특별예배', '때', '예배', '설교', '헌금인도', '예배인도']);
-    for (const sp of sps) rows.push([mdOf(sp.date), sp.t || '', sp.n, ...SPEC_ROLES.map(r => (sp.roles.includes(r) ? cell(slotId(sp.date, 'x' + sp.k, r)) : '—'))]); }
-  return rows;
-}
-// 예배 구성 시트 모양 그대로 — 탭으로 나눈 글(구글 시트에 붙여 넣으면 칸이 맞는다)
-function sheetTSV(book, ym) { return tsvOf(sheetRows(book, ym)); }
-// 내 일정의 한 줄 이름: '1부 · 3부 헌금' · '예배인도' · 'WN 광고'
-const XG = { sun: '주일', fri: '금요', wed: '수요', tue: '화요', bs: '부산', sp: '특별' };
-function itemLabel(r) {
-  if (r.kind === 'visit') return (r.v.title ? r.v.title + ' · ' : '') + dayS(sortDays(r.v.date, r.v.days || defaultDays(r.v.date))) + (stayText(r.v) ? ' · ' + stayText(r.v) : '');
-  if (r.kind === 'blead') return r.text;
-  if (r.grp === 'sp') return (r.name || '특별예배') + ' ' + (r.role === 'lead' ? '예배인도' : ROLE[r.role]);   // 분당 특별예배 (1116-2 E)
-  return (r.grp === 'sun' ? r.svcs.map(x => SVC[x].short).join(' · ') + ' ' : '') + (r.role === 'notice' ? 'WN 광고' : r.role === 'lead' ? '예배인도' : r.grp !== 'sun' && r.role === 'offer' ? '헌금' : roleWord(r.role, r.grp, r.date));
-}
-// 내 일정이 보는 날들: 이번 달이면 오늘부터, 다른 달이면 그 달 첫날부터 n주
-function mineRange(ym, today, weeks) { const from = today.slice(0, 7) === ym ? today : ym + '-01', sun0 = sunOf(from); return { from, sun0, to: addDays(sun0, (weeks || 8) * 7 - 1) }; }
-// 보기마다 내보낼 글 배열 (R12 B). view = 'all'(이번달 전체 = 시트 모양) · VIEWS 의 여섯. o = { today, pid(내 일정), grid(내 일정 8주 표), calf(월 달력 갈래), ext(예배별 '한 주 더') }
-function exportRows(book, view, ym, o) {
-  o = o || {}; const pm = peopleMap(book), suns = monthSundays(ym), today = o.today || ym + '-01';
-  const dw = (d) => DOWS[dowOf(d)], mdd2 = (d) => mdOf(d) + '(' + dw(d) + ')';
-  const slotT = (date, svc, role) => { const s = book.slots.find(x => x.id === slotId(date, svc, role) && !x.del); return s ? whoText(book, s.who, s.txt, pm) : ''; };
-  if (view === 'all') return sheetRows(book, ym);
-  if (view === 'sheet') return sheetRows(book, ym, { title: false, ext: o.ext, tue: true });
-  if (view === 'grid') {
-    const rows = [['', ...suns.map(s => weekLabel(s) + (weekFriName(s) ? ' ' + weekFriName(s) : ''))]];
-    for (const [svc, role] of GRID) if (svcShown(book, svc, suns)) rows.push([slotLabel(svc, role), ...suns.map(s => { const d = svcDate(s, svc); return role === 'notice' && !isLastFri(d) ? '' : slotT(d, svc, role); })]);
-    rows.push(['부산', ...suns.map(s => weekVisits(book, s).map(v => whoText(book, v.who, '', pm)).filter(Boolean).join(' / '))]);
-    rows.push(['부산 금요 인도', ...suns.map(s => leadsAt(book, svcDate(s, 'fri'), 'fri'))], ['부산 주일 인도', ...suns.map(s => leadsAt(book, s, 'sun'))], ['부산 LL 인도', ...suns.map(s => leadsAt(book, s, 'll'))]);
-    return rows;
-  }
-  if (view === 'mine') {
-    const p = live(book.people).find(x => x.id === o.pid); if (!p) return [['사람을 골라 주세요']];
-    const r8 = mineRange(ym, today, 8), head = [`${p.name} 님의 일정 · ${mdOf(r8.from)} ~ ${mdOf(r8.to)}`];
-    if (o.grid) {
-      const one = (r) => itemLabel(r), rows = [head, ['주', '주일', '수', '금', '부산', '부산 인도']];
-      for (const w of myWeeks(book, p.id, r8.sun0, 8, o.ws)) rows.push([weekLabel(w.sun) + (w.away.length ? ' (부재)' : ''), w.sunItems.map(one).join(' · '), w.mid.map(one).join(' · '), w.fri.map(one).join(' · '),
-        w.bs.map(x => (x.cont ? '~ ' + mdOf(x.end) : mdOf(x.date) + (x.end !== x.date ? '~' + mdOf(x.end) : '') + ' ' + dayS(sortDays(x.v.date, x.v.days || defaultDays(x.v.date))))).concat(w.bl.map(x => mdOf(x.date) + ' ' + x.text)).join(' · '),
-        w.bs.filter(x => !x.cont).map(x => leadLine(book, x.v)).filter(Boolean).join(' / ')]);
-      return rows;
-    }
-    const rows = [head, ['날짜', '요일', '갈래', '맡은 일', '부산 인도']];
-    for (const r of myItems(book, p.id, r8.from, r8.to, o.ws)) rows.push([mdOf(r.date) + (r.end && r.end !== r.date ? '~' + mdOf(r.end) : ''), dw(r.date), r.kind === 'slot' ? (r.role === 'lead' ? '예배인도' : XG[r.grp]) : '부산', itemLabel(r), r.kind === 'visit' ? leadLine(book, r.v) : '']);
-    return rows;
-  }
-  if (view === 'matrix') {
-    const ps = live(book.people).slice().sort((a, b) => ((a.kind || '') > (b.kind || '') ? 1 : (a.kind || '') < (b.kind || '') ? -1 : 0) || a.name.localeCompare(b.name, 'ko'));
-    const rows = [['', ...suns.map(weekLabel), '합']];
-    for (const p of ps) { const cells = suns.map(s => weekTags(book, p.id, s)), n = cells.reduce((a, c) => a + c.length, 0); if (!n && !p.roles.length) continue;
-      rows.push([p.name + (p.kind === 'lay' ? ' (성도)' : ''), ...cells.map(c => c.map(t => t.t).join(' ')), n]); }
-    rows.push([], ['설 · 헌 · 인 · 광 · 부 = 설교 · 헌금 · 예배인도 · WN 광고 · 부산']);
-    return rows;
-  }
-  if (view === 'cal') {
-    const f = ['preach', 'offer', 'lead', 'busan'].includes(o.calf) ? o.calf : 'preach';
-    const rows = [[`${ym.slice(0, 4)}년 ${+ym.slice(5)}월 · ${{ preach: '설교', offer: '헌금', lead: '예배인도', busan: '부산' }[f]}`], DOWS.slice()];
-    for (const sun of suns) { const r = [];
-      for (let k = 0; k <= 6; k++) { const d = addDays(sun, k); if (d.slice(0, 7) !== ym) { r.push(''); continue; }
-        let ls = dayLines(book, d, f, pm).map(l => (l.label ? l.label + ' ' : '') + l.text).filter(x => x.trim());
-        if (f === 'busan') for (const v of live(book.visits)) for (const x of visitLeads(book, v)) if (x.date === d && !x.ev) ls.push(x.text);   // 더한 예배는 dayLines 가 이미
-        r.push(+d.slice(8) + '일' + (ls.length ? ' ' + ls.join(' · ') : '')); }
-      rows.push(r); }
-    return rows;
-  }
-  if (view === 'busan') {
-    const { from, to } = { from: ym + '-01', to: addDays(addMonths(ym, 1) + '-01', -1) };
-    const pv = !(o && o.noPriv);   // 교역자 내보내기에는 금액 · 취소 기한 열이 없다 (1117-Z 1)
-    const rows = [['날짜', '요일', '교역자', '머무는 날', '금요예배', '금요 인도', '주일 인도', 'LL 인도', '숙소', ...(pv ? ['금액', '취소 기한'] : []), '동행', '모임', '이름', '예배']];
-    for (const v of live(book.visits).filter(v => v.date >= from && v.date <= to).sort((a, b) => (a.date < b.date ? -1 : 1))) {
-      const st = v.stay.filter(x => x.status !== 'cancel'), cost = st.reduce((a, x) => a + (x.cost || 0), 0), cb = st.map(x => x.cancelBy).filter(Boolean).sort()[0];
-      rows.push([mdOf(v.date), dw(v.date), whoText(book, v.who, '', pm), dayS(sortDays(v.date, v.days || defaultDays(v.date))), busanFri(visitSun(v.date)) ? friName(visitSun(v.date)) : '',
-        ...LEAD_SVC.map(svc => leadCell(book, v, svc)), st.map(x => (x.for ? x.for + ' ' : '') + (x.name || (x.kind === 'home' ? '성도님 댁' : '호텔')) + (x.status === 'done' ? '' : ' (' + stayStName(x) + ')')).join(' · '),
-        ...(pv ? [cost || '', cb ? mdd2(cb) : st.some(x => x.nofree) ? '환불 불가' : ''] : []), mateText(book, v), meetText(v.meet), v.title || '', evLine(book, v)]);
-    }
-    return rows;
-  }
-  return [];
-}
 // 사람 한눈에 — 마지막 부산 · 석 달 부산 횟수 · 다가오는 자리 셋 · 앞으로의 부재
 function personStats(book, pid, today, ext) {
   const bs = live(book.visits).filter(v => v.who.includes(pid)).map(v => v.date).sort();
@@ -2066,7 +1870,7 @@ function personStats(book, pid, today, ext) {
 function dayLines(book, date, cat, pm) {
   pm = pm || peopleMap(book);
   if (cat === 'busan') { const out = live(book.visits).filter(v => stayDates(v).includes(date)).map(v => ({ label: '', text: whoText(book, v.who, '', pm) + (v.title ? ' · ' + v.title : ''), id: v.id, grp: 'bs' }));
-    // 더한 예배(1116-2 D)는 그 날 칸에 예배 이름도 — 정해진 인도(금요 · 주일 · LL)는 예전처럼 내보내기에만
+    // 더한 예배(1116-2 D)는 그 날 칸에 예배 이름도 — 정해진 인도(금요 · 주일 · LL)는 넣지 않는다
     for (const v of live(book.visits)) for (const x of visitLeads(book, v)) if (x.ev && x.date === date) out.push({ label: '', text: (x.t ? x.t + ' ' : '') + x.bare, id: v.id, grp: 'bs', ev: true });
     return out; }
   const role = cat === 'preach' ? 'preach' : cat === 'offer' ? 'offer' : 'lead';
@@ -2393,6 +2197,11 @@ function adsByDay(notes) {
    한 탭을 읽은 모양: { kind, ym, sun:[{ date, svc:'1'|'2'|'3'|'LL', relay, cells:{ 역할: [이름…] } }],
                        fri:[{ date, name:'어웨이크'…, relay, cells }], roles:{ sun:[{ k, label }], fri:[…] }, warn:[글] } */
 const GS_SRC = [{ k: 'bteam', name: '부산 예배팀' }, { k: 'bserve', name: '부산 예배위원' }];
+// 월간 · 주간 · 부산 일정의 원본 시트 둘 (1225-C, HB 12/25) — 이 화면들은 앱의 책이 원본이라 시트는 **열기만** 한다(읽기 ✗ · 쓰기 ✗ · 책에 넣기 ✗). 주소는 HB 가 한 번 붙여 넣음(gsoParse)
+const LN_SRC = [{ k: 'wor', name: '예배 구성' }, { k: 'brot', name: '부산 교역자 로테이션' }];
+// 붙여 넣은 글에서 구글 시트 주소 → { wor?, brot? }. 둘을 함께 넣어도 됨: 주소 앞에 적힌 이름으로 가르고, 이름이 없으면 넣은 칸(k)의 것
+function gsoParse(text, k) { const o = {}, re = /docs\.google\.com\/spreadsheets\/(?:u\/\d+\/)?d\/([\w-]{20,120})/g, t = String(text || ''); let m, from = 0;
+  while ((m = re.exec(t))) { const lab = t.slice(from, m.index), w = /부산|로테이션/.test(lab) ? 'brot' : /예배/.test(lab) ? 'wor' : k; from = re.lastIndex; if (w && !o[w]) o[w] = m[1]; } return o; }
 const GS_RELAY = '판교중계';
 // 중계 표지 글(⑨-1b 2-1, HB 12/1) — '분당 중계' 는 사람이 아니라 '그 예배는 분당 중계라 이 역할이 필요 없음'. 띄어쓰기 없이 견줌(합친 칸 '분당\n중계' 도).
 //   이 글들만 거른다 — 이름을 짐작해 바꾸지 않는다(김분당 · 중계팀 같은 글은 그대로)
@@ -2677,10 +2486,10 @@ function gsSaveCheck(prev, next, force) {
   for (const ym of Object.keys(a)) if (b[ym] !== undefined && b[ym] * 2 < a[ym]) return { ok: false, why: `${+ym.slice(5)}월 칸이 ${a[ym]} → ${b[ym]} 으로 절반 넘게 줄어\n계정의 지난 표를 그대로 두었습니다` };
   return { ok: true };
 }
-// 고른 파일 — { bteam:{id,name}, bserve:{id,name}, at } + 사역 자료 문서 · 시트(MT_SRC — mtl · minfo · myouth · mnewf, 1130 ⑨-1). id 는 구글 파일 id 꼴만
+// 고른 파일 — { bteam:{id,name}, bserve:{id,name}, at } + 사역 자료 문서 · 시트(MT_SRC — mtl · minfo · myouth · mnewf, 1130 ⑨-1) + 열기만 하는 원본(LN_SRC — wor · brot, 1225-C). id 는 구글 파일 id 꼴만
 function gsSrcNorm(d) {
   const o = { at: (d && +d.at) || 0 };
-  for (const x of GS_SRC.concat(MT_SRC)) { const f = d && d[x.k]; if (f && typeof f.id === 'string' && /^[\w-]{1,120}$/.test(f.id)) o[x.k] = { id: f.id, name: gsStr(f.name || x.name, 80) }; }
+  for (const x of GS_SRC.concat(MT_SRC, LN_SRC)) { const f = d && d[x.k]; if (f && typeof f.id === 'string' && /^[\w-]{1,120}$/.test(f.id)) o[x.k] = { id: f.id, name: gsStr(f.name || x.name, 80) }; }
   return o;
 }
 // 이 기기 · 계정 중 나중 것 (같으면 이 기기)

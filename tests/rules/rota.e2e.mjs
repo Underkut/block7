@@ -74,12 +74,12 @@ ok('② 교역자 기기는 자기 책 문서를 만들지 않았다', await get
 await ga.evaluate(() => openPane({ kind: 'visit', id: 'v|2026-11-29' })); await ga.waitForTimeout(200);
 await ga.click('#pane [data-vsec="stay"]'); await ga.waitForTimeout(200);
 ok('② 남의 방문의 숙소는 열리지 않고 알림만', [await ga.evaluate(() => !!S.pane.edit), ga.toasts.some(t => t.startsWith('보기만'))], [false, true]);
-// HB 몫 — 달력표 칸 고르기 · 자동 배열
+// HB 몫 — 달력표 칸 고르기 · 방문 더하기
 await ga.evaluate(() => closePane()); await ga.waitForTimeout(600); ga.toasts.length = 0;
 await ga.evaluate(() => { const b = document.createElement('button'); b.dataset.pick = '2026-11-22|sun1|offer'; b.id = 'probe'; document.body.appendChild(b); b.click(); });
 ok('② 자리를 누르면 고르기 대신 \'보기만\' 판(누가 · 걸리는 것) · 고르는 단추 없음', await ga.evaluate(() => [S.pane && S.pane.kind, /보기만/.test($('#pane').innerText), !!document.querySelector('#pane [data-who]')]), ['slotv', true, false]);
 await ga.evaluate(() => closePane()); await ga.waitForTimeout(600);
-ok('② 자동 배열 단추 · 방문 더하기는 안 보인다', await ga.evaluate(() => { PREF.tab = 'month'; PREF.mview = 'sheet'; render(); const a = !!document.querySelector('[data-act="auto"]'); PREF.tab = 'busan'; PREF.bdet = true; render(); const b = !!document.querySelector('[data-act="newvisit"]'); return [a, b]; }), [false, false]);
+ok('② 방문 더하기는 안 보인다', await ga.evaluate(() => { PREF.tab = 'busan'; PREF.bdet = true; render(); return !!document.querySelector('[data-act="newvisit"]'); }), false);
 // 자기 방문 숙소 적기 — 실제 판 · 저장 단추
 await ga.waitForTimeout(600); await ga.evaluate(() => openPane({ kind: 'visit', id: 'v|2026-11-22' })); await ga.waitForTimeout(400);
 if (!(await ga.$('#pane [data-vsec="stay"]'))) console.log('    (판)', await ga.evaluate(() => [S.pane, !!$('#pane'), $('#pane') && $('#pane').innerText.slice(0, 200)]));
@@ -370,7 +370,7 @@ console.log('⑭ (1116-2 E) 분당 특별예배 — HB 가 더하고 자리를 �
     closePane(); S.sun = '2026-12-20'; S.wm = 'cal'; PREF.tab = 'week'; render(); await new Promise(r => setTimeout(r, 200));
     const hasEdit = !!document.querySelector('[data-spec],[data-act="specnew"]'); const b = document.querySelector('[data-pick="2026-12-24|x1|preach"]'); if (b) b.click(); await new Promise(r => setTimeout(r, 300));
     const k = S.pane && S.pane.kind; closePane();
-    return [hasEdit, k, myItems(S.book, 'pa', '2026-12-20', '2026-12-31').filter(r => r.kind === 'slot').map(r => itemLabel(r))]; })), [false, 'slotv', ['성탄 전야 예배 설교']]);
+    return [hasEdit, k, myItems(S.book, 'pa', '2026-12-20', '2026-12-31').filter(r => r.kind === 'slot').map(r => [r.name, r.role])]; })), [false, 'slotv', [['성탄 전야 예배', 'preach']]]);
   // 낡은 앱(b13 — specs · 특별예배 자리를 모름)이 떨군 사본을 써도
   const old = JSON.parse(JSON.stringify(d14b.b18)); delete old.specs; old.slots = old.slots.filter(x => !/\|x\d\|/.test(x.id));
   await admin(db => db.doc('rota/' + HB).set({ b13: old }, { merge: true }));
