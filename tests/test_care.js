@@ -73,7 +73,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, REPORT_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
-  attParseAll, SVC_JOIN_MARK, svcJoin, svcAbbr, bulkKinds, bulkKeyOf, bulkFull, bulkHave, bulkRelAll, bulkGiveBack, attOver, attOverKeep, attWrote, absRowOf,
+  attParseAll, SVC_JOIN_MARK, svcJoin, svcAbbr, bulkKinds, bulkKeyOf, bulkFull, bulkHave, bulkApart, bulkRelAll, bulkGiveBack, attOver, attOverKeep, attWrote, absRowOf,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
   BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK, repSvcCounts, repSvcLabel, REP_ABSWHY, prRatio };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
@@ -2437,6 +2437,8 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(87) 다시 쓴 탭에는 합침 줄 — HB 가 지운 특별이 되살아나지 않음 · 옛 판은 모르는 줄로 넘김', [A.attOptsUse(back, []).svc.includes('특별'), back.svcJoin], [false, 1]);
   sc.eq('(87) 나중에 더한 것도 저절로 줄임 · 같아지면 본래 이름 · 남는 글이 없으면 그대로', [J(A.bulkKinds(['새벽예배', '새벽 모임', '청년부 모임', '모임']).map(x => x.short)), A.svcAbbr('송구영신예배'), A.svcAbbr('예배 모임')], [['새벽예배', '새벽 모임', '청년부', '모임', '날짜만'], '송구영신', '예배 모임']);
   sc.eq('(87) 같은 갈래가 둘이면 으뜸만 갈래를 맡고 나머지는 제 이름 — 둘 다 보인다', J(A.bulkKinds(['금요제자예배', '금요예배']).map(x => x.k + '|' + x.full)), ['x:금요제자예배|금요제자예배', 'fri|금요예배', 'date|날짜만']);
+  { const S2 = ['금요예배', '금요제자예배'], R = [{ id: 'a', name: '가온', date: '2026-12-25', svc: '금요예배' }, { id: 'b', name: '가온', date: '2026-12-25', svc: '금요제자예배' }, { id: 'c', name: '나래', date: '2026-12-25', svc: '금요제자예배' }], F = A.bulkApart(R, 'fri', S2);
+    sc.eq('(87) 제 알약이 따로 있는 예배 줄은 으뜸 알약의 이미 적힘 · 빼기에 안 듦(Codex #1586) · 알약이 하나면 예전처럼 묶음', [Object.keys(A.bulkDone(F, [], '2026-12-25', 'fri')), A.bulkDelAll(F, ['가온'], '2026-12-25', 'fri').rows.map(x => x.id), A.bulkApart(R, 'fri', ['금요예배']).length, A.bulkApart(R, 'x:금요제자예배', S2).length], [['가온'], ['a'], 3, 3]); }
   sc.eq('(87) 새 갈래 셈 — 아무 날 · 제 이름 기록만(예배 칸 빈 줄은 그날 하루)', [A.bulkDayOk('2026-12-28', 'x:데코'), A.bulkHit('데코', 'x:데코'), A.bulkHit('개인 기도', 'x:데코'), A.bulkHit('', 'x:데코'), A.bulkSvcName('x:예배팀 모임', [])], [true, true, false, true, '예배팀 모임']);
   sc.eq('(87) 옛 기록 셈 그대로 — 주일 오전은 1 · 2 · 3부를 묶음 · 목록에서 뺀 예배로는 안 엶', [A.bulkHit('주일 2부', 'sun'), A.bulkHit('주일 오전', 'sun2'), A.bulkHit('주일 1부', 'sun2'), A.bulkHave('fri', ['주일 1부']), A.bulkHave('sun1', ['주일 1부'])], [true, true, false, 'date', 'sun1']);
   sc.eq('(87) 출석했어요 — 합친 둘을 저절로 고르지 않음(시간 없는 첫 알약은 예전 그대로)', A.svcPick({ svc: ['주일 오전', '특별', '데코'], svcTime: {} }, new Date(2026, 11, 28, 9)), '데코');
@@ -2469,6 +2471,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(89) 출석 저장 길은 전체 다시 읽기를 기다리지 않는다 · 쓰기 직전 읽기는 탭 목록과 함께 한 번', [/loadData/.test(paths), /Promise\.all\(\[sheetMeta\(s\.id, ATT_MS\), readTab\(s\.id, ATT_TAB, ATT_MS\)/.test(UI), (fn('async function bulkRun', 'async function bulkUndo').match(/attSnap\(/g) || []).length], [false, true, 1]);
   sc.eq('(89) 빼기 + 더하기는 한 묶음(batchUpdate — 둘 다 되거나 둘 다 안 됨) · 확인 못 하면 저장했다고 안 함 · 저장 중 · 못 한 것이 있으면 닫기 전에 묻기',
     [/go\(del\.concat\(\[\{ appendCells:/.test(UI), /if \(!v\) e\.unsure = true; throw e;/.test(UI), /ATTQ\.n > 0 \|\| ATTQ\.fail\.length > 0; \}/.test(UI)], [true, true, true]);
+  sc.eq('(89) 전체 다시 읽기도 읽기 전에 다 쓴 겹침을 걷는다 — 다른 기기에서 고치고 지운 것이 옛 모습으로 되살아나지 않게(Codex #1586)', /DATA\.attAll = attParseAll\(V\(ATT_TAB\)\);[^\n]*attOverKeep\(ATTOV, t0, s\.id\)/.test(UI), true);
   // 저장 줄 — 앞이 비면 바로 · 차례대로 · 앞이 실패해도 다음 것은 간다
   const c2 = { Promise, out: [] }; vm.createContext(c2); vm.runInContext('const LINE = { n: 0, p: Promise.resolve() };' + fn('function inLine(fn)', 'function attMerge') + ';this.inLine = inLine;', c2);
   const w = (n, ms, bad) => () => { c2.out.push('>' + n); return new Promise((ok, no) => setTimeout(() => { c2.out.push(n); bad ? no(new Error('x')) : ok(); }, ms)); };

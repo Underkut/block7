@@ -3342,6 +3342,11 @@ const BULK_MAX = Infinity, BULK_WIN = [4, 8, 12, 26];   // 1225-2 한도 없음(
 const BULK_SHORT = { sun: '오전', ll: '라이프라인', fri: '금요', wed: '수요', special: '특별' }, BULK_CANON = { ll: '라이프라인', fri: '금요예배', wed: '수요예배', special: '특별' };
 function bulkCanon(k, list) { return (list || []).find(v => attSvcNorm(v) === BULK_CANON[k]) || (list || []).find(v => svcKind(v) === k) || ''; }   // 같은 갈래가 여럿이면(금요예배 · 금요제자예배) 으뜸 하나만 그 갈래를 맡는다
 function bulkKeyOf(v, list) { const t = attSvcNorm(v), m = /^주일 ([123])부$/.exec(t), k = svcKind(t); return !t ? 'date' : m ? 'sun' + m[1] : t === '주일 오전' ? 'sun' : BULK_CANON[k] && nameKey(attSvcNorm(bulkCanon(k, list) || t)) === nameKey(t) ? k : 'x:' + t; }
+//   제 알약이 따로 있는 같은 갈래(금요제자예배)의 줄은 으뜸 알약(금요예배)의 이미 적힘 · 빼기에서 뺀다 — 이 화면에서만(안 오신 분 · 플로우 셈은 예전처럼 갈래로 묶음)
+function bulkApart(rows, k, list) {
+  if (!BULK_CANON[k]) return rows || []; const own = new Set((list || []).filter(v => svcKind(v) === k && bulkKeyOf(v, list) !== k).map(v => nameKey(attSvcNorm(v))));
+  return own.size ? (rows || []).filter(a => !own.has(nameKey(attSvcNorm(a.svc)))) : rows || [];
+}
 function svcAbbr(v) {
   let t = norm(v).split(' ').filter(w => !['주일', '예배', '모임', '개인'].includes(w)).join(' ');
   t = t.replace(/(.{2,}?)\s*(예배|모임)$/, '$1'); return t || norm(v);
@@ -4759,7 +4764,7 @@ async function loadData(quiet, bg) {
     DATA.qn = parseQnTab(V(QN_TAB)); qnOverlay();
     DATA.plans = parsePlans(V(PLAN_TAB));
     DATA.alias = peopleAliases(V('성도'));   // 1122-C 옛 이름 → 새 이름 (성도 탭 '예전 이름' 칸)
-    if (!(DATA.attSid === s.id && DATA.attAt > t0)) { DATA.attAll = attParseAll(V(ATT_TAB)); DATA.attAt = t0; DATA.attSid = s.id; }   // 1225-3 저장이 더 늦게 읽은 출석 탭이 있으면 그것이 새 것
+    if (!(DATA.attSid === s.id && DATA.attAt > t0)) { DATA.attAll = attParseAll(V(ATT_TAB)); DATA.attAt = t0; DATA.attSid = s.id; ATTOV.splice(0, ATTOV.length, ...attOverKeep(ATTOV, t0, s.id)); }   // 1225-3 저장이 더 늦게 읽은 출석 탭이 있으면 그것이 새 것
     attAlias(DATA.attAll, DATA.alias); attMerge();   // DATA.attend = 출석만 · DATA.absent = 결석 줄만(1206-6)
     DATA.events = parseSigiTab(V(SIGI_TAB), DATA.alias);   // 1128-P2 주요 시기
     if (!(OPTW.n > 0 || OPTW.done >= t0)) { DATA.attOpts = attOptsParse(V(ATT_OPT_TAB)); DATA.visOpts = optsParse(V(VIS_OPT_TAB), VIS_OPT_FIELDS); }   // 1212 알약 목록을 쓰는 중이면 화면의 것이 더 새 것
@@ -7677,7 +7682,7 @@ function bulkOpenKind(d) {   // 1213-2 오늘이면 지금 시간 알약 우선(
 }
 function openBulk() { const d = today(); openLayer('bulk', { d, k: bulkOpenKind(d), st: {}, q: '', add: [], seatF: null, seatIn: '', seatOf: {} }); }   // 1213-8 seatF = 열람 거르기(null 전체 · '' 자리 없음 · 자리 열쇠) · seatIn = 새로 체크하면 저장될 자리 · seatOf = 체크한 분마다 체크한 때의 자리
 function bulkCalc(L) {
-  const done = bulkDone(AT(), AB(), L.d, L.k), pre = bulkPre(AT(), L.d, L.k, bulkFrom(L.d, bulkWin(), prefs().cutoff));   // 1212 pre = 자주 온 분 표시(위 모음 · 작은 글)일 뿐 — 미리 눌러 두지 않는다(HB 12/12)
+  const sl = ATTO().svc, at = bulkApart(AT(), L.k, sl), done = bulkDone(at, bulkApart(AB(), L.k, sl), L.d, L.k), pre = bulkPre(at, L.d, L.k, bulkFrom(L.d, bulkWin(), prefs().cutoff));   // 1212 pre = 자주 온 분 표시(위 모음 · 작은 글)일 뿐 — 미리 눌러 두지 않는다(HB 12/12)
   const base = ngNames().concat(ATTO().fav || [], ngCellNames(), L.add || []).filter(n => !isGone(n)), nb = bulkNoBusanOn(), ex = a => nb ? bulkExcl(a, rolesOf, '부산') : a;   // L.add = 찾기에서 새로 더한 분(1206-E6)
   const prev = bulkPrev(AT(), L.d, L.k);   // 1213-5 앞 부 참석자 — 명단에 없던 분도 접힌 묶음에 보이게
   const all0 = bulkNames(base, Object.assign({}, prev, pre), done), ak = new Set(all0.map(nameKey));
@@ -8388,7 +8393,7 @@ function bulkAct(a, v, b) {
 }
 // 저장 셈 한 곳 — 누른 것(R)과 출석 · 결석 줄 → 더할 줄 · 뺄 줄. 화면이 아는 것으로 먼저 한 번, 쓰기 직전 시트를 다시 읽어 한 번 더(그사이 적힌 분을 거른다)
 function bulkPlanAll(R, pres, abss) {
-  const list = ATTO().svc, mv = R.mv, rel = R.rel, rme = R.relme;
+  const list = ATTO().svc, mv = R.mv, rel = R.rel, rme = R.relme; pres = bulkApart(pres, R.k, list); abss = bulkApart(abss, R.k, list);
   const pl = bulkPlan(R.picked.concat(mv, rme), R.d, R.k, pres, abss, list, undefined, R.seatOf, mv, rme), dl = bulkDelAll(pres, R.del.concat(mv), R.d, R.k), rl = bulkRelAll(abss, rel.concat(rme), R.d, R.k);
   const mvK = new Set(mv.concat(rme).map(nameKey)), bad = new Set(dl.skip.concat(rl.skip).filter(x => x.why !== 'none').map(x => nameKey(x.name)));
   pl.rows = pl.rows.filter(r => !(mvK.has(nameKey(r.name)) && bad.has(nameKey(r.name))));   // 1213-12 옛 줄을 못 빼는 분은 새 줄도 더하지 않음(두 줄이 되지 않게)

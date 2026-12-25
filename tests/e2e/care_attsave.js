@@ -106,6 +106,9 @@ async function fakeFetch(url,opt){opt=opt||{};const u=String(url),m=opt.method||
   // 옛 자료가 새 저장을 덮지 않음
   await zz(4000);ev(`openLayer('bulk',{d:today(),k:'x:데코',st:{},q:'',add:[],seatF:null,seatIn:'',seatOf:{}})`);
   NET.lat=600;ev(`loadData(true)`);await zz(650);NET.lat=20;tap('나래');press();await zz(300);eq('⑭ 저장 끝',ids('나래').includes('데코'),true);await zz(900);eq('⑭ 늦게 온 옛 자료가 안 덮음',cls('나래'),'done:데코');
+  // 다른 기기에서 지우고 고친 것 — 전체 다시 읽기 뒤에는 시트가 이긴다
+  {const R1=rows();R1.splice(R1.findIndex(r=>r[2]==='나래'&&r[3]==='데코'),1);R1.find(r=>r[2]==='구름'&&r[3]==='데코')[10]='딴 기기';ev(`loadData(true)`);await zz(400);
+  eq('⑭ 다른 기기에서 지움 · 고침이 보임',[cls('나래').split(':')[0],ev(`AT().find(a=>a.name==='구름'&&a.svc==='데코').memo`),ev('ATTOV.length')],['no','딴 기기',0]);}
   // 선택지 고치면 합침 줄
   ev(`attOptChange(o=>attOptRemove(o,'svc','특별'))`);await zz(400);eq('⑮ 지운 특별이 안 되살아남',[tab('출석 선택지').rows.some(r=>r[0]==='예배 목록 합침'),ev('ATTO().svc.includes("특별")'),ev('attOptsUse(attOptsParse('+JSON.stringify(tab('출석 선택지').rows)+'),[]).svc.includes("특별")')],[true,false,false]);
   // 성도 여럿
