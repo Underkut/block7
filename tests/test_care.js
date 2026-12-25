@@ -73,6 +73,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, REPORT_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
   ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
+  attParseAll, SVC_JOIN_MARK, svcJoin, svcAbbr, bulkKinds, bulkKeyOf, bulkFull, bulkHave, bulkApart, bulkRelAll, bulkGiveBack, attOver, attOverKeep, attWrote, absRowOf,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
   BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK, repSvcCounts, repSvcLabel, REP_ABSWHY, prRatio };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
@@ -605,7 +606,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const P = A.attOptsParse([['칸', '값'], ['예배 · 모임', '주일 3부'], ['예배 · 모임', '청년부 모임'], ['예배 · 모임', '주일 3부'], ['모르는 칸', 'x'], ['자리', ' 맨 앞 '], ['자리', '']]);
   sc.eq('㉓ 탭 읽기 — 줄 차례 = 알약 차례 · 겹침 · 빈 값 · 모르는 칸은 버림', J([P.svc, P.seat, P.from]), [['주일 3부', '청년부 모임'], ['맨 앞'], []]);
   const U = A.attOptsUse(P, hist);
-  sc.eq('㉓ 탭에 없는 칸은 기본값으로 채운다(나중에 생긴 칸)', J([U.svc, U.from[0], U.seen[0]]), [['주일 3부', '청년부 모임'], '처음부터', '찬양 때']);
+  sc.eq('㉓ 탭에 없는 칸은 기본값으로 채운다(나중에 생긴 칸)', J([U.svc, U.from[0], U.seen[0]]), [['주일 3부', '주일 오전', '청년부 모임', '특별'], '처음부터', '찬양 때']);
   sc.eq('㉓ 탭에 쓸 줄 — [칸 이름, 값], 칸 차례대로', J(A.attOptsRows({ svc: ['A'], seat: ['B', 'C'] })), [['칸', '값'], ['예배 · 모임', 'A'], ['자리', 'B'], ['자리', 'C']]);
   const o = { svc: ['A', 'B', 'C'] };
   sc.eq('㉓ 더하기 — 겹치거나 빈 것은 안 더함', [A.attOptAdd(o, 'svc', ' D '), A.attOptAdd(o, 'svc', 'A'), A.attOptAdd(o, 'svc', ' '), J(o.svc)], [true, false, false, ['A', 'B', 'C', 'D']]);
@@ -1849,10 +1850,10 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(65) 고치기 — 출석 줄 예전 고치기는 결석 칸을 건드리지 않음', J(A.attPatch(P[0], Object.assign({}, P[0], { seat: '뒤' }))), { '자리': '뒤' });
   sc.eq('(65) 출석 탭 날짜 목록(attMixed) — 출석 · 결석을 날짜 최근 순 한 목록으로', A.attMixed(P, B).map(a => a.id), ['T6', 'T5', 'T4', 'T3', 'T2', 'T1']);
   // 앱 쪽 — 결석 줄은 DATA.absent(AB()) 로만, 출석 셈은 모두 AT()
-  sc.eq('(65) 앱 — DATA.attend = parseAttend · DATA.absent = parseAbsent', [/DATA\.attend = attAlias\(parseAttend\(V\(ATT_TAB\)\)/.test(HTML), /DATA\.absent = attAlias\(parseAbsent\(V\(ATT_TAB\)\)/.test(HTML)], [true, true]);
+  sc.eq('(65) 앱 — DATA.attend 는 출석만 · DATA.absent 는 결석 줄만(attMerge 한 곳, 1225-3)', [/DATA\.attend = all\.filter\(a => !a\.abs\);/.test(HTML), /DATA\.absent = all\.filter\(a => a\.abs\);/.test(HTML)], [true, true]);
   const fnOf = i => { const before = HTML.slice(0, i), mm = before.match(/(?:^|\n)(?:async )?function (\w+)\(|(?:^|\n)\s*if \(a === '(\w+)'\)/g); const last = mm ? mm[mm.length - 1] : ''; const f = last.match(/function (\w+)|a === '(\w+)'/); return f ? (f[1] || f[2]) : '?'; };
   const uses = new Set(); let mi; const re = /\bAB\(\)/g; while ((mi = re.exec(HTML))) if (HTML.slice(mi.index - 9, mi.index) !== 'function ') uses.add(fnOf(mi.index));
-  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'arModel', 'arWhyAb', 'archSet', 'attPopHtml', 'flowApply', 'attdel', 'bulkCalc', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
+  sc.eq('(65) 앱 — 결석 줄(AB())은 정한 자리에서만 읽는다(출석 셈에는 없음)', [...uses].sort(), ['GM', 'arModel', 'arWhyAb', 'archSet', 'attPopHtml', 'flowApply', 'attdel', 'bulkCalc', 'bulkSave', 'openAttEdit', 'peditTaken', 'peopleAttList', 'personAbs', 'personRecCount', 'saveAbsent', 'saveAttend', 'vAttend'].sort());
 }
 
 // ── (80) 1221-4 결석 보고 대상 범위 · 출석 찾기 Esc · 플로우앱 잇기 (이름은 모두 지어낸 것 · 열쇠는 지어낸 모양) ──
@@ -1916,9 +1917,9 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(81) 앱 — 세그먼트 단추 가운데 정렬 · 고른 바탕이 미끄러짐(모든 .seg · .arseg · 움직임 줄이기면 끔)',
     [/\.arseg button\{[^}]*justify-content:center;text-align:center/.test(HTML), /const SEG_SEL = '\.seg,\.arseg'/.test(UI), /closest\('\.seg > button, \.arseg > button'\); if \(!b \|\| RM\.matches\) return;/.test(UI), /\.seg-anim>button\[aria-pressed="true"\]\{background:transparent!important/.test(HTML)], [true, true, true, true]);
   sc.eq('(81) 앱 — 출석을 적기만 해도 플로우에(새 줄 · 고침 · 지우기 · 한꺼번에 빼기) · 저장 · 다시 읽기 끝난 뒤 뒤에서',
-    [/flowMark\(items\);   \/\/ 1221-6/.test(UI), /flowMark\(\[old, a\]\)/.test(UI), /deleteOneRow\(s\.id, t\.properties\.sheetId, r\);\n  flowMark\(\[a\]\);/.test(UI), /flowMark\(dl\.rows\.map/.test(UI), /if \(BUSY\.on \|\| DATA\.state !== 'ok'\) \{ FLOW_AUTO\.timer = setTimeout\(flowAutoRun, 2000\)/.test(UI)], [true, true, true, true, true]);
+    [/flowMark\(items\);   \/\/ 1221-6/.test(UI), /flowMark\(\[old, a\]\)/.test(UI), /deleteOneRow\(s\.id, t\.properties\.sheetId, r\);\n  flowMark\(\[a\]\);/.test(UI), /flowMark\(marks\);/.test(UI.slice(UI.indexOf('async function bulkRun'), UI.indexOf('async function bulkUndo'))), /if \(BUSY\.on \|\| ATTQ\.n \|\| DATA\.state !== 'ok'\) \{ FLOW_AUTO\.timer = setTimeout\(flowAutoRun, 2000\)/.test(UI)], [true, true, true, true, true]);
   sc.eq('(81) 1221-7 같은 날 · 예배는 가장 새 요청만(예전 다시 하기 버림) · 되돌리기도 플로우에(Codex #1523)',
-    [/if \(!n\) g = FLOW\.gen\[id\] = \(FLOW\.gen\[id\] \|\| 0\) \+ 1; else if \(FLOW\.gen\[id\] !== g\) return;/.test(UI), /flowPublishNow\(at, n \+ 1, g\)/.test(UI), /appendTo\(s\.id, ATT_TAB, cur\); flowMark\(/.test(UI), /flowMark\(FLOW_AUTO\.last \|\| \[\]\)/.test(UI)], [true, true, true, true]);
+    [/if \(!n\) g = FLOW\.gen\[id\] = \(FLOW\.gen\[id\] \|\| 0\) \+ 1; else if \(FLOW\.gen\[id\] !== g\) return;/.test(UI), /flowPublishNow\(at, n \+ 1, g\)/.test(UI), /appendTo\(s\.id, ATT_TAB, cur\); flowMark\(/.test(UI), /flowMark\(marks\);/.test(UI.slice(UI.indexOf('async function bulkUndo')))], [true, true, true, true]);
 }
 
 // ── (82) 1221-8 모아 둔 피드백 FB10~FB19 (이름은 지어낸 것) ──
@@ -2045,8 +2046,8 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(68) 간단 판정 — 빈칸만인 칸은 간단', [A.bulkSimple({ name: '가', from: ' ', memo: '' }), A.bulkSimple({ name: '가', serve: '안내' }), A.BULK_DEL_MAX], [true, false, 3]);
   // (69) 1206-E4 빼기도 저장 때 한꺼번에
   const D = { 마루: { name: '마루', abs: false }, 보람: { name: '보람', abs: true } };
-  sc.eq('(69) 이미 출석 누름 = 뺄 예정 · 다시 누르면 취소 · 결석은 그대로 · 안 적힌 분은 예전 그대로',
-    [A.bulkTap('마루', {}, {}, D), A.bulkTap('마루', {}, { 마루: 'del' }, D), A.bulkTap('보람', {}, {}, D), A.bulkTap('가온', {}, {}, D), A.bulkTap('가온', { 가온: {} }, {}, D)], ['del', undefined, undefined, 'me', 'off']);
+  sc.eq('(69) 이미 출석 누름 = 뺄 예정 · 다시 누르면 취소 · 결석은 풀림(1225-3) · 안 적힌 분은 예전 그대로',
+    [A.bulkTap('마루', {}, {}, D), A.bulkTap('마루', {}, { 마루: 'del' }, D), A.bulkTap('보람', {}, {}, D), A.bulkTap('가온', {}, {}, D), A.bulkTap('가온', { 가온: {} }, {}, D)], ['del', undefined, 'rel', 'me', 'off']);
   const all = A.bulkDelAll(L, ['마루', '가온', '하늘', '다솜', '없는분', '마루'], T, 'sun');
   sc.eq('(69) 한꺼번에 — 한 분씩 판단 · 안 되는 분만 건너뜀 · 같은 분 한 번', [all.rows.map(r => r.name + r.id), all.skip.map(x => x.name + ':' + x.why), all.detail, all.over],
     [['마루a1', '가온a2'], ['하늘:noid', '다솜:over', '없는분:none'], ['가온'], false]);
@@ -2132,7 +2133,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(72) 처음 고르는 예배는 늘 요일에 맞음', ['2026-12-06', '2026-12-04', '2026-12-09', '2026-12-08'].every(d => A.bulkDayOk(d, A.bulkKindOf(d))), true);
   const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">')));
   sc.eq('(72) 화면: 안 맞는 알약 흐림 · 누르면 막고 토스트 · 아이콘 = 체크 + 가로줄 두 벌',
-    [/bulkDayOk\(L\.d, x\[0\]\) \? '' : ' class="off"'/.test(UI), /a === 'bkkind' && v !== L\.k && !bulkDayOk\(L\.d, v\)\) \{[^\n]*toast\(/.test(UI), /bulk: '<svg viewBox="0 0 24 24"><path d="M3\.6 7\.3l2\.3 2\.3 4\.3-4\.5"\/><path d="M13\.8 7\.6h6\.6"\/>/.test(UI)], [true, true, true]);
+    [/bulkDayOk\(L\.d, x\.k\) \? '' : ' class="off"'/.test(UI), /a === 'bkkind' && v !== L\.k && !bulkDayOk\(L\.d, v\)\) \{[^\n]*toast\(/.test(UI), /bulk: '<svg viewBox="0 0 24 24"><path d="M3\.6 7\.3l2\.3 2\.3 4\.3-4\.5"\/><path d="M13\.8 7\.6h6\.6"\/>/.test(UI)], [true, true, true]);
 }
 
 // (73) 1212 사람 페이지 전화 · 문자 — 셀 inside 가 둔 번호(cellbook phones)를 읽기만 · 이름이 꼭 같을 때만. 지어낸 이름 · 번호만
@@ -2190,7 +2191,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/function bkMorph\(L, h0\)/.test(UI), /was !== cmp && h0 != null && !RM\.matches\) queueMicrotask\(\(\) => bkMorph/.test(UI), /L\.rip = k;/.test(UI), /function bkRipple\(L, k\)/.test(UI), /\.bkp\.rip::before/.test(HTML), /addEventListener\('selectstart', e => \{ if \(BKD\.el\) e\.preventDefault/.test(UI), /\.bkseat button,\.bkseat\{-webkit-user-select:none/.test(HTML)],
     [true, true, true, true, true, true, true]);
   sc.eq('(74) 1213-3 쓸기 — 이미 적힌 출석도 뺄 예정 켜고 풀기 · 결석으로 적힌 분 · 결석 브러시는 제외 · 건너뛰던 done 검사 없음',
-    [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /!c \|\| c\.done\[k\] \|\| topLayer\(\) !== L\) return;/.test(UI)],
+    [/function bkBrushSet[\s\S]{0,200}d\.abs \|\| B\.mode !== 'me'/.test(UI), /bulkTap\(k, \{\}, L\.st, c\.done\); BK\.brush = \{ L, mode: 'me', v: c\.done\[k\] \? L\.st\[k\] !== 'del'/.test(UI), /!\(c\.done\[k\] && c\.done\[k\]\.abs\) && Math\.abs/.test(UI), /if \(B\.seen\.has\(k\)\) return;/.test(UI), /\(c\.done\[k\] && !\(c\.done\[k\]\.abs && L\.st\[k\]\)\)\) return;/.test(UI)],
     [true, true, true, true, true]);
   sc.eq('(74) 1213-4 찾기 결과에서 고르면 찾기 칸 자동 초기화 — 누르기 · 없는 이름 추가 · 체크 방향 쓸기, 커서는 찾기 칸에',
     [/const clr = \(L\.st\[k\] === 'me' \|\| L\.st\[k\] === 'mv'\) && bkClearQ\(L\); render\(\); if \(clr\) bkFocusQ\(\);/.test(UI), /L\.st\[k\] = 'me'; L\.rip = k; bkDirty\(L\); const clr = bkClearQ\(L\);/.test(UI), /B\.mode === 'me' && B\.v && bkClearQ\(B\.L\)/.test(UI), /function bkClearQ\(L\) \{ if \(!L\.q\) return false; L\.q = ''; return true; \}/.test(UI)],
@@ -2230,7 +2231,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
       [dn['가온'].seat, dn['나래'].seat, dn['다솜'].seat, P1.rows.map(r => r.seat), P2.rows.map(r => r.seat)], ['앞자리', '', '', ['앞자리', ''], ['']]);
     sc.eq('(74) 1213-8 자리만 적힌 줄은 simple · 언제 왔나 · 메모는 detail', [A.bulkSimple({ seat: '앞자리' }), A.bulkSimple({ seat: '앞자리', memo: '글' }), A.bulkSimple({ from: '집' })], [true, false, false]);
     sc.eq('(74) 1213-8 화면: 자리 줄 · bkseat · 검색 중 거르지 않음 · 결석에는 자리 안 붙음 · 저장에 seatOf',
-      [/class="bksvc bkseat"/.test(UI), /a === 'bkseat'/.test(UI), /const sf = !nameKey\(L\.q\) && L\.seatF/.test(UI), /L\.seatOf\[k\] = L\.seatIn/.test(UI), /bulkPlan\(c\.picked\.concat\(c\.mv\), L\.d, L\.k, pres, abss, ATTO\(\)\.svc, undefined, L\.seatOf, c\.mv\)/.test(UI), /svc: r\.svc, seat: r\.seat/.test(UI)],
+      [/class="bksvc bkseat"/.test(UI), /a === 'bkseat'/.test(UI), /const sf = !nameKey\(L\.q\) && L\.seatF/.test(UI), /L\.seatOf\[k\] = L\.seatIn/.test(UI), /bulkPlan\(R\.picked\.concat\(mv, rme\), R\.d, R\.k, pres, abss, list, undefined, R\.seatOf, mv, rme\)/.test(UI), /svc: r\.svc, seat: r\.seat/.test(UI)],
       [true, true, true, true, true, true]);
   }
   {   // (75) 1213-12 이미 다른 자리로 적힌 분 — 고른 자리로 옮김(mv)
@@ -2238,13 +2239,13 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     const cyc = (k, seat) => { const o = []; let s = {}; for (let i = 0; i < 3; i++) { const v = A.bulkTap(k, {}, s, D2, seat); o.push(v); s = v ? { [k]: v } : {}; } return o; };
     sc.eq('(75) 순환 — 다른 자리를 골랐으면 del → mv → 없음 · 자리 없음 · 같은 자리 · 자리 비던 분은 del → 없음(자리를 골랐으면 mv)',
       [cyc('마루', '뒷자리'), cyc('마루', ''), cyc('마루', ' 앞자리 '), A.bulkTap('나무', {}, { 나무: 'del' }, D2, '앞자리'), A.bulkTap('보람', {}, {}, D2, '뒷자리')],
-      [['del', 'mv', undefined], ['del', undefined, 'del'], ['del', undefined, 'del'], 'mv', undefined]);
+      [['del', 'mv', undefined], ['del', undefined, 'del'], ['del', undefined, 'del'], 'mv', 'rel']);
     const pr = [{ id: 'a1', date: '2026-12-13', name: '마루', svc: '주일 2부', seat: '앞자리' }, { id: 'a2', date: '2026-12-13', name: '나래', svc: '주일 2부' }];
     const P = A.bulkPlan(['마루', '나래', '라온'], '2026-12-13', 'sun', pr, [], [], undefined, { 마루: '뒷자리', 라온: '앞자리' }, ['마루']);
     const P0 = A.bulkPlan(['마루'], '2026-12-13', 'sun', pr, [], [], undefined, { 마루: '뒷자리' });
     sc.eq('(75) bulkPlan — mv 분은 이미 적혀 있어도 새 자리 줄 · 아닌 분은 그대로 건너뜀', [P.rows.map(r => r.name + ':' + r.seat), P.skip.map(x => x.name), P0.rows.length], [['마루:뒷자리', '라온:앞자리'], ['나래'], 0]);
     sc.eq('(75) 화면: 누름이 seatIn 을 넘기고 mv 때 seatOf 고정 · 자리 셈 · 저장 단추',
-      [/L\.seatOf\[k\] = L\.seatIn; \} else if \(c\.done\[k\]\)/.test(UI), /L\.st\[k\] !== 'mv'\) at\(nameKey\(d\.seat\)\)\.d\+\+/.test(UI), /dl = bulkDelAll\(pres, c\.del\.concat\(c\.mv\)/.test(UI), /\.bkp\.me\{/.test(HTML)],
+      [/L\.seatOf\[k\] = L\.seatIn; \} else if \(c\.done\[k\]\)/.test(UI), /L\.st\[k\] !== 'mv'\) at\(nameKey\(d\.seat\)\)\.d\+\+/.test(UI), /dl = bulkDelAll\(pres, R\.del\.concat\(mv\)/.test(UI), /\.bkp\.me\{/.test(HTML)],
       [true, true, true, true]);
     sc.eq('(76) 1213-13 자리 거르기 — 옮길 분은 새 자리 기준(bkSeatNow) · 거르기가 그것을 씀',
       [/function bkSeatNow\(L, k, d\) \{ return d && !d\.abs && L\.st\[k\] === 'mv' && L\.seatOf && L\.seatOf\[k\] \? L\.seatOf\[k\] : d && d\.seat; \}/.test(UI), /sf\.has\(nameKey\(bkSeatNow\(L, k, d\)\)\)/.test(UI)],
@@ -2256,7 +2257,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
       /\.bkmaph\{[^}]*touch-action:none/.test(HTML)],
     [true, true, true]);
   sc.eq('(77) 출석 한꺼번에 — 자리 옮김만 있어도 저장 버튼 활성화',
-    /data-act="bksave"' \+ \(n \|\| a \|\| m \|\| mo \? '' : ' disabled'\)/.test(UI), true);
+    /data-act="bksave"' \+ \(lab \? '' : ' disabled'\)/.test(UI), true);
   sc.eq('(74) 출석 탭 — 예배 라벨 열은 제목 · 인원 · 맵핀 세로 · 둘 다 seatsee',
     [/<div class="asv-n"><button class="asv-t" data-act="seatsee"[^>]*>' \+ esc\(nmv[^<]*<\/button><small>' \+ pr\.length \+ '<\/small><button class="asv-m" data-act="seatsee"[^>]*aria-label="' \+ esc\(nmv \|\| '출석'\) \+ ' 자리 보기">' \+ IC\.mappin \+ '<\/button><\/div>/.test(UI),
       /\.asv-n\{display:flex;flex-direction:column/.test(HTML), !/\.asv-n\{[^}]*min-width:6\.5em/.test(HTML)],
@@ -2425,4 +2426,55 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(86) 한도 없음 — 134명도, 명단 전체도 한 번에', [A.BULK_MAX, 134 > A.BULK_MAX, 10000 > A.BULK_MAX], [Infinity, false, false]);
 }
 
-sc.done();
+// ── (87) 1225-3 예배 목록 하나로 — 출석했어요 = 출석 한꺼번에 (HB 12/25 "이 두 목록이 같은 목록이 아닌가? 같아야 하는데" · 한꺼번에에는 줄임말) ──
+{
+  const L0 = ['주일 1부', '주일 2부', '주일 3부', '라이프라인', '수요예배', '금요예배', '개인 기도', '예배팀 모임', '데코'], V = [['칸', '값']].concat(L0.map(v => ['예배 · 모임', v]));
+  const o = A.attOptsUse(A.attOptsParse(V), []), full = ['주일 1부', '주일 2부', '주일 3부', '주일 오전', '라이프라인', '수요예배', '금요예배', '특별', '개인 기도', '예배팀 모임', '데코'];
+  sc.eq('(87) 옛 탭 — 한꺼번에에만 있던 주일 오전 · 특별을 끼워 한 목록으로', J(o.svc), full);
+  sc.eq('(87) 한꺼번에 알약 = 같은 차례 · 줄임말 · 맨 끝 날짜만', J(A.bulkKinds(o.svc).map(x => x.short)), ['1부', '2부', '3부', '오전', '라이프라인', '수요', '금요', '특별', '기도', '예배팀', '데코', '날짜만']);
+  sc.eq('(87) 시트에 적는 이름은 언제나 본래 이름', J(A.bulkKinds(o.svc).map(x => A.bulkFull(x.k, o.svc))), full.concat(['날짜만']));
+  const back = A.attOptsParse(A.attOptsRows(Object.assign({}, o, { svc: o.svc.filter(v => v !== '특별') })));
+  sc.eq('(87) 다시 쓴 탭에는 합침 줄 — HB 가 지운 특별이 되살아나지 않음 · 옛 판은 모르는 줄로 넘김', [A.attOptsUse(back, []).svc.includes('특별'), back.svcJoin], [false, 1]);
+  sc.eq('(87) 나중에 더한 것도 저절로 줄임 · 같아지면 본래 이름 · 남는 글이 없으면 그대로', [J(A.bulkKinds(['새벽예배', '새벽 모임', '청년부 모임', '모임']).map(x => x.short)), A.svcAbbr('송구영신예배'), A.svcAbbr('예배 모임')], [['새벽예배', '새벽 모임', '청년부', '모임', '날짜만'], '송구영신', '예배 모임']);
+  sc.eq('(87) 같은 갈래가 둘이면 으뜸만 갈래를 맡고 나머지는 제 이름 — 둘 다 보인다', J(A.bulkKinds(['금요제자예배', '금요예배']).map(x => x.k + '|' + x.full)), ['x:금요제자예배|금요제자예배', 'fri|금요예배', 'date|날짜만']);
+  { const S2 = ['금요예배', '금요제자예배'], R = [{ id: 'a', name: '가온', date: '2026-12-25', svc: '금요예배' }, { id: 'b', name: '가온', date: '2026-12-25', svc: '금요제자예배' }, { id: 'c', name: '나래', date: '2026-12-25', svc: '금요제자예배' }], F = A.bulkApart(R, 'fri', S2);
+    sc.eq('(87) 제 알약이 따로 있는 예배 줄은 으뜸 알약의 이미 적힘 · 빼기에 안 듦(Codex #1586) · 알약이 하나면 예전처럼 묶음', [Object.keys(A.bulkDone(F, [], '2026-12-25', 'fri')), A.bulkDelAll(F, ['가온'], '2026-12-25', 'fri').rows.map(x => x.id), A.bulkApart(R, 'fri', ['금요예배']).length, A.bulkApart(R, 'x:금요제자예배', S2).length], [['가온'], ['a'], 3, 3]); }
+  sc.eq('(87) 새 갈래 셈 — 아무 날 · 제 이름 기록만(예배 칸 빈 줄은 그날 하루)', [A.bulkDayOk('2026-12-28', 'x:데코'), A.bulkHit('데코', 'x:데코'), A.bulkHit('개인 기도', 'x:데코'), A.bulkHit('', 'x:데코'), A.bulkSvcName('x:예배팀 모임', [])], [true, true, false, true, '예배팀 모임']);
+  sc.eq('(87) 옛 기록 셈 그대로 — 주일 오전은 1 · 2 · 3부를 묶음 · 목록에서 뺀 예배로는 안 엶', [A.bulkHit('주일 2부', 'sun'), A.bulkHit('주일 오전', 'sun2'), A.bulkHit('주일 1부', 'sun2'), A.bulkHave('fri', ['주일 1부']), A.bulkHave('sun1', ['주일 1부'])], [true, true, false, 'date', 'sun1']);
+  sc.eq('(87) 출석했어요 — 합친 둘을 저절로 고르지 않음(시간 없는 첫 알약은 예전 그대로)', A.svcPick({ svc: ['주일 오전', '특별', '데코'], svcTime: {} }, new Date(2026, 11, 28, 9)), '데코');
+}
+
+// ── (88) 1225-3 적힌 결석을 누르면 풀림 (HB 12/25 "이거 불편해. 결석 칩 누르면 풀리게 해") ──
+{
+  const T = '2026-12-25', ab = [{ id: 'B1', row: 5, name: '보람', date: T, svc: '금요예배', abs: true, why: '' }, { id: 'B2', row: 6, name: '자람', date: T, svc: '금요예배', abs: true, why: '출장' }], D = A.bulkDone([], ab, T, 'fri');
+  let st = {}; const seq = []; for (let i = 0; i < 4; i++) { st.보람 = A.bulkTap('보람', {}, st, D); seq.push(st.보람); }
+  sc.eq('(88) 결석 → 풀림 → 출석 → 풀림 …', seq, ['rel', 'relme', 'rel', 'relme']);
+  const r = A.bulkRelAll(ab, ['보람', '자람', '하늘'], T, 'fri');
+  sc.eq('(88) 지울 줄은 출석ID 로 · 사유가 적힌 분은 묻는다', [r.rows.map(x => x.id), J(r.detail), r.skip.map(x => x.name)], [['B1', 'B2'], ['자람'], ['하늘']]);
+  sc.eq('(88) 풀고 출석 — 그 분만 새 줄 · 안 푼 결석은 예전처럼 건너뜀', [A.bulkPlan(['보람', '자람'], T, 'fri', [], ab, [], undefined, {}, [], ['보람']).rows.map(x => x.name + x.svc), A.bulkPlan(['보람'], T, 'fri', [], ab, []).skip.length], [['보람금요예배'], 1]);
+  sc.eq('(88) 출석 빼기는 결석 줄을 여전히 안 봄', A.bulkDelAll(ab, ['보람'], T, 'fri').rows.length, 0);
+}
+
+// ── (89) 1225-3 출석 저장 — 먼저 보이고 뒤에서 쓴다 (HB 12/25 "출석 저장 시 시간이오래걸리는 걸 개선할 수 없나") ──
+{
+  const a = (id, name, row) => ({ id, name, date: '2026-12-25', row }), all = [a('T1', '가온', 2), a('T2', '나래', 3)];
+  const pend = { sid: 'S', add: [a('T3', '다솜', 1e7)], del: ['T1'], done: 0 }, old = { sid: 'S', add: [a('T4', '라온', 1e7)], del: [], done: 100 }, late = { sid: 'S', add: [a('T5', '마루', 1e7)], del: [], done: 300 };
+  sc.eq('(89) 겹침 — 뺀 줄은 빠지고 더한 줄이 위에 · 같은 출석ID 는 한 줄 · 원래 목록은 그대로', [A.attOver(all, [pend]).map(x => x.id), A.attOver(all.concat([a('T3', '다솜', 4)]), [pend]).map(x => x.id), all.length], [['T3', 'T2'], ['T3', 'T2'], 2]);
+  sc.eq('(89) 되돌리기 — 뺐다가 다시 붙인 줄은 보인다', A.attOver(all, [{ add: [], del: ['T2'] }, { add: [all[1]], del: [] }]).map(x => x.id), ['T2', 'T1']);
+  sc.eq('(89) 새로 읽은 시트 — 읽기 전에 다 쓴 것만 걷고, 쓰는 중 · 읽는 사이에 쓴 것은 남긴다(옛 자료가 새 저장을 덮지 않게)', A.attOverKeep([pend, old, late, { sid: 'T', done: 1 }], 200, 'S').map(x => x.sid + x.done), ['S0', 'S300', 'T1']);
+  const V = [['출석ID', '성도'], ['T1', '가온'], ['T2', '나래']];
+  sc.eq('(89) 답을 못 받은 저장 — 더한 것이 모두 있고 뺀 것이 없을 때만 적힌 것', [A.attWrote(V, ['T1', 'T2'], ['T9']), A.attWrote(V, ['T1', 'T3'], []), A.attWrote(V, ['T1'], ['T2']), A.attWrote([], ['T1'], [])], [true, false, false, false]);
+  const g = A.bulkGiveBack({ st: { 나래: 'me', 다솜: 'del', 라온: 'mv', 보람: 'me' }, seatOf: { 라온: '새자리' } }, { st: { 가온: 'me', 다솜: 'me', 라온: 'me', 마루: 'abs', 보람: 'rel', 자람: 'relme' }, seatOf: { 가온: '앞', 라온: '뒤' } });
+  sc.eq('(89) 실패하면 누른 것을 돌려놓기 — 새로 누른 것은 그대로 · 그사이 뺀 분은 취소 · 새로 고른 자리 그대로', J(g), { st: { 나래: 'me', 라온: 'me', 보람: 'relme', 가온: 'me', 마루: 'abs', 자람: 'relme' }, seatOf: { 라온: '새자리', 가온: '앞' } });
+  const UI = HTML.slice(HTML.indexOf('</script>', HTML.indexOf('<script id="care-core">'))), fn = (n, m) => UI.slice(UI.indexOf(n), UI.indexOf(m, UI.indexOf(n)));
+  const paths = fn('async function saveAttend', 'const BK = {') + fn('async function bulkSave', 'function bkTop()');
+  sc.eq('(89) 출석 저장 길은 전체 다시 읽기를 기다리지 않는다 · 쓰기 직전 읽기는 탭 목록과 함께 한 번', [/loadData/.test(paths), /Promise\.all\(\[sheetMeta\(s\.id, ATT_MS\), readTab\(s\.id, ATT_TAB, ATT_MS\)/.test(UI), (fn('async function bulkRun', 'async function bulkUndo').match(/attSnap\(/g) || []).length], [false, true, 1]);
+  sc.eq('(89) 빼기 + 더하기는 한 묶음(batchUpdate — 둘 다 되거나 둘 다 안 됨) · 확인 못 하면 저장했다고 안 함 · 저장 중 · 못 한 것이 있으면 닫기 전에 묻기',
+    [/go\(del\.concat\(\[\{ appendCells:/.test(UI), /if \(!v\) e\.unsure = true; throw e;/.test(UI), /ATTQ\.n > 0 \|\| ATTQ\.fail\.length > 0; \}/.test(UI)], [true, true, true]);
+  sc.eq('(89) 전체 다시 읽기도 읽기 전에 다 쓴 겹침을 걷는다 — 다른 기기에서 고치고 지운 것이 옛 모습으로 되살아나지 않게(Codex #1586)', /DATA\.attAll = attParseAll\(V\(ATT_TAB\)\);[^\n]*attOverKeep\(ATTOV, t0, s\.id\)/.test(UI), true);
+  // 저장 줄 — 앞이 비면 바로 · 차례대로 · 앞이 실패해도 다음 것은 간다
+  const c2 = { Promise, out: [] }; vm.createContext(c2); vm.runInContext('const LINE = { n: 0, p: Promise.resolve() };' + fn('function inLine(fn)', 'function attMerge') + ';this.inLine = inLine;', c2);
+  const w = (n, ms, bad) => () => { c2.out.push('>' + n); return new Promise((ok, no) => setTimeout(() => { c2.out.push(n); bad ? no(new Error('x')) : ok(); }, ms)); };
+  c2.inLine(w('a', 20, true)).catch(() => { }); const now = c2.out.slice(); c2.inLine(w('b', 1)); c2.inLine(w('c', 1)).then(() => {
+    sc.eq('(89) 쓰기는 하나씩 차례대로 — 빈 줄이면 바로 시작 · 앞이 실패해도 이어 감', [now, c2.out], [['>a'], ['>a', 'a', '>b', 'b', '>c', 'c']]); sc.done(); });
+}

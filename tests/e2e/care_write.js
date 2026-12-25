@@ -154,6 +154,7 @@ async function route(r) {
       if (q.appendDimension) tab(SHEET.tabs.find(t => t.id === q.appendDimension.sheetId).title).cols += q.appendDimension.length;
       if (q.addSheet) SHEET.tabs.push({ id: SHEET.tabs.length, title: q.addSheet.properties.title, cols: 26, rows: [] });
       if (q.deleteDimension) { const g = q.deleteDimension.range; SHEET.tabs.find(t => t.id === g.sheetId).rows.splice(g.startIndex, g.endIndex - g.startIndex); }
+      if (q.appendCells) SHEET.tabs.find(t => t.id === q.appendCells.sheetId).rows.push(...q.appendCells.rows.map(x => x.values.map(c => (c.userEnteredValue ? c.userEnteredValue.stringValue : ''))));   // 1225-3 빼기 + 더하기 한 묶음
     });
     LOG.push(['struct', body.requests.map(q => Object.keys(q)[0])]); return json({});
   }
