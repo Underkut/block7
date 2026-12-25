@@ -2103,7 +2103,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(72) 주일 오전 · 라이프라인 = 주일 · 금요 = 금 · 수요 = 수 · 날짜만 = 아무 날', [K.map(k => A.bulkDayOk('2026-12-06', k)), K.map(k => A.bulkDayOk('2026-12-04', k)), K.map(k => A.bulkDayOk('2026-12-09', k)), K.map(k => A.bulkDayOk('2026-12-08', k))],
     [[true, true, false, false, true], [false, false, true, false, true], [false, false, false, true, true], [false, false, false, false, true]]);
   // 1213 '1부 · 2부 · 3부' 알약 — 주일 오전 알약은 그대로 · 기존 '주일 N부' 값에 잇는다
-  sc.eq('(72) 1213 알약 차례 — 1부 · 2부 · 3부 · 주일 오전 · 라이프라인 · 금요 · 수요 · 날짜만', A.BULK_KINDS.map(x => x[0] + ':' + x[1]), ['sun1:1부', 'sun2:2부', 'sun3:3부', 'sun:주일 오전', 'll:라이프라인', 'fri:금요', 'wed:수요', 'date:날짜만']);
+  sc.eq('(72) 1213 알약 차례 — 1부 · 2부 · 3부 · 주일 오전 · 라이프라인 · 금요 · 수요 · 특별 · 날짜만', A.BULK_KINDS.map(x => x[0] + ':' + x[1]), ['sun1:1부', 'sun2:2부', 'sun3:3부', 'sun:주일 오전', 'll:라이프라인', 'fri:금요', 'wed:수요', 'special:특별', 'date:날짜만']);
   sc.eq('(72) 1213 부 알약은 주일에만', [['2026-12-06', true], ['2026-12-04', false], ['2026-12-09', false]].map(([d, v]) => ['sun1', 'sun2', 'sun3'].every(k => A.bulkDayOk(d, k) === v)), [true, true, true]);
   sc.eq('(72) 1213 처음 고를 예배는 그대로 주일 = 주일 오전', A.bulkKindOf('2026-12-06'), 'sun');
   {
@@ -2410,6 +2410,14 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(84) 고친 글을 비우면 빈 칸(미작성으로 돌아감)', ks(A.editPatch(H, hm, row2, r2, 0)), [['@보고문', '']]);
   r2.report = '처음 적은 글\n둘째 줄';
   sc.eq('(84) 취소와 같은 글이면 아무 칸도 안 바뀐다', A.editPatch(H, hm, row2, r2, 0).cells.length, 0);
+}
+
+// ── (85) 1225-1 '특별' 예배 종류 — 출석 한꺼번에 알약(아무 날) (HB 12/25 "여기 \"특별\" 이라는 예배 종류 추가해줘") ──
+{
+  sc.eq('(85) 알약 차례 — 수요 다음 특별, 날짜만 앞', A.BULK_KINDS.map(x => x[1]), ['1부', '2부', '3부', '주일 오전', '라이프라인', '금요', '수요', '특별', '날짜만']);
+  sc.eq('(85) 특별은 아무 요일이나 고를 수 있다', ['2026-12-25', '2026-12-27', '2026-12-28'].map(d => A.bulkDayOk(d, 'special')), [true, true, true]);
+  sc.eq('(85) 시트 예배 칸에는 특별 그대로 · 갈래도 특별', [A.bulkSvcName('special', []), A.svcKind('특별'), A.svcKind('특별예배'), A.repSvcLabel('특별'), A.flowSvcOf('special'), A.flowAutoK('특별')], ['특별', 'special', 'special', '특별', '특별', 'special']);
+  sc.eq('(85) 이미 출석 대조 — 특별 기록만 특별로 침', [A.bulkHit('특별', 'special'), A.bulkHit('금요예배', 'special'), A.bulkHit('특별', 'fri')], [true, false, false]);
 }
 
 sc.done();

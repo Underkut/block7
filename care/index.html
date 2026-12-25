@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1223-4 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1225-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1309,7 +1309,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1223-4';
+const APP_VERSION = 'v. 26-1225-1';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3308,7 +3308,7 @@ const SVC_PRE = {
 };
 function svcKind(name) {   // 주일 1 · 2 · 3부 = sun · 라이프라인 = ll · 금요 = fri · 수요 = wed · 그 밖 ''
   const n = norm(name).replace(/\s+/g, '');
-  if (/라이프라인|^LL/i.test(n)) return 'll'; if (/금요/.test(n)) return 'fri'; if (/수요/.test(n)) return 'wed'; if (/주일[123]부|주일오전/.test(n)) return 'sun'; return '';   // 1206-E '주일 오전'(1 · 2 · 3부 묶음)도 주일
+  if (/라이프라인|^LL/i.test(n)) return 'll'; if (/금요/.test(n)) return 'fri'; if (/수요/.test(n)) return 'wed'; if (/특별/.test(n)) return 'special'; if (/주일[123]부|주일오전/.test(n)) return 'sun'; return '';   // 1206-E '주일 오전'(1 · 2 · 3부 묶음)도 주일
 }
 function svcOffset(t, now) {   // 지금이 예배 시작에서 몇 분 지났나(앞이면 음수). 시작이 없거나 커버 시간 밖이면 null
   t = svcTimeNorm(t); if (!t || !t.st || !svcTimeHit(t, now)) return null;
@@ -3333,24 +3333,24 @@ function pillFold(list, keep) { const K = new Set((keep || []).filter(Boolean));
 //   '주일 오전' = 주일 1 · 2 · 3부를 묶은 이름 — 시트에 글자 그대로(HB 12/6, 몇 부였는지 모르는 것을 '2부' 로 적지 않는다).
 //   이미 출석(회색) = 그날 같은 갈래(svcKind) 출석 · 결석: 주일 오전 = 1 · 2 · 3부 · 주일 오전 / 날짜만 = 그날 아무 예배 / 예배 칸이 빈 줄 = 그날 하루(attClash 와 같은 결).
 //   미리 눌러 두기(A) = 기간 안 같은 갈래 예배가 있었던 날 가운데 그분이 온 날 비율 — 3 = 3분의 2 넘게 · 2 = 3분의 1 넘게 · 1 = 그 아래. 미리 눌린 분도 저장된다.
-const BULK_KINDS = [['sun1', '1부'], ['sun2', '2부'], ['sun3', '3부'], ['sun', '주일 오전'], ['ll', '라이프라인'], ['fri', '금요'], ['wed', '수요'], ['date', '날짜만']];
+const BULK_KINDS = [['sun1', '1부'], ['sun2', '2부'], ['sun3', '3부'], ['sun', '주일 오전'], ['ll', '라이프라인'], ['fri', '금요'], ['wed', '수요'], ['special', '특별'], ['date', '날짜만']];   // 1225-1 특별 = 아무 날(HB 12/25)
 const BULK_MAX = 80, BULK_WIN = [4, 8, 12, 26];
 function bulkSvcName(k, svcList) {   // 적을 예배 이름 — 주일 오전은 그대로, 나머지는 HB 출석 선택지에서 같은 갈래 이름(없으면 기본) · 날짜만 = ''
   if (k === 'sun') return '주일 오전';
   if (bulkPart(k)) { const want = '주일 ' + bulkPart(k) + '부', hit = (svcList || []).find(v => attSvcNorm(v) === want); return attSvcNorm(hit || want); }   // 1213 1 · 2 · 3부 = 기존 '주일 N부' 값에 잇는다
-  const def = { ll: '라이프라인', fri: '금요예배', wed: '수요예배' }[k]; if (!def) return '';
+  const def = { ll: '라이프라인', fri: '금요예배', wed: '수요예배', special: '특별' }[k]; if (!def) return '';
   const hit = (svcList || []).find(v => svcKind(v) === k); return attSvcNorm(hit || def);
 }
 // 1207-3 ⑥ 예배 알약은 그 날 요일에 맞을 때만 — 주일 오전 · 라이프라인 = 주일 · 금요 = 금 · 수요 = 수 · 날짜만 = 아무 날
 function bulkPart(k) { const m = /^sun([123])$/.exec(k || ''); return m ? m[1] : ''; }   // 1213 sun1 · sun2 · sun3 → '1' · '2' · '3'
-function bulkDayOk(date, k) { const d = dowOf(date); return k === 'sun' || !!bulkPart(k) || k === 'll' ? d === 0 : k === 'fri' ? d === 5 : k === 'wed' ? d === 3 : k === 'date'; }
+function bulkDayOk(date, k) { const d = dowOf(date); return k === 'sun' || !!bulkPart(k) || k === 'll' ? d === 0 : k === 'fri' ? d === 5 : k === 'wed' ? d === 3 : k === 'date' || k === 'special'; }
 function bulkKindOf(date) { const d = dowOf(date); return d === 0 ? 'sun' : d === 3 ? 'wed' : d === 5 ? 'fri' : 'date'; }   // 처음 고를 예배 — 주일 · 수 · 금, 그 밖은 날짜만
 // 1213-2 지금 시간에 드는 예배로 열기(HB 12/13) — 출석 선택지의 커버 시간에 드는 모임을 차례로 보아 알약으로 바꿀 수 있는 첫 것. 부서 모임 · 개인 기도 등은 건너뜀. 없으면 ''
 function bulkNowKind(o, now) {
   for (const v of svcNowList(o, now)) {
     const n = attSvcNorm(v), m = /^주일 ([123])부$/.exec(n);
     if (m) return 'sun' + m[1]; if (n === '주일 오전') return 'sun';
-    const k = svcKind(v); if (k === 'll' || k === 'fri' || k === 'wed') return k;
+    const k = svcKind(v); if (k === 'll' || k === 'fri' || k === 'wed' || k === 'special') return k;
   }
   return '';
 }
@@ -3608,7 +3608,7 @@ function repModel(o) {
 }
 // 1221-8 그날 예배마다 인원(한 예배 안에서는 한 분 한 번) — 1부 · 2부 · 3부 · 주일 오전 · 라이프라인 · 금요 · 수요 차례, 그 밖은 뒤에
 const REP_SVC_ORDER = ['1부', '2부', '3부', '주일 오전', '라이프라인', '금요', '수요'];
-function repSvcLabel(svc) { const t = attSvcNorm(svc || ''), m = t.match(/^주일 (\d)부$/), kd = svcKind(t); return m ? m[1] + '부' : t === '주일 오전' ? t : kd === 'll' ? '라이프라인' : kd === 'fri' ? '금요' : kd === 'wed' ? '수요' : t; }
+function repSvcLabel(svc) { const t = attSvcNorm(svc || ''), m = t.match(/^주일 (\d)부$/), kd = svcKind(t); return m ? m[1] + '부' : t === '주일 오전' ? t : kd === 'll' ? '라이프라인' : kd === 'fri' ? '금요' : kd === 'wed' ? '수요' : kd === 'special' ? '특별' : t; }
 function repSvcCounts(rows, d) {
   const by = {}; (rows || []).forEach(a => { if (!a || a.date !== d) return; const l = repSvcLabel(a.svc), k = nameKey(a.name); if (!l || !k) return; (by[l] = by[l] || new Set()).add(k); });
   const rk = l => { const i = REP_SVC_ORDER.indexOf(l); return i < 0 ? 99 : i; };
@@ -3696,7 +3696,7 @@ function repKinds(rows, d) {
   if (base >= 2 || !out.length) out.push('date'); return out;
 }
 // 1221-6 출석을 적은 갈래 → 저절로 올릴 갈래(주일 N부도 '주일 오전' 하나로 — 플로우는 날짜 · 예배 글 단위)
-function flowAutoK(svc) { const k = svcKind(attSvcNorm(svc || '')); return k === 'sun' || k === 'll' || k === 'fri' || k === 'wed' ? k : ''; }
+function flowAutoK(svc) { const k = svcKind(attSvcNorm(svc || '')); return k === 'sun' || k === 'll' || k === 'fri' || k === 'wed' || k === 'special' ? k : ''; }
 function nameGroups(all, fav, cell) {
   const uniq = list => { const seen = new Set(); return (list || []).map(n => String(n == null ? '' : n).trim()).filter(n => { const k = nameKey(n); if (!k || seen.has(k)) return false; seen.add(k); return true; }); };
   const out = { star: uniq(fav), cell: uniq(cell), g: [], n: [], o: [], j: [] };
