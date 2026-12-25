@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1225-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1225-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1309,7 +1309,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1225-1';
+const APP_VERSION = 'v. 26-1225-2';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3334,7 +3334,7 @@ function pillFold(list, keep) { const K = new Set((keep || []).filter(Boolean));
 //   이미 출석(회색) = 그날 같은 갈래(svcKind) 출석 · 결석: 주일 오전 = 1 · 2 · 3부 · 주일 오전 / 날짜만 = 그날 아무 예배 / 예배 칸이 빈 줄 = 그날 하루(attClash 와 같은 결).
 //   미리 눌러 두기(A) = 기간 안 같은 갈래 예배가 있었던 날 가운데 그분이 온 날 비율 — 3 = 3분의 2 넘게 · 2 = 3분의 1 넘게 · 1 = 그 아래. 미리 눌린 분도 저장된다.
 const BULK_KINDS = [['sun1', '1부'], ['sun2', '2부'], ['sun3', '3부'], ['sun', '주일 오전'], ['ll', '라이프라인'], ['fri', '금요'], ['wed', '수요'], ['special', '특별'], ['date', '날짜만']];   // 1225-1 특별 = 아무 날(HB 12/25)
-const BULK_MAX = 80, BULK_WIN = [4, 8, 12, 26];
+const BULK_MAX = Infinity, BULK_WIN = [4, 8, 12, 26];   // 1225-2 한도 없음(HB 12/25 "이 한도 없애") — 몇 명이든 한 번에
 function bulkSvcName(k, svcList) {   // 적을 예배 이름 — 주일 오전은 그대로, 나머지는 HB 출석 선택지에서 같은 갈래 이름(없으면 기본) · 날짜만 = ''
   if (k === 'sun') return '주일 오전';
   if (bulkPart(k)) { const want = '주일 ' + bulkPart(k) + '부', hit = (svcList || []).find(v => attSvcNorm(v) === want); return attSvcNorm(hit || want); }   // 1213 1 · 2 · 3부 = 기존 '주일 N부' 값에 잇는다
