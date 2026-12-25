@@ -5509,6 +5509,8 @@ ${SRC}; return { LN_SRC, gsoParse, gsoNeed, gslPut, gslSave, gsoUrl, gsoNote, gs
     ['크리스마스 이브예배', null, '크리스마스 오전예배', '금요 워십나잇', '2']);
   sc.eq("(1225-D ⑤) 월간 '특별' 알약(있는 달만) · 예배 이름이 열 머리에 · 내 일정 · 사람별 횟수에도", [G.gsModes(T5, '2026-12'), G.gsModes(T5, '2026-11'), G.gsMonthTeam(T5, '2026-12', 'sp').cols.map(c => c.name), G.gsMonthServe(V5, '2026-12', 'sp').rows.length, G.gsMine(T5, V5, ['정0'], '2026-12-01', '2026-12-31'), G.gsPeople(T5, V5, '2026-12').find(p => p.name === '임이').n],
     [['2', 'fri', 'sp'], [], ['크리스마스 이브예배', '크리스마스 오전예배', '송구영신'], 3, [{ date: '2026-12-24', sun: '2026-12-27', items: [{ whats: ['크리스마스 이브예배'], roles: ['예배 인도'] }] }], 1]);
+  const two = (...a) => ({ joined: { sun: [], fri: [], roles: { sun: [], fri: [], sp: [{ k: '안내', label: '안내' }] }, sp: a.map(n => ({ date: '2026-12-25', name: n, cells: { 안내: ['가람'] } })) } }), cn = (t, v) => G.gsPeople(t, v, '2026-12')[0].n;
+  sc.eq('(1225-D ⑤) 사람별 횟수: 같은 날 다른 특별예배 둘은 두 번 · 두 시트에 적힌 같은 예배는 이름이 달라도 한 번 (Codex #1584)', [cn(null, two('성탄 1부', '성탄 2부')), cn(two('크리스마스 오전예배'), two('전 성도 연합예배')), cn(two('성탄 1부', '성탄 2부'), two('성탄 2부 예배', '성탄 1부 예배'))], [2, 1, 2]);
   sc.eq('(1225-D ⑤) 화면: 주간 카드 · 예배 섬김 칸 · 달력 주 줄이 같은 gsLines 하나 · 지금 탭 특별예배도 시트와 짝 · 옛 규칙 사본은 앱을 열 때 바로 다시 읽음 · 시트에는 쓰지 않음',
     [/function gsSumSpan\(v\) \{ const L = gsLines\(v\)/.test(HTML), /function gsSumLine\(v\) \{ return gsLines\(v\)/.test(HTML), /e\.k === 'bsX' \? gsEvMap\(evs, wk\)/.test(HTML), /gsStale\(S\.gs\[x\.k\], now\) \|\| gsOld\(S\.gs\[x\.k\]\)/.test(HTML), /set\(\{ at: doc\.at, rv: doc\.rv \}, \{ merge: true \}\)/.test(HTML)], [true, true, true, true, true]);
 }

@@ -3128,13 +3128,14 @@ function gsMonthServe(d, ym, mode) {
 // 사람별 횟수 — 그 달 두 시트를 함께 센다(HB 만 보는 자리). 같은 날 · 같은 예배 · 같은 역할(예배팀 봉독 = 예배위원 봉독)은 한 번.
 //   [{ name, n, parts:[{ t:'메인 건반', n }] }] — 많은 순, 같으면 이름순. 토요모임은 안 셈
 function gsPeople(team, serve, ym) {
-  const seen = new Set(), P = {};
+  const seen = new Set(), P = {}, wks = {};   // 특별예배는 두 시트의 이름이 다를 수 있어 gsWeek 가 짝지은 예배(id)로 같은 예배인지 본다 — 같은 날 다른 특별예배는 따로 셈
+  const spId = e => { const s = visitSun(e.date), x = (wks[s] = wks[s] || gsWeek(team, serve, s)).find(y => y.side === 'sp' && y.date === e.date && y.names.includes(e.name)); return x ? x.id : e.name; };
   for (const d of [team, serve]) { const j = gsJ(d); if (!j) continue;
     for (const side of GS_SIDES) { const lab = {}; for (const r of (j.roles || {})[side] || []) lab[r.k] = gsDisp(r.label);
       for (const e of j[side] || []) { if (!e || e.date.slice(0, 7) !== ym) continue;
         for (const k of Object.keys(e.cells || {})) { const rk = gsRk(k); if (GS_NOCOUNT.includes(rk)) continue;
           for (const n of e.cells[k] || []) { const nk = gsN(n); if (!nk) continue;
-            const id = e.date + '|' + side + '|' + (side === 'sp' ? '' : e.svc || '') + '|' + rk + '|' + nk; if (seen.has(id)) continue; seen.add(id);
+            const id = e.date + '|' + side + '|' + (side === 'sp' ? spId(e) : e.svc || '') + '|' + rk + '|' + nk; if (seen.has(id)) continue; seen.add(id);
             const t = String(lab[k] || rk).replace(/#\d+$/, '');   // 역할마다 합쳐 셈(예배마다 가르면 줄이 너무 길다 — 미리보기에서 봄)
             const p = (P[nk] = P[nk] || { name: n, n: 0, parts: {} }); p.n++; p.parts[t] = (p.parts[t] || 0) + 1; } } } } }
   return Object.values(P).map(p => ({ name: p.name, n: p.n, parts: Object.entries(p.parts).map(([t, n]) => ({ t, n })).sort((a, b) => b.n - a.n || a.t.localeCompare(b.t, 'ko')) }))
