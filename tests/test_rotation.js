@@ -5539,4 +5539,8 @@ ${SRC}; return { LN_SRC, gsoParse, gsoNeed, gslPut, gslSave, gsoUrl, gsoNote, gs
   sc.eq('(1225-D ⑤) 화면: 주간 카드 · 예배 섬김 칸 · 달력 주 줄이 같은 gsLines 하나 · 지금 탭 특별예배도 시트와 짝 · 옛 규칙 사본은 앱을 열 때 바로 다시 읽음 · 시트에는 쓰지 않음',
     [/function gsSumSpan\(v\) \{ const L = gsLines\(v\)/.test(HTML), /function gsSumLine\(v\) \{ return gsLines\(v\)/.test(HTML), /e\.k === 'bsX' \? gsEvMap\(evs, wk\)/.test(HTML), /gsStale\(S\.gs\[x\.k\], now\) \|\| gsOld\(S\.gs\[x\.k\]\)/.test(HTML), /set\(\{ at: doc\.at, rv: doc\.rv \}, \{ merge: true \}\)/.test(HTML)], [true, true, true, true, true]);
 }
+// 1226-2 (HB 12/26) 부산 간략히 줄을 누르면 생기는 물감 판(NX ink)이 펴고 접히며 움직이는 그 줄을 따라간다 — 예전엔 누른 순간 자리에 붙박여 다른 줄에 걸쳤다
+sc.eq('(1226-2) 물감 판은 다시 그려진 같은 줄(일정 id)을 매 장면 따라감 · 누름 처리는 그 따라갈 줄을 넘김',
+  [/function ink\(e, x, y, c, a = \.2, d = T\.f, trk\)/.test(HTML), /if \(trk\) \{ const dx = r\.left - x, dy = r\.top - y;[^\n]*requestAnimationFrame\(step\)/.test(HTML), /const trackOf = b => \{ const v = b\.matches\('\.vrow\[data-visit\]'\) && b\.dataset\.visit; if \(v\) return \(\) => q\(`#panel \.vrow\[data-visit="\$\{esc\(v\)\}"\]`\)/.test(HTML), /ink\(b, x, y, hue\(b\), small\(r\) \? \.24 : \.15, small\(r\) \? T\.l : T\.f, trackOf\(b\)\)/.test(HTML)],
+  [true, true, true, true]);
 sc.done();

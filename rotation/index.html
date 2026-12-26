@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1226-1 — 성도 화면으로 보기(앱 전체) · 빈 기기 로그인 때 계정 책 지키기 (HB 12/26) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1226-2 — 부산 간략히 줄 펼치고 접을 때 누름 표시가 그 줄을 따라감 (HB 12/26) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -3141,7 +3141,7 @@ html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1226-1';
+const APP_VERSION = 'v. 26-1226-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -16714,9 +16714,13 @@ window.NX = (() => {
     const p = e.closest('[data-pick]'), s = p && (p.dataset.pick.split('|')[1] || ''), k = s && (/^ll/.test(s) ? 'lead' : KC.find(c => s.startsWith(c))); if (k) return V(k); for (let x = e, n = 0; x && x !== panel && n < 6; x = x.parentElement, n++) { const c = KC.find(c => x.classList.contains('g-' + c) || x.classList.contains('kc-' + c) || (n < 2 && x.classList.contains(c))); if (c) return V(c); } return V('tx'); }
 
   /* ── 물감: 손 댄 자리에서 그 색이 번져 스며든다. 화면을 다시 그려도 남도록 따로 얹는다 */
-  function ink(e, x, y, c, a = .2, d = T.f) { if (!ok() || !e) return; const r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8) return; const cs = getComputedStyle(e), box = document.createElement('i'), dot = document.createElement('i'), R = Math.hypot(Math.max(x - r.left, r.right - x), Math.max(y - r.top, r.bottom - y)); box.className = 'nx-ink'; box.setAttribute('aria-hidden', 'true');
+  function ink(e, x, y, c, a = .2, d = T.f, trk) { if (!ok() || !e) return; const r = e.getBoundingClientRect(); if (r.width < 8 || r.height < 8) return; const cs = getComputedStyle(e), box = document.createElement('i'), dot = document.createElement('i'), R = Math.hypot(Math.max(x - r.left, r.right - x), Math.max(y - r.top, r.bottom - y)); box.className = 'nx-ink'; box.setAttribute('aria-hidden', 'true');
     const cut = panel.contains(e) ? Math.max(0, hb() - r.top) : 0; box.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${cs.borderRadius};${cut ? `clip-path:inset(${cut}px 0 0)` : ''}`; dot.style.cssText = `left:${x - r.left - R}px;top:${y - r.top - R}px;width:${R * 2}px;height:${R * 2}px;background:radial-gradient(closest-side,${c} 62%,transparent)`; box.append(dot); document.body.append(box);
-    const f = an(dot, [{ transform: 'scale(.06)', opacity: a * 1.5 }, { opacity: a, offset: .38 }, { transform: 'scale(1.5)', opacity: 0 }], d, { fill: 'both' }), end = () => box.remove(); if (f) f.onfinish = end; setTimeout(end, d + 200); addEventListener('scroll', end, { once: true, passive: true }); }
+    const f = an(dot, [{ transform: 'scale(.06)', opacity: a * 1.5 }, { opacity: a, offset: .38 }, { transform: 'scale(1.5)', opacity: 0 }], d, { fill: 'both' }), end = () => box.remove(); if (f) f.onfinish = end; setTimeout(end, d + 200); addEventListener('scroll', end, { once: true, passive: true });
+    // 누른 칸이 다시 그려지거나 펴고 접히며 움직이면(부산 간략히 줄 — 1226 HB '표시가 딱 맞지 않게') 물감 판도 그 칸을 따라간다. 손 댄 점은 칸 안 같은 자리 그대로
+    if (trk) { const dx = r.left - x, dy = r.top - y; let n0 = e; const step = () => { if (!box.isConnected) return; const n = n0.isConnected ? n0 : trk(); if (n && n.isConnected) { n0 = n; const s = n.getBoundingClientRect(); if (s.width >= 8 && s.height >= 8) { const c2 = panel.contains(n) ? Math.max(0, hb() - s.top) : 0; Object.assign(box.style, { left: s.left + 'px', top: s.top + 'px', width: s.width + 'px', height: s.height + 'px', borderRadius: getComputedStyle(n).borderRadius, clipPath: c2 ? `inset(${c2}px 0 0)` : '' }); dot.style.left = -dx - R + 'px'; dot.style.top = -dy - R + 'px'; } } requestAnimationFrame(step); }; requestAnimationFrame(step); } }
+  // 다시 그린 뒤 같은 칸 — 부산 줄은 일정 id 로(간략히 ↔ 펼침에서 data-brow 가 바뀌어도), 그 밖은 같은 표지가 하나뿐일 때만
+  const trackOf = b => { const v = b.matches('.vrow[data-visit]') && b.dataset.visit; if (v) return () => q(`#panel .vrow[data-visit="${esc(v)}"]`); const k = key(b); return () => { const L = qa(k); return L.length === 1 ? L[0] : null; }; };
 
   /* ── 누르는 동안: 살짝 눌렸다가 놓으면 되돌아온다. 화면을 미는 손가락에는 반응하지 않는다 */
   const TAP = 'button,[role="button"],summary,a[href],.mtile,.vrow', SEG = '.mseg,.aseg,.nobseg,.wseg,.svseg,.gseg,.seg2,.seg3,.seg,.pseg,.svcamp,.bsw,.achips,.tabs,#nfdock,#nfwk,#nfrail,#rv'; let P = null;
@@ -16738,7 +16742,7 @@ window.NX = (() => {
     if (b.matches('.tg,[data-nobw],[data-mark]')) { return after(b, n => { pop(n, .92, 1.045); if (n.getAttribute('aria-pressed') === 'true') { ring(n, V('tx2')); } }); }
     { const box = b.closest('.wsw,.svcamp,#rv .sw'); if (box && !box.closest('#rv') && b.getAttribute('aria-pressed') !== 'true') { const c = box.className, SE = '[aria-pressed="true"]', cell = z => z.closest('.wcal') || z, o = q(SE, box); if (o && (b.hasAttribute('aria-pressed') || b.dataset.act === 'wmode')) { const g = (B, z) => { const r = z.getBoundingClientRect(), R = B.getBoundingClientRect(); return { x: r.left - R.left - B.clientLeft, y: r.top - R.top - B.clientTop, w: r.width, h: r.height }; }, A = g(box, o), k = o.textContent; let n = 24; const go = () => { const B = qa('.' + c.split(' ')[0]).find(z => z.className === c), z = B && q(SE, B); if (z && z.textContent !== k) return ghost(B, z, A, g(B, z)); if (n--) requestAnimationFrame(go); }; requestAnimationFrame(go); } } }   // 앱에 미끄럼이 없던 두 단추 묶음(주간의 이번 주 · 한 주, 예배위원의 분당 · 부산)
     if (b.closest(SEG)) return; if (b.closest('#nf')) return; if (b.closest('.xpk,[data-frow]')) return;
-    ink(b, x, y, hue(b), small(r) ? .24 : .15, small(r) ? T.l : T.f);
+    ink(b, x, y, hue(b), small(r) ? .24 : .15, small(r) ? T.l : T.f, trackOf(b));
     if (b.hasAttribute('aria-expanded')) after(b, n => { const v = q('.chev,.ar,svg:last-child', n); if (v) pop(v, .7, 1.1); }); }, true);
   function ghost(B, z, A, N) { const cs = getComputedStyle(z), g = document.createElement('i'); g.className = 'nx-gl'; g.style.cssText = `left:${N.x}px;width:${N.w}px;top:${N.y}px;height:${N.h}px;border-radius:${cs.borderRadius};background:${cs.backgroundColor};box-shadow:${cs.boxShadow}`; B.classList.add('nx-gb'); B.prepend(g); z.classList.add('nx-on'); const end = () => { g.remove(); z.classList.remove('nx-on'); B.classList.remove('nx-gb'); }, a = an(g, drop(A, N), T.m, { easing: 'linear' }); if (a) a.onfinish = end; setTimeout(end, T.m + 120); }
   function chips(A, ca, dir) { const box = q('.achips'), n = box && q('[aria-selected="true"]', box); if (!n) return; const R = box.getBoundingClientRect(), s = n.getBoundingClientRect(), B = { x: s.left - R.left, w: s.width }, cs = getComputedStyle(n), g = document.createElement('i'); g.className = 'nx-gl'; g.style.cssText = `top:${s.top - R.top}px;height:${s.height}px;border-radius:${cs.borderRadius}`; box.classList.add('nx-gb'); box.prepend(g); n.classList.add('nx-on');
