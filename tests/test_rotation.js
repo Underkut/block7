@@ -4644,10 +4644,10 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
      /async function bafn\(path, body\) \{\n  if \(VA\.on && path !== '\/state'\) throw/.test(HTML), /async function rpFn\(path, body\) \{\n  if \(VA\.on\) throw/.test(HTML)], Array(8).fill(true));
   sc.eq('(1212-V) 계정에서 새 책이 와도(owner · 교역자 칸 스냅샷) 미리보기 중에는 HB 책 원본만 갱신하고 화면 책을 다시 만든다 · 팀 다시 찾기 · 듣기 걷기는 미리보기를 걷는다',
     [/if \(VA\.on\) return vaSnap\(d\);/.test(HTML), /if \(VA\.on\) \{ vaRebuild\(\); if \(!editing\(\)\) rerender\(\); return; \}/.test(HTML), /function stopListen\(\) \{ vaDrop\(\);/.test(HTML), /function teamRecheck\(u, team, pass\) \{\n  if \(VA\.on\) return;/.test(HTML), /async function fbLogout\(\) \{ vaDrop\(\);/.test(HTML)], Array(5).fill(true));
-  const sn = fn('function vaSnap(d) {', 'function vaEnter(pid) {');
+  const sn = fn('function vaSnap(d) {', 'function vaEnter(pid, sv) {');
   sc.eq('(1212-V) vaSnap: HB 책(VA.hold.book)만 합치고 · 이 기기 사본에 두고 · 올릴 것은 나간 뒤로(dirty) · 계정 책을 화면 책(S.book)에 덮지 않음 · 화면 취향(ui)은 받지 않음',
     [/pickDoc\(VA\.hold\.book,/.test(sn), /lsSet\(BOOK_KEY, r\.book\)/.test(sn), /if \(r\.push\) VA\.dirty = true/.test(sn), /S\.book = /.test(sn), /uiFromCloud/.test(sn)], [true, true, true, false, false]);
-  const en = fn('function vaEnter(pid) {', 'function vaRestore(full) {');
+  const en = fn('function vaEnter(pid, sv) {', 'function vaRestore(full) {');
   sc.eq('(1212-V) 들어가기: 관리자만(owner · 미리보기) · 사람 아님이면 안 감 · 열린 판이 있으면 안 감 · 역할을 교역자로 · DB 껍데기 · 교회 자료 비움 · 셀 케어 비움 · 고른 구글 파일 가림 · 부산 보고는 고른 분만 · HB 취향 찍어 둠 · 화면 자리 찍어 둠',
     [/if \(VA\.on \|\| !\(isOwner\(\) \|\| \(DEMO && !FB\.role\)\)\) return;/.test(en), /!x\.kind\) if|x\.id === pid && !x\.kind/.test(en), /if \(S\.pane\) return;/.test(en), /FB\.role = 'staff';/.test(en), /FB\.db = vaDb\(FB\.db\)/.test(en),
      /Object\.assign\(CH, \{ cp: null/.test(en), /ccReset\(\)/.test(en), /S\.gs\.src = null/.test(en), /FB\.chIn = !DEMO && \(FB\.chp \|\| \[\]\)\.includes\(pid\)/.test(en), /pref: JSON\.parse\(JSON\.stringify\(PREF\)\)/.test(en), /S: keepS/.test(en)], Array(11).fill(true));
@@ -4666,8 +4666,8 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [/function gsCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML), /function svCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML), /function aiCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML), /function whyCan\(\) \{ return \(DEMO && !VA\.on\)/.test(HTML),
      /function baCan\(\) \{ if \(DEMO && !VA\.on\) return true;/.test(HTML), /adm = isOwner\(\) \|\| \(DEMO && !VA\.on\), base/.test(HTML), /\(FB\.role === 'owner' \|\| \(DEMO && !VA\.on\)\) && m !== 'bs'/.test(HTML), /function menuTabs\(\) \{ return isStaff\(\)/.test(HTML), /owner: \(DEMO && !VA\.on\) \|\|/.test(HTML)], Array(9).fill(true));
   const pe = fn('function viewPeople() {', '// 사람 한눈에');
-  sc.eq('(1218-1) 들어가는 단추: 설정 개발 탭 관리 맨 위 다른 교역자 화면 보기(모니터 그림) → 고르기 판 → vaon + 사람 id · 교역자 페이지 하단 버튼 없음',
-    [/dv\('vapick', 'monitor', '다른 교역자 화면 보기'/.test(HTML), /function paneVaPick\(\)/.test(HTML) && /data-act="vaon" data-pid=/.test(HTML), !/이분 화면으로 보기/.test(pe), /d\.act === 'vaon'\) \{/.test(HTML)], [true, true, true, true]);
+  sc.eq('(1218-1 · 1226-1) 들어가는 단추: 설정 개발 탭 관리 맨 위 교역자 · 성도 화면 보기(모니터 그림) → 고르기 판 → vaon + 사람 id · 교역자 페이지 하단 버튼 없음',
+    [/dv\('vapick', 'monitor', '교역자 · 성도 화면 보기'/.test(HTML), /function paneVaPick\(\)/.test(HTML) && /data-act="vaon" data-pid=/.test(HTML), !/이분 화면으로 보기/.test(pe), /d\.act === 'vaon'\) \{/.test(HTML)], [true, true, true, true]);
   sc.eq('(1212-V) 띠: 머리 줄 안 붙박이(#vabar) + 판이 열리면 판 위로 올라오는 같은 띠(#vapin) · 문구 · 관리자 화면으로 단추 · 메뉴 계정 탭에도 나가기',
     [/<header class="top">[\s\S]*<div class="vabar" id="vabar" hidden><\/div>\s*<div id="ntfix"><\/div>\s*<div id="nowfix" hidden><\/div>\s*<nav class="tabs"/.test(HTML), /<div class="vabar" id="vapin" hidden><\/div>/.test(HTML), /님 화면으로 보는 중<small>보기만 · 저장되지 않습니다/.test(HTML), /data-act="vaoff">관리자 화면으로<\/button>/.test(HTML),
      /vaPerson\(\)[^]*notiLine\(vp\)/.test(HTML)], Array(5).fill(true));
@@ -4680,12 +4680,14 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   const va = HTML.slice(HTML.indexOf('function vaDb(real) {'), HTML.indexOf('// 열고 몇 초 만에 계정과 맞췄나'));
   vm.runInContext(m[1] + `
   const DEMO = false, BOOK_KEY = 'bk'; const log = []; const store = {};
-  const VA = { on: false, pid: '', name: '', hold: null, dirty: false, gen: 0 };
+  const VA = { on: false, pid: '', name: '', sv: null, hold: null, dirty: false, gen: 0 };
+  const G = { join: null }, JN = { all: null }, SVV = { boards: {} }, SV_PARTS = [];
+  function svViewJoin(o) { return { join: { pid: o.k, name: o.name, camp: o.camp }, ok: null }; }
   const PREF = { tab: 'people', mview: 'sheet', theme: '' }, UIS = { uid: 'hb', ui: normUi({ home: 'last', name: { b: true, c: 'red', h: '' }, at: 3 }, false), staff: false };
   const CH = { cp: { x: 1 }, st: 'ok', weeks: ['hb-church'], hand: ['hb'], tried: 5, busy: false, me: 'hb@x', set: {}, cpAt: 9, sent: false, msg: '', err: '', ek: '', at: 4 }, CC = { st: 'ok', rep: ['hb-cell'], notes: [], tried: 5, cp: { y: 1 } };
   function ccReset() { Object.assign(CC, { st: 'out', err: '', ek: '', busy: false, rep: null, notes: null, at: 0, tried: 0, cp: null, cpAt: 0 }); }
   const S = { book: null, staff: [], gs: { src: { id: 'hbfile' }, bteam: { a: 1 } }, bell: { ls: ['b'] }, sun: '2026-12-13', ym: '2026-12', open: 'pa', pane: null, navd: true, alset: null, mine: 'z', worship: null, joins: [] };
-  const FB = { role: 'owner', db: { tag: 'real-db', collection() { return { doc() { return { set() { log.push('REAL-WRITE'); return Promise.resolve(); } }; } }; } }, chp: ['pa'], chIn: false, user: { email: 'hb@example.com', uid: 'hb' } };
+  const FB = { role: 'owner', db: { tag: 'real-db', collection() { return { doc() { return { set() { log.push('REAL-WRITE'); return Promise.resolve(); } }; } }; } }, chp: ['pa'], chIn: false, team: '', user: { email: 'hb@example.com', uid: 'hb' } };
   const KT = {};
   const $ = () => null, esc = x => String(x);
   const lsSet = (k, v) => { store[k] = JSON.stringify(v); return true; };
@@ -4698,7 +4700,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   function staffAbsorb() { log.push('absorb'); return false; } function cloudSave() { log.push('cloudSave'); } function chgCloud() { } function cclClean(x) { return x || {}; }
   const window = { scrollY: 120, scrollTo(x, y) { log.push('scroll:' + y); } }, document = { documentElement: { classList: { add() { }, remove() { } } } };
   ${va}
-  this.T = { VA, PREF, UIS, CH, CC, S, FB, log, store, vaEnter, vaExit, vaRebuild, vaSnap, vaDrop, saveBookFn: () => { saveBook(); }, normBook, put, set book(b) { S.book = b; }, get book() { return S.book; } };
+  this.T = { G, VA, PREF, UIS, CH, CC, S, FB, log, store, vaEnter, vaExit, vaRebuild, vaSnap, vaDrop, saveBookFn: () => { saveBook(); }, normBook, put, set book(b) { S.book = b; }, get book() { return S.book; } };
   `, cw);
   const T = cw.T, J = x => JSON.parse(JSON.stringify(x));
   const hb = T.normBook({ people: [{ id: 'pa', name: '예시갑', roles: ['busan'], email: 'gap@example.com', at: 1 }, { id: 'pc', name: '예시병', roles: ['busan'], at: 1 }],
@@ -4729,6 +4731,27 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
     [false, 'owner', 'real-db', pref0, uis0, ch0.weeks, cc0.rep, 'hbfile', s0]);
   sc.eq('(1212-V) 나가기 시험: 책은 HB 원본(미리보기 중 온 사람 포함) · 올릴 것(계정이 더 새것)은 이제 올림 · 스크롤은 들어갈 때 자리로',
     [T.S.book.people.length, T.S.book.visits[0].stay[0].cost, T.log.includes('cloudSave'), T.log.includes('scroll:120')], [3, 99000, false, true]);
+  // 성도 화면(1226-1) — 앱 전체가 그분 화면: 역할 serve · 팀 = HB · 그분 신청 · 교역자 책 없음 · 쓰기 껍데기, 나가면 전부 제자리
+  { const book0 = T.S.book, b0 = JSON.stringify(book0), p0 = J(T.PREF), n0 = T.log.length;
+    T.vaEnter('', { camp: 'bd', k: 'p7', name: '예시성도', ok: null });
+    sc.eq('(1226-1) 성도로 들어가기: 역할 serve · 읽을 팀 = HB · 신청 자리 = 그분 · 처음 화면 = 예배위원 탭 내 섬김 · 나의 사람 없음', [T.VA.on, T.VA.name, T.FB.role, T.FB.team, T.G.join.pid, T.PREF.tab, T.PREF.svv, T.VA.pid], [true, '예시성도', 'serve', 'hb', 'p7', 'serve', 'me', '']);
+    sc.eq('(1226-1) 성도 화면에는 교역자 책이 없다(성도 앱과 같게) · 부산 보고 · 고른 파일도 없음 · HB 책은 따로 그대로', [T.S.book.people.length, T.S.book.visits.length, T.FB.chIn, T.S.gs.src, JSON.stringify(T.VA.hold.book) === b0], [0, 0, false, null, true]);
+    T.saveBookFn(); T.FB.db.collection('rota').doc('hb').set({}); T.PREF.theme = 'light';
+    T.vaSnap({ exists: true, data: () => ({ b18: J(T.VA.hold.book), at: 1 }) });
+    sc.eq('(1226-1) 저장 시도 · 도중에 온 계정 책: 진짜 DB 에 안 가고 화면은 여전히 빈 책', [T.log.slice(n0).includes('REAL-WRITE'), T.S.book.people.length], [false, 0]);
+    T.vaExit();
+    sc.eq('(1226-1) 나가기: 역할 · 팀 · 신청 · DB · 취향 · 책이 들어올 때 그대로', [T.VA.on, T.VA.sv, T.FB.role, T.FB.team, T.G.join, T.FB.db.tag, J(T.PREF), JSON.stringify(T.S.book) === b0], [false, null, 'owner', '', null, 'real-db', p0, true]);
+    T.vaEnter('', { camp: 'bs', k: 'b:예시', name: '예시', ok: null }); T.vaDrop();
+    sc.eq('(1226-1) 도중에 로그아웃(vaDrop): 팀 · 신청도 걷음', [T.VA.on, T.VA.sv, T.FB.team, T.G.join, T.FB.db.tag], [false, null, '', null, 'real-db']); T.FB.role = 'owner'; T.S.book = book0;
+  }
+  sc.eq('(1226-1) 빈 기기 로그인: 계정 책을 받기 전에는 올리지 않음 · 이 기기 글만 든 답(ui 뿐)은 빈 계정으로 읽지 않고 서버 책을 따로 물음 · 알림 켜짐 기록은 계정 취향을 받은 뒤에만',
+    [/FB\.role !== 'owner'\) return;[^\n]*\n  if \(!FB\.synced\) return;/.test(HTML), /onSnapshot\(function got\(d\) \{\n    if \(cacheOnly\(d\)\) return bookAsk\(u, got\);/.test(HTML), /waitForPendingWrites\(\)\.then\(\(\) => [^\n]*source: 'server'/.test(HTML), /function rpNotiSync\(st\) \{[^\n]*\n[^\n]*\n  if \(!FB\.uiIn\) return;/.test(HTML)], [true, true, true, true]);
+  { const co = new Function('FB', 'WRITE_FIELD', 'OLD_FIELDS', HTML.match(/function cacheOnly\(d\) \{[^\n]*?return !x[^\n]*?; \}/)[0] + '; return cacheOnly;'), D = (x, c, w) => ({ exists: !!x, data: () => x, metadata: { fromCache: c, hasPendingWrites: w } }), f = co({ synced: false }, 'b18', ['b8']);
+    sc.eq('(1226-1) cacheOnly: ui 만(쓰는 중) · 없음(오프라인) = 아직 모름 / 서버가 없다고 함 · 책이 듦(옛 칸도) · 이미 맞춤 = 판단해도 됨',
+      [f(D({ ui: 1 }, true, true)), f(D({ ui: 1 }, false, true)), f(D(null, true, false)), f(D(null, false, false)), f(D({ b18: {} }, false, true)), f(D({ b8: {} }, true, false)), co({ synced: true }, 'b18', ['b8'])(D({ ui: 1 }, true, true))], [true, true, true, false, false, false, false]); }
+  sc.eq('(1226-1) 성도 화면 배선: 관리자의 성도 화면 단추 · 사람별 이름 → 앱 전체 미리보기 · 관리자만 · 막은 누름은 알림 · 초안 달 숨김 · 연락처 없음 · 성도도 칼라 단추가 눌림 · 띠에 까닭',
+    [/if \(d\.svv === 'me' && !isServe\(\)\) \{ if \(svCan\(\)\) vaPick\(/.test(HTML), /return vaServe\(PREF\.svcamp, d\.svk, d\.n\)/.test(HTML), /function vaServe\(camp, k, name\) \{\n  if \(!svCan\(\) \|\| VA\.on/.test(HTML), /!serveOk\(t, d\)\) return VA\.on \? vaToast\('write'\)/.test(HTML),
+     /filter\(b => b && \(!isServe\(\) \|\| b\.st === 'open'\)\)/.test(HTML), /function phData\(\) \{\n  if \(isServe\(\)\) return null;/.test(HTML), /d\.theme !== undefined \|\| d\.colr \|\| d\.tab\) return true;/.test(HTML), /배치표는 초안이라 성도님께 안 보입니다/.test(HTML)], Array(8).fill(true));
   T.vaEnter('pa'); T.vaSnap({ exists: true, data: () => ({ b18: Object.assign(J(hb), { at: 99 }), at: 99 }) });
   sc.eq('(1212-V) 도중에 로그아웃 · 듣기 걷기(vaDrop): 미리보기만 풀고 취향 · DB 를 돌림(책은 새로 받음)', (T.vaDrop(), [T.VA.on, T.FB.db.tag, J(T.PREF).tab]), [false, 'real-db', 'people']);
 }

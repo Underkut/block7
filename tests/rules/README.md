@@ -8,6 +8,8 @@ npm init -y && npm i firebase-tools@13 @firebase/rules-unit-testing@3 firebase@1
 npx firebase emulators:exec --only firestore --project demo-rota "node rota.test.mjs"
 # 실제 앱 화면까지(R6): 저장소 맨 위에서 python3 -m http.server 8765 를 띄운 뒤
 npx firebase emulators:exec --only firestore,auth --project demo-rota "node rota.e2e.mjs"
+# 성도 화면으로 보기 · 빈 기기 로그인만(1226-1) — 로그인 · 맞추기 · 미리보기를 고치면 이것부터
+npx firebase emulators:exec --only firestore,auth --project demo-rota "node rota.view.e2e.mjs"
 # 처음 열기 시간 재기(1123-B B3d) — 지어낸 책 크기별 · 느린 망 흉내로 '맞추는 중…' 까지 무엇이 몇 초인지 찍는다(통과 · 실패 없음, 숫자만)
 npx firebase emulators:exec --only firestore,auth --project demo-rota "node rota.perf.mjs"
 #   크롬 · 아이패드 사파리(구글 쪽 준비를 늦게 실패시켜 흉내) 두 갈래. ROTA_ONLY=chrome|safari 로 하나만,

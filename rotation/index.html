@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1225-9 — 성탄 주 섬기는 분 표를 특별예배 · 주일 둘로(폰에서 이름이 세로로 깨지던 것) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1226-1 — 성도 화면으로 보기(앱 전체) · 빈 기기 로그인 때 계정 책 지키기 (HB 12/26) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -132,6 +132,10 @@ header.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:calc(env
 #vapin{display:none}
 html.va-on:has(#pane) header .vabar{visibility:hidden}
 html.va-on:has(#pane) #vapin{display:flex;position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));z-index:30;margin:0;max-width:664px;margin-inline:auto;box-shadow:0 4px 16px rgba(0,0,0,.22);background:var(--paper)}
+/* 누구 화면을 볼지(1226-1) — 갈래 바탕이 미끄러지고 목록만 바뀐다 */
+.vaseg{position:relative;display:flex;padding:3px;border-radius:11px;background:var(--s2)}.vaseg>i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:9px;background:var(--paper);box-shadow:0 1px 2px rgba(0,0,0,.1);transform:translateX(calc(var(--i)*100%));transition:transform .34s cubic-bezier(.22,.8,.24,1)}
+.vaseg button{position:relative;flex:1;height:34px;text-align:center;font-size:13.5px;color:var(--tx2)}.vaseg button[aria-pressed="true"]{color:var(--tx);font-weight:600} @media (prefers-reduced-motion:reduce){.vaseg>i{transition:none}}
+#valist{display:grid;gap:8px;align-content:start;min-height:50vh}#pane .varow{display:flex;align-items:center;justify-content:flex-start;gap:8px;text-align:left}.varow b{font-weight:500;flex:none}.varow span{font-weight:400;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html.va-on .pane{max-height:min(82vh,calc(100% - env(safe-area-inset-top,0px) - 74px))}
 .tabs{display:flex;margin:2px 0 0;   /* 1218 HB: 제목 줄과 탭 사이 빈 공간 줄임 */border-bottom:1px solid var(--line);position:relative}
 .tab{flex:1 1 0;min-width:0;padding:9px 4px 10px;font-size:14px;color:var(--tx3)}
@@ -3137,7 +3141,7 @@ html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1225-9';
+const APP_VERSION = 'v. 26-1226-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -8719,6 +8723,15 @@ const SV_PARTS = ['sv', 'tm'];
 function svJoinParts(p) { return SV_PARTS.filter(k => Array.isArray(p) && p.includes(k)); }
 // 신청할 때 쓸 칸 — 부산은 갈래가 하나는 있어야(없으면 null). 분당은 갈래 없이
 function svJoinCamp(camp, part) { if (camp !== 'bs') return { camp: 'bd', part: [] }; const pt = svJoinParts(part); return pt.length ? { camp: 'bs', part: pt } : null; }
+// 성도 화면으로 보기(1226-1, HB 12/26) — 고른 분의 '승인된 신청' 모양. o = { camp, k 배치표 열쇠, name }, joins = 승인된 신청 목록(아직 안 읽었으면 null), parts = 그 이름이 든 부산 갈래.
+//   실제로 승인된 신청이 있으면 그것 그대로(캠퍼스 · 갈래까지 그분이 보는 것과 같게), 없으면 승인되었을 때의 모양. ok = true 승인됨 · false 아직 · null 모름
+function svViewJoin(o, joins, parts) {
+  const bs = o.camp === 'bs', all = Array.isArray(joins) ? joins : null;
+  const j = (all || []).find(x => x && x.st === 'ok' && x.kind !== 'staff' && (x.camp === 'bs') === bs && (bs ? !!x.bn && svBsKey(x.bn) === o.k : x.pid === o.k));
+  if (j) return { join: Object.assign({}, j), ok: true };
+  const pt = svJoinParts(parts);
+  return { join: { uid: '', email: '', name: o.name, st: 'ok', kind: 'sv', camp: bs ? 'bs' : 'bd', part: bs ? (pt.length ? pt : ['sv']) : [], pid: bs ? '' : o.k, bn: bs ? o.name : '' }, ok: all ? false : null };
+}
 // '부산 · 예배위원 · 예배팀' / '분당'
 function svCampText(j) { return j && j.camp === 'bs' ? ['부산'].concat((j.part || []).map(k => (k === 'tm' ? '예배팀' : '예배위원'))).join(' · ') : '분당'; }
 // 들어온 분이 누구로 서나 — 팀 명단(team)에 이메일이 있으면 교역자, 아니고 비밀번호 로그인이면 주인(HB), 나머지(구글 · 명단 밖)는 손님
@@ -8920,7 +8933,7 @@ function renderVer() {
   if (b) b.innerHTML = VER_SPOT === 'bottom' ? html : '';
 }
 /* 교역자 화면으로 보기(1212-V) — 상태는 화면 메모리뿐(새로 고치면 사라짐 · 어디에도 저장하지 않음). 판단은 core va…, 배선은 아래 '교역자 화면으로 보기' 장 */
-const VA = { on: false, pid: '', name: '', hold: null, dirty: false, gen: 0 };   // gen = 미리보기를 드나들 때마다 +1 — 그 전에 시작한 사본 읽기의 늦은 답을 버리는 표 (Codex 리뷰 #1412 P1)
+const VA = { on: false, pid: '', name: '', sv: null, hold: null, dirty: false, gen: 0 };   // gen = 미리보기를 드나들 때마다 +1 — 그 전에 시작한 사본 읽기의 늦은 답을 버리는 표 (Codex 리뷰 #1412 P1)
 const PREF_KEY = 'rota_pref_v1', BOOK_KEY = DEMO ? 'rota_demo_v1' : 'rota_book_v1';
 const PREF = Object.assign({ tab: 'week' }, lsGet(PREF_KEY, {}));
 // 화면 테마 — 시스템 · 라이트 · 다크 (HB 11/14, 이 기기에 기억)
@@ -8996,7 +9009,7 @@ async function fbInit() {
     const redir = gRedirPending();
     if (redir) FB.auth.getRedirectResult().then(() => lsSet(GREDIR_KEY, 0), e => { lsSet(GREDIR_KEY, 0); FB.err = googleErr(e); rerender(); });   // 홈 화면 앱에서 구글 로그인 뒤 돌아왔을 때만
     FB.auth.onAuthStateChanged(async u => {
-      FB.user = u; FB.ready = true; FB.synced = false; stopListen(); perfMark('auth');
+      FB.user = u; FB.ready = true; FB.synced = false; FB.uiIn = false; stopListen(); perfMark('auth');
       if (!u) { leaveTeam(); if (!redir) FB.auth.getRedirectResult().catch(() => { });   // 로그인 전 기기 — 구글 로그인 창이 바로 뜨게 미리 준비(quickAuth 가 미룬 것)
         return rerender(); }
       const pass = (u.providerData || []).some(x => x && x.providerId === 'password');
@@ -9116,7 +9129,7 @@ function teamRecheck(u, team, pass) {
   if (FB.user !== u || (FB.role !== 'owner' && FB.role !== 'staff')) return;
   const role = svGateRole({ team, pass });
   if (role === FB.role && (role !== 'staff' || team === FB.team)) return;
-  stopListen(); FB.synced = false;
+  stopListen(); FB.synced = false; FB.uiIn = false;
   if (role === 'staff') startStaff(u, team); else if (role === 'owner') startOwner(u); else startGuest(u);
 }
 async function findTeam(u) {
@@ -9126,17 +9139,28 @@ async function findTeam(u) {
   catch (e) { if (e && e.code === 'permission-denied' && lsGet(memo, null) === null) { lsSet(memo, ''); return ''; }   // 막힘 = 이메일 확인 안 된 계정 등 — 어느 팀에도 못 듦(규칙 inTeam). 처음 한 번 '' 로 남겨 빠른 길(1207-P)이 쓰게
     return lsGet(memo, '') || ''; }   // 규칙을 아직 안 바꿨거나(HB) 잠깐 끊김 — 지난번 것으로
 }
+// ⚠️ 서버에서 아직 책을 못 받았는데 이 기기의 글(먼저 쓴 ui 칸 등)만으로 온 첫 답 — '계정에 책이 없다' 가 아니다(1226-1). 이것을 빈 계정으로 읽으면
+//   빈 기기가 빈 책을 올려 계정 책을 덮는다(rota.e2e ① 이 잡음 · 12/20 부터 알림 켜짐 기록이 책보다 먼저 쓰이며 생김)
+function cacheOnly(d) { const m = d.metadata || {}; if (FB.synced || !(m.fromCache || m.hasPendingWrites)) return false; const x = d.exists ? d.data() : null; return !x || ![WRITE_FIELD].concat(OLD_FIELDS).some(k => x[k]); }   // fromCache 만으로는 모자라다 — 쓰는 중인 ui 만 든 채 '서버에서 옴' 으로 오기도 한다
+// 쓰던 것이 서버에 닿은 뒤 책을 따로 묻는다(그 답은 이 기기 글이 섞이지 않은 것). 인터넷이 없으면 기다린다 — 그동안 올리지 않음(cloudSave)
+function bookAsk(u, got) {
+  if (FB.asking === u) return; FB.asking = u;
+  const mine = () => FB.user === u && FB.role === 'owner' && !FB.synced, again = () => { FB.asking = null; if (mine()) setTimeout(() => mine() && bookAsk(u, got), 1500); };
+  FB.db.waitForPendingWrites().then(() => FB.db.collection('rota').doc(u.uid).get({ source: 'server' })).then(x => { if (!mine()) { FB.asking = null; return; } if (cacheOnly(x)) return again(); FB.asking = null; got(x); }, again);
+}
 function startOwner(u) {
   if (FB.role && FB.role !== 'owner') S.book = normBook(lsGet(BOOK_KEY, null));   // 교역자 · 성도 · 손님이었던 화면에서 — HB 의 이 기기 사본으로
   FB.role = 'owner'; FB.team = u.uid; uiFor(u.uid, false); lsSet(ROLE_KEY, 'owner'); FB.cloud = null; FB.chg = {};
   // ⚠️ 듣기를 먼저 건다(B3d) — 예전엔 탭을 다시 그린 뒤에 걸어, 그리는 동안(책이 크면 아이패드에서 1초 넘게) 책 요청이 출발도 못 했다. 받는 쪽 일은 그대로
-  FB.unsub = FB.db.collection('rota').doc(u.uid).onSnapshot(d => {
+  FB.unsub = FB.db.collection('rota').doc(u.uid).onSnapshot(function got(d) {
+    if (cacheOnly(d)) return bookAsk(u, got);   // 계정 책을 아직 못 받음 — 이 기기 글만 보고 판단하지 않는다
     perfMark('book');
     if (VA.on) return vaSnap(d);   // 교역자 화면 미리보기 중 — HB 책은 따로 두고 화면 책만 다시 만든다(1212-V)
     const r = pickDoc(S.book, d.exists ? d.data() : null);
     chgCloud(d.exists ? d.data() : null, r);   // 내 자리 변경 알림(1128 F1)의 기준 = 계정 책 — 다른 기기 · 교역자 칸에서 온 것은 변경으로 안 센다
     S.book = r.book; lsSet(BOOK_KEY, S.book); syncTimed(S.book); FB.synced = true; FB.err = '';
     if (d.exists && uiFromCloud(d.data().ui)) refreshTabs();
+    if (!FB.uiIn) { FB.uiIn = true; rpNotiSync(rpSt()); }
     FB.ccl = cclClean(d.exists ? d.data().ccl : null);   // 셀리더 임시 이름(1202-U ⑤ B) — HB 가 적고 교역자도 읽음
     FB.chp = d.exists && Array.isArray(d.data().chp) ? d.data().chp : [];   // 부산 보고 볼 분(⑨-3b) — 사람 id, chm(이메일)은 cloudSave 가 책에서 만든다
     const ab = staffAbsorb(), team = JSON.stringify(teamOf(S.book)) !== JSON.stringify((d.exists && d.data().team) || []) || (d.exists && JSON.stringify(chmOf(S.book, FB.chp)) !== JSON.stringify(d.data().chm || [])) || (d.exists && (!sameWkeys(wkeysOf(S.book), d.data().wkeys) || !d.data().wpull));   // 문서가 없으면 만들지 않는다(빈 기기 · 팀 밖)
@@ -9175,6 +9199,7 @@ function startStaff(u, team) {
     S.staff = qs.docs.filter(x => x.id !== u.uid).map(x => x.data());
     const mine = qs.docs.find(x => x.id === u.uid); FB.my = mine ? mine.data() : FB.my;
     if (mine && uiFromCloud(mine.data().ui)) refreshTabs();
+    if (!FB.uiIn) { FB.uiIn = true; rpNotiSync(rpSt()); }
     staffView(); if (!editing()) rerender();
   }, () => { });
   drawRole();
@@ -9205,6 +9230,7 @@ function vaPerson() { return VA.hold ? live(VA.hold.book.people).find(p => p.id 
 // 화면 책 · 취향을 그분 기준으로 다시 만든다 — 들어올 때 · 계정에서 새 책 · 교역자 칸이 올 때
 function vaRebuild() {
   if (!VA.on || !VA.hold) return;
+  if (VA.sv) { S.book = normBook(null); UIS.ui = vaUi(null); UIS.staff = false; return applyNameStyle(); }   // 성도 앱에는 교역자 책이 없다(startServe 와 같게)
   const p = vaPerson(), doc = vaStaffDoc(S.staff, p);
   S.book = vaBook(VA.hold.book, S.staff);
   UIS.ui = vaUi(doc); UIS.staff = true; applyNameStyle();
@@ -9219,22 +9245,43 @@ function vaSnap(d) {
   if (r.push) VA.dirty = true;
   vaRebuild(); if (!editing()) rerender();
 }
-function vaEnter(pid) {
+//   sv = 성도(1226-1) { camp, k, name } — 역할만 'serve' 로 바뀌고 막는 길 · 나가는 길은 교역자와 같다
+function vaEnter(pid, sv) {
   if (VA.on || !(isOwner() || (DEMO && !FB.role))) return;
-  const p = live(S.book.people).find(x => x.id === pid && !x.kind); if (!p) return;
+  const p = sv ? { name: sv.name } : live(S.book.people).find(x => x.id === pid && !x.kind); if (!p) return;
   if (S.pane) return; closeMenu();
   const keepS = {}; for (const k of Object.keys(S)) if (!['book', 'staff', 'gs', 'bell', 'worship', 'joins'].includes(k)) keepS[k] = S[k];
   VA.hold = { role: FB.role, db: FB.db, book: S.book, pref: JSON.parse(JSON.stringify(PREF)), uis: { uid: UIS.uid, ui: UIS.ui, staff: UIS.staff }, S: keepS, y: window.scrollY,
-    ch: Object.assign({}, CH), cc: Object.assign({}, CC), chIn: FB.chIn, gsSrc: S.gs.src, kt: { share: KT.share, mine: KT.mine } };
-  VA.dirty = !!saveBook.t; VA.pid = pid; VA.name = p.name; VA.on = true; VA.gen++;
-  FB.role = 'staff'; FB.chIn = !DEMO && (FB.chp || []).includes(pid);   // 부산 보고 사본은 HB 가 고른 분(chp)만
+    ch: Object.assign({}, CH), cc: Object.assign({}, CC), chIn: FB.chIn, team: FB.team, join: G.join, gsSrc: S.gs.src, kt: { share: KT.share, mine: KT.mine } };
+  VA.dirty = !!saveBook.t; VA.pid = sv ? '' : pid; VA.name = p.name; VA.sv = sv || null; VA.on = true; VA.gen++;
+  if (sv && !DEMO) FB.team = FB.user.uid;   // 배치표를 읽을 팀 = HB
+  FB.role = 'staff'; if (sv) { FB.role = 'serve'; vaSvJoin(); } FB.chIn = !DEMO && (FB.chp || []).includes(pid);   // 부산 보고 사본은 HB 가 고른 분(chp)만
   if (!DEMO && FB.db) FB.db = vaDb(FB.db);
   if (!DEMO) { Object.assign(CH, { cp: null, cpAt: 0, st: 'out', weeks: null, hand: null, sent: false, msg: '', err: '', ek: '', me: '', at: 0, tried: 0, set: {} }); ccReset(); S.gs.src = null; }   // 교회 · 셀 케어는 HB 로그인 몫 — 그분 것이 아니다
   S.navd = false; S.open = null; S.pane = null; S.alset = null; S.mine = ''; S.mwk = null;   // 내 일정의 '나' = 그분
+  if (sv) { Object.assign(PREF, { tab: 'serve', svv: 'me', svbm: '', svpart: '' }); Object.assign(S, { navd: true, svym: '', svc: '', svme: '', svdate: '', svpast: false }); }   // 성도 앱을 막 연 모양
   vaRebuild(); applyHome(); refreshTabs(); vaPaint(); paintBell(); window.scrollTo(0, 0); rerender();
+  if (sv) return toast(`${p.name}님 화면으로 봅니다\n보기만 · 저장되지 않습니다`);
   if (!DEMO && FB.chIn) chCopyRead(true);
   vaKtOn();
   toast(`${p.name}님 화면으로 봅니다\n보기만 · 저장되지 않습니다` + (vaNoMail(p) ? '\n계정 이메일이 없어 실제로는 아직\n로그인할 수 없는 분입니다' : ''));
+}
+// 성도 화면(1226-1) — 그분의 승인된 신청을 G.join 자리에. 아직 안 읽었으면 '승인되었을 때' 모양으로 먼저 그리고, 읽히면 바꾼다
+function vaSvJoin() {
+  const o = VA.sv, parts = SV_PARTS.filter(p => svBsNames(gsData('bserve'), gsData('bteam'), [p]).some(x => svBsKey(x.id) === o.k));
+  const v = svViewJoin(o, JN.all, parts); G.join = v.join; o.ok = v.ok;
+}
+function vaServe(camp, k, name) {
+  if (!svCan() || VA.on || !k) return;
+  const wait = JN.all ? null : jnLoad();   // 승인된 분 목록 — 읽는 것은 들어가기 전에 시작(들어가면 svCan 이 꺼진다)
+  vaEnter('', { camp: camp === 'bs' ? 'bs' : 'bd', k, name, ok: null }); if (!VA.on || !wait) return;
+  const g = VA.gen; wait.then(() => { if (!VA.on || g !== VA.gen || !JN.all) return; vaSvJoin(); vaPaint(); rerender(); });
+}
+// 띠의 작은 글 — 실제로는 아직 못 보는 까닭(로그인 승인 전 · 초안인 달)을 HB 에게만
+function vaNote(p) {
+  if (!VA.sv) return p && vaNoMail(p) ? '계정 이메일이 없어 실제로는 아직 로그인할 수 없는 분입니다' : '';
+  const dr = VA.sv.camp === 'bs' ? [] : Object.values(SVV.boards).filter(b => b && b.st !== 'open' && svLive(b).length).map(b => +b.ym.slice(5) + '월').sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+  return [VA.sv.ok === false ? '아직 로그인 승인 전인 분입니다' : '', dr.length ? `${dr.join(' · ')} 배치표는 초안이라 성도님께 안 보입니다` : ''].filter(Boolean).join('\n');
 }
 // 카톡 글 프리셋 — 교역자 화면은 팀 공개(kt/share)를 읽는다. 미리보기도 같은 것을 **읽기만**(본인 전용 mine 은 안 가져옴 · 이 기기 사본 ktCache 도 안 씀) — 끝나면 HB 값으로 (Codex 리뷰 #1412 P1)
 function vaKtOn() {
@@ -9244,7 +9291,7 @@ function vaKtOn() {
 function vaKtOff() { if (VA.ktOff) { try { VA.ktOff(); } catch (_) { } VA.ktOff = null; } if (VA.hold && VA.hold.kt) { KT.share = VA.hold.kt.share; KT.mine = VA.hold.kt.mine; } }
 function vaRestore(full) {   // 취향 · 교회 · 역할 · DB 를 들어올 때 모양으로 — full 이면 책 · 화면 자리도
   const h = VA.hold; if (!h) return;
-  vaKtOff(); VA.on = false; FB.db = h.db; FB.chIn = h.chIn;
+  vaKtOff(); VA.on = false; FB.db = h.db; FB.chIn = h.chIn; if (VA.sv) { FB.team = h.team; G.join = h.join; VA.sv = null; }
   for (const k of Object.keys(PREF)) delete PREF[k]; Object.assign(PREF, h.pref);
   UIS.uid = h.uis.uid; UIS.ui = h.uis.ui; UIS.staff = h.uis.staff; applyNameStyle();
   if (!DEMO) { Object.assign(CH, h.ch); Object.assign(CC, h.cc); CH.tried = 0; CC.tried = 0; if (S.gs.src == null) S.gs.src = h.gsSrc; }
@@ -9268,8 +9315,8 @@ function vaPaint() {
   const els = [$('#vabar'), $('#vapin')].filter(Boolean); for (const e of els) e.hidden = !VA.on;   // #vapin = 판이 열렸을 때 판 위로 올라오는 같은 띠(머리 줄 안은 판 그늘 밑이라)
   if (!VA.on) { for (const e of els) e.innerHTML = ''; document.documentElement.classList.remove('va-on'); return; }
   document.documentElement.classList.add('va-on');
-  const p = vaPerson(), no = p && vaNoMail(p);
-  for (const el of els) el.innerHTML = `<span class="vat"><b>${esc(VA.name)}</b>님 화면으로 보는 중<small>보기만 · 저장되지 않습니다${no ? '<br>계정 이메일이 없어 실제로는 아직 로그인할 수 없는 분입니다' : ''}</small></span><button class="vaoff" data-act="vaoff">관리자 화면으로</button>`;
+  const no = vaNote(vaPerson());
+  for (const el of els) el.innerHTML = `<span class="vat"><b>${esc(VA.name)}</b>님 화면으로 보는 중<small>보기만 · 저장되지 않습니다${no ? '<br>' + esc(no).replace(/\n/g, '<br>') : ''}</small></span><button class="vaoff" data-act="vaoff">관리자 화면으로</button>`;
 }
 // 열고 몇 초 만에 계정과 맞췄나 · 책 크기 — 개발자(HB)만 메뉴 → 계정에서 본다 (B3d: 실제 아이패드 숫자를 재려고). 이 쪽에서 처음 맞출 때 한 번만
 function syncTimed(book) { if (FB.synced || FB.syncMs) return; FB.syncMs = Math.round(performance.now()); FB.bookKB = Math.round(JSON.stringify(book).length / 1024); }
@@ -9321,6 +9368,7 @@ function saveBook() {
 function cloudSave() {
   if (VA.on) return;
   if (DEMO || !FB.user || !FB.db || FB.role !== 'owner') return;   // 내 책의 주인(HB)만 쓴다
+  if (!FB.synced) return;   // ⚠️ 계정 책을 받기 전에는 올리지 않는다(1226-1) — 이 기기에는 남아 있고, 받으면 합쳐서(pickDoc push) 올린다
   const size = JSON.stringify(S.book).length;
   if (size > 900000) { toast('자료가 너무 커져 계정에 올리지 못했습니다\n오래된 기록 정리가 필요합니다'); return; }
   // ⚠️ 쓰는 칸은 WRITE_FIELD 하나, 옛 칸(OLD_FIELDS)은 지운다 — 읽을 때 이미 합쳤다 (pickDoc)
@@ -11675,10 +11723,33 @@ function bulRow() {
   const hint = !ord.length ? "교역자를 눌러 '주보 담당 순번에 넣기' 를 켜 주세요." : !live(S.book.buls || []).length ? '달을 눌러 담당을 고르면 그 뒤 달은 ㄱㄴㄷ 순으로 돕니다.' : `순번 ${ord.map(p => esc(p.name)).join(' → ')} · 달을 누르면 그 달만 바꿉니다.`;
   return `<div class="bulbox"><div class="frow"><b class="small">주보 담당</b><span class="muted tiny">— 그 달 주일의 부산 상영도 보고 고릅니다</span></div><div class="bulms">${months.map(cell).join('')}</div><p class="tiny muted" style="margin:0">${hint}</p></div>`;
 }
-function paneVaPick() {   // 다른 교역자 화면 보기 — 고르면 그분 화면으로 (1218 HB)
-  const ps = live(S.book.people).filter(p => !p.kind).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
-  return `<div class="phead"><span></span><b>다른 교역자 화면 보기<span class="sub">보기만 · 저장되지 않습니다</span></b>${xBtn}</div>
-  <div class="pbody">${ps.map(p => `<button class="btn ghost" data-act="vaon" data-pid="${esc(p.id)}" style="text-align:left">${esc(p.name)}${p.email ? '' : ' <span class="muted tiny">· 계정 이메일 없음</span>'}</button>`).join('') || '<p class="empty">교역자가 없습니다.</p>'}</div>`;
+// 교역자 · 성도 화면 보기 — 고르면 앱 전체가 그분 화면으로 (1218 HB · 성도 1226-1). P.vk = staff 교역자 · bd 분당 성도 · bs 부산 성도
+const VA_KINDS = [['staff', '교역자'], ['bd', '분당 성도'], ['bs', '부산 성도']];
+function vaPeople(vk) {
+  if (vk === 'staff') return live(S.book.people).filter(p => !p.kind).map(p => ({ k: p.id, name: p.name, sub: p.email ? '' : '계정 이메일 없음' })).sort((a, b) => a.name.localeCompare(b.name, 'ko'));
+  const seen = new Set(), L = [], ok = x => (JN.all ? svViewJoin({ camp: vk, k: x.k, name: x.name }, JN.all).ok : null);
+  const add = (k, name, sub) => { if (k && name && !seen.has(k)) { seen.add(k); L.push({ k, name, sub }); } };
+  if (vk === 'bs') svBsNames(gsData('bserve'), gsData('bteam')).forEach(p => add(svBsKey(p.id), p.name, p.sub));
+  else { Object.values(svNormPeople(JN.people).people).filter(p => !p.del).forEach(p => add(p.id, p.name, svPoolText(p.pools))); svWho(svvBoards()).forEach(p => add(p.k, p.n, '')); }   // 명단 + 배치표에만 있는 이름
+  return L.map(x => Object.assign(x, { on: ok(x) })).sort((a, b) => (b.on === true) - (a.on === true) || a.name.localeCompare(b.name, 'ko'));   // 로그인한 분 먼저
+}
+function vaListHtml() {
+  const P = S.pane, vk = P.vk || 'staff', q = gsN(P.q || ''), all = vaPeople(vk), L = q ? all.filter(p => gsN(p.name).includes(q)) : all;
+  const rows = L.map(p => `<button class="btn ghost varow" data-act="vaon" data-pid="${esc(p.k)}" data-vk="${vk}" data-n="${esc(p.name)}"><b>${esc(p.name)}</b><span class="muted tiny">${esc([p.on ? '로그인함' : '', p.sub].filter(Boolean).join(' · '))}</span></button>`).join('');
+  if (rows) return `${vk === 'staff' ? '' : `<p class="note tiny">${all.length}명${JN.all ? ` · 로그인 승인 ${all.filter(p => p.on).length}명` : ''}</p>`}${rows}`;
+  return `<p class="empty">${q ? '그 이름이 없습니다.' : vk === 'staff' ? '교역자가 없습니다.' : vk === 'bs' ? '부산 시트에서 읽은 이름이 없습니다.' : JN.err ? esc(JN.err) : JN.people ? '명단이 비어 있습니다.' : '명단을 읽는 중입니다'}</p>`;
+}
+function vaListPaint() { const el = $('#valist'); if (el && S.pane && S.pane.kind === 'vapick') el.innerHTML = vaListHtml(); }
+function vaPick(vk) { openPane({ kind: 'vapick', vk: vk || 'staff', q: '' }); if (svCan()) { jnLoad(); svvLoad(svvYms()); } }
+// 갈래 바꾸기 — 바탕이 미끄러지고 목록만 갈아 끼운다(판을 다시 그리지 않음)
+function vaKind(vk) { const P = S.pane; if (!P || P.kind !== 'vapick' || P.vk === vk) return; P.vk = vk; const sg = $('#pane .vaseg'); if (sg) { sg.style.setProperty('--i', VA_KINDS.findIndex(x => x[0] === vk)); for (const b of sg.querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.vakind === vk)); } vaListPaint(); }
+document.addEventListener('input', e => { if (e.target.id !== 'vaq' || !S.pane || S.pane.kind !== 'vapick') return; S.pane.q = e.target.value; vaListPaint(); });
+function paneVaPick() {
+  const vk = S.pane.vk || 'staff';
+  return `<div class="phead"><span></span><b>교역자 · 성도 화면 보기<span class="sub">앱 전체가 그분 화면으로 · 저장되지 않습니다</span></b>${xBtn}</div>
+  <div class="pbody"><div class="vaseg note" role="group" aria-label="누구 화면" style="--i:${VA_KINDS.findIndex(x => x[0] === vk)}"><i></i>${VA_KINDS.map(([k, l]) => `<button data-vakind="${k}" aria-pressed="${k === vk}">${l}</button>`).join('')}</div>
+    <div class="note"><input class="inp" id="vaq" type="search" placeholder="이름 찾기" aria-label="이름 찾기" value="${esc(S.pane.q || '')}" autocomplete="off"></div>
+    <div class="note" id="valist">${vaListHtml()}</div></div>`;
 }
 function paneBul() {
   const ym = S.pane.ym, cur = bulOf(S.book, ym), own = live(S.book.buls || []).find(x => x.ym === ym);
@@ -13804,6 +13875,7 @@ const PH_TEL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3l2 5-
 const PH_SMS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-4 3v-3H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z"/></svg>';
 let PH_DEMO = null;
 function phData() {
+  if (isServe()) return null;   // 성도 앱은 연락처를 받지 않는다 — 성도 화면 미리보기도 같게(1226-1)
   if (!DEMO) return (S.gs && S.gs.phones) || null;
   if (!PH_DEMO) { const by = {}; phNames(gsData('bteam'), gsData('bserve'), S.book).forEach((n, i) => { if (i % 4 !== 3) by[gsN(n)] = { n, p: '010-0000-' + String(1000 + i).slice(-4), src: n }; }); PH_DEMO = phDoc({ v: PH_V, at: Date.now(), by }); }   // 미리보기 — 지어낸 번호(010-0000-…), 넷 중 하나는 번호 없음
   return PH_DEMO;
@@ -14133,6 +14205,7 @@ function rpSt() {
 }
 function rpNotiSync(st) {   // 1220 알림 켜짐 여부를 자기 ui 칸에 남긴다 — HB 교역자 펼침에서 본다(바뀔 때만 저장). 캐시된 상태로도 기록되게 rpKeep 밖에서도 부른다
   if (!st || DEMO || VA.on || !FB.user || !(isStaff() || isOwner())) return;
+  if (!FB.uiIn) return;   // ⚠️ 계정의 ui · 책을 받기 전에는 쓰지 않는다 — 새 기기의 기본값이 계정 취향을 덮고, 빈 책까지 올라갔다(1226-1). 받은 뒤 듣기가 다시 부른다
   const nt = { on: !!st.on, devs: Math.max(0, Math.min(9, +st.devices || 0)), at: Date.now() }, cur = UIS.ui.noti;
   if (!cur || cur.on !== nt.on || cur.devs !== nt.devs) saveUi({ noti: nt }); }
 function rpKeep(st) { RP.st = st; RP.uid = rpUid(); lsSet(RP_ST_KEY, { uid: RP.uid, st }); rpNotiSync(st); }
@@ -14521,7 +14594,7 @@ function svbmOf() { return PREF.svbm === 'svc' ? 'svc' : 'date'; }   // 배치�
 function svTeam() { return DEMO ? 'demo' : !FB.user ? '' : FB.role === 'staff' || FB.role === 'serve' ? (FB.team || '') : FB.role === 'owner' ? FB.user.uid : ''; }
 function svvReset() { const t = svTeam(); if (t !== SVV.team) Object.assign(SVV, { team: t, boards: {}, at: {}, cfg: null, cfgAt: 0, err: '', demo: false }); }
 function svCfg() { return SVV.cfg || svNormCfg(null); }
-function svvBoards() { return Object.values(SVV.boards).filter(Boolean); }
+function svvBoards() { return Object.values(SVV.boards).filter(b => b && (!isServe() || b.st === 'open')); }   // 성도는 공개된 달만 — 규칙이 막는 것과 같게(성도 화면 미리보기는 HB 열쇠로 읽어 초안도 온다)
 /* 분당 · 부산 (1130 ③-B, HB 12/1) — 무엇을 보나: 'bd' 분당(월 판 svm) · 'bs' 부산(시트 사본 gs/bserve · gs/bteam 을 svFromGs 로 바꿔 끼움 — 읽기만).
    HB · 교역자는 맨 위 '분당 · 부산', 부산이면 '예배위원 · 예배팀'(고른 것은 이 기기 PREF). 예배 시각 · 기도 · 안내 시각은 설정(sv/cfg) 하나를 함께 쓴다(HB 12/1 '공용'). */
 const SVG_C = {};   // 시트 사본 → 월 판 바꿔 끼운 것(같은 사본이면 다시 안 함)
@@ -14543,7 +14616,7 @@ function svCurBoards() { const s = svWhat(); return s.camp === 'bs' ? svGsSrc(s.
 function svNowT() { const d = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' })); return { date: todayYmd(), min: d.getHours() * 60 + d.getMinutes() }; }
 function svvYms() { const ym = S.svym || todayYmd().slice(0, 7); return [...new Set(svYms().concat(ym))]; }
 function svvShowing() { return PREF.tab === 'serve' || PREF.tab === 'today'; }   // 성도(S3)도 예배위원 탭
-function svvPaint() { if (svvShowing()) render(); if (S.pane && (S.pane.kind === 'svday' || S.pane.kind === 'svcfg')) renderPane(); }
+function svvPaint() { if (VA.on) vaPaint(); if (S.pane && S.pane.kind === 'vapick') vaListPaint(); if (svvShowing()) render(); if (S.pane && (S.pane.kind === 'svday' || S.pane.kind === 'svcfg')) renderPane(); }
 // 미리보기: 가져오기 판과 같은 지어낸 탭으로 세 달 판(저장 안 함)
 function svDemo() {
   if (SVV.demo) return; SVV.demo = true; let people = { people: {} };
@@ -14593,7 +14666,7 @@ function viewServe() {
   // 알약(1212-20, HB 12/12): 관리자 = 날짜별 · 예배별 · 사람별 · 성도 화면 · 카톡 글 / 교역자 = 날짜별 · 예배별만 / 성도(승인된 예배위원)는 예전 그대로.
   //   '날짜별' · '예배별' 은 둘 다 보기 'board' 이고 PREF.svbm 만 갈린다(저장값 그대로 · 처음은 날짜별 — svbmOf)
   const sv = isServe(), adm = svCan(), vs = sv ? [['me', '내 섬김'], ['board', '배치표']] : adm ? [['date', '날짜별'], ['svc', '예배별'], ['who', '사람별'], ['me', '성도 화면'], ['kt', '카톡 글']] : [['date', '날짜별'], ['svc', '예배별']];   // 카톡 글(1212) — 부산만: 그 달 주일을 골라 주간 판의 카톡 글 알약으로
-  const vOf = k => k === 'date' || k === 'svc' ? 'board' : k;
+  const vOf = k => k === 'date' || k === 'svc' || k === 'me' ? 'board' : k;   // 관리자의 '성도 화면' 은 보기가 아니라 앱 전체 미리보기로 가는 단추(1226-1)
   const vk = sv ? (vs.some(([k]) => k === PREF.svv) ? PREF.svv : vs[0][0]) : (vs.some(([k]) => k === PREF.svv) ? PREF.svv : 'board'), vv = sv ? vk : vOf(vk);   // 교역자에게 숨긴 보기가 저장돼 있어도 배치표로
   // 분당 · 부산 두 칸(HB · 교역자) + 부산이면 예배위원 · 예배팀 (1130 ③-B)
   const camp = sv ? '' : `<div class="svcamp" role="group" aria-label="캠퍼스">${[['bd', '분당'], ['bs', '부산']].map(([k, l]) => `<button class="${k}" data-svcamp="${k}" aria-pressed="${src.camp === k}"><i></i>${l}</button>`).join('')}</div>`;
@@ -14692,9 +14765,9 @@ function svDateHtml(bs, now, opt) {
 function svWhoHtml(bs, opt) {
   const ym = S.svym, list = svWho(bs, ym);
   if (!list.length) return `<p class="empty">${+ym.slice(5)}월 배치가 아직 없습니다.</p>`;
-  return `<p class="note">${+ym.slice(5)}월 섬기는 분 ${list.length}명 · 이름을 누르면 그분의 성도 화면</p>` + list.map(p => {
+  return `<p class="note">${+ym.slice(5)}월 섬기는 분 ${list.length}명 · 이름을 누르면 앱 전체가 그분 화면으로</p>` + list.map(p => {
     const mine = svMine(bs, p.k, ym + '-01', ym + '-31');
-    return `<button class="mrow svwrow" data-svk="${esc(p.k)}"><span class="mdate"><b>${esc(p.n)}</b><small>${p.cnt}번</small></span><span class="mtxt">${mine.map(c => `<span class="svit"><span class="gchip ${SV_CLS[c.svc] || 'sun'}">${md(c.date)}</span> ${esc(svLabel(c))}</span>`).join('')}</span><span></span></button>`; }).join('');
+    return `<button class="mrow svwrow" data-svk="${esc(p.k)}" data-n="${esc(p.n)}"><span class="mdate"><b>${esc(p.n)}</b><small>${p.cnt}번</small></span><span class="mtxt">${mine.map(c => `<span class="svit"><span class="gchip ${SV_CLS[c.svc] || 'sun'}">${md(c.date)}</span> ${esc(svLabel(c))}</span>`).join('')}</span><span></span></button>`; }).join('');
 }
 // 성도 화면 틀(시안 ①): 지금 · 다가올 섬김 카드 → 이번 달 내 섬김 → 전체 배치표
 function svMeHtml(bs, now, cfg, opt) {
@@ -14706,7 +14779,7 @@ function svMeHtml(bs, now, cfg, opt) {
   if (!k) { const f = svFocus(bs, now, times), c = f && svService(bs, f.date, f.svc)[0]; k = c ? svKeyOf(c.w[0]) : who[0].k; }
   S.svme = k;
   const name = fix ? fix.n : who.find(p => p.k === k).n, nx = svNow(bs, k, now, times), ym = S.svym;
-  const hello = fix ? `<div class="mhello"><b>${esc(name)}</b> 님</div>` : `<div class="mhello"><b>${esc(name)}</b> 님 <span class="muted">· 성도 화면 미리보기</span><button class="txtbtn" data-svv="who">다른 분</button></div>`;
+  const hello = fix ? `<div class="mhello"><b>${esc(name)}</b> 님</div>` : '';
   const nowLine = `<div class="svnow">${nx.mode === 'next' ? '다가올 섬김' : '지금'} · ${mdd(now.date)} ${svHm(now.min)}</div>`;
   let card;
   if (nx.mode === 'none') card = `<div class="svcard"><div class="svttl">다가올 섬김이 없습니다</div><div class="svsub">배치가 나오면 여기에 먼저 보입니다.</div></div>`;
@@ -15770,7 +15843,7 @@ function serveGs(team) {
 // 성도 화면의 '나' — 신청 문서에 HB 가 이은 사람(미리보기는 배치표 첫 분)
 function serveMe(who) {
   if (!isServe()) return null;
-  const bs = G.join && G.join.camp === 'bs', k = DEMO ? ((who || [])[0] || {}).k : bs ? (G.join.bn ? svBsKey(G.join.bn) : '') : G.join && G.join.pid; if (!k) return null;   // 부산은 HB 가 이은 시트 이름으로
+  const bs = G.join && G.join.camp === 'bs', k = DEMO && !VA.on ? ((who || [])[0] || {}).k : bs ? (G.join.bn ? svBsKey(G.join.bn) : '') : G.join && G.join.pid; if (!k) return null;   // 부산은 HB 가 이은 시트 이름으로
   const w = (who || []).find(p => p.k === k); return { k, n: w ? w.n : (G.join && G.join.name) || '' };
 }
 // 교역자로 승인됨 — HB 앱이 책(team)을 올린 뒤라 팀 검색에 잡힌다. 늦으면 몇 번 더
@@ -15783,7 +15856,7 @@ async function staffFind(u) {
 // 성도가 누를 수 있는 것 — 보기 · 넘기기 · 메뉴(밝기 · 로그아웃)
 function serveOk(t, d) {
   if (d.tdgo) return true;   // 지금 탭(1212-T) — 명단으로 가기
-  if (d.svv || d.svm || d.svdn || d.svp || d.svday || d.svboard || d.svpart || d.mtab || d.theme !== undefined || d.tab) return true;
+  if (d.svv || d.svm || d.svdn || d.svp || d.svday || d.svboard || d.svpart || d.mtab || d.theme !== undefined || d.colr || d.tab) return true;   // 칼라도 — 메뉴에 보이는데 눌리지 않았다(1226-1)
   return ['menu', 'close', 'closepane', 'logout', 'svpast', 'svreload', 'upd', 'tdback'].includes(d.act);
 }
 
@@ -15806,7 +15879,7 @@ function jnDemo() {
 }
 function jnOpen() { JN.err = ''; openPane({ kind: 'joins' }); jnLoad(); }
 async function jnLoad() {
-  if (DEMO) { if (!JN.people) { svDemo(); JN.people = svNormPeople(SVV.people); } if (!JN.all) JN.all = []; return renderPane(); }
+  if (DEMO) { if (!JN.people) { svDemo(); JN.people = svNormPeople(SVV.people); } if (!JN.all) JN.all = []; if (S.pane) renderPane(); return; }
   if (!svCan()) return;
   const uid = FB.user.uid;
   try {
@@ -15814,7 +15887,7 @@ async function jnLoad() {
     JN.people = svNormPeople(p.exists ? p.data() : null);
     JN.all = a.docs.map(x => svJoinNorm(x.data(), x.id)).filter(Boolean).sort((x, y) => y.dat - x.dat);
   } catch (e) { JN.err = e && e.code === 'permission-denied' ? '신청을 읽을 권한이 아직 없습니다\n보안 규칙(로그인 신청 칸)을 붙여 넣어 주세요' : '신청을 읽지 못했습니다\n인터넷 연결을 확인해 주세요'; }
-  if (S.pane && S.pane.kind === 'joins') renderPane();
+  if (S.pane && S.pane.kind === 'joins') renderPane(); vaListPaint();
 }
 // 고를 사람 — 교역자 = 사람 탭의 교역자(성도 인도자 · 담임 · 초청 빼고), 예배위원 = 명단, 부산(1130 ③-B2) = 부산 시트에 나오는 이름(고른 갈래의 표)
 function jnPeople(kind, part) {
@@ -15938,7 +16011,7 @@ function menuPage(tab) {
     // 이름 규칙(1212-M): 단추 이름 = 여는 판 제목 · 안내문의 '메뉴 → 개발 → 이름' 과 같은 글자. 그림은 VPI 선 그림(칼라를 꺼도 보임)
     const dv = (act, ic, name, sub) => `<button class="btn ghost mi" data-act="${act}">${vpi(ic)}<span class="mt"><span class="mn">${name}</span>${sub ? `<span class="muted">${sub}</span>` : ''}</span></button>`;
     const adm = [
-      own || DEMO ? dv('vapick', 'monitor', '다른 교역자 화면 보기', '그분 눈으로 미리 보기 · 저장되지 않습니다') : '',   // 1218 HB: 교역자 페이지 하단 버튼을 여기로
+      own || DEMO ? dv('vapick', 'monitor', '교역자 · 성도 화면 보기', '앱 전체를 그분 눈으로 · 저장되지 않습니다') : '',   // 1218 HB: 교역자 페이지 하단 버튼을 여기로
       own || DEMO ? dv('nobwin', 'calx', '불가한 날 현황', `분당 받는 기간 앞 달 ${pnoWin(S.book).o}일 ~ ${pnoWin(S.book).c}일`) : '',
       own ? dv('chpopen', 'eye', '부산 보고 볼 분', `${(FB.chp || []).length}명 · 사본 12주`) : '',
       own || DEMO ? dv('cclopen', 'tag', '셀리더 이름(임시)', `${Object.keys(ccLeadMap()).length}셀 · 셀 케어에 칸이 생길 때까지`) : ''].join('');
@@ -16032,9 +16105,9 @@ document.addEventListener('click', (e) => {
   if (t.closest('#gate')) return gateClick(t, d);   // 로그인 문 (S3)
   if (FB.role === 'guest' && !DEMO) return;   // 손님은 문 밖 — 아무것도 누르지 않는다
   if (d.act === 'vaoff' || (VA.on && d.act === 'logout')) return vaExit();   // 교역자 화면 미리보기 나가기 — 로그아웃 단추는 HB 로그아웃이 아니라 미리보기만 나간다(1212-V)
-  if (d.act === 'vapick') return openPane({ kind: 'vapick' });
-  if (d.act === 'vaon') { if (S.pane && S.pane.kind === 'vapick') { S.pane = null; for (const n of [$('#pane'), $('#pane-bg')]) if (n) n.remove(); pageLock(false); } return vaEnter(d.pid); }
-  if (isServe() && !serveOk(t, d)) return;
+  if (d.act === 'vapick') return vaPick(); if (d.vakind) return vaKind(d.vakind);
+  if (d.act === 'vaon') { if (S.pane && S.pane.kind === 'vapick') { S.pane = null; for (const n of [$('#pane'), $('#pane-bg')]) if (n) n.remove(); pageLock(false); } return d.vk && d.vk !== 'staff' ? vaServe(d.vk, d.pid, d.n) : vaEnter(d.pid); }
+  if (isServe() && !serveOk(t, d)) return VA.on ? vaToast('write') : undefined;
   if (isStaff() && !staffOk(t, d)) return VA.on ? vaToast('write') : toast(staffNoMsg());
   if (VA.on) { const why = vaClickNo({ act: d.act, pane: S.pane && S.pane.kind, inPane: !!t.closest('#pane'), edit: !!(S.pane && S.pane.edit), vsec: d.vsec !== undefined, adsbs: d.adsbs !== undefined }); if (why) return vaToast(why); }   // 보기만 — 쓰는 것 · 본인만 쓰는 것은 막는다(1212-V)
   if (t.closest('#pane')) S.anchor = { key: JSON.stringify(Object.assign({}, d)), y: t.getBoundingClientRect().top };
@@ -16199,6 +16272,7 @@ document.addEventListener('click', (e) => {
     return flipH(box, () => { S.ext = S.ext || {}; const e = S.ext[key] || { b: 0, a: 0 }; e[d.dir] = Math.max(0, Math.min(6, e[d.dir] + (d.c ? -1 : 1))); S.ext[key] = e; render(); }); }
   // 분당 예배위원 열람 (1122-V S2)
   if (d.svv) {
+    if (d.svv === 'me' && !isServe()) { if (svCan()) vaPick(PREF.svcamp === 'bs' ? 'bs' : 'bd'); return; }   // 성도 화면 = 앱 전체로(1226-1)
     if (d.svv === 'date' || d.svv === 'svc') { PREF.svv = 'board'; PREF.svbm = d.svv; }   // 날짜별 · 예배별 두 알약(1212-20)
     else if (d.svv === 'board' && (PREF.svv === 'board' || (!PREF.svv && !isServe()))) PREF.svbm = svbmOf() === 'date' ? 'svc' : 'date';   // 성도의 '배치표' 알약을 한 번 더 누르면 예배별 ↔ 날짜별 (1212)
     else if (!svCan() && !isServe() && d.svv !== 'board') return;   // 사람별 · 성도 화면 · 카톡 글은 관리자만 — 교역자 길은 막음(1212-20)
@@ -16209,7 +16283,7 @@ document.addEventListener('click', (e) => {
   if (d.svm) return slide(+d.svm, () => { S.svym = addMonths(S.svym || todayYmd().slice(0, 7), +d.svm); });
   if (d.svp) { S.svc = d.svp; return render(); }
   if (d.svcamp || d.svpart) { if (d.svcamp) PREF.svcamp = d.svcamp; else PREF.svpart = d.svpart; S.svc = ''; S.svme = ''; savePref(); return render(); }   // 분당 · 부산 · 예배위원 · 예배팀 (1130 ③-B) — 예배 알약 · 고른 분은 새로
-  if (d.svk) { if (!svCan() && !isServe()) return; S.svme = d.svk; PREF.svv = 'me'; savePref(); return render(); }
+  if (d.svk) { if (!svCan() && !isServe()) return; return vaServe(PREF.svcamp, d.svk, d.n); }   // 사람별에서 이름 → 앱 전체가 그분 화면(1226-1)
   if (d.svday) return openPane({ kind: 'svday', id: d.svday });
   if (d.svboard) { S.svc = d.svboard; PREF.svv = 'board'; savePref(); return render(); }
   if (d.act === 'svcfg') { if (svCan()) openPane({ kind: 'svcfg' }); return; }
