@@ -37,7 +37,7 @@ this.A = { SV_SVC, SV_ROLE, svId, svLabel, svLeadLabel, svTabYm, svPickTabs, svR
   svKeyOf, svHas, svFold, svNm, svGroup, svRowOrd, svRowLabel, svDays, svGrid, svSvcsIn, svWho, svFocus, svPrep, svUntil, svNormCfg,
   svOwnTab, svImportTabs, svStale, svPrune, SV_IMP, SV_DEL_MAX, svPhNames,
   svRole, svRoleRank, svRoleTitle, svFromGs, svBsKey, SV_BS_SVC,
-  svJoinName, svJoinNorm, svJoinParts, svJoinCamp, svCampText, svBsNames, svGateRole, svJoinStage, svHomeOf, svInvite, svJoinCands, svPoolText, svLinkEmail, svUnlinkEmail, svAddPerson, svJoinDecide };`, ctx);
+  svJoinName, svJoinNorm, svJoinParts, svJoinCamp, svViewJoin, svCampText, svBsNames, svGateRole, svJoinStage, svHomeOf, svInvite, svJoinCands, svPoolText, svLinkEmail, svUnlinkEmail, svAddPerson, svJoinDecide };`, ctx);
 const A = ctx.A, J = v => JSON.parse(JSON.stringify(v));
 
 // ① 탭 이름
@@ -252,6 +252,14 @@ sc.eq('⑭ 누르면 지우기 표지(del · 그 때) · 다른 칸 그대로', 
 sc.eq('⑭ 뺀 칸은 다시 가져와도 안 살아남 · 빼야 할 칸 0', [A.svLive(A.svImportTabs(pr.board, { people: {} }, { '2026-10': P10, '2026-11': P11 }, '2026-11', A.SV_IMP, 50).board).length, A.svStale(pr.board, { '2026-11': P11 }, '2026-11').length], [A.svLive(hand).length - 2, 0]);
 sc.eq('⑭ 맞추기에서 지우기 표지가 이김(낡은 기기의 판이 못 살림)', A.svLive(A.svMergeBoard(hand, pr.board)).some(c => c.pl === '내부안내'), false);
 sc.eq('⑭ 앱에서 고친 칸 · 판에 없는 칸은 골라 보내도 안 지움', [A.svPrune(hand, ['2026-11-04|W|rd|', '2026-11-22|1|cm|1조빵', '2026-11-30|1|rd|'], A.SV_IMP, 40).n, A.svSame(A.svPrune(hand, ['2026-11-04|W|rd|'], A.SV_IMP, 40).board, hand)], [0, true]);
+// ⑲ 성도 화면으로 보기(1226-1) — 고른 분의 승인된 신청 모양
+{ const U = [{ uid: 'a', st: 'ok', kind: 'sv', camp: 'bd', part: [], pid: 'p1', bn: '', name: '가람' }, { uid: 'b', st: 'ok', kind: 'sv', camp: 'bs', part: ['tm'], pid: '', bn: '나린', name: '나린솔' }, { uid: 'c', st: 'ok', kind: 'staff', camp: 'bd', part: [], pid: 'p9', bn: '', name: '교역' }];
+  const v = (o, l, p) => { const x = A.svViewJoin(o, l, p); return [x.ok, x.join.camp, x.join.pid, x.join.bn, [...x.join.part], x.join.st]; };
+  sc.eq('⑲ 승인된 분은 그 신청 그대로(부산은 시트 이름으로 찾고 승인된 갈래만)', [v({ camp: 'bd', k: 'p1', name: '가람' }, U), v({ camp: 'bs', k: 'b:나린', name: '나린' }, U, ['sv', 'tm'])], [[true, 'bd', 'p1', '', [], 'ok'], [true, 'bs', '', '나린', ['tm'], 'ok']]);
+  sc.eq('⑲ 승인 전이면 승인되었을 때의 모양 + false · 목록을 아직 모르면 null · 같은 번호의 교역자 신청은 안 씀', [v({ camp: 'bs', k: 'b:다온', name: '다온' }, U, ['sv', 'tm']), v({ camp: 'bs', k: 'b:다온', name: '다온' }, U, []), v({ camp: 'bd', k: 'p1', name: '가람' }, null), v({ camp: 'bd', k: 'p9', name: '교역' }, U)],
+    [[false, 'bs', '', '다온', ['sv', 'tm'], 'ok'], [false, 'bs', '', '다온', ['sv'], 'ok'], [null, 'bd', 'p1', '', [], 'ok'], [false, 'bd', 'p9', '', [], 'ok']]);
+}
+
 const many = []; for (let i = 0; i <= A.SV_DEL_MAX; i++) many.push('2026-11-01|1|gd|x' + i);
 sc.eq('⑭ 상한을 넘으면 아무것도 안 바꾸고 멈춤', [A.SV_DEL_MAX, A.svPrune(hand, many, A.SV_IMP, 40).over, A.svSame(A.svPrune(hand, many, A.SV_IMP, 40).board, hand)], [30, true, true]);
 

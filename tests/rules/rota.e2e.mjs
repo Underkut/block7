@@ -859,8 +859,9 @@ console.log('㉘ 분당 예배위원 열람 (1122-V S2) — 지어낸 이름');
   await until(async () => { const d = await getDoc('rota/' + HB + '/sv/cfg'); return d && d.lead; });
   const cfg = await getDoc('rota/' + HB + '/sv/cfg');
   ok('㉘ HB 설정 → sv/cfg (담당 교역자 · 시각 · 기도 · 안내 시작만 — 1128 B)', [cfg.lead, cfg.times, Object.keys(cfg).sort()], ['가나다 목사', { '1': '09:30' }, ['at', 'guide', 'lead', 'pray', 'times']]);
-  await hb.evaluate(() => { PREF.svv = 'me'; S.svme = 'n:바람결'; render(); });
-  ok("㉘ HB 성도 화면 틀: 카드 · 지난 섬김은 접힘(펴기 단추) · '담당 교역자 (이름)'", await hb.evaluate(() => [!!document.querySelector('.svcard'), document.querySelectorAll('.mrow[data-svday]').length, !!document.querySelector('[data-act="svpast"]'), document.querySelector('#panel').textContent.includes('담당 교역자 (가나다 목사)께')]), [true, 0, true, true]);   // 지난 섬김은 접혀 있음(S2b C)
+  await hb.evaluate(() => { PREF.svv = 'who'; render(); document.querySelector('[data-svk="n:바람결"]').click(); });
+  ok("㉘ (1226-1) HB 사람별 이름 → 앱 전체가 성도 화면: 두 탭 · 카드 · 지난 섬김은 접힘(펴기 단추) · '담당 교역자 (이름)'", await until(() => hb.evaluate(() => VA.on && document.querySelector('.svcard') ? [FB.role, TABS.map(t => t.id).join(), document.querySelectorAll('.mrow[data-svday]').length, !!document.querySelector('[data-act="svpast"]'), document.querySelector('#panel').textContent.includes('담당 교역자 (가나다 목사)께')] : null)), ['serve', 'today,serve', 0, true, true]);
+  await hb.evaluate(() => vaExit());
   await ga.evaluate(() => { closePane(); refreshTabs(); PREF.tab = 'serve'; PREF.svv = 'board'; S.svym = ''; S.svc = '1'; renderShell(); });
   ok("㉘ 교역자: 셋째 탭 '예배위원' · 같은 배치표(HB 문서를 읽기만)", await until(() => ga.evaluate(() => TABS.map(t => t.id).join() === 'week,month,serve,busan' && !!document.querySelector('.svtbl') && document.querySelector('.svtbl').textContent.includes('하늘빛'))), true);
   await until(() => ga.evaluate(() => !!(SVV.cfg && SVV.cfg.lead)));
