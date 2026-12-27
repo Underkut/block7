@@ -1,5 +1,5 @@
 // 노트(note) — 늘 새것을 먼저 받고, 못 받으면(인터넷 없음) 저장해 둔 것으로 연다. 노트 글은 여기 두지 않는다(IndexedDB)
-const C = 'note-v1', B = 'note-bible-1', L = 'note-lib-1', FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-180.png', 'icon-32.png'], LIB = ['https://www.gstatic.com/firebasejs/', 'https://cdn.jsdelivr.net/npm/', 'https://fonts.gstatic.com/', 'https://fonts.googleapis.com/'];
+const C = 'note-v2', B = 'note-bible-1', L = 'note-lib-1', FILES = ['./', 'index.html', 'manifest.json', 'pencil-192.png', 'pencil-180.png', 'pencil-32.png'], LIB = ['https://www.gstatic.com/firebasejs/', 'https://cdn.jsdelivr.net/npm/', 'https://fonts.gstatic.com/', 'https://fonts.googleapis.com/'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('note-') && ![C, B, L].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {
