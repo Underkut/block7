@@ -251,4 +251,83 @@ const M = new Function('isObject', 'SLOT_COUNT', 'ConflictError', coreSrc + boxS
   has('⑳ 칸이 비면 기다리던 것을 다시 꺼냄', 'if (meetBoxItems.length) queueMicrotask(meetBoxPull);');
   has('⑳ 로그아웃하면 쪽지함도 그만 봄', 'meetBoxStop();\n\n    stateRef = null;'); }
 
+// ㉑ 앱을 열면 마지막 화면부터 (v. 26-1228-1) — 로그인·동기화를 기다리지 않고 캐시로 먼저 띄운다
+{ const core = block(HTML, '/* FASTLOAD-CORE */', '/* /FASTLOAD-CORE */');
+  const mkLS = () => { const m = new Map(); return { get length() { return m.size; }, key: i => [...m.keys()][i] ?? null, getItem: k => m.has(k) ? m.get(k) : null, setItem: (k, v) => { if (mkLS.full) throw new Error('quota'); m.set(k, String(v)); }, removeItem: k => m.delete(k), _m: m }; };
+  const validateState = r => { if (!isObject(r) || !Array.isArray(r.tasks)) throw new Error('bad'); return r; };
+  const make = (env) => new Function('E', 'with(E){' + core + '\nreturn {cacheClearAll,cacheRead,cacheWriteNow,cacheSchedule,get page(){return cachePage},set page(v){cachePage=v}};}')(env);
+  const base = () => ({ DEMO: false, currentUid: 'uA', state: { tasks: [{ text: '가' }], shopping: [], backburner: [] }, halted: false, stateRev: 7, isObject, validateState, localStorage: mkLS(), console, Date, JSON, Number, setTimeout, clearTimeout });
+  { const E = base(), C = make(E); C.page = 2; C.cacheWriteNow(); const r = C.cacheRead();
+    sc.eq('㉑ 적어 둔 캐시를 그대로 읽는다 (계정 · rev · 상태 · 마지막 페이지)', [r.uid, r.rev, r.root.tasks[0].text, r.page], ['uA', 7, '가', 2]); }
+  { const E = base(), C = make(E); sc.eq('㉑ 캐시가 없으면 null (스피너 경로로)', C.cacheRead(), null); }
+  { const E = base(), C = make(E); C.cacheWriteNow(); E.localStorage.setItem('b7simple_cache_uA', '{깨짐');
+    sc.eq('㉑ 깨진 캐시는 무시하고 지운다', [C.cacheRead(), E.localStorage.length], [null, 0]); }
+  { const E = base(), C = make(E); C.cacheWriteNow(); const k = 'b7simple_cache_uA', o = JSON.parse(E.localStorage.getItem(k)); o.json = JSON.stringify({ nope: 1 }); E.localStorage.setItem(k, JSON.stringify(o));
+    sc.eq('㉑ 상태 모양이 틀린 캐시도 무시', [C.cacheRead(), E.localStorage.length], [null, 0]); }
+  { const E = base(), C = make(E); C.cacheWriteNow(); const k = 'b7simple_cache_uA', o = JSON.parse(E.localStorage.getItem(k)); o.v = 99; E.localStorage.setItem(k, JSON.stringify(o));
+    sc.eq('㉑ 모르는 캐시 판은 무시', C.cacheRead(), null); }
+  { const E = base(), C = make(E); C.cacheWriteNow(); E.currentUid = 'uB'; E.state = { tasks: [{ text: '나' }], shopping: [], backburner: [] }; C.cacheWriteNow();
+    const r = C.cacheRead(); sc.eq('㉑ 계정별로 구분해 적고 마지막 계정을 가리킨다', [r.uid, r.root.tasks[0].text, E.localStorage.getItem('b7simple_cache_uA') !== null], ['uB', '나', true]);
+    C.cacheClearAll(); sc.eq('㉑ 로그아웃하면 모든 계정 캐시와 마지막 계정 표시가 지워진다', [E.localStorage.length, C.cacheRead(), C.page], [0, null, null]); }
+  { const E = base(), C = make(E); E.DEMO = true; C.cacheWriteNow(); sc.eq('㉑ 시연 화면(?demo=1)은 캐시를 적지 않는다', E.localStorage.length, 0);
+    E.DEMO = false; E.currentUid = null; C.cacheWriteNow(); sc.eq('㉑ 계정을 모르면 적지 않는다', E.localStorage.length, 0);
+    E.currentUid = 'uA'; E.halted = true; C.cacheWriteNow(); sc.eq('㉑ 멈춘(오류) 상태는 적지 않는다', E.localStorage.length, 0); }
+  { const E = base(), C = make(E); C.cacheWriteNow(); mkLS.full = true; E.stateRev = 8; C.cacheWriteNow(); mkLS.full = false;
+    sc.eq('㉑ 용량이 모자라 못 적으면 낡은 캐시를 남기지 않는다', [E.localStorage.length, C.cacheRead()], [0, null]); }
+  { const E = base(), C = make(E); C.cacheSchedule(); sc.eq('㉑ 적기는 잠깐 모아서(디바운스)', E.localStorage.length, 0); C.cacheWriteNow(); sc.eq('㉑ 바로 적으면 적힌다', E.localStorage.length > 0, true); }
+  // 배선
+  has('㉑ 라이브러리는 defer — 화면 그리기를 막지 않는다', '<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js">');
+  has('㉑ 시작은 라이브러리를 기다린 뒤', 'await librariesReady();');
+  has('㉑ 로그인 확인 전에 캐시 화면부터', '  bootFromCache();\n  initialize();');
+  has('㉑ 같은 계정이면 화면을 지우지 않고 이어 쓴다', 'const keep = Boolean(user && cacheBoot && cacheBoot.uid === user.uid && state);');
+  has('㉑ 캐시 화면에서는 로딩 스피너를 띄우지 않는다', 'if (!keep) showLoading("할 일을 불러오는 중");');
+  has('㉑ 서버가 확인하면 쓰기를 연다', 'cacheBoot = null;   // 서버가 확인했다');
+  has('㉑ 서버 확인 전 쓰기는 막고 까닭을 알린다', 'if (cacheBoot && !serverReady) {\n      notify("동기화 중이에요. 잠시 뒤에 다시 해 주세요", 2600);');
+  has('㉑ 자동 정리(지난 일정)도 확인 전에는 쓰지 않는다', 'function archivePast(){if(cacheBoot&&!serverReady)return Promise.resolve({ok:false});');
+  has('㉑ 다른 계정 · 로그아웃 때 캐시를 지운다', 'if (!keep) cacheClearAll();');
+  has('㉑ 로그아웃 성공 때도 캐시를 지운다', 'await auth.signOut();\n      cacheClearAll();');
+  has('㉑ 읽을 수 없는 오류면 캐시도 지운다', 'cacheBoot = null;\n    cacheClearAll();');
+  has('㉑ 캐시 화면만 있고 연결이 안 되면 그대로 두고 알린다', '연결하지 못했어요. 지금은 보기만 할 수 있어요');
+  has('㉑ 캐시를 서버 문서에 올리는 길은 없다 — 쓰기는 트랜잭션이 최신 문서를 다시 읽는다', 'const snapshot = await transaction.get(ref);');
+  sc.eq('㉑ 캐시 쓰기 함수에 Firestore 쓰기가 없다', /transaction\.set|\.set\(\{|\.update\(/.test(core), false);
+  // 마지막 페이지 — iframe 쪽
+  const line = HTML.split('\n').find(l => l.startsWith('frame.srcdoc='));
+  const FR = JSON.parse(line.slice('frame.srcdoc='.length).replace(/;$/, ''));
+  sc.eq('㉑ srcdoc 안에 </script> 가 날것으로 없다 (이스케이프 유지)', (line.match(/<\/script/g) || []).length, 0);
+  sc.eq('㉑ 부모 · iframe 버전이 같다', [(FR.match(/26-1228-1/g) || []).length >= 2, /const APP_VERSION = "v\. 26-1228-1"/.test(HTML), (HTML.match(/v\. 26-1228-1/g) || []).length], [true, true, 4]);
+  sc.eq('㉑ 옛 버전이 남지 않았다', HTML.includes('26-1224-1'), false);
+  sc.eq('㉑ 페이지를 옮길 때 부모에 알림', FR.includes('try{parent.B7?.page?.(p)}catch(_){}'), true);
+  sc.eq('㉑ 처음 그릴 때 마지막 페이지로', FR.includes('const lp=parent.B7?.lastPage?.();if(Number.isInteger(lp)&&lp>=0&&lp<PAGE_KEYS.length)page=lp'), true);
+  has('㉑ 부모가 마지막 페이지를 내준다', 'lastPage:()=>cachePage');
+}
+
+// ㉒ 폰 키보드 — 하단 편집 패널이 어떤 때는 위로 뜨고 어떤 때는 가려지던 것 (v. 26-1228-1)
+//   원인: 키보드가 '열렸다' 는 판정이 화면 높이 차이 100px 문턱 하나였다. 키보드가 화면 높이 자체를 줄이는 브라우저는
+//   innerHeight 와 visualViewport 가 함께 줄어 문턱에 안 걸렸고, 그때는 패널을 들어 올리지 않았다. 편집 패널(할일 · 일정 · 하위 항목)은
+//   높이를 붙박아(lockHeight) 두므로 그 아래가 키보드 밑으로 들어갔고, 붙박지 않는 다른 패널(설정 · 연동 · 보관함)만 우연히 위에 떴다.
+{ const line = HTML.split('\n').find(l => l.startsWith('frame.srcdoc='));
+  const FR = JSON.parse(line.slice('frame.srcdoc='.length).replace(/;$/, ''));
+  const lift = new Function(block(FR, '/* PANEL-LIFT */', '/* /PANEL-LIFT */') + '\nreturn panelLift;')();
+  const phone = { top: 0, bottom: 800 };
+  const r = (info, b = phone, ft = 0) => { const o = lift(info, b, ft); return [o.reset, o.lift, o.available]; };
+  sc.eq('㉒ 키보드 없음 → 들어 올리지 않음', r({ open: false, top: 0, vTop: 0, vBottom: 800 }), [true, 0, 792]);
+  sc.eq('㉒ 키보드가 시각 영역만 줄임(보통의 폰) → 키보드 높이만큼 올림', r({ open: true, top: 0, vTop: 0, vBottom: 480 }), [false, 320, 472]);
+  sc.eq('㉒ 키보드가 화면 높이를 줄이고 open 문턱에 안 걸려도 → 올림 (예전엔 안 올려서 가려졌다)', r({ open: false, top: 0, vTop: 0, vBottom: 480 }), [false, 320, 472]);
+  sc.eq('㉒ 아이폰이 시각 영역을 위로 민 경우(offsetTop) → 보이는 아래 끝 기준', r({ open: true, top: 60, vTop: 60, vBottom: 540 }), [false, 260, 472]);
+  sc.eq('㉒ 짧은 키보드(문턱 100px 아래 · 예: 태블릿 줄) → 올림', r({ open: false, top: 0, vTop: 0, vBottom: 730 }), [false, 70, 722]);
+  sc.eq('㉒ 2px 이하 흔들림은 무시', r({ open: false, top: 0, vTop: 0, vBottom: 799 }), [true, 1, 791]);
+  sc.eq('㉒ 옛 형식 메시지(visibleBottom 만)도 받는다', r({ open: true, top: 0, visibleBottom: 500 }), [false, 300, 492]);
+  sc.eq('㉒ 붙박은 화면 위치가 아래로 밀려 있어도(top≠0) 같은 기준', r({ open: true, top: 0, vTop: 0, vBottom: 480 }, { top: 40, bottom: 840 }), [false, 360, 432]);
+  sc.eq('㉒ 부모 화면에서 iframe 이 내려 있으면(frameTop) 그만큼 뺀다', r({ open: true, top: 0, vTop: 0, vBottom: 520 }, phone, 20), [false, 300, 492]);
+  // 배선
+  sc.eq('㉒ 100px 문턱으로 되돌아가는 조기 반환이 없다', /if\(!info\.open\)\{resetPanelKeyboard\(\);return\}/.test(FR), false);
+  sc.eq('㉒ 패널을 열 때 낡은 키보드 정보를 버린다', FR.includes('keyboardInfo=null;resetPanelKeyboard();'), true);
+  sc.eq('㉒ 늦게 끝나는 키보드 애니메이션까지 다시 잰다', FR.includes('[80,180,320,500,800,1200]'), true);
+  has('㉒ 부모가 문턱과 무관한 보이는 끝(vBottom)을 보낸다', 'vTop:top,vBottom:top+height');
+  has('㉒ 부모 뷰포트가 키보드를 시각 영역에서만 줄이도록 못박는다', 'viewport-fit=cover, interactive-widget=resizes-visual">');
+  has('㉒ 출처가 null 인 환경에서도 보낸다(srcdoc)', 'const target=window.location.origin&&window.location.origin!=="null"?window.location.origin:"*";');
+  has('㉒ 메시지는 보낸 창(iframe)으로 확인한다', 'if(e.source!==iframe?.contentWindow||(e.origin!==window.location.origin&&e.origin!=="null"))return;');
+  sc.eq('㉒ 화면을 찌그러뜨리지 않고 패널을 들어 올린다(padding-bottom)', FR.includes('#modal[data-keyboard-open="true"]{padding-bottom:var(--keyboard-lift,0px)}'), true);
+}
+
 sc.done();
