@@ -2453,6 +2453,10 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(90) 자판이 떠 있어도 자리 알약 · 이미 적힌 분 머리 · 접기 첫 누름이 먹는다(TAP_PICK) · 켜졌지만 마지막이 아닌 자리는 먼저 마지막 선택으로(한 번 더 누르면 꺼짐)',
     [/const TAP_PICK = [^\n]*\[data-act="bkseat"\],\[data-act="bkdnfold"\],\[data-act="bkprevfold"\],\[data-act="bkall"\]/.test(HTML),
      /if \(at >= 0 && v !== '' && L\.seatIn && nameKey\(L\.seatIn\) !== k\) \{ L\.seatIn = v; render\(\);/.test(HTML)], [true, true]);
+  sc.eq('(91) 안 오신 분 \'중고이하 -\': 중고등부 · 초등이하 소속을 셈 · 명단에서 뺌(이 기기에만 absNoYouth · 부산 - 와 겹쳐 씀)',
+    [/function arYouth\(n\) \{ return rolesOf\(n\)\.map\(norm\)\.some\(r => \/\^\(중고등부\|초등 \?이하\)\$\/\.test\(r\)\); \}/.test(HTML),
+     /data-act="aryh" aria-pressed="' \+ arNoYouth\(\)/.test(HTML) && /if \(a === 'aryh'\) \{ const on = !arNoYouth\(\); save\(\{ absNoYouth: on \}\)/.test(HTML),
+     /keep = a => !\(nb && a && arBusan\(a\.name\)\) && !\(ny && a && arYouth\(a\.name\)\)/.test(HTML)], [true, true, true]);
   sc.eq('(88) 지울 줄은 출석ID 로 · 사유가 적힌 분은 묻는다', [r.rows.map(x => x.id), J(r.detail), r.skip.map(x => x.name)], [['B1', 'B2'], ['자람'], ['하늘']]);
   sc.eq('(88) 풀고 출석 — 그 분만 새 줄 · 안 푼 결석은 예전처럼 건너뜀', [A.bulkPlan(['보람', '자람'], T, 'fri', [], ab, [], undefined, {}, [], ['보람']).rows.map(x => x.name + x.svc), A.bulkPlan(['보람'], T, 'fri', [], ab, []).skip.length], [['보람금요예배'], 1]);
   sc.eq('(88) 출석 빼기는 결석 줄을 여전히 안 봄', A.bulkDelAll(ab, ['보람'], T, 'fri').rows.length, 0);
