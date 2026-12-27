@@ -1,0 +1,123 @@
+/* ---------- 저장의 규칙 (note-core) ----------
+   화면도 네트워크도 모르는 순수한 계산만. 시험은 tests/test_note.js
+   글 하나 = {id, d:내용} 또는 {id, del:1}(아주 지운 것의 표지). id 의 앞 글자가 갈래: n_ 노트 · x_ 설정과 노트북 · a_ AI 대화 · y_ 유튜브 영상
+   세 갈래로 견준다: base(두 기기가 마지막으로 같았던 모습), x(이 기기), y(다른 기기). 한쪽만 바꾼 것은 바꾼 쪽을, 둘 다 바꾼 글은 줄마다 합친다
+   ⚠️ 계정에 글이 없다는 것은 '지웠다' 가 아니다. 지운 것은 표지로만 안다. 빈 기기, 빈 답이 아무것도 지우지 못하게
+   ⚠️ 같은 줄을 서로 다르게 고쳐 겹치면 두 줄을 모두 남긴다. 어느 쪽 글도 사라지지 않게 */
+const NC = (() => {
+  const V = 1, J_MAX = 900000, HIST_MS = 30 * 60e3;
+  const isO = x => x && typeof x === 'object' && !Array.isArray(x), obj = x => isO(x) ? x : null, str = x => typeof x === 'string' ? x : '';
+  const canon = x => x === undefined ? 'u' : x === null || typeof x !== 'object' ? JSON.stringify(x) : Array.isArray(x) ? '[' + x.map(canon).join(',') + ']' : '{' + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}';
+  const same = (a, b) => a === b || canon(a) === canon(b), bytes = s => { let n = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); n += c < 128 ? 1 : c < 2048 ? 2 : c >= 0xD800 && c < 0xDC00 ? (i++, 4) : 3; } return n; };
+  const newId = p => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 8), hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
+  const pick3 = (b, x, y) => same(x, y) ? x : same(b, y) ? x : same(b, x) ? y : x === undefined ? y : x;   // 둘 다 바꿨으면 내 것
+  /* 배열의 칸을 알아보는 이름표. 없으면 통째로 견준다 */
+  const keyOf = e => !isO(e) ? null : typeof e.i === 'string' ? e.i : typeof e.id === 'string' ? e.id : typeof e.k === 'string' ? e.k : Array.isArray(e.w) && typeof e.c === 'number' ? 'c' + e.c : typeof e.n === 'string' && 'f' in e ? 'n' + e.n : null;
+  const keyed = a => a.every(e => keyOf(e) !== null), uniq = a => { const n = {}; return a.map(e => { const k = keyOf(e); n[k] = (n[k] || 0) + 1; return n[k] > 1 ? k + '~~' + n[k] : k; }); };
+  const words = a => a.every(e => typeof e === 'string');
+  // 차례: 한쪽만 옮겼으면 옮긴 쪽 차례. 다른 쪽에만 있는 것은 그쪽에서 바로 앞에 있던 것 뒤에 넣는다
+  function order(ob, ox, oy, has) {
+    const X = new Set(ox), Y = new Set(oy), B = ob && new Set(ob), rel = (o, f) => o.filter(f).join('\n'), both = k => X.has(k) && Y.has(k) && (!B || B.has(k)), b0 = ob && rel(ob, both), yMoved = ob && rel(oy, both) !== b0, xMoved = ob && rel(ox, both) !== b0, P = yMoved && !xMoved ? oy : ox, Q = P === ox ? oy : ox, out = P.filter(k => has.has(k)), at = new Set(out);
+    Q.forEach((k, i) => { if (!has.has(k) || at.has(k)) return; let j = i - 1; while (j >= 0 && !at.has(Q[j])) j--; out.splice(j < 0 ? 0 : out.indexOf(Q[j]) + 1, 0, k); at.add(k); }); return out;
+  }
+  // 이름표가 있는 칸들. base 에 있던 칸이 한쪽에 없으면 지운 것. 다른 쪽이 그 사이에 고쳤으면 남긴다. base 가 없으면 아무것도 지운 것으로 읽지 않는다
+  function mergeList(b, x, y, one, wrote) {
+    const kb = b ? uniq(b) : [], kx = uniq(x), ky = uniq(y), B = new Map(kb.map((k, i) => [k, b[i]])), X = new Map(kx.map((k, i) => [k, x[i]])), Y = new Map(ky.map((k, i) => [k, y[i]])), has = new Map(), more = {};
+    for (const k of new Set([...kx, ...ky])) { const p = X.get(k), q = Y.get(k), c = B.get(k); if (p && q) { const r = one(c, p, q); if (Array.isArray(r)) { has.set(k, r[0]); more[k] = r.slice(1).filter(e => !X.has(keyOf(e)) && !Y.has(keyOf(e))); } else has.set(k, r); } else { const only = p || q; if (!c || wrote(c, only)) has.set(k, only); } }
+    return order(b ? kb : null, kx, ky, has).flatMap(k => [has.get(k), ...(more[k] || [])]);
+  }
+  /* ----- 글줄 ----- {i, lv, b, q, t, m, u:[[시작, 끝, 주소]], d:[[시작, 끝, 표식]], …} */
+  const TX = ['t', 'm', 'u', 'd'], chars = l => { const t = str(l.t), m = str(l.m), o = []; for (let i = 0; i < t.length; i++) o.push({c:t[i], m:m[i] || '\u0100', u:'', d:0}); (l.u || []).forEach(([a, z, v]) => { for (let i = a; i < z && i < o.length; i++) o[i].u = v; }); (l.d || []).forEach(([a, z, v]) => { for (let i = a; i < z && i < o.length; i++) o[i].d = v; }); return o; };
+  const unchars = cs => { const o = {t:cs.map(c => c.c).join(''), m:cs.map(c => c.m).join('')}, run = k => { const r = []; cs.forEach((c, i) => { if (!c[k]) return; const p = r[r.length - 1]; if (p && p[1] === i && p[2] === c[k]) p[1]++; else r.push([i, i + 1, c[k]]); }); return r; }, u = run('u'), d = run('d'); if (u.length) o.u = u; if (d.length) o.d = d; return o; };
+  const txt = l => { const o = {}; TX.forEach(k => { if (l[k] !== undefined && !(Array.isArray(l[k]) && !l[k].length)) o[k] = l[k]; }); return o; };
+  const inkOf = c => c.m + '|' + c.u + '|' + c.d, chg = (b, x) => { const f = c => c.c + inkOf(c); let p = 0, s = 0; while (p < b.length && p < x.length && f(b[p]) === f(x[p])) p++; while (s < b.length - p && s < x.length - p && f(b[b.length - 1 - s]) === f(x[x.length - 1 - s])) s++; return [p, b.length - s, x.slice(p, x.length - s)]; };
+  // 두 쪽이 서로 다른 자리를 고쳤으면 둘 다 들어간 한 줄. 겹치면 null
+  function mergeChars(b, x, y) {
+    const B = chars(b), X = chars(x), Y = chars(y), sx = str(x.t) === str(b.t), sy = str(y.t) === str(b.t);
+    if (str(x.t) === str(y.t)) return unchars(X.map((c, i) => sx ? {c:c.c, m:pick3(B[i].m, c.m, Y[i].m), u:pick3(B[i].u, c.u, Y[i].u), d:pick3(B[i].d, c.d, Y[i].d)} : c));
+    const [p, q, i] = chg(B, X), [r, s, j] = chg(B, Y); if (q < r || q === r && (q > p && s > r)) return unchars([...B.slice(0, p), ...i, ...B.slice(q, r), ...j, ...B.slice(s)]); if (s < p || s === p && (s > r && q > p)) return unchars([...B.slice(0, r), ...j, ...B.slice(s, p), ...i, ...B.slice(q)]);
+    if (sx) return txt(y); if (sy) return txt(x); return null;   // 한쪽은 색만 바꿨다: 글을 고친 쪽을
+  }
+  function mergeLine(b, x, y) {
+    if (same(x, y) || b && same(b, y)) return x; if (b && same(b, x)) return y; const o = {}; let two = null, T;
+    { const X = txt(x), Y = txt(y), B = b ? txt(b) : undefined; if (same(X, Y) || b && same(B, Y)) T = X; else if (b && same(B, X)) T = Y; else { T = b ? mergeChars(b, x, y) : str(x.t) === str(y.t) ? X : null; if (!T) { if (!str(x.t).trim()) T = Y; else if (!str(y.t).trim()) T = X; else { T = X; two = Y; } } } }
+    for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { if (TX.includes(k)) continue; const v = mergeVal(b ? b[k] : undefined, x[k], y[k], k); if (v !== undefined) o[k] = v; } Object.assign(o, T);
+    if (!two) return o; const n = {...y, i:'l' + hash(str(y.i) + '|' + str(y.t))}; delete n.r; return [o, n];
+  }
+  const wroteL = (b, l) => str(l.t) !== str(b.t) || !same(l.g, b.g) || l.x !== b.x;
+  const mergeLines = (b, x, y) => mergeList(b, x, y, mergeLine, wroteL);
+  /* ----- 그 밖의 값 ----- */
+  function mergeVal(b, x, y, key) {
+    if (same(x, y) || b !== undefined && same(b, y)) return x; if (b !== undefined && same(b, x)) return y; if (x === undefined) return b === undefined ? y : wroteV(b, y) ? y : undefined; if (y === undefined) return b === undefined ? x : wroteV(b, x) ? x : undefined;
+    if (Array.isArray(x) && Array.isArray(y)) {
+      const B = Array.isArray(b) ? b : null; if (key === 'ls') return mergeLines(B, x, y);
+      if (keyed(x) && keyed(y) && (!B || keyed(B)) && x.length + y.length) return mergeList(B, x, y, (c, p, q) => mergeVal(c, p, q), (c, o) => !same(c, o));
+      if (words(x) && words(y) && (!B || words(B))) { const out = B ? x.filter(e => y.includes(e) || !B.includes(e)) : x.slice(); y.forEach(e => { if (!out.includes(e) && !(B && B.includes(e))) out.push(e); }); return out; }
+      if (key === 'sent') { const c = new Set(x.map(canon)); return [...x, ...y.filter(e => !c.has(canon(e)) && !(B && B.some(q => same(q, e))))]; } return x;
+    }
+    if (isO(x) && isO(y)) { const o = {}, B = obj(b); for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { const v = mergeVal(B ? B[k] : undefined, x[k], y[k], k); if (v !== undefined) o[k] = v; } return o; }
+    return x;
+  }
+  const wroteV = (b, v) => !same(b, v);
+  /* ----- 노트 ----- 휴지통(tr)에 넣은 줄 모르고 다른 기기에서 글을 더 썼으면 살려 둔다. 제목을 둘 다 다르게 고쳤으면 이어 적는다 */
+  function mergeNote(b, x, y) {
+    const o = mergeVal(b || undefined, x, y), body = n => canon([n.title, n.en, n.vs]);
+    if (!!x.tr !== !!y.tr) { const live = x.tr ? y : x, dead = x.tr ? x : y; if (b && !b.tr && body(live) !== body(b)) delete o.tr; else if (!b) delete o.tr; else if (b.tr && !live.tr) delete o.tr; else o.tr = dead.tr; }
+    for (const k of ['title', 'en']) { const p = str(x[k]).trim(), q = str(y[k]).trim(), z = b ? str(b[k]).trim() : ''; if (p && q && p !== q && p !== z && q !== z && !p.includes(q)) o[k] = q.includes(p) ? y[k] : p + ' / ' + q; }
+    if (str(x.up) && str(y.up)) o.up = x.up > y.up ? x.up : y.up; return o;
+  }
+  const kindD = id => id[0], isDoc = x => obj(x) && /^[nxay]_[\w-]{1,60}$/.test(str(x.id)) && (x.del ? true : !!obj(x.d));
+  function merge3(b, x, y) {
+    if (!x) return y || null; if (!y) return x; if (same(x, y) || b && same(b, y)) return x; if (b && same(b, x)) return y;
+    if (x.del || y.del) { if (x.del && y.del) return x; const live = x.del ? y : x; return b && !b.del && !same(b.d, live.d) || b && b.del ? live : {id:x.id, del:1}; }
+    const f = kindD(x.id) === 'n' ? mergeNote : (p, q, r) => mergeVal(p || undefined, q, r); return {id:x.id, d:f(b && !b.del ? b.d : null, x.d, y.d)};
+  }
+  /* ----- 고친 이력 ----- 노트 하나에 30분에 한 번, 고치기 앞의 모습 그대로. 글이 많이 줄어들 때는 바로 */
+  const lenOf = d => { let n = 0; const go = ls => (ls || []).forEach(l => { n += str(l.t).length; if (l.g && l.g.ls) go(l.g.ls); }); ((d && d.vs) || []).forEach(v => go(v.ls)); return n; };
+  function histOf(prev, next, seen, now) { if (!prev || prev.del || prev.id[0] !== 'n' || same(prev, next)) return null; const a = lenOf(prev.d), z = next.del ? 0 : lenOf(next.d); if (!a) return null; if (now - (seen[prev.id] || 0) < HIST_MS && !(a - z > 15 && z < a * .7)) return null; seen[prev.id] = now; return prev.d; }
+
+  /* ----- 맞추기 (이 기기 ↔ 계정) -----
+     docs 지금 모습 · base {rev, doc} 계정과 마지막으로 같았던 모습 · tries 답을 못 받은 보내기 {w, doc}. 답을 잃어도 실은 닿았는지 이름표(w)로 알아본다 */
+  function makeEngine(io) {   // io: {tx(id, fn), now(), changed(ids, from), wid()}
+    const E = {docs:{}, base:{}, tries:{}, seen:{}, busy:false, err:'', gen:0, bad:{}}, wid = io.wid || (() => newId('w'));
+    E.clear = () => { E.gen++; for (const o of [E.docs, E.base, E.tries, E.seen, E.bad]) for (const k of Object.keys(o)) delete o[k]; };
+    E.rec = id => { const b = E.base[id], d = E.docs[id]; return {v:V, id, doc:d, rev:b ? b.rev : 0, base:b ? same(b.doc, d) ? 1 : b.doc : null, tr:E.tries[id] || null, hs:E.seen[id] || 0}; };
+    E.load = r => { if (!obj(r) || !isDoc(r.doc) || r.id !== r.doc.id) return false; E.docs[r.id] = r.doc; if (r.base) { const d = r.base === 1 ? r.doc : r.base; if (isDoc(d)) E.base[r.id] = {rev:+r.rev || 0, doc:d}; } if (r.tr && isDoc(r.tr.doc)) E.tries[r.id] = r.tr; if (r.hs) E.seen[r.id] = r.hs; return true; };
+    E.dirty = () => Object.keys(E.docs).filter(id => !E.base[id] || !same(E.base[id].doc, E.docs[id]));
+    // was = 화면이 마지막으로 받아 간 모습: 그 사이에 들어온 다른 기기의 변경을 되돌리지 않게
+    E.put = (doc, was) => { const c = E.docs[doc.id], n = c ? merge3(was || c, doc, c) : doc; if (c && same(c, n)) return c; delete E.bad[doc.id]; return E.docs[doc.id] = n; };
+    const landed = (id, cur) => { const t = E.tries[id]; if (t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w))) { E.base[id] = {rev:cur.rev, doc:t.doc}; return true; } return false; };
+    // 계정에서 온 모습 {rev, doc, w, ws}
+    E.pull = (id, cur) => { const x = cur && cur.doc, b = E.base[id]; if (!isDoc(x) || x.id !== id || b && b.rev >= cur.rev) return false; const own = landed(id, cur), had = E.docs[id], n = merge3(own ? E.base[id].doc : b ? b.doc : null, had, x); E.base[id] = {rev:cur.rev, doc:x}; delete E.tries[id]; E.docs[id] = n; if (had && same(had, n)) return false; io.changed([id], 'remote'); return true; };
+    E.push = async id => {
+      const sent = E.docs[id], gen = E.gen; if (!sent) return; const w = wid(), seen = {}; let tried = null;
+      let r; try {
+        r = await io.tx(id, cur => {   // 여러 번 불릴 수 있다
+          const x = cur && isDoc(cur.doc) ? cur.doc : null, t = E.tries[id], own = t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w)), b = own ? t.doc : E.base[id] ? E.base[id].doc : null, m = x ? merge3(b, sent, x) : sent, rev = cur ? cur.rev : 0; if (cur && !x) throw {code:'note/unreadable'};
+          if (x && same(m, x)) return {rev, doc:x}; const j = JSON.stringify(m); if (bytes(j) > J_MAX) throw {code:'note/too-big'};
+          Object.keys(seen).forEach(k => delete seen[k]); Object.assign(seen, E.seen); tried = {w, doc:m}; return {rev:rev + 1, doc:m, j, w, ws:[...((cur && cur.ws) || []), ...(cur && cur.w ? [cur.w] : [])].slice(-6), write:true, hist:histOf(x, m, seen, io.now())};
+        });
+      } catch (e) { if (E.gen === gen && tried && !/permission|too-big/.test(String(e && e.code))) E.tries[id] = tried; throw e; }
+      if (E.gen !== gen) return; Object.assign(E.seen, seen); delete E.tries[id]; const now = E.docs[id], b1 = E.base[id];
+      if (b1 && b1.rev > r.rev) { const n = merge3(r.doc, now, b1.doc); if (!same(now, n)) { E.docs[id] = n; io.changed([id], 'remote'); } return; }   // 그 사이에 더 새것을 받았다
+      const n = merge3(sent, now, r.doc); E.base[id] = {rev:r.rev, doc:r.doc}; E.docs[id] = n; if (!same(now, n)) io.changed([id], 'remote'); else io.changed([id], 'sent');
+    };
+    E.pushAll = async () => {
+      if (E.busy) { E.again = true; return; } E.busy = true; E.err = ''; const gen = E.gen;
+      try { for (let k = 0; k < 5 && E.gen === gen; k++) { E.again = false; const l = E.dirty().filter(id => !E.bad[id]); if (!l.length) break; for (const id of l) { if (E.gen !== gen) return; try { await E.push(id); } catch (e) { if (e && /too-big|unreadable/.test(e.code)) { E.bad[id] = e.code; continue; } throw e; } } if (!E.again && !E.dirty().filter(id => !E.bad[id]).length) break; } }
+      catch (e) { E.err = String((e && (e.code || e.message)) || 'err'); throw e; } finally { E.busy = false; }
+    };
+    // 같은 기기의 다른 창이 적어 둔 것과 합친다. last = 내가 마지막으로 읽거나 적은 사본
+    E.join = (r, last) => { if (!obj(r) || !isDoc(r.doc)) return false; const id = r.id, had = E.docs[id], b = r.base ? r.base === 1 ? r.doc : r.base : null; if (b && (!E.base[id] || E.base[id].rev < r.rev)) E.base[id] = {rev:+r.rev, doc:b}; const n = merge3(last && isDoc(last.doc) ? last.doc : null, had, r.doc); if (had && same(had, n)) return false; E.docs[id] = n; io.changed([id], 'tab'); return true; };
+    return E;
+  }
+  /* ----- 저장 상태 ----- 사실과 어긋난 말을 하지 않게 한 곳에서. st: wait 보내는 중 · ok 계정에 닿음 · off 인터넷 없음 · rules 계정이 받지 않음 · err 그 밖 */
+  function makeSave() {
+    const s = {}; s.reset = () => Object.assign(s, {st:'wait', db:false, loc:false, pend:false, n:0}); s.reset();
+    s.edit = () => { s.n++; s.loc = s.pend = true; }; s.here = n => { if (n === s.n) s.loc = false; s.db = false; }; s.fail = () => { s.db = true; }; s.set = st => { s.st = st; if (st === 'ok') s.pend = false; };
+    // fail 이 기기에도 못 적음 · busy 적는 중 · up 이 기기에는 적었고 계정에 보내는 중 · ok 모두 닿음 · local/off/err 이 기기에만
+    s.look = () => s.db ? 'fail' : s.st === 'rules' ? 'local' : s.st === 'off' ? 'off' : s.st === 'err' ? 'err' : s.loc ? 'busy' : s.pend || s.st === 'wait' ? 'up' : 'ok'; return s;
+  }
+  return {V, J_MAX, HIST_MS, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, lenOf, isDoc, makeEngine, makeSave};
+})();
+if (typeof module !== 'undefined') module.exports = NC;
