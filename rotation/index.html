@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1226-2 — 부산 간략히 줄 펼치고 접을 때 누름 표시가 그 줄을 따라감 (HB 12/26) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1227-1 — 카톡 글 화면에 'Monday에서 본문 열기' 링크 (HB 12/27) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -262,7 +262,7 @@ html:has(#pane) #tdback,html:has(#menu) #tdback{visibility:hidden}
 .ktx{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:center;font-size:12.5px;color:var(--tx3)} .ktx .inp{padding:6px 10px}
 .ktbub{margin-top:2px} .ktbub .adtxpre.empty::before{content:'채울 이름이 없습니다';color:var(--tx3)}
 .ktmeta{margin:-4px 2px 0;min-height:0} .ktmeta:empty{display:none}
-.ktvh{margin:-4px 2px 0;white-space:pre-line} .ktvh:empty{display:none}
+.ktvh{margin:-4px 2px 0;white-space:pre-line} .ktvh:empty{display:none} .ktvl{margin:-2px 2px 0;display:flex;flex-wrap:wrap;gap:4px 12px} .ktvl:empty{display:none}
 .kted{display:grid;gap:10px;padding:10px 0 4px;border-top:1px solid var(--line)} .kted textarea.inp{min-height:132px;font-size:15px}
 .ktsh{display:flex;gap:8px;align-items:center;font-size:14px} .ktsh input{width:18px;height:18px;accent-color:var(--bs)}
 .ktbtns{display:flex;gap:8px;align-items:center} .ktbtns .spacer{flex:1}
@@ -3141,7 +3141,7 @@ html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1226-2';
+const APP_VERSION = 'v. 26-1227-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -5903,7 +5903,7 @@ function ktFill(tpl, c) {
   let first = null; for (const mm of src.matchAll(re)) { const r = ktTok(mm[1], wk, c); if (r.x) { first = r.x; break; } }
   let drop = 0; const out = [], verse = [];
   const vput = (x, mv, hand) => { const label = hand ? '' : x ? (x.side === 'fri' ? (x.label || x.name || '금요') : ktSvcName(x) || '') : '2부';
-    if (!verse.some(y => y.label === label && y.hand === hand)) verse.push({ label, hand, ko: hand || (mv ? mv.ko : ''), raw: mv ? mv.raw : '', n: mv ? mv.n : '' }); };
+    if (!verse.some(y => y.label === label && y.hand === hand)) verse.push({ label, hand, ko: hand || (mv ? mv.ko : ''), raw: mv ? mv.raw : '', n: mv ? mv.n : '', u: mv ? mv.u : '' }); };
   for (const line of src.split('\n')) {
     let lx = null, empty = false; const toks = [...line.matchAll(re)].map(mm => ktTok(mm[1], wk, c));
     for (const r of toks) if (r.x) { lx = r.x; break; }
@@ -6042,13 +6042,13 @@ function ktMonVerse(list, x, sun) {
   else if (svc === 'LL') hit = L.find(v => v.k === 'll' && v.d === date);
   else hit = L.find(v => v.k === 'sun' && v.d === date && (v.bu || []).includes(svc)) || L.find(v => v.k === 'sun' && v.d === date && !(v.bu || []).length)
     || L.find(v => v.k === 'sp' && v.d === date);
-  return hit ? { ko: verseKo(hit.v), raw: hit.v, n: String(hit.n || '') } : null;
+  return hit ? { ko: verseKo(hit.v), raw: hit.v, n: String(hit.n || ''), u: hit.u || '' } : null;
 }
 // 서버 /verses 답 다듬기 — 모르는 갈래 · 틀린 날짜 버림, 글은 자름(이 기기 사본도 같은 꼴)
 const KT_VK = ['sun', 'll', 'fri', 'wed', 'tue', 'sp'];
 function ktVerses(list) {
   return (Array.isArray(list) ? list : []).slice(0, 50).filter(v => v && gsYmdOk(v.d) && KT_VK.includes(v.k) && typeof v.v === 'string' && v.v.trim())
-    .map(v => ({ d: v.d, k: v.k, bu: (Array.isArray(v.bu) ? v.bu : []).filter(b => typeof b === 'string' && /^[1-3]$/.test(b)), n: String(v.n || '').slice(0, 60), v: v.v.slice(0, 300) }));
+    .map(v => ({ d: v.d, k: v.k, bu: (Array.isArray(v.bu) ? v.bu : []).filter(b => typeof b === 'string' && /^[1-3]$/.test(b)), n: String(v.n || '').slice(0, 60), v: v.v.slice(0, 300), u: monLink(v.u) }));
 }
 // 본문 칸 아래 안내 — verse = 손으로 적은 본문을 **빼고** 채운 ktFill 의 verse(Monday 가 무엇을 줄지) · st = 읽기 상태('' 읽음 · busy · nokey · old · err) · hand = 본문 칸에 적었나
 function ktVerseNote(verse, st, hb, hand) {
@@ -14063,9 +14063,23 @@ function ktOrd(id) { const x = ((isStaff() ? KT.mine : KT.hb) || { items: {} }).
 function ktShare(on) { if (isStaff()) return; if (S.pane && S.pane.ked) S.pane.ked.share = !!on; }   // 교역자와 함께 쓰기(D1) — HB 것만, 저장 때 들어감
 function ktLive() {   // 고치는 중 · 본문을 적는 중에는 판을 다시 그리지 않고 글만
   const P = S.pane; if (!P || P.kind !== 'gsweek') return; const tpl = ktTpl(P), r = ktFill(tpl, ktCtx(P.sun));
-  const o = $('#kt-out'), m = $('#kt-meta'), vh = $('#kt-vh'), ti = $('#kt-txt'); if (o) o.textContent = r.text || ''; if (o) o.classList.toggle('empty', !r.text); if (m) m.textContent = ktMetaText(r);
-  if (vrsNeed(tpl)) { const v0 = ktFill(tpl, Object.assign(ktCtx(P.sun), { txt: '' })).verse; if (vh) vh.textContent = ktVerseNote(v0, VRS.st[P.sun] || '', !isStaff(), !!ktTxt(P.sun)); if (ti) ti.placeholder = ktVerseHolder(v0); }
+  const o = $('#kt-out'), m = $('#kt-meta'), vh = $('#kt-vh'), vl = $('#kt-vl'), ti = $('#kt-txt'); if (o) o.textContent = r.text || ''; if (o) o.classList.toggle('empty', !r.text); if (m) m.textContent = ktMetaText(r);
+  if (vrsNeed(tpl)) { const v0 = ktFill(tpl, Object.assign(ktCtx(P.sun), { txt: '' })).verse; if (vh) vh.textContent = ktVerseNote(v0, VRS.st[P.sun] || '', !isStaff(), !!ktTxt(P.sun)); if (vl) vl.innerHTML = ktVerseLinksHtml(v0); if (ti) ti.placeholder = ktVerseHolder(v0); }
 }
+/* Monday 글 열기 — 본문을 가져온 그 아이템의 Monday 주소(서버 /verses 의 u). 옛 서버는 주소를 안 주므로, 이 기기가 광고에서 본 Monday 주소의 계정 주소(origin)로
+   본문 보드 주소를 대신 연다(보드 번호 VERSE_BOARD 는 서버가 읽는 그 보드). 계정 주소도 모르면 링크를 두지 않는다. */
+const VERSE_BOARD = '6353654594';
+function monOrigin() { const all = lsGet(ADS_KEY, {}) || {}; for (const k of Object.keys(all).sort().reverse()) { const o = all[k] && all[k].o, vs = (o && o.video) || [];
+    const ls = [].concat(...vs.map(v => [v.link].concat((v.notes || []).map(n => n.link))));
+    for (const l of ls) { const m = /^(https:\/\/[a-z0-9-]+\.monday\.com)\//i.exec(l || ''); if (m) return m[1]; } } return ''; }
+function ktVerseLinks(v0) {
+  const out = [], seen = {}, org = monOrigin(), add = (href, label) => { if (href && !seen[href]) { seen[href] = 1; out.push({ href, label }); } };
+  const found = (v0 || []).filter(v => !v.hand && v.raw);
+  for (const v of found) add(v.u || (org ? org + '/boards/' + VERSE_BOARD : ''), found.length > 1 && v.label ? v.label + ' 본문 Monday에서 열기' : 'Monday에서 본문 열기');
+  if (!found.length && org && !(v0 || []).some(v => v.hand)) add(org + '/boards/' + VERSE_BOARD, 'Monday 본문 보드 열기');
+  return out;
+}
+const ktVerseLinksHtml = v0 => ktVerseLinks(v0).map(x => adsLinkA(x.href, x.label, 'small')).join('');
 // 본문 칸이 비었을 때 보일 글 — Monday 가 채울 본문(손으로 적은 것을 뺀 채우기의 첫 본문)
 function ktVerseHolder(v0) { const v = (v0 || []).find(x => !x.hand && x.ko); return v ? v.ko : '예: 마태복음 9:9-13'; }
 function ktCopy() {   // ⚠️ 아이폰: 누른 그 자리에서 바로 복사를 시작한다
@@ -14108,7 +14122,7 @@ function ktBody(P) {
   if (vrsNeed(tpl)) vrsLoad(P.sun);   // Monday 본문(B3b) — 한 주 한 번 · 이 기기에만
   const v0 = vrsNeed(tpl) ? ktFill(tpl, Object.assign({}, ctx, { txt: '' })).verse : [], vnote = vrsNeed(tpl) ? ktVerseNote(v0, VRS.st[P.sun] || '', hb, !!ctx.txt) : '';
   const txt = (/\{\s*본문\s*\}/.test(tpl) ? `<label class="ktx"><span>본문</span><input class="inp" id="kt-txt" value="${esc(ctx.txt)}" maxlength="${KT_MAX.txt}" placeholder="${esc(ktVerseHolder(v0))}" autocomplete="off"></label>` : '')
-    + (vrsNeed(tpl) ? `<p class="note tiny ktvh" id="kt-vh">${esc(vnote)}</p>` : '');
+    + (vrsNeed(tpl) ? `<p class="note tiny ktvh" id="kt-vh">${esc(vnote)}</p><div class="ktvl" id="kt-vl">${ktVerseLinksHtml(v0)}</div>` : '');
   const editLab = ed ? '고치기 닫기' : c && !c.own ? '고쳐서 내 것으로' : '틀 고치기';
   const bub = `<div class="adtxbub ktbub${ed ? ' editing' : ''}"><div class="adtxi">${bd ? '' : `<button class="adtxb" data-act="ktedit" aria-label="${editLab}" title="${editLab}">${ADTX_ICO[ed ? 'done' : 'edit']}</button>`}<button class="adtxb" data-act="ktcopy" aria-label="복사" title="복사">${ADTX_ICO.copy}</button></div>
     <pre class="adtxpre${r.text ? '' : ' empty'}" id="kt-out">${esc(r.text)}</pre></div><p class="note tiny ktmeta" id="kt-meta">${esc(ktMetaText(r))}</p>`;

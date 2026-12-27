@@ -2364,7 +2364,7 @@ console.log('\n㉞ 동행 · 모임 · 요약 칸');
     ['LL 도하율 — 사무엘하 3:1-39\n인카운터 요한복음 14:6-31', '마태복음 9:9-13 / 사무엘하 3:1-39 / 요한복음 14:6-31', '사무엘하 3:1-39']);
   sc.eq('(75) 한글로 못 바꾼 본문은 그 줄을 뺌(영어를 카톡에 보내지 않음) · 쓴 본문 기록(판 안내용: 예배 · 한글 · 원문)',
     [F('본문 {본문}\n끝', { verses: [{ d: '2026-11-29', k: 'sun', bu: [], n: 'x', v: '다니엘 무비' }] }).text, J(F('{2부 봉독} {본문}\n{LL 본문}').verse)],
-    ['끝', [{ label: '2부', hand: '', ko: '마태복음 9:9-13', raw: 'Matt. 9:9-13', n: 'Sunday Morning' }, { label: 'LL', hand: '', ko: '사무엘하 3:1-39', raw: '2 Samuel 3:1-39 (whole chapter)', n: 'Lifeline' }]]);
+    ['끝', [{ label: '2부', hand: '', ko: '마태복음 9:9-13', raw: 'Matt. 9:9-13', n: 'Sunday Morning', u: '' }, { label: 'LL', hand: '', ko: '사무엘하 3:1-39', raw: '2 Samuel 3:1-39 (whole chapter)', n: 'Lifeline', u: '' }]]);
   sc.eq('(75) 끼울 칸 단추: Monday 에 본문이 있는 예배마다 \'예배 본문\'(목록을 줄 때만 — 예전 단추는 그대로)',
     [A.ktTokens(team, null, '2026-11-29', VS).map(x => x.k).filter(k => /본문/.test(k)), A.ktTokens(team, null, '2026-11-29').map(x => x.k).filter(k => /본문/.test(k))],
     [['본문', '금요 본문', '2부 본문', 'LL 본문'], ['본문']]);
@@ -5543,4 +5543,12 @@ ${SRC}; return { LN_SRC, gsoParse, gsoNeed, gslPut, gslSave, gsoUrl, gsoNote, gs
 sc.eq('(1226-2) 물감 판은 다시 그려진 같은 줄(일정 id)을 매 장면 따라감 · 누름 처리는 그 따라갈 줄을 넘김',
   [/function ink\(e, x, y, c, a = \.2, d = T\.f, trk\)/.test(HTML), /if \(trk\) \{ const dx = r\.left - x, dy = r\.top - y;[^\n]*requestAnimationFrame\(step\)/.test(HTML), /const trackOf = b => \{ const v = b\.matches\('\.vrow\[data-visit\]'\) && b\.dataset\.visit; if \(v\) return \(\) => q\(`#panel \.vrow\[data-visit="\$\{esc\(v\)\}"\]`\)/.test(HTML), /ink\(b, x, y, hue\(b\), small\(r\) \? \.24 : \.15, small\(r\) \? T\.l : T\.f, trackOf\(b\)\)/.test(HTML)],
   [true, true, true, true]);
+// 1227-1 (HB 12/27) 카톡 글 화면 — 본문을 가져온 Monday 아이템으로 바로 가는 링크(서버 /verses 의 u). 옛 서버는 u 가 없어 보드 주소로 대신
+{ const U = 'https://example-church.monday.com/boards/6353654594/pulses/77', vs = A.ktVerses([{ d: '2026-11-29', k: 'sun', bu: [], n: 'a', v: 'Matt. 9:9-13', u: U }, { d: '2026-11-29', k: 'll', v: 'x', u: 'https://evil.example.com/x' }, { d: '2026-11-29', k: 'fri', v: 'y' }]);
+  sc.eq('(1227-1) 본문 목록은 Monday 주소만 받는다(아닌 것 · 없는 것은 빈 글) · 본문 찾기가 주소를 함께 돌려줌',
+    [vs.map(x => x.u), A.ktMonVerse(vs, { side: 'sun', svc: '2', date: '2026-11-29' }, '2026-11-29').u, A.ktMonVerse(vs, { side: 'sun', svc: 'LL', date: '2026-11-29' }, '2026-11-29').u],
+    [[U, '', ''], U, '']);
+  sc.eq('(1227-1) 판에 링크 칸(kt-vl)이 있고 다시 그릴 때(ktLive)도 함께 바뀜 · 아이템 주소가 없으면 계정 주소 + 보드 번호로',
+    [/id="kt-vl">\$\{ktVerseLinksHtml\(v0\)\}/.test(HTML), /vl\.innerHTML = ktVerseLinksHtml\(v0\)/.test(HTML), /const VERSE_BOARD = '6353654594'/.test(HTML), /v\.u \|\| \(org \? org \+ '\/boards\/' \+ VERSE_BOARD : ''\)/.test(HTML)],
+    [true, true, true, true]); }
 sc.done();
