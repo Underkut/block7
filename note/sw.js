@@ -1,0 +1,13 @@
+// 노트(note) — 늘 새것을 먼저 받고, 못 받으면(인터넷 없음) 저장해 둔 것으로 연다. 노트 글은 여기 두지 않는다(IndexedDB)
+const C = 'note-v1', B = 'note-bible-1', L = 'note-lib-1', FILES = ['./', 'index.html', 'manifest.json', 'icon-192.png', 'icon-180.png', 'icon-32.png'], LIB = ['https://www.gstatic.com/firebasejs/', 'https://cdn.jsdelivr.net/npm/', 'https://fonts.gstatic.com/', 'https://fonts.googleapis.com/'];
+self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
+self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('note-') && ![C, B, L].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return; const u = new URL(e.request.url), keep = n => r => { if (r && (r.ok || r.type === 'opaque')) { const cp = r.clone(); caches.open(n).then(c => c.put(u.origin === location.origin && u.search ? u.origin + u.pathname : e.request, cp)).catch(() => {}); } return r; };
+  // 주소에 판 번호가 있는 도구와 글꼴, 그리고 바뀌지 않는 성경 본문은 한 번 받은 것을 쓴다
+  if (LIB.some(x => e.request.url.startsWith(x))) { e.respondWith(caches.match(e.request).then(m => m || fetch(e.request).then(keep(L)))); return; }
+  if (u.origin !== location.origin) return;
+  if (/^\/bible\/krv\/\d\d\.json$/.test(u.pathname)) { e.respondWith(caches.match(e.request, {ignoreSearch:true}).then(m => m || fetch(e.request).then(keep(B)))); return; }
+  if (!u.pathname.includes('/note/')) return;
+  e.respondWith(fetch(e.request).then(keep(C)).catch(() => caches.match(e.request, {ignoreSearch:true}).then(m => m || (e.request.mode === 'navigate' ? caches.match('index.html') : Response.error()))));
+});

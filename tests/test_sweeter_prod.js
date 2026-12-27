@@ -265,6 +265,10 @@ console.log('\n시나리오 6 — 무엇을 올리는가');
   sc.eq('⭐ 빌드가 교역자 로테이션(rotation/)을 함께 담는다', /^cp -r rotation "\$OUT\/rotation"$/m.test(mk), true);
   sc.eq('로테이션을 고쳐도 Sweeter 배포가 돈다', pwf.includes("- 'rotation/**'"), true);
   sc.eq('올리기 전에 rotation/ 이 담겼는지 본다', pwf.includes('test -f build-sweeter/rotation/index.html'), true);
+  // 노트(sweeter.my/note/, 1227-N) — 같은 사정. 빠지면 다음 Sweeter 배포 때 사라진다.
+  sc.eq('⭐ 빌드가 노트(note/)를 함께 담는다', /^mkdir -p "\$OUT\/note" && cp note\/\*\.\* "\$OUT\/note\/"$/m.test(mk), true);
+  sc.eq('노트를 고쳐도 Sweeter 배포가 돈다', pwf.includes("- 'note/**'"), true);
+  sc.eq('올리기 전에 note/ 가 담겼는지 본다', pwf.includes('test -f build-sweeter/note/index.html'), true);
 
   // 배포 워크플로 — 열쇠가 없어도 빨개지지 않아야 한다
   const wf=fs.readFileSync(path.join(__dirname,'..','.github','workflows','deploy-sweeter.yml'),'utf8');
