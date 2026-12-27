@@ -141,6 +141,10 @@ console.log('\n⑦ 설교 본문 (B3b)');
   sc.eq('⑦ 결과: 그 주 안 · 본문이 있는 것 · 모르는 갈래(다른 나라) 뺌 · 날짜 차례 · 이름 60자 · 본문 300자(영어 그대로 — 한글은 앱이)',
     [out.sun, out.list.map(x => [x.d, x.k, x.v.slice(0, 20)]), out.list[1].n.length, out.list[1].v.length],
     ['2026-11-22', [['2026-11-18', 'wed', '[약1:12-27]'], ['2026-11-21', 'sp', 'xxxxxxxxxxxxxxxxxxxx'], ['2026-11-22', 'll', '2 Samuel 3:1-39 (who'], ['2026-11-22', 'sun', 'Matthew 9:14-17']], 60, 300]);
+  const U7 = 'https://example-church.monday.com/boards/6353654594/pulses/9';
+  const o7 = C.verseOut({ boards: [{ items_page: { items: [{ id: '9', name: '11/22 Sunday Morning', url: U7, column_values: [{ id: 'date4', text: '2026-11-22' }, { id: 'long_text', text: 'Matt. 9:9-13' }] },
+    { id: '8', name: '11/22 Lifeline', url: 'https://evil.example.com/x', column_values: [{ id: 'date4', text: '2026-11-22' }, { id: 'long_text', text: 'John 1:1' }] }] } }] }, { dateCol: 'date4', verseCol: 'long_text' }, '2026-11-22');
+  sc.eq('⑦ 본문 아이템 주소(u) — Monday 주소만 · 질문은 읽기 그대로(url 칸 하나 더)', [o7.list.map(x => x.u || '').sort(), /items \{ id name url column_values/.test(C.QUERIES.verses)], [['', U7].sort(), true]);
   sc.eq('⑦ 서버 /verses 는 열쇠가 없으면 /ads 와 같게 nokey · 보드 모양이 바뀌면 vshape 글', [/path === "\/ads" \|\| path === "\/verses"/.test(SRV), /vshape: "Monday 본문 보드 모양이 바뀌었습니다/.test(SRV)], [true, true]);
 }
 

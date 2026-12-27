@@ -36,7 +36,7 @@ const QUERIES = {
     + " column_values { id type text ... on LinkValue { url } }"
     + " updates(limit: 30) { id created_at text_body creator { name } replies { id created_at text_body creator { name } } } } } } }",
   // 설교 본문 (B3b) — 날짜 열이 그 부산 주(월 ~ 주일) 안인 아이템의 이름 · 날짜 · 본문 열만
-  verses: "query ($b: [ID!], $c: [String!], $r: [ItemsQueryRule!]) { boards(ids: $b) { items_page(limit: 50, query_params: { rules: $r }) { items { id name column_values(ids: $c) { id text } } } } }",
+  verses: "query ($b: [ID!], $c: [String!], $r: [ItemsQueryRule!]) { boards(ids: $b) { items_page(limit: 50, query_params: { rules: $r }) { items { id name url column_values(ids: $c) { id text } } } } }",
 };
 
 const squash = (t) => String(t == null ? "" : t).replace(/\s+/g, "");
@@ -197,7 +197,8 @@ function verseOut(data, p, sun) {
     const d = cv[p.dateCol].slice(0, 10), v = cv[p.verseCol].replace(/\r/g, "").trim();
     if (!/^\d{4}-\d{2}-\d{2}$/.test(d) || d < lo || d > sun || !v) continue;
     const kd = verseKind(it.name); if (!kd.k) continue;
-    out.push({ d, k: kd.k, bu: kd.bu, n: String(it.name || "").replace(/\s+/g, " ").trim().slice(0, VNAME_LEN), v: v.slice(0, VERSE_LEN) });
+    const u = MON_URL.test(String(it.url || "")) ? String(it.url).slice(0, 300) : "";   // 그 아이템의 Monday 주소(카톡 글 화면 'Monday에서 열기') — 없으면 칸을 두지 않는다
+    out.push(Object.assign({ d, k: kd.k, bu: kd.bu, n: String(it.name || "").replace(/\s+/g, " ").trim().slice(0, VNAME_LEN), v: v.slice(0, VERSE_LEN) }, u ? { u } : {}));
   }
   return { sun, list: out.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0)) };
 }

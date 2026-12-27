@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1226-2';
+const APP_VERSION = 'v. 26-1227-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -2782,7 +2782,7 @@ function ktFill(tpl, c) {
   let first = null; for (const mm of src.matchAll(re)) { const r = ktTok(mm[1], wk, c); if (r.x) { first = r.x; break; } }
   let drop = 0; const out = [], verse = [];
   const vput = (x, mv, hand) => { const label = hand ? '' : x ? (x.side === 'fri' ? (x.label || x.name || '금요') : ktSvcName(x) || '') : '2부';
-    if (!verse.some(y => y.label === label && y.hand === hand)) verse.push({ label, hand, ko: hand || (mv ? mv.ko : ''), raw: mv ? mv.raw : '', n: mv ? mv.n : '' }); };
+    if (!verse.some(y => y.label === label && y.hand === hand)) verse.push({ label, hand, ko: hand || (mv ? mv.ko : ''), raw: mv ? mv.raw : '', n: mv ? mv.n : '', u: mv ? mv.u : '' }); };
   for (const line of src.split('\n')) {
     let lx = null, empty = false; const toks = [...line.matchAll(re)].map(mm => ktTok(mm[1], wk, c));
     for (const r of toks) if (r.x) { lx = r.x; break; }
@@ -2921,13 +2921,13 @@ function ktMonVerse(list, x, sun) {
   else if (svc === 'LL') hit = L.find(v => v.k === 'll' && v.d === date);
   else hit = L.find(v => v.k === 'sun' && v.d === date && (v.bu || []).includes(svc)) || L.find(v => v.k === 'sun' && v.d === date && !(v.bu || []).length)
     || L.find(v => v.k === 'sp' && v.d === date);
-  return hit ? { ko: verseKo(hit.v), raw: hit.v, n: String(hit.n || '') } : null;
+  return hit ? { ko: verseKo(hit.v), raw: hit.v, n: String(hit.n || ''), u: hit.u || '' } : null;
 }
 // 서버 /verses 답 다듬기 — 모르는 갈래 · 틀린 날짜 버림, 글은 자름(이 기기 사본도 같은 꼴)
 const KT_VK = ['sun', 'll', 'fri', 'wed', 'tue', 'sp'];
 function ktVerses(list) {
   return (Array.isArray(list) ? list : []).slice(0, 50).filter(v => v && gsYmdOk(v.d) && KT_VK.includes(v.k) && typeof v.v === 'string' && v.v.trim())
-    .map(v => ({ d: v.d, k: v.k, bu: (Array.isArray(v.bu) ? v.bu : []).filter(b => typeof b === 'string' && /^[1-3]$/.test(b)), n: String(v.n || '').slice(0, 60), v: v.v.slice(0, 300) }));
+    .map(v => ({ d: v.d, k: v.k, bu: (Array.isArray(v.bu) ? v.bu : []).filter(b => typeof b === 'string' && /^[1-3]$/.test(b)), n: String(v.n || '').slice(0, 60), v: v.v.slice(0, 300), u: monLink(v.u) }));
 }
 // 본문 칸 아래 안내 — verse = 손으로 적은 본문을 **빼고** 채운 ktFill 의 verse(Monday 가 무엇을 줄지) · st = 읽기 상태('' 읽음 · busy · nokey · old · err) · hand = 본문 칸에 적었나
 function ktVerseNote(verse, st, hb, hand) {
