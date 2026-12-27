@@ -22,4 +22,5 @@ function bskSheet(r) {
 }
 Object.assign(ACT, { bibRe(e) { const b = +e.dataset.b; delete BIBE[b]; bibNeed(b); bibSeen(b); }, bskP() { closeSheet(); ACT.nkPaste(); } });
 // 처음 화면이 다 뜬 다음에, 하나씩
-function bibRest() { const l = BK.map((_, i) => i + 1).filter(b => !BT[b] && !BIBE[b]), b = l[0]; if (!b) return; if (navigator.onLine === false || navigator.connection && navigator.connection.saveData) return; bibNeed(b).then(ok => { if (ok) setTimeout(bibRest, 120); }); }
+function bibRest() { const l = BK.map((_, i) => i + 1).filter(b => !BT[b] && !BIBE[b]), b = l[0]; if (!b) return; if (navigator.onLine === false || navigator.connection && navigator.connection.saveData) return; bibNeed(b).then(ok => { if (ok && !document.hidden) setTimeout(bibRest, 120); }); }
+window.addEventListener('online', () => { Object.keys(BIBE).forEach(k => { delete BIBE[k]; }); setTimeout(bibRest, 1500); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && !Object.keys(BIBP).length) setTimeout(bibRest, 1500); });

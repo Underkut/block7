@@ -2922,7 +2922,8 @@ function bskSheet(r) {
 }
 Object.assign(ACT, { bibRe(e) { const b = +e.dataset.b; delete BIBE[b]; bibNeed(b); bibSeen(b); }, bskP() { closeSheet(); ACT.nkPaste(); } });
 // 처음 화면이 다 뜬 다음에, 하나씩
-function bibRest() { const l = BK.map((_, i) => i + 1).filter(b => !BT[b] && !BIBE[b]), b = l[0]; if (!b) return; if (navigator.onLine === false || navigator.connection && navigator.connection.saveData) return; bibNeed(b).then(ok => { if (ok) setTimeout(bibRest, 120); }); }
+function bibRest() { const l = BK.map((_, i) => i + 1).filter(b => !BT[b] && !BIBE[b]), b = l[0]; if (!b) return; if (navigator.onLine === false || navigator.connection && navigator.connection.saveData) return; bibNeed(b).then(ok => { if (ok && !document.hidden) setTimeout(bibRest, 120); }); }
+window.addEventListener('online', () => { Object.keys(BIBE).forEach(k => { delete BIBE[k]; }); setTimeout(bibRest, 1500); }); document.addEventListener('visibilitychange', () => { if (!document.hidden && !Object.keys(BIBP).length) setTimeout(bibRest, 1500); });
 /* ---------- 적어서 내보내는 글: 번호 묶음 · 빠른 메모 · 보낼 글 · 구역과 미정 ----------
    애플 메모를 보니(findings-apple-v1226-1.md) HB 가 날마다 쓰시는 것은 '강단에서 읽을 글'이 아니라 '밖으로 나갈 글과 시킬 일'이었다. 그 넷을 여기에 모은다
    번호 항목의 상태는 번호 줄의 q: '' 남음 · '1' 끝남 · 's' 보냄 · 'l' 나중에 · 'm' 다른 노트로 옮김. 상태를 바꾸는 것도 글을 고치는 것과 같이 push 를 지난다(되돌리기)
