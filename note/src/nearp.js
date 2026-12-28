@@ -3,7 +3,7 @@
    HB 12/29 01:48 "툴바 디자인과 레이아웃도 투박하고 모션, 애니메이션도 없이", "모두 한글 설명 다 빼줘", "접기펴기 버튼이 움직일 때 위치도 달라지고", "닫으면 항상 이전 메뉴가 나오도록"
    · 어느 방식이든(따라다니기, 상단 고정, 자동 숨김, 꺼내쓰기) 칸은 같은 것을 쓴다: tpHtml(k). 아이콘만 있고 이름은 aria-label 과 꾹 누르기(폰), 마우스를 올렸을 때(맥)에만
      m 모두 · s 서식 · f 글꼴 · c 글자색 · k 형광펜 · z 크기 · b 글머리 모양 · i 넣기
-   · 맨 오른쪽 단추 하나가 여닫는 일을 모두 한다. 점 셋(펼치기) → 위 꺾쇠(접기) → 안쪽 칸에서는 왼쪽 꺾쇠(앞 칸으로). 그 자리에서 그림만 돌아간다
+   · 맨 오른쪽 단추 하나가 여닫는 일을 모두 한다. 아래 꺾쇠(펼치기) → 위 꺾쇠(접기) → 안쪽 칸에서는 왼쪽 꺾쇠(앞 칸으로). 그 자리에서 그림만 돌아간다
    · 줄은 움직이지 않는다: 펼칠 때 줄(near.y)을 붙박아 두고 칸만 아래로, 자리가 모자라면 위로 자란다. 글을 가리면 글이 비킨다(near.sc). 접으면 글도 제자리로
    · 폰의 줄은 늘 같은 너비(양 끝 8px)다. 넓은 화면은 칸과 같은 너비
    · 내 색: 이 낱말에 늘 쓰는 색이 있을 때만 맨 앞에 물방울 하나. 여러 낱말을 고르면 개수
@@ -54,7 +54,7 @@ nearShow = () => {
 /* 아래에 더 있는가 */
 const nrMore = () => { const x = $('nrx'); if (x) $('near').classList.toggle('mo', !!nrk && !x.hidden && x.scrollHeight - x.scrollTop - x.clientHeight > 6); };
 /* 맨 오른쪽 단추의 모습 */
-function nrSt() { const st = !tpk || tpk === 'q' ? '' : tpF ? 'bk' : 'up', up = $('near').classList.contains('up') && nrk; document.querySelectorAll('#near .nrm,.fmt .mob').forEach(b => { b.dataset.st = st; b.classList.toggle('dn', st === 'up' && !!up); b.setAttribute('aria-expanded', String(!!st)); b.setAttribute('aria-label', st === 'bk' ? '앞 메뉴로' : st ? '접기' : '도구 모두 보기'); }); document.querySelectorAll('#near .nr1 [data-act="tpo"]:not(.nrm),.fmt [data-act="tpo"]:not(.mob)').forEach(b => b.setAttribute('aria-expanded', String(!!tpk && b.dataset.v === tpk))); }
+function nrSt() { const st = !tpk || tpk === 'q' ? '' : tpF ? 'bk' : 'up'; document.querySelectorAll('#near .nrm,.fmt .mob').forEach(b => { b.dataset.st = st; b.setAttribute('aria-expanded', String(!!st)); b.setAttribute('aria-label', st === 'bk' ? '앞 메뉴로' : st ? '접기' : '도구 모두 보기'); }); document.querySelectorAll('#near .nr1 [data-act="tpo"]:not(.nrm),.fmt [data-act="tpo"]:not(.mob)').forEach(b => b.setAttribute('aria-expanded', String(!!tpk && b.dataset.v === tpk))); }
 const nrHt = x => x.hidden ? 0 : x.getBoundingClientRect().height, nrStop = x => { if (x._a && x._a.cancel) x._a.cancel(); x._a = null; };
 function nrDraw(k, dir = 1) {
   const x = $('nrx'), e = $('near'); if (!x) return; const was = nrk, h0 = nrHt(x), sd0 = e.classList.contains('up'), hd = nrHd(k), H = e.querySelector('.nrl'); nrk = tpk = k;
