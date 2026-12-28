@@ -46,7 +46,7 @@ SH.ntq = o => [`새 노트를 어떻게 열까요`, `<div class="ntq"><button da
 // 노트북 nb 안에 빈 노트를 만들어 연다. 원어 사전 노트북이면 낱말 노트
 function ntMake(multi, nb) {
   const b = nb && nbX(nb), k = b && b.k === 'dic' ? 'dic' : 'etc', n = {id:noteId(), k, day:'', date:TODAY, nb:b ? b.id : null, up:TODAY + 'T23:59', title:'', en:'', ref:'', vs:[{n:'원본', ls:TPL[k]()}]}; if (k === 'dic') Object.assign(n, {tr:'', ko:'', or:'', lang:'', st:''});
-  if (S.sheet) closeSheet(); nbUse(n.nb); S.notes.push(n); renderSide(); if (multi) otNew(n.id); else openNote(n.id); const t = $('ttl'); if (t) setTimeout(() => t.focus({preventScroll:true}), TOUCH ? 0 : 60);
+  if (S.sheet) closeSheet(); nbUse(n.nb); S.notes.push(n); nnSet(n); renderSide(); if (multi) otNew(n.id); else openNote(n.id); const t = $('ttl'); if (t) setTimeout(() => t.focus({preventScroll:true}), TOUCH ? 0 : 60);
 }
 const ntAsk = nb => { if (S.edit) endEdit(); if (S.ntm === 'ask') sheet({k:'ntq', nb, no:0}); else ntMake(S.ntm === 'multi', nb); };
 Object.assign(ACT, {

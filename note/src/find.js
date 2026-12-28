@@ -46,7 +46,7 @@ const fPass = n => { const f = S.fl; return (!f.nb || (f.nb === '-' ? !nbOf(n) :
 function fRun(q) {
   const T = fParse(q), P = T.filter(x => !x.no), N = T.filter(x => x.no), col = S.fl.c, whole = sq(q.replace(/["“”]/g, '')), out = []; if (!T.length && !fOn()) return [];
   for (const n of S.notes) {
-    if (!fPass(n)) continue; const D = n.k === 'dic', ti = D ? [n.tr, n.ko, n.or, n.st].filter(Boolean).join(' ') : n.title || '', tg = tgOf(n), dc = code(n.date).replace('-', '') + n.date.replace(/-/g, ''); let sc = 0, ok = true; const need = [], hits = [];
+    if (!fPass(n)) continue; const D = n.k === 'dic', ti = D ? [n.tr, n.ko, n.or, n.st].filter(Boolean).join(' ') : n.title || nameOf(n), tg = tgOf(n), dc = code(n.date).replace('-', '') + n.date.replace(/-/g, ''); let sc = 0, ok = true; const need = [], hits = [];
     const I0 = n.vs.map(v => fIx(v.ls)), any = x => I0.some(ix => x.ex ? ix.e.some(e => fHit(x, e.t)) : x.k && !/^[ㄱ-ㅎ]+$/.test(x.k) ? ix.s.includes(x.k) || x.ak && ix.s.includes(sq(x.ak)) : ix.e.some(e => fHit(x, e.t)));
     if (N.some(x => x.tag ? tg.some(t => sq(t.n) === sq(x.tag)) : fHit(x, ti) || any(x))) continue;
     for (const x of P) { if (x.tag) { if (!tg.some(t => sq(t.n).startsWith(sq(x.tag)))) { ok = false; break; } sc += 40; continue; } let g = 0; if (fHit(x, ti)) g += 60; if (n.ref && fHit(x, n.ref)) g += 30; if (tg.some(t => fHit(x, t.n))) g += 40; if (x.day && x.day.length > 2 && dc.includes(x.day)) g += 50; const b = any(x); if (b) g += 5; if (!g) { ok = false; break; } sc += g; if (b) need.push(x); } if (!ok) continue;
