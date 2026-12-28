@@ -17,16 +17,14 @@ function cdAt(x, y) {
 }
 function cdX() { if (!cdg) return; const q = cdg; cdg = null; if (q.b) q.b.classList.remove('hov'); if (q.lp) q.lp.remove(); if (q.bd) q.bd.remove(); }
 document.addEventListener('pointerdown', e => {
-  if (cdg && cdg.id !== e.pointerId) { if (e.pointerType === 'touch') { const k = cdg.k; cdX(); if (k === 'b') tpX(); } return; } cdX(); const b = e.pointerType === 'touch' && cdHit(e.target); if (!b) return; const k = b.matches('.tcb,.hlb') ? 'b' : b.closest('.tpop,.nrx') ? 'p' : 'n', p = k === 'b' ? b.dataset.v : b.dataset.op[0]; cdT = Date.now(); cdV = k === 'b' ? p : ''; cdg = {id:e.pointerId, k, p, x:e.clientX, y:e.clientY, op:b.dataset.op, was:tpk === p, b:null}; if (k === 'b' && !cdg.was) { tpDraw(p); sync(); }
+  if (cdg && cdg.id !== e.pointerId) { if (e.pointerType === 'touch') { const k = cdg.k; cdX(); if (k === 'b') tpX(); } return; } cdX(); const b = e.pointerType === 'touch' && cdHit(e.target); if (!b) return; const k = b.matches('.tcb,.hlb') ? 'b' : b.closest('.tpop,.nrx') ? 'p' : 'n', p = k === 'b' ? b.dataset.v : b.dataset.op[0]; cdT = Date.now(); cdV = k === 'b' ? p : ''; cdg = {id:e.pointerId, k, p, x:e.clientX, y:e.clientY, op:b.dataset.op, was:tpk === p, b:null}; if (k === 'b' && !cdg.was) tpGo(p);
 });
 document.addEventListener('pointermove', e => {
-  if (!cdg || cdg.id !== e.pointerId) return; if (!cdg.mv) { if (Math.hypot(e.clientX - cdg.x, e.clientY - cdg.y) < 8 || cdHeld()) return; cdg.mv = 1; if (g && g.op) clearTimeout(g.t); if (cdg.k === 'n') cdBoard(); else if (cdg.k === 'b' && tpk !== cdg.p) { tpDraw(cdg.p); sync(); } } if (cdg.k !== 'n' && tpk !== cdg.p) { cdX(); return; } cdAt(e.clientX, e.clientY);
+  if (!cdg || cdg.id !== e.pointerId) return; if (!cdg.mv) { if (Math.hypot(e.clientX - cdg.x, e.clientY - cdg.y) < 8 || cdHeld()) return; cdg.mv = 1; if (g && g.op) clearTimeout(g.t); if (cdg.k === 'n') cdBoard(); else if (cdg.k === 'b' && tpk !== cdg.p) tpGo(cdg.p); } if (cdg.k !== 'n' && tpk !== cdg.p) { cdX(); return; } cdAt(e.clientX, e.clientY);
 });
 document.addEventListener('pointerup', e => {
   if (!cdg || cdg.id !== e.pointerId) return; const q = cdg, h = cdHeld(), op = q.mv ? q.b && q.b.dataset.op : q.k === 'b' ? '' : q.op; tbTap = cdT = Date.now(); cdX(); if (h) return;
-  if (op) { runOp(op); return; } if (q.k === 'b' && (q.mv || q.was)) tpX();
+  if (op) { runOp(op); return; } if (q.k === 'b' && (q.mv || q.was)) tpB();
 });
 document.addEventListener('pointercancel', e => { if (!cdg || cdg.id !== e.pointerId) return; const k = cdg.k; cdX(); if (k === 'b') tpX(); });
 pane.addEventListener('touchstart', e => { if (e.touches.length === 1 && e.cancelable && cdHit(e.target)) e.preventDefault(); }, {passive:false}); pane.addEventListener('contextmenu', e => { if (cdHit(e.target)) e.preventDefault(); });
-{ const f = ACT.tpo; ACT.tpo = e => { if (/^[ck]$/.test(e.dataset.v) && e.dataset.v === cdV && Date.now() - cdT < 700) { cdT = 0; return; } f(e); }; }   // 방금 손가락이 연 판을 뒤따라온 누름이 닫지 않게
-{ const f = tpHtml; tpHtml = k => { const h = f(k); return /^[ck]$/.test(k) && TOUCH && lay() === 'one' ? h.replace(/꾹 누르면 줄 전체에 칠해요|글자색 위에 겹쳐 칠할 수 있어요. 꾹 누르면 줄 전체예요/, '누른 채 끌어서 놓아도 돼요. 꾹 누르면 줄 전체예요') : h; }; }
