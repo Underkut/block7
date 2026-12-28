@@ -27,7 +27,7 @@ function dcHtml(html) {
   return [...d.body.childNodes].map(n => mk(n, 0, '')).join('');
 }
 // 글 파일(txt, md)은 앱의 줄로 읽은 것을 같은 종이에
-const dcTxt = ls => ls.map(l => l.x === 'hr' ? '<hr>' : `<p style="${l.h ? `font-weight:700;font-size:calc(var(--dz)*${[0, 24, 20, 17, 16, 15][l.h] || 16}px);` : ''}margin-left:calc(var(--dz)*${(l.lv || 0) * 24 + (l.b ? 20 : 0)}px)"${l.b ? ' class="b" data-g="•"' : ''}>${l.t ? runHtml(l.t, l.m) : '<br>'}</p>`).join('');
+const dcTxt = ls => ls.map(l => l.x === 'hr' ? '<hr>' : `<p style="${l.h ? `font-weight:700;font-size:calc(var(--dz)*${[0, 24, 20, 17, 16, 15][l.h] || 16}px);` : ''}margin-left:calc(var(--dz)*${(l.lv || 0) * 24 + (l.b ? 20 : 0)}px)"${l.b ? ' class="dcb" data-g="•"' : ''}>${l.t ? runHtml(l.t, l.m) : '<br>'}</p>`).join('');
 
 /* 보는 화면 */
 const DCE = !TOUCH && /\b(Chrome|Edg)\/\d/.test(navigator.userAgent || ''), dcCan = f => DCE && /google-apps\.(document|spreadsheet)$/.test(f && f.m || ''), dcEdU = f => `https://docs.google.com/${/spreadsheet/.test(f.m) ? 'spreadsheets' : 'document'}/d/${encodeURIComponent(f.id)}/edit`, dcZ = () => Math.max(.6, Math.min(2.4, +store.get('.dcz') || 1.09));
