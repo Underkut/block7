@@ -39,12 +39,13 @@ function apIn(x) {
 /* ----- 서버와 ----- */
 const apAsk = b => srv('apn', b), apOk = () => !TRY && p2('apn') && AC.heard && !!AC.uid && navigator.onLine !== false;
 async function apGet() { const ep = AC.ep, r = await apAsk({op:'get'}); if (AC.ep !== ep) throw {code:'x/out'}; AP.st = r; AP.on = r.mac ? 1 : 0; AP.er = ''; return r; }
-// 화면이 다른 일을 하는 중이면 기다린다. 계정에 닿은 것만 우체통에서 비운다
+// 화면이 다른 일을 하는 중이면 기다리고, 그래도 안 끝나면 이번은 그만둔다(다음 분에 다시). 뷰 모드에서는 절대 들이지 않는다. 계정에 닿은 것만 우체통에서 비운다
+const apFree = () => !S.view && (acFree() || !!(S.sheet && S.sheet.k === 'apn'));
 async function apTake(force) {
   if (AP.w || !apOk()) return 0; AP.w = 1; const ep = AC.ep; let n = 0; try {
     if (!AP.st || force || Date.now() - (AP.gt || 0) > 24e4) { AP.gt = Date.now(); await apGet(); } if (!AP.on || !AP.st.n) return 0;
     for (let k = 0; k < 60; k++) {
-      const r = await apAsk({op:'take'}); if (AC.ep !== ep) return n; if (!r.l.length) break; for (let i = 0; i < 200 && !acFree() && !(S.sheet && S.sheet.k === 'apn'); i++) { await new Promise(q => setTimeout(q, 900)); if (AC.ep !== ep) return n; } acCollect(true);
+      const r = await apAsk({op:'take'}); if (AC.ep !== ep) return n; if (!r.l.length) break; for (let i = 0; i < 200 && !apFree() && !(force && S.view); i++) { await new Promise(q => setTimeout(q, 900)); if (AC.ep !== ep) return n; } if (!apFree()) break; acCollect(true);
       const had = new Set(S.notes.map(x => x.id)), done = r.l.filter(x => { try { return apIn(x); } catch (_) { return 0; } }); if (!done.length) break; n += done.filter(x => !x.gone && !had.has('ap' + apH(x.id))).length; acCollect(true); save(); acPushSoon(0); const ids = done.map(x => 'n_ap' + apH(x.id)); let ok = 0; for (let i = 0; i < 120 && !ok; i++) { await new Promise(q => setTimeout(q, 300)); if (AC.ep !== ep) return n; const d = NE.dirty(); ok = !ids.some(j => d.includes(j) && !NE.bad[j]); if (!ok && i % 20 === 19) acPushSoon(0); } if (!ok) break;
       await apAsk({op:'ack', l:done.filter(x => !NE.bad['n_ap' + apH(x.id)]).map(x => [x.id, x.m])}); if (AC.ep !== ep) return n; AP.st.n = Math.max(0, AP.st.n - done.length); f2Draw(); apDraw(); if (!r.more || done.length < r.l.length) break;
     } } catch (e) { if (codeOf(e) !== 'x/out') AP.er = codeOf(e) === 'net' ? '인터넷 연결을 확인해 주세요' : '지금은 맞추지 못했어요. 잠시 뒤에 다시 해요'; } finally { if (AC.ep === ep) { AP.w = 0; apDraw(); } }
