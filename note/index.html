@@ -4045,9 +4045,12 @@ function ttFit() { if (!V) return; V.items.forEach(x => { if (x.l.x !== 'tb') re
 const ttOf = id => vr().ls.find(l => l.i === id && l.x === 'tb'), tcEl = () => { const e = TC && lineEl(TC.i); return e ? e.querySelector(`.tc[data-r="${TC.r}"][data-c="${TC.c}"]`) : null; }, tcIs = e => !!(TC && e && e.classList && e.classList.contains('tc') && ed.contains(e));
 function ttPut(id, f) { const ls = cl(vr().ls), l = ls.find(x => x.i === id); l.g = {...l.g, r:l.g.r.map(r => r.slice())}; f(l.g); vr().ls = ls; return l; }
 function tcOff0() { const e = tcEl(); if (e) { e.removeAttribute('contenteditable'); const q = e.closest('.l'); q.classList.remove('tca'); } TC = TR = null; }
-function tcOff() { if (!TC) return; const id = TC.i; tcOff0(); ttBar(); const e = lineEl(id); if (e) { e._h = ''; patch(); } }
+// 조합하던 글자가 아직 표에 안 적힌 채로 칸을 떠날 때: 떠나는 칸의 것을 먼저 적는다. tcD = 적지 않은 것이 있음
+let tcD = 0;
+function tcPut() { if (!TC || !tcD) return; tcD = 0; const e = tcEl(), l = ttOf(TC.i), o = l && l.g.r[TC.r] && l.g.r[TC.r][TC.c]; if (!e || !o) return; const [t, m0] = tcTM(e), m = lkEdge(o.t, o.m, t, m0); if (t === o.t && m === o.m) return; ttPut(TC.i, g => { g.r[TC.r][TC.c] = {...o, t, m}; }); stamp(); save(); dkSoon(); }
+function tcOff() { if (!TC) return; tcPut(); const id = TC.i; tcOff0(); ttBar(); const e = lineEl(id); if (e) { e._h = ''; patch(); } }
 // at: 0 맨 앞 · 없음 맨 끝 · 'all' 모두 · {x, y} 누른 자리 · 'keep' 브라우저가 놓게
-function tcGo(id, r, c, at) {
+function tcGo(id, r, c, at) { tcPut();
   const l = ttOf(id); if (!l || S.view) return; const was = S.edit; if (!was) { setEd(true); setBlind(true); } else nearHide(); r = Math.max(0, Math.min(l.g.r.length - 1, r)); c = Math.max(0, Math.min(l.g.r[0].length - 1, c)); if (S.im) imX(); if (TC) { const o = TC; tcOff0(); if (o.i !== id) ttBar(); }
   const i = vr().ls.indexOf(l); S.last = {a:[i, 0], z:[i, 0]}; TC = {i:id, r, c, a:0, z:0}; const e = tcEl(); if (!e) { TC = null; return; } e.setAttribute('contenteditable', 'true'); e.closest('.l').classList.add('tca'); e.focus({preventScroll:true}); if (at !== 'keep') { if (at && at.x !== undefined) tcAt(e, at); else { const n = l.g.r[r][c].t.length; tcSet(at === 'all' ? 0 : at === 0 ? 0 : n, at === 0 ? 0 : n); } } tcSee(); sync(); ttBar(); if (!was) setTimeout(() => { keepCaret(); ttBar(); ttRoom(); }, 330); else if (at !== 'keep') ttRoom();
 }
@@ -4067,7 +4070,7 @@ function tcRun(f, k) {
 // 화면이 이미 맞으니 표를 통째로 다시 그리지 않는다. 숫자 열의 정렬만 따라간다
 function tcSame() { const l = ttOf(TC.i), e = lineEl(TC.i); e._h = ttDraw(l); const N = ttNumC(l.g); e.querySelectorAll('.tt tr').forEach(tr => [...tr.children].forEach((td, j) => td.classList.toggle('nu', !!N[j]))); }
 let tcT = 0; function tcAfter() { stamp(); save(); sync(); keepCaret(); dkSoon(); ttBar(); }
-function tcRead() { const e = tcEl(); if (!e) return; const o = ttOf(TC.i).g.r[TC.r][TC.c]; let [t, m] = tcTM(e); const m1 = lkEdge(o.t, o.m, t, m), re = m1 !== m; m = m1; tcSel(); if (t === o.t && m === o.m) return; ttPut(TC.i, g => { g.r[TC.r][TC.c] = {...o, t, m}; }); if (re || e.querySelector(':not(span):not(br),span[style]')) { e.innerHTML = ttTxt({t, m}); tcSet(Math.min(TC.a, t.length), Math.min(TC.z, t.length)); } tcSame(); tcAfter(); }
+function tcRead() { const e = tcEl(); if (!e) return; tcD = 0; const o = ttOf(TC.i).g.r[TC.r][TC.c]; let [t, m] = tcTM(e); const m1 = lkEdge(o.t, o.m, t, m), re = m1 !== m; m = m1; tcSel(); if (t === o.t && m === o.m) return; ttPut(TC.i, g => { g.r[TC.r][TC.c] = {...o, t, m}; }); if (re || e.querySelector(':not(span):not(br),span[style]')) { e.innerHTML = ttTxt({t, m}); tcSet(Math.min(TC.a, t.length), Math.min(TC.z, t.length)); } tcSame(); tcAfter(); }
 function tcTM(e) { let t = '', m = ''; const w = document.createTreeWalker(e, 4); for (let n; (n = w.nextNode());) { const k = {c:0, z:0, b:0, i:0, n:0}; for (let q = n.parentNode; q && q !== e; q = q.parentNode) (q.className || '').split(' ').forEach(c => { if (/^c\d$/.test(c) && !k.c) k.c = +c[1]; else if (/^z\d+$/.test(c) && !k.z) k.z = +c.slice(1); else if (/^hl\d$/.test(c) && !hlOf(k)) hlTo(k, +c[2]); else if (/^f_\d+/.test(c) && !ffN(k)) ffTo(k, parseInt(c.slice(2), 10)); else if (/^u\d+$/.test(c) && !k.u) k.u = (MX[+c.slice(1)] || {}).u; else if (c === 'fb') k.b = 1; else if (c === 'fi') k.i = 1; else if (c === 'du') k.n |= 1; else if (c === 'ds') k.n |= 2; }); const x = n.data.replace(/\u00a0/g, ' ').replace(/\u200b/g, ''); t += x; m += rep(mx(k), x.length); } return [t, m]; }
 // 글을 넣는다(줄바꿈 · 붙여넣기): 고른 글이 있으면 그 자리에
 function tcIns(t, m) { typed(); const o = ttOf(TC.i).g.r[TC.r][TC.c], a = Math.min(TC.a, TC.z), z = Math.max(TC.a, TC.z), k = m === undefined ? rep(a && o.m[a - 1] || PL, t.length) : m, x = {...o, t:o.t.slice(0, a) + t + o.t.slice(z), m:o.m.slice(0, a) + k + o.m.slice(z)}; ttPut(TC.i, g => { g.r[TC.r][TC.c] = x; }); tcEl().innerHTML = ttTxt(x); tcSame(); tcSet(a + t.length); tcAfter(); }
@@ -4116,9 +4119,9 @@ ed.addEventListener('beforeinput', e => {
   if (/^deleteContentBackward|^deleteWordBackward/.test(t) && !TC.a && !TC.z) { e.preventDefault(); const g = ttOf(TC.i).g, W = g.r[0].length; if (g.r[TC.r][TC.c].t) return; if (g.r.every(r => r.every(c => !c.t.trim()))) { ttKill(TC.i); return; } if (g.r.length > 1 && !TC.c && g.r[TC.r].every(c => !c.t.trim())) { const r = TC.r; ttOp(TC.i, q => { q.r.splice(r, 1); }, {r:Math.max(0, r - 1), c:r ? W - 1 : 0}); return; } const n = TC.r * W + TC.c - 1; if (n >= 0) tcGo(TC.i, Math.floor(n / W), n % W); return; }
   typed();
 }, true);
-ed.addEventListener('compositionstart', e => { if (inTc(e)) { e.stopPropagation(); comp = true; if (TR) trX(); tcSel(); tbType(); typed(); } }, true);
+ed.addEventListener('compositionstart', e => { if (inTc(e)) { e.stopPropagation(); comp = true; tcD = 1; if (TR) trX(); tcSel(); tbType(); typed(); } }, true);
 ed.addEventListener('compositionend', e => { if (!inTc(e)) return; e.stopPropagation(); comp = false; setTimeout(() => { if (!TC) return; tcRead(); const d = tcP; tcP = 0; if (d) tcMove(d); }, 0); }, true);
-ed.addEventListener('input', e => { if (!inTc(e)) return; e.stopPropagation(); if (!comp) tcRead(); }, true);
+ed.addEventListener('input', e => { if (!inTc(e)) return; e.stopPropagation(); if (!comp) tcRead(); else tcD = 1; }, true);
 // 칸에 붙이기: 표는 그 칸부터 채우고(모자라면 줄과 열이 늘어난다), 글은 그대로
 ed.addEventListener('paste', e => {
   if (!inTc(e)) return; e.preventDefault(); e.stopPropagation(); const d = e.clipboardData; if (!d) return; const t = d.getData('text/plain'), h = d.getData('text/html'); tcSel(); const s = ttSegs(t, h), g = s && s.find(x => x.tb);
@@ -5202,7 +5205,8 @@ const PQ = {}; let picQ = [], picR = 0;
 const picSrc = (p, r) => { PIC[p] = r.st ? dwPic(r.st) : {u:URL.createObjectURL(r.b), w:r.w, h:r.h}; if (r.st) picNest(p, r.st); picShow(p); if (Object.keys(PICIN).some(k => PICIN[k].has(p)) && !S.view) { patch(); dkSoon(); } };
 const PICIN = {}, picNest = (p, st) => { const l = (st.im || []).map(m => m.p).filter(Boolean); if (l.length) PICIN[p] = new Set(l); }, picHas = p => Object.prototype.hasOwnProperty.call(PIC, p);
 const picIns = r => Promise.all(((r && r.st && r.st.im) || []).map(m => m.p && !picHas(m.p) ? picGet(m.p).then(q => { if (q && !picHas(m.p)) picSrc(m.p, q); }, () => {}) : 0));
-async function stShot(st) { const s = Math.max(st.vb[2], st.vb[3]) || 1; for (const px of [1600, 1100, 700]) { try { const c = dwCv({...st, z:1}, Math.min(2, px / s)); if (!c) return null; const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .82)); if (b && b.size < 3e5) return b; } catch (_) { return null; } } return null; }
+// 옛 판이 볼 그림: 30만 바이트 아래가 될 때까지 줄인다(z 를 낮춰야 dwCv 가 1배 아래로도 그린다). 그림 속 이미지 때문에 안 되면 획만이라도
+async function stShot(st) { const s = Math.max(st.vb[2], st.vb[3]) || 1; for (const v of [st, {...st, im:[]}]) for (const px of [1600, 1100, 700, 420]) { try { const c = dwCv({...v, z:.001}, Math.min(2, px / s)); if (!c) return null; const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', px > 700 ? .82 : .7)); if (b && b.size && b.size < 3e5) return b; } catch (_) { break; } } return null; }
 const zip = async (t, C) => new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new C('deflate-raw'))).arrayBuffer());
 const stPack = async st => { const t = JSON.stringify(st); if (window.CompressionStream) try { return {z:1, a:await zip(t, CompressionStream)}; } catch (_) {} return {z:0, a:new TextEncoder().encode(t)}; }, stOpen = async (z, a) => JSON.parse(new TextDecoder().decode(z ? await zip(a, DecompressionStream) : a));
 const SMAX = 6e5;

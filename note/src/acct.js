@@ -167,7 +167,8 @@ const PQ = {}; let picQ = [], picR = 0;
 const picSrc = (p, r) => { PIC[p] = r.st ? dwPic(r.st) : {u:URL.createObjectURL(r.b), w:r.w, h:r.h}; if (r.st) picNest(p, r.st); picShow(p); if (Object.keys(PICIN).some(k => PICIN[k].has(p)) && !S.view) { patch(); dkSoon(); } };
 const PICIN = {}, picNest = (p, st) => { const l = (st.im || []).map(m => m.p).filter(Boolean); if (l.length) PICIN[p] = new Set(l); }, picHas = p => Object.prototype.hasOwnProperty.call(PIC, p);
 const picIns = r => Promise.all(((r && r.st && r.st.im) || []).map(m => m.p && !picHas(m.p) ? picGet(m.p).then(q => { if (q && !picHas(m.p)) picSrc(m.p, q); }, () => {}) : 0));
-async function stShot(st) { const s = Math.max(st.vb[2], st.vb[3]) || 1; for (const px of [1600, 1100, 700]) { try { const c = dwCv({...st, z:1}, Math.min(2, px / s)); if (!c) return null; const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .82)); if (b && b.size < 3e5) return b; } catch (_) { return null; } } return null; }
+// 옛 판이 볼 그림: 30만 바이트 아래가 될 때까지 줄인다(z 를 낮춰야 dwCv 가 1배 아래로도 그린다). 그림 속 이미지 때문에 안 되면 획만이라도
+async function stShot(st) { const s = Math.max(st.vb[2], st.vb[3]) || 1; for (const v of [st, {...st, im:[]}]) for (const px of [1600, 1100, 700, 420]) { try { const c = dwCv({...v, z:.001}, Math.min(2, px / s)); if (!c) return null; const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', px > 700 ? .82 : .7)); if (b && b.size && b.size < 3e5) return b; } catch (_) { break; } } return null; }
 const zip = async (t, C) => new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new C('deflate-raw'))).arrayBuffer());
 const stPack = async st => { const t = JSON.stringify(st); if (window.CompressionStream) try { return {z:1, a:await zip(t, CompressionStream)}; } catch (_) {} return {z:0, a:new TextEncoder().encode(t)}; }, stOpen = async (z, a) => JSON.parse(new TextDecoder().decode(z ? await zip(a, DecompressionStream) : a));
 const SMAX = 6e5;
