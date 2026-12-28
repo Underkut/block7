@@ -85,8 +85,8 @@ function dvHtml(o) {
   else if (d.r === 'img') b = `<img class="fvi" src="${d.u}" alt="${esc(f.n)}">`; else { b = `<div class="plw">${fB(dvK(f.m, f.n))}<b>${esc(f.n)}</b>${d.sz ? `<span>${szS(d.sz)}</span>` : ''}<span>이 종류는 카드로 붙여 드라이브에서 열어요</span></div>`; }
   // 구글의 편집 화면을 그대로(크롬 갈래의 컴퓨터만). 보기로 돌아오면 고친 글을 새로 받는다
   const can = dcCan(f), edt = can && o.ed, bk = `<button class="ib" data-act="dvBk" aria-label="파일 목록으로">${I('back')}</button>`, out = can ? `<button class="ib" data-act="dvUrl" data-d="${esc(id)}" aria-label="원본을 새 창으로" ${tip('원본을 새 창으로')}>${I('out')}</button>` : `<button class="btn sec" data-act="dvUrl" data-d="${esc(id)}">원본 열기</button>`;
-  if (edt) return `<div class="dvw sh dce"><div class="aict">${bk}<span><b>${esc(f.n)}</b><small>구글에서 고치는 중. 로그인 화면이 나오면 오른쪽 단추로 새 창에서 여세요</small></span><button class="btn pri" data-act="dcEd">보기로</button>${out}</div><iframe class="dcf" src="${esc(dcEdU(f))}" title="구글 편집 화면" allow="clipboard-read; clipboard-write"></iframe></div>`;
-  return `<div class="dvw${d && !er ? d.r === 'tab' ? ' sh' : d.ls ? ' dc' : '' : ''}"><div class="aict">${bk}<span><b>${esc(f.n)}</b><small>${esc(dvDay(DR.mt[id]) || ' ')}</small></span>${d && d.ls && !er ? dcZbar() : ''}${can ? `<button class="btn sec" data-act="dcEd">편집</button>` : ''}${out}</div><div class="dvb">${b}</div>${dvFt(o)}</div>`;
+  if (edt) return `<div class="dvw asx dce"><div class="aict">${bk}<span><b>${esc(f.n)}</b><small>구글에서 고치는 중. 로그인 화면이 나오면 오른쪽 단추로 새 창에서 여세요</small></span><button class="btn pri" data-act="dcEd">보기로</button>${out}</div><iframe class="dcf" src="${esc(dcEdU(f))}" title="구글 편집 화면" allow="clipboard-read; clipboard-write"></iframe></div>`;
+  return `<div class="dvw${d && !er ? d.r === 'tab' ? ' asx' : d.ls ? ' adx' : '' : ''}"><div class="aict">${bk}<span><b>${esc(f.n)}</b><small>${esc(dvDay(DR.mt[id]) || ' ')}</small></span>${d && d.ls && !er ? dcZbar() : ''}${can ? `<button class="btn sec" data-act="dcEd">편집</button>` : ''}${out}</div><div class="dvb">${b}</div>${dvFt(o)}</div>`;
 }
 // 맨 아래 줄: 고른 것만 바뀔 때는 이것만 다시 그린다
 function dvFt(o, live) {
