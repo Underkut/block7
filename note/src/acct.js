@@ -39,7 +39,7 @@ function acKeepNow() {
 function acEm(now) { if (TRY) return; if (!now) { if (!PDS.size && AC.em) { AC.em = 0; lsSet(LS_E, null); } return; } const o = {uid:AC.uid, r:{}}; let n = 0; [...PDS].forEach(id => { if (NE.docs[id]) { o.r[id] = {rec:NE.rec(id), last:LASTR[id] || null}; n++; } }); if (n) { AC.em = 1; lsSet(LS_E, JSON.stringify(o)); } }
 
 /* ----- 화면 ↔ 저장 모습 ----- */
-const PREF = 'nbs sets kss kinds kn bent core auto cpm lays km tags fsv pl vn vx ffo ffp hl zp tdays aio aik aiq sort'.split(' '), DEVK = 'nb id v tab theme fold ol tb look wm side rail rf cards aiw aiu yo fre tgf qo sw1 vim cw lb off hide fl fsc qf tgs fso ypos side0'.split(' ');
+const PREF = 'nbs sets kss kinds kn bent core auto cpm lays km tags fsv pl vn vx ffo ffp hl zp tdays aio aik aiq sort nbu ntm vov'.split(' '), DEVK = 'nb id v tab theme fold ol tb look wm side rail rf cards aiw aiu yo fre tgf qo sw1 vim cw lb off hide fl fsc qf tgs fso ypos side0 ot tk dw'.split(' ');
 const jc = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x)), oneId = vs => { const h = new Set(); vs.forEach((v, k) => { if (!v.i || h.has(v.i)) v.i = k || h.has('v0') ? NC.newId('v') : 'v0'; h.add(v.i); }); };
 const packNt = n => { oneId(n.vs); const {gh, tr, ...o} = n; return {...o, vs:n.vs.map(v => ({...v, ls:packLs(v.ls)}))}; }, openNt = d => { const {tr, ...o} = d; return {...o, vs:(o.vs && o.vs.length ? o.vs : [{i:'v0', n:'원본', ls:[ln('')]}]).map(v => ({...v, ls:v.ls && v.ls.length ? unpackLs(v.ls) : [ln('')]}))}; };
 const prefDoc = () => { const d = {}; PREF.forEach(k => { if (S[k] !== undefined) d[k] = jc(S[k]); }); d.lex = jc(LEX); return {id:'x_prefs', d}; }, chatDoc = c => ({id:'a_' + c.id, d:{...c, m:c.m.map(m => ({...m, ls:packLs(m.ls)}))}});
@@ -96,10 +96,10 @@ function acFix() {
 
 /* ----- 계정 ----- */
 const codeOf = e => String((e && e.code) || (e && e.message) || ''), stOf = e => /permission/.test(codeOf(e)) ? 'rules' : /unavailable|network|offline|deadline/.test(codeOf(e)) || navigator.onLine === false ? 'off' : 'err';
-const dataRef = () => AC.fb.db.collection('users').doc(AC.uid).collection('data'), docSnap = x => { let doc; try { doc = JSON.parse(x.j); } catch (_) { doc = null; } return {rev:+x.rev || 0, doc, w:x.w || '', ws:Array.isArray(x.ws) ? x.ws : []}; };
+const dataRef = () => AC.fb.db.collection('users').doc(AC.uid).collection('data'), docSnap = x => { let doc; try { doc = JSON.parse(NC.unwrap(x)); } catch (_) { doc = null; } return {rev:+x.rev || 0, doc, w:x.w || '', ws:Array.isArray(x.ws) ? x.ws : []}; };
 function acTx(id, f) {
   if (!AC.fb || !AC.fb.auth.currentUser || AC.fb.auth.currentUser.uid !== AC.uid) return Promise.reject({code:'unavailable'}); const {db, fv} = AC.fb, root = dataRef(), ref = root.doc('note_' + id);
-  return db.runTransaction(async t => { const s = await t.get(ref), r = f(s.exists ? docSnap(s.data()) : null); if (r.write) { t.set(ref, {v:NC.V, rev:r.rev, del:!!r.doc.del, j:r.j, w:r.w, ws:r.ws, dev:DEV0, nAt:fv.serverTimestamp()}); if (r.hist) { const j = JSON.stringify(r.hist); if (NC.bytes(j) < NC.J_MAX) t.set(root.doc(`note_h_${id.slice(2)}_${Date.now()}`), {nH:id, j, dev:DEV0, hAt:fv.serverTimestamp()}); } } return {rev:r.rev, doc:r.doc}; });
+  return db.runTransaction(async t => { const s = await t.get(ref), r = f(s.exists ? docSnap(s.data()) : null); if (r.write) { t.set(ref, {v:NC.V, rev:r.rev, del:!!r.doc.del, ...NC.wrap(r.j), w:r.w, ws:r.ws, dev:DEV0, nAt:fv.serverTimestamp()}); if (r.hist) { const j = JSON.stringify(r.hist); if (NC.bytes(j) < NC.J_MAX) t.set(root.doc(`note_h_${id.slice(2)}_${Date.now()}`), {nH:id, j, dev:DEV0, hAt:fv.serverTimestamp()}); } } return {rev:r.rev, doc:r.doc}; });
 }
 function acSt(st, why) { SVS.set(st); AC.why = why || ''; acPaint(); }
 let puT = 0, puAt = 0, puBack = 0;
@@ -162,20 +162,31 @@ async function sameUser() { await fbLoad(); let d = firebase.apps.find(a => a.na
 
 /* ----- 그림 ----- 기기에 먼저, 계정에는 뒤에서. 다른 기기의 그림은 보일 때 하나씩 받아 온다 */
 const PQ = {}; let picQ = [], picR = 0;
-const picSrc = (p, r) => { PIC[p] = {u:URL.createObjectURL(r.b), w:r.w, h:r.h}; picShow(p); };
-async function picKeep(id, v) { if (TRY) return; const r = {...v, up:0}; AC.picN++; SVS.edit(); acPaint(); const sn = SVS.n; try { await NDB.put('pic', AC.uid + '|' + id, r); SVS.here(sn); } catch (_) { (AC.mem = AC.mem || {})[id] = r; SVS.fail(); } acPaint(); acPushSoon(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
+/* 손그림은 획(st)이 원본이고, 흰 바탕의 그림(b)을 함께 둔다: 옛 판과 획을 못 푸는 기기에서는 그림으로 보인다. 계정에는 획을 눌러 담아(deflate) s 로, 한 문서에 넘치면 note_p_이름_k 로 나눠 둔다
+   그림 속의 이미지(st.im)는 저마다 제 문서가 있다. 그것까지 온 다음에 보인다 */
+const picSrc = (p, r) => { PIC[p] = r.st ? dwPic(r.st) : {u:URL.createObjectURL(r.b), w:r.w, h:r.h}; if (r.st) picNest(p, r.st); picShow(p); if (Object.keys(PICIN).some(k => PICIN[k].has(p)) && !S.view) { patch(); dkSoon(); } };
+const PICIN = {}, picNest = (p, st) => { const l = (st.im || []).map(m => m.p).filter(Boolean); if (l.length) PICIN[p] = new Set(l); }, picHas = p => Object.prototype.hasOwnProperty.call(PIC, p);
+const picIns = r => Promise.all(((r && r.st && r.st.im) || []).map(m => m.p && !picHas(m.p) ? picGet(m.p).then(q => { if (q && !picHas(m.p)) picSrc(m.p, q); }, () => {}) : 0));
+async function stShot(st) { const s = Math.max(st.vb[2], st.vb[3]) || 1; for (const px of [1600, 1100, 700]) { try { const c = dwCv({...st, z:1}, Math.min(2, px / s)); if (!c) return null; const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .82)); if (b && b.size < 3e5) return b; } catch (_) { return null; } } return null; }
+const zip = async (t, C) => new Uint8Array(await new Response(new Blob([t]).stream().pipeThrough(new C('deflate-raw'))).arrayBuffer());
+const stPack = async st => { const t = JSON.stringify(st); if (window.CompressionStream) try { return {z:1, a:await zip(t, CompressionStream)}; } catch (_) {} return {z:0, a:new TextEncoder().encode(t)}; }, stOpen = async (z, a) => JSON.parse(new TextDecoder().decode(z ? await zip(a, DecompressionStream) : a));
+const SMAX = 6e5;
+async function picKeep(id, v) { if (TRY) return; if (v.st) { picNest(id, v.st); AC.picN++; const b = await stShot(v.st); AC.picN--; v = {...v, b:b || new Blob([new Uint8Array(0)], {type:'image/jpeg'})}; } const r = {...v, up:0}; AC.picN++; SVS.edit(); acPaint(); const sn = SVS.n; try { await NDB.put('pic', AC.uid + '|' + id, r); SVS.here(sn); } catch (_) { (AC.mem = AC.mem || {})[id] = r; SVS.fail(); } acPaint(); acPushSoon(); if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }
 const picWait = uid => NDB.run('pic', 'readonly', (t, r) => { const o = [], q = t.objectStore('pic').openCursor(IDBKeyRange.bound(uid + '|', uid + '|\uffff')); q.onsuccess = () => { const c = q.result; if (!c) { r(o); return; } if (c.value && c.value.up === 0) o.push(c.key.slice(uid.length + 1)); c.continue(); }; });
 async function picCount() { try { AC.picN = (await picWait(AC.uid)).length; } catch (_) {} }
 async function picUp() {
-  if (!AC.picN) return; const uid = AC.uid, mem = AC.mem || {}; let ids = Object.keys(mem); try { ids = [...new Set([...ids, ...await picWait(uid)])]; } catch (_) {} for (const id of ids) { const r = mem[id] || await NDB.get('pic', uid + '|' + id); if (AC.uid !== uid) return; if (r) { const b = AC.fb.blob.fromUint8Array(new Uint8Array(await r.b.arrayBuffer())); await dataRef().doc('note_p_' + id).set({b, w:r.w, h:r.h, ty:r.b.type || 'image/jpeg', dev:DEV0}); delete mem[id]; await NDB.put('pic', uid + '|' + id, {b:r.b, w:r.w, h:r.h, up:1}).catch(() => {}); } } AC.picN = 0;
+  if (!AC.picN) return; const uid = AC.uid, mem = AC.mem || {}; let ids = Object.keys(mem); try { ids = [...new Set([...ids, ...await picWait(uid)])]; } catch (_) {} for (const id of ids) { const r = mem[id] || await NDB.get('pic', uid + '|' + id); if (AC.uid !== uid) return; if (r) { const bl = a => AC.fb.blob.fromUint8Array(a), b = bl(new Uint8Array(await r.b.arrayBuffer())), o = {b, w:r.w, h:r.h, ty:r.b.type || 'image/jpeg', dev:DEV0};
+      if (r.st) { const {z, a} = await stPack(r.st); Object.assign(o, {z, sn:Math.ceil(a.length / SMAX)}); for (let k = 1; k < o.sn; k++) await dataRef().doc(`note_p_${id}_${k}`).set({s:bl(a.slice(k * SMAX, (k + 1) * SMAX)), dev:DEV0}); o.s = bl(a.slice(0, SMAX)); }
+      await dataRef().doc('note_p_' + id).set(o); delete mem[id]; await NDB.put('pic', uid + '|' + id, {b:r.b, w:r.w, h:r.h, ...(r.st ? {st:r.st} : {}), up:1}).catch(() => {}); } } AC.picN = 0;
 }
 function picWant(p) { if (!acOn || TRY || typeof p !== 'string' || !/^p[\w-]{4,40}$/.test(p) || PQ[p]) return; PQ[p] = 1; picQ.push(p); picGo(); }
-function picGo() { while (picR < 3 && picQ.length && AC.ready) { const p = picQ.shift(); picR++; picGet(p).then(r => { if (r) { picSrc(p, r); delete PQ[p]; } else PQ[p] = 2; picSay(p); }, () => { PQ[p] = 3; picSay(p); }).then(() => { picR--; picGo(); }); } }
-async function picGet(p) { const uid = AC.uid; try { const r = await NDB.get('pic', uid + '|' + p); if (r && r.b) return r; } catch (_) {} if (AC.mem && AC.mem[p]) return AC.mem[p]; if (!AC.fb || !AC.fb.auth.currentUser) throw 0; const s = await dataRef().doc('note_p_' + p).get(); if (!s.exists) return null; const x = s.data(), r = {b:new Blob([x.b.toUint8Array()], {type:x.ty || 'image/jpeg'}), w:x.w, h:x.h, up:1}; NDB.put('pic', uid + '|' + p, r).catch(() => {}); return r; }
+function picGo() { while (picR < 3 && picQ.length && AC.ready) { const p = picQ.shift(); picR++; picGet(p).then(async r => { await picIns(r); if (r) { picSrc(p, r); delete PQ[p]; } else PQ[p] = 2; picSay(p); }, () => { PQ[p] = 3; picSay(p); }).then(() => { picR--; picGo(); }); } }
+async function picGet(p) { const uid = AC.uid; try { const r = await NDB.get('pic', uid + '|' + p); if (r && r.b) return r; } catch (_) {} if (AC.mem && AC.mem[p]) return AC.mem[p]; if (!AC.fb || !AC.fb.auth.currentUser) throw 0; const s = await dataRef().doc('note_p_' + p).get(); if (!s.exists) return null; const x = s.data(), r = {b:new Blob([x.b.toUint8Array()], {type:x.ty || 'image/jpeg'}), w:x.w, h:x.h, up:1};
+  if (x.s) { const l = [x.s.toUint8Array()]; for (let k = 1; k < x.sn; k++) { const q = await dataRef().doc(`note_p_${p}_${k}`).get(); if (!q.exists) return null; l.push(q.data().s.toUint8Array()); } const a = new Uint8Array(l.reduce((n, v) => n + v.length, 0)); let at = 0; l.forEach(v => { a.set(v, at); at += v.length; }); try { r.st = await stOpen(x.z, a); } catch (_) { return r; } } NDB.put('pic', uid + '|' + p, r).catch(() => {}); return r; }
 const picMiss = () => { Object.keys(PQ).forEach(p => { if (PQ[p] > 1) { delete PQ[p]; picWant(p); } }); };   // 이어지면 못 받은 것을 다시
 const picWhy = p => PQ[p] === 2 ? '다른 기기에서 올라오는 중인 그림이에요' : PQ[p] === 3 ? '인터넷에 이어지면 보이는 그림이에요' : '그림을 불러오는 중이에요', picSay = p => { document.querySelectorAll(`[data-pw="${p}"]`).forEach(e => { e.textContent = picWhy(p); }); };
 // 그림이 오면 기다리던 자리만 바꾼다. 글과 커서는 그대로
-function picShow(p) { const l = [...document.querySelectorAll(`[data-pw="${p}"]`)]; if (!l.length) return; if (l.some(e => ed.contains(e)) && !S.view) patch(); l.forEach(e => { if (!e.isConnected) return; const im = e.previousElementSibling; if (im && im.classList.contains('pi')) { im.querySelector('img').src = PIC[p].u; im.hidden = false; e.remove(); } else { const i = new Image(); i.src = PIC[p].u; i.alt = ''; i.draggable = false; e.replaceWith(i); } }); }
+function picShow(p) { const l = [...document.querySelectorAll(`[data-pw="${p}"]`)]; if (!l.length) return; if (l.some(e => ed.contains(e)) && !S.view) patch(); l.forEach(e => { if (!e.isConnected) return; const im = e.previousElementSibling; if (im && im.classList.contains('pi') && im.querySelector('img')) { im.querySelector('img').src = PIC[p].u; im.hidden = false; e.remove(); } else { const i = new Image(); i.src = PIC[p].u; i.alt = ''; i.draggable = false; e.replaceWith(i); } }); }
 // 오프라인에 둔 노트와 노트북은 그림까지 미리 받아 둔다
 function offKeep() { if (TRY || !AC.ready) return; S.notes.forEach(n => { if (offOf(n)) n.vs.forEach(v => v.ls.forEach(l => { if (l.x === 'img' && l.g && l.g.p) void PIC[l.g.p]; })); }); }
 
@@ -217,7 +228,11 @@ window.addEventListener('hashchange', () => { if (AC.ready && /^#n\//.test(locat
 /* ----- 시작 ----- 전에 로그인한 기기는 인터넷을 기다리지 않고 바로 연다 */
 S.trash = []; S.ais = S.ais || []; S.yt = S.yt || {}; if (S.wm) { AC.wm0 = S.wm; S.wm = null; dk(); fit(); }
 (async () => {
-  if ('serviceWorker' in navigator && !TRY && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator && !TRY && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').then(r => {
+    // 며칠씩 켜 두는 홈 화면 앱: 돌아올 때 새 판이 있는지 묻고, 받아지면 다음에 화면을 떠날 때 조용히 새로 연다. 쓰는 중, 뷰 모드, 창이 떠 있을 때, 못 올린 글이 있을 때는 기다린다
+    let had = !!navigator.serviceWorker.controller, nv = 0, at = Date.now(); navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) nv = 1; had = true; });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (!nv && Date.now() - at > 18e5) { at = Date.now(); r.update().catch(() => {}); } } else if (nv && !S.edit && !S.view && !S.sheet && !YP.on && AC.ready && !NE.dirty().length && !PDS.size) location.reload(); });
+  }).catch(() => {});
   if (TRY) { UIX.x_prefs = PREF0; NE.docs.x_prefs = PREF0; NE.base.x_prefs = {rev:0, doc:PREF0}; SVS.set('ok'); render(); setTimeout(bibRest, 1500); return; }
   let u = null; try { u = JSON.parse(lsGet(LS_U) || 'null'); } catch (_) {} if (u && u.uid) { AC.email = u.email || ''; await openStore(u.uid); if (S.qo && TOUCH || location.hash === '#q') quick(1); } else showGate(); fbTry(); setTimeout(bibRest, 4000);
 })();

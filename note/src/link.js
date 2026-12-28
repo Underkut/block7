@@ -7,14 +7,10 @@ const lkName = u => { if (u.startsWith('note:')) { const n = noteOf(u); return n
 // 커서가 닿은 링크의 처음과 끝
 function lkAt(p) { const l = L()[p[0]]; if (!l || !l.m) return null; const g = k => (l.m[k] && un(l.m[k]).u) || '', u = g(p[1]) || g(p[1] - 1); if (!u) return null; let a = g(p[1]) === u ? p[1] : p[1] - 1, z = a + 1; while (a > 0 && g(a - 1) === u) a--; while (z < l.t.length && g(z) === u) z++; return {i:p[0], id:l.i, a, z, u}; }
 let lkT = null, lkNo = '';
-function lkX() { if (lkT) { lkT = null; $('lkb').hidden = true; } }
-function lkShow(k) {
-  const e = $('lkb'), P = pane.getBoundingClientRect(), le = ed.children[k.i], n = k.u.startsWith('note:'), dead = n && !noteOf(k.u); if (!le) return; lkT = k;
-  e.innerHTML = `<button class="lkn${dead ? ' dead' : ''}" data-act="lkGo">${I(n ? 'memo' : 'lnk', 's')}<span>${esc(lkName(k.u))}</span></button><i class="dv"></i>${dead ? '' : `<button data-act="lkGo">${ytId(k.u) && L().some(l => l.x === 'ai' && l.g.v === ytId(k.u).v) ? '재생' : '열기'}</button>`}<button data-act="lkIn">고치기</button><button data-act="lkOff">풀기</button>`; e.hidden = false;
-  let q = null; try { const R = document.createRange(); R.setStart(...at(le, k.a)); R.setEnd(...at(le, k.z)); q = R.getClientRects ? R.getClientRects()[0] : null; } catch (_) {} q = q || le.getBoundingClientRect(); const w = e.offsetWidth || 280, h = e.offsetHeight || 48; let y = q.bottom - P.top + 8; if (y + h > (P.height || 800) - 8) y = q.top - P.top - h - 8; e.style.left = Math.max(8, Math.min((P.width || 400) - w - 8, q.left - P.left)) + 'px'; e.style.top = Math.max(8, y) + 'px';
-}
+function lkX() { if (lkT) { lkT = null; $('lkb').hidden = true; } lkGap(null); }
+function lkShow(k) { if (!ed.children[k.i]) return; lkT = k; lkDraw(); }   // 그리기와 자리는 lkc.js
 // 쓰는 중에 커서가 링크에 들어가면 띠가 뜨고 나가면 사라진다. 따라다니는 도구가 켜져 있으면 그 띠에 링크 단추가 대신 있다
-function lkSync() { if (!S.edit) return; const s = sel(), k = flat(s) && !S.sheet && !comp && S.tb !== 'near' ? lkAt(s.a) : null, id = k ? k.id + k.a : ''; if (!k) { lkNo = ''; lkX(); return; } if (id === lkNo) return; if (!lkT || lkT.id + lkT.a !== id || lkT.z !== k.z) lkShow(k); }
+function lkSync() { if (!S.edit) return; const s = sel(), k = flat(s) && !S.sheet && !comp && S.tb !== 'near' ? lkAt(s.a) : null, id = k ? k.id + k.a : ''; if (!k) { lkNo = ''; lkX(); return; } if (id === lkNo) return; if (lkT && !lkT.c && lkT.id + lkT.a === id && lkT.z === k.z) { lkPos(); return; } if (!lkT || lkT.id + lkT.a !== id || lkT.z !== k.z) lkShow(k); }
 function lkOpen(u) { lkX(); if (ytLink(u)) return; if (u.startsWith('note:')) { const n = noteOf(u); if (!n) { toast('지워진 노트예요'); return; } openNote(n.id); return; } if (/^(mailto|tel):/i.test(u)) { location.href = u; return; } window.open(u, '_blank', 'noopener,noreferrer'); }
 let lkCp = '';   // 이 앱에서 마지막으로 복사한 노트 링크
 const lkPut = (r, u) => { push(S.last || undefined); vr().ls = opMark(L(), r, x => { x.u = u; }); patch(); };
@@ -24,7 +20,7 @@ function lkIn() {
   if (!t && navigator.permissions && navigator.clipboard && navigator.clipboard.readText) navigator.permissions.query({name:'clipboard-read'}).then(p => p.state === 'granted' && navigator.clipboard.readText().then(x => { const u = lkOk(x); if (u && S.sheet === o && !o.q) { o.cp = u; drawSheet(); const f = $('lkq'); if (f) f.focus(); } })).catch(() => {});
 }
 function lkSet(u) {
-  const o = S.sheet; if (!o || !u) return; const S0 = S.back; closeSheet(); if (o.r.length) { lkPut(o.r, u); if (S.edit && S0) setSel(S0.a, S0.z); after(); }
+  const o = S.sheet; if (!o || !u) return; const S0 = S.back; closeSheet(); if (o.r.length) { const c = o.u && o.u !== u && L()[o.r[0][0]] ? lkWh({id:L()[o.r[0][0]].i, u:o.u}).ci : -1; lkPut(o.r, u); if (c >= 0 && lkIs(L()[c])) { vr().ls = L().map((l, i) => i !== c ? l : {...l, g:{...l.g, u, q:(lkSite(u) || {}).n || ''}}).filter((l, i) => i !== c || lkSite(u)); patch(); } if (S.edit && S0) setSel(S0.a, S0.z); after(); }
   else { const t = lkName(u), p = o.at; push(); vr().ls = insText(L(), p, t, mk(0, 0, 0, 0, u)); patch(); setSel([p[0], p[1] + t.length]); after(); } lkNo = ''; toast('링크를 넣었어요');
 }
 const lkHits = q => { const f = finder(q), l = S.notes.filter(n => n.id !== S.id && (n.title || '').trim() && (!q.trim() || f && f(n.title))); return l.sort((a, b) => a.date < b.date ? 1 : -1).slice(0, 8); };
@@ -32,7 +28,7 @@ const lkList = o => { const u = lkOk(o.q), h = lkHits(o.q), web = u && !u.starts
 SH.lk = o => { const w = o.r.length ? o.r.map(([i, a, z]) => L()[i].t.slice(a, z)).join(' ') : ''; return [w ? `‘${w.length > 16 ? w.slice(0, 15) + '…' : w}’에 링크` : '링크', `<div class="lkf"><input class="fld" id="lkq" placeholder="주소나 노트 제목" value="${esc(o.q)}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="주소나 노트 제목"><button class="btn sec" data-act="lkPaste">붙이기</button></div><div id="lkr">${lkList(o)}</div>`, o.u ? '<button class="btn sec" data-act="lkOff">링크 풀기</button>' : '']; };
 Object.assign(ACT, {
   lkIn() { lkIn(); }, lkGo() { if (lkT) lkOpen(lkT.u); }, lkPick(e) { lkSet(e.dataset.u); },
-  lkOff() { const o = S.sheet && S.sheet.k === 'lk' ? S.sheet : null, r = o ? o.r : lkT ? [[lkT.i, lkT.a, lkT.z]] : null, s = S.edit ? o ? S.back : sel() : null; if (o) closeSheet(); lkX(); if (!r) return; push(s || undefined); vr().ls = opMark(L(), r, x => { delete x.u; }); patch(); if (s) setSel(s.a, s.z); after(); },
+  lkOff() { const o = S.sheet && S.sheet.k === 'lk' ? S.sheet : null, r = o ? o.r : lkT ? [[lkT.i, lkT.a, lkT.z]] : null, s = S.edit ? o ? S.back : sel() : null; if (o) closeSheet(); const U = o ? o.u : lkT && lkT.u, cw = r && U && L()[r[0][0]] ? lkWh({id:L()[r[0][0]].i, u:U}).ci : -1; lkX(); if (!r) return; push(s || undefined); vr().ls = opMark(L(), r, x => { delete x.u; }).filter((l, i) => i !== cw || !lkIs(l)); patch(); if (s) setSel(s.a, s.z); after(); },
   lkPaste() { const g = x => { const o = S.sheet; if (!o || o.k !== 'lk') return; const u = lkOk(x); if (u) { lkSet(u); return; } o.q = x.trim().slice(0, 200); drawSheet(); }; if (navigator.clipboard && navigator.clipboard.readText) navigator.clipboard.readText().then(g, () => { const f = $('lkq'); if (f) f.focus(); toast('칸을 길게 눌러 붙여 주세요'); }); else { const f = $('lkq'); if (f) f.focus(); toast('칸을 길게 눌러 붙여 주세요'); } },
   lkCopy() { const n = nt(), u = 'note:' + n.id; lkCp = u; copyRaw(noteHref(u), `<a href="${noteHref(u)}">${esc(n.title || '노트')}</a>`, '이 노트의 링크를 복사했어요'); }
 });
@@ -44,4 +40,4 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && lkT) { lkNo = lkT.id + lkT.a; lkX(); }
 });
 // 링크를 누름: 쓰는 중이 아니면 편집을 시작하지 않고 띠를 띄운다. 쓰는 중이면 커서가 들어가며 띠가 뜬다(lkSync)
-function lkHit(e) { const x = e.target.closest && e.target.closest('#ed .lk'); if (!x) { if (!e.target.closest('#lkb') && lkT && !S.edit) lkX(); return false; } const le = x.closest('.l'), i = [...ed.children].indexOf(le); let p = 0; const w = document.createTreeWalker(le, 4); for (let n; (n = w.nextNode());) { if (x.contains(n)) break; p += n.data.length; } const k = lkAt([i, p]); if (!k) return false; if (e.metaKey || e.ctrlKey) { lkOpen(k.u); return true; } if (S.edit) return false; if (ytLink(k.u)) return true; lkShow(k); return true; }
+function lkHit(e) { const x = e.target.closest && e.target.closest('#ed .lk'); if (!x) { if (!e.target.closest('#lkb') && lkT && (!S.edit || lkT.c)) lkX(); return false; } const le = x.closest('.l'), i = [...ed.children].indexOf(le); let p = 0; const w = document.createTreeWalker(le, 4); for (let n; (n = w.nextNode());) { if (x.contains(n)) break; p += n.data.length; } const k = lkAt([i, p]); if (!k) return false; if (e.metaKey || e.ctrlKey) { lkOpen(k.u); return true; } if (S.edit) return false; if (L()[i].t.slice(k.a, k.z) === LGC) { lkOpen(k.u); return true; } if (ytLink(k.u)) return true; lkShow(k); return true; }
