@@ -262,7 +262,7 @@ console.log('\n시나리오 4-2 — 화면 크기가 바뀌었을 때만 다시 
   sc.eq('돌아왔을 때 다시 앉힌다',
     /visibilitychange[\s\S]{0,220}_vfLayoutText\(\)/.test(g), true);
   sc.eq('안정된 뒤 한 번 더 (iOS 는 늦게 안정된다)',
-    /visibilitychange[\s\S]{0,320}setTimeout\(_vfLayoutIfResized,300\)/.test(g), true);
+    g.includes('setTimeout(()=>_vfRefreshLayer(true),300)'), true);
   // resize 가 안 오는 자리(분할 화면·주소창 접힘)를 상자 크기로 직접 본다
   sc.eq('상자 크기를 지켜본다', g.includes('new ResizeObserver('), true);
   sc.eq('한 프레임에 한 번만 돈다', /roRaf=requestAnimationFrame/.test(g), true);
@@ -276,9 +276,14 @@ console.log('\n시나리오 4-2 — 화면 크기가 바뀌었을 때만 다시 
   sc.eq('앉힌 뒤 그 크기를 기억한다',
     slice('function _vfLayoutText(){', '// 명제 본문 — 브라우저가')
       .includes("_vfLastBox=inner.clientWidth+'x'+inner.clientHeight;"), true);
-  ['resize','orientationchange','visibilitychange'].forEach(ev =>
+  ['resize','orientationchange'].forEach(ev =>
     sc.eq(ev + ' 는 크기 검사를 거친다',
       new RegExp(ev + "[\\s\\S]{0,220}_vfLayoutIfResized").test(g), true));
+  // 돌아올 때는 낡은 합성 레이어까지 턴다(v26-1228-1) — _vfRefreshLayer(true) 가 크기 검사(_vfLayoutIfResized)를 거친다
+  sc.eq('visibilitychange 는 복귀 정리(레이어 털기 + 다시 앉히기)를 거친다',
+    g.includes("addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resumeFix();})") &&
+    g.includes('_vfRefreshLayer(true);') &&
+    slice('function _vfRefreshLayer(', 'function _vfLayoutIfResized(').includes('_vfLayoutIfResized();'), true);
   sc.eq('상자 관찰도 크기 검사를 거친다', g.includes('roRaf=0;_vfLayoutIfResized();'), true);
 
   // 아직 못 재는 상태에서 그린 화면은 그대로 굳히지 않고 다음 프레임에 다시 앉힌다.

@@ -232,7 +232,7 @@ console.log('\n시나리오 7 — ▶ → 도크 → 다른 구절 → 닫기 (�
     this.seekTo = s => { calls.push(['seek', s]); this.t = s; }; this.playVideo = () => { calls.push(['play']); this.state = 1; };
     this.pauseVideo = () => { calls.push(['pause']); this.state = 2; }; this.getPlayerState = () => this.state;
     this.getCurrentTime = () => this.t; this.destroy = () => calls.push(['destroy']);
-    setImmediate(() => o.events.onReady()); } };
+    global._ytEv = o.events; setImmediate(() => o.events.onReady()); } };
   global.window = { YT: global.YT, requestIdleCallback: () => {}, addEventListener() {}, matchMedia: () => ({ matches: true }) };
   global.matchMedia = global.window.matchMedia;
   let cur = null;
@@ -312,7 +312,7 @@ console.log('\n시나리오 7 — ▶ → 도크 → 다른 구절 → 닫기 (�
 
   // 가짜 유튜브의 onReady 가 먼저 돌게 한 박자 늦게 본다
   setTimeout(() => {
-    sc.eq('준비되면 그 초로 가서 튼다', calls.slice(0, 2), [['seek', 151], ['play']]);
+    sc.eq('준비되면 (주소 start 와 같은 자리면 seek 없이) 바로 튼다', calls.slice(0, 2), [['play']]);
     // 다른 구절로 넘기면 ▶ 는 꺼진 모양 (도크는 그대로 재생)
     cur = V1; _vfpSync(V1);
     sc.eq('다른 구절 — ▶ 꺼짐 · 도크 그대로', [els.vfTsBtn._cls.has('on'), els.vfDock.hidden], [false, false]);
@@ -338,6 +338,79 @@ console.log('\n시나리오 7 — ▶ → 도크 → 다른 구절 → 닫기 (�
       [true, false, false]);
     sc.eq('▶ 는 꺼짐', els.vfTsBtn._cls.has('on'), false);
     sc.eq('도크가 닫히면 _vfpOpen 거짓', _vfpOpen(), false);
-    sc.done();
+
+    // ── 시나리오 8 — ▶ 의 틀겠다는 뜻: CUED · PAUSED 로 떨어지면 다시 튼다, 사용자가 멈춘 뒤엔 안 튼다 ──
+    console.log('\n시나리오 8 — ▶ 자동재생 재시도 (iOS 가 CUED · PAUSED 로 떨군 경우)');
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    (async () => {
+      cur = P1; _vfpSync(P1); calls.length = 0;
+      _vfpGo(); await wait(20);
+      const plays = () => calls.filter(c => c[0] === 'play').length;
+      sc.eq('처음 준비되면 seek 없이 play 하나', [calls.filter(c => c[0] === 'seek').length, plays()], [0, 1]);
+      sc.eq('틀겠다는 뜻이 기록된다', !!_VFP.want, true);
+      _ytEv.onStateChange({ data: 5 }); await wait(320);
+      sc.eq('CUED 로 떨어지면 다시 튼다', plays(), 2);
+      _ytEv.onStateChange({ data: 2 }); await wait(320);
+      sc.eq('PAUSED 로 떨어져도 다시 튼다', plays(), 3);
+      _ytEv.onStateChange({ data: 1 });
+      sc.eq('재생이 시작되면 뜻을 거둔다', _VFP.want, null);
+      _ytEv.onStateChange({ data: 2 }); await wait(320);
+      sc.eq('사용자가 멈춘 뒤(재생 후 PAUSED)엔 다시 틀지 않는다', plays(), 3);
+      cur = V1; _vfpSync(V1); calls.length = 0; _vfpGo();
+      sc.eq('다른 구절 ▶ 는 seek + play', calls, [['seek', 1335], ['play']]);
+      _VFP.player.state = 1; _vfpWantSet();
+      els.vfpPP.onclick({ stopPropagation() {} });
+      sc.eq('도크 ▶ 로 일시정지하면 뜻을 거둔다', _VFP.want, null);
+      calls.length = 0; _ytEv.onStateChange({ data: 2 }); await wait(320);
+      sc.eq('그 뒤 PAUSED 에도 다시 틀지 않는다', plays(), 0);
+      _vfpWantSet(); _VFP.want.until = Date.now() - 1;
+      _ytEv.onStateChange({ data: 5 }); await wait(320);
+      sc.eq('뜻의 창이 지나면 다시 틀지 않는다', plays(), 0);
+      // 상태 변화 없이 CUED 에 머물러도 시간 재시도가 다시 튼다
+      calls.length = 0; _VFP.player.state = 5; _vfpWantSet(); await wait(950);
+      sc.eq('상태 변화 없이 CUED 여도 다시 튼다', plays(), 1);
+      calls.length = 0;
+      _vfpWantSet();
+      for (let i = 0; i < 6; i++) { _VFP.player.state = 5; _ytEv.onStateChange({ data: 5 }); await wait(280); }
+      sc.eq('다시 트는 횟수에 상한이 있다', plays(), 4);
+      _vfpWantSet(); els.vfpClose.onclick({ stopPropagation() {} });
+      sc.eq('닫으면 뜻이 사라진다', _VFP.want, null);
+
+      // ── 시나리오 9 — 돌아왔을 때 · 슬라이드 뒤 정리 ──
+      console.log('\n시나리오 9 — 복귀 · 슬라이드 뒤 레이어 정리');
+      const log = [];
+      const inner = { id: 'verseFullInner', style: {}, _busy: false, offsetWidth: 1 };
+      const full = { id: 'verseFull', style: {} };
+      global.document.getElementById = id => id === 'verseFullInner' ? inner : id === 'verseFull' ? full : (els[id] || null);
+      let open = true, raf = [];
+      global._verseFullIsOpen = () => open;
+      global._vfLayoutIfResized = () => log.push('layout');
+      _vfpDockSize = () => log.push('dock');   // eval 로 들어온 같은 자리 함수를 갈아 끼운다
+      _vfpSyncState = () => log.push('state');
+      global.requestAnimationFrame = f => { raf.push(f); };
+      global._vfLastBox = 'x';
+      eval(asVar(slice('function _vfRefreshLayer(', 'function _vfLayoutIfResized(')));
+      _vfRefreshLayer(true);
+      sc.eq('복귀: 다시 앉히기 · 도크 높이 · 상태 표시', log, ['layout', 'dock', 'state']);
+      sc.eq('레이어를 한 프레임 올린다 (본문 + 전체화면 판째 — 아래 메타 · 버튼 줄까지)', [inner.style.transform, full.style.transform], ['translateZ(0)', 'translateZ(0)']);
+      raf.forEach(f => f());
+      sc.eq('다음 프레임에 원래대로(모양 그대로)', [inner.style.transform, full.style.transform], ['', '']);
+      log.length = 0; raf = [];
+      _vfRefreshLayer(false);
+      sc.eq('슬라이드 뒤: 레이어만 털고 다시 앉히지 않는다', [log.length, inner.style.transform], [0, 'translateZ(0)']);
+      raf.forEach(f => f());
+      inner._busy = true; inner.style.transform = ''; raf = [];
+      _vfRefreshLayer(false);
+      sc.eq('전환 중이면 건드리지 않는다', [inner.style.transform, raf.length], ['', 0]);
+      inner._busy = false; open = false; log.length = 0;
+      _vfRefreshLayer(true);
+      sc.eq('전체화면이 닫혀 있으면 아무 일도 안 한다', [log.length, inner.style.transform], [0, '']);
+      sc.eq('visibilitychange(보임) · pageshow 가 같은 정리를 부른다',
+        SRC.includes('const resumeFix=()=>{\n    if(!_verseFullIsOpen())return;\n    _vfRefreshLayer(true);') &&
+        SRC.includes("addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resumeFix();})") &&
+        SRC.includes("window.addEventListener('pageshow',resumeFix)"), true);
+      sc.eq('슬라이드 전환이 끝나면 정리한다', SRC.includes('inner._busy=false;_vfRefreshLayer(false);},230)'), true);
+      sc.done();
+    })();
   }, 20);
 }
