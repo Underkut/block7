@@ -1,7 +1,7 @@
 # 심방 녹음(plaudhub) — 보안 규칙 (HB)
 
 PLAUD 도우미 자료는 HB 파이어베이스(block7-8f24e)의 `plaud/{HB uid}` 아래에 있다 — 설정(키워드 · 기간 · 모델) 한 장과
-`rec`(녹음 제목 · 시각 · 길이) · `job`(고름 · 맡은 Mac · 단계) · `mac`(두 Mac 소식 · 준비 상태 · 깔린 모델 · 모델 시험 시간) · `cmd`(설치 요청) · `txt`(HB 암호 문구로 잠근 전사 글 — 파이어베이스 · 구글 쪽에서는 풀 수 없음) · `draft`(잠근 AI 초안 · 고칠 점) · `cfg/guide` · `cfg/g_…`(잠근 초안 지침 — 기본 '심방' 과 더한 지침) 여덟 칸.
+`rec`(녹음 제목 · 시각 · 길이 · 태그 이름 목록 `tg` 8개까지) · `job`(고름 · 맡은 Mac · 단계) · `mac`(두 Mac 소식 · 준비 상태 · 깔린 모델 · 모델 시험 시간) · `cmd`(설치 요청) · `txt`(HB 암호 문구로 잠근 전사 글 — 파이어베이스 · 구글 쪽에서는 풀 수 없음) · `draft`(잠근 AI 초안 · 고칠 점) · `cfg/guide` · `cfg/g_…`(잠근 초안 지침 — 기본 '심방' 과 더한 지침) 여덟 칸.
 BLOCK7 · Sweeter · 기도노트 · 셀 inside · 교역자 로테이션의 규칙은 건드리지 않고 **이 덩어리 하나만 더한다.**
 
 ## 다시 붙이기 (1212 ② — 2026-12-12, 계기판 v. 26-1212-2 · 도우미 h. 26-1212-2)
@@ -88,8 +88,9 @@ P3 에서 두 곳이 바뀌었다: Mac 소식(`mac`)에 **깔린 모델 목록(`
         && (!('kdf' in d()) || (d().kdf is map && d().kdf.keys().hasOnly(['s', 'it', 'iv', 'c'])));
       match /rec/{id} {
         allow read, delete: if own();
-        allow create, update: if own() && idOk(id) && d().keys().hasOnly(['n', 't', 'c', 'd', 'p'])
+        allow create, update: if own() && idOk(id) && d().keys().hasOnly(['n', 't', 'c', 'd', 'p', 'tg'])
           && (!('p' in d()) || d().p is bool)
+          && (!('tg' in d()) || (d().tg is list && d().tg.size() <= 8))
           && (!('n' in d()) || (d().n is string && d().n.size() <= 300));
       }
       match /job/{id} {

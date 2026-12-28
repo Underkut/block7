@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1223-1 -->
+<!-- PLAUDHUB v. 26-1228-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -120,9 +120,12 @@ select.field{appearance:auto}
 .seg button{flex:1;font-size:12px;padding:6px 0;border-radius:9px;color:var(--sub);white-space:nowrap}
 .seg button.on{background:var(--chip);color:var(--chip-ink);font-weight:600}
 .seg button i{font-style:normal;font-size:10px;opacity:.75;margin-left:3px}
-.seg.tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-behavior:smooth}
-.seg.tabs::-webkit-scrollbar{display:none}
-.seg.tabs button{flex:1 0 auto;padding:6px 9px}
+/* (1228-P) 폰 폭에서만 탭 일곱을 스크롤 없이 — 일곱 칸을 똑같이 나누고 이름은 두 줄로(새/녹음 · 전사/대기 …), 숫자는 그 아래. 넓은 화면은 한 줄 그대로(HB 12/28) */
+@media (max-width:600px){
+.seg.tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;padding:3px 2px}
+.seg.tabs button{min-width:0;min-height:44px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;white-space:normal;word-break:keep-all;line-height:1.2}
+.seg.tabs button i{margin:0}
+}
 .seg.tabs.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .seg.tabs.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
 .seg.tabs.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
@@ -193,6 +196,28 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 .chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:16px;background:var(--chip);color:var(--chip-ink);font-size:14px}
 .chip.sel{background:var(--ac);color:#fff}
 .chip .x{opacity:.7;font-size:16px;line-height:1}
+/* (1228-P) 태그 — 색은 뜻이 없으니 무채색, 고른 것은 먹색. 손가락 자리 44px 는 ::after 로(눈에 보이는 크기는 작게) */
+.tagbar{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 0 12px;padding:2px 0}
+.tagbar::-webkit-scrollbar{display:none}
+.tagbar.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.tagbar.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.tagbar.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 28px),transparent)}
+.tf,.tgs .tg,.tgc{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;border-radius:16px;white-space:nowrap;word-break:keep-all;color:var(--sub);background:var(--card)}
+.tf{height:32px;padding:0 12px;font-size:14px}
+.tf i{font-style:normal;font-size:13px;opacity:.75}
+.tf::after,.tgc::after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
+.tf.dim{opacity:.5}
+.tf.on,.tgs .tg.on,.tgc.on{background:var(--ink);color:var(--bg)}
+.tgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.tgs .tg{height:22px;padding:0 9px;font-size:13px;border-radius:11px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.tgs .tg.on{background:var(--ink)}
+.tgc{height:36px;padding:0 14px;font-size:15px;border-radius:18px;background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.tgc .x{opacity:.6;font-size:16px;line-height:1}
+.tgc.on{background:var(--ink)}
+.tgrow{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}
+.tgadd{display:flex;gap:8px;margin-top:12px}
+.tgadd .field{margin:0}
+.toast .tundo{display:block;margin:8px auto 0;padding:0 16px;min-height:44px;font-size:15px;font-weight:600;color:#fff;text-decoration:underline}
 /* 아래에서 올라오는 판 */
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:20}
 .pane{position:fixed;left:0;right:0;bottom:0;z-index:21;max-height:88dvh;display:flex;flex-direction:column;background:var(--card);
@@ -221,7 +246,7 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1223-1";
+const APP_VERSION = "v. 26-1228-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
 const HELPER_LATEST = 'h. 26-1221-1';
 const PROJECT = 'block7-8f24e';
@@ -546,7 +571,7 @@ function listView(recs, jobs, settings, nowMs, speeds) {
         job: j && j.st ? j.st : '', step: j && j.step ? j.step : '', mac: j && j.mac ? j.mac : '', err: j && j.st === 'fail' && j.err ? j.err : '', gone: !!(j && j.st === 'done' && j.gone), src: j && j.st === 'done' ? (j.src === 'p' ? 'p' : 'w') : '', odd: !!(j && j.odd), p: !!r.p, dr: j && DR_ST.includes(j.dr) ? j.dr : '', dre: j && j.dre ? String(j.dre) : '',
         full: st === 'in' ? !!(j && DR_ST.includes(j.dr)) : st === 'auto' ? drAuto(r, j, settings) : false,   // 초안까지 고른 줄(가득 찬 체크)
         wait: !(j && j.st === 'work' || j && j.st === 'done') && isPicked(st) && s.pw && waitPlaud(r, nowMs) ? plaudWaitUntil(r) : 0, est: estMin(r.d, modelFor(r.n, settings), speeds),
-        retry: j && j.st === 'fail' && Number.isFinite(j.at) ? j.at + FAIL_WAIT_MS : 0 }; })
+        retry: j && j.st === 'fail' && Number.isFinite(j.at) ? j.at + FAIL_WAIT_MS : 0, tg: tagClean(r.tg) }; })
     .map(x => Object.assign(x, { tab: tabOf(x), rest: titleRest(x.name), tm: hhmm(x.t), day: dayKey(x.t) }))
     .sort((a, b) => (b.t || 0) - (a.t || 0) || (a.id < b.id ? -1 : 1));
 }
@@ -826,6 +851,33 @@ function tabOf(x) {
 // (1212) 체크할 수 있는 줄 = 아직 고르지도 맡지도 않은 것(새 녹음 · 작업안함) — selPrune 과 같은 기준
 function selectable(x) { return !!x && !x.picked && !x.job; }
 function inTab(x, tab) { return tab === 'all' || x.tab === tab; }
+/* ---------- (1228-P) 녹음 태그 — rec 문서의 tg(이름 목록). 이름만 저장한다(글 · 전사 내용 ✗) ----------
+   상한: 한 녹음 8개 · 한 이름 20자. 앞뒤 공백 · 맨 앞 # 제거 · 연속 공백 하나로 · 대소문자 무시 중복 제거(처음 쓴 글자 유지) */
+const TAG_MAX = 8, TAG_LEN = 20;
+function tagName(s) { const t = String(s == null ? '' : s).replace(/\s+/g, ' ').replace(/^[#＃\s]+/, '').trim(); return Array.from(t).slice(0, TAG_LEN).join('').trim(); }
+function tagClean(list) {
+  const out = [], seen = new Set();
+  for (const v of Array.isArray(list) ? list : []) { if (typeof v !== 'string') continue; const n = tagName(v), k = n.toLowerCase(); if (!n || seen.has(k)) continue; seen.add(k); out.push(n); if (out.length >= TAG_MAX) break; }
+  return out;
+}
+// 붙이기: { list, err } — err 'empty' 빈 이름 · 'dup' 이미 붙음 · 'full' 8개 넘음 (실패하면 list 는 그대로)
+function tagAdd(cur, name) {
+  const c = tagClean(cur), n = tagName(name); if (!n) return { list: c, err: 'empty' };
+  if (c.some(x => x.toLowerCase() === n.toLowerCase())) return { list: c, err: 'dup' };
+  if (c.length >= TAG_MAX) return { list: c, err: 'full' };
+  return { list: c.concat(n), err: '' };
+}
+function tagDel(cur, name) { const k = tagName(name).toLowerCase(); return tagClean(cur).filter(x => x.toLowerCase() !== k); }
+// 전체 태그 목록 [{ n, c }] — 쓰인 녹음 수 많은 순 → 이름 순(ko). 같은 이름은 대소문자 무시로 한 줄(처음 본 글자)
+function tagsAll(rows) {
+  const m = new Map();
+  for (const r of rows || []) for (const n of tagClean(r && r.tg)) { const k = n.toLowerCase(), o = m.get(k); if (o) o.c++; else m.set(k, { n, c: 1 }); }
+  return [...m.values()].sort((a, b) => b.c - a.c || a.n.localeCompare(b.n, 'ko'));
+}
+function tagHas(r, tag) { const k = tagName(tag).toLowerCase(); return !!k && tagClean(r && r.tg).some(x => x.toLowerCase() === k); }
+// 거르기 — tag 가 비면 그대로. 필터는 탭을 바꿔도 유지(S.tagF)하되, 그 이름이 어느 녹음에도 없으면 저절로 풀림(tagKeep)
+function tagFilter(rows, tag) { return tag ? (rows || []).filter(r => tagHas(r, tag)) : (rows || []); }
+function tagKeep(tag, rows) { return tag && (rows || []).some(r => tagHas(r, tag)) ? tag : ''; }
 // 제목 앞의 PLAUD 날짜 · 시각('2026-11-23 16:55:33 ')을 뗀 덧붙인 글 — 날짜 · 시각은 묶음 · 시각 칸에 따로 보인다
 /* 회의록(meet) 앱으로 넘기는 묶음 — 비심방 초안(02~09 템플릿)만. 글은 다시 요약하지 않고 그대로 넘긴다. 받는 쪽 읽기는 meet/index.html meet-core parseDraft.
    ⚠️ 이 사본은 잠그지 않은 글이라 plaud/{uid} 가 아니라 회의록 칸(meet/{uid}/in)에만 둔다 */
@@ -1409,7 +1461,7 @@ var PH = { meetPacket, MEET_FMT, APP_VERSION, HELPER_LATEST, PROJECT, SITE, PAIR
   WORK_NEEDS, workBlock, txtName, kstIso, cleanText, txtOf, workLabel, TEST_SEC, speedsOf, perMinLabel, testView, FAIL_WAIT_MS,
   NAME_MAX, safeName, txtBase, uniqueName, nameFits, idFromTxt, txtBody, autoOn, canRemoveModel,
   KDF_IT, KEY_CHECK, TXT_MAX, PASS_MIN, b64e, b64d, deriveKey, encText, decText, newKdf, checkKey, unlockKey, bytesLabel, workSizes,
-  TABS, tabOf, inTab, selectable, titleRest, hhmm, dayKey, dayLabel, LONG_SEC, GONE_CAP, gonePlan, locateTxt,
+  TABS, tabOf, inTab, TAG_MAX, TAG_LEN, tagName, tagClean, tagAdd, tagDel, tagsAll, tagHas, tagFilter, tagKeep, selectable, titleRest, hhmm, dayKey, dayLabel, LONG_SEC, GONE_CAP, gonePlan, locateTxt,
   stripMd, isPName, PLAUD_WAIT_MS, plaudWaitUntil, waitPlaud, looksStuck,
   AI_URL, DR_ST, DR_LEASE_MS, DRAFT_MAX, GUIDE_MAX, FB_MAX, AI_KEY_RE, INBOX_TAB_NAME, PK_VERSION, INBOX_COLS, aiOf, aiModels, AI_NEED, PRICE_MAX, priceOf, aiModelFor, monthKey, MONTH_RE, useOf, fieldKey, useWrite, useView, usdLabel, krwLabel, tokLabel, useLine, RULES_OLD, MAC_NEW, AI_GUIDE, AI_PACKET, AI_PLAIN, PLAIN_MAX, guideKind, plainCheck, aiSystem,
   aiMessages, aiRetry, aiParse, aiErr, drAuto, drTake, inboxRow, inboxHas, drLabel,
@@ -1435,7 +1487,7 @@ const FB_CFG = { apiKey: 'AIzaSyDeMIzExHqyeqHQrqpPbcOJqYO9a7qmrkE', authDomain: 
   storageBucket: 'block7-8f24e.firebasestorage.app', messagingSenderId: '517626689480', appId: '1:517626689480:web:92ea52eeebc24277ef72fd' };
 const FB_JS = ['app', 'auth', 'firestore'].map(n => 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '-compat.js');
 const FB = { app: null, auth: null, db: null, user: null, ready: false, err: '', busy: false, unsubs: [] };
-const S = { settings: null, recs: {}, jobs: {}, macs: {}, cmds: {}, pane: null, here: null, hereErr: '', pairBusy: false, tab: 'new', sel: new Set(), open: new Set(), macsFold: false, seenPrev: 0, newVer: '', use: null, useMonth: '' };
+const S = { settings: null, recs: {}, jobs: {}, macs: {}, cmds: {}, pane: null, here: null, hereErr: '', pairBusy: false, tab: 'new', tagF: '', sel: new Set(), open: new Set(), macsFold: false, seenPrev: 0, newVer: '', use: null, useMonth: '' };
 // 이 기기에 기억하는 화면 취향(P3c): 마지막 탭 · 펼친 Mac 카드 · 지난번 연 때(새 녹음 파란 점)
 const UI_LS = 'plaudhub_ui_v1';
 (function () { try { const o = JSON.parse(localStorage.getItem(UI_LS) || '{}'); if (TABS.some(t => t[0] === o.tab)) S.tab = o.tab; if (Array.isArray(o.open)) S.open = new Set(o.open); S.macsFold = o.mf === true; S.seenPrev = +o.seen || 0;
@@ -1460,11 +1512,12 @@ const INSTALL_LINE = 'curl -fsSL ' + SITE + 'install.sh | bash';
 const UNINSTALL_LINE = 'curl -fsSL ' + SITE + 'install.sh | bash -s uninstall';
 const BREW_LINE = '/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"';
 
-function toast(msg) {
+function toast(msg, undo) {
   const old = $('.toast'); if (old) old.remove();
   const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t);
-  const ms = Math.min(9000, Math.max(3000, msg.length * 200));
-  const off = () => { t.remove(); removeEventListener('pointerdown', off, true); };
+  if (undo) { const b = document.createElement('button'); b.className = 'tundo'; b.textContent = '되돌리기'; b.onclick = () => { t.remove(); undo(); }; t.appendChild(b); }   // (1228-P) 되돌리기 줄이 있으면 6초부터
+  const ms = Math.min(9000, Math.max(undo ? 6000 : 3000, msg.length * 200));
+  const off = ev => { if (ev && ev.target && t.contains(ev.target)) return; t.remove(); removeEventListener('pointerdown', off, true); };
   setTimeout(off, ms); setTimeout(() => addEventListener('pointerdown', off, true), 50);
 }
 
@@ -1474,6 +1527,7 @@ function demoData() {
   const rec = (k, name, agoH, min) => ({ id: id(k), n: name, t: n - agoH * H, c: n - agoH * H + min * 60e3, d: min * 60 });
   const R = [rec('a', '김하늘 집사 심방', 3, 48), rec('b', '박소망 성도 전화심방', 27, 12), rec('c', '', 30, 6), rec('d', '이은혜 권사 상담', 50, 64),
     rec('e', '교역자 회의', 75, 245), rec('f', '최기쁨 가정 심방', 120, 95), rec('1', '', 160, 2)];
+  R[0].tg = ['심방', '긴급']; R[1].tg = ['심방']; R[4].tg = ['회의'];   // (1228-P) 지어낸 태그
   S.recs = Object.fromEntries(R.map(r => [r.id, r]));
   S.jobs = { [id('a')]: { id: id('a'), st: 'work', step: 'stt', mac: '집', at: n - 60e3 }, [id('b')]: { id: id('b'), st: 'done', step: 'drive', mac: '집', at: n - 20 * H, src: 'p', dr: 'ok' },
     [id('d')]: { id: id('d'), pick: 'in', st: 'fail', step: 'get', mac: '집', at: n - 10 * 60e3, err: '소리를 받지 못함 (curl 22)' }, [id('f')]: { id: id('f'), pick: 'out' } };
@@ -1900,13 +1954,20 @@ function render() {
   h += pwHtml();
   if (ws.total) h += '<div class="tmpline"><span>임시 소리 파일 합계 <b>' + bytesLabel(ws.total) + '</b> · ' + esc(ws.macs.join(' · ')) + ' Mac</span><button class="act" data-act="cleanask">비우기</button></div>';
   else h += '<div class="tmpline"><span>임시 소리 파일 합계 <b>0KB</b></span></div>';
-  const cnt = k => rows.filter(r => inTab(r, k)).length;
+  // (1228-P) 태그 거르기 — 탭을 바꿔도 유지 · 그 이름이 어느 녹음에도 없으면 저절로 풀림. 탭 숫자도 걸러진 수(목록과 어긋나지 않게)
+  S.tagF = tagKeep(S.tagF, rows);
+  const cnt = k => tagFilter(rows.filter(r => inTab(r, k)), S.tagF).length;
   h += '<div class="seg tabs" role="tablist">' + TABS.map(([k, n]) => '<button role="tab" aria-selected="' + (S.tab === k) + '" class="' + (S.tab === k ? 'on' : '') + '" data-act="tab" data-k="' + k + '">' + n + '<i>' + cnt(k) + '</i></button>').join('') + '</div>';
-  const vis = rows.filter(r => inTab(r, S.tab)), vsel = vis.filter(selectable);
+  const tall = tagsAll(rows);
+  if (tall.length) { const inT = rows.filter(r => inTab(r, S.tab));   // 칩 차례는 전체 기준(탭을 바꿔도 안 흔들림) · 숫자는 지금 탭 안의 수
+    h += '<div class="tagbar tabs" role="group" aria-label="태그로 거르기">' + tall.map(t => { const on = S.tagF && tagName(S.tagF).toLowerCase() === t.n.toLowerCase(), c = inT.filter(r => tagHas(r, t.n)).length;
+      return '<button class="tf' + (on ? ' on' : c ? '' : ' dim') + '" aria-pressed="' + !!on + '" data-act="tagf" data-t="' + esc(t.n) + '">' + esc(t.n) + '<i>' + c + '</i></button>'; }).join('') + '</div>'; }
+  const vis = tagFilter(rows.filter(r => inTab(r, S.tab)), S.tagF), vsel = vis.filter(selectable);
   // (1212 ⑤) 지금 보이는 목록의 체크할 수 있는 줄 모두 체크 · 해제
   if (vsel.length) { const allOn = vsel.every(r => S.sel.has(r.id));
     h += '<div class="selall"><button class="lnk" data-act="selall" data-on="' + (allOn ? 0 : 1) + '">' + (allOn ? '모두 체크 해제' : '보이는 ' + vsel.length + '개 모두 체크') + '</button></div>'; }
   if (!rows.length) h += '<div class="card empty">' + (macs.length ? '이 기간에 녹음이 없거나 아직 도우미가 목록을 읽지 않았습니다.' : 'Mac 도우미가 목록을 읽으면 여기에 나옵니다.') + '</div>';
+  else if (!vis.length && S.tagF) h += '<div class="card empty">이 탭에는 \'' + esc(S.tagF) + '\' 태그가 붙은 녹음이 없습니다.\n태그를 다시 누르면 풀립니다.</div>';
   else if (!vis.length) h += '<div class="card empty">' + ({ new: '새로 들어온 녹음이 없습니다.', wait: '전사를 기다리는 녹음이 없습니다.', todo: '지금 전사 중인 녹음이 없습니다.', done: '전사만 끝난 녹음이 없습니다.', draft: '초안까지 끝나고 아직 안 보낸 녹음이 없습니다.', sent: '대기함에 보낸 녹음이 없습니다.' }[S.tab] || '없습니다.') + '</div>';
   else {
     let day = '', out = '';
@@ -1916,9 +1977,10 @@ function render() {
     h += '<div class="recs">' + out + '</div>';
   }
   h += '<div class="ver">길이 칸: 청록 · 노랑은 한 칸 15분(네 칸 = 1시간), 빨강은 한 칸 1시간(4시간 넘으면 +) · 마지막 칸이 반보다 짧으면 옅게<br>동그라미: 눌러 체크 → 위에 뜨는 [전사까지](누런색) · [초안까지](녹색)를 눌러야 고름<br>고른 녹음은 자동 전사가 켜진 Mac 이 하나씩 받아 전사해 드라이브 \'' + esc(DRIVE_DIR) + '\' 에 \'26-1122 15;05 제목.txt\' 꼴로 둡니다</div>';
-  const sx = (m.querySelector('.seg.tabs') || {}).scrollLeft || 0;
+  const sx = (m.querySelector('.seg.tabs') || {}).scrollLeft || 0, gx = (m.querySelector('.tagbar') || {}).scrollLeft || 0;
   m.innerHTML = h;
   const tb = m.querySelector('.seg.tabs'); if (tb) { tb.scrollLeft = sx; tabEdge(tb); }
+  const gb = m.querySelector('.tagbar'); if (gb) { gb.scrollLeft = gx; tabEdge(gb); }
 }
 // (1212 ③-3) 탭이 폰 폭보다 넓으면 옆으로 밀기 — 고른 탭이 가려져 있으면 보이게, 넘친 쪽 끝을 옅게
 function tabEdge(tb) { tb.classList.toggle('fl', tb.scrollLeft > 2); tb.classList.toggle('fr', tb.scrollLeft + tb.clientWidth < tb.scrollWidth - 2); }
@@ -1948,7 +2010,16 @@ function macsFold() {
   a.onfinish = a.oncancel = () => { w.style.overflow = ''; };
 }
 function selMany(ids, on) { for (const id of ids) on ? S.sel.add(id) : S.sel.delete(id); render(); }
-function visRows() { return listView(S.recs, S.jobs, settings(), now(), speedsOf(Object.values(S.macs))).filter(r => inTab(r, S.tab)); }
+// (1228-P) 태그 저장 — 화면에 먼저 반영 · rec 문서의 tg 한 칸만 update · 못 쓰면 화면을 되돌리고 토스트
+async function tgSet(id, list, after) {
+  const r = S.recs[id]; if (!r) return; const prev = tagClean(r.tg); list = tagClean(list);
+  const paint = () => { render(); if (S.pane && S.pane.kind === 'tags') renderPane(); };
+  r.tg = list; paint(); if (after) after();
+  if (DEMO) return;
+  try { await base().collection('rec').doc(id).update({ tg: list }); }
+  catch (e) { const c = S.recs[id]; if (c) c.tg = prev; paint(); toast(/permission/i.test(e.code || e.message || '') ? '태그를 저장하지 못했습니다\n' + RULES_OLD + ' (docs/plaudhub/firestore-rules.md)' : '태그를 저장하지 못했습니다\n원래대로 되돌렸습니다'); }
+}
+function visRows() { return tagFilter(listView(S.recs, S.jobs, settings(), now(), speedsOf(Object.values(S.macs))).filter(r => inTab(r, S.tab)), S.tagF); }
 function loginHtml() {
   return '<div class="card" style="margin-top:20px"><div style="font-weight:600;margin-bottom:6px">BLOCK7 계정으로 로그인</div>'
     + '<input class="field" id="fb-em" type="email" autocomplete="username" placeholder="이메일">'
@@ -2032,7 +2103,7 @@ const ICON = {
   save: '<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>',
   more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg>',
 };
-const IB_NAME = { view: '보기', copy: '복사', save: '받기', more: '다시 전사 · txt 지우기' };
+const IB_NAME = { view: '보기', copy: '복사', save: '받기', more: '태그 · 다시 전사 · txt 지우기' };
 function ib(act, id) { return '<button class="ib" data-act="' + act + '" data-id="' + esc(id) + '" title="' + IB_NAME[act] + '" aria-label="' + IB_NAME[act] + '">' + ICON[act] + '</button>'; }
 // 녹음 한 줄 — 시안 B2 · D1. 끝난 것은 왼쪽 동그라미가 빈 채(눌러도 고름이 바뀌지 않음, HB 11/24) · 오른쪽에 상태 · 단추
 function macDoing(name) { const d = S.macs[name]; return d ? macView(d, now()).doing : ''; }
@@ -2061,10 +2132,12 @@ function recHtml(r) {
       + (r.p ? 'PLAUD 전사문을 가져옴 · ' : ww && ww.k === 'plaud' ? '' : '전사 어림 ' + durLabel(r.est * 60) + ' · ')
       + (r.st === 'auto' ? '키워드 \'' + esc(r.hit) + '\' · ' : '') + (r.full ? '<b class="mdd">초안까지</b>' : '<b class="mdt">전사까지</b>') + (r.st === 'auto' ? '' : ' · 직접 고름'); }
   else right = (r.st === 'out' ? '<span class="s out">작업안함</span>' : '') + len;
+  if (!/data-act="more"/.test(right)) right += ib('more', r.id);   // (1228-P) 태그는 어느 녹음에나 — ⋯ 는 모든 줄에
+  const tgs = r.tg && r.tg.length ? '<div class="tgs">' + r.tg.map(t => '<button class="tg' + (S.tagF && tagHas(r, S.tagF) && tagName(S.tagF).toLowerCase() === t.toLowerCase() ? ' on' : '') + '" data-act="tagf" data-t="' + esc(t) + '" title="이 태그로 거르기">' + esc(t) + '</button>').join('') + '</div>' : '';
   // 끝난 것(드라이브에 없음 포함)은 왼쪽 동그라미가 빈 채 · 눌러도 고름이 안 바뀜(HB 11/24)
   return '<div class="rec' + (r.picked && !fin ? ' pick' : '') + (r.full ? ' full' : '') + (S.sel.has(r.id) ? ' sel' : '') + (fin ? ' done' : '') + (fin || r.job === 'work' ? ' wr' : '') + '"' + (fin ? '' : ' data-act="pick" data-st="' + r.st + '"') + ' data-id="' + esc(r.id) + '">'
     + '<span class="nw' + (isNew ? '' : ' off') + '"' + (isNew ? ' title="새로 들어온 녹음"' : '') + '></span><span class="chk"></span><span class="tm">' + esc(r.tm) + '</span>'
-    + '<div class="body"><div class="ttl' + (r.rest ? '' : ' none') + '">' + esc(r.rest || '제목 없음') + '</div>' + (sub ? '<div class="meta' + (r.job === 'fail' || r.gone ? ' bad' : '') + '">' + sub + '</div>' : '') + '</div>'
+    + '<div class="body"><div class="ttl' + (r.rest ? '' : ' none') + '">' + esc(r.rest || '제목 없음') + '</div>' + (sub ? '<div class="meta' + (r.job === 'fail' || r.gone ? ' bad' : '') + '">' + sub + '</div>' : '') + tgs + '</div>'
     + '<div class="right">' + right + '</div></div>';
 }
 /* ---------- 아래에서 올라오는 판 (메뉴 · 설치 · 연결) ---------- */
@@ -2220,6 +2293,7 @@ function renderPane() {
     title = '전사 txt';
     const jd = (S.jobs[P.id] || {}).dr || '';
     body = '<div class="msg">' + esc(nm) + '</div>'
+      + '<h3>태그</h3><div class="msg">' + (tagClean(r.tg).length ? esc(tagClean(r.tg).join(' · ')) : '아직 없음 — 태그로 녹음을 묶어 위 탭 아래에서 거릅니다') + '</div><div class="pairbox"><button class="btn ghost" data-act="tagpane" data-id="' + esc(P.id) + '">태그 붙이기 · 떼기</button></div>'
       + '<h3>AI 초안</h3><div class="msg">' + (jd ? drLabel(jd) : '아직 없음 — 만들면 OpenAI 로 ①~⑧ 초안을 만듭니다(메뉴 › AI 초안에서 고른 \'저절로 · 첫 초안\' 모델)') + '</div><div class="pairbox"><button class="btn ghost" data-act="' + (jd ? 'draft' : 'drnew') + '" data-id="' + esc(P.id) + '">' + (jd ? '초안 보기' : '초안 만들기') + '</button></div>'
       + '<h3>다시 전사</h3><div class="msg">드라이브 txt 와 잠근 사본을 지우고 처음부터 다시 전사합니다(모델을 바꾼 뒤 등).</div><div class="pairbox"><button class="btn ghost" data-act="redo" data-id="' + esc(P.id) + '">다시 전사</button></div>'
       + '<h3>txt 지우기</h3><div class="msg">드라이브 \'' + esc(DRIVE_DIR) + '\' 의 이 녹음 txt 와 폰에서 보던 잠근 사본을 지우고, 이 녹음을 목록에서 뺍니다(다시 저절로 전사하지 않음).\nPLAUD 의 녹음 원본은 그대로입니다.</div>'
@@ -2282,6 +2356,15 @@ function renderPane() {
         + (r.k === 'login' ? '<div class="msg">그 Mac 의 기본 브라우저가 크롬이어야 합니다(어사이드는 실패). 창이 뜨면 PLAUD 계정을 고르세요.</div>' : '');
       foot = '<button class="btn" data-act="runfix">' + (r.k === 'login' ? '로그인 창 열기' : '설치') + '</button>';
     }
+  }
+  if (P.kind === 'tags') {   // (1228-P) 태그 붙이기 · 떼기 — 붙은 칩 누르면 뗌 · 이미 쓴 태그 누르면 붙임 · 새 이름 입력
+    const r = S.recs[P.id] || {}, cur = tagClean(r.tg), used = tagsAll(Object.values(S.recs)).filter(t => !tagHas(r, t.n));
+    title = '태그';
+    body = '<div class="msg">' + esc((titleRest(r.n) || '제목 없음') + ' (' + kstLabel(r.t, now()) + ')') + '</div>'
+      + '<h3>붙은 태그 (' + cur.length + '/' + TAG_MAX + ') — 누르면 뗍니다</h3>'
+      + (cur.length ? '<div class="tgrow">' + cur.map(t => '<button class="tgc on" data-act="tagdel" data-id="' + esc(P.id) + '" data-t="' + esc(t) + '">' + esc(t) + '<span class="x">×</span></button>').join('') + '</div>' : '<div class="msg">아직 없음</div>')
+      + (used.length ? '<h3>이미 쓴 태그 — 누르면 붙입니다</h3><div class="tgrow">' + used.map(t => '<button class="tgc" data-act="tagadd" data-id="' + esc(P.id) + '" data-t="' + esc(t.n) + '">' + esc(t.n) + '</button>').join('') + '</div>' : '')
+      + '<h3>새 태그</h3><div class="tgadd"><input class="field" id="tg-in" maxlength="' + TAG_LEN + '" placeholder="이름 (' + TAG_LEN + '자까지)" autocomplete="off"><button class="btn ghost" data-act="tagnew" data-id="' + esc(P.id) + '">붙이기</button></div>';
   }
   el.innerHTML = '<div class="phead">' + esc(title) + '<button class="modal-x" data-act="closepane" aria-label="닫기">' + XSVG + '</button></div><div class="pbody">' + body + '</div>' + (foot ? '<div class="pfoot">' + foot + '</div>' : '');
   const nb = el.querySelector('.pbody'); if (nb) nb.scrollTop = top;
@@ -2479,6 +2562,14 @@ document.addEventListener('click', e => {
     case 'kickall': return kick('');
     case 'view': return viewTxt(d.id);
     case 'more': return openPane({ kind: 'more', id: d.id });
+    case 'tagpane': return openPane({ kind: 'tags', id: d.id });
+    case 'tagf': S.tagF = tagName(S.tagF).toLowerCase() === tagName(d.t).toLowerCase() ? '' : tagName(d.t); render(); return;   // 같은 칩을 다시 누르면 풀림
+    case 'tagadd': case 'tagnew': { const r = S.recs[d.id]; if (!r) return;
+      const name = d.act === 'tagnew' ? ($('#tg-in') || {}).value : d.t, x = tagAdd(r.tg, name);
+      if (x.err) return toast({ empty: '태그 이름을 적어 주세요', dup: '이미 붙어 있는 태그입니다', full: '태그는 한 녹음에 ' + TAG_MAX + '개까지 붙입니다' }[x.err]);
+      return tgSet(d.id, x.list); }
+    case 'tagdel': { const r = S.recs[d.id]; if (!r) return; const prev = tagClean(r.tg);
+      return tgSet(d.id, tagDel(prev, d.t), () => toast("'" + d.t + "' 태그를 뗐습니다", () => tgSet(d.id, prev))); }
     case 'redo': case 'rmtxt': return dropAsk(d.act, d.id);
     case 'auto': return setAuto(d.mac, d.on !== '1');
     case 'copy': return copyTxt(d.id);
@@ -2565,6 +2656,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.pane) { e.preventDefault(); closePane(); }
   if (e.key === 'Enter' && e.target && e.target.id === 'fb-pw') fbLogin();
   if (e.key === 'Enter' && e.target && /^pw[12]$/.test(e.target.id)) lockSubmit();
+  if (e.key === 'Enter' && !e.isComposing && e.target && e.target.id === 'tg-in') { e.preventDefault(); $('[data-act="tagnew"]').click(); }
   if (e.key === 'Enter' && e.target && /^kw-in-/.test(e.target.id)) { e.preventDefault(); $('[data-act="kwadd"][data-k="' + e.target.id.slice(6) + '"]').click(); }
 });
 setInterval(() => { if (!S.pane) render(); sweepCmds(); if (FB.user && !DEMO) useListen(); }, 30000);   // 켜짐 · 'n분 전' 을 새로

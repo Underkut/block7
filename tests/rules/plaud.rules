@@ -23,8 +23,9 @@ service cloud.firestore {
         && (!('kdf' in d()) || (d().kdf is map && d().kdf.keys().hasOnly(['s', 'it', 'iv', 'c'])));
       match /rec/{id} {
         allow read, delete: if own();
-        allow create, update: if own() && idOk(id) && d().keys().hasOnly(['n', 't', 'c', 'd', 'p'])
+        allow create, update: if own() && idOk(id) && d().keys().hasOnly(['n', 't', 'c', 'd', 'p', 'tg'])
           && (!('p' in d()) || d().p is bool)
+          && (!('tg' in d()) || (d().tg is list && d().tg.size() <= 8))
           && (!('n' in d()) || (d().n is string && d().n.size() <= 300));
       }
       match /job/{id} {

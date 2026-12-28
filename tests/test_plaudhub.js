@@ -1076,6 +1076,32 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㊸ Qwen 설치 명령 표시가 실제 실행과 같음(-U · snapshot_download)',
     [A.INSTALLS.qwen.argv.includes('-U'), A.INSTALLS.qwen.argv.some(a => /snapshot_download/.test(a))], [true, true]);
 }
+// ㊺ (1228-P) 녹음 태그 — 다듬기 · 붙이기/떼기 · 전체 목록 · 거르기 · 규칙 · 도우미가 tg 를 안 건드림 · 화면 배선
+{
+  const ix = fs.readFileSync(path.join(ROOT, 'plaudhub', 'index.html'), 'utf8'), hp = fs.readFileSync(path.join(ROOT, 'plaudhub', 'helper.mjs'), 'utf8');
+  sc.eq('㊺ 다듬기: 공백 · # 걷기 · 대소문자 무시 중복 · 문자 아닌 것 버림 · 20자 · 8개', [A.tagClean(['  심방 ', '#긴급', '심방', 'ABC', 'abc', '', 5, null, '가'.repeat(30)]),
+    A.tagClean(Array.from({ length: 12 }, (_, i) => 't' + i)).length, A.tagClean('x'), A.tagClean(['가'.repeat(30)])[0].length], [['심방', '긴급', 'ABC', '가'.repeat(20)], 8, [], 20]);
+  sc.eq('㊺ 붙이기: 빈 이름 · 이미 붙음(대소문자 무시) · 8개 넘음은 거절하고 목록 그대로', [A.tagAdd(['a'], ' ').err, A.tagAdd(['Ab'], 'aB').err, A.tagAdd(Array.from({ length: 8 }, (_, i) => 't' + i), 'z').err, A.tagAdd(['a'], '#b')],
+    ['empty', 'dup', 'full', { list: ['a', 'b'], err: '' }]);
+  sc.eq('㊺ 떼기: 대소문자 무시 · 없는 이름은 그대로', [A.tagDel(['Ab', 'c'], 'aB'), A.tagDel(['c'], 'zz')], [['c'], ['c']]);
+  const rows = [{ id: 1, tg: ['심방', '긴급'] }, { id: 2, tg: ['심방'] }, { id: 3, tg: ['회의'] }, { id: 4 }, { id: 5, tg: ['SOS', 'sos'] }];
+  sc.eq('㊺ 전체 목록: 개수 많은 순 → 이름 순 · 같은 이름은 한 줄', A.tagsAll(rows), [{ n: '심방', c: 2 }, { n: '긴급', c: 1 }, { n: '회의', c: 1 }, { n: 'SOS', c: 1 }].sort((a, b) => b.c - a.c || a.n.localeCompare(b.n, 'ko')));
+  sc.eq('㊺ 거르기: 비면 전부 · 이름으로 · 없는 이름이면 필터가 저절로 풀림(tagKeep)', [A.tagFilter(rows, '').length, A.tagFilter(rows, '심방').map(r => r.id), A.tagFilter(rows, 'sos').map(r => r.id), A.tagKeep('심방', rows), A.tagKeep('없음', rows)],
+    [5, [1, 2], [5], '심방', '']);
+  sc.eq('㊺ 목록 줄에 tg 가 다듬어져 실림', A.listView({ [ID('a')]: { id: ID('a'), n: '심방', t: Date.UTC(2026, 11, 28), c: Date.UTC(2026, 11, 28), d: 60, tg: [' 심방 ', '심방'] } }, {}, { kw: [], days: 14 }, Date.UTC(2026, 11, 28, 3))[0].tg, ['심방']);
+  const rules = fs.readFileSync(path.join(__dirname, 'rules', 'plaud.rules'), 'utf8');
+  sc.eq('㊺ 규칙: rec 허용 칸에 tg · 목록 · 8개 상한', [/match \/rec\/\{id\}[\s\S]*?hasOnly\(\['n', 't', 'c', 'd', 'p', 'tg'\]\)/.test(rules), /d\(\)\.tg is list && d\(\)\.tg\.size\(\) <= 8/.test(rules), A.TAG_MAX], [true, true, 8]);
+  sc.eq('㊺ 도우미는 rec 를 updateMask 로 n t c d p 만 씀 — tg 를 건드리지 않음(recPlan 은 tg 가 달라도 다시 쓰지 않음)',
+    [/upd\(\['rec', x\.id\], x\.v\)/.test(hp), /tg/.test((/function recPlan[\s\S]*?\n}\n/.exec(ix) || [''])[0])], [true, false]);
+  sc.eq('㊺ 도우미 판 · HELPER_LATEST 그대로', [/HELPER_VERSION = 'h\. 26-1221-1'/.test(hp), A.HELPER_LATEST], [true, 'h. 26-1221-1']);
+  sc.eq('㊺ 화면 배선: 탭 아래 칩 줄(같은 칩 다시 누르면 풀림) · ⋯ 에 태그 · 저장은 tg 한 칸 update · 실패하면 되돌림 · 떼기는 되돌리기 토스트 · 탭을 바꿔도 필터 유지(S.tab 만 바뀜)',
+    [/class="tagbar tabs"/.test(ix), /case 'tagf': S\.tagF = tagName\(S\.tagF\)\.toLowerCase\(\) === tagName\(d\.t\)\.toLowerCase\(\) \? ''/.test(ix), /태그 붙이기 · 떼기/.test(ix),
+     /collection\('rec'\)\.doc\(id\)\.update\(\{ tg: list \}\)/.test(ix), /catch \(e\) \{ const c = S\.recs\[id\]; if \(c\) c\.tg = prev/.test(ix), /toast\("'" \+ d\.t \+ "' 태그를 뗐습니다", \(\) => tgSet\(d\.id, prev\)\)/.test(ix),
+     /case 'tab': S\.tab = d\.k; uiSave\(\)/.test(ix) && !/case 'tab':[^\n]*tagF/.test(ix)], [true, true, true, true, true, true, true]);
+  sc.eq('㊺ 창 닫기 세 가지(우상단 × · 헤더 끌어내리기 · 왼쪽 가장자리 밀기)는 기존 openPane/paneGest 를 그대로 씀 · 태그 창도 같은 판', [/function paneGest/.test(ix), /openPane\(\{ kind: 'tags'/.test(ix), /data-act="closepane" aria-label="닫기"/.test(ix)], [true, true, true]);
+  sc.eq('㊺ 탭 줄: 일곱 칸 격자 · 가로 스크롤 없음(overflow-x 없음) · 칩 줄만 가로 스크롤', [/\.seg\.tabs\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/.test(ix), /\.seg\.tabs\{[^}]*overflow-x/.test(ix), /\.tagbar\{[^}]*overflow-x:auto/.test(ix)], [true, false, true]);
+  sc.eq('㊺ 버전 두 곳 같음 v. 26-1228-1', [/<!-- PLAUDHUB v\. 26-1228-1 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1228-1']);
+}
 
 sc.done();
 })().catch(e => { console.error(e); process.exit(1); });
