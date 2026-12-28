@@ -16396,7 +16396,7 @@ document.addEventListener('click', (e) => {
   if (a === 'wsort') { PREF.wsort = PREF.wsort === 'new' ? 'time' : 'new'; savePref(); return render(); }
   if (a === 'fold') return flipH(() => $('#panel'), () => { PREF.fold = PREF.fold === false; savePref(); render(); });   // 주일설교 펴기 · 접기 — 표 높이 스르륵(1219-1 ⑪)
   if (a === 'closelb') return closePhotos();
-  if (a === 'newvisit') { const v = ($('#nv-date') || {}).value; S.nvDate = ''; return newVisit(v); }
+  if (a === 'newvisit') { const v = ($('#nv-date') || {}).value; if (/^\d{4}-\d{2}-\d{2}$/.test(v || '')) S.nvDate = ''; return newVisit(v); }
   // '네 예배 같게' 를 누르는 순간 지금 칸의 사람을 네 예배에 넣는다 (예전엔 켜기만 하고 저장은 안 돼 1부만 남았다)
   if (a === 'pickall') { if (S.pane.all) return; S.pane.all = true; const cur = S.book.slots.find(x => x.id === S.pane.id && !x.del);
     if (cur && (cur.who.length || cur.txt)) { pickApply(c => c); return toast('1 · 2 · 3부 · LL 모두\n' + whoText(S.book, cur.who, cur.txt) + ' 로 맞췄습니다'); } return renderPane(); }
