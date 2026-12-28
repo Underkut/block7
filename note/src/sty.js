@@ -43,7 +43,9 @@ const styK = l => l.h === 't' || l.h > 0 ? String(l.h) : 'p', styName = l => sty
 const styCss = (k, n, max = 24) => { const s = setOf(n).st[k]; return `font-family:${ffQ(FF[s.f] || ffBase(n))};font-size:${Math.min(max, s.z)}px;font-weight:${s.w};${s.c ? `color:${C(s.c)};` : ''}`; };
 function runSty(k, i) { if (S.view) return; const f = (l, s) => { const o = opStyle(l, s, k); if (!o) toast('글이 있는 줄에\n커서를 두세요'); return o; }; if (S.edit && i === undefined) act(f); else { const j = i === undefined ? (S.last || {a:[0, 0]}).a[0] : i, o = f(L(), {a:[j, 0], z:[j, 0]}); if (!o) return; push(); vr().ls = o; patch(); after(); } renderOl(); }
 function styMenu(r, i) {
-  const n = nt(), l = L()[i === undefined ? (S.edit ? sel() : S.last || {a:[0, 0]}).a[0] : i] || L()[0], on = styK(l); menu([...STK.map((k, j) => [k === on ? 'check' : '<i class="i"></i>', STN[k], () => runSty(k, i), k === 't' ? '' : `⌥⌘${k === 'p' ? 0 : k}`, 'ymk' + (setOf(n).st[k].m || 0), styCss(k, n)]), '-', !atom(l) && l.t.trim() && ['drop', `지금 줄 모양으로 ‘${STN[on]}’ 바꾸기`, () => styFrom(l.i)], ['gear', `서식 세트: ${setOf(n).n}`, () => sheet({k:'sets'})]], r);
+  const n = nt(), l = L()[i === undefined ? (S.edit ? sel() : S.last || {a:[0, 0]}).a[0] : i] || L()[0], on = styK(l); const it = k => [k === on ? 'check' : '<i class="i"></i>', STN[k], () => runSty(k, i), k === 't' ? '' : `⌥⌘${k === 'p' ? 0 : k}`, 'ymk' + (setOf(n).st[k].m || 0), styCss(k, n)], hs = STK.filter(k => k > 0), hn = hs.includes(on);
+  // 제목 1 ~ 5 는 한 줄 안에. 지금 줄의 제목이면 그 이름이 보인다
+  menu([it('p'), it('t'), [hn ? 'check' : '<i class="i"></i>', hn ? STN[on] : '제목 1~5', () => menu(hs.map(it), r), '', 'sub', hn ? styCss(on, n) : ''], '-', !atom(l) && l.t.trim() && ['drop', `지금 줄 모양으로 ‘${STN[on]}’ 바꾸기`, () => styFrom(l.i)], ['gear', `서식 세트: ${setOf(n).n}`, () => sheet({k:'sets'})]], r);
 }
 // 구글 독스의 '선택에 맞게 제목 1 업데이트': 줄에 손으로 준 모양을 세트의 서식으로 옮긴다
 function styFrom(id) {
