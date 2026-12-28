@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BLOCK7  v. 26-1225-5  [DEV — no Firebase]  -->
+<!-- BLOCK7  v. 26-1228-1  [DEV — no Firebase]  -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -7280,7 +7280,7 @@ if(DEV_MODE){
 // ═══════════════════════════════════════════════════════════
 // Format: v. YY-MMDD-N  (기준년도-기준날짜-그날의 배포번호)
 // Update this one line with every deploy to GitHub Pages.
-const APP_VERSION = "v. 26-1225-5";
+const APP_VERSION = "v. 26-1228-1";
 
 // 제품마다 따로 가져가야 하는 설정. **여기 없는 것은 두 제품이 공유한다.**
 // ⚠️ 공유가 명백히 틀린 것만 넣는다. 목록이 길어질수록 "한쪽에서 바꿨는데
@@ -19897,6 +19897,18 @@ let _vfLastBox='';
 // 크기가 달라졌을 때만 다시 앉힌다 (v26-0904-6, HB — '다른 앱에서 돌아올 때
 // 화면 구성을 바꿔 가는 과정이 다 보인다'). 돌아올 때·창이 흔들릴 때마다 본문을
 // 다시 그리면 결과는 같은데 그 과정만 눈에 보인다. 크기가 같으면 손대지 않는다.
+// 낡은 합성 레이어 털기 — 한 프레임 레이어를 새로 올렸다 내린다(모양은 그대로). relayout=true 면 본문 줄 나누기 · 도크 높이도 다시 잰다.
+function _vfRefreshLayer(relayout){
+  if(!_verseFullIsOpen())return;
+  if(relayout){_vfLastBox='';_vfLayoutIfResized();_vfpDockSize();_vfpSyncState();}
+  const inner=document.getElementById('verseFullInner');
+  if(!inner||inner._busy||inner.style.transform)return;
+  // 깨진 조각은 본문만이 아니라 아래 메타 · 버튼 줄(.vf-bottom)에도 남는다 — 전체화면 판째로 한 프레임 올린다
+  const full=document.getElementById('verseFull');
+  inner.style.transform='translateZ(0)';if(full)full.style.transform='translateZ(0)';
+  inner.offsetWidth;
+  requestAnimationFrame(()=>{if(!inner._busy&&inner.style.transform==='translateZ(0)')inner.style.transform='';if(full&&full.style.transform==='translateZ(0)')full.style.transform='';});
+}
 function _vfLayoutIfResized(){
   if(!_verseFullIsOpen())return;
   const inner=document.getElementById('verseFullInner');
@@ -23318,7 +23330,31 @@ const _vfpFmt=s=>{s=Math.max(0,Math.floor(s));const h=Math.floor(s/3600),m=Math.
 const _vfpYtUrl=(id,s)=>'https://www.youtube.com/watch?v='+id+'&t='+Math.max(0,Math.floor(s))+'s';
 const _vfpKey=v=>v?(v.pid?'P\u0001'+v.pid:String(v.ref||'')+'\u0001'+String(v.krText||'')):'';
 const _vfpKind=v=>_vfIsProp(v)?'명제':'암송';
-const _VFP={video:'',player:null,ready:false,pending:null,curKey:'',curLabel:'',curSec:0,tick:null,ro:null,bound:false,closeT:null};
+const _VFP={video:'',player:null,ready:false,pending:null,curKey:'',curLabel:'',curSec:0,tick:null,ro:null,bound:false,closeT:null,want:null,startAt:null};
+// ▶ 로 정한 '틀겠다는 뜻' — 짧은 창 안에서 iOS 가 CUED·PAUSED 로 떨어뜨리면 몇 번만 다시 튼다.
+// 한 번 재생이 시작되면(PLAYING) · 도크 ▶ 로 멈추면 · 닫으면 · 창이 지나면 뜻을 거둔다 — 사용자가 멈춘 것은 다시 틀지 않는다.
+const _VFP_WANT_MS=8000,_VFP_WANT_TRIES=4;
+function _vfpWantSet(){
+  const w=_VFP.want={until:Date.now()+_VFP_WANT_MS,tries:0};
+  // 상태 변화 없이 CUED 에 머무는 경우(iOS 가 onReady 의 playVideo 를 조용히 무시)도 다시 튼다
+  [600,1600,3200].forEach(ms=>setTimeout(()=>{
+    if(_VFP.want!==w||!_VFP.ready||!_VFP.player)return;
+    let st;try{st=_VFP.player.getPlayerState();}catch(e){return;}
+    if(st===2||st===5||st===-1)_vfpWantRetry(st);   // 재생 중이면 뜻 거두기는 onStateChange 가 한다
+  },ms));
+}
+function _vfpWantClear(){_VFP.want=null;}
+function _vfpWantRetry(state){
+  const w=_VFP.want,P=_VFP.player;
+  if(!w||!P||!_VFP.ready)return false;
+  if(state===1){_VFP.want=null;return false;}
+  if(Date.now()>w.until){_VFP.want=null;return false;}
+  if(w.tries>=_VFP_WANT_TRIES)return false;   // 상한 — 예약된 마지막 재생은 살려 둔다
+  if(state!==2&&state!==5&&state!==-1)return false;
+  w.tries++;
+  setTimeout(()=>{if(_VFP.want===w&&_VFP.player===P&&_VFP.ready&&Date.now()<=w.until){try{P.playVideo();}catch(e){}}},250);
+  return true;
+}
 function _vfpEl(id){return document.getElementById(id);}
 function _vfpOpen(){const d=_vfpEl('vfDock');return !!(d&&!d.hidden);}
 // 지금 화면의 구절에 맞춰 ▶ 를 보이거나 숨기고, 도크에 열린 구간이면 켜 둔다
@@ -23415,6 +23451,12 @@ function _vfpSetFold(fold){
   if(b){b.setAttribute('aria-expanded',fold?'false':'true');b.setAttribute('aria-label',fold?'영상 펼치기':'영상 접기');}
   _vfpDockSize();setTimeout(_vfpDockSize,270);
 }
+// 돌아온 뒤 책 · 도크 ▶ 표시를 실제 재생 상태에 맞춘다 (자동으로 다시 틀지는 않는다)
+function _vfpSyncState(){
+  const P=_VFP.player;
+  if(!_VFP.ready||!P||!P.getPlayerState)return;
+  try{const st=P.getPlayerState();_vfpSetPlaying(st===1||st===3);}catch(e){}
+}
 function _vfpSetPlaying(on){
   const d=_vfpEl('vfDock'),f=_vfpEl('verseFull'),b=_vfpEl('vfpPP');
   if(d)d.classList.toggle('is-playing',on);if(f)f.classList.toggle('vf-playing',on);
@@ -23425,7 +23467,7 @@ function _vfpSetPlaying(on){
 function _vfpUseVideo(id){
   if(_VFP.video&&id!==_VFP.video&&_VFP.player){
     if(_VFP.player.destroy){try{_VFP.player.destroy();}catch(e){}}
-    _VFP.player=null;_VFP.ready=false;_VFP.pending=null;
+    _VFP.player=null;_VFP.ready=false;_VFP.pending=null;_VFP.startAt=null;_vfpWantClear();
     const r=_vfpEl('vfpRatio');if(r)r.replaceChildren();
     const er=_vfpEl('vfpErr');if(er)er.hidden=true;
   }
@@ -23444,14 +23486,14 @@ function _vfpMark(v,t){
 function _vfpBind(){
   if(_VFP.bound)return;_VFP.bound=true;
   const pp=_vfpEl('vfpPP'),fold=_vfpEl('vfpFold'),cl=_vfpEl('vfpClose'),yt=_vfpEl('vfpYt'),d=_vfpEl('vfDock');
-  if(pp)pp.onclick=e=>{e.stopPropagation();const P=_VFP.player;if(!_VFP.ready||!P)return;P.getPlayerState()===1?P.pauseVideo():P.playVideo();};
+  if(pp)pp.onclick=e=>{e.stopPropagation();const P=_VFP.player;if(!_VFP.ready||!P){_vfpWantSet();return;}if(P.getPlayerState()===1){_vfpWantClear();P.pauseVideo();}else P.playVideo();};
   if(fold)fold.onclick=e=>{e.stopPropagation();_vfpSetFold(!d.classList.contains('folded'));};
   if(cl)cl.onclick=e=>{e.stopPropagation();_vfpClose(true);};
   // '유튜브 앱으로 열기': 지금 재생 자리에서 열고, 인앱 재생은 멈춘다 (href 는 누르는 순간 동기적으로 바꾼다)
   if(yt)yt.addEventListener('click',e=>{
     e.stopPropagation();
     let sec=_VFP.curSec;const P=_VFP.player;
-    if(_VFP.ready&&P&&P.getCurrentTime){try{sec=Math.floor(P.getCurrentTime());P.pauseVideo();}catch(x){}}
+    if(_VFP.ready&&P&&P.getCurrentTime){try{sec=Math.floor(P.getCurrentTime());_vfpWantClear();P.pauseVideo();}catch(x){}}
     yt.href=_vfpYtUrl(_VFP.video,sec);
   });
   if(window.ResizeObserver&&d){_VFP.ro=new ResizeObserver(()=>_vfpDockSize());_VFP.ro.observe(d);}
@@ -23467,6 +23509,7 @@ function _vfpPlay(sec){
     _vfpSetFold(false);
   }
   const P=_VFP.player;
+  _vfpWantSet();
   if(P&&_VFP.ready){P.seekTo(sec,true);P.playVideo();}
   else{_VFP.pending=sec;if(!P)_vfpCreate();}
   _vfpStartTick();
@@ -23479,14 +23522,15 @@ async function _vfpCreate(){
   fr.setAttribute('referrerpolicy','strict-origin-when-cross-origin');
   fr.setAttribute('allow','autoplay; encrypted-media; picture-in-picture');
   fr.setAttribute('allowfullscreen','');
+  _VFP.startAt=_VFP.pending;   // 주소의 start 와 같은 자리 — onReady 에서 같은 곳으로 또 seek 하면 iOS 가 CUED 로 되돌린다
   fr.src=_vfpEmbedSrc(_VFP.pending);
   ratio.replaceChildren(fr);
   _VFP.player={pending:true};
   await _vfpLoadAPI();
   if(!_vfpOpen()||!ratio.contains(fr))return;
   _VFP.player=new YT.Player(fr,{events:{
-    onReady:()=>{_VFP.ready=true;const P=_VFP.player;if(_VFP.pending!=null){P.seekTo(_VFP.pending,true);P.playVideo();_VFP.pending=null;}_vfpTick();},
-    onStateChange:e=>{_vfpSetPlaying(e.data===1||e.data===3);_vfpTick();},
+    onReady:()=>{_VFP.ready=true;const P=_VFP.player;if(_VFP.pending!=null){if(_VFP.pending!==_VFP.startAt)P.seekTo(_VFP.pending,true);P.playVideo();_VFP.pending=null;}_vfpTick();},
+    onStateChange:e=>{_vfpSetPlaying(e.data===1||e.data===3);_vfpWantRetry(e.data);_vfpTick();},
     // 인앱 재생이 막히면 유튜브 앱으로 넘길 수 있게 안내
     onError:e=>{
       if(!err)return;
@@ -23513,7 +23557,7 @@ function _vfpClose(animate){
   const d=_vfpEl('vfDock'),f=_vfpEl('verseFull');
   _vfpStopTick();
   if(_VFP.player&&_VFP.player.destroy){try{_VFP.player.destroy();}catch(e){}}
-  _VFP.player=null;_VFP.ready=false;_VFP.pending=null;_VFP.curKey='';
+  _VFP.player=null;_VFP.ready=false;_VFP.pending=null;_VFP.startAt=null;_vfpWantClear();_VFP.curKey='';
   const r=_vfpEl('vfpRatio');if(r)r.replaceChildren();
   const er=_vfpEl('vfpErr');if(er)er.hidden=true;
   _vfpSetPlaying(false);
@@ -24057,7 +24101,7 @@ function _vfNavCommit(d){          // d>0 = 위로 밀어 다음, d<0 = 이전
     inner.style.transform='translateY(0)';
     inner.style.opacity='1';
     if(bt){bt.style.transition='opacity .22s';bt.style.opacity='';}
-    setTimeout(()=>{inner.style.transition='';inner.style.transform='';if(bt)bt.style.transition='';inner._busy=false;},230);
+    setTimeout(()=>{inner.style.transition='';inner.style.transform='';if(bt)bt.style.transition='';inner._busy=false;_vfRefreshLayer(false);},230);
   },190);
 }
 // 무작위로 하나 — 목록 안이면 그 안에서, 아니면 활성 모음 전체에서
@@ -24307,11 +24351,15 @@ function _initVerseFullGestures(){
   // 주소창 접힘) resize 가 참값으로 오지 않는 기기가 있다. 그 사이에 잰 값으로
   // 굳으면 본문만 제자리를 찾고 그림은 옛 자리에 남는다. 돌아온 즉시 한 번,
   // 화면이 안정된 뒤 한 번 더 앉힌다 — iOS 는 늦게 안정된다.
-  document.addEventListener('visibilitychange',()=>{
-    if(document.visibilityState!=='visible'||!_verseFullIsOpen())return;
-    _vfLayoutIfResized();
-    setTimeout(_vfLayoutIfResized,300);
-  });
+  // 합성 레이어가 낡은 채 남아 옛 조각이 본문 위에 겹치는 문제(v26-1228-1): 접기를 누르면 낫는 까닭은
+  // 도크 높이(--vf-dock) · .vf-art 표시가 바뀌며 다시 그려지기 때문 — 같은 효과를 돌아온 때 일으킨다.
+  const resumeFix=()=>{
+    if(!_verseFullIsOpen())return;
+    _vfRefreshLayer(true);
+    setTimeout(()=>_vfRefreshLayer(true),300);
+  };
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')resumeFix();});
+  window.addEventListener('pageshow',resumeFix);
   // 화면 상자 크기가 바뀌면 resize 를 못 받아도 따라간다.
   // ⚠️ _vfLayoutText() 는 상자(#verseFullInner) 크기를 바꾸지 않는다 —
   //    상자는 inset:0 으로 고정이라 되먹임(무한 루프)이 생기지 않는다.

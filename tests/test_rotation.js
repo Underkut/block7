@@ -5551,4 +5551,8 @@ sc.eq('(1226-2) 물감 판은 다시 그려진 같은 줄(일정 id)을 매 장�
   sc.eq('(1227-1) 판에 링크 칸(kt-vl)이 있고 다시 그릴 때(ktLive)도 함께 바뀜 · 아이템 주소가 없으면 계정 주소 + 보드 번호로',
     [/id="kt-vl">\$\{ktVerseLinksHtml\(v0\)\}/.test(HTML), /vl\.innerHTML = ktVerseLinksHtml\(v0\)/.test(HTML), /const VERSE_BOARD = '6353654594'/.test(HTML), /v\.u \|\| \(org \? org \+ '\/boards\/' \+ VERSE_BOARD : ''\)/.test(HTML)],
     [true, true, true, true]); }
+// 1229-1 (HB 12/29) 삭제 확인은 사진 보기 위 · 날짜 칸은 고른 날짜 유지(기본 다음 빈 주일) · 마우스 기기 달력 그림 하나만
+sc.eq('(1229-1) 확인 판 z-index 가 사진 보기(60) 위 · 날짜 칸 값 보존 · 챙길 것 열린 채 단추 클릭 진행 · 마우스 기기 왼쪽 달력 그림 없음',
+  [/\.askbg\{[^}]*z-index:61\}/.test(HTML), /\.ask\{[^}]*z-index:62;/.test(HTML), /value="\$\{S\.nvDate \|\| nextFreeSunday\(\)\}"/.test(HTML), /e\.target\.id === 'nv-date'\) S\.nvDate = e\.target\.value/.test(HTML), /t\.closest\('button,input,select,textarea,a,\[data-act\]'\)\) \{ alSet\(false\); return; \}/.test(HTML), /@media \(hover:hover\) and \(pointer:fine\)\{\.inp\[type=date\]\{background-image:none/.test(HTML)],
+  [true, true, true, true, true, true]);
 sc.done();
