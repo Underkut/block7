@@ -14,3 +14,6 @@ gcal-functions/src/node_modules/
 tests/rules/node_modules/
 tests/rules/package*.json
 tests/rules/*.log
+
+# 노트앱 서버 — npm install 로 생기는 것
+note-functions/src/node_modules/

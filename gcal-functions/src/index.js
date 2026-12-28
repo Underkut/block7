@@ -49,8 +49,8 @@ const CARE_SCOPES = ["https://www.googleapis.com/auth/drive.file"];
 //   ⚠️ gmail.readonly(읽기만)보다 넓히지 말 것 — 보내기 · 지우기는 필요 없다.
 const MAIL_SCOPES = ["openid", "email", "https://www.googleapis.com/auth/gmail.readonly"];
 const APP_DEFAULT = "https://block7.my/";
-// 돌아갈 주소는 BLOCK7 운영본 자리와 심방 노트 자리만 받는다 (아무 데로나 돌려보내는 문이 되지 않게)
-const okRet = (u) => typeof u === "string" && /^https:\/\/(block7\.my|underkut\.github\.io\/block7|sweeter\.my\/(care|rotation))\//.test(u);
+// 돌아갈 주소는 BLOCK7 운영본 자리와 심방 노트 · 로테이션 · 노트앱 자리만 받는다 (아무 데로나 돌려보내는 문이 되지 않게)
+const okRet = (u) => typeof u === "string" && /^https:\/\/(block7\.my|underkut\.github\.io\/block7|sweeter\.my\/(care|rotation|note))\//.test(u);
 const tokDoc = (uid, mail) => db.doc(`${mail ? "gmailTokens" : "gcalTokens"}/${uid}`);
 // 구글이 돌려보내는 자리는 block7.my 안에 둔다 (v26-1023-2) — 구글 '앱 게시' 는 승인된 도메인을
 // HB 소유 도메인으로 요구하는데 cloudfunctions.net 은 HB 것이 아니다. 그 쪽지(gcal/index.html)가 /fin 을 부른다.
