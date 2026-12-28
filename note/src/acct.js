@@ -11,7 +11,7 @@ const lsGet = k => { try { return localStorage.getItem(k); } catch (_) { return 
 const DEV0 = TRY ? 'try' : (() => { let d = lsGet(LS_D); if (!d) { d = NC.newId('d'); lsSet(LS_D, d); } return d; })(), WIN0 = NC.newId('t');
 if (TRY) store.set = () => {};   // 둘러보기: 이 기기에 아무것도 적지 않는다
 // st: wait 맞추는 중 · ok 닿음 · off 인터넷 없음 · rules 계정 칸이 받지 않음 · err 그 밖. heard: 계정의 답을 한 번은 들었다
-const AC = {uid:'', email:'', fb:null, ready:TRY, heard:TRY, why:'', gate:'', at:0, seen:0, un:[], picN:0, leaving:false, bad:0}, SVS = NC.makeSave(), UIX = {}, APX = {}, SIG = {}, LASTR = {}, PDS = new Set();
+const AC = {uid:'', email:'', fb:null, ready:TRY, heard:TRY, why:'', gate:'', at:0, seen:0, un:[], picN:0, leaving:false, bad:0, ep:0}, SVS = NC.makeSave(), UIX = {}, APX = {}, SIG = {}, LASTR = {}, PDS = new Set();
 const NE = NC.makeEngine({now:() => Date.now(), tx:(id, f) => acTx(id, f), changed:(ids, from) => { ids.forEach(i => PDS.add(i)); acKeep(); if (from !== 'sent') acApplySoon(); }});
 var acOn = true;
 
@@ -133,7 +133,8 @@ async function acUser(u) {
   if (!u) { acStop(); if (AC.uid && !AC.leaving) AC.gate = '다시 로그인해 주세요. 이 기기에 쓴 글은 그대로 있어요'; if (!AC.leaving) showGate(); return; }
   if (AC.uid && AC.uid !== u.uid) { acCollect(true); await acKeepNow(); acWipe(); } AC.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:AC.email})); if (AC.uid !== u.uid) await openStore(u.uid); hideGate(); acListen(); acPushSoon(0);
 }
-function acWipe() { acStop(); clearTimeout(kpT); kpT = 0; clearTimeout(puT); puT = 0; SVS.reset(); NE.clear(); [UIX, APX, SIG, LASTR].forEach(o => Object.keys(o).forEach(k => { delete o[k]; })); PDS.clear(); GONE.length = 0; Object.assign(AC, {uid:'', email:'', ready:false, heard:false, at:0, seen:0, picN:0, em:0, atKept:undefined}); if (S.edit) endEdit(); S.sheet = null; $('layer').innerHTML = ''; S.wm = null; S.notes = [ghost()]; S.trash = []; S.ais = []; S.yt = {}; S.ypos = {}; S.off = {n:{}, f:{}}; Object.keys(U).forEach(k => { delete U[k]; }); prefUi(jc(PREF0.d)); acFix(); render(); }
+// ep: 계정을 비울 때마다 하나씩 는다. 물어 둔 것(링크 그림, 챕터)이나 줄이던 그림이 늦게 와도 다음 계정에 들어가지 않게, 물은 때의 값과 견준다
+function acWipe() { AC.ep++; [LKA, YTF, YTI].forEach(s => s.clear()); LKG.length = 0; lkgNo = false; acStop(); clearTimeout(kpT); kpT = 0; clearTimeout(puT); puT = 0; SVS.reset(); NE.clear(); [UIX, APX, SIG, LASTR].forEach(o => Object.keys(o).forEach(k => { delete o[k]; })); PDS.clear(); GONE.length = 0; Object.assign(AC, {uid:'', email:'', ready:false, heard:false, at:0, seen:0, picN:0, em:0, atKept:undefined}); if (S.edit) endEdit(); S.sheet = null; $('layer').innerHTML = ''; S.wm = null; S.notes = [ghost()]; S.trash = []; S.ais = []; S.yt = {}; S.ypos = {}; S.off = {n:{}, f:{}}; Object.keys(U).forEach(k => { delete U[k]; }); prefUi(jc(PREF0.d)); acFix(); render(); }
 const PREF0 = jc(prefDoc());   // 아무것도 고치지 않은 처음 설정. 새 기기의 처음 설정이 계정의 것을 덮지 않게 밑그림(rev 0)으로만 쓴다
 async function openStore(uid) {
   let l = [], m = null; try { [l, m] = await Promise.all([NDB.all(uid), NDB.get('meta', uid)]); } catch (_) { SVS.fail(); } AC.uid = uid; NE.docs.x_prefs = PREF0; NE.base.x_prefs = {rev:0, doc:PREF0}; (l || []).forEach(r => { if (NE.load(r)) LASTR[r.id] = r; }); AC.at = (m && +m.at) || 0; AC.seen = (m && +m.seen) || 0; AC.atKept = AC.at;

@@ -15,9 +15,9 @@ const LKS = /[?&#][^=&]*(token|key|auth|sig|session|secret|passw|pwd|code|invite
 const lkp = u => { const m = S.lkp || {}; return Object.prototype.hasOwnProperty.call(m, u) ? m[u] : null; }, picTag = p => PIC[p] ? `<img class="ytp" src="${PIC[p].u}" alt="" draggable="false">` : `<span class="phw" data-pw="${p}" data-cl="ytp"></span>`;
 // 물을 만한 주소면 줄을 세운다. 기다리는 중이면 true
 function lkAsk(u) { if (LKA.has(u)) return LKG.includes(u) || lkAsk.on === u; const x = lkUrl(u); if (!F2.srv || lkgNo || !AC.heard || navigator.onLine === false || !x || !/^https?:$/.test(x.protocol) || x.username || LKNP.test(x.hostname) || LKS.test(x.search + x.hash) || u.length > 1500) return false; LKA.add(u); LKG.push(u); setTimeout(lkGoN, 0); return true; }
-function lkGoN() { while (lkgN < 2 && LKG.length) { const u = LKG.pop(); lkgN++; srv('page', {u}).then(o => lkGot(u, o), e => { if (e && e.code === 'limit') { lkgNo = true; LKG.length = 0; } else LKA.delete(u); }).catch(() => {}).then(() => { lkgN--; lkGoN(); }); } }
-async function lkGot(u, o) {
-  let p = ''; if (o.b) try { const a = Uint8Array.from(atob(o.b), c => c.charCodeAt(0)); p = await picIn(new Blob([a], {type:o.ty}), 640) || ''; } catch (_) {} if (!o.n && !p) { lkRe(u); return; }
+function lkGoN() { while (lkgN < 2 && LKG.length) { const u = LKG.pop(), ep = AC.ep; lkgN++; srv('page', {u}).then(o => AC.ep === ep && lkGot(u, o), e => { if (AC.ep !== ep) return; if (e && e.code === 'limit') { lkgNo = true; LKG.length = 0; } else LKA.delete(u); }).catch(() => {}).then(() => { lkgN--; lkGoN(); }); } }
+async function lkGot(u, o) { const ep = AC.ep;
+  let p = ''; if (o.b) try { const a = Uint8Array.from(atob(o.b), c => c.charCodeAt(0)); p = await picIn(new Blob([a], {type:o.ty}), 640) || ''; } catch (_) {} if (AC.ep !== ep) return; if (!o.n && !p) { lkRe(u); return; }
   const m = S.lkp = {...S.lkp, [u]:{n:short(o.n || '', 90), s:short(o.s || '', 40), p, at:TODAY}}, k = Object.keys(m); if (k.length > LKX) k.sort((a, b) => (m[a].at || '') < (m[b].at || '') ? -1 : 1).slice(0, k.length - LKX).forEach(x => { delete m[x]; }); save(); lkRe(u);
 }
 // 그림이 오면 보이는 곳만 다시: 띠 · 노트의 썸네일 카드 · 자료실
@@ -57,7 +57,7 @@ function lkMenu(l, r) {
 
 /* 띠 */
 function lkDraw(keep) {
-  const e = $('lkb'), k = lkT; if (!k) return; const n = k.u.startsWith('note:'), dead = n && !noteOf(k.u), s = lkSite(k.u), w = lkWh(k), nar = (pane.clientWidth || pane.getBoundingClientRect().width || 400) < 440, th = s && s.p ? `<i class="lkt">${s.p}</i>` : '', c = [dead ? '' : `<button data-act="lkGo">${s && s.y && L().some(l => l.x === 'ai' && l.g.v === s.y.v) ? '재생' : '열기'}</button>`, '<button data-act="lkIn">고치기</button><button data-act="lkOff">풀기</button>'].join('');
+  const e = $('lkb'), k = lkT; if (!k) return; const n = k.u.startsWith('note:'), dead = n && !noteOf(k.u), s = lkSite(k.u), w = lkWh(k), nar = (pane.clientWidth || pane.getBoundingClientRect().width || 400) < 440, th = s && s.p ? `<i class="lkt">${s.p}</i>` : '', c = [dead ? '' : `<button data-act="lkGo">${s && s.y ? '재생' : '열기'}</button>`, '<button data-act="lkIn">고치기</button><button data-act="lkOff">풀기</button>'].join('');
   const old = keep && e.querySelector('.seg'), O = !s || lkStamp(k) ? null : s.y ? [['', '텍스트 링크'], ['g', '<i class="ylg"></i>유튜브 로고'], ['yt', '영상']] : s.p ? [['', '링크만'], ['t', '썸네일']] : null, sg = O ? seg('lkcV', O, w.v) : '';
   if (old && O && old.children.length === O.length + 1) { segGo(old.querySelector(`[data-v="${w.v}"]`)); return lkPos(); }
   e.classList.toggle('two', !!s); e.classList.toggle('n3', !!O && O.length === 3); e.classList.toggle('nar', nar); e.innerHTML = `<button class="lkn${dead ? ' dead' : ''}" data-act="lkGo">${th || I(n ? 'memo' : 'lnk', 's')}<span>${s ? `<b>${esc(s.p ? s.n : lkName(k.u))}</b><small>${esc(s.p ? lkName(k.u) : s.w ? '페이지를 읽고 있어요' : s.n !== s.h ? s.n : s.h)}</small>` : esc(lkName(k.u))}</span></button>${s ? '' : '<i class="dv"></i>'}<span class="lka">${c}</span>${sg}`; e.hidden = false; lkPos(1);

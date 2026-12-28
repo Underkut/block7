@@ -8,10 +8,10 @@ const lkName = u => { if (u.startsWith('note:')) { const n = noteOf(u); return n
 function lkAt(p) { const l = L()[p[0]]; if (!l || !l.m) return null; const g = k => (l.m[k] && un(l.m[k]).u) || '', u = g(p[1]) || g(p[1] - 1); if (!u) return null; let a = g(p[1]) === u ? p[1] : p[1] - 1, z = a + 1; while (a > 0 && g(a - 1) === u) a--; while (z < l.t.length && g(z) === u) z++; return {i:p[0], id:l.i, a, z, u}; }
 let lkT = null, lkNo = '';
 function lkX() { if (lkT) { lkT = null; $('lkb').hidden = true; } lkGap(null); }
-function lkShow(k) { if (!ed.children[k.i]) return; lkT = k; lkDraw(); }   // 그리기와 자리는 lkc.js
-// 쓰는 중에 커서가 링크에 들어가면 띠가 뜨고 나가면 사라진다. 따라다니는 도구가 켜져 있으면 그 띠에 링크 단추가 대신 있다
-function lkSync() { if (!S.edit) return; const s = sel(), k = flat(s) && !S.sheet && !comp && S.tb !== 'near' ? lkAt(s.a) : null, id = k ? k.id + k.a : ''; if (!k) { lkNo = ''; lkX(); return; } if (id === lkNo) return; if (lkT && !lkT.c && lkT.id + lkT.a === id && lkT.z === k.z) { lkPos(); return; } if (!lkT || lkT.id + lkT.a !== id || lkT.z !== k.z) lkShow(k); }
-function lkOpen(u) { lkX(); if (ytLink(u)) return; if (u.startsWith('note:')) { const n = noteOf(u); if (!n) { toast('지워진 노트예요'); return; } openNote(n.id); return; } if (/^(mailto|tel):/i.test(u)) { location.href = u; return; } window.open(u, '_blank', 'noopener,noreferrer'); }
+function lkShow(k) { if (!ed.children[k.i]) return; lkT = k; nearHide(); lkDraw(); }   // 그리기와 자리는 lkc.js
+// 쓰는 중에 커서가 링크에 들어가면 띠가 뜨고 나가면 사라진다. 띠가 떠 있는 동안 따라다니는 도구는 나오지 않는다(nearp.js)
+function lkSync() { if (!S.edit) return; const s = sel(), k = flat(s) && !S.sheet && !comp ? lkAt(s.a) : null, id = k ? k.id + k.a : ''; if (!k) { lkNo = ''; lkX(); return; } if (id === lkNo) return; if (lkT && !lkT.c && lkT.id + lkT.a === id && lkT.z === k.z) { lkPos(); return; } if (!lkT || lkT.id + lkT.a !== id || lkT.z !== k.z) lkShow(k); }
+function lkOpen(u) { lkX(); if (ytLink(u) || ytHere(u)) return; if (u.startsWith('note:')) { const n = noteOf(u); if (!n) { toast('지워진 노트예요'); return; } openNote(n.id); return; } if (/^(mailto|tel):/i.test(u)) { location.href = u; return; } window.open(u, '_blank', 'noopener,noreferrer'); }
 let lkCp = '';   // 이 앱에서 마지막으로 복사한 노트 링크
 const lkPut = (r, u) => { push(S.last || undefined); vr().ls = opMark(L(), r, x => { x.u = u; }); patch(); };
 function lkIn() {
