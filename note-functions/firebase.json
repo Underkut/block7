@@ -1,0 +1,12 @@
+{
+  "functions": [
+    {
+      "source": "src",
+      "codebase": "note",
+      "runtime": "nodejs22"
+    }
+  ],
+  "storage": {
+    "rules": "storage.rules"
+  }
+}

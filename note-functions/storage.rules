@@ -1,0 +1,11 @@
+rules_version = '2';
+// 노트앱 파일 칸 (note-functions/storage.rules). 자기 칸만: note/{uid}/{파일}, 파일 하나 200MB 까지
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /note/{uid}/{file} {
+      allow get, delete: if request.auth != null && request.auth.uid == uid;
+      allow list: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && request.resource.size <= 200 * 1024 * 1024;
+    }
+  }
+}

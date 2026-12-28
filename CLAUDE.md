@@ -584,6 +584,8 @@ PLAUD 심방 녹음 → (집 · 사무실 Mac 중 켜진 쪽이) 받기 → whis
 - 움직이는 중간 모습(밀기 · 펼치기)에서 글이 겹치거나 단추가 찌그러져 보이면 안 된다(HB 12/28 "이런 중간 과정이 깨져 보이는 것 없게 해").
 - 아이콘은 쓰는 것만 `icon.js` 안에. 출처(neaticons)의 묶음이나 낱개 파일은 저장소에 두지 않는다(되나누기 금지).
 - 아이콘 · 공유 그림(`note/pencil-*.png`)은 HB 가 준 그림이다. 바꾸면 이름을 새로 짓고(설치된 앱이 새것을 받게) `head.html` 의 `?v=` 를 올린다.
+- **서버는 `note-functions/`(묶음 `note`)** 하나: 유튜브 챕터 · 링크 그림 · monday. HB 가 `docs/note/setup.md` 의 한 줄로 올린다. 앱은 `/ping` 의 답을 보고 되는 것만 단추를 보인다. 노트 글은 읽지도 쓰지도 않는다. 시험 `node tests/test_note_server.js`.
+  ⚠️ monday 에 올리는 것은 앱의 확인 창에서 HB 가 누른 것 하나에 하나(`mon.js` 의 `WRITE`). 지우는 요청을 더하지 말 것. 로테이션의 열쇠(`mondayKeys`)를 빌려 쓰지 말 것. 파일 칸 규칙은 `storage.rules`(자기 칸만).
 - `P2 = false` 가 가린 것(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)은 2단계다. 계획은 `docs/ROADMAP.md` 1227-N.
 
 ## 매 작업마다
