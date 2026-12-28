@@ -9,7 +9,7 @@ let cdg = null, cdT = 0, cdV = ''; const cdHit = T => !S.edit || S.view || S.she
 const cdEl = () => cdg.bd || (nrk ? $('nrx') : $('tpop')), cdHeld = () => holdOn || Date.now() - held < 250;
 function cdBoard() {   // 따라다니는 도구 곁의 판. 아래, 위, 화면 안 순서로 자리를 찾는다
   const e = document.createElement('div'), P = pane.getBoundingClientRect(), N = $('near').getBoundingClientRect(), r = spots(L(), sel()), u = r.length ? un(L()[r[0][0]].m[r[0][1]]) : {}, k = cdg.p, c = k === 'k' ? hlOf(u) : u.c; e.className = `tpop t${k} cdb`; e.innerHTML = tpHtml(k); const b = c && e.querySelector(`[data-op="${k}${c}"]`); if (b) b.setAttribute('aria-pressed', 'true'); pane.appendChild(e);
-  const h = e.offsetHeight || 150, [top, l0] = barLim(P), low = blind ? Math.min(l0, window.innerHeight * .54) : l0; let y = N.bottom + 6; if (y + h > low) y = N.top - 6 - h >= top ? N.top - 6 - h : Math.max(top, low - h); e.style.top = y - P.top + 'px'; cdg.bd = e; buzz();
+  const h = e.offsetHeight || 150, [top, l0] = barLim(P), low = blLow(l0); let y = N.bottom + 6; if (y + h > low) y = N.top - 6 - h >= top ? N.top - 6 - h : Math.max(top, low - h); e.style.top = y - P.top + 'px'; cdg.bd = e; buzz();
 }
 function cdAt(x, y) {
   const E = cdEl(), l = [...E.querySelectorAll('.pc')], q = E.querySelector('.tpc').getBoundingClientRect(); let b = null; if (x > q.left - 14 && x < q.right + 14 && y > q.top - 8 && y < q.bottom + 14) { let m = 1e9; l.forEach(e => { const r = e.getBoundingClientRect(), d = Math.hypot(x - (r.left + r.right) / 2, y - (r.top + r.bottom) / 2); if (d < m) { m = d; b = e; } }); }

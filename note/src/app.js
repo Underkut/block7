@@ -324,10 +324,12 @@ document.addEventListener('selectionchange', () => { if (S.edit && !comp && docu
 
 /* ---------- 키보드가 올라올 때: 회의록 앱과 같은 방식 ---------- */
 const EMBED = (() => { try { return window.self !== window.top; } catch (_) { return true; } })(); let blind = false, H0 = 0;
+// blind = 다른 화면 안에 끼워져 있어(시안) 키보드의 높이를 알 수 없을 때. 넉넉히 좁게 잡는다: 전에 54% 로 잡아 도구 판의 맨 아래가 키보드에 가렸다(12/29 HB)
+const blLow = (l, k = .42) => blind ? Math.min(l, window.innerHeight * k) : l; window.addEventListener('resize', () => { if (blind && H0 - window.innerHeight >= 120) setBlind(true); });
 function setBlind(on) { H0 = Math.max(H0, window.innerHeight); const vv = window.visualViewport; blind = !!(on && TOUCH && EMBED && H0 - Math.min(window.innerHeight, vv ? vv.height : 1e5) < 120); main.style.paddingBottom = blind ? '62vh' : ''; }
 function keepCaret() {
   const s = window.getSelection(); if (!S.edit || !s || !s.rangeCount || !ed.contains(s.focusNode)) return; const r = document.createRange(); let q; try { r.setStart(s.focusNode, s.focusOffset); q = r.getClientRects && r.getClientRects()[0]; } catch (_) { return; } if (!q) { const e = lineOf(s.focusNode); q = e && e.getBoundingClientRect(); } if (!q) return;
-  const m = main.getBoundingClientRect(), low = (blind ? Math.min(m.bottom, window.innerHeight * .46) : m.bottom) - (TC && ttb.classList.contains('dock') ? 92 : 34), top = $('bar').getBoundingClientRect().bottom + 10; if (q.bottom > low) main.scrollTop += q.bottom - low; else if (q.top < top) main.scrollTop -= top - q.top;
+  const m = main.getBoundingClientRect(), low = (blind ? Math.min(m.bottom, window.innerHeight * .42) : m.bottom) - (TC && ttb.classList.contains('dock') ? 92 : 34), top = $('bar').getBoundingClientRect().bottom + 10; if (q.bottom > low) main.scrollTop += q.bottom - low; else if (q.top < top) main.scrollTop -= top - q.top;
 }
 /* 앱의 높이: 평소에는 화면이 정하고(100%), 키보드가 올라와 있을 때만 남은 높이를 px 로 적는다.
    전에는 늘 px 로 적어 두었다. 아이패드를 돌리면 돌리기 전의 높이가 한 번 더 오고 그 뒤로는 알림이 없을 때가 있어서, 세워도 눕힌 높이(위쪽만)로 남았다(12/27 HB) */
