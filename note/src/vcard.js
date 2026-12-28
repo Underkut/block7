@@ -5,11 +5,11 @@
    · 뷰 모드에도 카드 그대로 나온다. 감추려면 카드 메뉴(g.vh). 뷰 모드에서 접고 펴고 넘기는 것은 노트를 바꾸지 않는다
    · 쪽 넘기기(pgr): 옆으로 밀면 손가락을 따라온다. 마우스에는 좌우 단추. 지금 쪽은 PGA 에만 기억한다 */
 const PGA = {};
-function visK(g) { return g && (g.k === 'yt' || g.k === 'lk') ? g.k : g && g.k === 'file' && fPages(g.id).length ? 'file' : ''; }
+function visK(g) { return g && (g.k === 'yt' || g.k === 'lk') ? g.k : g && g.k === 'file' && fSee(fReg(g)) ? 'file' : ''; }
 // 접은 카드는 보통 카드처럼 한 줄. 글 옆이나 나란히 둔 것만 그 자리를 지킨다
 function isV(l) { return !!l && l.x === 'ai' && !!visK(l.g) && (!!l.g.f || /^[lr2]$/.test(l.g.al || '')); }
 function isPic(l) { return !!l && (l.x === 'img' || isV(l)); }
-const vAsp = g => g.k !== 'file' ? [1280, 720] : fRt(S.fs[g.id] || {});
+const vAsp = g => g.k !== 'file' ? [1280, 720] : g.ra ? [1e4, Math.round(1e4 / g.ra)] : fRt(fReg(g));
 function pgr(id, c = '') { const P = fPages(id), k = Math.max(0, Math.min(PGA[id] || 0, P.length - 1)); return `<div class="pgr${c}${P.length > 1 ? ' m' : ''}" data-pid="${id}" data-n="${P.length}" style="--k:${k}"><div class="pgt">${P.map(p => `<div class="pgi">${p}</div>`).join('')}</div>${P.length > 1 ? `<button class="pga p" data-act="pgB" data-v="-1" aria-label="앞 쪽"${k ? '' : ' disabled'}>${I('back', 's')}</button><button class="pga n" data-act="pgB" data-v="1" aria-label="다음 쪽"${k < P.length - 1 ? '' : ' disabled'}>${I('right', 's')}</button><span class="pgn">${k + 1} / ${P.length}</span>` : ''}</div>`; }
 function pgGo(id, k) { document.querySelectorAll('.pgr').forEach(e => { if (e.dataset.pid !== id) return; const n = +e.dataset.n; k = Math.max(0, Math.min(n - 1, k)); e.style.setProperty('--k', k); const p = e.querySelector('.pga.p'), q = e.querySelector('.pga.n'), s = e.querySelector('.pgn'); if (p) p.disabled = !k; if (q) q.disabled = k >= n - 1; if (s) s.textContent = `${k + 1} / ${n}`; }); PGA[id] = k; }
 ACT.pgB = e => { const p = e.closest('.pgr'); pgGo(p.dataset.pid, (PGA[p.dataset.pid] || 0) + +e.dataset.v); };

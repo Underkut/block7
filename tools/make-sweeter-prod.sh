@@ -189,6 +189,10 @@ cp -r rotation "$OUT/rotation"
 # 노트(sweeter.my/note/, 1227-N) — 같은 사정의 독립 앱. note/src/ 는 조각이라 싣지 않는다(tools/build-note.sh 가 note/index.html 한 장으로 잇는다).
 # ⚠️ 이 줄이 빠지면 다음 Sweeter 배포 때 노트가 sweeter.my 에서 사라진다 (test_sweeter_prod.js 가 지킨다).
 mkdir -p "$OUT/note" && cp note/*.* "$OUT/note/"
+# PDF 를 그리는 도구(pdf.js)는 폴더째. 빠지면 노트에 붙인 PDF 가 열리지 않는다
+cp -r note/pdf "$OUT/note/pdf"
+# 애플 메모를 잇는 맥 도우미와 설치 한 줄. 빠지면 노트앱이 보여 주는 한 줄이 받아지지 않는다
+cp -r note/mac "$OUT/note/mac"
 # 헌금 계좌 안내(sweeter.my/bank/mission/) — 원본은 bank/ 한 벌. block7.my/bank/ 는 보조 주소.
 # ⚠️ 이 줄이 빠지면 다음 Sweeter 배포 때 계좌 안내가 sweeter.my 에서 사라진다 (test_sweeter_prod.js 가 지킨다).
 # 바자회 달란트 부스(sweeter.my/bank/bazaar/) · 팝업 코너(/bank/bazaar-popup/) 는 bank/ 아래 폴더 — ../logos 를 쓰므로 bank/ 를 통째로 함께 싣는다.

@@ -14,7 +14,7 @@ const INFO = {
     [`<div class="fjb"><span><b>남은 3</b> 보냄 2</span>${F0.bt('새로 적은 1개 복사', 1)}</div>`, '보낸 뒤에 또 적었다면', '단추가 ‘새로 적은 것만 복사’로 바뀌어요. 이미 보낸 것을 두 번 보내지 않아요. 번호는 처음 그대로라 ‘3번’은 어디서나 3번이에요.'],
     [F0.row(F0.box('<b>캡처 1</b><small>2번</small>', 'sq'), F0.box('<b>캡처 2</b><small>3번</small>', 'sq'), F0.bt('한 장으로 복사')), '캡처가 있으면', '글을 복사한 뒤에 창이 하나 더 떠요. 캡처 여러 장에 번호를 붙여 한 장으로 복사해 주니, 이어서 한 번 더 붙이면 돼요.'],
     [F0.box(`${I('carry', 's')}남은 2개를 오늘 노트로`, 'mn'), '못 끝낸 것은 다음 날로', '복사 단추 옆의 점 세 개를 누르면 남은 번호를 오늘 노트로 옮길 수 있어요. 옛 노트에는 ‘옮김’이라고 남아요.']]},
-  snd:{t:'보낼 글', l:'노트에 쓴 글을 카톡이나 주보에 바로 붙일 수 있게 다듬어 복사하고, 언제 어디에 보냈는지 남겨 줘요.', w:'노트의 점 세 개 메뉴에서 ‘보낼 글로 복사’, 컴퓨터는 ⇧⌥S', go:['예시 노트에서 해 보기', 'j3'], s:[
+  snd:{t:'보낼 글', l:'노트에 쓴 글을 카톡이나 주보에 바로 붙일 수 있게 다듬어 복사하고, 언제 어디에 보냈는지 남겨 줘요.', w:'태그 줄(태그가 없으면 제목 줄) 오른쪽의 종이비행기, 컴퓨터는 ⇧⌥S', go:['예시 노트에서 해 보기', 'j3'], s:[
     [F0.pl(['카카오톡', '주보', '+']), '보낼 곳을 골라요', '보낼 곳마다 글 모양이 달라요. 카톡은 문단 사이를 한 줄 띄우고, 주보는 끊어 쓴 줄을 이어 한 문단으로 만들어요. +로 ‘셀장방’처럼 직접 더하고, 고른 이름을 한 번 더 누르면 고칠 수 있어요.'],
     [F0.box('<b class="fc">겨울 나눔 안내</b><span>• 이불과 털장갑을 전해요</span><span class="fm">나만 보는 메모: 수량 다시 묻기</span>') + F0.dn() + F0.box('<span>겨울 나눔 안내</span><span></span><span>• 이불과 털장갑을 전해요</span>', 'pl'), '글이 깨끗해져요', '색과 큰 글씨는 걷히고, 나만 보는 메모와 AI 카드는 저절로 빠져요. 나갈 글을 창에서 미리 볼 수 있어요.'],
     [`<div class="fwn">${I('alert', 's')}지난번 날짜 1곳, 미정 2곳이 남아 있어요</div>`, '잊은 것을 짚어 줘요', '지난번 날짜나 ‘미정’이 남아 있으면 보내기 전에 알려 줘요.'],
@@ -88,8 +88,8 @@ const INFO = {
     [F0.pl(['텍스트 링크', '유튜브 로고', '영상'], 2), '세 가지 모양', '영상은 썸네일만 깔끔하게 보이고, 가운데 단추를 누르면 그 자리에서 나와요. 아주 작은 영상은 나오는 동안만 커졌다가 돌아가요.'],
     [F0.row(F0.key('⌥U'), F0.box('<span><b class="fg">3:21</b> 심지를 다시 자르다</span>', 'pl')), '타임스탬프', '영상이 나오면 바로 아래에 단추가 생겨요. 누르면 지금 시간이 글에 적히고, 그 시간을 누르면 그 자리부터 나와요.'],
     [F0.pl(['왼쪽', '가운데', '오른쪽', '나란히'], 1), '이미지처럼 놓기', '그림을 누르면 도구와 손잡이가 붙어요. 정렬하고, 나란히 두고, 바깥 선을 끌어 크기를 바꿔요. 스크립트, 구간, 옆 창, 작은 창은 점 세 개에 모여 있어요.']]},
-  lib:{t:'자료실', l:`노트마다 흩어져 있는 이미지${P2 ? ', 파일, 링크를' : '와 링크를'} 한곳에서 봐요.`, w:'노트북 목록의 맨 아래, 컴퓨터는 ⇧⌥K', s:[
-    P2 ? [F0.pl(['이미지', '파일', '링크']), '세 가지로 모아요', '링크에는 유튜브 영상도 함께 모여요. 파일은 PDF, 소리, 문서처럼 종류로 걸러요.'] : [F0.pl(['이미지', '링크']), '두 가지로 모아요', '링크에는 유튜브 영상도 함께 모여요.'],
+  lib:{t:'자료실', l:`노트마다 흩어져 있는 이미지와 링크를 한곳에서 봐요.`, w:'노트북 목록의 맨 아래, 컴퓨터는 ⇧⌥K', s:[
+    [F0.pl(['이미지', '링크']), '두 가지로 모아요', '링크에는 유튜브 영상도 함께 모여요.'],
     [F0.pl(['썸네일', '목록'], 0), '두 가지 보기', '썸네일에서는 문서의 쪽을 그 안에서 옆으로 넘겨 봐요. 목록에서도 이미지는 작게 보여요.'],
     [F0.pl(['날짜', '이름', '노트 제목', '노트북'], 0), '차례 바꾸기', '고른 차례대로 나뉘어 보여요. 이름이나 노트 제목으로 찾을 수도 있어요.'],
     [F0.row(F0.bt('이 노트로 가기', 1)), '있던 자리로', '그 노트의 그 줄로 바로 가요. 휴지통에 있는 노트의 것은 나오지 않아요.']]},
@@ -105,11 +105,11 @@ const INFO = {
     [F0.box('<span><b class="fc">은혜</b>는</span>'), '조사 빼기', '커서만 두고 색을 누르면 조사를 뺀 낱말만 칠해져요.'],
     [`<div class="frw">${F0.ic('alL')}${F0.ic('alC')}${F0.ic('alR')}</div>`, '정렬', '정렬 단추를 누를 때마다 왼쪽, 가운데, 오른쪽으로 바뀌어요. 여러 줄을 고르면 함께 바뀌어요.']]}
 };
-const INK = {snd:'snd', plc:'snd', jcap:'num', jud:'jud', mkVer:'ver', verN:'ver', sets:'sets', setN:'sets', kinds:'kinds', kd:'kinds', img:'img', wins:'wins', lay:'wins', ask:'ai', ais:'ai', aic:'ai', aput:'ai', aio:'ai', aik:'ai', mon:'mon', monto:'mon', monok:'mon', wcal:'wk', lyp:'wk', gn:'gn', gna:'gn', gnt:'gn', files:'files', fcap:'files', flk:'files', drv:'files', dvd:'files', apn:'apn', apto:'apn', flt:'find', tags:'find', fsv:'find', find:'find', bible:'bible', ref:'bible', nk:'bible', nb:'nb', nbf:'nb', yt:'yt', ytcp:'yt', yttr:'yt', ytsg:'yt', tools:'sty', lib:'lib', libv:'lib', trash:'trash'};
+const INK = {snd:'snd', plc:'snd', jcap:'num', jud:'jud', mkVer:'ver', verN:'ver', sets:'sets', setN:'sets', kinds:'kinds', kd:'kinds', img:'img', wins:'wins', lay:'wins', ask:'ai', ais:'ai', aic:'ai', aput:'ai', aio:'ai', aik:'ai', mon:'mon', monto:'mon', monok:'mon', wcal:'wk', lyp:'wk', gn:'gn', gna:'gn', gnt:'gn', files:'files', fcap:'files', flk:'files', drv:'drv', dvd:'drv', apn:'apn', apto:'apn', flt:'find', tags:'find', fsv:'find', find:'find', bible:'bible', ref:'bible', nk:'bible', nb:'nb', nbf:'nb', yt:'yt', ytcp:'yt', yttr:'yt', ytsg:'yt', tools:'sty', lib:'lib', libv:'lib', trash:'trash'};
 const infB = (k, c = '') => `<button class="ib inf ${c}" data-act="info" data-v="${k}" aria-label="${INFO[k].t} 설명" ${tip('쓰는 법')}>${I('info', 's')}</button>`;
 SH.info = o => { const x = INFO[o.t]; return [x.t, `<div class="ifl">${x.l}</div><div class="ifw">${I('pin', 's')}<span>${x.w}</span></div>${x.s.map(([f, t, d], i) => `<section class="ifs"><div class="ifg" aria-hidden="true">${f}</div><b><i>${i + 1}</i>${t}</b><p>${d}</p></section>`).join('')}`, x.go && S.notes.some(n => n.id === x.go[1]) ? `<button class="btn sec w" data-act="infGo" data-id="${x.go[1]}">${x.go[0]}</button>` : '']; };
-if (!P2) ['mon', 'wk', 'gn', 'files', 'apn'].forEach(k => { delete INFO[k]; });
-const INFG = [['글 쓰기', 'sty num quick bible'], ['넣는 것', 'img yt files'], ['모양과 종류', 'sets kinds ver'], ['보내고 챙기기', 'snd jud wk'], ['찾고 정리하기', 'find nb view lib trash'], ['보기', 'wins'], [P2 ? '이어 쓰는 앱' : '물어보기', 'ai gn mon apn']];
+const INFO0 = {...INFO}; if (!P2) ['mon', 'wk', 'gn', 'files', 'apn'].forEach(k => { delete INFO[k]; });
+const INFG = [['글 쓰기', 'sty num quick bible'], ['넣는 것', 'img yt files'], ['모양과 종류', 'sets kinds ver'], ['보내고 챙기기', 'snd jud wk'], ['찾고 정리하기', 'find nb view lib trash'], ['보기', 'wins'], ['이어 쓰는 앱', 'ai gn mon apn']];
 SH.infos = () => ['기능 설명', `<div class="lbl">창마다 오른쪽 위의 i를 눌러도 같은 설명이 나와요</div>${INFG.map(([h, ks]) => `<div class="gsh">${h}</div>${ks.split(' ').filter(k => INFO[k]).map(k => `<button class="opt" data-act="info" data-v="${k}"><span>${INFO[k].t}<small>${INFO[k].l}</small></span>${I('right', 's')}</button>`).join('')}`).join('')}`];
 Object.assign(ACT, { info(e) { sheet({k:'info', t:e.dataset.v}); }, infos() { sheet({k:'infos'}); }, infGo(e) { const {id} = e.dataset; closeSheet(); if (S.id !== id) openNote(id); else if (S.scr !== 'note') { S.scr = 'note'; fit(); } } });
 { const f = SH.set; SH.set = o => { const r = f(o); r[1] = r[1].replace('<button class="opt" data-act="guide">', `<button class="opt" data-act="infos"><span>기능 설명<small>번호 묶음, 보낼 글, 창 배열 … 그림으로 보기</small></span>${I('right', 's')}</button><button class="opt" data-act="guide">`); return r; }; }
