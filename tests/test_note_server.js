@@ -37,4 +37,14 @@ eq(M.songs(pg, "2026-12-27"), { list: [{ p: "2부", t: "함께 부르는 노래"
 /* 지키는 것 */
 const src = fs.readFileSync(S + "/mon.js", "utf8"), mu = [...src.matchAll(/mutation \(/g)].length; eq(mu, 3, "쓰기는 셋(열 값 · 업데이트 · 새 항목)"); ok(!/delete_|archive_|duplicate_|move_item|clear_/.test(src), "지우는 요청이 없다"); ok(!/mondayKeys\//.test(src), "로테이션의 열쇠를 쓰지 않는다"); ok(!/users\/\$\{/.test(src + fs.readFileSync(S + "/index.js", "utf8")), "노트를 건드리지 않는다");
 const rules = fs.readFileSync(path.join(__dirname, "../note-functions/storage.rules"), "utf8"); eq((rules.match(/allow /g) || []).length, (rules.match(/request\.auth\.uid == uid/g) || []).length, "파일 칸은 모두 자기 것만");
-console.log(`결과: 통과 ${n - bad} / 실패 ${bad}`); process.exit(bad ? 1 : 0);
+/* 쓰기는 누름 하나에 하나: 안 된 것은 다시 할 수 있고, 됐는지 모르면 다시 쓰지 않는다 */
+const Mod = require("module"), load0 = Mod._load, D = { t: "x".repeat(30), me: "7" }; Mod._load = (q, ...a) => q === "firebase-admin/firestore" ? { getFirestore: () => ({ doc: () => ({ get: async () => ({ exists: true, data: () => D }) }), runTransaction: async (f) => f({ get: (r) => r.get(), update: (r, v) => Object.assign(D, v) }) }) } : load0(q, ...a);
+const MON = require(S + "/mon"); Mod._load = load0; let mode = "ok", sent = 0, asked = []; const err0 = console.error; global.fetch = async (u, q) => { asked.push(JSON.parse(q.body)); if (/mutation/.test(q.body)) sent++; if (mode === "cut") throw new Error("cut"); if (mode === "500") return { ok: false, status: 500, json: async () => ({}) }; if (mode === "429") return { ok: false, status: 429, json: async () => ({}) }; return { ok: true, status: 200, json: async () => ({ data: mode === "mine" ? { boards: [B1], a0: [{ items_page: { items: [IT(1, "g1", "2026-01-02"), IT(2, "g0", ""), IT(3, "g1", "")] } }] } : { create_update: { id: "77" } } }) }; };
+const B1 = { id: "1", name: "보드", type: "board", url: "", workspace: { name: "가" }, columns: [{ id: "pp", title: "담당", type: "people" }, { id: "dd", title: "날짜", type: "date" }], groups: [{ id: "g1", title: "묶음" }, { id: "g0", title: "2020. 1. 5." }] }, IT = (i, g, d) => ({ id: String(i), name: "일" + i, url: "", group: { id: g }, column_values: [{ id: "pp", type: "people", persons_and_teams: [{ id: "7", kind: "person" }] }, { id: "dd", type: "date", date: d }] });
+(async () => {
+  const up = (rid) => MON.run("u", { op: "up", i: "11", t: "안녕", rid }).catch((e) => ({ err: e.code })); console.error = () => {};
+  mode = "429"; eq(await up("aaaaaaaa1"), { err: "busy" }, "바쁘면 안 된 것"); mode = "ok"; eq(await up("aaaaaaaa1"), { id: "77" }, "같은 누름을 다시"); const c = sent; eq(await up("aaaaaaaa1"), { id: "77", dup: 1 }, "끝난 것은 그때의 답"); eq(sent, c, "두 번 쓰지 않는다");
+  for (const m of ["cut", "500"]) { mode = m; const r = "bbbbbbb" + m; eq(await up(r), { err: "unsure" }, m + ": 됐는지 모름"); mode = "ok"; const k = sent; eq(await up(r), { err: "unsure" }, m + ": 다시 눌러도 쓰지 않는다"); eq(sent, k, m + ": 쓰기 없음"); }
+  mode = "mine"; const w = await MON.run("u", { op: "mine", bs: ["1"] }); eq(w.its.map((x) => x.id), ["3"], "내 일에서 지난 묶음과 오래된 날짜를 뺀다"); console.error = err0;
+  console.log(`결과: 통과 ${n - bad} / 실패 ${bad}`); process.exit(bad ? 1 : 0);
+})();

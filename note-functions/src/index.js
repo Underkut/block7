@@ -80,5 +80,5 @@ exports.note = onRequest({ region: REGION, cors: ORIGINS, secrets: [YT_KEY], mem
     }
     if (k === "page") { if (!P.ok(b.u)) return say(400, { err: "u" }); try { return say(200, await page(b.u)); } catch (e) { return say(200, { none: 1 }); } }
     return say(200, await M.run(t.uid, b, songPage));
-  } catch (e) { if (!e.code || !/^(key|busy|monday|off|bad|none|deny)$/.test(e.code)) console.error("note", k, String((e && e.message) || e).slice(0, 160)); return say(e.code === "key" || e.code === "off" || e.code === "deny" ? 403 : e.code === "busy" ? 429 : e.code === "bad" ? 400 : e.code === "none" ? 404 : 502, { err: e.code || "server" }); }
+  } catch (e) { if (!e.code || !/^(key|busy|monday|off|bad|none|deny|unsure)$/.test(e.code)) console.error("note", k, String((e && e.message) || e).slice(0, 160)); return say(e.code === "key" || e.code === "off" || e.code === "deny" ? 403 : e.code === "busy" ? 429 : e.code === "bad" ? 400 : e.code === "none" ? 404 : 502, { err: e.code || "server" }); }
 });

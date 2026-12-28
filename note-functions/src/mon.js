@@ -14,6 +14,7 @@ async function ask(token, query, variables) {
   let j = {}; try { j = await r.json(); } catch (e) { /* 빈 답 */ }
   if (r.status === 401 || r.status === 403) throw E("key"); const er = (j.errors || [])[0], m = String((er && er.message) || j.error_message || "");
   if (r.status === 429 || /complexity|rate.?limit|too many/i.test(m)) throw E("busy"); if (/not authenticated|unauthenticated/i.test(m)) throw E("key");
+  if (r.status >= 500) throw E("net");   // 됐는지 알 수 없는 답
   if (!r.ok || !j.data || (m && !Object.values(j.data).some((x) => x))) { console.error("monday", r.status, String((er && er.extensions && er.extensions.code) || "").slice(0, 60)); throw E(/permission|unauthorized/i.test(m) ? "deny" : "monday"); }
   return j.data;
 }
@@ -43,7 +44,7 @@ const READ = {
   async item(k, b) { const d = await ask(k.t, `query ($i: [ID!]) { items(ids: $i) { ${IT} subitems { id name column_values { type text ... on StatusValue { is_done label_style { color } } } } board { ${BD} } updates(limit: 40) { ${UP} } } }`, { i: [b.i] }), it = (d.items || [])[0]; if (!it || !it.board) throw E("none"); const B = C.board(it.board), F = C.folk(k.me); return { bd: B, it: { ...C.item(it, B, F, it.board.columns), ups: C.ups(it.updates, k.me, F) }, mp: await names(k, F) }; },
   // 내가 맡은 일: 앱이 고른 보드들(꽂은 것 · 최근 쓴 것)에서 사람 열에 내가 있는 것. 끝난 것, 지난 주일의 묶음, 45일 넘게 지난 날짜는 뺀다
   async mine(k, b) {
-    const td = C.kst(Date.now()).slice(0, 10), old = C.kst(Date.now() - 45 * 864e5).slice(0, 10), ids = (Array.isArray(b.bs) ? b.bs : []).map(C.id).filter(Boolean).slice(0, 12); if (!ids.length) return { bs: [], its: [], mp: {} }; const d = await ask(k.t, `query ($b: [ID!]) { boards(ids: $b, limit: 12) { ${BD} } }`, { b: ids }), F = C.folk(k.me), L = (d.boards || []).map(C.board).filter((x) => x.cs.who), its = [];
+    const td = C.kst(new Date().toISOString()).slice(0, 10), old = C.kst(new Date(Date.now() - 45 * 864e5).toISOString()).slice(0, 10), ids = (Array.isArray(b.bs) ? b.bs : []).map(C.id).filter(Boolean).slice(0, 12); if (!ids.length) return { bs: [], its: [], mp: {} }; const d = await ask(k.t, `query ($b: [ID!]) { boards(ids: $b, limit: 12) { ${BD} } }`, { b: ids }), F = C.folk(k.me), L = (d.boards || []).map(C.board).filter((x) => x.cs.who), its = [];
     if (L.length) { const v = {}, sg = L.map((B, i) => { v["b" + i] = [B.id]; v["r" + i] = [{ column_id: B.cs.who, compare_value: ["assigned_to_me"], operator: "any_of" }]; return `a${i}: boards(ids: $b${i}) { items_page(limit: 60, query_params: { rules: $r${i} }) { items { ${IT} } } }`; }), q = await ask(k.t, `query (${L.map((_, i) => `$b${i}: [ID!], $r${i}: [ItemsQueryRule!]`).join(", ")}) { ${sg.join(" ")} }`, v); L.forEach((B, i) => { for (const it of ((((q["a" + i] || [])[0] || {}).items_page || {}).items || [])) { const x = C.item(it, B, F), g = B.gs.find((q) => q[2] === String((it.group || {}).id)), gd = g && C.gDay(g[0]); if ((B.sl[x.st] || [])[1] === "ok" || (gd && gd < td) || (x.due && x.due < old)) continue; its.push({ b: B.id, ...x }); } }); }
     return { bs: L, its, mp: await names(k, F) };
   },
@@ -81,7 +82,10 @@ async function run(uid, b, page) {
   const s = await doc(uid).get(); if (!s.exists || !s.data().t) throw E("off"); const k = s.data();
   if (Object.hasOwn(READ, op)) { if (/^(board|grp)$/.test(op) && !C.id(b.b) || op === "item" && !C.id(b.i)) throw E("bad"); return READ[op](k, b, page); }
   if (!Object.hasOwn(WRITE, op)) throw E("bad"); if (op !== "nw" && !C.id(b.i) || /^(st|who|due|nw)$/.test(op) && !C.id(b.b) || !/^[\w-]{8,40}$/.test(String(b.rid || ""))) throw E("bad");
-  const db = getFirestore(), dup = await db.runTransaction(async (x) => { const q = await x.get(doc(uid)), l = (q.data() || {}).rid || []; if (l.includes(b.rid)) return true; x.update(doc(uid), { rid: [...l, b.rid].slice(-60) }); return false; }); if (dup) return { ok: 1, dup: 1 };
-  return WRITE[op](k, b);
+  // 누름 하나에 쓰기 하나. ok: 끝났다(같은 rid 가 또 오면 그때의 답을 준다) · go, q: 하는 중이거나 됐는지 모른다(다시 쓰지 않고 unsure 라고 말한다) · 안 된 것이 분명하면 지워서 다시 할 수 있게 한다
+  const db = getFirestore(), mark = (v) => db.runTransaction(async (x) => { const q = await x.get(doc(uid)), l = (q.data() || {}).rid || [], old = l.find((r) => r.r === b.rid); if (v === undefined && old) return old; if (!q.exists) return null; const nx = l.filter((r) => r.r !== b.rid); if (v !== null) nx.push(v || { r: b.rid, s: "go" }); x.update(doc(uid), { rid: nx.slice(-60) }); return null; });
+  const old = await mark(); if (old) { if (old.s === "ok") return { ...old.o, dup: 1 }; throw E("unsure"); }
+  let o; try { o = await WRITE[op](k, b); } catch (e) { const no = /^(key|busy|monday|bad|none|deny)$/.test(e.code || "") || /^(st|who|due)$/.test(op); await mark(no ? null : { r: b.rid, s: "q" }).catch(() => {}); throw no ? e : E("unsure"); }
+  await mark({ r: b.rid, s: "ok", o }).catch(() => {}); return o;
 }
 module.exports = { has, run, READ, WRITE };
