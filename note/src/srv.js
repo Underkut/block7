@@ -5,7 +5,7 @@ const SRV = 'https://asia-northeast3-block7-8f24e.cloudfunctions.net/', FBK = 'h
 const srvTok = async () => { const u = AC.fb && AC.fb.auth.currentUser; if (TRY || !u || u.uid !== AC.uid) throw {code:'login'}; if (navigator.onLine === false) throw {code:'net'}; return u.getIdToken(); };
 async function srvTo(url, body, ms = 45e3) { const t = await srvTok(), c = new AbortController(), k = setTimeout(() => c.abort(), ms); let r; try { r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer ' + t}, body:JSON.stringify(body || {}), signal:c.signal}); } catch (_) { throw {code:'net'}; } finally { clearTimeout(k); } let j = {}; try { j = await r.json(); } catch (_) {} if (!r.ok) throw {code:j.err || 'server', st:r.status}; return j; }
 const srv = (k, b, ms) => srvTo(SRV + 'note/' + k, b, ms);
-let f2At = 0, f2P = null; const f2Set = o => { const was = JSON.stringify(F2); Object.assign(F2, o); if (JSON.stringify(F2) === was) return; lsSet('noteapp_f2', JSON.stringify(F2)); f2Draw(); };
+let f2At = 0, f2P = null; const f2Set = o => { const was = JSON.stringify(F2); Object.assign(F2, o); if (JSON.stringify(F2) === was) return; lsSet('noteapp_f2', JSON.stringify(F2)); p2Fix(); if (F2.file) { fUpGo(); fOff(); } f2Draw(); };
 function f2Draw() { if (!acFree() || S.edit) { clearTimeout(f2Draw.t); f2Draw.t = setTimeout(f2Draw, 1500); return; } const y = main.scrollTop; render(); main.scrollTop = y; }
 // 셋을 따로 묻는다. 하나가 막혀도 나머지는 켜진다. 답이 '없다'(404, 403)일 때만 끄고, 연결이 끊긴 것이면 그대로 둔다
 function f2Ask(force) {
@@ -16,4 +16,5 @@ function f2Ask(force) {
 }
 { const f = acListen; acListen = () => { f(); if (AC.fb && AC.uid && !TRY) setTimeout(() => f2Ask(), 1500); }; }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && AC.heard) f2Ask(); });
-{ const f = acWipe; acWipe = () => { f(); f2At = 0; Object.keys(F2).forEach(k => { F2[k] = 0; }); lsSet('noteapp_f2', null); }; }
+{ const f = acWipe; acWipe = () => { f(); f2At = 0; Object.keys(F2).forEach(k => { F2[k] = 0; }); lsSet('noteapp_f2', null); p2Fix(); }; }
+p2Fix();

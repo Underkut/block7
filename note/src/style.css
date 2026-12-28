@@ -751,3 +751,8 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 /* 위 도구 줄의 판: 키보드가 있어도 끝까지 */
 .tpop{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}.one .tpop.tm .tpb:not(.ffw){min-height:50px;gap:3px;font-size:11.5px}.one .tpop.tm .tpb.ffw,.one .tpop.tm .tpr button{min-height:42px}.one .tpop.tm{padding:8px}.one .tpop.tm .tpg{gap:5px}.one .tpop.tm .tpg + .tpg,.one .tpop.tm .tpr{margin-top:5px}
 .one :is(.near .tcb,.near .hlb,.nrx .pc){touch-action:none;-webkit-touch-callout:none}
+/* 파일: PDF 의 쪽은 칸의 너비에 맞추고, 칸이 낮으면 그 안에서 위아래로 민다 */
+.pgi:has(.pdp){align-items:flex-start;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}.pgi:has(.pdp)::-webkit-scrollbar{display:none}.pdp{position:relative;flex:none;width:100%;margin:auto 0;aspect-ratio:var(--a);background:#fff;overflow:hidden}.pdp canvas,.pdp > img{position:absolute;inset:0;width:100%;height:100%;display:block}.pdp .pdg,.pdn{position:absolute;inset:0;margin:auto;width:max-content;height:44px;display:flex;align-items:center;gap:7px;padding:0 16px;border-radius:22px;font-size:14px;color:#55585f}.pdp .pdg{background:rgba(20,22,30,.07);font-weight:600}
+.fwt{position:relative;width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:var(--fill)}.fwt img{width:100%;height:100%;object-fit:contain}
+.pdl{width:calc(100%*var(--z,1));display:grid;gap:12px;padding-bottom:10px}.pdl .pdp{border-radius:10px;box-shadow:0 0 0 1px var(--line)}.sb:has(> .pdl){overflow:auto}
+.ftx{white-space:pre-wrap;word-break:break-word;font:15px/1.65 inherit;font-family:inherit;margin:0;padding:4px 4px 30px}

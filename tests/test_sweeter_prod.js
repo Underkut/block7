@@ -267,6 +267,7 @@ console.log('\n시나리오 6 — 무엇을 올리는가');
   sc.eq('올리기 전에 rotation/ 이 담겼는지 본다', pwf.includes('test -f build-sweeter/rotation/index.html'), true);
   // 노트(sweeter.my/note/, 1227-N) — 같은 사정. 빠지면 다음 Sweeter 배포 때 사라진다.
   sc.eq('⭐ 빌드가 노트(note/)를 함께 담는다', /^mkdir -p "\$OUT\/note" && cp note\/\*\.\* "\$OUT\/note\/"$/m.test(mk), true);
+  sc.eq('빌드가 PDF 도구(note/pdf/)를 함께 담는다', /^cp -r note\/pdf "\$OUT\/note\/pdf"$/m.test(mk), true);
   sc.eq('노트를 고쳐도 Sweeter 배포가 돈다', pwf.includes("- 'note/**'"), true);
   sc.eq('올리기 전에 note/ 가 담겼는지 본다', pwf.includes('test -f build-sweeter/note/index.html'), true);
 
