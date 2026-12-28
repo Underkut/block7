@@ -126,7 +126,7 @@ exports.gcal = onRequest(
       const snap = await tokRef.get();
       const tok = snap.exists ? snap.data() : null;
 
-      if (path === "/status") { res.json({ connected: !!tok, email: tok ? tok.email || "" : "" }); return; }
+      if (path === "/status") { res.json({ connected: !!tok, email: tok ? tok.email || "" : "", note: 1 }); return; }   // note: 노트앱으로 돌려보낼 줄 아는 서버라는 표시
 
       if (path === "/token") {
         if (!tok) { res.status(404).json({ error: "not connected" }); return; }
@@ -140,7 +140,7 @@ exports.gcal = onRequest(
           res.status(502).json({ error: "google" });
           return;
         }
-        res.json({ access_token: t.j.access_token, expires_in: t.j.expires_in || 3600, email: tok.email || "" });
+        res.json({ access_token: t.j.access_token, expires_in: t.j.expires_in || 3600, email: tok.email || "", scope: t.j.scope || "" });
         return;
       }
 
