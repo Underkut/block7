@@ -98,7 +98,7 @@ Object.assign(ACT, {
 });
 // 노트의 종류는 따로 저장된다. 짐작은 권하기만 하고, 직접 정한 것(ks)은 건드리지 않는다
 const guessK = n => { if (n.k === 'dic') return 'dic'; const t = n.vs[0].ls.map(l => l.t).join('\n'), c = (t.match(/광고|헌금|영상|봉헌|찬양/g) || []).length, r = linksIn(t).length + (/첫째|둘째|대지|본문/.test(t) ? 2 : 0); return c >= 3 && c > r ? 'ment' : r >= 2 ? 'ser' : 'etc'; };
-const pickBar = () => S.pick ? `<div class="pkb"><b>${S.pick.size}개</b><button class="btn pri" data-act="wins">창으로 펼치기</button><button class="btn sec" data-act="pickNb">노트북에</button>${P2 ? `<button class="ib" data-act="gnPick" aria-label="구글 노트북으로 보내기">${I('up', 's')}</button>` : ''}<button class="ib" data-act="pickX" aria-label="고르기 그만">${I('x', 's')}</button></div>` : '';
+const pickBar = () => S.pick ? `<div class="pkb"><b>${S.pick.size}개</b><button class="btn pri" data-act="wins">창으로 펼치기</button><button class="btn sec" data-act="pickNb">노트북에</button>${p2('gn') ? `<button class="ib" data-act="gnPick" aria-label="구글 노트북으로 보내기">${I('up', 's')}</button>` : ''}<button class="ib" data-act="pickX" aria-label="고르기 그만">${I('x', 's')}</button></div>` : '';
 /* 손짓: 경계 끌기 · 창 옮기기와 키우기 · 창 누르기 */
 { let d = null; const D = () => desk.getBoundingClientRect(), dz = $('dz'); const show = r => { if (!r) { dz.hidden = true; return; } dz.hidden = false; ['left', 'top', 'width', 'height'].forEach((k, i) => { dz.style[k] = r[i] + 'px'; }); };
   desk.addEventListener('pointerdown', e => {
