@@ -738,3 +738,7 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .swm.swa{transition:transform .26s cubic-bezier(.3,.7,.2,1)}.swc.swa{transition:transform .26s cubic-bezier(.3,.7,.2,1),background-color .26s}
 .rsw{position:absolute;z-index:1}.rsw button{position:absolute;top:3px;bottom:3px;overflow:hidden;border-radius:13px;color:#fff;font-size:11.5px;font-weight:600;white-space:nowrap}.rsw .k{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;opacity:var(--k,0)}.rsw svg{flex:none;width:19px;height:19px}.rsw .p{background:#b5740a}.rsw .m{background:#1a74d0}.rsw .d{background:#e0253f;z-index:1}
 .rsw.swa button,.rsw.tg button{transition:width .18s cubic-bezier(.3,.7,.2,1)}.rsw.swa .k{transition:opacity .16s .1s}.rsw.tg .k{transition:opacity .1s}.rsw.bye .k{transition:opacity .07s}.dg.mul .dl > .row:first-child{min-height:54px}@media (prefers-reduced-motion:reduce){.swm.swa,.swc,.swc.swa,.rsw.swa button,.rsw.tg button,.rsw .k{transition:none!important}}
+/* 챕터만 고르는 메뉴 */
+.menu .mcp{padding-top:9px;padding-bottom:9px;line-height:1.4;max-width:min(420px,86vw)}.menu .mtm{flex:none;min-width:46px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--text3)}.menu .mcp.on{font-weight:700;background:var(--soft)}.menu .mcp.on .mtm{color:var(--n1)}
+/* 도구의 아이콘과 글 사이 */
+#imb .rb.tx{gap:7px}
