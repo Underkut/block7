@@ -38,8 +38,21 @@ const NC = (() => {
     const [p, q, i] = chg(B, X), [r, s, j] = chg(B, Y); if (q < r || q === r && (q > p && s > r)) return unchars([...B.slice(0, p), ...i, ...B.slice(q, r), ...j, ...B.slice(s)]); if (s < p || s === p && (s > r && q > p)) return unchars([...B.slice(0, r), ...j, ...B.slice(s, p), ...i, ...B.slice(q)]);
     if (sx) return txt(y); if (sy) return txt(x); return null;   // 한쪽은 색만 바꿨다: 글을 고친 쪽을
   }
+  /* 표 {x:'tb', g:{h, r:[[칸, …], …]}}: 두 기기가 다른 칸을 고쳤으면 둘 다 들어간다. 같은 칸을 서로 다르게 고쳤으면 한 칸에 두 글을 줄바꿈으로 남긴다
+     줄이나 열의 수가 달라져 칸을 짝지을 수 없으면 표를 둘 다 남긴다. 어느 쪽 글도 사라지지 않게 */
+  const tbR = l => l && l.x === 'tb' && l.g && Array.isArray(l.g.r) ? l.g.r : null, shapeOf = r => r.map(q => q.length).join();
+  function mergeCell(b, x, y) {
+    if (same(x, y) || b && same(b, y)) return x; if (b && same(b, x)) return y; const k = pick3(b && b.k, x.k, y.k); let T;
+    { const X = txt(x), Y = txt(y), B = b ? txt(b) : undefined; if (same(X, Y) || b && same(B, Y)) T = X; else if (b && same(B, X)) T = Y; else { T = b ? mergeChars(b, x, y) : null; if (!T) T = !str(x.t).trim() || str(y.t).includes(str(x.t)) ? Y : !str(y.t).trim() || str(x.t).includes(str(y.t)) ? X : unchars([...chars(x), {c:'\n', m:str(x.m)[0] || str(y.m)[0] || ' ', u:'', d:0}, ...chars(y)]); } }
+    return {...T, ...(k ? {k} : {})};
+  }
+  function mergeTb(b, x, y) {
+    const X = tbR(x), Y = tbR(y), B = tbR(b); if (shapeOf(X) !== shapeOf(Y) || B && shapeOf(B) !== shapeOf(X)) { const n = {...y, i:'l' + hash(str(y.i) + '|' + canon(y.g))}; return [x, n]; }
+    const o = {}; for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { if (k === 'g') continue; const v = mergeVal(b ? b[k] : undefined, x[k], y[k], k); if (v !== undefined) o[k] = v; } const g = {}; for (const k of new Set([...Object.keys(x.g), ...Object.keys(y.g)])) { if (k === 'r') continue; const v = mergeVal(b && b.g ? b.g[k] : undefined, x.g[k], y.g[k]); if (v !== undefined) g[k] = v; }
+    g.r = X.map((r, i) => r.map((c, j) => mergeCell(B ? B[i][j] : null, c, Y[i][j]))); return {...o, g};
+  }
   function mergeLine(b, x, y) {
-    if (same(x, y) || b && same(b, y)) return x; if (b && same(b, x)) return y; const o = {}; let two = null, T;
+    if (same(x, y) || b && same(b, y)) return x; if (b && same(b, x)) return y; if (tbR(x) && tbR(y)) return mergeTb(b, x, y); const o = {}; let two = null, T;
     { const X = txt(x), Y = txt(y), B = b ? txt(b) : undefined; if (same(X, Y) || b && same(B, Y)) T = X; else if (b && same(B, X)) T = Y; else { T = b ? mergeChars(b, x, y) : str(x.t) === str(y.t) ? X : null; if (!T) { if (!str(x.t).trim()) T = Y; else if (!str(y.t).trim()) T = X; else { T = X; two = Y; } } } }
     for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) { if (TX.includes(k)) continue; const v = mergeVal(b ? b[k] : undefined, x[k], y[k], k); if (v !== undefined) o[k] = v; } Object.assign(o, T);
     if (!two) return o; const n = {...y, i:'l' + hash(str(y.i) + '|' + str(y.t))}; delete n.r; return [o, n];
@@ -118,6 +131,9 @@ const NC = (() => {
     // fail 이 기기에도 못 적음 · busy 적는 중 · up 이 기기에는 적었고 계정에 보내는 중 · ok 모두 닿음 · local/off/err 이 기기에만
     s.look = () => s.db ? 'fail' : s.st === 'rules' ? 'local' : s.st === 'off' ? 'off' : s.st === 'err' ? 'err' : s.loc ? 'busy' : s.pend || s.st === 'wait' ? 'up' : 'ok'; return s;
   }
-  return {V, J_MAX, HIST_MS, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, lenOf, isDoc, makeEngine, makeSave};
+  /* ----- 옛 판이 다룰 수 없는 노트 ----- 12/27 의 판은 표를 빈 줄로 보아 지우거나 글을 섞을 수 있다. 표가 든 노트는 옛 판이 못 읽는 꼴(j 빔, jn 에 내용)로 적는다
+     옛 판은 읽지 못하는 것을 고치지도 덮지도 않는다(note/unreadable). 그 기기에서 쓴 글은 그 기기에 남아 있다가 새 판을 열면 합쳐진다 */
+  const newOnly = j => j.includes('"x":"tb"'), wrap = j => newOnly(j) ? {j:'', jn:j} : {j}, unwrap = x => (x && (x.jn || x.j)) || '';
+  return {V, wrap, unwrap, J_MAX, HIST_MS, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, lenOf, isDoc, makeEngine, makeSave};
 })();
 if (typeof module !== 'undefined') module.exports = NC;

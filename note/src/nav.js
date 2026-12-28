@@ -45,9 +45,9 @@ const KCAT = [
   ['줄과 문단', 'KeyB BracketRight KeyH ArrowUp Period KeyM KeyR KeyC', [['⌥⌘0 ~ 5', '본문, 제목 1 ~ 5'], ['⌘⇧L · E · R', '왼쪽, 가운데, 오른쪽 정렬'], ['Tab · ⇧Tab', '들여쓰기, 내어쓰기']]],
   ['되돌리기와 복사', 'KeyC+s', [['⌘Z · ⇧⌘Z', '되돌리기, 다시 하기'], ['⌘C · ⌘X · ⌘V', '글과 고른 이미지 복사, 잘라내기, 붙여넣기']]],
   ['번호와 보낼 글', 'KeyR+s Enter KeyX KeyS+s KeyI', []],
-  ['넣기', 'KeyV KeyA+s KeyY+s KeyD', []],
+  ['넣기', 'KeyV KeyB+s KeyP+s KeyA+s KeyY+s KeyD', []],
   ['노트 찾고 열기', 'KeyA KeyN+s KeyE KeyN ArrowUp+s KeyF KeyF+s KeyT KeyT+s', [['⌃1 ~ 9', '번호를 정해 둔 노트북. 번호는 노트북 메뉴에서']]],
-  ['보기와 창', 'KeyP KeyO KeyK Minus+s KeyL KeyL+s KeyW KeyW+s Digit1+s Semicolon Slash', []],
+  ['보기와 창', 'KeyP KeyO KeyK Minus+s KeyL KeyL+s KeyW KeyW+s BracketLeft+s Digit1+s Semicolon Slash', []],
   ['옆에 여는 것', 'KeyM+s KeyD+s KeyQ KeyQ+s KeyG+s KeyY KeyU KeyU+s', []]
 ];
 const keyR = (d, k, c = '') => `<div${c}><${/<input/.test(d) ? 'div' : 'span'}>${d}</${/<input/.test(d) ? 'div' : 'span'}><b>${k}</b></div>`;

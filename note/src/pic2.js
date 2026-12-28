@@ -4,7 +4,7 @@
 let clipI = null, p2k = '', p2w = '';
 function imCv(l) {
   try {
-    const g = l.g, p = PIC[g.p], e = lineEl(l.i), im = e && e.querySelector('.pi img'); if (!p || !im || !im.complete || !im.naturalWidth) return null; const [W, H] = pAsp(g), [x, y, w, h] = g.cr, c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * w)); c.height = Math.max(1, Math.round(H * h)); const q = c.getContext('2d'); if (!q) return null;
+    const g = l.g, p = PIC[g.p], D = p && p.st ? dwCv(p.st, 2) : null, e = lineEl(l.i), im = D || e && e.querySelector('.pi img'); if (!p || !im || !D && (!im.complete || !im.naturalWidth)) return null; const [W, H] = pAsp(g), [x, y, w, h] = g.cr, k = D ? D.width / p.w : 1; if (D && !g.rt && w === 1 && h === 1 && g.br === 100 && g.ct === 100) return D; const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * w * k)); c.height = Math.max(1, Math.round(H * h * k)); const q = c.getContext('2d'); if (!q) return null; q.scale(k, k);
     q.translate(W / 2 - W * x, H / 2 - H * y); q.rotate(g.rt * Math.PI / 2); if (g.br !== 100 || g.ct !== 100) q.filter = `brightness(${g.br}%) contrast(${g.ct}%)`; q.drawImage(im, -p.w / 2, -p.h / 2, p.w, p.h); return c;
   } catch (_) { return null; }
 }
@@ -13,7 +13,7 @@ function picCopy(kill) {
   const l = imL(); if (!l) return false; const c = l.x === 'ai' ? null : imCv(l), h = imHtml(l, c); clipI = {x:l.x, g:JSON.parse(JSON.stringify(l.g)), w:c ? c.width : 0, h:c ? c.height : 0}; clipM = {p:toPlain([l]), ls:[{...l}]};
   const f = e => { e.stopImmediatePropagation(); if (!c) e.clipboardData.setData('text/plain', toPlain([l])); e.clipboardData.setData('text/html', h); e.preventDefault(); }; document.addEventListener('copy', f, true); try { document.execCommand('copy'); } catch (_) {} document.removeEventListener('copy', f, true);
   if (c && navigator.clipboard && navigator.clipboard.write && window.ClipboardItem) try { navigator.clipboard.write([new ClipboardItem({'image/png':new Promise(r => c.toBlob(r, 'image/png')), 'text/html':new Blob([h], {type:'text/html'})})]).catch(() => {}); } catch (_) {}
-  const wd = l.x === 'ai' ? '카드' : '이미지'; if (kill) { picOut(); toast(wd + '를 잘라냈어요', ['되돌리기', () => undo()]); } else toast(wd + '를 복사했어요'); return true;
+  const wd = l.x === 'ai' ? cdNm(l.g) : '이미지', jo = /[상일]$/.test(wd) ? '을' : '를'; if (kill) { picOut(); toast(wd + jo + ' 잘라냈어요', ['되돌리기', () => undo()]); } else toast(wd + jo + ' 복사했어요'); return true;
 }
 // 고른 이미지를 뺀다. 나란히 있던 짝은 혼자가 된다
 function picOut() { const id = S.im, ls = L(), k = ls.findIndex(l => l.i === id); if (k < 0) return; const m = mateOf(ls, k); push(); const o = cl(ls); if (m >= 0) o[m] = {...o[m], g:{...o[m].g, al:'c', w:'a'}}; o.splice(k, 1); vr().ls = o.length ? o : [ln('')]; imX(); patch(); after(); }
@@ -52,10 +52,10 @@ Object.assign(ACT, {
 });
 // 끌고 있는 자리에 다른 이미지가 있으면 그 왼쪽 · 오른쪽, 없으면 줄과 줄 사이
 function ipHit(x, y, id) {
-  for (const e of ed.children) { if (!e.classList.contains('ximg') || e.dataset.i === id || e.classList.contains('fd')) continue; const r = (e.querySelector('.ph') || e).getBoundingClientRect(); if (y >= r.top - 4 && y <= r.bottom + 4 && x >= r.left - 46 && x <= r.right + 46) return {id:e.dataset.i, side:x < (r.left + r.right) / 2 ? 'l' : 'r', r}; } return null;
+  for (const e of ed.children) { if (!e.classList.contains('ximg') || e.dataset.i === id || e.classList.contains('fd')) continue; const r = (e.querySelector('.pcd') || e.querySelector('.ph') || e).getBoundingClientRect(); if (y >= r.top - 4 && y <= r.bottom + 4 && x >= r.left - 46 && x <= r.right + 46) return {id:e.dataset.i, side:x < (r.left + r.right) / 2 ? 'l' : 'r', r}; } return null;
 }
 let ipm = null; function ipMark(h) { if (!h) { if (ipm) ipm.remove(); ipm = null; return; } const P = $('paper').getBoundingClientRect(); if (!ipm) { ipm = document.createElement('div'); ipm.className = 'ipm'; $('paper').appendChild(ipm); } ipm.classList.toggle('h', !!h.y); if (h.y) Object.assign(ipm.style, {left:'', width:'', top:h.y - P.top - 1.5 + 'px', height:''}); else Object.assign(ipm.style, {left:(h.side === 'l' ? h.r.left - 8 : h.r.right + 4) - P.left + 'px', top:h.r.top - P.top + 'px', height:h.r.height + 'px'}); }
-{ let d = null; document.addEventListener('mousedown', e => { if (e.button || S.view || S.sheet || !e.target.closest('#ed .ximg .im') || e.target.closest('.rz,.pgr.m,.pcx,.pch .ib,input,video,iframe')) return; e.preventDefault(); d = {id:e.target.closest('.l').dataset.i, x:e.clientX, y:e.clientY}; });
+{ let d = null; document.addEventListener('mousedown', e => { if (e.button || S.view || S.sheet || !e.target.closest('#ed .ximg .im') || e.target.closest('.rz,.pgr.m,.pcx,.pch .ib,.ytk,.ytb,.lkq,input,video,iframe')) return; e.preventDefault(); d = {id:e.target.closest('.l').dataset.i, x:e.clientX, y:e.clientY}; });
   document.addEventListener('mousemove', e => {
     if (!d) return; if (!d.on) { if (Math.hypot(e.clientX - d.x, e.clientY - d.y) < 7) return; const f = lineEl(d.id), q = f && f.querySelector('.ph'); if (!q) { d = null; return; } d.on = 1; $('imb').hidden = true; f.classList.add('ipd'); d.g = document.createElement('div'); d.g.className = 'ipg'; d.g.innerHTML = q.outerHTML; const r = q.getBoundingClientRect(), w = Math.min(190, r.width || 190); d.g.style.width = w + 'px'; app.appendChild(d.g); } const A = app.getBoundingClientRect(); d.g.style.transform = `translate(${e.clientX - A.left + 12}px,${e.clientY - A.top + 12}px)`; d.h = ipHit(e.clientX, e.clientY, d.id);
     if (!d.h) { const k = [...ed.children]; let to = k.length, ty = k[k.length - 1].getBoundingClientRect().bottom; for (let i = 0; i < k.length; i++) { if (k[i].classList.contains('fd') || k[i].dataset.i === d.id) continue; const r = k[i].getBoundingClientRect(); if (e.clientY < r.top + r.height / 2) { to = i; ty = r.top; break; } } d.h = {to, y:ty}; } ipMark(d.h); const m = main.getBoundingClientRect(); if (e.clientY > m.bottom - 50) main.scrollTop += 9; else if (e.clientY < m.top + 80) main.scrollTop -= 9;

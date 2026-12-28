@@ -27,7 +27,7 @@ function bkMenu() { const m = $('menuWrap').querySelector('.menu'), r = m.getBou
 function bkBig(o) { return {top:o.firstChild, W:app.clientWidth || 390, under:[], fade:o, ok() { o._no = 1; }, no() {}, end(ok) { if (ok) o.remove(); else o.firstChild.style.transform = o.style.opacity = ''; }}; }
 // 이 자리에서 왼쪽 끝을 밀면 무엇이 돌아가는가. 떠 있는 것이 있으면 그것만
 function bkAt(x, y, T) {
-  if (S.view) return null; const X = x - app.getBoundingClientRect().left, b0 = document.querySelector('.bigp'); if (b0) return X < BKE ? () => bkBig(b0) : null; if ($('menuWrap').firstChild) return X < BKE ? bkMenu : null; const inn = r => { const b = r && r.querySelector(IN); return b && (b.offsetParent !== null || !b.getClientRects().length) ? b : null; };
+  if (S.view || T && T.closest && T.closest('.dwb,[data-hold],.dwp')) return null; const X = x - app.getBoundingClientRect().left, b0 = document.querySelector('.bigp'); if (b0) return X < BKE ? () => bkBig(b0) : null; if ($('menuWrap').firstChild) return X < BKE ? bkMenu : null; const inn = r => { const b = r && r.querySelector(IN); return b && (b.offsetParent !== null || !b.getClientRects().length) ? b : null; };
   if (S.sheet) { const s = $('layer').querySelector('.sheet'), b = inn(s); if (X >= BKE && x - s.getBoundingClientRect().left >= BKE) return null; return b ? () => bkInner(b) : () => bkSheet('x'); }
   if (T && T.closest) { const w = T.closest('.win,.rail'), b = inn(w); if (b && x - w.getBoundingClientRect().left < BKE) return () => bkInner(b); } if (X >= BKE) return null; if (lay() === 'one' && S.scr === 'note') return bkNote; if (getNb() && S.tab === 'nb' && !S.q && (lay() === 'one' || S.side) && $('nbw')) return bkList; return null;
 }
