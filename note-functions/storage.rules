@@ -4,8 +4,11 @@ service firebase.storage {
   match /b/{bucket}/o {
     match /note/{uid}/{file} {
       allow get, delete: if request.auth != null && request.auth.uid == uid;
-      allow list: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid && request.resource.size <= 200 * 1024 * 1024;
+    }
+    // 목록은 폴더 자리에서 묻는다: 이름 하나짜리 칸({file})만으로는 막힐 수 있어서 따로
+    match /note/{uid}/{all=**} {
+      allow list: if request.auth != null && request.auth.uid == uid;
     }
   }
 }

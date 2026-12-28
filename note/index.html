@@ -5315,7 +5315,7 @@ function f2Draw() { if (!acFree() || S.edit) { clearTimeout(f2Draw.t); f2Draw.t 
 function f2Ask(force) {
   if (TRY || f2P || !force && Date.now() - f2At < 6e5) return f2P; const uid = AC.uid, no = e => { throw e; }; f2At = Date.now(); const put = o => { if (AC.uid === uid) f2Set(o); };
   return f2P = Promise.all([srv('ping', {}, 15e3).then(o => put({srv:1, yt:o.yt ? 1 : 0, mon:o.mon ? 1 : 0}), e => { if (e.st === 404) put({srv:0, yt:0, mon:0}); }),
-    srvTok().then(t => fetch(`${FBK}?prefix=${encodeURIComponent('note/' + uid + '/')}&maxResults=1`, {headers:{Authorization:'Firebase ' + t}})).then(r => { if (r.ok) put({file:1}); else if (r.status === 404 || r.status === 403) put({file:0}); }),
+    srvTok().then(async t => { const h = {headers:{Authorization:'Firebase ' + t}}, r = await fetch(`${FBK}?prefix=${encodeURIComponent('note/' + uid + '/')}&maxResults=1`, h); if (r.ok) { put({file:1}); return; } if (r.status !== 404 && r.status !== 403) return; const q = await fetch(`${FBK}/${encodeURIComponent('note/' + uid + '/_')}`, h), j = await q.text().catch(() => ''); put({file:q.status === 404 && /get object/i.test(j) ? 1 : 0}); }),
     srvTo(SRV + 'gcal/status', {}, 15e3).then(o => put({gd:o.note ? 1 : 0, gdOn:o.note && o.connected ? 1 : 0}))].map(p => p.catch(() => {}))).then(() => { f2P = null; });
 }
 { const f = acListen; acListen = () => { f(); if (AC.fb && AC.uid && !TRY) setTimeout(() => f2Ask(), 1500); }; }
