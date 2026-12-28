@@ -15,16 +15,14 @@ function vpAim(d) {
 }
 function vpGhost(top) { const s = $('vs'), g = document.createElement('div'), c = $('vc').cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('iframe,video,audio').forEach(e => e.remove()); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); g.className = 'vs0 vpg'; g.setAttribute('aria-hidden', 'true'); Object.assign(g.style, {top:s.offsetTop + 'px', left:s.offsetLeft + 'px', width:s.offsetWidth + 'px', height:s.offsetHeight + 'px'}); g.appendChild(c); vw.insertBefore(g, s.nextSibling); g.scrollTop = top; return g; }
 const vpNo = () => { const e = $('vpn'); if (!e || !V) return; e.hidden = !V.pm; if (!V.pm) return; const st = vpStep(), max = vpMax(), y = $('vs').scrollTop, n = 1 + Math.ceil(Math.max(0, max - 2) / st); e.textContent = `${y >= max - 1 ? n : Math.min(n, 1 + Math.round(y / st))} / ${n}`; };
-// 새 글이 시작되는 자리를 왼쪽에 잠깐 짚어 준다
-function vpMark(y) { const s = $('vs'); vw.querySelectorAll('.vnw').forEach(e => e.remove()); if (y < 14 || y > s.clientHeight * .7) return; const e = document.createElement('i'); e.className = 'vnw'; e.style.top = s.offsetTop + y + 'px'; vw.appendChild(e); setTimeout(() => e.remove(), 2400); }
 // 넘기기의 마무리. x 는 지금 밀린 거리
 function vpEnd(q, x, ok) {
-  const s = $('vs'), W = s.offsetWidth || 390, from = s.scrollTop, H = s.clientHeight, t = v => `translateX(${v}px)`, o = {fill:'forwards', easing:'cubic-bezier(.25,.7,.2,1)'}, ms = ok ? Math.max(200, 340 * (1 - Math.abs(x) / W)) : 260, z = ok ? -q.d * W : 0; let dn = 0; const as = [];
-  const fin = () => { if (dn) return; dn = 1; if (V) { V.pt = null; if (ok) { if (q.d > 0) V.ph.push({from, to:q.top}); else V.ph.pop(); s.scrollTop = q.top; if (q.d > 0) vpMark(from + H - q.top); } s.style.transform = ''; vScroll(); } as.forEach(a => a.cancel && a.cancel()); if (q.g) q.g.remove(); }; if (V) V.pt = fin;
+  const s = $('vs'), W = s.offsetWidth || 390, from = s.scrollTop, t = v => `translateX(${v}px)`, o = {fill:'forwards', easing:'cubic-bezier(.25,.7,.2,1)'}, ms = ok ? Math.max(200, 340 * (1 - Math.abs(x) / W)) : 260, z = ok ? -q.d * W : 0; let dn = 0; const as = [];
+  const fin = () => { if (dn) return; dn = 1; if (V) { V.pt = null; if (ok) { if (q.d > 0) V.ph.push({from, to:q.top}); else V.ph.pop(); s.scrollTop = q.top; } s.style.transform = ''; vScroll(); } as.forEach(a => a.cancel && a.cancel()); if (q.g) q.g.remove(); }; if (V) V.pt = fin;
   if (q.g) as.push(an(q.g, [{transform:t(x + q.d * W)}, {transform:t(z + q.d * W)}], ms, o)); const a = an(s, [{transform:t(x)}, {transform:t(z)}], ms, o); as.push(a); a.onfinish = fin;
 }
 function vpTurn(d) { if (V.pt) V.pt(); const top = vpAim(d); if (top === null) { const s = $('vs'); an(s, [{transform:'none'}, {transform:`translateX(${-d * 16}px)`}, {transform:'none'}], 300); return; } vpEnd({d, top, g:calm() ? null : vpGhost(top)}, 0, true); }
-function vpSet(on) { const s = $('vs'), y = s.scrollTop; V.pm = !!on; V.ph = []; vw.classList.toggle('pg', V.pm); const b = vw.querySelector('[data-v="g"]'); if (b) b.setAttribute('aria-pressed', V.pm); s.scrollTop = y; vpNo(); }
+function vpSet(on) { const s = $('vs'), y = s.scrollTop; V.pm = !!on; V.ph = []; vw.classList.toggle('sdw', V.pm); const b = vw.querySelector('[data-v="g"]'); if (b) b.setAttribute('aria-pressed', V.pm); s.scrollTop = y; vpNo(); }
 const VSD = .25, vpSide = x => { const r = $('vs').getBoundingClientRect(), k = (x - r.left) / (r.width || 1); return k < VSD ? -1 : k > 1 - VSD ? 1 : 0; };
 // 톡. 넘겼거나 못 본 체했으면 true
 function vpTap(e) { if (!$('vst').hidden) { vHide(); return true; } if (!e.detail && !e.clientX) return false; const d = vpSide(e.clientX); if (!d) return false; const t = Date.now(); if (V.dn && t - V.dn > 400 || t - (V.pl || 0) < 350) return true; V.pl = t; vpTurn(d); return true; }

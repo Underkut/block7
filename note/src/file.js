@@ -92,8 +92,15 @@ SH.flk = o => ['드라이브 링크로 붙이기', `<div class="lkf"><input clas
 
 /* ----- 열어 보기 ----- PDF 와 그림과 소리와 영상과 글은 앱 안에서, 나머지는 그 앱으로 보낸다 */
 const PLY = {id:'', on:false, a:null}, mmss = s => tmS(s || 0); async function plyT(id) {
-  if (PLY.id !== id || !PLY.a) { if (PLY.a) PLY.a.pause(); PLY.on = false; PLY.id = id; const a = PLY.a = new Audio(); a.onended = () => { PLY.on = false; plyRe(); }; a.ontimeupdate = plyD; a.onloadedmetadata = plyD; if (!FB[id]) { try { a.play().catch(() => {}); } catch (_) {} try { await fGet(id); } catch (e) { PLY.id = ''; toast(fWhy(e)); return; } if (PLY.id !== id) return; } a.src = FB[id]; }
+  if (PLY.id !== id || !PLY.a) { if (PLY.a) PLY.a.pause(); PLY.on = false; PLY.id = id; const a = PLY.a = new Audio(); a.onended = () => { PLY.on = false; plyRe(); }; a.ontimeupdate = plyD; a.onloadedmetadata = plyD; if (!FB[id]) { try { a.play().catch(() => {}); } catch (_) {} try { await fGet(id); } catch (e) { PLY.id = ''; toast(fWhy(e)); return; } if (PLY.id !== id) return; } a.src = FB[id]; plyMs(id, a); }
   PLY.on = !PLY.on; const p = PLY.on ? PLY.a.play() : PLY.a.pause(); if (p && p.catch) p.catch(() => { PLY.on = false; plyRe(); }); plyRe(); }
+/* 소리는 화면을 끄거나 다른 앱으로 가도 이어진다: 홈 화면 앱도 iOS 15.4 부터 그렇다(WebKit 198277). '재생'으로 알려 두면 무음 스위치에도 나오고, 잠금 화면에 이름과 단추가 뜬다
+   잠금 화면에서 멈추거나 이어도 카드의 단추가 따라간다 */
+function plyMs(id, a) {
+  const me = () => PLY.a === a, go = () => { const p = a.play(); if (p && p.catch) p.catch(() => {}); }, to = t => { try { a.currentTime = Math.max(0, Math.min(a.duration || 1e9, t)); } catch (_) {} };
+  a.onplay = () => { if (me() && !PLY.on) { PLY.on = true; plyRe(); } }; a.onpause = () => { if (me() && PLY.on) { PLY.on = false; plyRe(); } }; try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (_) {} const m = navigator.mediaSession; if (!m) return;
+  try { m.metadata = new MediaMetadata({title:(S.fs[id] || {}).n || '소리', artist:'노트', artwork:[{src:new URL('pencil-192.png', location.href.split(/[?#]/)[0]).href, sizes:'192x192', type:'image/png'}]}); } catch (_) {} Object.entries({play:go, pause:() => a.pause(), seekbackward:e => to(a.currentTime - (e.seekOffset || 10)), seekforward:e => to(a.currentTime + (e.seekOffset || 10)), seekto:e => to(e.seekTime)}).forEach(([k, f]) => { try { m.setActionHandler(k, e => { if (me()) f(e || {}); }); } catch (_) {} });
+}
 const plyRe = () => { plyD(); document.querySelectorAll('.fpl').forEach(b => { b.innerHTML = I(PLY.id === b.dataset.id && PLY.on ? 'pause' : 'play', 's'); }); };
 function plyD() { const r = $('plr'), a = PLY.a; if (!r || !a || r.dataset.id !== PLY.id) return; const d = a.duration && isFinite(a.duration) ? a.duration : 0, t = a.currentTime || 0; if (d) r.max = d; r.value = t; $('plt').textContent = d ? `${mmss(t)} / ${mmss(d)}` : mmss(t); const b = document.querySelector('.plb'); if (b) b.innerHTML = I(PLY.on ? 'pause' : 'play'); }
 const fvW = id => `<div class="tr0">${I('clip')}<span>${esc((S.fs[id] || {}).n || '')}</span>${fEm(id)}</div>`;
