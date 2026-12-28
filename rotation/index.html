@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1227-1 — 카톡 글 화면에 'Monday에서 본문 열기' 링크 (HB 12/27) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1229-1 — 삭제 확인이 사진 위에 · 부산 일정 날짜 칸 유지 · 달력 그림 하나만 (HB 12/29) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -607,6 +607,8 @@ textarea.inp{resize:vertical;min-height:64px;line-height:1.5}
 /* 아이폰(폰 폭)은 기본 모양(appearance auto)의 날짜 · 시각 칸에서 왼쪽 여백을 무시해 그림과 '시각' · '오전 10:00' 이 겹쳤다(1130 ② 사용자 7, HB 사진) —
    모양을 걷어(appearance none) 여백이 먹게 하고, 폭이 내용만큼 줄지 않게 시각 칸에 최소 폭 */
 .inp[type=time]{min-width:132px}
+/* 마우스 기기(맥미니)는 브라우저 달력 단추가 오른쪽에 따로 있어 왼쪽 그림과 두 개가 됐다(HB 12/29) — 왼쪽 그림을 걷고 오른쪽 단추 하나만 */
+@media (hover:hover) and (pointer:fine){.inp[type=date]{background-image:none;padding-left:12px}}
 /* 날짜 · 시각 한 쌍(취소 기한) — 둘이 같은 폭 · 같은 높이(1116-2 A, 아이폰은 칸마다 제 크기를 가져 들쭉날쭉했다) */
 .dtpair .inp{flex:1 1 0;width:auto;min-width:0;height:42px;box-sizing:border-box;-webkit-appearance:none;appearance:none;text-align:left}
 .chk{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:400;color:var(--tx2);cursor:pointer}
@@ -1641,13 +1643,13 @@ table.bt tr.badrow td{background:var(--bad-soft)}
 #toast .mlogo{display:block;width:56px;height:21px;margin:0 auto 6px;overflow:visible} #toast .mlogo>*{animation:mhop 1s ease-in-out infinite} #toast .mlogo>:nth-child(2){animation-delay:.16s} #toast .mlogo>:nth-child(3){animation-delay:.32s}
 @keyframes mhop{0%,55%,100%{transform:translateY(0)}25%{transform:translateY(-5px)}}
 @media (prefers-reduced-motion:reduce){#toast .mlogo>*{animation:none}}
-.askbg{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:35}   /* 확인 판(1219-1 ⑬) — 판(21) · 카톡 팝업(30) 위, 토스트(40) 아래 */
-.ask{position:fixed;left:0;right:0;bottom:0;z-index:36;max-width:480px;margin:0 auto;background:var(--paper);border-radius:18px 18px 0 0;padding:22px max(20px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left));box-shadow:0 -8px 30px rgba(0,0,0,.16)}
+.askbg{position:fixed;inset:0;background:rgba(0,0,0,.32);z-index:61}   /* 확인 판 — 사진 보기(60) 위에도 떠야 삭제 확인을 누를 수 있다(HB 12/29) */
+.ask{position:fixed;left:0;right:0;bottom:0;z-index:62;max-width:480px;margin:0 auto;background:var(--paper);border-radius:18px 18px 0 0;padding:22px max(20px,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left));box-shadow:0 -8px 30px rgba(0,0,0,.16)}
 .ask p{margin:0 0 18px;font-size:16px;line-height:1.55;white-space:pre-line;color:var(--tx);text-align:center}
 .askb{display:grid;grid-template-columns:1fr 1fr;gap:10px} .askb button{height:50px;border-radius:13px;font-size:16px;font-weight:500;background:var(--s2);color:var(--tx)}
 .askb .yes{background:var(--tx);color:var(--bg)} .askb .yes.bad{background:var(--bad);color:var(--on)}
 #toast:not([hidden]){animation:toastIn .22s cubic-bezier(.22,.8,.24,1)} @keyframes toastIn{from{opacity:0;transform:translate(-50%,-50%) scale(.94)}} @media (prefers-reduced-motion:reduce){#toast:not([hidden]){animation:none}}   /* 1219-1 ⑩ */
-#toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;pointer-events:none;background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:14px;
+#toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;pointer-events:none;background:var(--tx);color:var(--bg);padding:12px 18px;border-radius:14px;
   font-size:14px;text-align:center;white-space:pre-line;max-width:calc(100vw - 48px);box-shadow:0 8px 24px rgba(0,0,0,.2)}
 @media (prefers-reduced-motion: reduce){.tabbar{transition:none}}
 /* 분당 예배위원 열람 (1122-V S2) — 시안 ① 성도 첫 화면 · ② 월 배치표 */
@@ -3141,7 +3143,7 @@ html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1227-1';
+const APP_VERSION = 'v. 26-1229-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -11565,7 +11567,7 @@ function busanList() {
   return `<div class="vtop">${pb}<button class="txtbtn" data-act="bdet" aria-pressed="${PREF.bdet === true}">${PREF.bdet === true ? '간략히' : '자세히'}</button>${gsoBtn(['brot'], today.slice(0, 7))}</div>
   ${pastHtml}
   ${up.length ? upHtml : '<p class="empty">정해 둔 부산 일정이 없습니다.</p>'}
-  ${isStaff() ? '' : `<div class="addrow"><input class="inp" id="nv-date" type="date" value="${nextFreeSunday()}" aria-label="부산 일정 날짜"><button class="btn" data-act="newvisit">부산 일정 더하기</button></div>`}
+  ${isStaff() ? '' : `<div class="addrow"><input class="inp" id="nv-date" type="date" value="${S.nvDate || nextFreeSunday()}" aria-label="부산 일정 날짜"><button class="btn" data-act="newvisit">부산 일정 더하기</button></div>`}
   <p class="note tiny" style="margin-top:0">보통은 주일입니다. 성탄 · 송구영신 같은 특별예배는 그 날을 고르고, 열린 판의 '예배' 에서 예배를 더합니다.</p>`;
 }
 // 부산 목록 한 줄 (1117-Z 7 — 시안 B '요일 칸', HB 11/18)
@@ -16112,6 +16114,9 @@ function menuSwipe(sh) {
 /* 부산 이야기 펼침은 판을 다시 그려도(새로 읽기 · 계정 맞추기) 그대로 둔다 — 예전엔 다시 그릴 때 접혀 '열렸다 바로 닫힘' 으로 보였다 */
 document.addEventListener('toggle', (e) => { const el = e.target; if (!el.matches || !el.matches('details.adnotes') || !S.pane || S.pane.kind !== 'ads') return;
   S.pane.open = Object.assign({}, S.pane.open, { [el.dataset.ni]: el.open }); if (el.open) adsFit(el); }, true);
+/* 부산 일정 날짜 칸 — 다시 그려도 고른 날짜 유지(HB 12/29: 빈곳 클릭·동기화에 다음 빈 주일로 돌아갔다). 기본값은 다음 빈 주일, 다른 날짜도 그대로 */
+document.addEventListener('change', e => { if (e.target && e.target.id === 'nv-date') S.nvDate = e.target.value; });
+document.addEventListener('input', e => { if (e.target && e.target.id === 'nv-date') S.nvDate = e.target.value; });
 /* ---------- 누르기 ---------- */
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button,[data-act]'); if (!t) return;
@@ -16391,7 +16396,7 @@ document.addEventListener('click', (e) => {
   if (a === 'wsort') { PREF.wsort = PREF.wsort === 'new' ? 'time' : 'new'; savePref(); return render(); }
   if (a === 'fold') return flipH(() => $('#panel'), () => { PREF.fold = PREF.fold === false; savePref(); render(); });   // 주일설교 펴기 · 접기 — 표 높이 스르륵(1219-1 ⑪)
   if (a === 'closelb') return closePhotos();
-  if (a === 'newvisit') return newVisit(($('#nv-date') || {}).value);
+  if (a === 'newvisit') { const v = ($('#nv-date') || {}).value; S.nvDate = ''; return newVisit(v); }
   // '네 예배 같게' 를 누르는 순간 지금 칸의 사람을 네 예배에 넣는다 (예전엔 켜기만 하고 저장은 안 돼 1부만 남았다)
   if (a === 'pickall') { if (S.pane.all) return; S.pane.all = true; const cur = S.book.slots.find(x => x.id === S.pane.id && !x.del);
     if (cur && (cur.who.length || cur.txt)) { pickApply(c => c); return toast('1 · 2 · 3부 · LL 모두\n' + whoText(S.book, cur.who, cur.txt) + ' 로 맞췄습니다'); } return renderPane(); }
@@ -16873,7 +16878,7 @@ window.NX = (() => {
     if (isPop() && !t.closest('#nfpop,#nfdock')) popup(false);
     if (!alIsOpen()) return;
     if (t.closest('#panel .apanel [data-act="afold"]')) { e.stopPropagation(); e.preventDefault(); return alSet(false); }
-    if (t.closest('#panel .apanel,#nfal,#pane,.sheet-bg,.almenu,#rv,#menu,#toast,.ask,.askbg')) return; e.stopPropagation(); e.preventDefault(); alSet(false); }, true);
+    if (t.closest('#panel .apanel,#nfal,#pane,.sheet-bg,.almenu,#rv,#menu,#toast,.ask,.askbg')) return; if (t.closest('button,input,select,textarea,a,[data-act]')) { alSet(false); return; } e.stopPropagation(); e.preventDefault(); alSet(false); }, true);
   document.addEventListener('keydown', e => { if (e.key !== 'Escape' || !on()) return; if (isPop()) { popup(false); more.focus(); } else if (rOpen) rClose(); else if (alIsOpen() && !q('#pane')) { alSet(false); al.focus(); } });
   function alPaint() { const b = alBox(), W = wide(), v = on() && !!b && !b.classList.contains('aset'); if (v) { const f = shut(b), n = qa(f ? '.acnt' : '.achip i', b).map(x => +(x.textContent.match(/\d+/) || [0])[0]), urg = f ? n[0] || 0 : +((q('.c-urgent i', b) || {}).textContent || 0), rest = f ? n[1] || 0 : n.reduce((s, x) => s + x, 0) - urg;
       alEmpty = f && !n.length; const N = q('.n', al), s = String(urg || rest || ''); if (N.textContent !== s) N.textContent = s; al.classList.toggle('red', urg > 0); const lab = '챙길 것 — ' + (alEmpty ? '이 기간에는 없습니다' : `급함 ${urg}, 미정 ${rest}`); if (al.getAttribute('aria-label') !== lab) al.setAttribute('aria-label', lab);
