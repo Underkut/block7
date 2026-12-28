@@ -205,7 +205,7 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 .tf,.tgs .tg,.tgc{position:relative;flex:none;display:inline-flex;align-items:center;gap:6px;border-radius:16px;white-space:nowrap;word-break:keep-all;color:var(--sub);background:var(--card)}
 .tf{height:32px;padding:0 12px;font-size:14px}
 .tf i{font-style:normal;font-size:13px;opacity:.75}
-.tf::after,.tgs .tg::after,.tgc::after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
+.tf::after,.tgc::after{content:'';position:absolute;left:-2px;right:-2px;top:50%;height:44px;transform:translateY(-50%)}
 .tf.dim{opacity:.5}
 .tf.on,.tgs .tg.on,.tgc.on{background:var(--ink);color:var(--bg)}
 .tgs{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
@@ -2656,7 +2656,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && S.pane) { e.preventDefault(); closePane(); }
   if (e.key === 'Enter' && e.target && e.target.id === 'fb-pw') fbLogin();
   if (e.key === 'Enter' && e.target && /^pw[12]$/.test(e.target.id)) lockSubmit();
-  if (e.key === 'Enter' && e.target && e.target.id === 'tg-in') { e.preventDefault(); $('[data-act="tagnew"]').click(); }
+  if (e.key === 'Enter' && !e.isComposing && e.target && e.target.id === 'tg-in') { e.preventDefault(); $('[data-act="tagnew"]').click(); }
   if (e.key === 'Enter' && e.target && /^kw-in-/.test(e.target.id)) { e.preventDefault(); $('[data-act="kwadd"][data-k="' + e.target.id.slice(6) + '"]').click(); }
 });
 setInterval(() => { if (!S.pane) render(); sweepCmds(); if (FB.user && !DEMO) useListen(); }, 30000);   // 켜짐 · 'n분 전' 을 새로
