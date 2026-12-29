@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1230-1 -->
+<!-- PLAUDHUB v. 26-1230-2 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -271,7 +271,7 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1230-1";
+const APP_VERSION = "v. 26-1230-2";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
 const HELPER_LATEST = 'h. 26-1221-1';
 const PROJECT = 'block7-8f24e';
@@ -1773,6 +1773,23 @@ async function verCheck(byHand) {
     S.newVer = m && m[1] !== APP_VERSION ? m[1] : ''; } catch (_) { if (byHand) toast('새 버전을 확인하지 못했습니다\n인터넷 연결을 봐 주세요'); return; }
   verPaint(); if (byHand && !S.newVer) toast('지금이 최신 판입니다\n' + APP_VERSION);
 }
+const NOTE_SEND_URL = 'https://asia-northeast3-block7-8f24e.cloudfunctions.net/noteSend';
+async function sendNote(uid, id, j) {
+  const user = FB.auth?.currentUser;
+  const sameAccount = () => user?.uid === uid && FB.auth?.currentUser?.uid === uid && FB.user?.uid === uid;
+  const loginChanged = '로그인 상태가 바뀌었어요. 계정을 확인하고 다시 보내 주세요.';
+  if (!sameAccount()) throw new Error(loginChanged);
+  const token = await user.getIdToken();
+  if (!sameAccount()) throw new Error(loginChanged);
+  const response = await fetch(NOTE_SEND_URL, {
+    method: 'POST',
+    headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ id, j }),
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok || !result?.ok) throw new Error(result?.error || '노트 전송 서버에 연결하지 못했어요.');
+}
+
 const kakao = (() => {
 
 const host = document.querySelector('#kakao-capture');
@@ -2195,10 +2212,14 @@ async function doSend(k) {
   const ref = db.collection(target[k].collection).doc(uid).collection('in').doc(id);
   S.send[k] = 'sending'; S.msg = null; renderSendbar();
   try {
-    await ref.set({v:packet.v, j:packet.j, at:firebase.firestore.FieldValue.serverTimestamp()});
+    if (k === 'note') await sendNote(uid, id, packet.j);
+    else await ref.set({v:packet.v, j:packet.j, at:firebase.firestore.FieldValue.serverTimestamp()});
   } catch (e) {
-    if (current()) sendStatus(k, 'error', 'err', /permission/i.test(e.code || '')
-      ? '받는함이 잠겨 있어요. 앱의 보안 규칙을 확인해 주세요.' : '보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.');
+    if (!current()) return;
+    let message = '보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.';
+    if (k === 'note' && !(e instanceof TypeError)) message = e.message || message;
+    if (k === 'meet' && /permission/i.test(e.code || '')) message = '받는함이 잠겨 있어요. 앱의 보안 규칙을 확인해 주세요.';
+    sendStatus(k, 'error', 'err', message);
     return;
   }
   if (!sameAccount()) return;
@@ -2700,14 +2721,18 @@ async function drNote(id) {
   if (DEMO) return toast('미리보기에서는 보내지 않습니다');
   const D = DRAFT[id]; if (!D || S.apBusy) return;
   const uid = FB.user?.uid;
-  if (!uid || !FB.db || FB.auth?.currentUser?.uid !== uid) return toast('로그인 상태가 바뀌었어요\n계정을 확인하고 다시 보내 주세요.');
+  if (!uid || FB.auth?.currentUser?.uid !== uid) return toast('로그인 상태가 바뀌었어요\n계정을 확인하고 다시 보내 주세요.');
   const r = S.recs[id] || {}, j = JSON.stringify({ schema_version: 1, source: 'plaudhub', rec_id: id, title: r.rest || r.title || '', md: D.md });
   if (new Blob([j]).size > 400000) return toast('노트앱으로 보내지 못했습니다\n초안이 너무 깁니다');
   S.apBusy = true; renderPane();
   try {
-    await FB.db.collection('notein').doc(uid).collection('in').doc(String(id).replace(/[^A-Za-z0-9_]/g, '_').slice(0, 64)).set({ v: 'hb-note.v1', j, at: firebase.firestore.FieldValue.serverTimestamp() });
-    toast('노트앱에 보냈습니다\n노트앱을 열면 새 노트로 보입니다');
-  } catch (e) { toast(/permission/.test(String(e.code || e.message)) ? '노트앱 저장 칸이 아직 잠겨 있습니다\n규칙을 한 번 붙여 주세요' : '노트앱으로 보내지 못했습니다\n' + (e.message || '')); }
+    await sendNote(uid, String(id).replace(/[^A-Za-z0-9_]/g, '_').slice(0, 64), j);
+    if (FB.auth?.currentUser?.uid === uid && FB.user?.uid === uid) toast('노트앱에 보냈습니다\n노트앱을 열면 새 노트로 보입니다');
+  } catch (e) {
+    if (FB.auth?.currentUser?.uid === uid && FB.user?.uid === uid) {
+      toast('노트앱으로 보내지 못했습니다\n' + (e instanceof TypeError ? '연결을 확인하고 다시 눌러 주세요.' : e.message));
+    }
+  }
   S.apBusy = false; renderPane();
 }
 // 지침 — 계정에는 잠가서. 기본 '심방' = cfg/guide(없으면 ChatGPT 운영 지침 v2.2) · 더한 지침 = cfg/g_…(1128 ①, 이름 · 연결 키워드는 설정 gd)

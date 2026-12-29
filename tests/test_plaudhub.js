@@ -1100,7 +1100,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
      /case 'tab': S\.tab = d\.k; uiSave\(\)/.test(ix) && !/case 'tab':[^\n]*tagF/.test(ix)], [true, true, true, true, true, true, true]);
   sc.eq('㊺ 창 닫기 세 가지(우상단 × · 헤더 끌어내리기 · 왼쪽 가장자리 밀기)는 기존 openPane/paneGest 를 그대로 씀 · 태그 창도 같은 판', [/function paneGest/.test(ix), /openPane\(\{ kind: 'tags'/.test(ix), /data-act="closepane" aria-label="닫기"/.test(ix)], [true, true, true]);
   sc.eq('㊺ 탭 줄: 일곱 칸 격자 · 가로 스크롤 없음(overflow-x 없음) · 칩 줄만 가로 스크롤', [/\.seg\.tabs\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/.test(ix), /\.seg\.tabs\{[^}]*overflow-x/.test(ix), /\.tagbar\{[^}]*overflow-x:auto/.test(ix)], [true, false, true]);
-  sc.eq('㊺ 버전 두 곳 같음 v. 26-1230-1', [/<!-- PLAUDHUB v\. 26-1230-1 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1230-1']);
+  sc.eq('㊺ 버전 두 곳 같음 v. 26-1230-2', [/<!-- PLAUDHUB v\. 26-1230-2 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1230-2']);
 }
 
 // 1229-K: 고친 정리본을 실제 회의록 읽기와 노트앱 받는함 형식으로 확인한다.
@@ -1134,34 +1134,68 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
     A.kakaoPacket('note', 'bad/id', draft).ok, A.kakaoPacket('meet', id, {...draft, date:'13/01'}).ok,
     A.kakaoPacket('note', id, {...draft, raw:[{text:'가'.repeat(140000)}]}).ok], [6, false, false, false]);
 
-  const writes = [], status = [], messages = [];
+  const writes = [], requests = [], deletions = [], status = [], messages = [];
+  let serverError = '', undo;
   const ref = path => ({
+    path: path.join('/'),
     collection: name => ref(path.concat(name)),
     doc: name => ref(path.concat(name)),
     set: async value => { writes.push([path.join('/'), value]); },
   });
-  const user = {uid:'uid-a'}, FB = {user, auth:{currentUser:{uid:'uid-b'}}, db:ref([])};
-  const S = {uid:user.uid, id, data:draft, send:{note:'idle'}, recs:{}};
+  const user = {uid:'uid-a', getIdToken:async () => 'token-a'};
+  const FB = {user, auth:{currentUser:{uid:'uid-b'}}, db:ref([])};
+  FB.db.runTransaction = fn => fn({
+    get: async () => ({exists:true, data: () => ({j:note.j})}),
+    delete: doc => deletions.push(doc.path),
+  });
+  const S = {uid:user.uid, id, data:draft, send:{note:'idle', meet:'idle'}, recs:{}};
   const serverTimestamp = Symbol('serverTimestamp');
+  const sharedUi = HTML.slice(HTML.indexOf('const FB ='), HTML.indexOf('const kakao = (() => {'));
+  sc.eq('녹음 초안과 카톡 캡처가 모두 접근할 수 있는 곳에 노트 전송을 둔다', sharedUi.includes('async function sendNote('), true);
   const {doSend, drNote} = vm.runInNewContext(
+    /^const NOTE_SEND_URL = .*;$/m.exec(sharedUi)[0] + '\n' +
+    /async function sendNote\(uid, id, j\) \{[\s\S]*?\n\}/.exec(sharedUi)[0] + '\n' +
     /async function doSend\(k\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
-    /async function drNote\(id\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n({doSend, drNote});',
-    { FB, S, DEMO:false, target:{note:{collection:'notein'}}, SEND:{note:{name:'노트앱'}},
-      DRAFT:{[id]:{md:'## 초안'}}, Blob, app:{}, endEdit(){}, renderSendbar(){}, renderPane(){},
-      nowStr:() => '', toast:msg => messages.push(msg), kakaoDate:A.kakaoDate, kakaoPacket:A.kakaoPacket,
+    /async function drNote\(id\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\nlet latestMeet;\n({doSend, drNote});',
+    { FB, S, DEMO:false, target:{note:{collection:'notein'}, meet:{collection:'meet'}},
+      SEND:{note:{name:'노트앱'}, meet:{name:'회의록'}},
+      DRAFT:{[id]:{md:'## 초안'}}, Blob, app:{}, endEdit(){}, renderSendbar(){}, renderPane(){}, render(){},
+      nowStr:() => '', toast(msg, action) { messages.push(msg); undo = action?.run; },
+      kakaoDate:A.kakaoDate, kakaoPacket:A.kakaoPacket,
+      async fetch(url, init) {
+        requests.push([url, init.method, init.headers.Authorization, JSON.parse(init.body)]);
+        return {ok:!serverError, json:async () => serverError ? {error:serverError} : {ok:true}};
+      },
       firebase:{firestore:{FieldValue:{serverTimestamp:() => serverTimestamp}}},
       sendStatus(k, state, kind, msg) { S.send[k] = state; status.push(msg); } },
   );
   await doSend('note');
   await drNote(id);
-  sc.eq('카톡 캡처와 녹음 초안 모두 화면의 UID와 현재 로그인 UID가 다르면 쓰지 않는다',
-    [writes.length, status[0].includes('로그인'), messages[0].includes('로그인')], [0, true, true]);
+  sc.eq('카톡 캡처와 녹음 초안 모두 화면의 UID와 현재 로그인 UID가 다르면 전송하지 않는다',
+    [requests.length, writes.length, status[0].includes('로그인'), messages[0].includes('로그인')], [0, 0, true, true]);
   FB.auth.currentUser = user;
   await doSend('note');
+  await undo();
   await drNote(id);
-  sc.eq('같은 계정으로 확인된 두 전송은 본인 받은함에 서버 시각으로 쓴다',
-    writes.map(([path, value]) => [path, value.v, value.at === serverTimestamp]),
-    Array.from({length:2}, () => ['notein/uid-a/in/' + id, 'hb-note.v1', true]));
+  sc.eq('두 노트 전송은 같은 HTTPS 함수에 토큰과 {id,j}만 보내고 받은함 직접 쓰기는 없다',
+    [requests, writes],
+    [Array.from([note.j, JSON.stringify({schema_version:1, source:'plaudhub', rec_id:id, title:'', md:'## 초안'})],
+      j => ['https://asia-northeast3-block7-8f24e.cloudfunctions.net/noteSend', 'POST', 'Bearer token-a', {id, j}]), []]);
+  sc.eq('카톡 캡처 노트 전송 되돌리기는 받은함의 같은 내용만 지운다', [deletions, S.send.note],
+    [['notein/uid-a/in/' + id], 'idle']);
+  serverError = '저장하지 못했습니다';
+  await doSend('note');
+  await drNote(id);
+  sc.eq('서버가 거절하면 두 화면에 오류를 표시하고 카톡 캡처는 재시도할 수 있다',
+    [S.send.note, status.at(-1), messages.at(-1).includes(serverError), writes.length], ['error', serverError, true, 0]);
+  user.getIdToken = async () => { FB.auth.currentUser = {uid:'uid-b'}; return 'token-a'; };
+  await doSend('note');
+  sc.eq('토큰을 기다리던 중 계정을 바꾸면 전송을 멈춘다', requests.length, 4);
+  FB.auth.currentUser = user;
+  await doSend('meet');
+  sc.eq('카톡 캡처 회의록은 기존 받는함에 서버 시각으로 보낸다',
+    [requests.length, writes.map(([path, value]) => [path, value.v, value.at === serverTimestamp])],
+    [4, [['meet/uid-a/in/' + id, 'hb-meet.v1', true]]]);
 }
 
 sc.done();
