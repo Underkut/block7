@@ -109,6 +109,6 @@ Object.assign(ACT, {
    크게 본 그림 → 하던 끌기 → 메뉴 → 창 → 고른 그림 → 쓰기 마침(app.js) → 찾기 칸 · 제목 칸 → 목차 카드 → 다른 곳 보기 → 옆에 연 도구 창 */
 document.addEventListener('keydown', e => { if (e.key !== 'Escape' || e.isComposing) return; const q = [...document.querySelectorAll('.bigp')].filter(x => !x._no).pop(); if (q) q._x(); else if (!picEsc()) return; e.preventDefault(); e.stopImmediatePropagation(); }, true);
 function escMore(t) {
-  if (t.id === 'q') { if (t.value) { S.q = t.value = ''; } S.qf = false; t.blur(); drawList(); return; } if (/^(INPUT|TEXTAREA)$/.test(t.tagName || '')) { t.blur(); return; } if (lay() !== 'three' && olOpen()) { olSet({o:false}); return; } if (S.diff) { ACT.diff(); return; } if (S.q) { S.q = ''; const q = $('q'); if (q) q.value = ''; drawList(); return; }
+  if (t.id === 'q') { if (t.value) { S.q = t.value = ''; } S.qf = false; t.blur(); drawList(); return; } if (/^(INPUT|TEXTAREA)$/.test(t.tagName || '')) { t.blur(); return; } if (lay() !== 'three' && olOpen()) { olShut(); return; } if (S.diff) { ACT.diff(); return; } if (S.q) { S.q = ''; const q = $('q'); if (q) q.value = ''; drawList(); return; }
   const w = S.wm && S.wm.w[S.wm.a]; if (w && w.t !== 'note' && S.wm.w.length > 1) winClose(S.wm.a);
 }
