@@ -1100,7 +1100,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
      /case 'tab': S\.tab = d\.k; uiSave\(\)/.test(ix) && !/case 'tab':[^\n]*tagF/.test(ix)], [true, true, true, true, true, true, true]);
   sc.eq('㊺ 창 닫기 세 가지(우상단 × · 헤더 끌어내리기 · 왼쪽 가장자리 밀기)는 기존 openPane/paneGest 를 그대로 씀 · 태그 창도 같은 판', [/function paneGest/.test(ix), /openPane\(\{ kind: 'tags'/.test(ix), /data-act="closepane" aria-label="닫기"/.test(ix)], [true, true, true]);
   sc.eq('㊺ 탭 줄: 일곱 칸 격자 · 가로 스크롤 없음(overflow-x 없음) · 칩 줄만 가로 스크롤', [/\.seg\.tabs\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/.test(ix), /\.seg\.tabs\{[^}]*overflow-x/.test(ix), /\.tagbar\{[^}]*overflow-x:auto/.test(ix)], [true, false, true]);
-  sc.eq('㊺ 버전 두 곳 같음 v. 26-1229-3', [/<!-- PLAUDHUB v\. 26-1229-3 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1229-3']);
+  sc.eq('㊺ 버전 두 곳 같음 v. 26-1230-1', [/<!-- PLAUDHUB v\. 26-1230-1 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1230-1']);
 }
 
 // 1229-K: 고친 정리본을 실제 회의록 읽기와 노트앱 받는함 형식으로 확인한다.
@@ -1133,6 +1133,35 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('장수 상한과 보내기 검사: 잘못된 ID·날짜·바이트 한도', [A.KAKAO_MAX,
     A.kakaoPacket('note', 'bad/id', draft).ok, A.kakaoPacket('meet', id, {...draft, date:'13/01'}).ok,
     A.kakaoPacket('note', id, {...draft, raw:[{text:'가'.repeat(140000)}]}).ok], [6, false, false, false]);
+
+  const writes = [], status = [], messages = [];
+  const ref = path => ({
+    collection: name => ref(path.concat(name)),
+    doc: name => ref(path.concat(name)),
+    set: async value => { writes.push([path.join('/'), value]); },
+  });
+  const user = {uid:'uid-a'}, FB = {user, auth:{currentUser:{uid:'uid-b'}}, db:ref([])};
+  const S = {uid:user.uid, id, data:draft, send:{note:'idle'}, recs:{}};
+  const serverTimestamp = Symbol('serverTimestamp');
+  const {doSend, drNote} = vm.runInNewContext(
+    /async function doSend\(k\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
+    /async function drNote\(id\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n({doSend, drNote});',
+    { FB, S, DEMO:false, target:{note:{collection:'notein'}}, SEND:{note:{name:'노트앱'}},
+      DRAFT:{[id]:{md:'## 초안'}}, Blob, app:{}, endEdit(){}, renderSendbar(){}, renderPane(){},
+      nowStr:() => '', toast:msg => messages.push(msg), kakaoDate:A.kakaoDate, kakaoPacket:A.kakaoPacket,
+      firebase:{firestore:{FieldValue:{serverTimestamp:() => serverTimestamp}}},
+      sendStatus(k, state, kind, msg) { S.send[k] = state; status.push(msg); } },
+  );
+  await doSend('note');
+  await drNote(id);
+  sc.eq('카톡 캡처와 녹음 초안 모두 화면의 UID와 현재 로그인 UID가 다르면 쓰지 않는다',
+    [writes.length, status[0].includes('로그인'), messages[0].includes('로그인')], [0, true, true]);
+  FB.auth.currentUser = user;
+  await doSend('note');
+  await drNote(id);
+  sc.eq('같은 계정으로 확인된 두 전송은 본인 받은함에 서버 시각으로 쓴다',
+    writes.map(([path, value]) => [path, value.v, value.at === serverTimestamp]),
+    Array.from({length:2}, () => ['notein/uid-a/in/' + id, 'hb-note.v1', true]));
 }
 
 sc.done();
