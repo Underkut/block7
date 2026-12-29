@@ -1063,7 +1063,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㊹ 묶음: 꼴 · 제목(날짜 뗌) · 한국 시각 · 길이 · 글 그대로', [k.ok, k.v, o.schema_version, o.source.title, /^2030-01-02T10:00/.test(o.source.recorded_at), o.source.duration_ms, o.source.source_id === id, o.draft_markdown], [true, 'hb-meet.v1', 'hb-meet.v1', '봄 소풍 회의', true, 1800000, true, '# 요약\n내용']);
   sc.eq('㊹ 빈 글 · 너무 긴 글은 안 보냄 · 제목이 없어도 됨', [A.meetPacket(id, {}, '  ').ok, A.meetPacket(id, {}, '가'.repeat(400000)).ok, JSON.parse(A.meetPacket(id, {}, 'x').j).source.title], [false, false, '제목 없는 회의']);
   const f = ix.slice(ix.indexOf('async function drMeet'), ix.indexOf('// 지침 — 계정에는 잠가서. 기본'));
-  sc.eq('㊹ 배선: 모든 초안에 회의록·노트앱 단추 · 회의록 받는 칸에만 글 · 일감 칸에는 상태만 · 심방 알림 안 보냄', [/drmeet/.test(ix) && /drnote/.test(ix), /collection\('meet'\)\.doc\(FB\.user\.uid\)\.collection\('in'\)\.doc\(id\)\.set\(\{ v: k\.v, j: k\.j, at:/.test(f), /jobAt\(\{ dr: 'sent' \}\)/.test(f), /pushSend/.test(f)], [true, true, true, false]);
+  sc.eq('㊹ 배선: 모든 초안에 회의록·노트앱 단추 · 회의록 받는 칸에만 글 · 일감 칸에는 상태만 · 심방 알림 안 보냄', [/drmeet/.test(ix) && /drnote/.test(ix), /collection\('meet'\)\.doc\(FB\.user\.uid\)\.collection\('in'\)\.doc\(String\(id\)\.replace\(\/\[\^A-Za-z0-9_\]\/g, '_'\)\.slice\(0, 64\)\)\.set\(\{ v: k\.v, j: k\.j, at:/.test(f), /jobAt\(\{ dr: 'sent' \}\)/.test(f), /pushSend/.test(f)], [true, true, true, false]);
 }
 // ㊸ (1221) Codex 리뷰 3건 — Qwen 폴백이 실제로 기본 모델 재호출 · km 삭제가 merge 에 안 되살아남 · 설치 명령 표시=실행
 {
@@ -1100,7 +1100,39 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
      /case 'tab': S\.tab = d\.k; uiSave\(\)/.test(ix) && !/case 'tab':[^\n]*tagF/.test(ix)], [true, true, true, true, true, true, true]);
   sc.eq('㊺ 창 닫기 세 가지(우상단 × · 헤더 끌어내리기 · 왼쪽 가장자리 밀기)는 기존 openPane/paneGest 를 그대로 씀 · 태그 창도 같은 판', [/function paneGest/.test(ix), /openPane\(\{ kind: 'tags'/.test(ix), /data-act="closepane" aria-label="닫기"/.test(ix)], [true, true, true]);
   sc.eq('㊺ 탭 줄: 일곱 칸 격자 · 가로 스크롤 없음(overflow-x 없음) · 칩 줄만 가로 스크롤', [/\.seg\.tabs\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/.test(ix), /\.seg\.tabs\{[^}]*overflow-x/.test(ix), /\.tagbar\{[^}]*overflow-x:auto/.test(ix)], [true, false, true]);
-  sc.eq('㊺ 버전 두 곳 같음 v. 26-1229-2', [/<!-- PLAUDHUB v\. 26-1229-2 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1229-2']);
+  sc.eq('㊺ 버전 두 곳 같음 v. 26-1229-3', [/<!-- PLAUDHUB v\. 26-1229-3 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1229-3']);
+}
+
+// 1229-K: 고친 정리본을 실제 회의록 읽기와 노트앱 받는함 형식으로 확인한다.
+{
+  const id = 'kakao_0123456789abcdef', draft = A.kakaoDraft({
+    title:' 봄 소풍 ', date:'4/5', year:'2026', people:'가온, 나래', time:'09:30',
+    summary:['시간과 장소를 확인함', 1, ''], decisions:['공원에서 만나기'],
+    todos:[{text:'장소 예약', who:'가온', due:'04/03'}, {text:'안내 발송', done:true}],
+    raw:[{who:'나래', tm:'09:30', text:'공원에서 만나요'}, null, {text:''}],
+  });
+  sc.eq('카톡 날짜를 MM/DD로, 읽기 어려운 답·빈 줄을 거른다',
+    [draft.date, draft.iso, draft.summary.length, draft.raw.length, A.kakaoDraft({title:'빈 대화', raw:[]}), A.kakaoDate('02/30'), A.kakaoDate('02/29', '2025')],
+    ['04/05', '2026-04-05', 1, 1, null, null, null]);
+  const meetHtml = fs.readFileSync(path.join(ROOT, 'meet', 'index.html'), 'utf8');
+  const meetCore = vm.runInNewContext(/<script id="meet-core">([\s\S]*?)<\/script>/.exec(meetHtml)[1] + '\nMC;');
+  draft.title = '봄 소풍 준비';
+  const meet = A.kakaoPacket('meet', id, draft), accepted = meetCore.draftOf(id, meet);
+  const cards = meetCore.parseDraft(accepted.md, []);
+  sc.eq('회의록이 제목·날짜·요약·결정·담당/기한·원문을 읽고 완료 항목은 할 일로 다시 만들지 않는다',
+    [meet.v, accepted.title, accepted.date, cards.some(c => c.t === 'summary' && c.text.includes('장소')),
+      cards.some(c => c.text === '공원에서 만나기'), cards.some(c => c.note?.some(n => n.x.includes('@가온 04/03'))),
+      cards.some(c => c.text.includes('원문 대화') && c.text.includes('공원에서 만나요')), cards.some(c => c.text === '안내 발송')],
+    ['hb-meet.v1', '봄 소풍 준비', '2026-04-05', true, true, true, true, false]);
+  draft.date = '04/06';
+  const edited = A.kakaoPacket('meet', id, draft);
+  const note = A.kakaoPacket('note', id, draft), n = JSON.parse(note.j);
+  sc.eq('고친 날짜에 알 수 없는 연도는 채우지 않고 노트앱에 정리본을 넘긴다',
+    [meetCore.draftOf(id, edited).date, note.v, n.schema_version, n.source, n.rec_id, n.title, /날짜: 04\/06/.test(n.md), /완료한 항목\n- 안내 발송/.test(n.md)],
+    ['', 'hb-note.v1', 1, 'plaudhub', id, '봄 소풍 준비', true, true]);
+  sc.eq('장수 상한과 보내기 검사: 잘못된 ID·날짜·바이트 한도', [A.KAKAO_MAX,
+    A.kakaoPacket('note', 'bad/id', draft).ok, A.kakaoPacket('meet', id, {...draft, date:'13/01'}).ok,
+    A.kakaoPacket('note', id, {...draft, raw:[{text:'가'.repeat(140000)}]}).ok], [6, false, false, false]);
 }
 
 sc.done();
