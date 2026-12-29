@@ -5,7 +5,7 @@
    ⚠️ 계정에 글이 없다는 것은 '지웠다' 가 아니다. 지운 것은 표지로만 안다. 빈 기기, 빈 답이 아무것도 지우지 못하게
    ⚠️ 같은 줄을 서로 다르게 고쳐 겹치면 두 줄을 모두 남긴다. 어느 쪽 글도 사라지지 않게 */
 const NC = (() => {
-  const V = 1, J_MAX = 900000, HIST_MS = 30 * 60e3;
+  const V = 1, J_MAX = 900000, HIST_MS = 30 * 60e3, HIST_LIMIT = 10;
   const isO = x => x && typeof x === 'object' && !Array.isArray(x), obj = x => isO(x) ? x : null, str = x => typeof x === 'string' ? x : '';
   const canon = x => x === undefined ? 'u' : x === null || typeof x !== 'object' ? JSON.stringify(x) : Array.isArray(x) ? '[' + x.map(canon).join(',') + ']' : '{' + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}';
   const same = (a, b) => a === b || canon(a) === canon(b), bytes = s => { let n = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); n += c < 128 ? 1 : c < 2048 ? 2 : c >= 0xD800 && c < 0xDC00 ? (i++, 4) : 3; } return n; };
@@ -88,6 +88,57 @@ const NC = (() => {
   /* ----- 고친 이력 ----- 노트 하나에 30분에 한 번, 고치기 앞의 모습 그대로. 글이 많이 줄어들 때는 바로 */
   const lenOf = d => { let n = 0; const go = ls => (ls || []).forEach(l => { n += str(l.t).length; if (l.g && l.g.ls) go(l.g.ls); }); ((d && d.vs) || []).forEach(v => go(v.ls)); return n; };
   function histOf(prev, next, seen, now) { if (!prev || prev.del || prev.id[0] !== 'n' || same(prev, next)) return null; const a = lenOf(prev.d), z = next.del ? 0 : lenOf(next.d); if (!a) return null; if (now - (seen[prev.id] || 0) < HIST_MS && !(a - z > 15 && z < a * .7)) return null; seen[prev.id] = now; return prev.d; }
+  // 이름 없는 옛 기록과 같은 밀리초에 여러 기기에서 쓴 기록을 함께 읽는다.
+  function histRead(id, key, x) {
+    const p = 'note_h_' + id + '_', m = key.startsWith(p) && /^(\d{1,15})(?:-([a-z0-9]+))?$/.exec(key.slice(p.length));
+    if (!m || !x || x.nH !== 'n_' + id || typeof x.j !== 'string' || (x.name != null && typeof x.name !== 'string')) return null;
+    try {
+      const ms = +m[1], d = JSON.parse(x.j);
+      if (!histShape(d, id)) return null;
+      const at = new Date(ms - new Date(ms).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+      const text = d.vs.flatMap(v => v.ls.map(l => l.t)).join(' ').trim() || d.title || '빈 노트';
+      return {key, ms, at, name:x.name || '', why:x.why === 'restore' ? 'restore' : '', s:text.length > 60 ? text.slice(0, 59) + '…' : text, d};
+    } catch (_) { return null; }
+  }
+  function histShape(d, id) {
+    const ranges = a => a == null || Array.isArray(a) && a.every(r => Array.isArray(r) && r.length >= 3 &&
+      Number.isInteger(r[0]) && r[0] >= 0 && Number.isInteger(r[1]) && r[1] >= r[0]);
+    const cell = l => obj(l) && typeof l.t === 'string' && typeof l.m === 'string' && ranges(l.u) && ranges(l.d);
+    const table = g => obj(g) && Array.isArray(g.r) && g.r.length && g.r.every(r => Array.isArray(r) && r.length && r.every(cell));
+    const line = l => cell(l) && str(l.i) && (!l.x || ['hr','memo'].includes(l.x) ||
+      l.x === 'img' && obj(l.g) && str(l.g.p).trim() && (!l.g.ts || table(l.g.ts)) ||
+      l.x === 'tb' && table(l.g) ||
+      l.x === 'ai' && obj(l.g) && Array.isArray(l.g.ls) && l.g.ls.every(line));
+    return obj(d) && d.id === id && !d.gh && typeof d.title === 'string' && Array.isArray(d.vs) && d.vs.length &&
+      d.vs.every(v => obj(v) && Array.isArray(v.ls) && v.ls.length && v.ls.every(line));
+  }
+  // 복원은 30분 판정과 무관하다. 백업을 만들 수 없으면 바꿀 글도 내주지 않는다.
+  function histRestore(current, row) {
+    if (!current || !row || !histShape(current, current.id) || !histShape(row.d, current.id)) return null;
+    const content = l => l.t.trim() || l.x === 'img' || l.x === 'tb' && l.g.r.some(r => r.some(c => c.t.trim())) ||
+      l.x === 'ai' && (l.g.ls.some(content) || [l.g.v, l.g.u, l.g.q, l.g.id].some(x => str(x).trim()));
+    if (!row.d.vs.some(v => v.ls.some(content))) return null;
+    const backup = JSON.stringify(current);
+    return bytes(backup) <= J_MAX ? {backup, next:row.d} : null;
+  }
+  // 한 노트씩 최신순. 이름 붙인 것과 최신 자동판, 최신 복원 전 백업은 각각 영구 보호한다. 이전 백업은 자동판으로 센다.
+  // 최근 24시간은 모두, 30일까지 UTC 하루 하나, 1년까지 월요일 시작 주 하나. 더 오래된 것은 정리한다.
+  function histDrops(rows, now) {
+    const day = 86400000, buckets = new Set(), drops = [];
+    const auto = rows.filter(x => x && x.name === '' && Number.isFinite(x.ms)).sort((a,b) => b.ms - a.ms || b.key.localeCompare(a.key));
+    const backup = auto.find(x => x.why === 'restore');
+    const latest = auto.find(x => x.why !== 'restore');
+    for (const x of auto) {
+      if (x === backup) continue;
+      const age = now - x.ms;
+      if (age < day) continue;
+      const bucket = age < 30 * day ? 'd' + Math.floor(x.ms / day) : 'w' + Math.floor((x.ms / day + 3) / 7);
+      if (x !== latest && (age >= 365 * day || buckets.has(bucket))) drops.push(x.key);
+      buckets.add(bucket);
+      if (drops.length === HIST_LIMIT) break;
+    }
+    return drops;
+  }
 
   /* ----- 맞추기 (이 기기 ↔ 계정) -----
      docs 지금 모습 · base {rev, doc} 계정과 마지막으로 같았던 모습 · tries 답을 못 받은 보내기 {w, doc}. 답을 잃어도 실은 닿았는지 이름표(w)로 알아본다 */
@@ -134,6 +185,6 @@ const NC = (() => {
   /* ----- 옛 판이 다룰 수 없는 노트 ----- 12/27 의 판은 표를 빈 줄로 보아 지우거나 글을 섞을 수 있다. 표가 든 노트는 옛 판이 못 읽는 꼴(j 빔, jn 에 내용)로 적는다
      옛 판은 읽지 못하는 것을 고치지도 덮지도 않는다(note/unreadable). 그 기기에서 쓴 글은 그 기기에 남아 있다가 새 판을 열면 합쳐진다 */
   const newOnly = j => j.includes('"x":"tb"'), wrap = j => newOnly(j) ? {j:'', jn:j} : {j}, unwrap = x => (x && (x.jn || x.j)) || '';
-  return {V, wrap, unwrap, J_MAX, HIST_MS, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, lenOf, isDoc, makeEngine, makeSave};
+  return {V, wrap, unwrap, J_MAX, HIST_MS, HIST_LIMIT, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, histRead, histRestore, histDrops, lenOf, isDoc, makeEngine, makeSave};
 })();
 if (typeof module !== 'undefined') module.exports = NC;

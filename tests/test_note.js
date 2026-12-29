@@ -4,6 +4,28 @@ const NC = require(path.join(ROOT, 'note/src/engine.js'));
 let n = 0, bad = 0; const ok = (t, c, i) => { n++; if (!c) { bad++; console.log('✗', t, i === undefined ? '' : JSON.stringify(i).slice(0, 600)); } };
 const P = '\u0100', L = (i, t, o = {}) => ({i, lv:0, b:0, q:'', t, m:P.repeat(t.length), ...o}), T = ls => ls.map(l => l.t), J = x => JSON.parse(JSON.stringify(x));
 const N = (id, ls, o = {}) => ({id:'n_' + id, d:{k:'etc', title:'제목', en:'', nb:'b1', date:'2026-12-27', up:'2026-12-27T10:00', vs:[{i:'v1', n:'원본', ls}], ...o}}), ls1 = d => d.d.vs[0].ls;
+/* 지난 모습. 다른 노트와 같은 앞글자, 옛 이름 없는 문서도 섞여 온다. */
+{
+  const day = 86400000, now = 20000 * day, d = {...N('a', [L('i', '유리 구슬')]).d, id:'a'};
+  const row = (ms, name = '', body = d) => NC.histRead('a', 'note_h_a_' + ms, {nH:'n_a', j:JSON.stringify(body), ...(name && {name})});
+  const old = row(now - day * 500), named = row(old.ms + 1, '파란 판');
+  ok('옛 기록의 이름과 미리보기', old.name === '' && old.s === '유리 구슬' && old.at.length === 16);
+  ok('다른 노트와 손상된 기록 제외', !row(now, '', {...d,id:'b'}) && !NC.histRead('a', 'note_h_a_b_' + now, {nH:'n_b',j:JSON.stringify(d)}) && !NC.histRead('a', old.key, {nH:'n_a', j:'{'}));
+  const mid = now - day * 4, far = now - day * 60;
+  const rows = [old, named, row(now), row(now - 1), row(mid), row(mid + 1), row(far), row(far + 1)];
+  const drops = NC.histDrops(rows, now);
+  ok('최근 모두, 하루·주마다 마지막, 오래된 이름 보호', NC.same(drops.sort(), [old.key, row(mid).key, row(far).key].sort()), drops);
+  ok('최근 자동판은 아무리 오래돼도 보호', !NC.histDrops([old, named], now).length);
+  const restore = ms => ({...row(ms), why:'restore'});
+  const prior = restore(old.ms + 2), newest = restore(old.ms + 3);
+  ok('1년이 지나도 최신 백업과 최신 자동판, 이름판은 각각 보호', NC.same(NC.histDrops([prior, old, newest, named], now), [prior.key]));
+  ok('이전 백업은 하루 단위로 솎고 최신 백업은 따로 보관', NC.same(NC.histDrops([restore(mid), restore(mid+1), restore(mid+2), row(now)], now), [row(mid).key]));
+  ok('정리 한 번 상한', NC.histDrops(Array.from({length:60}, (_, i) => row(mid + i)), now).length === 10);
+  const before = {...d, title:'다음 구슬'}, plan = NC.histRestore(before, old);
+  ok('30분 안에도 복원 직전 백업 필수', NC.histOf({id:'n_a',d:before},{id:'n_a',d},{n_a:now},now) === null && NC.same(JSON.parse(plan.backup), before) && NC.same(plan.next, d));
+  ok('빈 글과 깨진 줄로 복원 금지', [[],[L('i','  ')],[null],[{t:4}],[L('i','',{x:'tb',g:{}})]].every(ls => !NC.histRestore(before, {...old,d:{...d,vs:[{ls}]}})));
+  ok('다른 노트에 복원 금지', !NC.histRestore({...before,id:'b'}, old));
+}
 
 /* ① 줄 합치기 */
 { const B = [L('a', '하나'), L('b', '둘'), L('c', '셋')];
@@ -32,6 +54,76 @@ const N = (id, ls, o = {}) => ({id:'n_' + id, d:{k:'etc', title:'제목', en:'',
 const Cloud = () => { const C = {m:{}, h:[], off:0, lose:0, deny:0, n:0}; C.tx = async (id, f) => { await 0; if (C.deny) throw {code:'permission-denied'}; if (C.off) throw {code:'unavailable'}; const c = C.m[id] || null, r = f(c && J(c)); C.n++; if (r.write) { C.m[id] = {rev:r.rev, doc:JSON.parse(r.j), w:r.w, ws:r.ws}; if (r.hist) C.h.push({id, d:J(r.hist)}); } if (C.lose) { C.lose--; throw {code:'unavailable'}; } return {rev:r.rev, doc:r.doc}; }; return C; };
 const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, changed() {}}); E.sync = async () => { for (const id in C.m) E.pull(id, J(C.m[id])); try { await E.pushAll(); } catch (_) {} }; E.edit = (id, f) => { const d = J(E.docs[id]); f(d); E.put(d, E.docs[id]); }; return E; };
 (async () => {
+  // 실제 계정 연결 함수에 가짜 저장소를 붙여 쓰기 순서와 실패 때의 본문을 본다.
+  {
+    const ac = rd('note/src/acct.js'), source = ac.slice(ac.indexOf('function histGuard('), ac.indexOf('// 버전 기록 화면은 hver.js'));
+    const records = new Map(), events = [], id = 'ph_demo', make = t => ({...N(id, [L('i', t)]).d, id});
+    const S = {id, notes:[make('유리 배')], v:0}, nt = () => S.notes[0];
+    let fail = false, during = null, reading = null;
+    const snap = key => ({ref:key, id:key, exists:records.has(key), data:() => records.get(key)});
+    const root = {doc:key => key, orderBy(){return this;}, startAt(){return this;}, endAt(){return this;}, async get(){
+      const docs = [...records.keys()].map(k => { const data = records.get(k); return {...snap(k), data:() => data}; });
+      if (reading) reading();
+      return {docs};
+    }};
+    const db = {async runTransaction(fn){
+      const writes = [];
+      await fn({get:async k => snap(k), set:(k,d) => writes.push(() => { events.push('backup'); records.set(k,d); }),
+        delete:k => writes.push(() => records.delete(k))});
+      if (fail) throw {code:'denied'};
+      if (during) during();
+      writes.forEach(f => f());
+    }};
+    const AC = {ep:1, ready:true, uid:'demo', fb:{auth:{currentUser:{uid:'demo'}}, db, fv:{serverTimestamp:() => 1}}};
+    const api = require('vm').runInNewContext(source + '\n;({histSave,histList,histRestore,histClean,histCopy,histRef})', {
+      NC, AC, S, TRY:false, DEV0:'device', dataRef:() => root, nt, U:{}, jc:J, packNt:J, openNt:J, isGhost:() => false,
+      jNow:() => '2026-12-29T10:00', acCollect(){}, wSave(){}, clr:Object.assign, push(){ events.push('push'); },
+      save(){ events.push('save'); }, apVn:() => '고친 글', nameOf:n => n.title, mAt:t => t, noteId:() => 'copy', closeSheet(){}, openNote(){}
+    });
+    const rejects = async (f, code) => { try { await f(); } catch (e) { return e.code === code; } return false; };
+    ok('다른 문서 주소는 정리할 수 없음', await rejects(() => api.histRef(root,'note_n_demo'),'note/invalid'));
+    const x = await api.histSave('  첫 배  ');
+    const older = 'note_h_' + id + '_1234567890000', legacy = {nH:'n_' + id, j:JSON.stringify(make('풀잎 배'))};
+    records.set(older, legacy);
+    const list = await api.histList();
+    ok('이름 붙인 모습과 옛 모습 최신순', list.length === 2 && list[0].name === '첫 배' && list[1].s === '풀잎 배');
+    ok('옛 자동판과 이름판에는 복원 표지가 없음', list.every(r => r.why === '') && !('why' in records.get(x.key)));
+    S.notes[0] = make('종이 배'); events.length = 0; fail = true;
+    ok('백업 거부 시 바꾸지 않음', await rejects(() => api.histRestore(x),'denied') && !events.length && nt().vs[0].ls[0].t === '종이 배');
+    fail = false; during = () => { nt().title = '새 제목'; };
+    ok('백업 중 편집 보호', await rejects(() => api.histRestore(x),'note/changed') && nt().title === '새 제목' && events.join() === 'backup');
+    during = null; events.length = 0;
+    const backup = await api.histRestore(x);
+    ok('백업 뒤 같은 노트에 저장', events.join() === 'backup,push,save' && backup.d.title === '새 제목' && nt().id === id && nt().vs[0].ls[0].t === '유리 배');
+    ok('복원 전 백업 문서와 반환값, 목록에 같은 표지', records.get(backup.key).why === 'restore' && backup.why === 'restore' && (await api.histList()).find(r => r.key === backup.key).why === 'restore');
+    await api.histRestore(backup);
+    ok('복원을 다시 복원', nt().vs[0].ls[0].t === '종이 배');
+    const gone = 'note_h_' + id + '_1234567890001';
+    records.set(gone, legacy);
+    records.set('note_h_' + id + '_1234567899999', legacy); // 지울 후보보다 최근 자동판
+    reading = () => records.set(older, {...legacy,name:'새로 붙인 이름'});
+    await api.histClean(id, AC.ep);
+    ok('지우기 직전 이름 재확인', !records.has(gone) && records.has(older) && records.has(x.key) && records.has(backup.key));
+    reading = null;
+    const batchKeys = Array.from({length:14}, (_,i) => 'note_h_' + id + '_' + (1234567890100 + i));
+    batchKeys.forEach(k => records.set(k,legacy));
+    AC.ep++;
+    await api.histClean(id, AC.ep);
+    ok('실제 삭제도 한 번에 열 개까지', batchKeys.filter(k => records.has(k)).length === 4);
+    await api.histClean(id, AC.ep);
+    ok('남은 기록을 이어서 정리', !batchKeys.some(k => records.has(k)) && records.has(older));
+    const fresh = (await api.histList()).find(r => r.key === x.key);
+    during = () => AC.ep++;
+    ok('답이 오기 전 계정 전환', await rejects(() => api.histRestore(fresh),'note/account') && nt().vs[0].ls[0].t === '종이 배');
+    ok('지난 계정의 기록을 꺼내지 않음', await rejects(() => api.histCopy(x),'note/inactive'));
+    during = null;
+    nt().ap = {id:'fruit'};
+    const apple = (await api.histList()).find(r => r.key === x.key);
+    await api.histRestore(apple);
+    ok('애플 원본을 보존하고 별도 판으로', nt().vs[0].ls[0].t === '종이 배' && nt().vs[1].ls[0].t === '유리 배' && nt().ap.id === 'fruit');
+    const copy = api.histCopy((await api.histList()).find(r => r.key === x.key));
+    ok('새 노트로 꺼내기 유지', copy === 'copy' && nt().vs[0].ls[0].t === '유리 배' && S.notes[1].id === id);
+  }
   { const C = Cloud(), A = Dev(C), B = Dev(C); A.put(N('1', [L('a', '하나'), L('b', '둘')])); await A.sync(); ok('올라감', C.m.n_1.rev === 1); await B.sync(); ok('빈 기기가 받음', T(ls1(B.docs.n_1)).join() === '하나,둘'); ok('빈 기기 로그인은 아무것도 쓰지 않음', C.m.n_1.rev === 1 && Object.keys(C.m).length === 1);
     A.edit('n_1', d => { ls1(d)[0].t = '하나 고침'; ls1(d)[0].m = P.repeat(5); }); B.edit('n_1', d => ls1(d).push(L('c', 'B 가 더함'))); await A.sync(); await B.sync(); await A.sync(); ok('두 기기가 같은 노트', NC.same(A.docs.n_1, B.docs.n_1) && T(ls1(A.docs.n_1)).join() === '하나 고침,둘,B 가 더함', T(ls1(A.docs.n_1)));
     C.off = 1; A.edit('n_1', d => ls1(d).push(L('o', '비행기에서'))); await A.sync(); ok('끊긴 동안 남아 있음', A.dirty().length === 1 && A.err === 'unavailable'); const rec = J(A.rec('n_1')); C.off = 0; const A2 = Dev(C); ok('껐다 켜도 남음', A2.load(rec) && A2.dirty().length === 1); B.edit('n_1', d => ls1(d).unshift(L('p', '그 사이 B'))); await B.sync(); await A2.sync(); await B.sync(); ok('이어지면 둘 다', T(ls1(B.docs.n_1)).includes('비행기에서') && T(ls1(B.docs.n_1)).includes('그 사이 B') && NC.same(A2.docs.n_1, B.docs.n_1));
@@ -54,9 +146,20 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
   /* ⑤ 저장 상태의 말 */
   { const s = NC.makeSave(); ok('처음', s.look() === 'up'); s.set('ok'); ok('닿음', s.look() === 'ok'); s.edit(); ok('적는 중', s.look() === 'busy'); s.here(s.n); ok('이 기기에는 적음', s.look() === 'up'); s.set('off'); ok('인터넷 없음', s.look() === 'off'); s.set('rules'); ok('계정이 받지 않음', s.look() === 'local'); s.fail(); ok('기기에도 못 적음', s.look() === 'fail'); s.edit(); s.here(0); ok('늦은 적음은 다 적은 것이 아님', s.loc); }
   /* ⑥ 산출물과 약속 */
-  { const src = fs.readdirSync(path.join(ROOT, 'note/src')), all = src.filter(f => f.endsWith('.js')).map(f => rd('note/src/' + f)).join('\n'), h = rd('note/index.html'), ac = rd('note/src/acct.js'), sh = rd('tools/build-note.sh'); let st = 0; try { require('child_process').execFileSync(path.join(ROOT, 'tools/build-note.sh'), ['--check'], {stdio:'pipe'}); } catch (_) { st = 1; } ok('note/index.html = note/src (./tools/build-note.sh)', !st); ok('모든 조각이 실린다', src.every(f => sh.includes(f)), src.filter(f => !sh.includes(f)));
+  { const src = fs.readdirSync(path.join(ROOT, 'note/src')), all = src.filter(f => f.endsWith('.js')).map(f => rd('note/src/' + f)).join('\n'), h = rd('note/index.html'), ac = rd('note/src/acct.js'), sh = rd('tools/build-note.sh'); let st = 0; try { require('child_process').execFileSync(path.join(ROOT, 'tools/build-note.sh'), ['--check'], {stdio:'pipe'}); } catch (e) {
+      // 자식 프로세스를 못 여는 환경에서도 빌드 순서와 끝글까지 그대로 견준다.
+      const parts = sh.match(/\{ cat (.*?); printf '([^']+)'/);
+      st = e.code === 'EPERM' && parts && parts[1].split(' ').map(f => rd('note/src/' + f)).join('') + parts[2].replace(/\\n/g, '\n') === h ? 0 : 1;
+    } ok('note/index.html = note/src (./tools/build-note.sh)', !st); ok('모든 조각이 실린다', src.every(f => sh.includes(f)), src.filter(f => !sh.includes(f)));
     const APPV = (all.match(/APPV = '(v\. 26-\d{4}-\d+)'/) || [])[1]; ok('판 이름', !!APPV && h.includes(APPV)); ok('2단계는 가려져 있음', /const P2 = false/.test(all)); try { new Function(h.slice(h.lastIndexOf('<script>') + 8, h.lastIndexOf('</script>'))); ok('문법', true); } catch (e) { ok('문법', false, e.message); }
-    ok('block7.my 로 열리면 sweeter.my/note 로', h.includes("location.replace('https://sweeter.my/note/' + location.search + location.hash)")); ok('⭐ note_ 문서만 쓴다', [...ac.matchAll(/\.doc\(([^)]*)/g)].map(m => m[1]).filter(x => !/^AC\.uid$|note_/.test(x)).length === 0, [...ac.matchAll(/\.doc\(([^)]*)/g)].map(m => m[1])); ok('⭐ 계정에서 문서를 지우지 않는다', !/\.delete\(\)/.test(ac)); ok('남의 앱의 칸을 말하지 않는다', !/doc\('(state|care|simple|conflicts|backup_)/.test(ac)); ok('듣기는 nAt 로', /where\('nAt', '>'/.test(ac)); ok('⭐ 사전 설정이 계정을 덮지 않게 밑그림으로', /NE\.base\.x_prefs = \{rev:0, doc:PREF0\}/.test(ac));
+    ok('block7.my 로 열리면 sweeter.my/note 로', h.includes("location.replace('https://sweeter.my/note/' + location.search + location.hash)"));
+    const inbox = ac.slice(ac.indexOf('async function noteInTake('), ac.indexOf('async function acOut('));
+    ok('초안은 본인 받은 칸에서 저장 뒤에만 비운다', inbox.includes("collection('notein').doc(uid).collection('in')") && /AC.uid !== uid\) return;\s*save\(\);[^]*for \(const doc of done\)/.test(inbox) && inbox.includes('await doc.ref.delete()'));
+    const own = ac.replace('return root.doc(key);', '').replace("collection('notein').doc(uid).collection('in')", '');
+    ok('⭐ note_ 문서만 쓴다', [...own.matchAll(/\.doc\(([^)]*)/g)].every(m => /^AC\.uid$|note_/.test(m[1])));
+    const remote = ac.replace(/t\.objectStore\([^)]+\)\.delete\(|PDS\.delete\(id\)|histChecked\.delete\(stamp\)/g, '');
+    ok('⭐ 삭제는 받은 초안과 정리 대상 기록만', !/\.delete\(/.test(remote.replace('await doc.ref.delete()', '').replace("if (x && x.name === '' && keys.includes(x.key)) t.delete(doc.ref)", '')));
+    ok('남의 앱의 칸을 말하지 않는다', !/doc\('(state|care|simple|conflicts|backup_)/.test(ac)); ok('듣기는 nAt 로', /where\('nAt', '>'/.test(ac)); ok('⭐ 사전 설정이 계정을 덮지 않게 밑그림으로', /NE\.base\.x_prefs = \{rev:0, doc:PREF0\}/.test(ac));
     ok('⭐ 저장해 둔 모습은 화면과 나눠 갖지 않는다', /d = jc\(d\); NE\.put/.test(ac) && /openNt\(jc\(d\)\)/.test(ac)); ok('⭐ 휴지통은 계정의 기간이 화면에 들어온 뒤에만 비운다', /AC\.heard && NC\.same\(UIX\.x_prefs, NE\.docs\.x_prefs\)/.test(ac) && !/trPurge\(\)/.test(ac.replace(/function acPurge[^\n]*/, '')));
     ok('안 열린 영상을 노트에 적어 두지 않는다', /YNE\.add\(v\)/.test(all) && !/\bne:1/.test(rd('note/src/yt.js'))); ok('빈 노트의 편집기가 안내 글의 .ph 를 쓰지 않는다', !/classList\.toggle\('ph'/.test(all) && !/'ed ph|"ed ph/.test(all)); { const mf = JSON.parse(rd('note/manifest.json')), hd = rd('note/src/head.html'), sw = rd('note/sw.js'), f = [...mf.icons.map(i => i.src), ...[...hd.matchAll(/href="([\w-]+\.png)"/g)].map(m => m[1]), ...[...sw.matchAll(/'([\w-]+\.png)'/g)].map(m => m[1]), (hd.match(/note\/([\w-]+\.png)\?v=/) || [])[1]]; ok('아이콘과 공유 그림이 모두 있다', f.length > 8 && f.every(x => x && fs.existsSync(path.join(ROOT, 'note', x))), f); ok('공유 카드의 글', h.includes('<meta property="og:description" content="note and some more">')); }
     ok('⭐ fit() 은 손가락이 화면을 옮기는 표시(nt)를 지우지 않는다', /shell\.className = `shell \$\{k\}\$\{\['nt', 'rzing'\]/.test(all)); ok('⭐ 앱의 높이를 px 로 적는 곳은 한 곳, 키보드가 있을 때만', (all.match(/app\.style\.height = /g) || []).length === 1 && /pin = !z && gap > 1/.test(all));
@@ -71,6 +174,45 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
 
   /* 문서와 시트의 화면: 구글이 준 HTML 을 그대로 넣지 않는다, 탭 하나만, 읽기만 */
 { const c = rd('note/src/dcv.js'), h = rd('note/src/shv.js'), t = rd('note/src/drtry.js'), tags = (c.match(/const DCB = \{([^}]*)\}/) || [])[1] || ''; ok('⭐ 문서에 넣는 꼬리표는 글과 표뿐', tags.length > 50 && !/SCRIPT|IFRAME|OBJECT|EMBED|FORM|INPUT|STYLE|SVG|LINK|META/.test(tags), tags); ok('⭐ 이미지는 구글의 것과 data 이미지만', c.includes("googleusercontent\\.com\\/|data:image\\/(png|jpe?g|gif|webp);base64,")); ok('링크는 lkOk 를 지남', /&& lkOk\(u\)/.test(c)); ok('시트는 읽기만, 탭 하나만', !/method:/.test(h) && (h.match(/ranges=/g) || []).length === 1); ok('둘러보기의 파일은 둘러보기에서만', /^if \(TRYQ && F2\.gd\) \{$/m.test(t)); ok('드라이브 창에 다른 화면의 이름(.sh .dc)을 쓰지 않음', !/dvw (sh|dc)\b|' (sh|dc)'/.test(rd('note/src/drv.js'))); ok('뷰 모드에 글 종이의 이름을 쓰지 않음', !/classList\.(add|toggle)\('pg'/.test(rd('note/src/vpage.js'))); }
+
+  /* 버전 기록 화면(hver.js, 12/29): 메뉴 · 단축키 · 옛 길 정리 · 복원 흐름 */
+  {
+    const hv = rd('note/src/hver.js'), ac = rd('note/src/acct.js'), mn = rd('note/src/menu.js'), ap = rd('note/src/app.js'), build = rd('tools/build-note.sh');
+    ok('⭐ 메뉴 \'이 노트\' 에 서식 다음 \'버전 기록\' ⌥H, 뷰 모드에는 없음', /\['gear', `서식: \$\{setOf\(n\)\.n\}`[^\n]*?\], !S\.view && \['hist', '버전 기록', \(\) => histOpen\(\), '⌥H'\]/.test(mn));
+    ok('⭐ ⌥H 는 버전 기록 하나(제목 1로는 ⌥Z 로 옮김)', (ap.match(/\['KeyH', 0, 0,/g) || []).length === 1 && /\['KeyH', 0, 0, \(\) => histOpen\(\)/.test(ap) && /\['KeyZ', 0, 0, \(\) => runOp\('hd'\)/.test(ap));
+    ok('옛 \'지난 모습\' 창과 연결이 없음', !/SH\.hist\b|SH\.histsee|hiGo|hiO\b|histO\b/.test(ac + hv) && !/'histsee'|k:'hist'/.test(ac + hv));
+    ok('hver.js 가 빌드에 들어 있음', /acct\.js hver\.js/.test(build) && /id="hvnm"/.test(rd('note/index.html')));
+    ok('뷰 모드에서는 열지 않음, 복원 중 중복 누름 막음', /function histOpen\(\) \{\s*if \(S\.view/.test(hv) && /h\.busy\) return;\s*\n?\s*h\.busy = true/.test(hv));
+    ok('복원 전 백업은 \'복원 전 백업\' 글자 + 유턴 아이콘', /x\.why === 'restore'[^\n]*uturn[^\n]*복원 전 백업/.test(hv) && /uturn:'/.test(rd('note/src/icon.js')));
+    ok('완료 단추 · 쓰는 칸 16px 아래 없음', !/완료/.test(hv) && !/font-size:1[0-5]px/.test(rd('note/src/style.css').slice(rd('note/src/style.css').indexOf('버전 기록(hver.js'))));
+    const calls = [], vm = require('vm'), esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+    const doc = {addEventListener() {}, querySelectorAll: () => [], querySelector: () => null, activeElement: null};
+    let lay = 'one', loaded = [], restoreImpl = async x => ({key:'b-' + x.key, ep:1, d:x.d, why:'restore'}), shown = [];
+    const ctx = {SH:{}, ACT:{}, S:{id:'a', view:false, edit:false, sheet:{k:'hver'}}, esc, I:(n, c = '') => `[${n}${c ? '.' + c : ''}]`, lay:() => lay, document:doc, setTimeout, an:() => {}, $:() => null, nt:() => ({}), isGhost:() => false, endEdit() {}, menuX() {}, sheet() {}, closeSheet:() => calls.push('close'), render:() => calls.push('render'),
+      toast:(m, a) => { shown.push([m, a]); }, histList:async () => loaded, histSave:async () => ({}), histRestore:x => restoreImpl(x), histCopy() {}, openNt() {}, jc() {}, ymOf() {}, setOf() {}, styVars() {}, lsHtml() {}, Date, Math, String, Array};
+    vm.createContext(ctx); vm.runInContext(hv + '\n;this.T = {hvFail, hvRo, hvDay, hvListHtml, hvRestore, hvUndo, setHV:o => { HV = o; }, getHV:() => HV};', ctx);
+    const T = ctx.T, mk = (at, name, why, s = '글') => ({key:'k' + at, at, name, why, s, d:{}, ep:1});
+    ok('오류 코드마다 쉬운 말', ['note/name', 'note/changed', 'note/invalid', 'note/too-big', 'note/account', 'note/inactive', 'x'].map(c => T.hvFail({code:c}, '되돌리지')).every((m, i, a) => m.includes('\n') && a.indexOf(m) === i) && /이름/.test(T.hvFail({code:'note/name'}, '남기지')) && /새로 읽을게요/.test(T.hvFail({code:'note/changed'}, '되돌리지')) && /인터넷/.test(T.hvFail({code:'net'}, '되돌리지')));
+    ok('이름 뒤 조사', T.hvRo('3차 정리') === '로' && T.hvRo('최종본') === '으로' && T.hvRo('초안') === '으로');
+    const today = new Date(), p = n => String(n).padStart(2, '0'), at = `${today.getFullYear()}-${p(today.getMonth() + 1)}-${p(today.getDate())}T09:05`;
+    ok('날짜 글: 오늘', T.hvDay(at) === '오늘');
+    T.setHV({id:'a', l:[mk(at, '', 'restore'), mk(at, '둘째 안', ''), mk(at, '', '')], sel:-1, failed:false});
+    const h = T.hvListHtml();
+    ok('목록: 백업 표지는 표지 있는 줄만, 이름은 굵게', (h.match(/복원 전 백업/g) || []).length === 1 && /<b>둘째 안<\/b>/.test(h) && (h.match(/class="hvr"/g) || []).length === 3 && /오전 9:05/.test(h));
+    T.setHV({id:'a', l:null, failed:false}); ok('목록: 불러오는 중 · 빈 목록 · 실패', /hvsk/.test(T.hvListHtml()) && (T.setHV({id:'a', l:[], failed:false}), /아직 남은 버전이 없어요/.test(T.hvListHtml())) && (T.setHV({id:'a', l:[], failed:true}), /불러오지 못했어요/.test(T.hvListHtml())));
+    // 복원 흐름
+    const x = mk(at, '첫 안', '');
+    T.setHV({id:'a', l:[x], sel:0, confirm:true, busy:false, failed:false, t:0, draft:''});
+    const r1 = T.hvRestore(), r2 = T.hvRestore(); await r1; await r2;
+    ok('복원 성공: 창 닫고 다시 그리고 [되돌리기] 토스트, 중복 누름은 한 번', calls.join() === 'close,render' && shown.length === 1 && /첫 안/.test(shown[0][0]) && shown[0][1] && shown[0][1][0] === '되돌리기');
+    let got = null; restoreImpl = async y => { got = y; return {}; }; await shown[0][1][1](); await 0;
+    ok('토스트 되돌리기 = 복원 전 백업으로 다시 복원', got && got.why === 'restore' && /^b-/.test(got.key) && calls.slice(-1)[0] === 'render' && /원래 모습으로 돌아왔어요/.test(shown.slice(-1)[0][0]));
+    calls.length = 0; shown.length = 0; loaded = [x]; restoreImpl = async () => { throw {code:'note/changed'}; };
+    T.setHV({id:'a', l:[x], sel:0, confirm:true, busy:false, failed:false, t:0, draft:''}); await T.hvRestore(); await 0; await 0;
+    ok('note/changed: 닫지 않고 알리고 목록 새로 읽기', !calls.length && /새로 읽을게요/.test(shown[0][0]) && T.getHV().t === 1 && T.getHV().busy === false);
+    shown.length = 0; restoreImpl = async () => { throw {code:'net'}; }; T.setHV({id:'a', l:[x], sel:0, confirm:true, busy:false, failed:false, t:0, draft:''}); await T.hvRestore();
+    ok('통신 실패: 지금 글은 그대로라고 알리고 다시 누를 수 있음', !calls.length && /그대로/.test(shown[0][0]) && T.getHV().busy === false && T.getHV().confirm === true);
+  }
 
 console.log(`\n결과: 통과 ${n - bad} · 실패 ${bad}`); process.exit(bad ? 1 : 0);
 })();
