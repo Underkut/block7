@@ -1100,7 +1100,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
      /case 'tab': S\.tab = d\.k; uiSave\(\)/.test(ix) && !/case 'tab':[^\n]*tagF/.test(ix)], [true, true, true, true, true, true, true]);
   sc.eq('㊺ 창 닫기 세 가지(우상단 × · 헤더 끌어내리기 · 왼쪽 가장자리 밀기)는 기존 openPane/paneGest 를 그대로 씀 · 태그 창도 같은 판', [/function paneGest/.test(ix), /openPane\(\{ kind: 'tags'/.test(ix), /data-act="closepane" aria-label="닫기"/.test(ix)], [true, true, true]);
   sc.eq('㊺ 탭 줄: 일곱 칸 격자 · 가로 스크롤 없음(overflow-x 없음) · 칩 줄만 가로 스크롤', [/\.seg\.tabs\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/.test(ix), /\.seg\.tabs\{[^}]*overflow-x/.test(ix), /\.tagbar\{[^}]*overflow-x:auto/.test(ix)], [true, false, true]);
-  sc.eq('㊺ 버전 두 곳 같음 v. 26-1228-1', [/<!-- PLAUDHUB v\. 26-1228-1 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1228-1']);
+  sc.eq('㊺ 버전 두 곳 같음 v. 26-1229-1', [/<!-- PLAUDHUB v\. 26-1229-1 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1229-1']);
 }
 
 sc.done();
