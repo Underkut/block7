@@ -1838,7 +1838,7 @@ async function drNote(id) {
   if (DEMO) return toast('미리보기에서는 보내지 않습니다');
   const D = DRAFT[id]; if (!D || S.apBusy) return;
   const r = S.recs[id] || {}, j = JSON.stringify({ schema_version: 1, source: 'plaudhub', rec_id: id, title: r.rest || r.title || '', md: D.md });
-  if (j.length > 400000) return toast('노트앱으로 보내지 못했습니다\n초안이 너무 깁니다');
+  if (new Blob([j]).size > 400000) return toast('노트앱으로 보내지 못했습니다\n초안이 너무 깁니다');
   S.apBusy = true; renderPane();
   try {
     await FB.db.collection('notein').doc(FB.user.uid).collection('in').doc(id).set({ v: 'hb-note.v1', j, at: firebase.firestore.FieldValue.serverTimestamp() });
@@ -1973,7 +1973,7 @@ function render() {
   // 녹음 — 시안 B2(탭 · 날짜 묶음) · D1(지금 · 모두 지금 시작)
   const lst = Object.values(S.macs).filter(d => Number.isFinite(d.listed) && d.listed > 0).sort((a, b) => b.listed - a.listed)[0];
   h += '<h2>녹음 <small>' + settings().days + '일' + (lst ? ' · 목록 읽은 때 ' + esc(agoLabel(lst.listed, t)) + ' · ' + esc(lst.id) : '') + '</small></h2>';
-  selPrune(rows);
+  selPrune(rows); for (const id of [...S.tsel]) if (!S.recs[id]) S.tsel.delete(id);
   if (S.tsel.size) h += '<div class="bar selbar"><span class="grow">' + S.tsel.size + '개 선택</span><button class="btn sm bd" data-act="tagpane2">태그 붙이기</button><button class="btn sm bn" data-act="tselclear">선택 해제</button></div>';
   if (S.sel.size) h += '<div class="bar selbar"><span class="grow">' + S.sel.size + '개 체크</span><button class="btn sm bt" data-act="commit" data-d="0" title="전사만 합니다">전사까지</button><button class="btn sm bd" data-act="commit" data-d="1" title="전사 뒤 AI 초안까지 만듭니다">초안까지</button><button class="btn sm bn" data-act="skipsel" title="이 녹음들은 하지 않습니다 — 새 녹음에서 빠지고 전체에만 남습니다">작업안함</button></div>';
   const wait = rows.filter(r => r.picked && !r.job || r.picked && r.job === 'fail');

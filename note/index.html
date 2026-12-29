@@ -6300,20 +6300,23 @@ async function openStore(uid) {
 // PlaudHub 초안 받기(hb-note.v1) — notein/{uid}/in 문서를 새 노트로, 같은 녹음은 같은 노트 교체 후 받는 칸 비움
 async function noteInTake(uid) {
   if (!AC.fb || !AC.fb.db) return;
+  const ep = AC.ep;
   const snap = await AC.fb.db.collection('notein').doc(uid).collection('in').get();
-  if (snap.empty) return;
-  let n = 0;
+  if (snap.empty || AC.ep !== ep || AC.uid !== uid) return;
+  const done = [];
   for (const doc of snap.docs) {
     try {
       const d = doc.data(); if (d.v !== 'hb-note.v1') continue;
       const j = JSON.parse(d.j); if (!j || !j.md) continue;
       const id = 'ph_' + doc.id, old = S.notes.find(x => x.id === id);
-      const note = {id, k:'etc', nb:null, day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs:[{n:'원본', ls:tidyPaste(j.md).ls}]};
-      if (old) Object.assign(old, note); else S.notes.unshift(note);
-      n++; await doc.ref.delete();
+      if (old) { old.title = j.title || old.title; old.up = jNow(); old.vs = [{n:'원본', ls:tidyPaste(j.md).ls}]; }
+      else S.notes.unshift({id, k:'etc', nb:null, day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs:[{n:'원본', ls:tidyPaste(j.md).ls}]});
+      done.push(doc);
     } catch (_) {}
   }
-  if (n) { save(); render(); toast('PlaudHub 초안 ' + n + '개를 노트로 받았습니다'); }
+  if (!done.length || AC.ep !== ep || AC.uid !== uid) return;
+  save(); render(); toast('PlaudHub 초안 ' + done.length + '개를 노트로 받았습니다');
+  for (const doc of done) { try { await doc.ref.delete(); } catch (_) {} }
 }
 async function acOut() {
   acCollect(true); await acKeepNow().catch(() => {}); const uid = AC.uid, clean = !NE.dirty().length && !AC.picN, fc = clean && !fPend(); AC.leaving = true; closeSheet(); try { await (await fbLoad()).auth.signOut(); } catch (_) {} acWipe(); lsSet(LS_U, null); store.set('', {theme:S.theme});
