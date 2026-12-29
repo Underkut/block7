@@ -67,7 +67,7 @@ function chMove(id, to) {   // to: 그 앞에 놓을 제목의 이름표, 맨 �
   document.addEventListener('pointerup', e => { if (!CM || e.pointerId !== CM.id0) return; const tap = CM.pd && !CM.on && CM.id; end(); if (tap) { swEnd = Date.now(); foldT(tap); } }); document.addEventListener('pointercancel', e => { if (CM && e.pointerId === CM.id0) end(1); }); window.addEventListener('blur', () => end(1)); document.addEventListener('keydown', e => { if (CM && CM.on && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); end(1); } }, true);
   window.addEventListener('touchmove', e => { if (CM && CM.on) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); } }, {passive:false, capture:true}); document.addEventListener('contextmenu', e => { if (CM && CM.tc) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   // 쓰는 중에 꺾쇠 자리를 누르면 아이폰의 돋보기가 먼저 나온다. 그 자리만 막고, 톡도 여기서 처리한다
-  pane.addEventListener('touchstart', e => { if (!S.edit || e.touches.length !== 1 || !e.cancelable) return; const t = e.touches[0]; if (chHit({target:e.target, clientX:t.clientX, clientY:t.clientY})) { e.preventDefault(); if (CM) CM.pd = 1; } }, {passive:false});
+  pane.addEventListener('touchstart', e => { if (!S.edit || e.touches.length !== 1 || !e.cancelable) return; const t = e.touches[0]; if (CM && !CM.ol && chHit({target:e.target, clientX:t.clientX, clientY:t.clientY})) { e.preventDefault(); CM.pd = 1; } }, {passive:false});
 }
 
 /* 4. 목차 */
@@ -99,5 +99,5 @@ function cpOn() {
 document.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || !cpL) return; const T = e.target, n = !e.buttons && T.closest && T.closest('#paper') ? {x:e.clientX, y:e.clientY} : null; if (!n && !cpM) return; cpM = n; cpOn(); }, {passive:true}); document.documentElement.addEventListener('mouseleave', () => { if (cpM) { cpM = null; cpOn(); } });
 document.addEventListener('selectionchange', () => { if (S.edit && TOUCH && cpL) cpSoon(); }); if (window.ResizeObserver) new ResizeObserver(() => { if (cpL) cpSoon(); }).observe(ed);
 const cardLs = id => { const ls = L(), i = ls.findIndex(l => l.i === id); if (i < 0) return []; const n = heads(ls).find(h => h.d === 1 && h.i > i), o = ls.slice(i, n ? n.i : ls.length); while (o.length > 1 && !o[o.length - 1].t.trim() && !atom(o[o.length - 1])) o.pop(); return o; };
-Object.assign(ACT, { cardCp(e) { if (S.edit && comp) readDom(); const ls = cardLs(e.dataset.l); if (!ls.length) return; copyLs(ls, '카드를 복사했어요'); copyLs.ls = ls; clearTimeout(e._t); e.innerHTML = I('check', 's'); e._t = setTimeout(() => { e.innerHTML = I('copy', 's'); }, 1400); } });
+Object.assign(ACT, { cardCp(e) { if (S.edit && comp) readDom(); const ls = cardLs(e.dataset.l); if (!ls.length) return; if (ls.some(hid) && ls.every(l => hid(l) || !l.t.trim() && !atom(l))) { toast('이 카드에는 나만 보는 것만 있어서\n복사하지 않았어요', ['그래도 복사', () => copyLs(ls, '카드를 복사했어요', true)]); return; } copyLs(ls, '카드를 복사했어요'); copyLs.ls = ls; clearTimeout(e._t); e.innerHTML = I('check', 's'); e._t = setTimeout(() => { e.innerHTML = I('copy', 's'); }, 1400); } });
 if (typeof S.cards !== 'undefined' && S.cards) cpSoon();
