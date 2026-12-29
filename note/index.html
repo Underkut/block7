@@ -851,6 +851,35 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .dcv :is(p,h1,h2,h3,h4,h5,h6,ul,ol,li){margin:0;padding:0;font-weight:inherit;font-size:inherit}.dcv :is(h1,h2,h3,h4,h5,h6){font-weight:700}.dcv li{list-style:none;position:relative}.dcv :is(li,p.dcb)::before{content:attr(data-g);position:absolute;right:100%;margin-right:.5em;white-space:nowrap;font-weight:400;font-size:.94em;color:var(--text2);-webkit-user-select:none;user-select:none}.dcv p.dcb{position:relative}.dcv ul:not(:has(> li[style*="margin-left"])),.dcv ol:not(:has(> li[style*="margin-left"])){padding-left:calc(var(--dz)*22px)}.dcv a{color:var(--n8);text-decoration:underline;text-underline-offset:.18em}.dcv img{max-width:100%;height:auto;border-radius:4px;vertical-align:bottom}.dcv hr{border:0;border-top:1px solid var(--line);margin:18px 0}.dcv sup,.dcv sub{font-size:.7em;line-height:0}
 .dct{overflow-x:auto;margin:6px 0;-webkit-overflow-scrolling:touch}.dct table{border-collapse:collapse}.dct td{padding:calc(var(--dz)*5px) calc(var(--dz)*7px);border:1px solid var(--soft2);vertical-align:top;min-width:2.5em}
 .dcl{position:absolute;z-index:30;height:3px;border-radius:2px;background:var(--n8);pointer-events:none}.dcf{flex:1;min-height:0;width:calc(100% + 36px);margin:0 -18px -10px;border:0;background:#fff}.dce .aict{padding-bottom:8px}.dce .aict small{white-space:normal}
+/* 버전 기록(hver.js, HB 12/29 시안). 줄 높이는 언제나 60px 두 줄, 터치 영역 44px 이상, 글자는 꺾지 않고 줄임표 */
+.sheet.hvs{height:88%;max-height:88%}#app:not([data-lay="one"]) .sheet.hvs{height:86%}.sheet.hvq{height:88%}
+.hvs > .sb{padding:0;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.hv{flex:1;min-height:0;display:flex;flex-direction:column}.hvl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 20px}
+[data-lay="one"] .hvl{padding:0 16px 14px}.hv2c{flex-direction:row}.hv2c .hvl{flex:0 0 300px;padding:0 12px 20px 24px}.hvpn{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding-right:8px}.hvpn[hidden]{display:none}
+.hvnm{position:sticky;top:0;z-index:3;background:var(--paper);padding:4px 0 8px}
+.hvnm .opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left;font-size:calc(15.5px*var(--ms,1));font-weight:550}.hvnm .opt > span:last-child{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hvic{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--n7) 15%,var(--gpc));color:var(--n7)}.hvic svg{width:17px;height:17px}
+.hvin{display:flex;gap:8px;align-items:center;min-height:52px}.hvin .fld{flex:1;min-width:0;height:48px}.hvin .btn{min-height:48px;min-width:72px}
+.hvin .fld[readonly]{opacity:.7}
+.hvg{position:sticky;top:64px;z-index:2;margin:0;padding:12px 0 6px;background:var(--paper);font-size:calc(13.5px*var(--mt,1));font-weight:650;color:var(--text3)}
+.hvr{display:flex;flex-direction:column;justify-content:center;width:calc(100% + 24px);margin:0 -12px;height:60px;padding:0 12px;border-radius:12px;text-align:left;gap:1px}
+@media (hover:hover){.hvr:hover{background:var(--hover)}}.hvr[aria-current="true"]{background:var(--fill)}
+.hvt{display:flex;align-items:center;gap:6px;min-width:0;height:24px;font-size:calc(15.5px*var(--ms,1));line-height:24px}.hvt b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hvt .hvbm{width:15px;height:15px;color:var(--n7);stroke-width:2}.hvt time{font-variant-numeric:tabular-nums;white-space:nowrap}.hvt b + time{margin-left:auto;padding-left:10px;font-size:calc(13.5px*var(--ms,1));color:var(--text3)}
+.hvbk{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:calc(13px*var(--ms,1));font-weight:550;color:var(--text3);background:var(--fill);border-radius:10px;padding:0 8px 0 3px;line-height:20px;white-space:nowrap}
+.hvr[aria-current="true"] .hvbk{background:var(--paper)}
+.hvu{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--n8);color:var(--paper)}.hvu svg{width:11px;height:11px;stroke-width:2.4}
+.hvp1{display:block;height:21px;font-size:calc(13.5px*var(--ms,1));line-height:21px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hvend{margin:18px 0 0;font-size:calc(13.5px*var(--ms,1));line-height:1.55;color:var(--text3)}
+.hvsk{height:60px;display:flex;flex-direction:column;justify-content:center;gap:9px}.hvsk i{display:block;height:12px;border-radius:6px;background:var(--fill);animation:hvpulse 1.4s ease-in-out infinite}.hvsk i + i{height:10px;width:78%}@keyframes hvpulse{50%{opacity:.45}}
+.hvm{display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 12px 24px;gap:4px}.hvm svg{width:30px;height:30px;color:var(--faint);margin-bottom:10px}.hvm b{font-size:calc(16px*var(--ms,1));font-weight:600}.hvm span{font-size:calc(14px*var(--ms,1));color:var(--text3)}.hvm .btn{margin-top:16px}
+.hvpb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 24px 16px}.hvpn .hvpb{padding:4px 16px 16px 12px}[data-lay="one"] .hvpb{padding:4px 16px 14px}
+.hvmeta{display:flex;align-items:center;gap:8px;padding:2px 0 12px;font-size:calc(13.5px*var(--ms,1));color:var(--text3)}.hvmeta b{font-size:calc(17px*var(--ms,1));font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.hvmeta time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hvpv{border-radius:18px;background:var(--mat);padding:16px 18px 20px;pointer-events:none;-webkit-user-select:none;user-select:none}
+.hv2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}.hv2 .btn{padding:0 8px}
+.hvcf{display:flex;align-items:center;gap:8px;height:28px;margin:0 2px 10px;font-size:calc(14px*var(--ms,1));color:var(--text2);white-space:nowrap}.hvcf svg{width:16px;height:16px;color:var(--n7);stroke-width:2}
+.hv .spin,.hvs .spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:hvrot .8s linear infinite;flex:none}@keyframes hvrot{to{transform:rotate(1turn)}}
+.hvs .sf{padding:10px 16px 12px}.hvpn .sf{padding:10px 16px 8px 12px}
 </style>
 </head>
 <body>
@@ -898,7 +927,7 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
    ⚠️ 계정에 글이 없다는 것은 '지웠다' 가 아니다. 지운 것은 표지로만 안다. 빈 기기, 빈 답이 아무것도 지우지 못하게
    ⚠️ 같은 줄을 서로 다르게 고쳐 겹치면 두 줄을 모두 남긴다. 어느 쪽 글도 사라지지 않게 */
 const NC = (() => {
-  const V = 1, J_MAX = 900000, HIST_MS = 30 * 60e3;
+  const V = 1, J_MAX = 900000, HIST_MS = 30 * 60e3, HIST_LIMIT = 10;
   const isO = x => x && typeof x === 'object' && !Array.isArray(x), obj = x => isO(x) ? x : null, str = x => typeof x === 'string' ? x : '';
   const canon = x => x === undefined ? 'u' : x === null || typeof x !== 'object' ? JSON.stringify(x) : Array.isArray(x) ? '[' + x.map(canon).join(',') + ']' : '{' + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => JSON.stringify(k) + ':' + canon(x[k])).join(',') + '}';
   const same = (a, b) => a === b || canon(a) === canon(b), bytes = s => { let n = 0; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); n += c < 128 ? 1 : c < 2048 ? 2 : c >= 0xD800 && c < 0xDC00 ? (i++, 4) : 3; } return n; };
@@ -981,6 +1010,57 @@ const NC = (() => {
   /* ----- 고친 이력 ----- 노트 하나에 30분에 한 번, 고치기 앞의 모습 그대로. 글이 많이 줄어들 때는 바로 */
   const lenOf = d => { let n = 0; const go = ls => (ls || []).forEach(l => { n += str(l.t).length; if (l.g && l.g.ls) go(l.g.ls); }); ((d && d.vs) || []).forEach(v => go(v.ls)); return n; };
   function histOf(prev, next, seen, now) { if (!prev || prev.del || prev.id[0] !== 'n' || same(prev, next)) return null; const a = lenOf(prev.d), z = next.del ? 0 : lenOf(next.d); if (!a) return null; if (now - (seen[prev.id] || 0) < HIST_MS && !(a - z > 15 && z < a * .7)) return null; seen[prev.id] = now; return prev.d; }
+  // 이름 없는 옛 기록과 같은 밀리초에 여러 기기에서 쓴 기록을 함께 읽는다.
+  function histRead(id, key, x) {
+    const p = 'note_h_' + id + '_', m = key.startsWith(p) && /^(\d{1,15})(?:-([a-z0-9]+))?$/.exec(key.slice(p.length));
+    if (!m || !x || x.nH !== 'n_' + id || typeof x.j !== 'string' || (x.name != null && typeof x.name !== 'string')) return null;
+    try {
+      const ms = +m[1], d = JSON.parse(x.j);
+      if (!histShape(d, id)) return null;
+      const at = new Date(ms - new Date(ms).getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+      const text = d.vs.flatMap(v => v.ls.map(l => l.t)).join(' ').trim() || d.title || '빈 노트';
+      return {key, ms, at, name:x.name || '', why:x.why === 'restore' ? 'restore' : '', s:text.length > 60 ? text.slice(0, 59) + '…' : text, d};
+    } catch (_) { return null; }
+  }
+  function histShape(d, id) {
+    const ranges = a => a == null || Array.isArray(a) && a.every(r => Array.isArray(r) && r.length >= 3 &&
+      Number.isInteger(r[0]) && r[0] >= 0 && Number.isInteger(r[1]) && r[1] >= r[0]);
+    const cell = l => obj(l) && typeof l.t === 'string' && typeof l.m === 'string' && ranges(l.u) && ranges(l.d);
+    const table = g => obj(g) && Array.isArray(g.r) && g.r.length && g.r.every(r => Array.isArray(r) && r.length && r.every(cell));
+    const line = l => cell(l) && str(l.i) && (!l.x || ['hr','memo'].includes(l.x) ||
+      l.x === 'img' && obj(l.g) && str(l.g.p).trim() && (!l.g.ts || table(l.g.ts)) ||
+      l.x === 'tb' && table(l.g) ||
+      l.x === 'ai' && obj(l.g) && Array.isArray(l.g.ls) && l.g.ls.every(line));
+    return obj(d) && d.id === id && !d.gh && typeof d.title === 'string' && Array.isArray(d.vs) && d.vs.length &&
+      d.vs.every(v => obj(v) && Array.isArray(v.ls) && v.ls.length && v.ls.every(line));
+  }
+  // 복원은 30분 판정과 무관하다. 백업을 만들 수 없으면 바꿀 글도 내주지 않는다.
+  function histRestore(current, row) {
+    if (!current || !row || !histShape(current, current.id) || !histShape(row.d, current.id)) return null;
+    const content = l => l.t.trim() || l.x === 'img' || l.x === 'tb' && l.g.r.some(r => r.some(c => c.t.trim())) ||
+      l.x === 'ai' && (l.g.ls.some(content) || [l.g.v, l.g.u, l.g.q, l.g.id].some(x => str(x).trim()));
+    if (!row.d.vs.some(v => v.ls.some(content))) return null;
+    const backup = JSON.stringify(current);
+    return bytes(backup) <= J_MAX ? {backup, next:row.d} : null;
+  }
+  // 한 노트씩 최신순. 이름 붙인 것과 최신 자동판, 최신 복원 전 백업은 각각 영구 보호한다. 이전 백업은 자동판으로 센다.
+  // 최근 24시간은 모두, 30일까지 UTC 하루 하나, 1년까지 월요일 시작 주 하나. 더 오래된 것은 정리한다.
+  function histDrops(rows, now) {
+    const day = 86400000, buckets = new Set(), drops = [];
+    const auto = rows.filter(x => x && x.name === '' && Number.isFinite(x.ms)).sort((a,b) => b.ms - a.ms || b.key.localeCompare(a.key));
+    const backup = auto.find(x => x.why === 'restore');
+    const latest = auto.find(x => x.why !== 'restore');
+    for (const x of auto) {
+      if (x === backup) continue;
+      const age = now - x.ms;
+      if (age < day) continue;
+      const bucket = age < 30 * day ? 'd' + Math.floor(x.ms / day) : 'w' + Math.floor((x.ms / day + 3) / 7);
+      if (x !== latest && (age >= 365 * day || buckets.has(bucket))) drops.push(x.key);
+      buckets.add(bucket);
+      if (drops.length === HIST_LIMIT) break;
+    }
+    return drops;
+  }
 
   /* ----- 맞추기 (이 기기 ↔ 계정) -----
      docs 지금 모습 · base {rev, doc} 계정과 마지막으로 같았던 모습 · tries 답을 못 받은 보내기 {w, doc}. 답을 잃어도 실은 닿았는지 이름표(w)로 알아본다 */
@@ -1027,11 +1107,11 @@ const NC = (() => {
   /* ----- 옛 판이 다룰 수 없는 노트 ----- 12/27 의 판은 표를 빈 줄로 보아 지우거나 글을 섞을 수 있다. 표가 든 노트는 옛 판이 못 읽는 꼴(j 빔, jn 에 내용)로 적는다
      옛 판은 읽지 못하는 것을 고치지도 덮지도 않는다(note/unreadable). 그 기기에서 쓴 글은 그 기기에 남아 있다가 새 판을 열면 합쳐진다 */
   const newOnly = j => j.includes('"x":"tb"'), wrap = j => newOnly(j) ? {j:'', jn:j} : {j}, unwrap = x => (x && (x.jn || x.j)) || '';
-  return {V, wrap, unwrap, J_MAX, HIST_MS, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, lenOf, isDoc, makeEngine, makeSave};
+  return {V, wrap, unwrap, J_MAX, HIST_MS, HIST_LIMIT, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, histRead, histRestore, histDrops, lenOf, isDoc, makeEngine, makeSave};
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 26-1229-5', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 26-1229-6', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -1167,6 +1247,9 @@ const ICON = {
   mini:'<path d="M20.250 9.500V8.300c0-3.180-1.360-4.550-4.550-4.550H8.300C5.120 3.750 3.750 5.120 3.750 8.300v7.400c0 3.190 1.370 4.550 4.550 4.550h1.200"/><path d="M12.500 14.550c0-1.450.6-2.050 2.050-2.050h4.650c1.450 0 2.050.6 2.050 2.050v2.650c0 1.450-.6 2.050-2.050 2.050h-4.650c-1.450 0-2.050-.6-2.050-2.050z"/>',
   drawer:'<path d="M2.750 15.550c0-1.650.65-2.300 2.300-2.300h13.900c1.650 0 2.300.65 2.300 2.300v2.400c0 2-.8 2.800-2.800 2.800H5.550c-2 0-2.800-.8-2.800-2.800z"/><path d="M3.600 13.600l2.250-8.250c.4-1.500 1.050-2.100 2.550-2.100h7.200c1.500 0 2.150.6 2.550 2.100l2.250 8.250"/><path d="M7.900 9.750V8.100c0-.9.4-1.350 1.300-1.350h5.600c.9 0 1.300.45 1.300 1.350v1.650M6.600 13.250v-1.750c0-.9.4-1.350 1.300-1.350h8.200c.9 0 1.300.45 1.300 1.350v1.750" stroke-linecap="butt"/><path d="M9.900 17h4.200"/>',
   stamp:'<path d="M18.800 10.200A8.250 8.250 0 1 1 14.100 5.350"/><path d="M11 4.750v1.700M2.750 13h1.700M11 21.250v-1.700M19.250 13h-1.700" stroke-linecap="butt"/><path d="M6.200 11l4.200 4.200c.35.35.65.35 1 0l9.350-9.850"/>',
+  hist:'<path d="M4.500 12a7.500 7.500 0 1 0 2.200-5.300M4.500 4.500v3.800h3.800M12 8.200v4.300l2.800 1.800"/>',
+  bm:'<path d="M7.500 4.500h9v15l-4.500-3.300-4.500 3.300z"/>',
+  uturn:'<path d="M8 19V10a4 4 0 0 1 8 0v8M12.800 14.800L16 18l3.200-3.200"/>',
   carry:'<path d="M4 12h12"/><path d="M12 7l5 5-5 5"/><path d="M20 5v14"/>'
 };
 /* 성경 책의 이름, 줄임말, 장 수. 본문은 싣지 않는다: bible/krv(개역한글)를 책마다 받아 기기에 담는다(bib.js) */
@@ -2175,7 +2258,7 @@ const KEYS = [
   ['KeyN', 0, 1, () => quick(), '⇧⌥N', '빠른 메모'], ['Enter', 0, 0, () => jHere(), '⌥Enter', '이 번호 끝냄, 다시 남은 일로'], ['KeyX', 0, 0, () => { const s = jSum(); s.t.length ? ACT.jCp() : toast('이 노트에는 번호가 없어요'); }, '⌥X', '남은 번호 복사'], ['KeyS', 0, 1, () => jSend(), '⇧⌥S', '보낼 글로 복사'], ['KeyI', 0, 0, () => ACT.jUds(), '⌥I', '미정 모아 보기'],
   ['KeyA', 0, 0, () => ACT.new(), '⌥A', '새 노트'], ...(P2 ? [['KeyD', 0, 1, () => ACT.dvOpen(), '⇧⌥D', 'Google 드라이브'], ['KeyG', 0, 1, () => gnOpen([S.id]), '⇧⌥G', '구글 노트북으로 보내기']] : []), ['KeyY', 0, 1, () => ytOpen(), '⇧⌥Y', '유튜브 영상 넣기'], ['KeyY', 0, 0, () => { const l = L().find(l => l.x === 'ai' && l.g.k === 'yt'), i = YP.l && aiFind(YP.l) ? YP.l : l && l.i; i ? ACT.ytP({dataset:{l:i}}) : toast('이 노트에는 영상이 없어요'); }, '⌥Y', '영상 재생, 멈추기'], ['KeyU', 0, 0, () => ytStamp(), '⌥U', '타임스탬프. 영상의 지금 시간을 글에'], ['KeyT', 0, 0, () => tgOpen(), '⌥T', '태그 달기'], ['KeyT', 0, 1, () => tgShow(S.tgf), '⇧⌥T', '태그로 보기'], ['KeyE', 0, 0, () => lnOn(), '⌥E', '목록으로 가기. ↑ ↓ 고르고 Enter'], ['KeyN', 0, 0, () => nbFind(), '⌥N', '노트북 찾아 열기'], ['KeyQ', 0, 0, () => ACT.ask(), '⌥Q', 'AI에게 묻기'], ['KeyQ', 0, 1, () => ACT.ais(), '⇧⌥Q', 'AI 대화 관리'], ['ArrowUp', 0, 1, () => stepNote(-1), '⇧⌥↑ ↓', '앞뒤 노트'], ['ArrowDown', 0, 1, () => stepNote(1)], ['KeyF', 0, 0, () => sheet({k:'find', q:''}), '⌥F', '이 노트에서 찾기'], ['KeyF', 0, 1, () => { const q = $('q'); if (S.edit) endEdit(); S.scr = 'list'; fit(); if (q) { q.focus(); q.select(); } }, '⇧⌥F', '모든 노트에서 찾기'],
   ...LEX.map((g, i) => ['Digit' + (i + 1), 0, 0, () => runOp('c' + g.c), i ? '' : '⌥1 ~ 9', i ? '' : '내 색 아홉, 왼쪽부터']), ['Backquote', 0, 0, () => runSug(), '⌥₩', '제안 색으로 칠하기. 커서가 있는 낱말이나 고른 글'], ['Digit0', 0, 0, () => runOp('c0'), '⌥0', '색, 크기, 굵게, 밑줄 모두 지우기'], ['Equal', 0, 0, () => runOp('lg'), '⌥=  ⌥-', '크게, 작게 성큼'], ['Minus', 0, 0, () => runOp('sm')], ['KeyJ', 0, 0, () => ACT.coreT(), '⌥J', '조사 빼기 켜고 끄기'], ['KeyG', 0, 0, () => runOp('og'), '⌥G', '원어 모양'],
-  ['KeyH', 0, 0, () => runOp('hd'), '⌥H', '제목 1로, 다시 풀기'], ['KeyH', 0, 1, () => runOp('k' + (S.hl || 6)), '⇧⌥H', '형광펜, 마지막에 쓴 색으로'], ['KeyR', 0, 1, () => numRe(), '⇧⌥R', '번호를 여기서 1부터, 다시 잇기'], ['KeyO', 0, 0, () => ACT.olT(), '⌥O', '목차 펴고 접기'], ['KeyL', 0, 0, () => lay() !== 'one' && ACT.sideT(), '⌥L', '목록 접고 펴기'], ['KeyL', 0, 1, () => lay() !== 'one' && ACT.both(), '⇧⌥L', '글만 남기기, 모두 펴기'], ['KeyK', 0, 0, () => ACT.cardsT(), '⌥K', '챕터 카드로 보기'], ['KeyW', 0, 0, () => ACT.wins(), '⌥W', '창 배열'], ['KeyW', 0, 1, () => S.wm ? winClose(S.wm.a) : otX(S.tk), '⇧⌥W', '이 창이나 탭 닫기'], ['BracketLeft', 0, 1, () => otStep(-1), '⇧⌥[ ]', '앞뒤 탭으로'], ['BracketRight', 0, 1, () => otStep(1)], ...[1, 2, 3, 4].map(k => ['Digit' + k, 0, 1, () => { const w = S.wm && leaves(S.wm.tree)[k - 1]; if (S.wm && w !== undefined) host(w); }, k === 1 ? '⇧⌥1 ~ 4' : '', k === 1 ? '그 창으로 가기' : '']), ['KeyR', 0, 0, () => insDo('hr'), '⌥R', '가로줄'], ['KeyM', 0, 0, () => insDo('memo'), '⌥M', '나만 보는 메모로, 다시 풀기'], ['KeyB', 0, 0, () => runOp('bul'), '⌥B', '글머리'], ['BracketRight', 0, 0, () => runOp('in'), '⌥]  ⌥[', '들여쓰기, 내어쓰기'], ['BracketLeft', 0, 0, () => runOp('out')], ['Period', 0, 0, () => runOp('nx'), '⌥.', '이어 쓰기 >>'], ['ArrowUp', 0, 0, () => S.edit && act((l, s) => { const o = moveLine(l, s.a[0], -1); return o && {ls:o, pos:[s.a[0] - 1, s.a[1]]}; }), '⌥↑ ↓', '줄 옮기기'], ['ArrowDown', 0, 0, () => S.edit && act((l, s) => { const o = moveLine(l, s.a[0], 1); return o && {ls:o, pos:[s.a[0] + 1, s.a[1]]}; })],
+  ['KeyZ', 0, 0, () => runOp('hd'), '⌥Z', '제목 1로, 다시 풀기'], ['KeyH', 0, 0, () => histOpen(), '⌥H', '버전 기록'], ['KeyH', 0, 1, () => runOp('k' + (S.hl || 6)), '⇧⌥H', '형광펜, 마지막에 쓴 색으로'], ['KeyR', 0, 1, () => numRe(), '⇧⌥R', '번호를 여기서 1부터, 다시 잇기'], ['KeyO', 0, 0, () => ACT.olT(), '⌥O', '목차 펴고 접기'], ['KeyL', 0, 0, () => lay() !== 'one' && ACT.sideT(), '⌥L', '목록 접고 펴기'], ['KeyL', 0, 1, () => lay() !== 'one' && ACT.both(), '⇧⌥L', '글만 남기기, 모두 펴기'], ['KeyK', 0, 0, () => ACT.cardsT(), '⌥K', '챕터 카드로 보기'], ['KeyW', 0, 0, () => ACT.wins(), '⌥W', '창 배열'], ['KeyW', 0, 1, () => S.wm ? winClose(S.wm.a) : otX(S.tk), '⇧⌥W', '이 창이나 탭 닫기'], ['BracketLeft', 0, 1, () => otStep(-1), '⇧⌥[ ]', '앞뒤 탭으로'], ['BracketRight', 0, 1, () => otStep(1)], ...[1, 2, 3, 4].map(k => ['Digit' + k, 0, 1, () => { const w = S.wm && leaves(S.wm.tree)[k - 1]; if (S.wm && w !== undefined) host(w); }, k === 1 ? '⇧⌥1 ~ 4' : '', k === 1 ? '그 창으로 가기' : '']), ['KeyR', 0, 0, () => insDo('hr'), '⌥R', '가로줄'], ['KeyM', 0, 0, () => insDo('memo'), '⌥M', '나만 보는 메모로, 다시 풀기'], ['KeyB', 0, 0, () => runOp('bul'), '⌥B', '글머리'], ['BracketRight', 0, 0, () => runOp('in'), '⌥]  ⌥[', '들여쓰기, 내어쓰기'], ['BracketLeft', 0, 0, () => runOp('out')], ['Period', 0, 0, () => runOp('nx'), '⌥.', '이어 쓰기 >>'], ['ArrowUp', 0, 0, () => S.edit && act((l, s) => { const o = moveLine(l, s.a[0], -1); return o && {ls:o, pos:[s.a[0] - 1, s.a[1]]}; }), '⌥↑ ↓', '줄 옮기기'], ['ArrowDown', 0, 0, () => S.edit && act((l, s) => { const o = moveLine(l, s.a[0], 1); return o && {ls:o, pos:[s.a[0] + 1, s.a[1]]}; })],
   ['KeyS', 0, 0, () => ACT.paintAll(), '⌥S', '내 색 모두 칠하기. 고른 글이 있으면 그 안에만'], ['KeyV', 0, 0, () => { const l = S.edit && L()[sel().a[0]], r = l && refsIn(l.t).pop(); r ? ACT.chipV() : ACT.bible(); }, '⌥V', '성경 구절 넣기'], ['KeyP', 0, 0, () => openView(), '⌥P', '뷰 모드'], ['KeyD', 0, 0, () => vsOn() && ACT.mkVer(), '⌥D', '판 만들기'],
   ['KeyC', 0, 0, () => { const s = sel(); copyLs(L().slice(s.a[0], s.z[0] + 1), '줄을 복사했어요'); }, '⌥C', '이 줄 복사'], ['KeyC', 0, 1, () => copyLs(L(), '노트를 복사했어요'), '⇧⌥C', '노트 복사'], ['Minus', 0, 1, () => ACT.foldAll(), '⇧⌥-', '모두 접기, 펼치기'], ['Semicolon', 0, 0, () => $('menuWrap').firstChild ? menuX() : ACT.noteMenu(document.querySelector('[data-act="noteMenu"]')), '⌥;', '점 세 개 메뉴'], ['Slash', 0, 0, () => S.sheet ? closeSheet() : sheet({k:'guide'}), '⌥/', '이 표']
 ];
@@ -3027,11 +3110,11 @@ document.addEventListener('keydown', e => { keySet(e); }, true);
 // 하는 일의 종류로 나눈 표. 여기에 없는 단축키는 맨 끝의 '그 밖에'로 모인다
 const KCAT = [
   ['글자', 'Digit1 Backquote KeyH+s Digit0 Equal KeyJ KeyG KeyS', [['⌘B', '굵게'], ['⌘I', '기울임'], ['⌘U', '밑줄'], ['⌘⇧X', '취소선'], ['⌘⇧&gt; · ⌘⇧&lt;', '글자 크게, 작게. 커서만 있으면 그 낱말'], ['⌘K', '링크 넣고 고치기. 주소나 다른 노트'], ['⌘ 누른 채 링크', '바로 열기']]],
-  ['줄과 문단', 'KeyB BracketRight KeyH ArrowUp Period KeyM KeyR KeyC', [['⌥⌘0 ~ 5', '본문, 제목 1 ~ 5'], ['⌘⇧L · E · R', '왼쪽, 가운데, 오른쪽 정렬'], ['Tab · ⇧Tab', '들여쓰기, 내어쓰기']]],
+  ['줄과 문단', 'KeyB BracketRight KeyZ ArrowUp Period KeyM KeyR KeyC', [['⌥⌘0 ~ 5', '본문, 제목 1 ~ 5'], ['⌘⇧L · E · R', '왼쪽, 가운데, 오른쪽 정렬'], ['Tab · ⇧Tab', '들여쓰기, 내어쓰기']]],
   ['되돌리기와 복사', 'KeyC+s', [['⌘Z · ⇧⌘Z', '되돌리기, 다시 하기'], ['⌘C · ⌘X · ⌘V', '글과 고른 이미지 복사, 잘라내기, 붙여넣기']]],
   ['번호와 보낼 글', 'KeyR+s Enter KeyX KeyS+s KeyI', []],
   ['넣기', 'KeyV KeyB+s KeyP+s KeyA+s KeyY+s KeyD', []],
-  ['노트 찾고 열기', 'KeyA KeyN+s KeyE KeyN ArrowUp+s KeyF KeyF+s KeyT KeyT+s', [['⌃1 ~ 9', '번호를 정해 둔 노트북. 번호는 노트북 메뉴에서']]],
+  ['노트 찾고 열기', 'KeyH KeyA KeyN+s KeyE KeyN ArrowUp+s KeyF KeyF+s KeyT KeyT+s', [['⌃1 ~ 9', '번호를 정해 둔 노트북. 번호는 노트북 메뉴에서']]],
   ['보기와 창', 'KeyP KeyO KeyK Minus+s KeyL KeyL+s KeyW KeyW+s BracketLeft+s Digit1+s Semicolon Slash', []],
   ['옆에 여는 것', 'KeyM+s KeyD+s KeyQ KeyQ+s KeyG+s KeyY KeyU KeyU+s', []]
 ];
@@ -5670,7 +5753,7 @@ function nMenuG() {
   return [
     ['=', [['search', '찾기', () => sheet({k:'find', q:''})], ['copy', '복사', () => copyLs(L(), '노트를 복사했어요')], ['sort', '태그', () => tgOpen()], ['offl', of ? '저장됨' : '오프라인', () => offT(n), '', '', '', of]]],
     ['글 돕기', [['book', '성경 구절 넣기', () => ACT.bible(), '⌥V'], ['ai', 'AI에게 묻기', () => ACT.ask(), '⌥Q'], p2('file') && ['clip', '파일 붙이기', () => fPick(), '⇧⌥A'], ['drop', '내 색', () => sheet({k:'lex'})], S.ais.some(c => c.ns.includes(n.id)) && ['inbox', '이 노트의 AI 대화', () => { ACT.ais(); S.sheet.by = 'note'; S.sheet.c = (S.ais.find(c => c.ns.includes(n.id)) || {}).id; drawSheet(); }], ud > 0 && ['flag', `미정 ${ud}곳 모아 보기`, () => ACT.jUds(), '⌥I'], L().some(l => !l.h && autoH(l)) && ['chap', '큰 글씨를 제목 1로', () => ACT.bigs()]]],
-    ['이 노트', [['nb', '노트북 옮기기', () => ACT.nbPick(document.querySelector('.nbp'))], !D && ['memo', `종류: ${kindOf(n).n}`, () => ACT.kindSet()], ['gear', `서식: ${setOf(n).n}`, () => sheet({k:'sets'})], vsOn() && ['dup', '판 만들기', () => ACT.mkVer(), '⌥D'], n.vs.length > 1 && S.v > 0 && ['diff', S.diff ? '다른 곳 그만 보기' : '원본과 다른 곳', () => ACT.diff()], n.vs.length > 1 && S.v > 0 && ['trash', '이 판 지우기', () => ACT.delVer(), '', 'dng']]],
+    ['이 노트', [['nb', '노트북 옮기기', () => ACT.nbPick(document.querySelector('.nbp'))], !D && ['memo', `종류: ${kindOf(n).n}`, () => ACT.kindSet()], ['gear', `서식: ${setOf(n).n}`, () => sheet({k:'sets'})], !S.view && ['hist', '버전 기록', () => histOpen(), '⌥H'],vsOn() && ['dup', '판 만들기', () => ACT.mkVer(), '⌥D'], n.vs.length > 1 && S.v > 0 && ['diff', S.diff ? '다른 곳 그만 보기' : '원본과 다른 곳', () => ACT.diff()], n.vs.length > 1 && S.v > 0 && ['trash', '이 판 지우기', () => ACT.delVer(), '', 'dng']]],
     ['보기', [H.length > 0 && ['list', olOpen() ? '목차 접어 두기' : '목차 보기', () => ACT.olT(), '⌥O'], H.length > 1 && ['cards', S.cards ? '한 장으로 보기' : '챕터 카드', () => ACT.cardsT(), '⌥K'], H.length > 1 && ['foldc', foldedAll() ? '모두 펼치기' : '모두 접기', () => ACT.foldAll(), '⇧⌥-'], ['wins', '창 배열', () => ACT.wins(), '⌥W']]],
     ...(['mon', 'drv', 'apn', 'gn'].some(p2) ? [['이어 쓰는 앱', [p2('mon') && [lgo('mon', 'inbox'), 'monday 열기', () => mOpen({}), '⇧⌥M'], p2('mon') && [lgo('mon', 'up'), 'monday로 보내기', () => mSendN(true)], p2('drv') && [lgo('drv', 'cloud'), 'Google 드라이브', () => sideOpen('drv'), '⇧⌥D'], p2('apn') && ['memo', '애플 메모로 보내기', () => ACT.apTo()], p2('gn') && ['up', '구글 노트북으로', () => gnOpen([S.id]), '⇧⌥G']].filter(Boolean)]] : []),
     ['복사와 도움말', [['lnk', '링크 복사', () => ACT.lkCopy()], !D && !n.day && ['dup', '이 글로 새로 쓰기', () => jFrom(n.id)], ['hand', '손짓과 단축키', () => sheet({k:'guide'}), '⌥/']]]
@@ -6153,7 +6236,7 @@ document.addEventListener('focusin', e => { if (S.view && !vw.contains(e.target)
 theme(); render(); aiBar(''); lk = lay() + (pane.clientWidth >= 900); if (document.fonts) document.fonts.ready.then(() => document.querySelectorAll('#doc textarea').forEach(growT));
 /* ---------- 계정 · 저장 · 맞추기 ----------
    이 기기(IndexedDB 'sweeter-note')에 먼저 적고, 계정(파이어베이스 users/{uid}/data/note_*)과 뒤에서 맞춘다. 판단은 모두 engine.js(NC)
-     note_n_* 노트 · note_x_prefs 설정과 노트북 · note_a_* AI 대화 · note_y_* 유튜브 영상 {v, rev, del, j, w, ws, dev, nAt} · note_p_* 그림 {b, w, h} · note_h_* 고친 이력 {nH, j, hAt}
+     note_n_* 노트 · note_x_prefs 설정과 노트북 · note_a_* AI 대화 · note_y_* 유튜브 영상 {v, rev, del, j, w, ws, dev, nAt} · note_p_* 그림 {b, w, h} · note_h_* 고친 이력 {nH, j, dev, hAt, name?, why?}
    users/{uid}/data 에는 Sweeter 의 다른 앱이 함께 산다. note_ 로 시작하지 않는 것은 읽지도 쓰지도 않는다 (nAt 는 note_ 문서에만 있다)
    ⚠️ 화면은 S 의 물건을 바로 고치고 save() 를 부른다. acCollect() 가 달라진 것을 찾아 적는다. 고치는 곳마다 저장을 넣지 말 것
    ⚠️ 노트가 목록에 없다고 지우지 않는다. 지우는 길은 GONE(휴지통 비우기 · 기한 지남 · 빈 메모 치우기) 하나 */
@@ -6254,7 +6337,22 @@ const codeOf = e => String((e && e.code) || (e && e.message) || ''), stOf = e =>
 const dataRef = () => AC.fb.db.collection('users').doc(AC.uid).collection('data'), docSnap = x => { let doc; try { doc = JSON.parse(NC.unwrap(x)); } catch (_) { doc = null; } return {rev:+x.rev || 0, doc, w:x.w || '', ws:Array.isArray(x.ws) ? x.ws : []}; };
 function acTx(id, f) {
   if (!AC.fb || !AC.fb.auth.currentUser || AC.fb.auth.currentUser.uid !== AC.uid) return Promise.reject({code:'unavailable'}); const {db, fv} = AC.fb, root = dataRef(), ref = root.doc('note_' + id);
-  return db.runTransaction(async t => { const s = await t.get(ref), r = f(s.exists ? docSnap(s.data()) : null); if (r.write) { t.set(ref, {v:NC.V, rev:r.rev, del:!!r.doc.del, ...NC.wrap(r.j), w:r.w, ws:r.ws, dev:DEV0, nAt:fv.serverTimestamp()}); if (r.hist) { const j = JSON.stringify(r.hist); if (NC.bytes(j) < NC.J_MAX) t.set(root.doc(`note_h_${id.slice(2)}_${Date.now()}`), {nH:id, j, dev:DEV0, hAt:fv.serverTimestamp()}); } } return {rev:r.rev, doc:r.doc}; });
+  const ep = AC.ep;
+  return db.runTransaction(async t => {
+    const s = await t.get(ref), r = f(s.exists ? docSnap(s.data()) : null);
+    let saved = false;
+    if (r.write) {
+      t.set(ref, {v:NC.V, rev:r.rev, del:!!r.doc.del, ...NC.wrap(r.j), w:r.w, ws:r.ws, dev:DEV0, nAt:fv.serverTimestamp()});
+      if (r.hist) {
+        const j = JSON.stringify(r.hist);
+        if (NC.bytes(j) < NC.J_MAX) { t.set(histRef(root, histKey(id.slice(2))), histData(id.slice(2), j)); saved = true; }
+      }
+    }
+    return {rev:r.rev, doc:r.doc, saved};
+  }).then(r => {
+    if (r.saved) histClean(id.slice(2), ep).catch(() => {});
+    return r;
+  });
 }
 function acSt(st, why) { SVS.set(st); AC.why = why || ''; acPaint(); }
 let puT = 0, puAt = 0, puBack = 0;
@@ -6382,13 +6480,109 @@ SH.acout = () => { const n = NE.dirty().length + AC.picN; return ['로그아웃�
 /* 계정의 저장 칸이 닫혀 있을 때(규칙이 거절): 붙여 넣을 글과 순서를 그대로 보여 준다 */
 const RULES = `    // ── 노트앱(note) — 여기서부터 ──\n    match /users/{uid}/data/{d} {\n      allow read, write: if request.auth != null && request.auth.uid == uid;\n    }\n    // ── 노트앱(note) — 여기까지 ──`, RURL = 'https://console.firebase.google.com/project/block7-8f24e/firestore/rules';
 SH.rules = () => ['저장 칸 열기', `<ol class="rst"><li><b>컴퓨터에서 여세요</b><a class="btn sec" href="${RURL}" target="_blank" rel="noopener noreferrer">규칙 화면 열기${I('link', 's')}</a></li><li><b>이 글을 복사하세요</b><pre class="rpr">${esc(RULES)}</pre><button class="btn sec" data-act="rulesC">${I('copy', 's')} 복사</button></li><li><b>규칙 글에서 ‘match /databases/{database}/documents {’ 줄을 찾아, 그 줄 바로 아래에 붙여 넣으세요</b><span>있던 글은 하나도 지우지 않아요</span></li><li><b>위의 ‘게시’를 누르세요</b></li><li><b>여기로 돌아와 다시 확인을 누르세요</b></li></ol><div id="acsay">${acSay()}</div>`, '<button class="btn pri w" data-act="acAgain">다시 확인</button>', 'wd'];
-/* 지난 모습: 계정이 30분에 한 번, 그리고 글이 크게 줄 때 바로 남겨 둔 것. 되돌리기는 새 노트로 꺼내기라 지금 글을 덮지 않는다 */
-SH.hist = o => { const l = o.l; return ['지난 모습', l === undefined ? '<div class="lbl">불러오는 중이에요</div>' : l === null ? '<div class="lbl">지금은 볼 수 없어요. 인터넷 연결을 확인해 주세요</div>' : !l.length ? '<div class="lbl">아직 남겨 둔 모습이 없어요. 고치는 동안 30분에 한 번씩 저절로 남아요</div>' : `<div class="lbl">고치기 바로 앞의 모습이에요. 지금 글은 바뀌지 않아요</div>${l.map((x, i) => `<button class="opt" data-act="hiO" data-v="${i}"><span>${mAt(x.at)}<small>${esc(x.s)}</small></span>${I('right', 's')}</button>`).join('')}`, '', 'wd']; };
-SH.histsee = o => { const x = o.x, n = openNt(x.d), v = n.vs[0]; return [mAt(x.at), `<div class="ed trv" data-ym="${ymOf(setOf(n).st)}" style="${styVars(n)}">${n.title ? `<div class="lbl">${esc(n.title)}</div>` : ''}${n.vs.map(w => (n.vs.length > 1 ? `<div class="lbl">${esc(w.n)}</div>` : '') + lsHtml(w.ls, 'hi' + w.i)).join('')}</div>`, '<button class="btn pri w" data-act="hiGo">새 노트로 꺼내기</button>', 'wd']; };
-async function histO() {
-  const o = {k:'hist', id:S.id}; if (S.edit) endEdit(); sheet(o); try { if (!AC.fb || !AC.uid) throw 0; const p = 'note_h_' + o.id + '_', s = await dataRef().orderBy(AC.fb.did).startAt(p).endAt(p + '\uf8ff').limitToLast(30).get(); o.l = s.docs.map(d => { try { const x = JSON.parse(d.data().j), t = +d.id.slice(p.length), z = new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 16); return {at:z, d:x, s:short(x.vs.map(v => v.ls.map(l => l.t).join(' ')).join(' ').trim() || '빈 노트', 60)}; } catch (_) { return null; } }).filter(Boolean).reverse(); } catch (_) { o.l = null; } if (S.sheet === o) drawSheet();
+/* 지난 모습. 본문은 save → acCollect → NE 경로로만 바꾼다. */
+function histGuard(id, ep) {
+  const user = AC.fb && AC.fb.auth.currentUser;
+  if (TRY || !AC.ready || AC.leaving || !AC.uid || !user || user.uid !== AC.uid || ep !== AC.ep || typeof id !== 'string' || !/^[\w-]{1,60}$/.test(id)) throw {code:'note/account'};
 }
-Object.assign(ACT, { acctO() { if (S.edit) endEdit(); sheet({k:'acct'}); }, rulesO() { sheet({k:'rules'}); }, rulesC() { copyT(RULES).then(ok => toast(ok ? '복사했어요' : '길게 눌러 골라서\n복사해 주세요')); }, acAgain() { toast('다시 맞추고 있어요'); fbTry(); if (AC.fb) { AC.at = 0; acListen(); acPushSoon(0); picMiss(); } }, acOutQ() { sheet({k:'acout'}); }, acOut() { acOut(); }, hiO(e) { sheet({k:'histsee', x:S.sheet.l[+e.dataset.v]}); }, hiGo() { const x = S.sheet.x, n = openNt(jc(x.d)); n.id = noteId(); n.title = `${nameOf(n)} (${mAt(x.at)} 모습)`; n.up = jNow(); delete n.pin; S.notes.unshift(n); closeSheet(); openNote(n.id); save(); toast('새 노트로 꺼냈어요'); } });
+const histKey = id => 'note_h_' + id + '_' + Date.now() + '-' + NC.newId('h');
+function histRef(root, key) {
+  if (!/^note_h_[\w-]+_\d{1,15}(-[a-z0-9]+)?$/.test(key)) throw {code:'note/invalid'};
+  return root.doc(key);
+}
+const histData = (id, j, name, why) => ({nH:'n_' + id, j, ...(name ? {name} : {}), ...(why ? {why} : {}), dev:DEV0, hAt:AC.fb.fv.serverTimestamp()});
+async function histList(id = S.id) {
+  const ep = AC.ep, p = 'note_h_' + id + '_';
+  histGuard(id, ep);
+  const snap = await dataRef().orderBy(AC.fb.did).startAt(p).endAt(p + '\uf8ff').get({source:'server'});
+  histGuard(id, ep);
+  return snap.docs.map(doc => NC.histRead(id, doc.id, doc.data())).filter(Boolean)
+    .map(x => ({...x, ep})).sort((a,b) => b.ms - a.ms || b.key.localeCompare(a.key));
+}
+// 자동 저장이 성공한 뒤에만, 한 기기에서 노트별 하루 한 번. 상한에 닿으면 다음 자동 저장 때 이어서 한다. 실패해도 본문 저장에는 영향이 없다.
+const histChecked = new Map();
+async function histClean(id, ep) {
+  histGuard(id, ep);
+  const stamp = ep + '/' + id, now = Date.now();
+  if (now - (histChecked.get(stamp) || 0) < 86400000) return;
+  histChecked.set(stamp, now);
+  const rows = await histList(id), keys = NC.histDrops(rows, now);
+  histGuard(id, ep);
+  if (!keys.length) return;
+  const root = dataRef(), refs = keys.map(key => histRef(root, key));
+  await AC.fb.db.runTransaction(async t => {
+    const docs = await Promise.all(refs.map(ref => t.get(ref)));
+    histGuard(id, ep);
+    for (const doc of docs) {
+      const x = doc.exists && NC.histRead(id, doc.id, doc.data());
+      if (x && x.name === '' && keys.includes(x.key)) t.delete(doc.ref);
+    }
+  });
+  if (keys.length === NC.HIST_LIMIT) histChecked.delete(stamp);
+}
+function histCurrent(id, ep) {
+  histGuard(id, ep);
+  const n = S.notes.find(x => x.id === id);
+  if (S.view || S.id !== id || !n || isGhost(n)) throw {code:'note/inactive'};
+  if (S.edit) endEdit();
+  acCollect(true);
+  return jc(packNt(n));
+}
+async function histWrite(id, ep, j, name, why) {
+  histGuard(id, ep);
+  const key = histKey(id), ref = histRef(dataRef(), key), data = histData(id, j, name, why);
+  const row = NC.histRead(id, key, data);
+  if (!row || NC.bytes(j) > NC.J_MAX) throw {code:'note/invalid'};
+  await AC.fb.db.runTransaction(async t => {
+    if ((await t.get(ref)).exists) throw {code:'note/collision'};
+    histGuard(id, ep);
+    t.set(ref, data);
+  });
+  histGuard(id, ep);
+  return {...row, ep};
+}
+async function histSave(name, id = S.id) {
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) throw {code:'note/name'};
+  const ep = AC.ep, d = histCurrent(id, ep);
+  return histWrite(id, ep, JSON.stringify(d), name.trim());
+}
+async function histRestore(x) {
+  const id = S.id, ep = AC.ep;
+  if (!x || x.ep !== ep || !x.key || !x.key.startsWith('note_h_' + id + '_')) throw {code:'note/account'};
+  const before = histCurrent(id, ep), plan = NC.histRestore(before, x);
+  if (!plan) throw {code:'note/invalid'};
+  const next = openNt(jc(plan.next)), n = nt();
+  // 애플 메모 원본은 그대로 두고 과거 원본이 다르면 고친 판으로 살린다.
+  if (before.ap && !before.ap.gone) {
+    next.ap = jc(before.ap);
+    if (NC.same(before.vs[0].ls, plan.next.vs[0].ls)) next.vs.shift();
+    else Object.assign(next.vs[0], {i:NC.newId('v'), n:apVn(n), ap0:n.vs[0].ls.map(l => l.t)});
+    next.vs.unshift(n.vs[0]);
+  }
+  next.up = jNow();
+  if (NC.bytes(JSON.stringify({id:'n_' + id, d:packNt(next)})) > NC.J_MAX) throw {code:'note/too-big'};
+  const backup = await histWrite(id, ep, plan.backup, '', 'restore');
+  // 기다리는 동안 편집·이동·계정 전환이 있었으면 이미 남긴 백업만 유지한다.
+  histGuard(id, ep);
+  if (S.view || S.edit || S.id !== id || nt() !== n || !NC.same(before, packNt(n))) throw {code:'note/changed'};
+  // push가 애플 원본을 보호한다. 판 순서가 달라질 수 있어 예전 줄 단위 실행 취소는 비운다.
+  push();
+  Object.keys(U).filter(k => k.startsWith(id + '|')).forEach(k => delete U[k]);
+  clr(n, next);
+  S.v = next.ap && !next.ap.gone && next.vs.length > 1 ? 1 : 0;
+  S.last = null; S.diff = false; wSave(); save(); acCollect(true);
+  return backup;
+}
+function histCopy(x) {
+  if (!x || x.ep !== AC.ep || S.view || x.d.id !== S.id) throw {code:'note/inactive'};
+  histGuard(x.d.id, x.ep);
+  const n = openNt(jc(x.d));
+  n.id = noteId(); n.title = `${nameOf(n)} (${mAt(x.at)} 모습)`; n.up = jNow(); delete n.pin;
+  S.notes.unshift(n); closeSheet(); openNote(n.id); save();
+  return n.id;
+}
+// 버전 기록 화면은 hver.js
+Object.assign(ACT, { acctO() { if (S.edit) endEdit(); sheet({k:'acct'}); }, rulesO() { sheet({k:'rules'}); }, rulesC() { copyT(RULES).then(ok => toast(ok ? '복사했어요' : '길게 눌러 골라서\n복사해 주세요')); }, acAgain() { toast('다시 맞추고 있어요'); fbTry(); if (AC.fb) { AC.at = 0; acListen(); acPushSoon(0); picMiss(); } }, acOutQ() { sheet({k:'acout'}); }, acOut() { acOut(); } });
 const copyT = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (_) { return false; } };
 
 /* ----- 목록 ----- 첫 줄에 저장이 어긋난 까닭, 노트가 없으면 그 까닭 */
@@ -6414,6 +6608,137 @@ S.trash = []; S.ais = S.ais || []; S.yt = S.yt || {}; if (S.wm) { AC.wm0 = S.wm;
   if (TRY) { UIX.x_prefs = PREF0; NE.docs.x_prefs = PREF0; NE.base.x_prefs = {rev:0, doc:PREF0}; SVS.set('ok'); render(); setTimeout(bibRest, 1500); return; }
   let u = null; try { u = JSON.parse(lsGet(LS_U) || 'null'); } catch (_) {} if (u && u.uid) { AC.email = u.email || ''; await openStore(u.uid); if (S.qo && TOUCH || location.hash === '#q') quick(1); } else showGate(); fbTry(); setTimeout(bibRest, 4000);
 })();
+/* ---------- 버전 기록 화면 (HB 12/29 승인 시안 그대로) ----------
+   점 세 개 메뉴 '이 노트' → '버전 기록' · ⌥H. 데이터는 위의 histList · histSave · histRestore · histCopy 만 부른다. 상태 HV 는 화면 메모리뿐(저장 ✗).
+   폰은 목록 → 미리보기(앞 창을 쌓는 창 하나 더), 넓은 화면은 왼쪽 목록 · 오른쪽 미리보기 한 창. 쓰는 칸 · 목록은 칸만 다시 그려 자판이 내려가지 않는다. */
+let HV = null;
+const hvWide = () => lay() !== 'one';
+const hvDate = at => new Date(at);
+const hvHm = at => { const d = hvDate(at), h = d.getHours(); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')}`; };
+const hvDays = at => { const t = new Date(), z = hvDate(at); t.setHours(0, 0, 0, 0); z.setHours(0, 0, 0, 0); return Math.round((t - z) / 864e5); };
+function hvDay(at, full) {
+  const d = hvDate(at), k = hvDays(at), y = d.getFullYear(), now = new Date().getFullYear();
+  if (k === 0) return '오늘'; if (k === 1) return '어제';
+  return (y !== now ? y + '년 ' : '') + `${d.getMonth() + 1}월 ${d.getDate()}일` + (full || y === now ? ` ${'일월화수목금토'[d.getDay()]}요일` : '');
+}
+const hvWhen = x => `${hvDay(x.at)} ${hvHm(x.at)}`;
+const hvRo = s => { const c = String(s).trim().slice(-1).charCodeAt(0) - 0xAC00; if (c < 0 || c > 11171) return '(으)로'; const j = c % 28; return j === 0 || j === 8 ? '로' : '으로'; };
+// 실패 → 쉬운 말 (e.code 별). what = '되돌리지' | '남기지'
+function hvFail(e, what) {
+  const c = e && e.code, keep = '지금 글은 그대로예요';
+  return c === 'note/name' ? '이름을 확인해 주세요\n1글자부터 120글자까지 쓸 수 있어요'
+    : c === 'note/changed' ? `글이 바뀌어서 멈췄어요\n${keep}. 목록을 새로 읽을게요`
+    : c === 'note/invalid' ? `${what} 못했어요\n내용이 비었거나 읽을 수 없는 버전이에요. ${keep}`
+    : c === 'note/too-big' ? `${what} 못했어요\n글이 너무 커요. ${keep}`
+    : c === 'note/account' ? `${what} 못했어요\n계정이 바뀌었어요. 버전 기록을 다시 열어 주세요`
+    : c === 'note/inactive' ? `${what} 못했어요\n이 노트를 연 채로 다시 해 주세요. ${keep}`
+    : `${what} 못했어요\n${keep}. 인터넷 연결을 확인해 주세요`;
+}
+const hvPick = () => HV && HV.l && HV.l[HV.sel];
+function hvNameHtml() {
+  if (!HV.nameOpen) return `<button class="opt" data-act="hvNameO"><span class="hvic">${I('bm', 's')}</span><span>지금 모습 이름 붙여 저장</span></button>`;
+  return `<div class="hvin"><input class="fld" id="hvIn" maxlength="120" placeholder="이름 (예: 3차 정리)" enterkeyhint="done" autocomplete="off" aria-label="버전 이름" value="${esc(HV.draft)}"${HV.saving ? ' readonly' : ''}><button class="btn pri" data-act="hvSave" id="hvSv"${HV.saving || !HV.draft.trim() ? ' disabled' : ''}>${HV.saving ? '<i class="spin"></i>' : '저장'}</button></div>`;
+}
+function hvRowHtml(x, i, on) {
+  const top = x.name ? `${I('bm', 'hvbm')}<b>${esc(x.name)}</b><time>${hvHm(x.at)}</time>` : `<time>${hvHm(x.at)}</time>${x.why === 'restore' ? `<em class="hvbk"><i class="hvu">${I('uturn')}</i>복원 전 백업</em>` : ''}`;
+  return `<button class="hvr" data-act="hvPick" data-v="${i}"${on ? ' aria-current="true"' : ''}><span class="hvt">${top}</span><span class="hvp1">${esc(x.s || '(빈 노트)')}</span></button>`;
+}
+function hvListHtml() {
+  if (HV.failed) return `<div class="hvm">${I('cloud')}<b>버전을 불러오지 못했어요</b><span>인터넷 연결을 확인해 주세요</span><button class="btn sec" data-act="hvRetry">다시 불러오기</button></div>`;
+  if (!HV.l) return Array.from({length:5}, () => '<div class="hvsk"><i></i><i></i></div>').join('');
+  if (!HV.l.length) return `<div class="hvm">${I('hist')}<b>아직 남은 버전이 없어요</b><span>고치는 동안 30분에 한 번씩 저절로 남아요</span></div>`;
+  let h = '', k = '';
+  HV.l.forEach((x, i) => { const d = x.at.slice(0, 10); if (d !== k) { k = d; h += `<h4 class="hvg">${hvDay(x.at)}</h4>`; } h += hvRowHtml(x, i, hvWide() && i === HV.sel); });
+  return h + '<p class="hvend">자동 버전은 오래될수록 성기게 줄여 둬요.<br>이름 붙인 버전은 지우지 않아요.</p>';
+}
+// 미리보기: 읽기만. 앱 글 그리기(lsHtml)를 그대로 쓴다
+function hvDocHtml(x) {
+  const n = openNt(jc(x.d));
+  return `<div class="ed trv" data-ym="${ymOf(setOf(n).st)}" style="${styVars(n)}">${n.title ? `<div class="lbl">${esc(n.title)}</div>` : ''}${n.vs.map(w => (n.vs.length > 1 ? `<div class="lbl">${esc(w.n)}</div>` : '') + lsHtml(w.ls, 'hi' + w.i)).join('')}</div>`;
+}
+function hvMeta(x) {
+  const bk = x.why === 'restore' ? `<em class="hvbk"><i class="hvu">${I('uturn')}</i>복원 전 백업</em>` : '';
+  return hvWide() ? (x.name ? `<div class="hvmeta"><b>${esc(x.name)}</b><time>${hvDay(x.at, true)} ${hvHm(x.at)}</time></div>` : `<div class="hvmeta"><b>${hvWhen(x)}</b>${bk}</div>`)
+    : (x.name ? `<div class="hvmeta"><time>${hvDay(x.at, true)} ${hvHm(x.at)}</time></div>` : bk ? `<div class="hvmeta">${bk}</div>` : '');
+}
+const hvPrevHtml = x => `${hvMeta(x)}<div class="hvpv">${hvDocHtml(x)}</div>`;
+function hvFootHtml() {
+  if (!HV.confirm) return `<div class="hv2"><button class="btn sec" data-act="hvCopy">새 노트로 꺼내기</button><button class="btn pri" data-act="hvAsk">이 버전으로 되돌리기</button></div>`;
+  return `<p class="hvcf">${I('bm', 's')}지금 모습은 버전으로 먼저 남겨 둘게요</p><div class="hv2"><button class="btn sec" data-act="hvNo"${HV.busy ? ' disabled' : ''}>취소</button><button class="btn pri" data-act="hvYes"${HV.busy ? ' disabled' : ''}>${HV.busy ? '<i class="spin"></i>남기는 중' : '되돌리기'}</button></div>`;
+}
+const hvAlive = () => !!HV && !!S.sheet && /^hv/.test(S.sheet.k);
+function hvFoot() { const f = $('hvf'); if (f) f.innerHTML = hvFootHtml(); }
+function hvPaintName() { const b = $('hvnm'); if (!b) return; b.innerHTML = hvNameHtml(); if (HV.nameOpen) { const i = $('hvIn'); if (i && !HV.saving) i.focus({preventScroll:true}); } }
+function hvPaintList() { const b = $('hvl'); if (b) b.innerHTML = hvListHtml(); hvPaintPrev(); }
+function hvPaintPrev(chg) {
+  const p = $('hvp'); if (!p) return; const x = hvPick();
+  if (!hvWide() || !x || HV.failed) { p.hidden = true; p.innerHTML = ''; return; }
+  p.hidden = false; p.innerHTML = `<div class="hvpb">${hvPrevHtml(x)}</div><div class="sf" id="hvf">${hvFootHtml()}</div>`;
+  if (chg) an(p.querySelector('.hvpv'), [{opacity:.25, transform:'translateY(6px)'}, {opacity:1, transform:'none'}], 520);
+}
+SH.hver = () => (setTimeout(() => { if (hvAlive() && S.sheet.k === 'hver') hvPaintPrev(); }, 0), ['버전 기록', `<div class="hv${hvWide() ? ' hv2c' : ''}"><div class="hvl"><div class="hvnm" id="hvnm">${hvNameHtml()}</div><div id="hvl">${hvListHtml()}</div></div><div class="hvpn" id="hvp" hidden></div></div>`, '', 'wd hvs']);
+SH.hvsee = () => { const x = hvPick(); return x ? [x.name || hvWhen(x), `<div class="hvpb">${hvPrevHtml(x)}</div>`, `<div id="hvf">${hvFootHtml()}</div>`, 'hvs hvq'] : ['버전 기록', '', '']; };
+async function hvLoad() {
+  const h = HV; h.l = null; h.failed = false; h.sel = -1; const t = h.t = (h.t || 0) + 1; if (S.sheet && S.sheet.k === 'hver') hvPaintList();
+  try { const l = await histList(h.id); if (HV !== h || h.t !== t) return; h.l = l; h.sel = hvWide() && l.length ? 0 : -1; }
+  catch (_) { if (HV !== h || h.t !== t) return; h.l = []; h.failed = true; }
+  if (S.sheet && S.sheet.k === 'hver') hvPaintList();
+}
+function histOpen() {
+  if (S.view || !S.id || isGhost(nt())) return; if (S.edit) endEdit(); if (S.sheet && S.sheet.k === 'hver') { closeSheet(); return; }
+  HV = {id:S.id, l:null, sel:-1, nameOpen:false, draft:'', saving:false, confirm:false, busy:false, failed:false, t:0};
+  menuX(); sheet({k:'hver'}); hvLoad();
+}
+// 이름 칸에 글이 오가는 일: 칸은 다시 그리지 않는다
+document.addEventListener('input', e => { if (e.target.id !== 'hvIn' || !HV) return; HV.draft = e.target.value; const b = $('hvSv'); if (b) b.disabled = HV.saving || !HV.draft.trim(); });
+document.addEventListener('keydown', e => { if (e.target.id !== 'hvIn' || !HV || e.isComposing || e.keyCode === 229) return; if (e.key === 'Enter' && HV.draft.trim()) { e.preventDefault(); hvSave(); } }, true);
+// 단추를 눌러도 칸이 초점을 잃지 않게(자판이 내려갔다 올라오지 않게)
+document.addEventListener('pointerdown', e => { if (HV && e.target.closest && e.target.closest('#hvSv')) e.preventDefault(); });
+async function hvSave() {
+  const h = HV; if (!h || h.saving || !h.draft.trim()) return; const name = h.draft.trim();
+  h.saving = true; hvPaintName();
+  try {
+    const x = await histSave(name, h.id);
+    if (HV !== h) return; h.saving = false; h.nameOpen = false; h.draft = ''; h.failed = false;
+    if (h.l) { h.l.unshift(x); if (h.sel >= 0) h.sel++; }
+    if (hvAlive() && S.sheet.k === 'hver') { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); hvPaintName(); hvPaintList(); const r = document.querySelector('#hvl .hvr'); if (r) an(r, [{opacity:0, transform:'translateY(-8px)'}, {opacity:1, transform:'none'}], 520); }
+    toast(`‘${name}’${hvRo(name)} 남겼어요`);
+  } catch (e) {
+    if (HV !== h) return; h.saving = false; hvPaintName(); toast(hvFail(e, '남기지'));
+  }
+}
+async function hvRestore() {
+  const h = HV, x = hvPick(); if (!h || !x || h.busy) return;
+  h.busy = true; hvFoot();
+  try {
+    const backup = await histRestore(x);
+    h.busy = false; h.confirm = false;
+    if (hvAlive()) closeSheet(); render();
+    toast(`${x.name ? '‘' + x.name + '’' + hvRo(x.name) : hvWhen(x) + ' 모습으로'} 되돌렸어요\n지금 모습은 버전 기록에 남았어요`, ['되돌리기', () => hvUndo(backup)]);
+  } catch (e) {
+    h.busy = false; if (HV === h) hvFoot();
+    toast(hvFail(e, '되돌리지'));
+    if (e && e.code === 'note/changed' && HV === h) hvLoad();
+  }
+}
+async function hvUndo(backup) {
+  try { await histRestore(backup); render(); toast('되돌리기 전으로 돌아왔어요'); }
+  catch (e) { toast(hvFail(e, '되돌리지')); }
+}
+Object.assign(ACT, {
+  hvNameO() { if (!HV) return; HV.nameOpen = true; HV.draft = ''; hvPaintName(); },
+  hvSave() { hvSave(); },
+  hvRetry() { if (HV) hvLoad(); },
+  hvPick(e) {
+    if (!HV || HV.busy) return; HV.sel = +e.dataset.v; HV.confirm = false;
+    if (hvWide()) { document.querySelectorAll('#hvl .hvr').forEach(b => +b.dataset.v === HV.sel ? b.setAttribute('aria-current', 'true') : b.removeAttribute('aria-current')); hvPaintPrev(true); return; }
+    sheet({k:'hvsee'});
+  },
+  hvAsk() { if (!HV) return; HV.confirm = true; hvFoot(); const f = $('hvf'); if (f) an(f, [{transform:'translateY(8px)', opacity:.4}, {transform:'none', opacity:1}], 300); },
+  hvNo() { if (HV && !HV.busy) { HV.confirm = false; hvFoot(); } },
+  hvYes() { hvRestore(); },
+  hvCopy() { const x = hvPick(); if (!x || !HV || HV.busy) return; try { histCopy(x); toast('새 노트로 꺼냈어요\n원래 노트는 그대로예요'); } catch (e) { toast(hvFail(e, '꺼내지')); } }
+});
 /* ---------- 노트 서버 ----------
    앱이 혼자 할 수 없는 일만 서버(note-functions)에 부탁한다: 유튜브 설명란의 챕터, 페이지의 대표 그림, monday. 노트의 글은 보내지 않는다
    F2(flag.js) = 켜진 것. 로그인한 뒤와 앱으로 돌아올 때 조용히 묻고, 달라졌으면 적어 두고 화면을 다시 그린다. 못 물으면 전에 적어 둔 대로 */

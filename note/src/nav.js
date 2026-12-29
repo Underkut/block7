@@ -42,11 +42,11 @@ document.addEventListener('keydown', e => { keySet(e); }, true);
 // 하는 일의 종류로 나눈 표. 여기에 없는 단축키는 맨 끝의 '그 밖에'로 모인다
 const KCAT = [
   ['글자', 'Digit1 Backquote KeyH+s Digit0 Equal KeyJ KeyG KeyS', [['⌘B', '굵게'], ['⌘I', '기울임'], ['⌘U', '밑줄'], ['⌘⇧X', '취소선'], ['⌘⇧&gt; · ⌘⇧&lt;', '글자 크게, 작게. 커서만 있으면 그 낱말'], ['⌘K', '링크 넣고 고치기. 주소나 다른 노트'], ['⌘ 누른 채 링크', '바로 열기']]],
-  ['줄과 문단', 'KeyB BracketRight KeyH ArrowUp Period KeyM KeyR KeyC', [['⌥⌘0 ~ 5', '본문, 제목 1 ~ 5'], ['⌘⇧L · E · R', '왼쪽, 가운데, 오른쪽 정렬'], ['Tab · ⇧Tab', '들여쓰기, 내어쓰기']]],
+  ['줄과 문단', 'KeyB BracketRight KeyZ ArrowUp Period KeyM KeyR KeyC', [['⌥⌘0 ~ 5', '본문, 제목 1 ~ 5'], ['⌘⇧L · E · R', '왼쪽, 가운데, 오른쪽 정렬'], ['Tab · ⇧Tab', '들여쓰기, 내어쓰기']]],
   ['되돌리기와 복사', 'KeyC+s', [['⌘Z · ⇧⌘Z', '되돌리기, 다시 하기'], ['⌘C · ⌘X · ⌘V', '글과 고른 이미지 복사, 잘라내기, 붙여넣기']]],
   ['번호와 보낼 글', 'KeyR+s Enter KeyX KeyS+s KeyI', []],
   ['넣기', 'KeyV KeyB+s KeyP+s KeyA+s KeyY+s KeyD', []],
-  ['노트 찾고 열기', 'KeyA KeyN+s KeyE KeyN ArrowUp+s KeyF KeyF+s KeyT KeyT+s', [['⌃1 ~ 9', '번호를 정해 둔 노트북. 번호는 노트북 메뉴에서']]],
+  ['노트 찾고 열기', 'KeyH KeyA KeyN+s KeyE KeyN ArrowUp+s KeyF KeyF+s KeyT KeyT+s', [['⌃1 ~ 9', '번호를 정해 둔 노트북. 번호는 노트북 메뉴에서']]],
   ['보기와 창', 'KeyP KeyO KeyK Minus+s KeyL KeyL+s KeyW KeyW+s BracketLeft+s Digit1+s Semicolon Slash', []],
   ['옆에 여는 것', 'KeyM+s KeyD+s KeyQ KeyQ+s KeyG+s KeyY KeyU KeyU+s', []]
 ];

@@ -810,3 +810,32 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .dcv :is(p,h1,h2,h3,h4,h5,h6,ul,ol,li){margin:0;padding:0;font-weight:inherit;font-size:inherit}.dcv :is(h1,h2,h3,h4,h5,h6){font-weight:700}.dcv li{list-style:none;position:relative}.dcv :is(li,p.dcb)::before{content:attr(data-g);position:absolute;right:100%;margin-right:.5em;white-space:nowrap;font-weight:400;font-size:.94em;color:var(--text2);-webkit-user-select:none;user-select:none}.dcv p.dcb{position:relative}.dcv ul:not(:has(> li[style*="margin-left"])),.dcv ol:not(:has(> li[style*="margin-left"])){padding-left:calc(var(--dz)*22px)}.dcv a{color:var(--n8);text-decoration:underline;text-underline-offset:.18em}.dcv img{max-width:100%;height:auto;border-radius:4px;vertical-align:bottom}.dcv hr{border:0;border-top:1px solid var(--line);margin:18px 0}.dcv sup,.dcv sub{font-size:.7em;line-height:0}
 .dct{overflow-x:auto;margin:6px 0;-webkit-overflow-scrolling:touch}.dct table{border-collapse:collapse}.dct td{padding:calc(var(--dz)*5px) calc(var(--dz)*7px);border:1px solid var(--soft2);vertical-align:top;min-width:2.5em}
 .dcl{position:absolute;z-index:30;height:3px;border-radius:2px;background:var(--n8);pointer-events:none}.dcf{flex:1;min-height:0;width:calc(100% + 36px);margin:0 -18px -10px;border:0;background:#fff}.dce .aict{padding-bottom:8px}.dce .aict small{white-space:normal}
+/* 버전 기록(hver.js, HB 12/29 시안). 줄 높이는 언제나 60px 두 줄, 터치 영역 44px 이상, 글자는 꺾지 않고 줄임표 */
+.sheet.hvs{height:88%;max-height:88%}#app:not([data-lay="one"]) .sheet.hvs{height:86%}.sheet.hvq{height:88%}
+.hvs > .sb{padding:0;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+.hv{flex:1;min-height:0;display:flex;flex-direction:column}.hvl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 24px 20px}
+[data-lay="one"] .hvl{padding:0 16px 14px}.hv2c{flex-direction:row}.hv2c .hvl{flex:0 0 300px;padding:0 12px 20px 24px}.hvpn{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;padding-right:8px}.hvpn[hidden]{display:none}
+.hvnm{position:sticky;top:0;z-index:3;background:var(--paper);padding:4px 0 8px}
+.hvnm .opt{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left;font-size:calc(15.5px*var(--ms,1));font-weight:550}.hvnm .opt > span:last-child{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hvic{flex:none;display:flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:10px;background:color-mix(in srgb,var(--n7) 15%,var(--gpc));color:var(--n7)}.hvic svg{width:17px;height:17px}
+.hvin{display:flex;gap:8px;align-items:center;min-height:52px}.hvin .fld{flex:1;min-width:0;height:48px}.hvin .btn{min-height:48px;min-width:72px}
+.hvin .fld[readonly]{opacity:.7}
+.hvg{position:sticky;top:64px;z-index:2;margin:0;padding:12px 0 6px;background:var(--paper);font-size:calc(13.5px*var(--mt,1));font-weight:650;color:var(--text3)}
+.hvr{display:flex;flex-direction:column;justify-content:center;width:calc(100% + 24px);margin:0 -12px;height:60px;padding:0 12px;border-radius:12px;text-align:left;gap:1px}
+@media (hover:hover){.hvr:hover{background:var(--hover)}}.hvr[aria-current="true"]{background:var(--fill)}
+.hvt{display:flex;align-items:center;gap:6px;min-width:0;height:24px;font-size:calc(15.5px*var(--ms,1));line-height:24px}.hvt b{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hvt .hvbm{width:15px;height:15px;color:var(--n7);stroke-width:2}.hvt time{font-variant-numeric:tabular-nums;white-space:nowrap}.hvt b + time{margin-left:auto;padding-left:10px;font-size:calc(13.5px*var(--ms,1));color:var(--text3)}
+.hvbk{display:inline-flex;align-items:center;gap:5px;font-style:normal;font-size:calc(13px*var(--ms,1));font-weight:550;color:var(--text3);background:var(--fill);border-radius:10px;padding:0 8px 0 3px;line-height:20px;white-space:nowrap}
+.hvr[aria-current="true"] .hvbk{background:var(--paper)}
+.hvu{flex:none;display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;background:var(--n8);color:var(--paper)}.hvu svg{width:11px;height:11px;stroke-width:2.4}
+.hvp1{display:block;height:21px;font-size:calc(13.5px*var(--ms,1));line-height:21px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hvend{margin:18px 0 0;font-size:calc(13.5px*var(--ms,1));line-height:1.55;color:var(--text3)}
+.hvsk{height:60px;display:flex;flex-direction:column;justify-content:center;gap:9px}.hvsk i{display:block;height:12px;border-radius:6px;background:var(--fill);animation:hvpulse 1.4s ease-in-out infinite}.hvsk i + i{height:10px;width:78%}@keyframes hvpulse{50%{opacity:.45}}
+.hvm{display:flex;flex-direction:column;align-items:center;text-align:center;padding:56px 12px 24px;gap:4px}.hvm svg{width:30px;height:30px;color:var(--faint);margin-bottom:10px}.hvm b{font-size:calc(16px*var(--ms,1));font-weight:600}.hvm span{font-size:calc(14px*var(--ms,1));color:var(--text3)}.hvm .btn{margin-top:16px}
+.hvpb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 24px 16px}.hvpn .hvpb{padding:4px 16px 16px 12px}[data-lay="one"] .hvpb{padding:4px 16px 14px}
+.hvmeta{display:flex;align-items:center;gap:8px;padding:2px 0 12px;font-size:calc(13.5px*var(--ms,1));color:var(--text3)}.hvmeta b{font-size:calc(17px*var(--ms,1));font-weight:650;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.hvmeta time{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hvpv{border-radius:18px;background:var(--mat);padding:16px 18px 20px;pointer-events:none;-webkit-user-select:none;user-select:none}
+.hv2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:8px}.hv2 .btn{padding:0 8px}
+.hvcf{display:flex;align-items:center;gap:8px;height:28px;margin:0 2px 10px;font-size:calc(14px*var(--ms,1));color:var(--text2);white-space:nowrap}.hvcf svg{width:16px;height:16px;color:var(--n7);stroke-width:2}
+.hv .spin,.hvs .spin{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:hvrot .8s linear infinite;flex:none}@keyframes hvrot{to{transform:rotate(1turn)}}
+.hvs .sf{padding:10px 16px 12px}.hvpn .sf{padding:10px 16px 8px 12px}

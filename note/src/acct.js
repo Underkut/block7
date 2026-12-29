@@ -1,6 +1,6 @@
 /* ---------- 계정 · 저장 · 맞추기 ----------
    이 기기(IndexedDB 'sweeter-note')에 먼저 적고, 계정(파이어베이스 users/{uid}/data/note_*)과 뒤에서 맞춘다. 판단은 모두 engine.js(NC)
-     note_n_* 노트 · note_x_prefs 설정과 노트북 · note_a_* AI 대화 · note_y_* 유튜브 영상 {v, rev, del, j, w, ws, dev, nAt} · note_p_* 그림 {b, w, h} · note_h_* 고친 이력 {nH, j, hAt}
+     note_n_* 노트 · note_x_prefs 설정과 노트북 · note_a_* AI 대화 · note_y_* 유튜브 영상 {v, rev, del, j, w, ws, dev, nAt} · note_p_* 그림 {b, w, h} · note_h_* 고친 이력 {nH, j, dev, hAt, name?, why?}
    users/{uid}/data 에는 Sweeter 의 다른 앱이 함께 산다. note_ 로 시작하지 않는 것은 읽지도 쓰지도 않는다 (nAt 는 note_ 문서에만 있다)
    ⚠️ 화면은 S 의 물건을 바로 고치고 save() 를 부른다. acCollect() 가 달라진 것을 찾아 적는다. 고치는 곳마다 저장을 넣지 말 것
    ⚠️ 노트가 목록에 없다고 지우지 않는다. 지우는 길은 GONE(휴지통 비우기 · 기한 지남 · 빈 메모 치우기) 하나 */
@@ -101,7 +101,22 @@ const codeOf = e => String((e && e.code) || (e && e.message) || ''), stOf = e =>
 const dataRef = () => AC.fb.db.collection('users').doc(AC.uid).collection('data'), docSnap = x => { let doc; try { doc = JSON.parse(NC.unwrap(x)); } catch (_) { doc = null; } return {rev:+x.rev || 0, doc, w:x.w || '', ws:Array.isArray(x.ws) ? x.ws : []}; };
 function acTx(id, f) {
   if (!AC.fb || !AC.fb.auth.currentUser || AC.fb.auth.currentUser.uid !== AC.uid) return Promise.reject({code:'unavailable'}); const {db, fv} = AC.fb, root = dataRef(), ref = root.doc('note_' + id);
-  return db.runTransaction(async t => { const s = await t.get(ref), r = f(s.exists ? docSnap(s.data()) : null); if (r.write) { t.set(ref, {v:NC.V, rev:r.rev, del:!!r.doc.del, ...NC.wrap(r.j), w:r.w, ws:r.ws, dev:DEV0, nAt:fv.serverTimestamp()}); if (r.hist) { const j = JSON.stringify(r.hist); if (NC.bytes(j) < NC.J_MAX) t.set(root.doc(`note_h_${id.slice(2)}_${Date.now()}`), {nH:id, j, dev:DEV0, hAt:fv.serverTimestamp()}); } } return {rev:r.rev, doc:r.doc}; });
+  const ep = AC.ep;
+  return db.runTransaction(async t => {
+    const s = await t.get(ref), r = f(s.exists ? docSnap(s.data()) : null);
+    let saved = false;
+    if (r.write) {
+      t.set(ref, {v:NC.V, rev:r.rev, del:!!r.doc.del, ...NC.wrap(r.j), w:r.w, ws:r.ws, dev:DEV0, nAt:fv.serverTimestamp()});
+      if (r.hist) {
+        const j = JSON.stringify(r.hist);
+        if (NC.bytes(j) < NC.J_MAX) { t.set(histRef(root, histKey(id.slice(2))), histData(id.slice(2), j)); saved = true; }
+      }
+    }
+    return {rev:r.rev, doc:r.doc, saved};
+  }).then(r => {
+    if (r.saved) histClean(id.slice(2), ep).catch(() => {});
+    return r;
+  });
 }
 function acSt(st, why) { SVS.set(st); AC.why = why || ''; acPaint(); }
 let puT = 0, puAt = 0, puBack = 0;
@@ -133,7 +148,7 @@ function fbLoad() {
 let fbT = 0; function fbTry() { clearTimeout(fbT); if (TRY || AC.fb) return; fbLoad().catch(e => { acSt(stOf(e), codeOf(e)); gateSay(loginMsg(e)); fbT = setTimeout(fbTry, 15e3); }); }
 async function acUser(u) {
   if (!u) { acStop(); if (AC.uid && !AC.leaving) AC.gate = '다시 로그인해 주세요. 이 기기에 쓴 글은 그대로 있어요'; if (!AC.leaving) showGate(); return; }
-  if (AC.uid && AC.uid !== u.uid) { acCollect(true); await acKeepNow(); acWipe(); } AC.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:AC.email})); if (AC.uid !== u.uid) await openStore(u.uid); hideGate(); acListen(); acPushSoon(0);
+  if (AC.uid && AC.uid !== u.uid) { acCollect(true); await acKeepNow(); acWipe(); } AC.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:AC.email})); if (AC.uid !== u.uid) await openStore(u.uid); hideGate(); acListen(); acPushSoon(0); noteInTake(u.uid).catch(() => {});
 }
 // ep: 계정을 비울 때마다 하나씩 는다. 물어 둔 것(링크 그림, 챕터)이나 줄이던 그림이 늦게 와도 다음 계정에 들어가지 않게, 물은 때의 값과 견준다
 function acWipe() { AC.ep++; [LKA, YTF, YTI].forEach(s => s.clear()); LKG.length = 0; lkgNo = false; acStop(); clearTimeout(kpT); kpT = 0; clearTimeout(puT); puT = 0; SVS.reset(); NE.clear(); [UIX, APX, SIG, LASTR].forEach(o => Object.keys(o).forEach(k => { delete o[k]; })); PDS.clear(); GONE.length = 0; Object.assign(AC, {uid:'', email:'', ready:false, heard:false, at:0, seen:0, picN:0, em:0, atKept:undefined}); if (S.edit) endEdit(); S.sheet = null; $('layer').innerHTML = ''; S.wm = null; S.notes = [ghost()]; S.trash = []; S.ais = []; S.yt = {}; S.ypos = {}; S.off = {n:{}, f:{}}; Object.keys(U).forEach(k => { delete U[k]; }); prefUi(jc(PREF0.d)); acFix(); render(); }
@@ -143,6 +158,27 @@ async function openStore(uid) {
   // 지난번에 창이 갑자기 닫혀 IndexedDB 까지 못 간 글
   try { const e = JSON.parse(lsGet(LS_E) || 'null'); if (e && e.uid === uid) { AC.em = 1; Object.values(e.r).forEach(x => { if (x && x.rec && NC.isDoc(x.rec.doc)) { if (NE.docs[x.rec.id]) NE.join(x.rec, x.last); else NE.load(x.rec); PDS.add(x.rec.id); } }); } } catch (_) {}
   if (SVS.db && l.length === 0) { AC.dbLate = 1; } const want = S.id, wv = S.v; Object.keys(NE.docs).forEach(id => { const d = NE.docs[id]; if (id === 'x_prefs' || !d.del) toUi(id, d); APX[id] = d; }); UIX.x_prefs = prefDoc(); S.notes.sort((a, b) => a.up < b.up ? 1 : -1); S.wm = AC.wm0 || S.wm; AC.wm0 = null; S.id = want; S.v = wv; acFix(); if (S.v >= nt().vs.length) S.v = 0; AC.ready = true; await picCount(); if (NE.dirty().length || AC.picN) SVS.pend = true; acHash(); render(); acPaint(); acKeep(); if (S.off) offKeep();
+}
+// PlaudHub 초안 받기(hb-note.v1) — notein/{uid}/in 문서를 새 노트로, 같은 녹음은 같은 노트 교체 후 받는 칸 비움
+async function noteInTake(uid) {
+  if (!AC.fb || !AC.fb.db) return;
+  const ep = AC.ep;
+  const snap = await AC.fb.db.collection('notein').doc(uid).collection('in').get();
+  if (snap.empty || AC.ep !== ep || AC.uid !== uid) return;
+  const done = [];
+  for (const doc of snap.docs) {
+    try {
+      const d = doc.data(); if (d.v !== 'hb-note.v1') continue;
+      const j = JSON.parse(d.j); if (!j || !j.md) continue;
+      const id = 'ph_' + doc.id, old = S.notes.find(x => x.id === id);
+      if (old) { old.title = j.title || old.title; old.up = jNow(); old.vs = [{n:'원본', ls:tidyPaste(j.md).ls}]; }
+      else S.notes.unshift({id, k:'etc', nb:null, day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs:[{n:'원본', ls:tidyPaste(j.md).ls}]});
+      done.push(doc);
+    } catch (_) {}
+  }
+  if (!done.length || AC.ep !== ep || AC.uid !== uid) return;
+  save(); render(); toast('PlaudHub 초안 ' + done.length + '개를 노트로 받았습니다');
+  for (const doc of done) { try { await doc.ref.delete(); } catch (_) {} }
 }
 async function acOut() {
   acCollect(true); await acKeepNow().catch(() => {}); const uid = AC.uid, clean = !NE.dirty().length && !AC.picN, fc = clean && !fPend(); AC.leaving = true; closeSheet(); try { await (await fbLoad()).auth.signOut(); } catch (_) {} acWipe(); lsSet(LS_U, null); store.set('', {theme:S.theme});
@@ -208,13 +244,109 @@ SH.acout = () => { const n = NE.dirty().length + AC.picN; return ['로그아웃�
 /* 계정의 저장 칸이 닫혀 있을 때(규칙이 거절): 붙여 넣을 글과 순서를 그대로 보여 준다 */
 const RULES = `    // ── 노트앱(note) — 여기서부터 ──\n    match /users/{uid}/data/{d} {\n      allow read, write: if request.auth != null && request.auth.uid == uid;\n    }\n    // ── 노트앱(note) — 여기까지 ──`, RURL = 'https://console.firebase.google.com/project/block7-8f24e/firestore/rules';
 SH.rules = () => ['저장 칸 열기', `<ol class="rst"><li><b>컴퓨터에서 여세요</b><a class="btn sec" href="${RURL}" target="_blank" rel="noopener noreferrer">규칙 화면 열기${I('link', 's')}</a></li><li><b>이 글을 복사하세요</b><pre class="rpr">${esc(RULES)}</pre><button class="btn sec" data-act="rulesC">${I('copy', 's')} 복사</button></li><li><b>규칙 글에서 ‘match /databases/{database}/documents {’ 줄을 찾아, 그 줄 바로 아래에 붙여 넣으세요</b><span>있던 글은 하나도 지우지 않아요</span></li><li><b>위의 ‘게시’를 누르세요</b></li><li><b>여기로 돌아와 다시 확인을 누르세요</b></li></ol><div id="acsay">${acSay()}</div>`, '<button class="btn pri w" data-act="acAgain">다시 확인</button>', 'wd'];
-/* 지난 모습: 계정이 30분에 한 번, 그리고 글이 크게 줄 때 바로 남겨 둔 것. 되돌리기는 새 노트로 꺼내기라 지금 글을 덮지 않는다 */
-SH.hist = o => { const l = o.l; return ['지난 모습', l === undefined ? '<div class="lbl">불러오는 중이에요</div>' : l === null ? '<div class="lbl">지금은 볼 수 없어요. 인터넷 연결을 확인해 주세요</div>' : !l.length ? '<div class="lbl">아직 남겨 둔 모습이 없어요. 고치는 동안 30분에 한 번씩 저절로 남아요</div>' : `<div class="lbl">고치기 바로 앞의 모습이에요. 지금 글은 바뀌지 않아요</div>${l.map((x, i) => `<button class="opt" data-act="hiO" data-v="${i}"><span>${mAt(x.at)}<small>${esc(x.s)}</small></span>${I('right', 's')}</button>`).join('')}`, '', 'wd']; };
-SH.histsee = o => { const x = o.x, n = openNt(x.d), v = n.vs[0]; return [mAt(x.at), `<div class="ed trv" data-ym="${ymOf(setOf(n).st)}" style="${styVars(n)}">${n.title ? `<div class="lbl">${esc(n.title)}</div>` : ''}${n.vs.map(w => (n.vs.length > 1 ? `<div class="lbl">${esc(w.n)}</div>` : '') + lsHtml(w.ls, 'hi' + w.i)).join('')}</div>`, '<button class="btn pri w" data-act="hiGo">새 노트로 꺼내기</button>', 'wd']; };
-async function histO() {
-  const o = {k:'hist', id:S.id}; if (S.edit) endEdit(); sheet(o); try { if (!AC.fb || !AC.uid) throw 0; const p = 'note_h_' + o.id + '_', s = await dataRef().orderBy(AC.fb.did).startAt(p).endAt(p + '\uf8ff').limitToLast(30).get(); o.l = s.docs.map(d => { try { const x = JSON.parse(d.data().j), t = +d.id.slice(p.length), z = new Date(t - new Date(t).getTimezoneOffset() * 6e4).toISOString().slice(0, 16); return {at:z, d:x, s:short(x.vs.map(v => v.ls.map(l => l.t).join(' ')).join(' ').trim() || '빈 노트', 60)}; } catch (_) { return null; } }).filter(Boolean).reverse(); } catch (_) { o.l = null; } if (S.sheet === o) drawSheet();
+/* 지난 모습. 본문은 save → acCollect → NE 경로로만 바꾼다. */
+function histGuard(id, ep) {
+  const user = AC.fb && AC.fb.auth.currentUser;
+  if (TRY || !AC.ready || AC.leaving || !AC.uid || !user || user.uid !== AC.uid || ep !== AC.ep || typeof id !== 'string' || !/^[\w-]{1,60}$/.test(id)) throw {code:'note/account'};
 }
-Object.assign(ACT, { acctO() { if (S.edit) endEdit(); sheet({k:'acct'}); }, rulesO() { sheet({k:'rules'}); }, rulesC() { copyT(RULES).then(ok => toast(ok ? '복사했어요' : '길게 눌러 골라서\n복사해 주세요')); }, acAgain() { toast('다시 맞추고 있어요'); fbTry(); if (AC.fb) { AC.at = 0; acListen(); acPushSoon(0); picMiss(); } }, acOutQ() { sheet({k:'acout'}); }, acOut() { acOut(); }, hiO(e) { sheet({k:'histsee', x:S.sheet.l[+e.dataset.v]}); }, hiGo() { const x = S.sheet.x, n = openNt(jc(x.d)); n.id = noteId(); n.title = `${nameOf(n)} (${mAt(x.at)} 모습)`; n.up = jNow(); delete n.pin; S.notes.unshift(n); closeSheet(); openNote(n.id); save(); toast('새 노트로 꺼냈어요'); } });
+const histKey = id => 'note_h_' + id + '_' + Date.now() + '-' + NC.newId('h');
+function histRef(root, key) {
+  if (!/^note_h_[\w-]+_\d{1,15}(-[a-z0-9]+)?$/.test(key)) throw {code:'note/invalid'};
+  return root.doc(key);
+}
+const histData = (id, j, name, why) => ({nH:'n_' + id, j, ...(name ? {name} : {}), ...(why ? {why} : {}), dev:DEV0, hAt:AC.fb.fv.serverTimestamp()});
+async function histList(id = S.id) {
+  const ep = AC.ep, p = 'note_h_' + id + '_';
+  histGuard(id, ep);
+  const snap = await dataRef().orderBy(AC.fb.did).startAt(p).endAt(p + '\uf8ff').get({source:'server'});
+  histGuard(id, ep);
+  return snap.docs.map(doc => NC.histRead(id, doc.id, doc.data())).filter(Boolean)
+    .map(x => ({...x, ep})).sort((a,b) => b.ms - a.ms || b.key.localeCompare(a.key));
+}
+// 자동 저장이 성공한 뒤에만, 한 기기에서 노트별 하루 한 번. 상한에 닿으면 다음 자동 저장 때 이어서 한다. 실패해도 본문 저장에는 영향이 없다.
+const histChecked = new Map();
+async function histClean(id, ep) {
+  histGuard(id, ep);
+  const stamp = ep + '/' + id, now = Date.now();
+  if (now - (histChecked.get(stamp) || 0) < 86400000) return;
+  histChecked.set(stamp, now);
+  const rows = await histList(id), keys = NC.histDrops(rows, now);
+  histGuard(id, ep);
+  if (!keys.length) return;
+  const root = dataRef(), refs = keys.map(key => histRef(root, key));
+  await AC.fb.db.runTransaction(async t => {
+    const docs = await Promise.all(refs.map(ref => t.get(ref)));
+    histGuard(id, ep);
+    for (const doc of docs) {
+      const x = doc.exists && NC.histRead(id, doc.id, doc.data());
+      if (x && x.name === '' && keys.includes(x.key)) t.delete(doc.ref);
+    }
+  });
+  if (keys.length === NC.HIST_LIMIT) histChecked.delete(stamp);
+}
+function histCurrent(id, ep) {
+  histGuard(id, ep);
+  const n = S.notes.find(x => x.id === id);
+  if (S.view || S.id !== id || !n || isGhost(n)) throw {code:'note/inactive'};
+  if (S.edit) endEdit();
+  acCollect(true);
+  return jc(packNt(n));
+}
+async function histWrite(id, ep, j, name, why) {
+  histGuard(id, ep);
+  const key = histKey(id), ref = histRef(dataRef(), key), data = histData(id, j, name, why);
+  const row = NC.histRead(id, key, data);
+  if (!row || NC.bytes(j) > NC.J_MAX) throw {code:'note/invalid'};
+  await AC.fb.db.runTransaction(async t => {
+    if ((await t.get(ref)).exists) throw {code:'note/collision'};
+    histGuard(id, ep);
+    t.set(ref, data);
+  });
+  histGuard(id, ep);
+  return {...row, ep};
+}
+async function histSave(name, id = S.id) {
+  if (typeof name !== 'string' || !name.trim() || name.trim().length > 120) throw {code:'note/name'};
+  const ep = AC.ep, d = histCurrent(id, ep);
+  return histWrite(id, ep, JSON.stringify(d), name.trim());
+}
+async function histRestore(x) {
+  const id = S.id, ep = AC.ep;
+  if (!x || x.ep !== ep || !x.key || !x.key.startsWith('note_h_' + id + '_')) throw {code:'note/account'};
+  const before = histCurrent(id, ep), plan = NC.histRestore(before, x);
+  if (!plan) throw {code:'note/invalid'};
+  const next = openNt(jc(plan.next)), n = nt();
+  // 애플 메모 원본은 그대로 두고 과거 원본이 다르면 고친 판으로 살린다.
+  if (before.ap && !before.ap.gone) {
+    next.ap = jc(before.ap);
+    if (NC.same(before.vs[0].ls, plan.next.vs[0].ls)) next.vs.shift();
+    else Object.assign(next.vs[0], {i:NC.newId('v'), n:apVn(n), ap0:n.vs[0].ls.map(l => l.t)});
+    next.vs.unshift(n.vs[0]);
+  }
+  next.up = jNow();
+  if (NC.bytes(JSON.stringify({id:'n_' + id, d:packNt(next)})) > NC.J_MAX) throw {code:'note/too-big'};
+  const backup = await histWrite(id, ep, plan.backup, '', 'restore');
+  // 기다리는 동안 편집·이동·계정 전환이 있었으면 이미 남긴 백업만 유지한다.
+  histGuard(id, ep);
+  if (S.view || S.edit || S.id !== id || nt() !== n || !NC.same(before, packNt(n))) throw {code:'note/changed'};
+  // push가 애플 원본을 보호한다. 판 순서가 달라질 수 있어 예전 줄 단위 실행 취소는 비운다.
+  push();
+  Object.keys(U).filter(k => k.startsWith(id + '|')).forEach(k => delete U[k]);
+  clr(n, next);
+  S.v = next.ap && !next.ap.gone && next.vs.length > 1 ? 1 : 0;
+  S.last = null; S.diff = false; wSave(); save(); acCollect(true);
+  return backup;
+}
+function histCopy(x) {
+  if (!x || x.ep !== AC.ep || S.view || x.d.id !== S.id) throw {code:'note/inactive'};
+  histGuard(x.d.id, x.ep);
+  const n = openNt(jc(x.d));
+  n.id = noteId(); n.title = `${nameOf(n)} (${mAt(x.at)} 모습)`; n.up = jNow(); delete n.pin;
+  S.notes.unshift(n); closeSheet(); openNote(n.id); save();
+  return n.id;
+}
+// 버전 기록 화면은 hver.js
+Object.assign(ACT, { acctO() { if (S.edit) endEdit(); sheet({k:'acct'}); }, rulesO() { sheet({k:'rules'}); }, rulesC() { copyT(RULES).then(ok => toast(ok ? '복사했어요' : '길게 눌러 골라서\n복사해 주세요')); }, acAgain() { toast('다시 맞추고 있어요'); fbTry(); if (AC.fb) { AC.at = 0; acListen(); acPushSoon(0); picMiss(); } }, acOutQ() { sheet({k:'acout'}); }, acOut() { acOut(); } });
 const copyT = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (_) { return false; } };
 
 /* ----- 목록 ----- 첫 줄에 저장이 어긋난 까닭, 노트가 없으면 그 까닭 */
