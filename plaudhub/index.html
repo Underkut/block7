@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1229-1 -->
+<!-- PLAUDHUB v. 26-1229-2 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -231,6 +231,18 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 .pbody h3{font-size:13px;color:var(--sub);font-weight:600;margin:16px 0 4px}
 .pfoot{padding:10px 16px 14px;display:flex;justify-content:flex-end;flex:none}
 .opt{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.kwrow{flex-wrap:nowrap!important;gap:8px!important;font-size:13px}
+.kwrow .chip,.kwrow select.field,.kwrow .kwmv{height:38px;min-height:38px;font-size:13px;white-space:nowrap}
+.kwrow .chip{flex:none}
+.kwrow select.field{flex:1;min-width:0;margin:0}
+.kwrow .kwmv{margin:0;padding:0 10px}
+@media (max-width:640px){.kwrow{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"chip mv" "tpl mdl"}
+.kwrow .chip{grid-area:chip;justify-self:start}.kwrow .msg{display:none}.kwrow select[data-kwtpl]{grid-area:tpl}.kwrow select[data-kwmdl]{grid-area:mdl}.kwrow .kwmv{grid-area:mv;justify-self:end}}
+.rec .chk{cursor:pointer;position:relative}
+.rec .chk::before{content:'';position:absolute;inset:-11px}
+.rec.tsel .chk{border-color:var(--ac);background:var(--ac)}
+.rec.tsel .chk::after{content:'';width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.rec.done .chk{opacity:1}
 .opt:last-child{border-bottom:0}
 .opt .r{width:18px;height:18px;border-radius:50%;border:1.6px solid var(--dim);flex:none}
 .opt.sel .r{border:5px solid var(--ac)}
@@ -247,7 +259,7 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1229-1";
+const APP_VERSION = "v. 26-1229-2";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
 const HELPER_LATEST = 'h. 26-1221-1';
 const PROJECT = 'block7-8f24e';
@@ -1488,7 +1500,7 @@ const FB_CFG = { apiKey: 'AIzaSyDeMIzExHqyeqHQrqpPbcOJqYO9a7qmrkE', authDomain: 
   storageBucket: 'block7-8f24e.firebasestorage.app', messagingSenderId: '517626689480', appId: '1:517626689480:web:92ea52eeebc24277ef72fd' };
 const FB_JS = ['app', 'auth', 'firestore'].map(n => 'https://www.gstatic.com/firebasejs/10.12.2/firebase-' + n + '-compat.js');
 const FB = { app: null, auth: null, db: null, user: null, ready: false, err: '', busy: false, unsubs: [] };
-const S = { settings: null, recs: {}, jobs: {}, macs: {}, cmds: {}, pane: null, here: null, hereErr: '', pairBusy: false, tab: 'new', tagF: '', sel: new Set(), open: new Set(), macsFold: false, seenPrev: 0, newVer: '', use: null, useMonth: '' };
+const S = { settings: null, recs: {}, jobs: {}, macs: {}, cmds: {}, pane: null, here: null, hereErr: '', pairBusy: false, tab: 'new', tagF: '', sel: new Set(), tsel: new Set(), open: new Set(), macsFold: false, seenPrev: 0, newVer: '', use: null, useMonth: '' };
 // 이 기기에 기억하는 화면 취향(P3c): 마지막 탭 · 펼친 Mac 카드 · 지난번 연 때(새 녹음 파란 점)
 const UI_LS = 'plaudhub_ui_v1';
 (function () { try { const o = JSON.parse(localStorage.getItem(UI_LS) || '{}'); if (TABS.some(t => t[0] === o.tab)) S.tab = o.tab; if (Array.isArray(o.open)) S.open = new Set(o.open); S.macsFold = o.mf === true; S.seenPrev = +o.seen || 0;
@@ -1821,6 +1833,19 @@ async function drMeet(id) {
   } catch (e) { toast(/permission/.test(String(e.code || e.message)) ? '회의록 저장 칸이 아직 잠겨 있습니다\n회의록 앱(block7.my/meet)의 안내대로 규칙을 한 번 붙여 주세요' : '회의록으로 보내지 못했습니다\n' + (e.message || '')); }
   S.apBusy = false; renderPane();
 }
+// [노트앱으로 보내기] — 모든 초안을 노트앱(sweeter.my/note) 받는 칸에. 다시 보내면 같은 칸 교체
+async function drNote(id) {
+  if (DEMO) return toast('미리보기에서는 보내지 않습니다');
+  const D = DRAFT[id]; if (!D || S.apBusy) return;
+  const r = S.recs[id] || {}, j = JSON.stringify({ schema_version: 1, source: 'plaudhub', rec_id: id, title: r.rest || r.title || '', md: D.md });
+  if (j.length > 400000) return toast('노트앱으로 보내지 못했습니다\n초안이 너무 깁니다');
+  S.apBusy = true; renderPane();
+  try {
+    await FB.db.collection('notein').doc(FB.user.uid).collection('in').doc(id).set({ v: 'hb-note.v1', j, at: firebase.firestore.FieldValue.serverTimestamp() });
+    toast('노트앱에 보냈습니다\n노트앱을 열면 새 노트로 보입니다');
+  } catch (e) { toast(/permission/.test(String(e.code || e.message)) ? '노트앱 저장 칸이 아직 잠겨 있습니다\n규칙을 한 번 붙여 주세요' : '노트앱으로 보내지 못했습니다\n' + (e.message || '')); }
+  S.apBusy = false; renderPane();
+}
 // 지침 — 계정에는 잠가서. 기본 '심방' = cfg/guide(없으면 ChatGPT 운영 지침 v2.2) · 더한 지침 = cfg/g_…(1128 ①, 이름 · 연결 키워드는 설정 gd)
 function guideList() { openPane({ kind: 'guides' }); }
 async function guideOpen(id) {
@@ -1949,6 +1974,7 @@ function render() {
   const lst = Object.values(S.macs).filter(d => Number.isFinite(d.listed) && d.listed > 0).sort((a, b) => b.listed - a.listed)[0];
   h += '<h2>녹음 <small>' + settings().days + '일' + (lst ? ' · 목록 읽은 때 ' + esc(agoLabel(lst.listed, t)) + ' · ' + esc(lst.id) : '') + '</small></h2>';
   selPrune(rows);
+  if (S.tsel.size) h += '<div class="bar selbar"><span class="grow">' + S.tsel.size + '개 선택</span><button class="btn sm bd" data-act="tagpane2">태그 붙이기</button><button class="btn sm bn" data-act="tselclear">선택 해제</button></div>';
   if (S.sel.size) h += '<div class="bar selbar"><span class="grow">' + S.sel.size + '개 체크</span><button class="btn sm bt" data-act="commit" data-d="0" title="전사만 합니다">전사까지</button><button class="btn sm bd" data-act="commit" data-d="1" title="전사 뒤 AI 초안까지 만듭니다">초안까지</button><button class="btn sm bn" data-act="skipsel" title="이 녹음들은 하지 않습니다 — 새 녹음에서 빠지고 전체에만 남습니다">작업안함</button></div>';
   const wait = rows.filter(r => r.picked && !r.job || r.picked && r.job === 'fail');
   if (wait.length) h += '<div class="bar"><span class="grow">고른 ' + wait.length + '개 기다림 · 어림 ' + durLabel(wait.reduce((a, r) => a + r.est, 0) * 60) + '</span><button class="btn sm" data-act="kickall">모두 지금 시작</button></div>';
@@ -2014,7 +2040,7 @@ function selMany(ids, on) { for (const id of ids) on ? S.sel.add(id) : S.sel.del
 // (1228-P) 태그 저장 — 화면에 먼저 반영 · rec 문서의 tg 한 칸만 update · 못 쓰면 화면을 되돌리고 토스트
 async function tgSet(id, list, after) {
   const r = S.recs[id]; if (!r) return; const prev = tagClean(r.tg); list = tagClean(list);
-  const paint = () => { render(); if (S.pane && S.pane.kind === 'tags') renderPane(); };
+  const paint = () => { render(); if (S.pane && (S.pane.kind === 'tags' || S.pane.kind === 'tagsel')) renderPane(); };
   r.tg = list; paint(); if (after) after();
   if (DEMO) return;
   try { await base().collection('rec').doc(id).update({ tg: list }); }
@@ -2136,8 +2162,8 @@ function recHtml(r) {
   if (!/data-act="more"/.test(right)) right += ib('more', r.id);   // (1228-P) 태그는 어느 녹음에나 — ⋯ 는 모든 줄에
   const tgs = r.tg && r.tg.length ? '<div class="tgs">' + r.tg.map(t => '<button class="tg' + (S.tagF && tagHas(r, S.tagF) && tagName(S.tagF).toLowerCase() === t.toLowerCase() ? ' on' : '') + '" data-act="tagf" data-t="' + esc(t) + '" title="이 태그로 거르기">' + esc(t) + '</button>').join('') + '</div>' : '';
   // 끝난 것(드라이브에 없음 포함)은 왼쪽 동그라미가 빈 채 · 눌러도 고름이 안 바뀜(HB 11/24)
-  return '<div class="rec' + (r.picked && !fin ? ' pick' : '') + (r.full ? ' full' : '') + (S.sel.has(r.id) ? ' sel' : '') + (fin ? ' done' : '') + (fin || r.job === 'work' ? ' wr' : '') + '"' + (fin ? '' : ' data-act="pick" data-st="' + r.st + '"') + ' data-id="' + esc(r.id) + '">'
-    + '<span class="nw' + (isNew ? '' : ' off') + '"' + (isNew ? ' title="새로 들어온 녹음"' : '') + '></span><span class="chk"></span><span class="tm">' + esc(r.tm) + '</span>'
+  return '<div class="rec' + (r.picked && !fin ? ' pick' : '') + (r.full ? ' full' : '') + (S.sel.has(r.id) ? ' sel' : '') + (S.tsel.has(r.id) ? ' tsel' : '') + (fin ? ' done' : '') + (fin || r.job === 'work' ? ' wr' : '') + '"' + (fin ? '' : ' data-act="pick" data-st="' + r.st + '"') + ' data-id="' + esc(r.id) + '">'
+    + '<span class="nw' + (isNew ? '' : ' off') + '"' + (isNew ? ' title="새로 들어온 녹음"' : '') + '></span><span class="chk" data-act="tsel" data-id="' + esc(r.id) + '" title="태그 붙일 녹음 고르기"></span><span class="tm">' + esc(r.tm) + '</span>'
     + '<div class="body"><div class="ttl' + (r.rest ? '' : ' none') + '">' + esc(r.rest || '제목 없음') + '</div>' + (sub ? '<div class="meta' + (r.job === 'fail' || r.gone ? ' bad' : '') + '">' + sub + '</div>' : '') + tgs + '</div>'
     + '<div class="right">' + right + '</div></div>';
 }
@@ -2239,8 +2265,14 @@ function renderPane() {
       body += '<h3>고칠 점</h3><div class="msg">적은 것만 고쳐 다시 만듭니다. 비워 두고 누르면 처음부터 다시 만듭니다.</div><textarea class="field ta" id="dr-fb" maxlength="' + FB_MAX + '" placeholder="예: 우선순위는 이번주로 · 할 일 두 번째는 빼 주세요">' + esc(P.fb || '') + '</textarea>';
       foot = '<button class="btn ghost" data-act="drre" data-id="' + esc(P.id) + '">다시 만들기</button>'
         + (D && dr === 'ok' && D.kind !== 'plain' ? '<button class="btn" data-act="drok" data-id="' + esc(P.id) + '"' + (S.apBusy ? ' disabled' : '') + '>' + (S.apBusy ? '넣는 중…' : '승인 — 대기함에 넣기') + '</button>' : '')
-        + (D && (dr === 'ok' || dr === 'sent') && D.kind === 'plain' ? '<button class="btn' + (dr === 'sent' ? ' ghost' : '') + '" data-act="drmeet" data-id="' + esc(P.id) + '"' + (S.apBusy ? ' disabled' : '') + '>' + (S.apBusy ? '보내는 중…' : dr === 'sent' ? '회의록으로 다시 보내기' : '회의록으로 보내기') + '</button>' : '');
+        + (D && (dr === 'ok' || dr === 'sent') ? '<button class="btn ghost" data-act="drmeet" data-id="' + esc(P.id) + '"' + (S.apBusy ? ' disabled' : '') + '>회의록으로 보내기</button>' : '')
+        + (D && (dr === 'ok' || dr === 'sent') ? '<button class="btn ghost" data-act="drnote" data-id="' + esc(P.id) + '"' + (S.apBusy ? ' disabled' : '') + '>노트앱으로 보내기</button>' : '');
     }
+  } else if (P.kind === 'tagsel') {
+    const ids = [...S.tsel], used = tagsAll(Object.values(S.recs));
+    title = '태그 붙이기 (' + ids.length + '개)';
+    body = (used.length ? '<h3>이미 쓴 태그 — 누르면 선택한 녹음에 붙입니다</h3><div class="tgrow">' + used.map(t => '<button class="tgc" data-act="tagadd2" data-t="' + esc(t.n) + '">' + esc(t.n) + '</button>').join('') + '</div>' : '')
+      + '<h3>새 태그</h3><div class="tgadd"><input class="field" id="tg-in2" maxlength="' + TAG_LEN + '" placeholder="이름 (' + TAG_LEN + '자까지)" autocomplete="off"><button class="btn ghost" data-act="tagnew2">붙이기</button></div>';
   } else if (P.kind === 'guides') {   // (1128 ①) 지침 목록 — 기본(심방) + 더한 지침, 키워드에 따라 고름
     const L = gdAll(S.settings), ex = L.length - 1;
     title = 'AI 초안 지침';
@@ -2564,6 +2596,12 @@ document.addEventListener('click', e => {
     case 'view': return viewTxt(d.id);
     case 'more': return openPane({ kind: 'more', id: d.id });
     case 'tagpane': return openPane({ kind: 'tags', id: d.id });
+    case 'tsel': if (S.tsel.has(d.id)) S.tsel.delete(d.id); else S.tsel.add(d.id); return render();
+    case 'tselclear': S.tsel.clear(); return render();
+    case 'tagpane2': return openPane({ kind: 'tagsel' });
+    case 'tagadd2': case 'tagnew2': { const name = d.act === 'tagnew2' ? ($('#tg-in2') || {}).value : d.t; if (!tagName(name)) return toast('태그 이름을 적어 주세요');
+      let n = 0; for (const id of [...S.tsel]) { const r = S.recs[id]; if (!r || tagHas(r, name)) continue; const x = tagAdd(r.tg, name); if (!x.err) { tgSet(id, x.list); n++; } }
+      toast(n ? "'" + tagName(name) + "' 태그를 " + n + '개 녹음에 붙였습니다' : '이미 다 붙어 있거나 더 붙일 수 없습니다'); return renderPane(); }
     case 'tagf': S.tagF = tagName(S.tagF).toLowerCase() === tagName(d.t).toLowerCase() ? '' : tagName(d.t); render(); return;   // 같은 칩을 다시 누르면 풀림
     case 'tagadd': case 'tagnew': { const r = S.recs[d.id]; if (!r) return;
       const name = d.act === 'tagnew' ? ($('#tg-in') || {}).value : d.t, x = tagAdd(r.tg, name);
@@ -2595,6 +2633,7 @@ document.addEventListener('click', e => {
     case 'drre': return drMake(d.id, true);
     case 'drok': return drApprove(d.id);
     case 'drmeet': return drMeet(d.id);
+    case 'drnote': return drNote(d.id);
     case 'guidepane': return guideList();
     case 'gdedit': return guideOpen(d.id);
     case 'gdtpl': return guideTplAdd(d.tk);
