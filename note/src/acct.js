@@ -269,8 +269,8 @@ async function histClean(id, ep) {
   histGuard(id, ep);
   const stamp = ep + '/' + id, now = Date.now();
   if (now - (histChecked.get(stamp) || 0) < 86400000) return;
-  histChecked.set(stamp, now);
   const rows = await histList(id), keys = NC.histDrops(rows, now);
+  histChecked.set(stamp, now);
   histGuard(id, ep);
   if (!keys.length) return;
   const root = dataRef(), refs = keys.map(key => histRef(root, key));

@@ -106,14 +106,17 @@ async function hvRestore() {
     if (hvAlive()) closeSheet(); render();
     toast(`${x.name ? '‘' + x.name + '’' + hvRo(x.name) : hvWhen(x) + ' 모습으로'} 되돌렸어요\n지금 모습은 버전 기록에 남았어요`, ['되돌리기', () => hvUndo(backup)]);
   } catch (e) {
-    h.busy = false; if (HV === h) hvFoot();
+    h.busy = false; if (e && e.code === 'note/changed') h.confirm = false; if (HV === h) hvFoot();
     toast(hvFail(e, '되돌리지'));
     if (e && e.code === 'note/changed' && HV === h) hvLoad();
   }
 }
+let hvUndoing = false;
 async function hvUndo(backup) {
-  try { await histRestore(backup); render(); toast('되돌리기 전으로 돌아왔어요'); }
+  if (hvUndoing) return; hvUndoing = true;
+  try { await histRestore(backup); render(); toast('원래 모습으로 돌아왔어요'); }
   catch (e) { toast(hvFail(e, '되돌리지')); }
+  hvUndoing = false;
 }
 Object.assign(ACT, {
   hvNameO() { if (!HV) return; HV.nameOpen = true; HV.draft = ''; hvPaintName(); },

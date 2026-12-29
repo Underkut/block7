@@ -206,7 +206,7 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
     const r1 = T.hvRestore(), r2 = T.hvRestore(); await r1; await r2;
     ok('복원 성공: 창 닫고 다시 그리고 [되돌리기] 토스트, 중복 누름은 한 번', calls.join() === 'close,render' && shown.length === 1 && /첫 안/.test(shown[0][0]) && shown[0][1] && shown[0][1][0] === '되돌리기');
     let got = null; restoreImpl = async y => { got = y; return {}; }; await shown[0][1][1](); await 0;
-    ok('토스트 되돌리기 = 복원 전 백업으로 다시 복원', got && got.why === 'restore' && /^b-/.test(got.key) && calls.slice(-1)[0] === 'render' && /되돌리기 전/.test(shown.slice(-1)[0][0]));
+    ok('토스트 되돌리기 = 복원 전 백업으로 다시 복원', got && got.why === 'restore' && /^b-/.test(got.key) && calls.slice(-1)[0] === 'render' && /원래 모습으로 돌아왔어요/.test(shown.slice(-1)[0][0]));
     calls.length = 0; shown.length = 0; loaded = [x]; restoreImpl = async () => { throw {code:'note/changed'}; };
     T.setHV({id:'a', l:[x], sel:0, confirm:true, busy:false, failed:false, t:0, draft:''}); await T.hvRestore(); await 0; await 0;
     ok('note/changed: 닫지 않고 알리고 목록 새로 읽기', !calls.length && /새로 읽을게요/.test(shown[0][0]) && T.getHV().t === 1 && T.getHV().busy === false);
