@@ -214,5 +214,15 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
     ok('통신 실패: 지금 글은 그대로라고 알리고 다시 누를 수 있음', !calls.length && /그대로/.test(shown[0][0]) && T.getHV().busy === false && T.getHV().confirm === true);
   }
 
+/* 챕터 묶음 옮기기(chap.js): 놓을 자리와, 옮기는 동안 다른 기기가 고친 글 */
+{
+  const src = rd('note/src/chap.js'), pick = k => src.match(new RegExp('^const ' + k + ' = .*$', 'm'))[0], H = (i, h, t) => ({...L(i, t || i), h});
+  const F = new Function('heads', 'chEnd', pick('chBlk') + pick('chGaps') + 'return {chBlk, chGaps};')(ls => ls.map((l, i) => ({l, i, d:l.h})).filter(x => x.l.h), (hs, k, n) => { for (let j = k + 1; j < hs.length; j++) if (hs[j].d <= hs[k].d) return hs[j].i; return n; });
+  const ls = [L('p', '머리'), H('a', 1), H('a1', 2), L('x', '글'), H('a2', 2), H('b', 1), H('b1', 2), L('y', '끝')], at = id => F.chGaps(ls, id).join();
+  ok('제목 1 은 제목 1 사이에만', at('b') === '1,5,8', at('b')); ok('제목 2 는 다른 제목 1 안으로도, 첫 제목 1 앞은 ✗', at('a2') === '2,4,5,6,8', at('a2'));
+  const o = ls.slice(), b = F.chBlk(ls, 'a'), mv = o.splice(b.a, b.z - b.a); o.push(...mv); const y = J(ls); y[3].t += ' 고침'; y[3].m += P.repeat(3); y.splice(7, 0, L('n', '새 줄'));
+  for (const [t, r] of [['내가 옮김', NC.mergeLines(ls, o, y)], ['남이 옮김', NC.mergeLines(ls, y, o)]]) ok('옮긴 차례와 고친 글이 함께: ' + t, T(r).join('|') === '머리|b|b1|새 줄|끝|a|a1|글 고침|a2', T(r));
+}
+
 console.log(`\n결과: 통과 ${n - bad} · 실패 ${bad}`); process.exit(bad ? 1 : 0);
 })();
