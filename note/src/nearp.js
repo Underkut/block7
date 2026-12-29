@@ -84,7 +84,7 @@ function nrRoom() {
   };
   tpX = () => { if (nrk) { nrFold(); return; } const e = $('tpop'); if (tpk && e && !e.hidden) fadeOff(e, [{opacity:1}, {opacity:0, transform:'translateY(-6px) scale(.985)'}], 190); g(); tpF = ''; nrSt(); }; }
 /* 한 걸음: 들어갈 때 앞 칸을 적어 두고, 닫으면 그리로 돌아간다 */
-function tpGo(k) { const p = tpk; if (!p || p === k) tpF = p === k ? tpF : ''; else tpF = p === 'm' ? 'm' : tpF; if (!S.edit) startEdit(); tpDraw(k); sync(); }
+function tpGo(k) { const p = tpk; if (!p || p === k) tpF = p === k ? tpF : ''; else tpF = p === 'm' ? 'm' : tpF; if (!S.edit) startEdit(); olShut(); tpDraw(k); sync(); }   // 펼친 도구가 목차의 머리를 가리지 않게 목차는 들어간다
 function tpB() { if (!tpk) return; if (tpF && tpF !== tpk) { const k = tpF; tpF = ''; tpDraw(k, -1); sync(); } else tpX(); }
 { const f = sync; sync = () => { f(); nrSync(); }; }
 function nrSync() {
