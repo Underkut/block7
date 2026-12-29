@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1229-3 -->
+<!-- PLAUDHUB v. 26-1230-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -271,7 +271,7 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1229-3";
+const APP_VERSION = "v. 26-1230-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
 const HELPER_LATEST = 'h. 26-1221-1';
 const PROJECT = 'block7-8f24e';
@@ -2179,13 +2179,20 @@ function sendStatus(k, state, kind, text) {
 async function doSend(k) {
   if (!target[k] || DEMO || !FB.user || FB.user.uid !== S.uid ||
       !['idle','error'].includes(S.send[k])) return;
+  const {uid, id} = S;
+  const db = FB.db;
+  const sameAccount = () => FB.auth?.currentUser?.uid === uid && FB.user?.uid === uid;
+  if (!db || !sameAccount()) {
+    sendStatus(k, 'error', 'err', '로그인 상태가 바뀌었어요. 계정을 확인하고 다시 보내 주세요.');
+    return;
+  }
   if (app.activeElement?.matches('.fx')) app.activeElement.blur();
   endEdit();
   const packet = kakaoPacket(k, S.id, S.data);
   if (!packet.ok) { sendStatus(k, 'error', 'err', packet.err); return; }
-  const {uid, id} = S, title = S.data.title.trim(), date = kakaoDate(S.data.date)?.md || '';
-  const current = () => S.id === id && FB.user?.uid === uid;
-  const ref = FB.db.collection(target[k].collection).doc(uid).collection('in').doc(id);
+  const title = S.data.title.trim(), date = kakaoDate(S.data.date)?.md || '';
+  const current = () => S.id === id && sameAccount();
+  const ref = db.collection(target[k].collection).doc(uid).collection('in').doc(id);
   S.send[k] = 'sending'; S.msg = null; renderSendbar();
   try {
     await ref.set({v:packet.v, j:packet.j, at:firebase.firestore.FieldValue.serverTimestamp()});
@@ -2194,26 +2201,26 @@ async function doSend(k) {
       ? '받는함이 잠겨 있어요. 앱의 보안 규칙을 확인해 주세요.' : '보내지 못했어요. 연결을 확인하고 다시 눌러 주세요.');
     return;
   }
-  if (FB.user?.uid !== uid) return;
+  if (!sameAccount()) return;
   if (k === 'meet') { latestMeet = {id, title, date}; render(); }
   if (current()) sendStatus(k, 'done', 'ok', SEND[k].name + '에 보냈어요 · ' + nowStr());
   toast(SEND[k].name + '에 보냈어요\n' + (k === 'meet' ? '회의록 목록 맨 위에서 받아 주세요' : '노트앱을 열면 새 노트로 보여요'), {run:async () => {
-    if (FB.user?.uid !== uid) return;
+    if (!sameAccount()) return;
     if (current()) { S.send[k] = 'undoing'; renderSendbar(); }
     try {
-      const removed = await FB.db.runTransaction(async tx => {
+      const removed = await db.runTransaction(async tx => {
         const doc = await tx.get(ref);
-        if (FB.user?.uid !== uid || !doc.exists || doc.data().j !== packet.j) return false;
+        if (!sameAccount() || !doc.exists || doc.data().j !== packet.j) return false;
         tx.delete(ref);
         return true;
       });
-      if (FB.user?.uid !== uid) return;
+      if (!sameAccount()) return;
       if (removed && latestMeet?.id === id && k === 'meet') { latestMeet = null; render(); }
       const message = removed ? '보내기를 되돌렸어요' : '받는함에서 이미 처리했어요';
       if (current()) sendStatus(k, removed ? 'idle' : 'done', 'ok', message);
       toast(message);
     } catch (_) {
-      if (FB.user?.uid !== uid) return;
+      if (!sameAccount()) return;
       if (current()) sendStatus(k, 'done', 'err', '되돌리지 못했어요. 받는 앱에서 확인해 주세요.');
       toast('되돌리지 못했어요\n받는 앱에서 확인해 주세요');
     }
@@ -2692,11 +2699,13 @@ async function drMeet(id) {
 async function drNote(id) {
   if (DEMO) return toast('미리보기에서는 보내지 않습니다');
   const D = DRAFT[id]; if (!D || S.apBusy) return;
+  const uid = FB.user?.uid;
+  if (!uid || !FB.db || FB.auth?.currentUser?.uid !== uid) return toast('로그인 상태가 바뀌었어요\n계정을 확인하고 다시 보내 주세요.');
   const r = S.recs[id] || {}, j = JSON.stringify({ schema_version: 1, source: 'plaudhub', rec_id: id, title: r.rest || r.title || '', md: D.md });
   if (new Blob([j]).size > 400000) return toast('노트앱으로 보내지 못했습니다\n초안이 너무 깁니다');
   S.apBusy = true; renderPane();
   try {
-    await FB.db.collection('notein').doc(FB.user.uid).collection('in').doc(String(id).replace(/[^A-Za-z0-9_]/g, '_').slice(0, 64)).set({ v: 'hb-note.v1', j, at: firebase.firestore.FieldValue.serverTimestamp() });
+    await FB.db.collection('notein').doc(uid).collection('in').doc(String(id).replace(/[^A-Za-z0-9_]/g, '_').slice(0, 64)).set({ v: 'hb-note.v1', j, at: firebase.firestore.FieldValue.serverTimestamp() });
     toast('노트앱에 보냈습니다\n노트앱을 열면 새 노트로 보입니다');
   } catch (e) { toast(/permission/.test(String(e.code || e.message)) ? '노트앱 저장 칸이 아직 잠겨 있습니다\n규칙을 한 번 붙여 주세요' : '노트앱으로 보내지 못했습니다\n' + (e.message || '')); }
   S.apBusy = false; renderPane();

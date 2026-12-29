@@ -3,11 +3,43 @@ import { initializeTestEnvironment, assertSucceeds, assertFails } from '@firebas
 import firebase from 'firebase/compat/app';
 import 'firebase/compat/firestore';
 import fs from 'fs';
+import vm from 'node:vm';
+import { randomUUID } from 'node:crypto';
 const env = await initializeTestEnvironment({ projectId: 'demo-meet', firestore: { rules: fs.readFileSync(new URL('./meet.rules', import.meta.url), 'utf8'), host: '127.0.0.1', port: 8089 } });
 const hb = env.authenticatedContext('hb', { email: 'hb@example.com' }).firestore(), out = env.authenticatedContext('uzz', { email: 'zz@example.com' }).firestore(), anon = env.unauthenticatedContext().firestore();
 let n = 0, bad = 0; const t = async (name, p, ok) => { n++; try { await (ok ? assertSucceeds(p) : assertFails(p)); console.log('  ✓', name); } catch (e) { bad++; console.log('  ✗', name, e.message); } };
 const ST = firebase.firestore.FieldValue.serverTimestamp(), M = 'meet/hb/m/';
 const doc = (rev, o = {}) => ({ v: 1, rev, d: '2030-01-02', del: false, j: '{"id":"m1"}', at: ST, by: 'hb', dev: 'd1', ...o }), his = (o = {}) => ({ m: 'm1', rev: 1, j: '{}', at: ST, by: 'hb', dev: 'd1', ...o }), inb = (o = {}) => ({ v: 'hb-meet.v1', j: '{}', at: ST, ...o });
+
+// 같은 계정에서 보낸 실제 카톡 정리본을 회의록과 노트앱이 각각 받는지 본다.
+const plaud = fs.readFileSync(new URL('../../plaudhub/index.html', import.meta.url), 'utf8');
+const core = /<script id="plaudhub-core">([\s\S]*?)<\/script>/.exec(plaud)[1];
+const { kakaoDraft, kakaoPacket } = vm.runInNewContext(core + '\nPH;', { TextEncoder });
+const captureId = 'kakao_' + randomUUID().replace(/-/g, '');
+const capture = kakaoDraft({ title: '봄 소풍', raw: [{ who: '가온', text: '공원에서 만나요' }] });
+const packet = (target, draft) => {
+  const { ok, v, j } = kakaoPacket(target, captureId, draft);
+  if (!ok) throw new Error('카톡 정리본을 만들지 못했습니다');
+  return { v, j, at: ST };
+};
+const noteBox = 'notein/hb/in', notePath = noteBox + '/' + captureId;
+const noteDraft = packet('note', capture);
+await t('카톡 캡처: 같은 UID로 회의록에 쓰기', hb.doc('meet/hb/in/' + captureId).set(packet('meet', capture)), true);
+await t('카톡 캡처: notein에 처음 쓰기', hb.doc(notePath).set(noteDraft), true);
+await t('같은 ID로 다시 보내기', hb.doc(notePath).set(packet('note', { ...capture, title: '봄 소풍 준비' })), true);
+await t('노트앱의 본인 받는함 목록 읽기', hb.collection(noteBox).get(), true);
+await t('다른 계정의 받는함에 쓰기 ✗', out.doc(notePath).set(noteDraft), false);
+await t('다른 계정이 목록 읽기 ✗', out.collection(noteBox).get(), false);
+await t('다른 계정이 초안 지우기 ✗', out.doc(notePath).delete(), false);
+await t('로그인 없이 초안 쓰기 ✗', anon.doc(notePath).set(noteDraft), false);
+await t('노트 초안에 회의록 형식 쓰기 ✗', hb.doc(notePath).set(packet('meet', capture)), false);
+await t('노트 초안에 별도 칸 추가 ✗', hb.doc(notePath).set({ ...noteDraft, extra: true }), false);
+await t('노트 초안에 기기 시각 쓰기 ✗', hb.doc(notePath).set({ ...noteDraft, at: new Date(0) }), false);
+await t('노트 초안 ID 최소 1자', hb.collection(noteBox).doc('a').set(noteDraft), true);
+await t('노트 초안 ID 128자와 글 900000자', hb.collection(noteBox).doc('a'.repeat(128)).set({ ...noteDraft, j: 'a'.repeat(900000) }), true);
+await t('노트 초안 ID 129자 ✗', hb.collection(noteBox).doc('a'.repeat(129)).set(noteDraft), false);
+await t('노트 초안 글 900001자 ✗', hb.doc(notePath).set({ ...noteDraft, j: 'a'.repeat(900001) }), false);
+await t('받은 초안을 본인이 지우기', hb.doc(notePath).delete(), true);
 
 await t('처음 쓰는 회의는 판 1', hb.doc(M + 'm1').set(doc(1)), true);
 await t('판을 건너뛴 새 회의 ✗', hb.doc(M + 'm9').set(doc(3)), false);

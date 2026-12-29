@@ -1,10 +1,11 @@
 # 회의록(meet) — 보안 규칙 (HB)
 
-회의록 자료는 HB 파이어베이스(block7-8f24e)의 네 곳에만 있다.
+이 규칙은 HB 파이어베이스(block7-8f24e)의 회의록과 노트앱 받는함에 적용된다.
 - `meet/{HB uid}`: 세 칸 `m`(회의 한 건씩) · `h`(고치기 앞의 모습, 더하기만 됨) · `in`(PlaudHub 가 보낸 초안), 그리고 `u/seen`(이 계정이 본 안내 · 댓글 — 회의 글 없음). 본인만 읽고 쓴다.
 - `meetShare/{코드}`: 공유 링크 한 장씩(골라 담은 복사본). 코드를 아는 사람은 열려 있고 기간이 남은 동안 **그 한 장만** 읽는다. 목록은 만든 사람만. 끄거나 기간이 지나면 규칙이 읽기를 막는다.
 - `meetTeam/{HB uid}/s/{번호}`: 교역자 공유 한 장씩(골라 담은 복사본). **받는 분으로 고른 계정(`to`)이면서 지금 로테이션 명단(`rota/{HB uid}` 의 `team`)에 있고 이메일이 확인된 분**만 읽는다. 끈 공유는 `to` 가 비어 있어야 저장되므로 끄는 순간 아무도 못 읽는다. 그 아래 `r` 에 댓글(자기 이름으로만 더하고 자기 것만 지움)과 맡은 일 끝냄(`td` 에 적힌 맡은 분만). 고칠 내용 제안과 그 답(1225)도 댓글 칸에 실리므로 **새로 붙일 글이 없다**.
 - `meetFrom/{번호}`: 교역자 공유를 보낸 분의 이름만. 받은 적이 있는 분은 공유가 끝난 뒤에도 이름만 읽는다(회의 이름 · 내용은 없다).
+- `notein/{HB uid}/in/{번호}`: PlaudHub 에서 노트앱으로 보낸 초안. 같은 계정만 보내기·다시 보내기·받기·지우기가 된다.
 
 '내 앱으로 보내기'의 쪽지함과 보낸 기록은 기도노트 칸(`pray/{uid}/c`)에 있어 여기에 더할 것이 없다.
 
@@ -111,6 +112,15 @@ BLOCK7 · Sweeter · 기도노트 · 셀 inside · 교역자 로테이션 · 심
       allow get: if request.auth != null && (resource == null || resource.data.owner == request.auth.uid || (request.auth.token.email_verified == true && request.auth.token.email in resource.data.get('to', [])));
       allow create, update: if request.auth != null && id.matches('^[A-Za-z0-9]{22}$') && request.resource.data.owner == request.auth.uid && (resource == null || resource.data.owner == request.auth.uid)
         && request.resource.data.keys().hasOnly(['v', 'owner', 'nm', 'to', 'at']) && request.resource.data.nm is string && request.resource.data.nm.size() <= 40 && request.resource.data.to is list && request.resource.data.to.size() <= 300;
+    }
+    // PlaudHub 가 노트앱으로 보낸 초안
+    match /notein/{uid}/in/{id} {
+      function own() { return request.auth != null && request.auth.uid == uid; }
+      function d() { return request.resource.data; }
+      allow read, delete: if own();
+      allow create, update: if own() && id.matches('^[A-Za-z0-9_]{1,128}$')
+        && d().keys().hasOnly(['v', 'j', 'at']) && d().v == 'hb-note.v1'
+        && d().j is string && d().j.size() <= 900000 && d().at == request.time;
     }
     // ── 회의록 — 여기까지 ──
 ```

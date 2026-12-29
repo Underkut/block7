@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1225-1 -->
+<!-- MEET v. 26-1230-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1377,7 +1377,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1225-1";
+const APP_VERSION = "v. 26-1230-1";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -5015,6 +5015,15 @@ const RULES = `    // ── 회의록(meet) — 여기서부터 ──
       allow get: if request.auth != null && (resource == null || resource.data.owner == request.auth.uid || (request.auth.token.email_verified == true && request.auth.token.email in resource.data.get('to', [])));
       allow create, update: if request.auth != null && id.matches('^[A-Za-z0-9]{22}$') && request.resource.data.owner == request.auth.uid && (resource == null || resource.data.owner == request.auth.uid)
         && request.resource.data.keys().hasOnly(['v', 'owner', 'nm', 'to', 'at']) && request.resource.data.nm is string && request.resource.data.nm.size() <= 40 && request.resource.data.to is list && request.resource.data.to.size() <= 300;
+    }
+    // PlaudHub 가 노트앱으로 보낸 초안
+    match /notein/{uid}/in/{id} {
+      function own() { return request.auth != null && request.auth.uid == uid; }
+      function d() { return request.resource.data; }
+      allow read, delete: if own();
+      allow create, update: if own() && id.matches('^[A-Za-z0-9_]{1,128}$')
+        && d().keys().hasOnly(['v', 'j', 'at']) && d().v == 'hb-note.v1'
+        && d().j is string && d().j.size() <= 900000 && d().at == request.time;
     }
     // ── 회의록 — 여기까지 ──`;
 Object.assign(ACT, {
