@@ -1063,7 +1063,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㊹ 묶음: 꼴 · 제목(날짜 뗌) · 한국 시각 · 길이 · 글 그대로', [k.ok, k.v, o.schema_version, o.source.title, /^2030-01-02T10:00/.test(o.source.recorded_at), o.source.duration_ms, o.source.source_id === id, o.draft_markdown], [true, 'hb-meet.v1', 'hb-meet.v1', '봄 소풍 회의', true, 1800000, true, '# 요약\n내용']);
   sc.eq('㊹ 빈 글 · 너무 긴 글은 안 보냄 · 제목이 없어도 됨', [A.meetPacket(id, {}, '  ').ok, A.meetPacket(id, {}, '가'.repeat(400000)).ok, JSON.parse(A.meetPacket(id, {}, 'x').j).source.title], [false, false, '제목 없는 회의']);
   const f = ix.slice(ix.indexOf('async function drMeet'), ix.indexOf('// 지침 — 계정에는 잠가서. 기본'));
-  sc.eq('㊹ 배선: 비심방 초안에만 단추 · 회의록 받는 칸에만 글 · 일감 칸에는 상태만 · 심방 알림 안 보냄', [/D\.kind === 'plain' \? '<button class="btn' \+/.test(ix), /collection\('meet'\)\.doc\(FB\.user\.uid\)\.collection\('in'\)\.doc\(id\)\.set\(\{ v: k\.v, j: k\.j, at:/.test(f), /jobAt\(\{ dr: 'sent' \}\)/.test(f), /pushSend/.test(f)], [true, true, true, false]);
+  sc.eq('㊹ 배선: 모든 초안에 회의록·노트앱 단추 · 회의록 받는 칸에만 글 · 일감 칸에는 상태만 · 심방 알림 안 보냄', [/drmeet/.test(ix) && /drnote/.test(ix), /collection\('meet'\)\.doc\(FB\.user\.uid\)\.collection\('in'\)\.doc\(id\)\.set\(\{ v: k\.v, j: k\.j, at:/.test(f), /jobAt\(\{ dr: 'sent' \}\)/.test(f), /pushSend/.test(f)], [true, true, true, false]);
 }
 // ㊸ (1221) Codex 리뷰 3건 — Qwen 폴백이 실제로 기본 모델 재호출 · km 삭제가 merge 에 안 되살아남 · 설치 명령 표시=실행
 {
@@ -1100,7 +1100,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
      /case 'tab': S\.tab = d\.k; uiSave\(\)/.test(ix) && !/case 'tab':[^\n]*tagF/.test(ix)], [true, true, true, true, true, true, true]);
   sc.eq('㊺ 창 닫기 세 가지(우상단 × · 헤더 끌어내리기 · 왼쪽 가장자리 밀기)는 기존 openPane/paneGest 를 그대로 씀 · 태그 창도 같은 판', [/function paneGest/.test(ix), /openPane\(\{ kind: 'tags'/.test(ix), /data-act="closepane" aria-label="닫기"/.test(ix)], [true, true, true]);
   sc.eq('㊺ 탭 줄: 일곱 칸 격자 · 가로 스크롤 없음(overflow-x 없음) · 칩 줄만 가로 스크롤', [/\.seg\.tabs\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/.test(ix), /\.seg\.tabs\{[^}]*overflow-x/.test(ix), /\.tagbar\{[^}]*overflow-x:auto/.test(ix)], [true, false, true]);
-  sc.eq('㊺ 버전 두 곳 같음 v. 26-1229-1', [/<!-- PLAUDHUB v\. 26-1229-1 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1229-1']);
+  sc.eq('㊺ 버전 두 곳 같음 v. 26-1229-2', [/<!-- PLAUDHUB v\. 26-1229-2 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-1229-2']);
 }
 
 sc.done();

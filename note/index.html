@@ -1031,7 +1031,7 @@ const NC = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 26-1229-4', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 26-1229-5', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -6286,7 +6286,7 @@ function fbLoad() {
 let fbT = 0; function fbTry() { clearTimeout(fbT); if (TRY || AC.fb) return; fbLoad().catch(e => { acSt(stOf(e), codeOf(e)); gateSay(loginMsg(e)); fbT = setTimeout(fbTry, 15e3); }); }
 async function acUser(u) {
   if (!u) { acStop(); if (AC.uid && !AC.leaving) AC.gate = '다시 로그인해 주세요. 이 기기에 쓴 글은 그대로 있어요'; if (!AC.leaving) showGate(); return; }
-  if (AC.uid && AC.uid !== u.uid) { acCollect(true); await acKeepNow(); acWipe(); } AC.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:AC.email})); if (AC.uid !== u.uid) await openStore(u.uid); hideGate(); acListen(); acPushSoon(0);
+  if (AC.uid && AC.uid !== u.uid) { acCollect(true); await acKeepNow(); acWipe(); } AC.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:AC.email})); if (AC.uid !== u.uid) await openStore(u.uid); hideGate(); acListen(); acPushSoon(0); noteInTake(u.uid).catch(() => {});
 }
 // ep: 계정을 비울 때마다 하나씩 는다. 물어 둔 것(링크 그림, 챕터)이나 줄이던 그림이 늦게 와도 다음 계정에 들어가지 않게, 물은 때의 값과 견준다
 function acWipe() { AC.ep++; [LKA, YTF, YTI].forEach(s => s.clear()); LKG.length = 0; lkgNo = false; acStop(); clearTimeout(kpT); kpT = 0; clearTimeout(puT); puT = 0; SVS.reset(); NE.clear(); [UIX, APX, SIG, LASTR].forEach(o => Object.keys(o).forEach(k => { delete o[k]; })); PDS.clear(); GONE.length = 0; Object.assign(AC, {uid:'', email:'', ready:false, heard:false, at:0, seen:0, picN:0, em:0, atKept:undefined}); if (S.edit) endEdit(); S.sheet = null; $('layer').innerHTML = ''; S.wm = null; S.notes = [ghost()]; S.trash = []; S.ais = []; S.yt = {}; S.ypos = {}; S.off = {n:{}, f:{}}; Object.keys(U).forEach(k => { delete U[k]; }); prefUi(jc(PREF0.d)); acFix(); render(); }
@@ -6296,6 +6296,27 @@ async function openStore(uid) {
   // 지난번에 창이 갑자기 닫혀 IndexedDB 까지 못 간 글
   try { const e = JSON.parse(lsGet(LS_E) || 'null'); if (e && e.uid === uid) { AC.em = 1; Object.values(e.r).forEach(x => { if (x && x.rec && NC.isDoc(x.rec.doc)) { if (NE.docs[x.rec.id]) NE.join(x.rec, x.last); else NE.load(x.rec); PDS.add(x.rec.id); } }); } } catch (_) {}
   if (SVS.db && l.length === 0) { AC.dbLate = 1; } const want = S.id, wv = S.v; Object.keys(NE.docs).forEach(id => { const d = NE.docs[id]; if (id === 'x_prefs' || !d.del) toUi(id, d); APX[id] = d; }); UIX.x_prefs = prefDoc(); S.notes.sort((a, b) => a.up < b.up ? 1 : -1); S.wm = AC.wm0 || S.wm; AC.wm0 = null; S.id = want; S.v = wv; acFix(); if (S.v >= nt().vs.length) S.v = 0; AC.ready = true; await picCount(); if (NE.dirty().length || AC.picN) SVS.pend = true; acHash(); render(); acPaint(); acKeep(); if (S.off) offKeep();
+}
+// PlaudHub 초안 받기(hb-note.v1) — notein/{uid}/in 문서를 새 노트로, 같은 녹음은 같은 노트 교체 후 받는 칸 비움
+async function noteInTake(uid) {
+  if (!AC.fb || !AC.fb.db) return;
+  const ep = AC.ep;
+  const snap = await AC.fb.db.collection('notein').doc(uid).collection('in').get();
+  if (snap.empty || AC.ep !== ep || AC.uid !== uid) return;
+  const done = [];
+  for (const doc of snap.docs) {
+    try {
+      const d = doc.data(); if (d.v !== 'hb-note.v1') continue;
+      const j = JSON.parse(d.j); if (!j || !j.md) continue;
+      const id = 'ph_' + doc.id, old = S.notes.find(x => x.id === id);
+      if (old) { old.title = j.title || old.title; old.up = jNow(); old.vs = [{n:'원본', ls:tidyPaste(j.md).ls}]; }
+      else S.notes.unshift({id, k:'etc', nb:null, day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs:[{n:'원본', ls:tidyPaste(j.md).ls}]});
+      done.push(doc);
+    } catch (_) {}
+  }
+  if (!done.length || AC.ep !== ep || AC.uid !== uid) return;
+  save(); render(); toast('PlaudHub 초안 ' + done.length + '개를 노트로 받았습니다');
+  for (const doc of done) { try { await doc.ref.delete(); } catch (_) {} }
 }
 async function acOut() {
   acCollect(true); await acKeepNow().catch(() => {}); const uid = AC.uid, clean = !NE.dirty().length && !AC.picN, fc = clean && !fPend(); AC.leaving = true; closeSheet(); try { await (await fbLoad()).auth.signOut(); } catch (_) {} acWipe(); lsSet(LS_U, null); store.set('', {theme:S.theme});

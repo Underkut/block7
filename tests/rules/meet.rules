@@ -32,6 +32,15 @@ service cloud.firestore {
         allow create, update: if own() && k == 'seen' && d().keys().hasOnly(['v', 'j', 'at']) && d().v == 1 && d().j is string && d().j.size() <= 200000 && d().at == request.time;
       }
     }
+    // PlaudHub 가 노트앱으로 보낸 초안
+    match /notein/{uid} {
+      function own2() { return request.auth != null && request.auth.uid == uid; }
+      match /in/{id} {
+        allow read, delete: if own2();
+        allow create, update: if own2() && id.matches('^[A-Za-z0-9_]{8,64}$') && request.resource.data.keys().hasOnly(['v', 'j', 'at'])
+          && request.resource.data.v == 'hb-note.v1' && request.resource.data.j is string && request.resource.data.j.size() <= 400000 && request.resource.data.at == request.time;
+      }
+    }
     // 공유 링크 한 장씩(회의록). 코드를 아는 사람은 열려 있는 동안 그 한 장만 읽는다. 목록은 만든 사람만
     match /meetShare/{code} {
       function mine() { return request.auth != null && resource.data.owner == request.auth.uid; }
