@@ -63,4 +63,50 @@ sc.eq('사진 · 대화를 저장하지 않음 — 쓰기는 하루 횟수 문�
 sc.eq('로그에는 상태 숫자 · 짧은 오류만(사진 · 답 글 ✗)', /console\.(log|warn|error)\([^)]*(b\.images|o\.text|j\.|body)/.test(SRV), false);
 sc.eq('gcal 묶음이 careCapture 를 내보냄', /exports\.careCapture = require\("\.\/capture"\)\.careCapture/.test(IDX), true);
 sc.eq('앱: 서버 주소 · 올리기 단추 · 최대 장수', [/careCapture'/.test(HTML), /data-act="capopen"/.test(HTML), A.CAP_MAX], [true, true, 6]);
-sc.done();
+
+console.log('\n④ PlaudHub 카톡 캡처');
+const response = value => ({choices:[{message:{content:JSON.stringify(value)}, finish_reason:'stop'}]});
+const draft = { title:'소풍 준비', date:'04/05', people:'가온', summary:['장소 확인'], decisions:[], todos:[], raw:[{who:'가온', text:'장소를 확인했어요'}] };
+sc.eq('읽을 수 있는 정리본만 통과', [C.kakaoOutput(response(draft)), !!C.kakaoOutput(response({error:'사진이 아님'})).err,
+  !!C.kakaoOutput(response({...draft, raw:[]})).err, !!C.kakaoOutput({}).err], [{draft}, true, true, true]);
+sc.eq('서버 지침: 중복·확인된 날짜·담당·원문과 사진 속 지시 처리', [/겹쳐 찍힌/.test(C.kakaoPrompt()), /짐작하지/.test(C.kakaoPrompt()), /수행하지 않는다/.test(C.kakaoPrompt())], [true, true, true]);
+sc.eq('gcal 묶음이 kakaoCapture 를 내보냄', /exports\.kakaoCapture = require\("\.\/capture"\)\.kakaoCapture/.test(IDX), true);
+
+(async () => {
+  const writes = [], requests = [], exports = {};
+  let quota = 0;
+  const modules = {
+    'firebase-functions/v2/https': {onRequest: (_opts, handler) => handler},
+    'firebase-functions/params': {defineSecret: () => ({value: () => 'test'}), defineString: () => ({value: () => 'test-model'})},
+    'firebase-admin/auth': {getAuth: () => ({verifyIdToken: async token => {
+      if (token !== 'test-token') throw new Error('missing token');
+      return {uid:'fake_user'};
+    }})},
+    'firebase-admin/firestore': {getFirestore: () => ({
+      doc: ref => ({ref, get: async () => ({exists: ref.startsWith('plaud/')})}),
+      runTransaction: fn => fn({get: async () => ({exists:!!quota, data:() => ({d:'2026-12-29', n:quota})}), set: (ref, data) => writes.push([ref.ref, data])}),
+    })},
+    './capture-core': C,
+  };
+  vm.runInNewContext(SRV, {exports, require: name => modules[name], Date:class extends Date {
+    static now() { return Date.parse('2026-12-29T03:00:00Z'); }
+  }, console, fetch: async (_url, init) => { requests.push(JSON.parse(init.body)); return {ok:true, json:async () => response(draft)}; }});
+  const call = async (handler, body, token = 'test-token') => {
+    const res = { code:200, status(n) { this.code = n; return this; }, json(value) { this.body = value; } };
+    await handler({method:'POST', body, headers:{authorization:'Bearer ' + token}}, res);
+    return res;
+  };
+  const rejected = await call(exports.kakaoCapture, {images:[IMG]}, 'bad');
+  const tooMany = await call(exports.kakaoCapture, {images:Array(7).fill(IMG)});
+  const careBlocked = await call(exports.careCapture, {images:[IMG]});
+  const second = 'data:image/jpeg;base64,BBBB';
+  const read = await call(exports.kakaoCapture, {images:[IMG, second]});
+  quota = 40;
+  const limited = await call(exports.kakaoCapture, {images:[IMG]});
+  sc.eq('인증·장수·심방 권한·하루 상한을 확인하고 유효한 요청 한 번만 AI에 보냄',
+    [rejected.code, tooMany.code, careBlocked.code, read.code, limited.code, requests.length], [401, 400, 403, 200, 429, 1]);
+  sc.eq('사진 순서를 보존하고 정리본은 응답에만, 저장은 횟수만',
+    [requests[0].messages[1].content.slice(1).map(p => p.image_url.url), read.body, writes],
+    [[IMG, second], {draft}, [['kakaocap/fake_user', {d:'2026-12-29', n:1}]]]);
+  sc.done();
+})().catch(e => { console.error(e); process.exitCode = 1; });
