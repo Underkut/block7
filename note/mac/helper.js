@@ -2,7 +2,7 @@
 // 5분마다 한 번 깨어나: 폴더 이름과 수를 알리고, 고른 폴더에서 새로 쓰거나 바뀐 메모만 보내고, 앱이 보낸 글로 새 메모를 만든다
 // ⚠️ 있는 메모를 고치거나 지우는 일은 없다(만들기만). 잠근 메모와 고르지 않은 폴더의 글은 읽지 않는다. 기록(helper.log)에 메모의 글과 이름을 남기지 않는다
 // 고치면 VER 를 올리고 note-functions/src/apn.js 의 VER 도 같게. 시험: node tests/test_note_mac.js (메모 앱과 서버를 흉내 낸다)
-var VER = 1, URL_ = 'https://asia-northeast3-block7-8f24e.cloudfunctions.net/note/mac', BATCH = 700000, EACH = 60;
+var VER = 2, URL_ = 'https://asia-northeast3-block7-8f24e.cloudfunctions.net/note/mac', BATCH = 700000, EACH = 60;
 var TRASH = /^(Recently Deleted|최근 삭제된 항목|최근 삭제된 메모)$/;
 
 // 순수한 셈: 무엇을 보낼까. now = {폴더: [[id, 바뀐 때, 잠김], …]}, all = 휴지통 밖의 모든 id, seen = {id: 보낸 때의 바뀐 때}, mine = 앱의 글로 만든 메모
@@ -41,6 +41,8 @@ function work(X) {
     var ac = N.accounts(); for (var a = 0; a < ac.length; a++) walk(ac[a].folders(), '', false);
     // 계정이 폴더를 겹 없이 모두 돌려줄 때: 안에 든 폴더로 위아래를 다시 맞춘다
     F.forEach(function (f) { var k = []; try { k = f.ref.folders.id(); } catch (e) {} k.forEach(function (i) { if (byId[i] && !byId[i].up) byId[i].up = f.id; }); });
+    // 폴더 목록이 겹 없이 평평하게 와도, 각 폴더의 container(위 폴더)로 상하위를 맞춘다
+    F.forEach(function (f) { if (f.up) return; try { var c = f.ref.container(), cid = c && c.id(); if (cid && cid !== f.id && byId[cid]) f.up = cid; } catch (e) {} });
     var now = {}, all = [], whole = true; F.forEach(function (f) { if (f.bad) return; try { var ids = f.ref.notes.id(), md = f.ref.notes.modificationDate(), pw; try { pw = f.ref.notes.passwordProtected(); } catch (e) { pw = null; } now[f.id] = ids.map(function (i, k) { return [i, +md[k], pw ? !!pw[k] : false]; }); all = all.concat(ids); f.c = ids.length; } catch (e) { whole = false; f.c = 0; } });
     var r = X.post({op: 'hi', v: VER, fs: F.filter(function (f) { return !f.bad; }).map(function (f) { return {id: f.id, n: f.n, up: f.up, c: f.c || 0}; })});
     // 보낼 글: 만들자마자 번호를 적어 두어, 끊겨도 다시 넘어오지 않게 한다

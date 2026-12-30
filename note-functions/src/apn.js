@@ -8,7 +8,7 @@
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const C = require("./apn-core");
 const E = (c) => Object.assign(new Error(c), { code: c }), top = (uid) => getFirestore().doc(`noteApn/${uid}`), mac = (h) => getFirestore().doc(`noteMac/${h}`), at = () => Date.now();
-const VER = 1;
+const VER = 2;
 async function drop(q) { for (;;) { const s = await q.limit(200).get(); if (s.empty) return; const b = getFirestore().batch(); s.docs.forEach((d) => b.delete(d.ref)); await b.commit(); if (s.size < 200) return; } }
 
 const APP = {
