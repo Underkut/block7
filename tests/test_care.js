@@ -2463,6 +2463,10 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
        /function hwFoldHtml\(/.test(HTML) && /a === 'hwfold'/.test(HTML) && /a === 'rmoreb'/.test(HTML),
        /\.bkmaph::before/.test(HTML) && /BKMH\.dbl/.test(HTML),
        /function trendDelta\(/.test(HTML) && /function trendSvg\(/.test(HTML) && /\.dl\.up\{color:var\(--done\)\}/.test(HTML) && /\.dl\.dn\{color:var\(--abs\)\}/.test(HTML)], [true, true, true, true, true]); }
+  sc.eq('(94) 머리줄 질서 — 이름 아래 글자 · 그래프 · 핀 · 꺾쇠는 요일 열 날짜 · 인원과 같은 크기(10.5px) · 색(--tx3), 순서 이름 · 인원 · 변화 · 그래프 ··· 핀 · 꺾쇠, 요일 열에 지난주 같은 요일 비교',
+    [/\.asv-c\{[^}]*font-size:10\.5px[^}]*color:var\(--tx3\)/.test(HTML), /\.drail small\{display:block;font-size:10\.5px[^}]*color:var\(--tx3\)/.test(HTML),
+     /<span class="asv-c">' \+ pr\.length \+ trendDelta\(tr\) \+ '<\/span>' \+ trendSvg\(tr\) \+ '<span class="asv-sp"><\/span><\/button><button class="asv-m"[^>]*>[^<]*' \+ IC\.mappin \+ '<\/button><button class="asv-x"/.test(HTML),
+     /dayDelta = prevC \? '<small>' \+ trendDelta\(\{ diff: cnt - prevC \}\)/.test(HTML)], [true, true, true, true]);
   sc.eq('(93) 소속별 인원 알약 — 첫 소속으로 세어 많은 순 · 넘치면 그 밖에 합침', [J(A.roleTally([['장년부'], ['청년부'], ['장년부', '셀리더'], [], ['중고등부'], ['싱글즈'], ['초등이하'], ['청년부']], 3)), J(A.roleTally([], 3))], [[['장년부', 2], ['청년부', 2], ['중고등부', 1], ['그 밖', 3]], []]);
   sc.eq('(93) 이름 알약 — 누르면 복수 선택(바로 입력 창 ✗) · 탭 줄 오른쪽 끝 > 탭이 입력 창으로 · 입력 창 안 묶음에는 없음',
     [/if \(a === 'favgo'\) \{ msToggle\(v\); return; \}/.test(HTML), /\.join\(''\) \+ \(L \? '' : ngGoHtml\(\)\) \+ '<\/div>'/.test(HTML), /data-act="msgo" data-n=/.test(HTML), /\.ngtabs \.ngtab-go\{flex:1/.test(HTML)], [true, true, true, true]);
