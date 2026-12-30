@@ -1,4 +1,4 @@
-// 판: v. 26-1230-6
+// 판: v. 26-1231-1
 // 노트(note) — 늘 새것을 먼저 받고, 못 받으면(인터넷 없음) 저장해 둔 것으로 연다. 노트 글은 여기 두지 않는다(IndexedDB)
 const C = 'note-v3', B = 'note-bible-1', L = 'note-lib-1', P = 'note-pdf-4.10.38', FILES = ['./', 'index.html', 'manifest.json', 'pencil-192.png', 'pencil-180.png', 'pencil-32.png'], LIB = ['https://www.gstatic.com/firebasejs/', 'https://cdn.jsdelivr.net/npm/', 'https://fonts.gstatic.com/', 'https://fonts.googleapis.com/'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
