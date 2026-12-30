@@ -1238,7 +1238,6 @@ main[data-flt] #bd .rz{display:none!important}main[data-flt] #bd .tabr > .fch{vi
 /* 카드 사이 빈틈의 손잡이: 두 장은 줄, 세 장은 ㅏㅓㅗㅜ, 네 장은 + */
 #bd.grid[data-sm="x"]{cursor:ew-resize}#bd.grid[data-sm="y"]{cursor:ns-resize}#bd.grid[data-sm="j"]{cursor:move}
 .smh{position:absolute;left:0;top:0;width:0;height:0;z-index:12;opacity:0;pointer-events:none;transition:opacity .22s}.smh.on{opacity:1}.smh b{position:absolute;border-radius:3px;background:var(--text2);opacity:0;transition:opacity .18s,background .2s}.smh b.on{opacity:1}.smh b:is(.u,.d){left:-2px;width:4px;height:22px}.smh b.u{top:-20px}.smh b.d{top:-2px}.smh b:is(.l,.r){top:-2px;height:4px;width:22px}.smh b.l{left:-20px}.smh b.r{left:-2px}.smh.hold b{background:var(--text)}
-#app.tch #bd.grid{touch-action:pan-y}
 /* ---------- 하위 안건 카드 ---------- */
 .subs > :is(.node,.slot){border-radius:12px}.subs > .node{--nb:color-mix(in srgb,var(--text) 4.5%,var(--paper));padding:9px 11px 14px;background:var(--nb)}.subs .subs > .node{--nb:var(--paper)}.subs .subs .subs > .node{--nb:color-mix(in srgb,var(--text) 4.5%,var(--paper))}.subs .subs .subs .subs > .node{--nb:var(--paper)}.subs .subs .subs .subs .subs > .node{--nb:color-mix(in srgb,var(--text) 4.5%,var(--paper))}
 main[data-dense] .subs > .node{padding:5px 11px 6px}main[data-dense] #bd .subs{gap:5px;margin-top:6px}#bd .fld.nar .subs > .node{padding-left:9px;padding-right:9px}
@@ -1420,7 +1419,10 @@ var MC = (function () {
     { const live = o.src === 'live', l = {}; for (const f in lv) if (lv[f] !== lv0(o[f], live)) l[f] = fitL(o[f], lv[f], live); if (!empty(l)) o.lv = l; } return o;
   }
   // 배치는 칸마다: 한쪽이 접고 한쪽이 옮겨도 둘 다 남는다. 자리(g · w)는 화면 너비 갈래마다 따로
-  function mergeLy(b, x, y) { if (same(x, y)) return x; const B = obj(b) || {}, X = obj(x) || {}, Y = obj(y) || {}, o = {}; for (const k of new Set([...Object.keys(X), ...Object.keys(Y)])) { const v = ['g', 'w', 'pk', 'fd'].includes(k) ? unionMap(B[k], X[k], Y[k]) : pick3(B[k], X[k], Y[k]); if (!empty(v)) o[k] = v; } return o; }
+  // 같은 너비에서도 분야마다: 한 기기가 옮긴 카드와 다른 기기가 옮긴 카드가 둘 다 남는다. 겹치는 것은 화면이 다시 쌓는다(gPack). 프리(it)는 잰 너비(W)가 같을 때만 나눠 합친다
+  const mergeAt = (b, x, y) => { const B = obj(b) || {}, X = obj(x), Y = obj(y); if (!X || !Y || (obj(X.it) && obj(Y.it) && X.W !== Y.W)) return pick3(b, x, y); if (!obj(X.it) || !obj(Y.it)) return unionMap(B, X, Y); return { W: X.W, it: unionMap(B.W === X.W ? obj(B.it) || {} : {}, X.it, Y.it) }; };
+  const mergeBy = (b, x, y) => { const B = obj(b) || {}, X = obj(x) || {}, Y = obj(y) || {}, o = {}; for (const k of new Set([...Object.keys(X), ...Object.keys(Y)])) { const v = mergeAt(B[k], X[k], Y[k]); if (!empty(v)) o[k] = v; } return o; };
+  function mergeLy(b, x, y) { if (same(x, y)) return x; const B = obj(b) || {}, X = obj(x) || {}, Y = obj(y) || {}, o = {}; for (const k of new Set([...Object.keys(X), ...Object.keys(Y)])) { const v = k === 'g' || k === 'w' ? mergeBy(B[k], X[k], Y[k]) : k === 'pk' || k === 'fd' ? unionMap(B[k], X[k], Y[k]) : pick3(B[k], X[k], Y[k]); if (!empty(v)) o[k] = v; } return o; }
   const wrote = (b, c) => str(c.text) !== str(b.text) || str(c.note) !== str(b.note);
   function mergeOrd(b, x, y, has) {
     let o; if (b && same(b, x)) o = y.slice(); else if (b && same(b, y)) o = x.slice(); else o = x.slice();
@@ -3331,6 +3333,8 @@ document.addEventListener('pointermove', e => {
 });
 const smEnd = e => { const z = sm; if (!z || e.pointerId !== z.id) return; sm = null; const n = $('bd') && $('bd').querySelector('.smh'); if (n) n.classList.remove('hold'); smShow(null); app.classList.remove('rzing'); delete app.dataset.rz; geEnd = Date.now(); if (MC.same(LY(z.m).g[z.c], z.L0)) return; LY(z.m).n = (LY(z.m).n || 0) + 1; lyCm(z.m); hist(); main.querySelectorAll('#bd .mx textarea').forEach(grow); touch(); };
 document.addEventListener('pointerup', smEnd); document.addEventListener('pointercancel', smEnd);
+// 손가락: 빈틈이나 가장자리를 잡았으면 화면 넘기기나 쓸기로 넘어가지 않게
+document.addEventListener('touchstart', e => { if (!sm && !rz) return; if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); }, {capture:true, passive:false});
 /* ----- 창 안에서 쓰기 ----- 창마다 제 안에서 넘어가므로 커서도 그 안에서 보이게 */
 const bdPane = ta => ta.closest('#bd.grid .pgb,#bd.free .pgb,#ref .rfb');
 function bdCaret(ta, P) {
@@ -6170,7 +6174,7 @@ const uiDoc = m => MC.docOf(Object.assign({}, m, {share:null, ly:lyOut(m), fr:fr
 // 화면에서 달라진 것을 찾아 적는다. 그 사이에 다른 기기에서 온 것은 되돌리지 않는다(UI0 와 견줌)
 // ⚠️ 받은 회의 · 받는 화면의 복사본은 여기로 오지 않는다(내 회의만)
 function collect(one) {
-  let n = 0; for (const m of one ? [one] : S.meetings) { const d = uiDoc(m); if (UI0[m.id] && MC.same(UI0[m.id], d)) continue; E.put(d, UI0[m.id] || null); UI0[m.id] = d; n++; }
+  let n = 0; for (const m of one ? [one] : S.meetings) { items(m).forEach(c => lvSync(m, c)); const d = uiDoc(m); if (UI0[m.id] && MC.same(UI0[m.id], d)) continue; E.put(d, UI0[m.id] || null); UI0[m.id] = d; n++; }
   if (n) { SV.edit(); paintState(); pushSoon(); } return n;   // 어디서 찾아 적었든 보내기를 잊지 않게
 }
 let colT = 0, colAll = false; function touch(one) { if (!A.ready) return; if (one !== 1) colAll = true; if (!colT) colT = setTimeout(sync, 200); }   // 1 = 글자만 쳤으니 지금 회의만 견준다
