@@ -2473,10 +2473,12 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     sc.eq('(95) 세로 범위 최소 폭 — 1명 변화는 평평 · 10명 변화는 가득 · 가운데 맞춤', [Math.round((flat.hi - flat.lo) * 10) / 10, Math.round((steep.hi - steep.lo) * 10) / 10, (flat.hi + flat.lo) / 2], [14.9, 14.3, 99.5]);
     sc.eq('(95) 폰 8주 · 넓은 화면 12주', [/function trendWeeks\(\) \{ return \(document\.documentElement\.clientWidth \|\| innerWidth\) >= 768 \? 12 : 8; \}/.test(HTML), /svcTrend\(all, d\.date, g\.svc, trendWeeks\(\)\)/.test(HTML)], [true, true]); }
   sc.eq('(96) 꺾은선 끝은 점이 아니라 작은 삼각형 화살표 · 소속 칩은 복수 선택 거르기(접힘에서 칩 = 그 소속만 펴기 · 머리줄 = 모든 칩 눌린 채 펴기 · 모두 풀면 접기)',
-    [/<path d="M3\.4 0L-2 2\.6L-2 -2\.6Z" transform=/.test(HTML) && !/<circle cx="' \+ px\(last/.test(HTML),
+    [/<path d="M2\.6 0L-1\.5 2L-1\.5 -2Z" transform=/.test(HTML) && !/<circle cx="' \+ px\(last/.test(HTML),
      /data-act="asvchip"[^>]*aria-pressed="' \+ \(open && \(!sel \|\| sel\.includes\(t\[0\]\)\)\)/.test(HTML),
-     /if \(a === 'asvfold'\) \{ open = !open; sel = undefined; \}/.test(HTML) && /else if \(!open\) \{ open = true; sel = \[b\.dataset\.v\]; \}/.test(HTML) && /if \(!sel\.length\) \{ open = false; sel = undefined; \}/.test(HTML),
+     /asvApply\(w, w\.dataset\.open !== '1', undefined, false\)/.test(HTML) && /if \(!v\.length\) asvApply\(w, false, undefined, anim\)/.test(HTML) && /function asvCur\(w\)/.test(HTML),
      /\.asv-p \.an\.nf\{display:none\}/.test(HTML)], [true, true, true, true]);
+  sc.eq('(97) 칩 쓸기 — 좌우로 쓸면 지나간 칩이 처음 칩과 같은 쪽으로 · 거꾸로 되돌아오면 취소(범위 재계산) · 위아래는 스크롤 · 쓴 뒤 따라오는 누름은 버림',
+    [/const lo = Math\.min\(ASW\.i0, i\), hi = Math\.max\(ASW\.i0, i\)/.test(HTML), /Math\.abs\(dx\) < 8 \|\| Math\.abs\(dx\) < Math\.abs\(dy\)/.test(HTML), /\.asv-chip\{touch-action:pan-y/.test(HTML), /if \(ASW\.sup && e\.target\.closest/.test(HTML)], [true, true, true, true]);
   sc.eq('(93) 소속별 인원 알약 — 첫 소속으로 세어 많은 순 · 넘치면 그 밖에 합침', [J(A.roleTally([['장년부'], ['청년부'], ['장년부', '셀리더'], [], ['중고등부'], ['싱글즈'], ['초등이하'], ['청년부']], 3)), J(A.roleTally([], 3))], [[['장년부', 2], ['청년부', 2], ['중고등부', 1], ['그 밖', 3]], []]);
   sc.eq('(93) 이름 알약 — 누르면 복수 선택(바로 입력 창 ✗) · 탭 줄 오른쪽 끝 > 탭이 입력 창으로 · 입력 창 안 묶음에는 없음',
     [/if \(a === 'favgo'\) \{ msToggle\(v\); return; \}/.test(HTML), /\.join\(''\) \+ \(L \? '' : ngGoHtml\(\)\) \+ '<\/div>'/.test(HTML), /data-act="msgo" data-n=/.test(HTML), /\.ngtabs \.ngtab-go\{flex:1/.test(HTML)], [true, true, true, true]);
