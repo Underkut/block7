@@ -77,11 +77,12 @@ var MT = (function () {
 
   /* ----- 회의 → 노트 ----- */
   function lcs(a, b, eq) { const n = a.length, m = b.length, T = Array.from({length:n + 1}, () => new Uint16Array(m + 1)), o = []; for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = eq(a[i], b[j]) ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]); for (let i = 0, j = 0; i < n && j < m;) if (eq(a[i], b[j])) o.push([i++, j++]); else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; return o; }
-  const bodyOf = s => s.slice(hp(s).n), cut = (t, m, f) => { const o = []; let s = 0; m = (m || '').padEnd(t.length, '.'); f = (f || '').padEnd(t.length, '.'); t.split('\n').forEach(x => { o.push({s:x, m:m.slice(s, s + x.length), f:f.slice(s, s + x.length)}); s += x.length + 1; }); return o; };
+  const bodyOf = s => s.slice(hp(s).n), cut = (t, m, f) => { const o = []; let s = 0; m = (m || '').padEnd(t.length, '.'); f = f === null ? f : (f || '').padEnd(t.length, '.'); t.split('\n').forEach(x => { o.push({s:x, m:m.slice(s, s + x.length), f:f === null ? f : f.slice(s, s + x.length)}); s += x.length + 1; }); return o; };
   const like = (a, b) => { const M = Math.min(a.length, b.length); let p = 0, s = 0; while (p < M && a[p] === b[p]) p++; while (s < M - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++; return M ? (p + s) / Math.max(a.length, b.length) : 0; };
+  const keepF = (a, b) => { const n = Math.min(a.s.length, b.s.length); let p = 0, s = 0; while (p < n && a.s[p] === b.s[p]) p++; while (s < n - p && a.s[a.s.length - 1 - s] === b.s[b.s.length - 1 - s]) s++; return a.f.slice(0, p) + (p ? a.f[p - 1] : a.f[a.f.length - s] || '.').repeat(b.s.length - p - s) + a.f.slice(a.f.length - s); };
   // 줄 하나에 고친 것만 얹는다. was = 고치기 전에 보이던 모습
-  function edit(l, was, now, head) {
-    if (atom(l)) return l; if (was.s === now.s && was.m === now.m && was.f === now.f) return l;
+  function edit(l, was, now, head) {   // now.f 가 null 이면 서식을 모르는 글(개요 · 요약 · 기도): 서식은 건드리지 않는다
+    if (atom(l)) return l; if (now.f === null) now = {...now, f:keepF(was, now)}; if (was.s === now.s && was.m === now.m && was.f === now.f) return l;
     const o = {...l}, H0 = {n:0, lv:0, g:''}, M = head ? H0 : hp(now.s), W = head ? H0 : hp(was.s), raw = now.s.slice(0, M.n) === was.s.slice(0, W.n), mp = raw ? was.p : M.n, x = now.s.slice(mp), y = was.s.slice(was.p), nm = now.m.slice(mp), nf = now.f.slice(mp), wm = was.m.slice(was.p), wf = was.f.slice(was.p);
     if (!head && !raw) { if (M.lv !== Math.min(5, l.lv || 0)) o.lv = M.lv; if (M.g !== W.g) { const [n, q] = GB[M.g]; if (n !== l.b) { o.b = n; delete o.r; } o.q = n === 4 ? q : n === l.b ? l.q : ''; if (n && o.h) { delete o.h; o.hd = 0; } } }
     const k0 = chars(l), old = k0.slice(was.a, was.a + y.length), M2 = Math.min(x.length, y.length); let p = 0, s = 0; while (p < M2 && x[p] === y[p]) p++; while (s < M2 - p && x[x.length - 1 - s] === y[y.length - 1 - s]) s++;
@@ -117,7 +118,7 @@ var MT = (function () {
     const build = force => {
       used = new Set(doc.ls.map(l => l.i)); ctx = ''; const out = [...P.pre], hc = {}, ups = {}, put = (l, tail) => { out.push(l, ...(tail || [])); }; Object.keys(ci).forEach(k => delete ci[k]); Object.keys(tx).forEach(k => delete tx[k]); Object.keys(kd).forEach(k => delete kd[k]);
       plan.forEach(p => {
-        if (p.sp) { const f = p.sp, c = sp.find(x => x.id === f.id); ctx = f.id; if (!c) { if (!m.cards.some(x => x.id === f.id)) return; put(f.l, f.tail); (f.body || []).forEach(b => put(b.l, b.tail)); kd[f.l.i] = f.t; ci[f.l.i] = {id:f.id}; return; } put(f.l, f.tail); align(f.body || [], no, cut(c.text, c.tm)).forEach(x => put(x.l, x.tail)); kd[f.l.i] = f.t; ci[f.l.i] = {id:c.id, o:rest(c)}; return; }
+        if (p.sp) { const f = p.sp, c = sp.find(x => x.id === f.id); ctx = f.id; if (!c) { if (!m.cards.some(x => x.id === f.id)) return; put(f.l, f.tail); (f.body || []).forEach(b => put(b.l, b.tail)); kd[f.l.i] = f.t; ci[f.l.i] = {id:f.id}; return; } put(f.l, f.tail); align(f.body || [], no, cut(c.text, c.tm, null)).forEach(x => put(x.l, x.tail)); kd[f.l.i] = f.t; ci[f.l.i] = {id:c.id, o:rest(c)}; return; }
         const l = by.get(p.n) || [], hard = force === 1 || force && force.has(p.n), kids = {}, ids = new Set(l.map(c => c.id)); l.forEach(c => { const u = c.up && ids.has(c.up) ? c.up : ''; (kids[u] = kids[u] || []).push(c); });
         const nm = strip(p.n); ctx = 'f|' + nm; let h = p.f && p.f.l; if (h && strip(p.f.key) !== nm) h = edit(h, show(h, 0, 1), {s:nm, m:show(h, 0, 1).m.padEnd(nm.length, '.').slice(0, nm.length), f:show(h, 0, 1).f.padEnd(nm.length, '.').slice(0, nm.length)}, 1); else if (!h && nm !== NOF && l.length) { h = fresh({s:nm, m:'', f:''}, 1, L0 || 1); if (out.length && !hid(out[out.length - 1])) out.push(fresh(E0)); }
         if (h) put(h, p.f ? p.f.tail : []); let hdd = false, prev = null;
