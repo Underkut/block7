@@ -6,15 +6,60 @@
    옆 쪽은 글을 한 벌 더 그려 옆에 세워 두고 손가락을 따라 함께 민다. 켜고 끈 것은 기기마다, 겹치는 정도는 설정과 함께 기억한다 */
 if (S.vov === undefined) S.vov = 15; XK.push('vov'); XR.push(() => { S.vov = 15; });
 const VOV = [['0', '없음'], ['10', '10%'], ['15', '15%'], ['20', '20%'], ['30', '30%']];
-const vpMax = () => { const s = $('vs'); return Math.max(0, s.scrollHeight - s.clientHeight); }, vpStep = () => Math.max(40, $('vs').clientHeight * (1 - S.vov / 100));
-// d 쪽으로 넘기면 갈 자리. 갈 곳이 없으면 null
+// 글 끝이 이미 보이면 멈춘다. 아래 여백은 다음 쪽을 세울 자리일 뿐 쪽 수에는 넣지 않는다.
+function vpPages(end, height, overlap, align = t => t) {
+  const step = Math.max(40, height * (1 - overlap / 100)), last = Math.max(0, end - height);
+  const pages = [0];
+  while (pages[pages.length - 1] < last - .5) {
+    const from = pages[pages.length - 1], target = from + step, head = align(target);
+    pages.push(head - from > height * .3 ? head : target);
+  }
+  return pages;
+}
+function vpLayout() {
+  const s = $('vs'), base = s.getBoundingClientRect().top - s.scrollTop;
+  const boxEnd = $('vc').getBoundingClientRect().bottom - base;
+  // 마지막 줄 아래의 문단 여백만 넘어갔다면 빈 쪽을 만들지 않는다.
+  const tail = V.items[V.items.length - 1], row = tail && tail.e.lastElementChild;
+  const end = row && row.classList.contains('rw') ? row.getBoundingClientRect().bottom - base : boxEnd;
+  let i = 0;
+  const pages = vpPages(end, s.clientHeight, S.vov, t => {
+    while (i < V.items.length && V.items[i].e.getBoundingClientRect().bottom - base < t) i++;
+    const x = V.items[i];
+    if (!x || x.e.getBoundingClientRect().top - base > t) return t;
+    for (const e of x.e.querySelectorAll('.rw')) {
+      const r = e.getBoundingClientRect();
+      if (r.top - base >= t - 1) break;
+      if (r.bottom - base > t + 1) return r.top - base - 5;
+    }
+    return t;
+  });
+  V.pages = pages; V.ph = [];
+  const pad = pages.length > 1 ? Math.max(0, Math.round(pages[pages.length - 1] + s.clientHeight - boxEnd)) : 0;
+  vw.style.setProperty('--vp-pad', pad + 'px');
+}
+// 직접 스크롤한 뒤에도 지나지 않은 첫 쪽으로 넘긴다. 돌아갈 때는 손으로 둔 자리 그대로.
+function vpIndex(pages, y) {
+  let i = 0;
+  while (i + 1 < pages.length && y >= pages[i + 1] - 1) i++;
+  return i;
+}
 function vpAim(d) {
-  const s = $('vs'), from = s.scrollTop, max = vpMax(), H = s.clientHeight; if (d < 0) { if (from < 1) return null; const z = V.ph[V.ph.length - 1]; if (z && Math.abs(z.to - from) < 2) return z.from; V.ph = []; }
-  else if (from >= max - 1) return null; let t = from + d * vpStep(); if (t <= 0) return 0; if (t >= max) return max;
-  const b = s.getBoundingClientRect().top - from; for (const x of V.items) { const y = x.e.offsetTop, h = x.e.offsetHeight; if (y + h < t - 2) continue; if (y > t) break; const r = [...x.e.querySelectorAll('.rw')].map(e => e.getBoundingClientRect()).find(r => r.top - b < t - 1 && r.bottom - b > t + 1); if (r) { const q = r.top - b - 5; if (d < 0 || q - from > H * .3) t = q; } break; } return Math.max(0, Math.min(max, t));
+  const from = $('vs').scrollTop, pages = V.pages, z = V.ph[V.ph.length - 1];
+  if (z && Math.abs(z.to - from) >= 2) V.ph = [];
+  else if (z && d < 0) return z.from;
+  const i = vpIndex(pages, from);
+  if (d > 0) return pages[i + 1] ?? null;
+  return from > pages[i] + 1 ? pages[i] : pages[i - 1] ?? null;
 }
 function vpGhost(top) { const s = $('vs'), g = document.createElement('div'), c = $('vc').cloneNode(true); c.removeAttribute('id'); c.querySelectorAll('iframe,video,audio').forEach(e => e.remove()); c.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); g.className = 'vs0 vpg'; g.setAttribute('aria-hidden', 'true'); Object.assign(g.style, {top:s.offsetTop + 'px', left:s.offsetLeft + 'px', width:s.offsetWidth + 'px', height:s.offsetHeight + 'px'}); g.appendChild(c); vw.insertBefore(g, s.nextSibling); g.scrollTop = top; return g; }
-const vpNo = () => { const e = $('vpn'); if (!e || !V) return; e.hidden = !V.pm; if (!V.pm) return; const st = vpStep(), max = vpMax(), y = $('vs').scrollTop, n = 1 + Math.ceil(Math.max(0, max - 2) / st); e.textContent = `${y >= max - 1 ? n : Math.min(n, 1 + Math.round(y / st))} / ${n}`; };
+function vpNo() {
+  const e = $('vpn'); if (!e || !V) return;
+  e.hidden = !V.pm; if (!V.pm) return;
+  const y = $('vs').scrollTop, z = V.ph[V.ph.length - 1];
+  if (z && Math.abs(z.to - y) >= 2) V.ph = [];
+  e.textContent = `${vpIndex(V.pages, y) + 1} / ${V.pages.length}`;
+}
 // 넘기기의 마무리. x 는 지금 밀린 거리
 function vpEnd(q, x, ok) {
   const s = $('vs'), W = s.offsetWidth || 390, from = s.scrollTop, t = v => `translateX(${v}px)`, o = {fill:'forwards', easing:'cubic-bezier(.25,.7,.2,1)'}, ms = ok ? Math.max(200, 340 * (1 - Math.abs(x) / W)) : 260, z = ok ? -q.d * W : 0; let dn = 0; const as = [];
@@ -22,7 +67,7 @@ function vpEnd(q, x, ok) {
   if (q.g) as.push(an(q.g, [{transform:t(x + q.d * W)}, {transform:t(z + q.d * W)}], ms, o)); const a = an(s, [{transform:t(x)}, {transform:t(z)}], ms, o); as.push(a); a.onfinish = fin;
 }
 function vpTurn(d) { if (V.pt) V.pt(); const top = vpAim(d); if (top === null) { const s = $('vs'); an(s, [{transform:'none'}, {transform:`translateX(${-d * 16}px)`}, {transform:'none'}], 300); return; } vpEnd({d, top, g:calm() ? null : vpGhost(top)}, 0, true); }
-function vpSet(on) { const s = $('vs'), y = s.scrollTop; V.pm = !!on; V.ph = []; vw.classList.toggle('sdw', V.pm); const b = vw.querySelector('[data-v="g"]'); if (b) b.setAttribute('aria-pressed', V.pm); s.scrollTop = y; vpNo(); }
+function vpSet(on) { const s = $('vs'), y = s.scrollTop; V.pm = !!on; V.ph = []; vw.classList.toggle('sdw', V.pm); const b = vw.querySelector('[data-v="g"]'); if (b) b.setAttribute('aria-pressed', V.pm); if (V.pm) vpLayout(); else vw.style.removeProperty('--vp-pad'); s.scrollTop = y; vScroll(); }
 const VSD = .25, vpSide = x => { const r = $('vs').getBoundingClientRect(), k = (x - r.left) / (r.width || 1); return k < VSD ? -1 : k > 1 - VSD ? 1 : 0; };
 // 톡. 넘겼거나 못 본 체했으면 true
 function vpTap(e) { if (!$('vst').hidden) { vHide(); return true; } if (!e.detail && !e.clientX) return false; const d = vpSide(e.clientX); if (!d) return false; const t = Date.now(); if (V.dn && t - V.dn > 400 || t - (V.pl || 0) < 350) return true; V.pl = t; vpTurn(d); return true; }

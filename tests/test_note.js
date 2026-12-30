@@ -224,5 +224,59 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
   for (const [t, r] of [['내가 옮김', NC.mergeLines(ls, o, y)], ['남이 옮김', NC.mergeLines(ls, y, o)]]) ok('옮긴 차례와 고친 글이 함께: ' + t, T(r).join('|') === '머리|b|b1|새 줄|끝|a|a1|글 고침|a2', T(r));
 }
 
+// 주소로 열기와 목록 복귀. 로그인과 계정 첫 응답 사이에는 주소를 지우지 않는다.
+{
+  const src = rd('note/src/acct.js'), code = src.slice(src.indexOf('function noteUrl('), src.indexOf("window.addEventListener('hashchange'"));
+  const location = new URL('https://example.test/note/?try=1&all=1#n/a-1'), calls = [], alerts = [];
+  const history = {state:{k:1}, replaceState(state, _, url) { calls.push(state); location.href = url; }};
+  const AC = {ready:false, heard:false}, S = {scr:'list', notes:[{id:'a-1'}, {id:'b_2'}]};
+  const f = new Function('AC','S','location','history','toast', `
+    function fit() {} function renderNote() {} function openView() { S.view = true; }
+    const isGhost = n => n.gh, nt = () => S.notes.find(n => n.id === S.id);
+    function openNote(id) { S.id = id; S.scr = 'note'; fit(); renderNote(); }
+    ${code}
+    return {noteUrl,noteHash,acHash,openNote,fit,openView};
+  `)(AC,S,location,history,m => alerts.push(m));
+  ok('전체 주소와 쿼리 보존', f.noteUrl('b_2') === 'https://example.test/note/?try=1&all=1#n/b_2');
+  ok('노트 주소만 읽기', f.noteHash('#n/a-1') === 'a-1' && !f.noteHash('#n/a/b') && !f.noteHash('#q'));
+  f.fit(); ok('게이트에서 주소 보존', !f.acHash() && !calls.length);
+  AC.ready = true; f.acHash(); ok('로그인 뒤 기기에 있던 노트 열기', S.id === 'a-1' && S.scr === 'note' && !calls.length);
+  f.openNote('b_2'); ok('노트 전환은 현재 기록만 교체', location.hash === '#n/b_2' && calls.length === 1 && calls[0] === history.state);
+  S.scr = 'list'; f.fit(); ok('목록 복귀는 노트 표시만 제거', location.href === 'https://example.test/note/?try=1&all=1');
+  f.openView(); ok('강단에서도 같은 주소', location.hash === '#n/b_2'); S.view = false;
+  location.hash = '#n/later'; f.acHash(); f.fit();
+  ok('계정 응답을 기다리는 동안 주소 보존', AC.pendingNote && location.hash === '#n/later' && !alerts.length);
+  S.notes.push({id:'later'}); AC.heard = true; f.acHash();
+  ok('계정에서 받은 노트 열기', S.id === 'later' && !AC.pendingNote && S.scr === 'note');
+  location.hash = '#n/missing'; f.acHash(); ok('없는 노트면 한 번 알리고 목록으로', alerts.length === 1 && !location.hash && S.scr === 'list');
+  location.hash = '#q'; f.fit(); ok('빠른 메모 주소 보존', !f.acHash() && location.hash === '#q');
+}
+// 마지막 쪽도 같은 거리로, 줄 머리 보정과 직접 스크롤 복귀까지.
+{
+  const src = rd('note/src/vpage.js'), V = {pm:true, ph:[], items:[]}, vs = {clientHeight:100, scrollTop:0, getBoundingClientRect:() => ({top:0})}, vpn = {};
+  const vc = {getBoundingClientRect:() => ({bottom:201 - vs.scrollTop})};
+  let pad;
+  const f = new Function('$','V','S','vw', src.slice(src.indexOf('function vpPages('), src.indexOf('// 넘기기의')) + 'return {vpPages,vpLayout,vpNo,vpAim};')(
+    id => ({vs,vc,vpn})[id], V, {vov:15}, {style:{setProperty(k,v) { pad = v; }}});
+  for (const o of [0,10,15,20,30]) {
+    const st = 100 - o, p = f.vpPages(100 + st + 1, 100, o, t => t);
+    ok('마지막 한 칸도 같은 간격 ' + o, p.join() === [0,st,2*st].join());
+    ok('꼭 맞으면 여분의 쪽 없음 ' + o, f.vpPages(100 + st,100,o,t => t).length === 2);
+  }
+  ok('짧은 글 한 쪽', f.vpPages(60,100,0,t => t).length === 1);
+  ok('마지막도 줄 머리에 맞춤', f.vpPages(201,100,15,t => t - 5).join() === '0,80,160');
+  f.vpLayout(); ok('마지막 쪽에 필요한 여백만', pad === '69px' && f.vpAim(1) === 85);
+  const row = {classList:{contains:k => k === 'rw'}, getBoundingClientRect:() => ({top:160, bottom:198})};
+  V.items = [{e:{lastElementChild:row, getBoundingClientRect:() => ({top:155,bottom:201}), querySelectorAll:() => [row]}}];
+  f.vpLayout(); ok('실제 줄 머리 보정과 여백을 함께 반영', V.pages.join() === '0,85,155' && pad === '54px');
+  row.getBoundingClientRect = () => ({top:160,bottom:185});
+  f.vpLayout(); ok('문단 아래 여백 때문에 빈 쪽이 생기지 않음', V.pages.join() === '0,85' && pad === '0px');
+  V.items = []; f.vpLayout();
+  vs.scrollTop = 132; ok('스크롤 뒤 다음 쪽을 건너뛰지 않음', f.vpAim(1) === 170);
+  V.ph.push({from:132,to:170}); vs.scrollTop = 170; f.vpNo();
+  ok('마지막 번호와 멈춤, 손으로 둔 자리 복귀', vpn.textContent === '3 / 3' && f.vpAim(1) === null && f.vpAim(-1) === 132);
+  vs.scrollTop = 85; f.vpNo(); ok('직접 옮긴 뒤 옛 기록 제외', f.vpAim(-1) === 0 && !V.ph.length && vpn.textContent === '2 / 3');
+}
+
 console.log(`\n결과: 통과 ${n - bad} · 실패 ${bad}`); process.exit(bad ? 1 : 0);
 })();
