@@ -30,7 +30,7 @@ function lrPill(c, id, now) {
 /* 자리 → 모습 */
 function lrLay() {
   const w = lrE('lrw'); if (!w) return; const G = lrGe(), s = G.s, x = LR.x, r = lrE('lrr'), at = lrC((x - s[2]) / Math.max(1, s[3] - s[2])), nm = LR.bp < .5 ? 0 : lrC((x - s[1]) / Math.max(1, s[2] - s[1])), t = LR.full ? 1 : lrC((x - s[3]) / Math.max(1, s[4] - s[3])), aw = G.I + G.A * at, q = s.findIndex(v => Math.abs(v - x) < 1.2);
-  if (r) { const z = r.style; z.setProperty('--nm', nm.toFixed(3)); z.setProperty('--at', at.toFixed(3)); z.setProperty('--ip', (G.I - 32) / 2 + 'px'); const A = r.querySelector('.lrA'), B = r.querySelector('.lrB'); A.style.width = aw + 'px'; A.style.setProperty('--lw', G.I + G.A + 'px'); B.style.left = aw - 9 * (1 - lrC((x - aw) / G.I)) + 'px'; B.style.width = G.B + 'px'; r.querySelector('.lrb').style.opacity = 1 - lrSm(t); }
+  if (r) { const z = r.style; [w, r, lrE('lrA'), lrE('lrB'), lrE('lrs')].forEach(e => { if (e.scrollLeft) e.scrollLeft = 0; }); z.setProperty('--nm', nm.toFixed(3)); z.setProperty('--at', at.toFixed(3)); z.setProperty('--ip', (G.I - 32) / 2 + 'px'); const A = r.querySelector('.lrA'), B = r.querySelector('.lrB'); A.style.width = aw + 'px'; A.style.setProperty('--lw', G.I + G.A + 'px'); B.style.left = aw - 9 * (1 - lrC((x - aw) / G.I)) + 'px'; B.style.width = G.B + 'px'; r.querySelector('.lrb').style.opacity = 1 - lrSm(t); }
   if (t > 0 && !LR.fl && !LR.full && LR.on > 0) lrFly(); else if (t <= 0 && LR.fl) lrLand();
   lrE('lrs').style.left = (LR.full ? 0 : Math.max(0, x)) + 'px'; const g = lrE('lrg'); g.style.transform = `translateX(${LR.full ? G.W - 9 : x}px)`; g.classList.toggle('sn', q >= 0 && !LR.full); g.setAttribute('aria-valuenow', Math.round(LR.full ? 100 : x / G.W * 100)); if (LR.fl) lrFlyAt(t);
 }
