@@ -24,7 +24,7 @@ function lrDraw(now) {
 }
 // 고른 표시: 앞자리에서 새 자리로 늘어났다가 줄어들며 옮겨 간다
 function lrPill(c, id, now) {
-  const p = c.querySelector('.lrp'), e = id && c.querySelector(`.lri[data-nb="${id}"]`); c.querySelectorAll('.lri').forEach(x => { x.setAttribute('aria-pressed', x === e ? 'true' : 'false'); }); if (!e) { p.style.opacity = 0; p._y = undefined; return; } const y = e.offsetTop + 3, h = (e.offsetHeight || 48) - 6, o = p._y; p.style.cssText = `opacity:1;top:${y}px;height:${h}px;--c:${e.style.getPropertyValue('--c')}`; p._y = y;
+  const p = c.querySelector('.lrp'), e = id && c.querySelector(`.lri[data-nb="${id}"]`); c.querySelectorAll('.lri').forEach(x => { x.setAttribute('aria-pressed', x === e ? 'true' : 'false'); }); if (!e) { p.style.opacity = 0; p._y = undefined; return; } const y = e.offsetTop + e.parentNode.offsetTop + 3, h = (e.offsetHeight || 48) - 6, o = p._y; p.style.cssText = `opacity:1;top:${y}px;height:${h}px;--c:${e.style.getPropertyValue('--c')}`; p._y = y;
   if (now || o === undefined) { if (!now) an(p, [{opacity:0, transform:'scale(.7)'}, {opacity:1, transform:'none'}], 320, {easing:EZS}); } else if (Math.abs(o - y) > 1) { const a = Math.min(o, y), z = Math.max(o, y) + h; an(p, [{top:o + 'px', height:h + 'px', easing:'cubic-bezier(.4,0,.6,1)'}, {top:a + (y > o ? (y - o) * .25 : 0) + 'px', height:(z - a) * .78 + 'px', offset:.38, easing:EZS}, {top:y + 'px', height:h + 'px'}], 420); }
 }
 /* 자리 → 모습 */
