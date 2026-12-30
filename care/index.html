@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1230-1 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1230-2 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -198,6 +198,7 @@ svg.qb .ck2{stroke:var(--paper);stroke-width:1.7;stroke-linecap:round;fill:none}
 .ngbox{margin:4px 0 10px}.fld .ngbox{margin:10px 0 0}
 .ngtabs{display:flex;gap:2px;margin-bottom:8px}
 .ngtabs button{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:0;height:30px;border-radius:9px;font-size:13.5px;font-weight:500;color:var(--tx2);transition:background-color .2s var(--ease),color .2s var(--ease)}
+.ngtabs .ngtab-go{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:2px;padding:0;height:30px;border-radius:9px;color:var(--tx2);background:var(--s2)}.ngtabs .ngtab-go[data-n="0"]{background:none;color:var(--tx3)}.ngtabs .ngtab-go small{font-size:11px;font-family:var(--mono)}
 .ngtabs button[aria-selected="true"]{background:var(--s2);color:var(--tx)}
 .ngpane{max-height:196px;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:none}.ngpane::-webkit-scrollbar{display:none}
 .ngpane .favs{margin:0}.ngpane .opts{gap:6px 4px}.ngpane .opt{padding:7px 9px;font-size:13px;gap:3px}
@@ -464,12 +465,23 @@ body.dragging{cursor:grabbing}
 .sbar b{font-size:14px;font-weight:600;color:var(--ac)}
 .sbar small{font-family:var(--mono);font-size:12px;color:var(--tx3);margin-right:auto;font-variant-numeric:tabular-nums}
 .sbar button{padding:8px 4px;font-size:13px;color:var(--warn)}
-.asv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
-.asv-n{display:flex;flex-direction:column;align-items:flex-start;gap:1px;font-size:12px;color:var(--ac);max-width:5.6em;min-width:0}.asv-n small{color:var(--tx3);font-size:11px;font-family:var(--mono)}
-.asv-n button{text-align:left;color:inherit;font:inherit;padding:0;background:none;border:0;cursor:pointer;word-break:keep-all;overflow-wrap:anywhere}.asv-n .asv-t{line-height:1.3}.asv-n button:active{opacity:.55}
-.asv-n .dl{font-style:normal;margin-left:1px}.asv-n .dl.up{color:var(--done)}.asv-n .dl.dn{color:var(--abs)}.asv-n .dl.eq{color:var(--tx3)}
-.asv-n .tsp{display:block;width:52px;height:22px;margin:3px 0 0;overflow:visible}.asv-n .tsp polyline{fill:none;stroke:var(--tx3);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.asv-n .tsp circle{fill:var(--ac)}
-.asv-n .asv-m{display:inline-flex;align-items:center;justify-content:center;min-width:32px;min-height:28px;margin:-2px 0 -4px -6px;color:var(--tx3)}.asv-n .asv-m svg{width:15px;height:15px}
+/* 1230 예배 줄 — 머리줄 한 줄(이름 글자 버튼 · 인원 · 비교 · 꺾은선 · 꺾쇠) + 접으면 소속별 인원 알약, 펴면 이름 (간격 8 · 12 · 지침 7 · 12) */
+.asv{display:block;padding:0;border-bottom:1px solid var(--line)}
+.asv-h{display:flex;align-items:center;gap:8px;min-height:48px}
+.asv-h button{font:inherit;background:none;border:0;padding:0;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent}.asv-h button:active{opacity:.55}
+.asv-t{flex:none;max-width:42%;min-height:48px;font-size:14px;font-weight:600;color:var(--ac);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:4px}
+.asv-fb{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;text-align:left}
+.asv-c{font-size:14px;font-family:var(--mono);white-space:nowrap}.asv-sp{flex:1}
+.asv-h .dl{font-style:normal;font-size:13px;margin-left:4px}.asv-h .dl.up{color:var(--done)}.asv-h .dl.dn{color:var(--abs)}.asv-h .dl.eq{color:var(--tx3)}
+.asv-h .tsp{display:block;width:44px;height:18px;overflow:visible;flex:none}.asv-h .tsp polyline{fill:none;stroke:var(--tx3);stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}.asv-h .tsp circle{fill:var(--ac)}
+.asv-m{flex:none;display:inline-flex;align-items:center;justify-content:center;width:36px;min-height:48px;color:var(--tx3)}.asv-m svg{width:16px;height:16px}
+.asv-x{flex:none;display:grid;place-items:center;width:28px;height:28px;color:var(--tx3)}.asv-x svg{transition:transform 520ms cubic-bezier(.33,.62,.08,1)}.asv[data-open="1"] .asv-x svg{transform:rotate(180deg)}
+.asv-g{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows 520ms cubic-bezier(.33,.62,.08,1),opacity 300ms cubic-bezier(.33,.62,.08,1),visibility 0s 520ms}
+.asv-gi{overflow:hidden;min-height:0}
+.asv[data-open="0"] .asv-sg,.asv[data-open="1"] .asv-pg{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
+.asv-sum{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}.asv-sum span{font-size:12px;line-height:24px;padding:0 8px;border-radius:999px;border:1px solid var(--line);color:var(--tx2);white-space:nowrap}
+.asv-pg .asv-p{padding:0 0 12px}
+@media (prefers-reduced-motion:reduce){.asv-g,.asv-x svg{transition:none}}
 .svsub{display:flex;align-items:center;justify-content:center;gap:4px;position:relative;min-height:30px;font-size:12.5px;color:var(--tx3);margin:0 0 12px}
 .svq,.svpin{display:grid;place-items:center;width:30px;height:30px;padding:0;color:var(--tx3);opacity:.7}.svq svg{width:15px;height:15px;stroke:currentColor;stroke-width:1.8;fill:none}
 .svpin{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:28px;height:28px}.svpin svg{width:15px;height:15px}
@@ -1322,7 +1334,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1230-1';
+const APP_VERSION = 'v. 26-1230-2';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -3062,6 +3074,14 @@ const ATT_KEYS = { '출석ID': 'id', '날짜': 'date', '성도': 'name', '예배
 const ATT_ABS = '결석', ATT_ABS_HEAD = ['결석', '결석 사유'];
 function attAbsOn(v) { const s = norm(v); return !!s && !/^(0|x|n|no|false|아니오|아니요|출석)$/i.test(s); }   // 칸에 무엇이든 적혀 있으면 결석 — 'X' · '아니오' · '출석' 만 아님
 function attOnly(list) { return (list || []).filter(a => a && !a.abs); }
+// 1230 소속별 인원 알약 — 사람마다 첫 소속(없으면 '그 밖') 하나로 세어 많은 순(같으면 처음 나온 순) · max 넘는 소속은 '그 밖' 에 합침
+function roleTally(lists, max) {
+  const c = new Map(); (lists || []).forEach(r => { const k = (r && r[0]) || '그 밖'; c.set(k, (c.get(k) || 0) + 1); });
+  let out = [...c.entries()].map((e, i) => ({ k: e[0], n: e[1], i })).sort((a, b) => b.n - a.n || a.i - b.i).map(x => [x.k, x.n]);
+  const etc = out.filter(x => x[0] === '그 밖').reduce((t, x) => t + x[1], 0); out = out.filter(x => x[0] !== '그 밖');
+  const m = Math.max(1, max || 5), head = out.slice(0, m), rest = out.slice(m).reduce((t, x) => t + x[1], 0) + etc;
+  return rest ? head.concat([['그 밖', rest]]) : head;
+}
 // 1230 같은 예배의 최근 세 회차(지지난주 · 지난주 · 그날) 출석 수 — 같은 이름(nameKey)의 예배 · 7일 간격 · 결석 줄 ✗ · 기록이 없는 주는 null(짐작 ✗, 0 으로 안 침). 그날은 그 예배 묶음이 이미 있으니 0 도 값. diff = 그날 − 지난주(지난주 기록이 있을 때만)
 function svcTrend(list, date, svc) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return null;
@@ -6516,10 +6536,12 @@ function ngNames() {   // 1206 HB: 묶음은 심방 · 출석 기록이 있는 �
 }
 function ngCellNames() { return CELLS.state === 'ok' ? (CELLS.groups || []).flatMap(cellPeople) : []; }
 function ngFolded(L) { return !L && saved().ngFold !== false; }   // 1230 HB '잘 안 써서 기본은 접어 두고' — 한 번도 펴 보지 않은 기기(값 없음)는 접힘 · 펴 둔 기기(false)는 그대로 ·   // 1206-3 ④ 접힌 상태는 이 기기에만(save — 계정 CFG_FIELDS 밖) · 출석 탭 위에서만
+// 1230 탭 줄 맨 오른쪽 '>' — 다른 탭과 같은 폭, 고른 분들로 '출석했어요' 입력 창(고른 이가 없으면 빈 입력 창). 입력 창 안의 이름 묶음(L)에는 없다
+function ngGoHtml() { const n = S.ms.length; return '<button class="ngtab-go" data-act="msgo" data-n="' + n + '" aria-label="' + (n ? '고른 ' + n + '명 ' : '') + '출석 입력"><svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 5l5 5-5 5"/></svg>' + (n ? '<small>' + n + '</small>' : '') + '</button>'; }
 function ngHtml(L) {
   const k = ngCur();
-  if (ngFolded(L)) return '<div class="ngbox"><div class="ngtabs" role="tablist" aria-label="이름 묶음">' + NG_TABS.map(t => '<button role="tab" data-act="ngtab" data-v="' + t[0] + '" aria-selected="' + (t[0] === k) + '" aria-expanded="false">' + t[1] + '</button>').join('') + '</div></div>';
-  return '<div class="ngbox"><div class="ngtabs" role="tablist" aria-label="이름 묶음">' + NG_TABS.map(t => '<button role="tab" data-act="ngtab" data-v="' + t[0] + '" aria-selected="' + (t[0] === k) + (L ? '' : '" aria-expanded="true') + '">' + t[1] + '</button>').join('') + '</div>' +
+  if (ngFolded(L)) return '<div class="ngbox"><div class="ngtabs" role="tablist" aria-label="이름 묶음">' + NG_TABS.map(t => '<button role="tab" data-act="ngtab" data-v="' + t[0] + '" aria-selected="' + (t[0] === k) + '" aria-expanded="false">' + t[1] + '</button>').join('') + (L ? '' : ngGoHtml()) + '</div></div>';
+  return '<div class="ngbox"><div class="ngtabs" role="tablist" aria-label="이름 묶음">' + NG_TABS.map(t => '<button role="tab" data-act="ngtab" data-v="' + t[0] + '" aria-selected="' + (t[0] === k) + (L ? '' : '" aria-expanded="true') + '">' + t[1] + '</button>').join('') + (L ? '' : ngGoHtml()) + '</div>' +
     '<div class="ngpane" data-noswipe data-ng="' + k + '"' + (ngH() ? ' style="max-height:' + ngH() + 'px"' : '') + '>' + ngPaneHtml(k, L) + '</div>' +
     '<div class="nghandle" role="separator" aria-orientation="horizontal" aria-label="묶음 판 높이 — 끌어서 조정 · 두 번 누르면 처음 높이"></div></div>';
 }
@@ -6816,9 +6838,13 @@ function vAttend() {
       d.cnt = cnt;
       return '<div class="wday" aria-label="' + esc(dayLabel(d.date)) + '"><div class="drail' + (dw === 0 ? ' sun' : '') + '"><b>' + (dw < 0 ? '?' : dw === 0 ? '주일' : DOW[dw]) + '</b><small>' + (d.date ? md(d.date) : '날짜 모름') + '</small><small>' + cnt + '명</small>' + (nb ? '<small>결석 ' + nb + '</small>' : '') + (d.date ? '<button class="drbub" data-act="aropend" data-v="' + esc(d.date) + '" aria-label="' + esc(md(d.date)) + ' 안 오신 분">' + IC.chat + '</button>' : '') + '</div><div class="asg">' +
         attSvcGroups(d.items).map(g => { const pr = g.items.filter(a => !a.abs).sort(attByName), ab = g.items.filter(a => a.abs).sort(attByName), nmv = svcShow(g.svc);
-          return '<div class="asv" data-act="attnew" data-d="' + esc(d.date) + '" data-s="' + esc(g.svc) + '"><div class="asv-n"><button class="asv-t" data-act="seatsee" data-v="' + esc(d.date + '|' + g.svc) + '" aria-label="' + esc(nmv || '출석') + ' 자리 보기">' + esc(nmv || (pr.length ? '출석' : '그날')) + '</button><small>' + pr.length + trendDelta(svcTrend(all, d.date, g.svc)) + '</small>' + trendSvg(svcTrend(all, d.date, g.svc)) + '<button class="asv-m" data-act="seatsee" data-v="' + esc(d.date + '|' + g.svc) + '" aria-label="' + esc(nmv || '출석') + ' 자리 보기">' + IC.mappin + '</button></div><div class="asv-p">' +
+          const key = d.date + '|' + g.svc, tr = svcTrend(all, d.date, g.svc), ov = (S.asvOpen || (S.asvOpen = {}))[key], open = ov === undefined ? !pr.length : !!ov, sv = esc(d.date + '|' + g.svc);
+          const tally = roleTally(pr.map(a => rolesOf(a.name)), 5);   // 1230 접힌 줄 — 소속별 인원 알약
+          return '<div class="asv" data-open="' + (open ? 1 : 0) + '" data-k="' + esc(key) + '" data-act="attnew" data-d="' + esc(d.date) + '" data-s="' + esc(g.svc) + '"><div class="asv-h"><button class="asv-t" data-act="asvbulk" data-v="' + sv + '" aria-label="' + esc(nmv || '출석') + ' 출석 한꺼번에 적기">' + esc(nmv || (pr.length ? '출석' : '그날')) + '</button><button class="asv-fb" data-act="asvfold" aria-expanded="' + open + '"><span class="asv-c">' + pr.length + trendDelta(tr) + '</span><span class="asv-sp"></span>' + trendSvg(tr) + '<span class="asv-x">' + ASV_CHEV + '</span></button><button class="asv-m" data-act="seatsee" data-v="' + sv + '" aria-label="' + esc(nmv || '출석') + ' 자리 보기">' + IC.mappin + '</button></div>' +
+          (pr.length ? '<div class="asv-g asv-sg" data-act="asvfold"><div class="asv-gi"><div class="asv-sum">' + tally.map(t => '<span>' + esc(t[0]) + ' ' + t[1] + '</span>').join('') + '</div></div></div>' : '') +
+          '<div class="asv-g asv-pg"><div class="asv-gi"><div class="asv-p">' +
           pr.map(a => '<button class="an" data-act="attinfo" data-v="' + esc(a.id) + '">' + nm(a.name) + '</button>').join(' ') +
-          (ab.length ? (pr.length ? ' ' : '') + '<span class="abl">결석</span>' + ab.map(a => '<button class="an ab" data-act="attinfo" data-v="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 결석">' + esc(a.name) + '</button>').join(' ') : '') + '</div></div>'; }).join('') + '</div></div>';
+          (ab.length ? (pr.length ? ' ' : '') + '<span class="abl">결석</span>' + ab.map(a => '<button class="an ab" data-act="attinfo" data-v="' + esc(a.id) + '" aria-label="' + esc(a.name) + ' 결석">' + esc(a.name) + '</button>').join(' ') : '') + '</div></div></div></div>'; }).join('') + '</div></div>';
     }).join('');
     const tot = w.days.reduce((x, d) => x + d.cnt, 0);
     h += '<div class="wkh' + (ago === 0 ? ' now' : '') + '"><b>' + (!w.start ? '날짜 모름' : ago === 0 ? '이번 주' : ago === 1 ? '지난주' : (ps[0] !== today().slice(0, 4) ? ps[0] + '년 ' : '') + (+ps[1]) + '월 ' + (+ps[2]) + '일 주') + '</b>' + (w.start ? '<em>' + md(w.start) + ' ~ ' + md(end) + '</em>' : '') + '<i class="wkl"></i><span>' + tot + '명</span></div><div class="acard wkc">' + rows + '</div>';
@@ -6827,9 +6853,10 @@ function vAttend() {
   return h + '</div>' + (S.layers.length ? '' : attPopHtml()) + '</div>' + nav();
 }
 // 1230 출석 탭 예배 줄 — 지난주와 비교(괄호 속 ▲ 파랑 · ▼ 빨강, 앱의 완료 · 결석 색) + 최근 세 회차 꺾은선(두 회차 이상 기록이 있을 때만)
+const ASV_CHEV = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
 function trendDelta(tr) {
   if (!tr || tr.diff == null) return '';
-  const d = tr.diff; return ' <em class="dl ' + (d > 0 ? 'up' : d < 0 ? 'dn' : 'eq') + '" aria-label="지난주보다 ' + (d === 0 ? '같음' : Math.abs(d) + '명 ' + (d > 0 ? '늘었음' : '줄었음')) + '">(' + (d === 0 ? '0' : Math.abs(d) + (d > 0 ? '▲' : '▼')) + ')</em>';
+  const d = tr.diff; return '<em class="dl ' + (d > 0 ? 'up' : d < 0 ? 'dn' : 'eq') + '" aria-label="지난주보다 ' + (d === 0 ? '같음' : Math.abs(d) + '명 ' + (d > 0 ? '늘었음' : '줄었음')) + '">' + (d === 0 ? '–' : (d > 0 ? '▲' : '▼') + Math.abs(d)) + '</em>';
 }
 function trendSvg(tr) {
   if (!tr) return '';
@@ -7326,6 +7353,7 @@ function msOn() { return S.ms.length > 0; }
 function msHas(n) { return S.ms.some(x => nameKey(x) === nameKey(n)); }
 function msAria(n) { return msOn() ? ' aria-pressed="' + msHas(n) + '"' : ''; }
 function msPaint() {
+  const go = document.querySelector('#app .ngtabs .ngtab-go'); if (go) go.outerHTML = ngGoHtml();   // 1230 탭 줄 '>' 의 고른 수
   document.querySelectorAll('#app .ngpane .opt[data-act="favgo"]').forEach(b => { if (msOn()) b.setAttribute('aria-pressed', String(msHas(b.dataset.v))); else b.removeAttribute('aria-pressed'); });
   const p = document.querySelector('#app .ngpane'); if (!p) return;   // 1206-6 판 끝 '출석 ›' · '결석 ›' 의 수 — 알약은 다시 그리지 않는다(들린 알약을 갈아 끼우지 않게)
   const old = p.querySelector('.ngacts'), want = p.dataset.ng === 'star' || msOn();
@@ -10532,7 +10560,7 @@ document.addEventListener('click', e => {
   if (a === 'attpopedit') { S.attPop = null; render(); openAttEdit(v); return; }
   if (a === 'absmode') { const L = topLayer(); if (L && L.type === 'attedit') absToggle(L); return; }   // 1206-6 결석 알약
   if (a === 'attsolo') { const L = topLayer(); if (L && L.type === 'attedit') { L.form.with = L.form.with === ATT_SOLO ? '' : ATT_SOLO; if (L.open) L.open.with = false; L.dirty = true; render(); } return; }
-  if (a === 'favgo') { if (msOn()) { msToggle(v); return; } openAttEdit(null, v); return; }   // 복수 선택 중이면 눌러서 더하고 빼기(1206-5)
+  if (a === 'favgo') { msToggle(v); return; }   // 1230 누르면 바로 입력 창이 아니라 복수 선택(눌러 더하고 빼기) — 탭 줄 오른쪽 끝 '>' 가 입력 창으로(HB 12/30)
   if (a === 'msgo') { msGo(false); return; }
   if (a === 'msabs') { msGo(true); return; }   // 1206-6
   if (a === 'mscancel') { msSet([]); return; }
@@ -10566,6 +10594,8 @@ document.addEventListener('click', e => {
   if (a === 'adate') { const L = topLayer(); if (L && (L.type === 'attedit' || L.type === 'edit')) { L.form[k || 'date'] = v; L.dirty = true; if (L.type === 'attedit') attPreApply(L); render(); } return; }   // 1129-3 D 오늘이 아니면 미리 고르기 · 접기를 걷는다
   if (a === 'hwfold') { const L = topLayer(); if (!L || L.type !== 'attedit') return; L.hwOpen = !L.hwOpen; const w = b.closest('.hwfold'); if (w) { w.dataset.open = String(L.hwOpen); b.setAttribute('aria-expanded', String(L.hwOpen)); b.setAttribute('aria-label', '어떻게 ' + (L.hwOpen ? '접기' : '펴기')); } return; }
   if (a === 'rmoreb') { const L = topLayer(); if (!L || L.type !== 'attedit') return; L.rmoreOpen = !L.rmoreOpen; render(); return; }
+  if (a === 'asvbulk') { const i = v.indexOf('|'); S.attPop = null; seatBulkOpen(v.slice(0, i), v.slice(i + 1)); return; }   // 1230 예배 이름 글자 버튼 → 그 날짜 · 그 예배가 골라진 '출석 한꺼번에'(HB 12/30)
+  if (a === 'asvfold') { const w = b.closest('.asv'); if (!w) return; const open = w.dataset.open !== '1'; (S.asvOpen || (S.asvOpen = {}))[w.dataset.k] = open ? 1 : 0; w.dataset.open = open ? '1' : '0'; const f = w.querySelector('.asv-fb'); if (f) f.setAttribute('aria-expanded', String(open)); return; }   // 1230 예배 줄 접기 · 펴기 — 다시 그리지 않고 표시만 바꿔 부드럽게(화면 메모리뿐)
   if (a === 'afold') { const L = topLayer(); if (L && L.type === 'attedit') attFoldToggle(L, k); return; }
   if (a === 'aetc') { const L = topLayer(); if (optCtx(L)) { L.open = L.open || {}; L.open[k] = !L.open[k]; L.plus = null; render(); if (L.open[k]) { const i = document.querySelector('.layer:last-child .pills[data-k="' + k + '"] ~ input.etc, .layer:last-child #methodChips[data-k="' + k + '"] ~ input.etc'); if (i) i.focus(); } } return; }
   if (a === 'aplus') { const L = topLayer(); if (L) { L.plus = L.plus === k ? null : k; render(); } return; }
