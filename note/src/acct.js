@@ -81,9 +81,10 @@ function acFree() { if (S.view || S.sheet && S.sheet.k !== 'acct' || $('menuWrap
 const usOnly = () => { const d = NE.docs.x_prefs, u = UIX.x_prefs, f = x => ({...x.d, us:0, usn:0}); return !!(d && u && !d.del && d.d && NC.same(f(d), f(u))); };
 let apT = 0; function acApplySoon(ms = 80) { if (!apT) apT = setTimeout(acApply, ms); }
 function acApply() {
-  clearTimeout(apT); apT = 0; if (!AC.ready) return; acCollect(); let ids = acStale(); if (ids.includes('x_prefs') && usOnly()) { const d = NE.docs.x_prefs; S.us = jc(d.d.us || {}); S.usn = jc(d.d.usn || {}); UIX.x_prefs = prefDoc(); APX.x_prefs = d; ids = ids.filter(i => i !== 'x_prefs'); acKeep(); } if (!ids.length) { acPurge(); acPaint(); return; } if (!acFree()) { apT = setTimeout(acApply, 700); return; }
+  clearTimeout(apT); apT = 0; if (!AC.ready) return; acCollect(); let ids = acStale(); if (ids.includes('x_prefs') && usOnly()) { const d = NE.docs.x_prefs; S.us = jc(d.d.us || {}); S.usn = jc(d.d.usn || {}); UIX.x_prefs = prefDoc(); APX.x_prefs = d; ids = ids.filter(i => i !== 'x_prefs'); acKeep(); } if (!ids.length) { if (AC.pendingNote && AC.heard) { acHash(); render(); } acPurge(); acPaint(); return; } if (!acFree()) { apT = setTimeout(acApply, 700); return; }
   const s = S.edit ? sel() : null, at = s && [s.a, s.z].map(p => [(L()[p[0]] || {}).i, p[1], (L()[p[0]] || {t:''}).t]), cur = S.id, had = S.notes.some(n => n.id === cur), y0 = main.scrollTop; ids.forEach(id => { const d = NE.docs[id]; toUi(id, d); APX[id] = d; }); acFix();
-  if (S.id !== cur) { if (S.edit) endEdit(); if (had) { if (lay() === 'one') S.scr = 'list'; toast('다른 기기에서 지운 노트예요'); } S.v = 0; render(); }
+  if (AC.pendingNote && (AC.heard || S.notes.some(n => n.id === AC.pendingNote))) { acHash(); render(); }
+  else if (S.id !== cur) { if (S.edit) endEdit(); if (had) { if (lay() === 'one') S.scr = 'list'; toast('다른 기기에서 지운 노트예요'); } S.v = 0; render(); }
   else if (S.edit) { patch(); const p = at.map(([i, o, t]) => { const k = L().findIndex(l => l.i === i); if (k < 0) return null; const n = L()[k].t; return [k, t === n ? o : n.startsWith(t.slice(0, o)) ? o : n.endsWith(t.slice(o)) ? n.length - t.length + o : Math.min(o, n.length)]; }); if (document.activeElement === ed) { const a = p[0] || p[1] || [Math.max(0, L().length - 1), 0]; setSel(a, p[1] || a); } renderDoc(); drawList(); renderOl(); if (S.wm) dk(); }
   else { render(); main.scrollTop = y0; } if (S.sheet) drawSheet(); acPurge(); acPaint(); acKeep(); acPushSoon();
 }
@@ -157,7 +158,10 @@ async function openStore(uid) {
   let l = [], m = null; try { [l, m] = await Promise.all([NDB.all(uid), NDB.get('meta', uid)]); } catch (_) { SVS.fail(); } AC.uid = uid; NE.docs.x_prefs = PREF0; NE.base.x_prefs = {rev:0, doc:PREF0}; (l || []).forEach(r => { if (NE.load(r)) LASTR[r.id] = r; }); AC.at = (m && +m.at) || 0; AC.seen = (m && +m.seen) || 0; AC.atKept = AC.at;
   // 지난번에 창이 갑자기 닫혀 IndexedDB 까지 못 간 글
   try { const e = JSON.parse(lsGet(LS_E) || 'null'); if (e && e.uid === uid) { AC.em = 1; Object.values(e.r).forEach(x => { if (x && x.rec && NC.isDoc(x.rec.doc)) { if (NE.docs[x.rec.id]) NE.join(x.rec, x.last); else NE.load(x.rec); PDS.add(x.rec.id); } }); } } catch (_) {}
-  if (SVS.db && l.length === 0) { AC.dbLate = 1; } const want = S.id, wv = S.v; Object.keys(NE.docs).forEach(id => { const d = NE.docs[id]; if (id === 'x_prefs' || !d.del) toUi(id, d); APX[id] = d; }); UIX.x_prefs = prefDoc(); S.notes.sort((a, b) => a.up < b.up ? 1 : -1); S.wm = AC.wm0 || S.wm; AC.wm0 = null; S.id = want; S.v = wv; acFix(); if (S.v >= nt().vs.length) S.v = 0; AC.ready = true; await picCount(); if (NE.dirty().length || AC.picN) SVS.pend = true; acHash(); render(); acPaint(); acKeep(); if (S.off) offKeep();
+  if (SVS.db && l.length === 0) { AC.dbLate = 1; } const want = S.id, wv = S.v; Object.keys(NE.docs).forEach(id => { const d = NE.docs[id]; if (id === 'x_prefs' || !d.del) toUi(id, d); APX[id] = d; }); UIX.x_prefs = prefDoc(); S.notes.sort((a, b) => a.up < b.up ? 1 : -1); S.wm = AC.wm0 || S.wm; AC.wm0 = null; S.id = want; S.v = wv; acFix(); if (S.v >= nt().vs.length) S.v = 0; AC.ready = true; AC.pendingNote = noteHash(location.hash); await picCount(); if (NE.dirty().length || AC.picN) SVS.pend = true;
+  const linked = acHash(); render();
+  if (!linked && (location.hash === '#q' || S.qo && TOUCH)) quick(1);
+  acPaint(); acKeep(); if (S.off) offKeep();
 }
 // PlaudHub 초안 받기(hb-note.v1) — notein/{uid}/in 문서를 새 노트로, 같은 녹음은 같은 노트 교체 후 받는 칸 비움
 async function noteInTake(uid) {
@@ -358,8 +362,43 @@ function acFlush() { if (!AC.ready) return; acCollect(true); acDevKeep(); if (PD
 window.addEventListener('pagehide', acFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) { acFlush(); acPushSoon(0); } else { dayTick(); if (AC.fb && AC.uid && !AC.un.length) acListen(); fbTry(); acPushSoon(0); } });
 window.addEventListener('online', () => { fbTry(); if (AC.fb && AC.uid) { acListen(); acPushSoon(0); picMiss(); } }); window.addEventListener('offline', () => { if (AC.uid) acSt('off'); }); setInterval(() => { if (AC.fb && !document.hidden && Object.values(PQ).some(v => v > 1) && document.querySelector('[data-pw]')) picMiss(); }, 20e3); setInterval(() => { dayTick(); if (!document.hidden) acCollect(true); }, 60e3);
 // 노트를 가리키는 주소: sweeter.my/note#n/이름표
-function acHash() { const m = location.hash.match(/^#n\/([\w-]+)$/); if (!m) return; const n = S.notes.find(x => x.id === m[1]); try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {} if (n) { S.id = n.id; S.v = 0; S.scr = 'note'; fit(); } else if (AC.heard) toast('이 기기에 없는 노트예요'); }
-window.addEventListener('hashchange', () => { if (AC.ready && /^#n\//.test(location.hash)) { acHash(); render(); } });
+function noteUrl(id) {
+  const url = new URL(location.href);
+  url.hash = id ? '#n/' + id : '';
+  return url.href;
+}
+function noteHash(hash) { return (hash.match(/^#n\/([\w-]+)$/) || [])[1]; }
+function acUrl() {
+  if (!AC.ready || location.hash === '#q') return;
+  const shown = S.view || S.scr === 'note';
+  if (AC.pendingNote && !shown) return;
+  if (shown) AC.pendingNote = null;
+  const id = shown && !isGhost(nt()) ? S.id : '';
+  if ((noteHash(location.hash) || '') === id) return;
+  try { history.replaceState(history.state, '', noteUrl(id)); } catch (_) {}
+}
+function acHash() {
+  const id = noteHash(location.hash);
+  AC.pendingNote = null;
+  if (!id || !AC.ready) return false;
+  if (S.view) { acUrl(); return true; }
+  if (S.notes.some(n => n.id === id && !isGhost(n))) openNote(id);
+  else {
+    if (S.edit) endEdit();
+    S.scr = 'list';
+    // 새 기기에서는 첫 계정 응답을 화면에 반영한 뒤에만 없는 노트라고 판단한다.
+    if (!AC.heard) AC.pendingNote = id;
+    else toast('이 기기에 없는 노트예요');
+    acUrl();
+  }
+  return true;
+}
+{ const f = fit, r = renderNote, v = openView;
+  fit = (...a) => { f(...a); acUrl(); };
+  renderNote = (...a) => { r(...a); acUrl(); };
+  openView = (...a) => { v(...a); acUrl(); };
+}
+window.addEventListener('hashchange', () => { if (AC.ready && acHash() && !S.view) render(); });
 
 /* ----- 시작 ----- 전에 로그인한 기기는 인터넷을 기다리지 않고 바로 연다 */
 S.trash = []; S.ais = S.ais || []; S.yt = S.yt || {}; if (S.wm) { AC.wm0 = S.wm; S.wm = null; dk(); fit(); }
@@ -369,6 +408,6 @@ S.trash = []; S.ais = S.ais || []; S.yt = S.yt || {}; if (S.wm) { AC.wm0 = S.wm;
     let had = !!navigator.serviceWorker.controller, nv = 0, at = Date.now(); navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) nv = 1; had = true; });
     document.addEventListener('visibilitychange', () => { if (!document.hidden) { if (!nv && Date.now() - at > 18e5) { at = Date.now(); r.update().catch(() => {}); } } else if (nv && !S.edit && !S.view && !S.sheet && !YP.on && AC.ready && !NE.dirty().length && !PDS.size) location.reload(); });
   }).catch(() => {});
-  if (TRY) { UIX.x_prefs = PREF0; NE.docs.x_prefs = PREF0; NE.base.x_prefs = {rev:0, doc:PREF0}; SVS.set('ok'); render(); setTimeout(bibRest, 1500); return; }
-  let u = null; try { u = JSON.parse(lsGet(LS_U) || 'null'); } catch (_) {} if (u && u.uid) { AC.email = u.email || ''; await openStore(u.uid); if (S.qo && TOUCH || location.hash === '#q') quick(1); } else showGate(); fbTry(); setTimeout(bibRest, 4000);
+  if (TRY) { UIX.x_prefs = PREF0; NE.docs.x_prefs = PREF0; NE.base.x_prefs = {rev:0, doc:PREF0}; SVS.set('ok'); acHash(); render(); setTimeout(bibRest, 1500); return; }
+  let u = null; try { u = JSON.parse(lsGet(LS_U) || 'null'); } catch (_) {} if (u && u.uid) { AC.email = u.email || ''; await openStore(u.uid); } else showGate(); fbTry(); setTimeout(bibRest, 4000);
 })();

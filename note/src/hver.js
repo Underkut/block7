@@ -30,7 +30,7 @@ function hvNameHtml() {
   return `<div class="hvin"><input class="fld" id="hvIn" maxlength="120" placeholder="이름 (예: 3차 정리)" enterkeyhint="done" autocomplete="off" aria-label="버전 이름" value="${esc(HV.draft)}"${HV.saving ? ' readonly' : ''}><button class="btn pri" data-act="hvSave" id="hvSv"${HV.saving || !HV.draft.trim() ? ' disabled' : ''}>${HV.saving ? '<i class="spin"></i>' : '저장'}</button></div>`;
 }
 function hvRowHtml(x, i, on) {
-  const top = x.name ? `${I('bm', 'hvbm')}<b>${esc(x.name)}</b><time>${hvHm(x.at)}</time>` : `<time>${hvHm(x.at)}</time>${x.why === 'restore' ? `<em class="hvbk"><i class="hvu">${I('uturn')}</i>복원 전 백업</em>` : ''}`;
+  const top = x.name ? `<time class="hvb">${hvHm(x.at)}</time><span class="hvnm2">${I('bm', 'hvbm')}<b>${esc(x.name)}</b></span>` : `<time>${hvHm(x.at)}</time>${x.why === 'restore' ? `<em class="hvbk"><i class="hvu">${I('uturn')}</i>복원 전 백업</em>` : ''}`;
   return `<button class="hvr" data-act="hvPick" data-v="${i}"${on ? ' aria-current="true"' : ''}><span class="hvt">${top}</span><span class="hvp1">${esc(x.s || '(빈 노트)')}</span></button>`;
 }
 function hvListHtml() {
