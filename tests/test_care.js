@@ -72,7 +72,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, REPORT_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
-  ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, svcTrend, roleTally, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
+  ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, svcTrend, trendScale, roleTally, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   attParseAll, SVC_JOIN_MARK, svcJoin, svcAbbr, bulkKinds, bulkKeyOf, bulkFull, bulkHave, bulkApart, bulkRelAll, bulkGiveBack, attOver, attOverKeep, attWrote, absRowOf,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
   BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK, repSvcCounts, repSvcLabel, REP_ABSWHY, prRatio };`, ctx);
@@ -2467,6 +2467,11 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     [/\.asv-c\{[^}]*font-size:10\.5px[^}]*color:var\(--tx3\)/.test(HTML), /\.drail small\{display:block;font-size:10\.5px[^}]*color:var\(--tx3\)/.test(HTML),
      /<span class="asv-c">' \+ pr\.length \+ trendDelta\(tr\) \+ '<\/span>' \+ trendSvg\(tr\) \+ '<span class="asv-sp"><\/span><\/button><button class="asv-m"[^>]*>[^<]*' \+ IC\.mappin \+ '<\/button><button class="asv-x"/.test(HTML),
      /dayDelta = prevC \? '<small>' \+ trendDelta\(\{ diff: cnt - prevC \}\)/.test(HTML)], [true, true, true, true]);
+  { const mk = (d, s) => ({ name: 'x', date: d, svc: s }), L = [mk('2026-12-30', '수'), mk('2026-12-23', '수'), mk('2026-12-02', '수')];
+    sc.eq('(95) 꺾은선 N회차 — 오늘이 맨 끝 · 기록 없는 주는 null · 지난주 비교는 끝에서 둘째', [J(A.svcTrend(L, '2026-12-30', '수', 5)), J(A.svcTrend(L, '2026-12-30', '수').pts)], [{ pts: [1, null, null, 1, 1], diff: 0 }, [null, 1, 1]]);
+    const flat = A.trendScale([100, 99]), steep = A.trendScale([100, 90]);
+    sc.eq('(95) 세로 범위 최소 폭 — 1명 변화는 평평 · 10명 변화는 가득 · 가운데 맞춤', [Math.round((flat.hi - flat.lo) * 10) / 10, Math.round((steep.hi - steep.lo) * 10) / 10, (flat.hi + flat.lo) / 2], [14.9, 14.3, 99.5]);
+    sc.eq('(95) 폰 8주 · 넓은 화면 12주', [/function trendWeeks\(\) \{ return \(document\.documentElement\.clientWidth \|\| innerWidth\) >= 768 \? 12 : 8; \}/.test(HTML), /svcTrend\(all, d\.date, g\.svc, trendWeeks\(\)\)/.test(HTML)], [true, true]); }
   sc.eq('(93) 소속별 인원 알약 — 첫 소속으로 세어 많은 순 · 넘치면 그 밖에 합침', [J(A.roleTally([['장년부'], ['청년부'], ['장년부', '셀리더'], [], ['중고등부'], ['싱글즈'], ['초등이하'], ['청년부']], 3)), J(A.roleTally([], 3))], [[['장년부', 2], ['청년부', 2], ['중고등부', 1], ['그 밖', 3]], []]);
   sc.eq('(93) 이름 알약 — 누르면 복수 선택(바로 입력 창 ✗) · 탭 줄 오른쪽 끝 > 탭이 입력 창으로 · 입력 창 안 묶음에는 없음',
     [/if \(a === 'favgo'\) \{ msToggle\(v\); return; \}/.test(HTML), /\.join\(''\) \+ \(L \? '' : ngGoHtml\(\)\) \+ '<\/div>'/.test(HTML), /data-act="msgo" data-n=/.test(HTML), /\.ngtabs \.ngtab-go\{flex:1/.test(HTML)], [true, true, true, true]);
