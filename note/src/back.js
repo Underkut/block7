@@ -8,7 +8,6 @@ const bkTop = (e, d, ax) => { e.style.transform = d ? ax === 'y' ? `translateY($
 function bkNote() { const w = S.wm && !$('desk').hidden, t = w ? $('desk') : pane; if (S.edit) endEdit(); drawList(); shell.classList.add('nt'); const m = document.createElement('div'); m.className = 'bkd'; shell.insertBefore(m, pane); return {top:t, W:app.clientWidth || 390, under:[side], dim:m, ok() { t.style.visibility = 'visible'; ACT.back(); }, no() {}, end() { m.remove(); t.style.visibility = t.style.transform = side.style.transform = ''; void t.offsetWidth; shell.classList.remove('nt'); }}; }
 // 복제한 앞의 모습을 위에 얹고, 진짜는 밑에서 앞 화면으로 바꿔 둔다. 되돌리면 다시 그 자리로
 function bkPeel(host, els, cls, go, undo, keep) { const H = host.getBoundingClientRect(), p = bkEl('bkp ' + cls, host), a = els[0].getBoundingClientRect(), z = els[els.length - 1].getBoundingClientRect(); p.style.top = a.top - H.top + 'px'; p.style.height = z.bottom - a.top + 'px'; p.style.left = a.left - H.left + 'px'; p.style.width = a.width + 'px'; const ys = els.map(e => e.scrollTop); els.forEach((e, i) => { const c = e.cloneNode(true); c.style.height = e.offsetHeight + 'px'; c.style.flex = 'none'; p.appendChild(c); c.scrollTop = ys[i]; }); p.querySelectorAll('[id]').forEach(e => e.removeAttribute('id')); go(); const u = keep(), m = bkEl('bkd', host); host.insertBefore(m, p); Object.assign(m.style, {top:p.style.top, left:p.style.left, width:p.style.width, height:p.style.height, bottom:'auto', right:'auto'}); return {top:p, W:a.width || 300, under:u, dim:m, ok() { save(); }, no() { undo(); els.forEach((e, i) => { if (e.isConnected) e.scrollTop = ys[i]; }); }, end() { p.remove(); m.remove(); keep().forEach(e => { e.style.transform = ''; }); }}; }
-function bkList() { const was = S.nb, y = $('lbody').scrollTop; return bkPeel(side, [$('nbw'), $('lbody')].filter(Boolean), 'sd', () => { S.nb = null; drawList(); $('lbody').scrollTop = nbY; }, () => { S.nb = was; drawList(); $('lbody').scrollTop = y; }, () => [$('nbw'), $('lbody')].filter(Boolean)); }
 // 옆 창 안의 '<': 드라이브의 파일, monday 의 보드와 항목, AI 대화
 const IN = '[data-act="dvBk"],[data-act="mBk"],[data-act="aiWB"]';
 function bkInner(b) {
@@ -30,10 +29,11 @@ function bkBig(o) { return {top:o.firstChild, W:app.clientWidth || 390, under:[]
 function bkAt(x, y, T) {
   if (S.view || T && T.closest && T.closest('.dwb,[data-hold],.dwp')) return null; if (nrk && T && T.closest && T.closest('#near')) return x - $('near').getBoundingClientRect().left < BKE ? bkTool : null; const X = x - app.getBoundingClientRect().left, b0 = document.querySelector('.bigp'); if (b0) return X < BKE ? () => bkBig(b0) : null; if ($('menuWrap').firstChild) return X < BKE ? bkMenu : null; const inn = r => { const b = r && r.querySelector(IN); return b && (b.offsetParent !== null || !b.getClientRects().length) ? b : null; };
   if (S.sheet) { const s = $('layer').querySelector('.sheet'), b = inn(s); if (X >= BKE && x - s.getBoundingClientRect().left >= BKE) return null; return b ? () => bkInner(b) : () => bkSheet('x'); }
-  if (T && T.closest) { const w = T.closest('.win,.rail'), b = inn(w); if (b && x - w.getBoundingClientRect().left < BKE) return () => bkInner(b); } if (X >= BKE) return null; if (lay() === 'one' && S.scr === 'note') return bkNote; if (getNb() && S.tab === 'nb' && !S.q && (lay() === 'one' || S.side) && $('nbw')) return bkList; return null;
+  if (T && T.closest) { const w = T.closest('.win,.rail'), b = inn(w); if (b && x - w.getBoundingClientRect().left < BKE) return () => bkInner(b); } if (X >= BKE) return null; if (lay() === 'one' && S.scr === 'note') return bkNote; if (getNb() && S.tab === 'nb' && !S.q && (lay() === 'one' || S.side) && LR.on > 0 && !LR.full) return lrDrv; return null;
 }
-const bkSet = (c, d, ax) => { const p = Math.max(0, Math.min(1, d / c.W)); bkTop(c.top, d, ax); c.under.forEach(e => { e.style.transform = `translateX(${-BKU * (1 - p)}%)`; }); if (c.dim) c.dim.style.opacity = 1 - p; if (c.fade) c.fade.style.opacity = 1 - p; };
+const bkSet = (c, d, ax) => { if (c.set) { c.set(d); return; } const p = Math.max(0, Math.min(1, d / c.W)); bkTop(c.top, d, ax); c.under.forEach(e => { e.style.transform = `translateX(${-BKU * (1 - p)}%)`; }); if (c.dim) c.dim.style.opacity = 1 - p; if (c.fade) c.fade.style.opacity = 1 - p; };
 function bkEnd(c, d, ok, ax, ms, ez) {
+  if (c.fin) { c.fin(ok); BKC.on = 0; return; }   // 폴더 레일(lane.js)은 스스로 마무리한다
   const p = Math.max(0, Math.min(1, d / c.W)), to = ok ? ax === 'y' ? c.W * 1.05 : c.W + 60 : 0, T = v => ax === 'y' ? `translateY(${v}px)` : `translateX(${v}px)`, o = {fill:'forwards', easing:ez || EZO}, as = []; if (ok) c.ok(); else c.no(); const go = (e, k) => { const a = an(e, k, ms, o); as.push(a); return a; };
   c.under.forEach(e => go(e, [{transform:`translateX(${-BKU * (1 - p)}%)`}, {transform:`translateX(${ok ? 0 : -BKU}%)`}])); if (c.dim) go(c.dim, [{opacity:1 - p}, {opacity:ok ? 0 : 1}]); if (c.fade) go(c.fade, [{opacity:1 - p}, {opacity:ok ? 0 : 1}]);
   // 끝난 자리를 먼저 적어 둔 다음에 움직임을 걷는다. 거꾸로 하면 한 순간 손을 뗀 자리로 돌아와 오른쪽 끝이 깜박인다(그래서 움직이기 시작할 때 밑바탕 값은 이미 끝난 자리다). 그림자까지 화면 밖으로 나가게 60px 더 보낸다
@@ -42,7 +42,7 @@ function bkEnd(c, d, ok, ax, ms, ez) {
 }
 const bkRun = (c, ax = 'x', ms = 420, ez) => { BKC.on = 1; bkSet(c, 0, ax); bkEnd(c, 0, true, ax, ms, ez); };
 Object.assign(BKC, {dvBk:ACT.dvBk, mBk:ACT.mBk, aiWB:ACT.aiWB}); ['dvBk', 'mBk', 'aiWB'].forEach(k => { ACT[k] = e => { const b = e && e.closest && e.isConnected ? e : null; if (b && b.closest('.dvw,.mtop,.aiwb')) bkRun(bkInner(b)); else BKC[k](e); }; });
-Object.assign(ACT, { nbBack() { if ($('nbw') && $('lbody')) bkRun(bkList()); else { S.nb = null; drawList(); save(); } }, shBack() { sheetBack(); } });
+Object.assign(ACT, { shBack() { sheetBack(); } });
 /* 손가락 */
 { let d = null; const sp = (q, x, t) => { q.s.push([x, t]); while (q.s.length > 2 && t - q.s[0][1] > 100) q.s.shift(); }, vel = q => { const a = q.s[0], z = q.s[q.s.length - 1]; return z[1] > a[1] ? (z[0] - a[0]) / (z[1] - a[1]) : 0; };
   // 밀기 시작하면 앞 화면을 다시 그려서, 손가락이 처음 닿은 줄이 화면에서 빠질 수 있다. 그 뒤의 손짓은 그 줄에만 오므로 거기서도 듣는다
