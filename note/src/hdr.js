@@ -51,7 +51,9 @@ const lhGo = () => { lhW = {id:S.id, k:lhSc(), a:S.lg, t:S.sets.map(x => [x.id, 
 const lhRow = () => { const q = lhS0(); return `<div class="lhr"><i>${I('lnh')}</i><div class="stp"><button data-act="lhS" data-v="-1" aria-label="줄 간격 좁게" ${tip('줄 간격 좁게')}>−</button><b>${lhN()}</b><button data-act="lhS" data-v="1" aria-label="줄 간격 넓게" ${tip('줄 간격 넓게')}>+</button></div><button class="lh0" data-act="lhX" aria-label="처음 줄 간격으로" ${tip('처음 줄 간격으로')}${lhOwn(q.k) ? '' : ' disabled'}>${I('undo', 's')}</button></div>`; }, lhOwn = k => !!(k === 'n' ? nt().lg : setOf(nt()).lg || S.lg);
 // 쓰는 줄이나 화면 맨 위의 줄은 그 자리에 두고 나머지가 벌어진다
 function lhPut(f) { const M = main.getBoundingClientRect(), e = S.edit ? ed.children[sel().a[0]] : [...ed.children].find(x => x.offsetHeight && x.getBoundingClientRect().bottom > M.top + 80), y = e ? e.getBoundingClientRect().top : 0; f(); deco(); if (e) main.scrollTop += e.getBoundingClientRect().top - y; styRe(); lhShow(); }
-function lhShow() { document.querySelectorAll('.lhr').forEach(r => { r.querySelector('b').textContent = lhN(); r.querySelector('.lh0').disabled = !lhOwn(lhS0().k); }); }
+function lhShow() { document.querySelectorAll('.lhr').forEach(r => { r.querySelector('b').textContent = lhN(); r.querySelector('.lh0').disabled = !lhOwn(lhS0().k); }); lhUp(menu.up); }
+// 줄 간격 창을 닫으면 돌아가는 메뉴에도 지금 값
+function lhUp(u) { for (; u; u = u.up) (u.l || []).concat(...(u.g || []).map(g => g[1] || [])).forEach(x => { if (Array.isArray(x) && x[0] === 'lnh') x[1] = `줄 간격 ${lhN()}`; }); }
 const lhSet = (v, k) => { if (k === 'n') nt().lg = v; else { lhAll(v); delete nt().lg; } };
 function lhOpen(r) { lhGo(); menu.up = menu.from || null; menu.r = r; menu.l = []; menu.g = null; $('menuWrap').innerHTML = `<div class="mscrim" data-act="menuX"></div><div class="menu lhm" role="dialog" aria-label="줄 간격"><h4>줄 간격</h4>${lhRow()}${seg('lhK', [['a', '모든 노트'], ['n', '이 노트만']], lhW.k)}</div>`; menuAt(r); }
 { const f = tpGo; tpGo = k => { if (k === 's') lhW = null; return f(k); }; }   // 펼칠 때마다 지금 값에서 시작
@@ -61,3 +63,5 @@ Object.assign(ACT, {
   lhK(e) { const q = lhS0(), k = e.dataset.v, v = lhP(nt()), own = lhOwn(q.k); if (k === q.k) return; segGo(e); q.k = k; lhPut(() => { if (k === 'n') { lhBk(q); if (own && Math.abs(v - lhP(nt())) > .001) nt().lg = v; } else if (own) lhSet(v, 'a'); }); },
   lhX() { const q = lhS0(); lhPut(() => { if (q.k === 'a') { lhAll(0); q.a = 0; q.t = []; } delete nt().lg; }); }
 });
+// 목록이 미끄러져 나오는 동안에는 글의 너비가 아직 넓다. 너비가 자리 잡은 뒤에도 제목의 높이를 다시 잰다(기기를 돌리면 긴 제목의 끝 줄이 잘리던 것)
+if (window.ResizeObserver) { let w = 0; new ResizeObserver(q => { const x = Math.round(q[0].contentRect.width); if (x === w) return; w = x; requestAnimationFrame(() => document.querySelectorAll('#doc textarea').forEach(growT)); }).observe($('doc')); }
