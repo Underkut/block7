@@ -72,7 +72,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, REPORT_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
-  ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, svcTrend, trendScale, roleTally, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
+  ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, svcTrend, trendScale, trendWeeksOn, roleTally, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   attParseAll, SVC_JOIN_MARK, svcJoin, svcAbbr, bulkKinds, bulkKeyOf, bulkFull, bulkHave, bulkApart, bulkRelAll, bulkGiveBack, attOver, attOverKeep, attWrote, absRowOf,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
   BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK, repSvcCounts, repSvcLabel, REP_ABSWHY, prRatio };`, ctx);
@@ -2471,7 +2471,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
     sc.eq('(95) 꺾은선 N회차 — 오늘이 맨 끝 · 기록 없는 주는 null · 지난주 비교는 끝에서 둘째', [J(A.svcTrend(L, '2026-12-30', '수', 5)), J(A.svcTrend(L, '2026-12-30', '수').pts)], [{ pts: [1, null, null, 1, 1], diff: 0 }, [null, 1, 1]]);
     const flat = A.trendScale([100, 99]), steep = A.trendScale([100, 90]);
     sc.eq('(95) 세로 범위 최소 폭 — 1명 변화는 평평 · 10명 변화는 가득 · 가운데 맞춤', [Math.round((flat.hi - flat.lo) * 10) / 10, Math.round((steep.hi - steep.lo) * 10) / 10, (flat.hi + flat.lo) / 2], [14.9, 14.3, 99.5]);
-    sc.eq('(95) 폰 8주 · 넓은 화면 12주', [/function trendWeeks\(\) \{ return \(document\.documentElement\.clientWidth \|\| innerWidth\) >= 768 \? 12 : 8; \}/.test(HTML), /svcTrend\(all, d\.date, g\.svc, trendWeeks\(\)\)/.test(HTML)], [true, true]); }
+    sc.eq('(95) 기간은 날짜 자동 계산(1230-7에서 폰 8주·넓은 화면 12주 폐기)', [/function trendWeeks\(\) \{ return trendWeeksOn\(today\(\)\); \}/.test(HTML), /svcTrend\(all, d\.date, g\.svc, trendWeeks\(\)\)/.test(HTML)], [true, true]); }
   sc.eq('(96) 꺾은선 끝은 점이 아니라 작은 삼각형 화살표 · 소속 칩은 복수 선택 거르기(접힘에서 칩 = 그 소속만 펴기 · 머리줄 = 모든 칩 눌린 채 펴기 · 모두 풀면 접기)',
     [/<path d="M2\.6 0L-1\.5 2L-1\.5 -2Z" transform=/.test(HTML) && !/<circle cx="' \+ px\(last/.test(HTML),
      /data-act="asvchip"[^>]*aria-pressed="' \+ \(open && \(!sel \|\| sel\.includes\(t\[0\]\)\)\)/.test(HTML),
@@ -2512,5 +2512,14 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   const c2 = { Promise, out: [] }; vm.createContext(c2); vm.runInContext('const LINE = { n: 0, p: Promise.resolve() };' + fn('function inLine(fn)', 'function attMerge') + ';this.inLine = inLine;', c2);
   const w = (n, ms, bad) => () => { c2.out.push('>' + n); return new Promise((ok, no) => setTimeout(() => { c2.out.push(n); bad ? no(new Error('x')) : ok(); }, ms)); };
   c2.inLine(w('a', 20, true)).catch(() => { }); const now = c2.out.slice(); c2.inLine(w('b', 1)); c2.inLine(w('c', 1)).then(() => {
-    sc.eq('(89) 쓰기는 하나씩 차례대로 — 빈 줄이면 바로 시작 · 앞이 실패해도 이어 감', [now, c2.out], [['>a'], ['>a', 'a', '>b', 'b', '>c', 'c']]); sc.done(); });
+    sc.eq('(89) 쓰기는 하나씩 차례대로 — 빈 줄이면 바로 시작 · 앞이 실패해도 이어 감', [now, c2.out], [['>a'], ['>a', 'a', '>b', 'b', '>c', 'c']]); // ── (98) 1230-7 꺾은선 기간 자동 계산 · 소속 칩 더보기 · 그날 카드 기본 접힘 (HB 12/30) ──
+{
+  sc.eq('(98) 기간 — 1/7까지 3주 · 1/8부터 매주 금요일 +1주 · 12주에서 멈춤',
+    ['2026-12-30', '2027-01-07', '2027-01-08', '2027-01-14', '2027-01-15', '2027-03-04', '2027-03-05', '2027-06-01'].map(A.trendWeeksOn),
+    [3, 3, 4, 4, 5, 11, 12, 12]);
+  sc.eq('(98) 칩 — 다섯 소속만 처음 보이고 나머지는 더보기 · 그날 카드 기본 접힘',
+    [/MAIN = \['장년부', '싱글즈', '청년부', '중고등부', '초등이하'\]/.test(HTML), /asv-xchip/.test(HTML), /data-act="asvmore"/.test(HTML), /open = !!ov, sv =/.test(HTML)], [true, true, true, true]);
+}
+
+sc.done(); });
 }
