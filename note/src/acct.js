@@ -369,7 +369,7 @@ function noteUrl(id) {
 }
 function noteHash(hash) { return (hash.match(/^#n\/([\w-]+)$/) || [])[1]; }
 function acUrl() {
-  if (!AC.ready) return;
+  if (!AC.ready || location.hash === '#q') return;
   const shown = S.view || S.scr === 'note';
   if (AC.pendingNote && !shown) return;
   if (shown) AC.pendingNote = null;
