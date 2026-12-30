@@ -175,6 +175,18 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
   /* 문서와 시트의 화면: 구글이 준 HTML 을 그대로 넣지 않는다, 탭 하나만, 읽기만 */
 { const c = rd('note/src/dcv.js'), h = rd('note/src/shv.js'), t = rd('note/src/drtry.js'), tags = (c.match(/const DCB = \{([^}]*)\}/) || [])[1] || ''; ok('⭐ 문서에 넣는 꼬리표는 글과 표뿐', tags.length > 50 && !/SCRIPT|IFRAME|OBJECT|EMBED|FORM|INPUT|STYLE|SVG|LINK|META/.test(tags), tags); ok('⭐ 이미지는 구글의 것과 data 이미지만', c.includes("googleusercontent\\.com\\/|data:image\\/(png|jpe?g|gif|webp);base64,")); ok('링크는 lkOk 를 지남', /&& lkOk\(u\)/.test(c)); ok('시트는 읽기만, 탭 하나만', !/method:/.test(h) && (h.match(/ranges=/g) || []).length === 1); ok('둘러보기의 파일은 둘러보기에서만', /^if \(TRYQ && F2\.gd\) \{$/m.test(t)); ok('드라이브 창에 다른 화면의 이름(.sh .dc)을 쓰지 않음', !/dvw (sh|dc)\b|' (sh|dc)'/.test(rd('note/src/drv.js'))); ok('뷰 모드에 글 종이의 이름을 쓰지 않음', !/classList\.(add|toggle)\('pg'/.test(rd('note/src/vpage.js'))); }
 
+  /* 위 막대와 줄 간격(hdr.js, 12/30) */
+  {
+    const hd = rd('note/src/hdr.js'), st = rd('note/src/sty.js'), cs = rd('note/src/style.css'), dk = rd('note/src/desk.js'), ap = rd('note/src/app.js');
+    ok('⭐ 창 머리에 마우스를 올려도 점 셋과 닫기의 자리와 보임이 그대로', !/\.wh:hover[^{]*(winX|winMenu)[^{]*\{/.test(cs) && /\.whq\{position:absolute;right:76px/.test(cs) && (dk.match(/data-act="winX"/g) || []).length === 1);
+    ok('위 막대와 요약 바의 제목은 제목 고치기, 챕터 이름은 목차', /class="hd" data-act="ttE"/.test(ap) && /id="smr" data-act="ttE"/.test(ap) && /closest\('\.sch'\)/.test(hd));
+    ok('⭐ 뷰 모드에서는 제목 칸이 열리지 않음', /function ttFocus\([^)]*\) \{ if \(S\.view\) return/.test(hd) && /if \(S\.view \|\| !t \|\| !h\) return/.test(hd));
+    ok('최근 노트는 마우스가 있는 컴퓨터에만', /\$\{TOUCH \? '' : `<button class="ib rcb"/.test(ap) && /if \(!TOUCH\) \{/.test(hd));
+    const f = new Function('S', 'setOf', (st.match(/const LHM = [^\n]*/) || [''])[0] + ' return [lhP, lhK];'), S0 = {lg:0}, [P, K] = f(S0, () => ({st:{p:{h:1.75}}}));
+    ok('줄 간격: 정하지 않으면 세트 그대로', P({}) === 1.75 && K({}) === 1); S0.lg = 1.6; ok('줄 간격: 모든 노트, 이 노트가 앞섬, 이상한 값은 버림', P({}) === 1.6 && P({lg:2}) === 2 && P({lg:9}) === 1.6 && P({lg:'x'}) === 1.6);
+    ok('줄 간격은 기기끼리 맞춤', / nnf lg'\.split/.test(rd('note/src/acct.js')));
+  }
+
   /* 버전 기록 화면(hver.js, 12/29): 메뉴 · 단축키 · 옛 길 정리 · 복원 흐름 */
   {
     const hv = rd('note/src/hver.js'), ac = rd('note/src/acct.js'), mn = rd('note/src/menu.js'), ap = rd('note/src/app.js'), build = rd('tools/build-note.sh');

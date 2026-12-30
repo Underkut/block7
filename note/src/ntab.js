@@ -50,7 +50,7 @@ function ntMake(multi, nb) {
 }
 const ntAsk = nb => { if (S.edit) endEdit(); if (S.ntm === 'ask') sheet({k:'ntq', nb, no:0}); else ntMake(S.ntm === 'multi', nb); };
 Object.assign(ACT, {
-  otGo(e) { const j = +e.dataset.v, t = S.ot && S.ot[j]; if (!t) return; if (j !== S.tk) { openNote(t.id); return; } menu([lay() !== 'one' && ['view', '이 노트를 옆 창으로', () => otSplit(j)], ['only', '이 탭만 남기기', () => otOnly(j)], '-', ['x', '탭 닫기', () => otX(j), '⇧⌥W']], e.getBoundingClientRect()); },
+  otGo(e) { const j = +e.dataset.v, t = S.ot && S.ot[j]; if (!t) return; if (j !== S.tk) { openNote(t.id); return; } menu([['pen', '제목 고치기', () => ttTab(e)], lay() !== 'one' && ['view', '이 노트를 옆 창으로', () => otSplit(j)], ['only', '이 탭만 남기기', () => otOnly(j)], '-', ['x', '탭 닫기', () => otX(j), '⇧⌥W']], e.getBoundingClientRect()); },
   otX(e) { otX(+e.dataset.v); }, otAdd(e) { menu([['plus', '새 노트', () => ntMake(1, nt().nb)], '-', ...otMore(7).map(n => [km(n), nameOf(n), () => otNew(n.id)])], e.getBoundingClientRect()); }, otList() { if (S.edit) endEdit(); sheet({k:'ntl'}); },
   otPick(e) { const t = (S.ot || [{id:S.id}])[+e.dataset.v]; closeSheet(); if (t && t.id !== S.id) openNote(t.id); }, otXs(e) { otX(+e.dataset.v); if (S.ot) drawSheet(); else closeSheet(); }, otPlus(e) { const {id} = e.dataset; closeSheet(); otNew(id); }, otOne() { closeSheet(); otOnly(S.tk); }, otBlank() { ntMake(1, nt().nb); },
   ntGo(e) { const o = S.sheet, m = e.dataset.v; if (o.no) { S.ntm = m; save(); } ntMake(m === 'multi', o.nb); }, ntNo(e) { S.sheet.no = S.sheet.no ? 0 : 1; e.setAttribute('aria-checked', String(!!S.sheet.no)); }, ntmT(e) { S.ntm = e.dataset.v; segGo(e); save(); }
