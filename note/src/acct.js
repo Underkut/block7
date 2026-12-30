@@ -39,7 +39,7 @@ function acKeepNow() {
 function acEm(now) { if (TRY) return; if (!now) { if (!PDS.size && AC.em) { AC.em = 0; lsSet(LS_E, null); } return; } const o = {uid:AC.uid, r:{}}; let n = 0; [...PDS].forEach(id => { if (NE.docs[id]) { o.r[id] = {rec:NE.rec(id), last:LASTR[id] || null}; n++; } }); if (n) { AC.em = 1; lsSet(LS_E, JSON.stringify(o)); } }
 
 /* ----- 화면 ↔ 저장 모습 ----- */
-const PREF = 'nbs sets kss kinds kn bent core auto cpm lays km tags fsv pl vn vx ffo ffp hl zp tdays aio aik aiq sort nbu ntm vov lkp fcap mnp gdm gnd gnq us usn usx sdt nnf lg'.split(' '), DEVK = 'nb id v tab theme fold ol tb look wm side rail rf cards aiw aiu yo fre tgf qo sw1 vim cw lb off hide fl fsc qf tgs fso ypos side0 ot tk dw'.split(' ');
+const PREF = 'nbs sets kss kinds kn bent core auto cpm lays km tags fsv pl vn vx ffo ffp hl zp tdays aio aik aiq sort nbu ntm vov lkp fcap mnp gdm gnd gnq us usn usx sdt nnf lg mtn mtz'.split(' '), DEVK = 'nb id v tab theme fold ol tb look wm side rail rf cards aiw aiu yo fre tgf qo sw1 vim cw lb off hide fl fsc qf tgs fso ypos side0 ot tk dw'.split(' ');
 const jc = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x)), oneId = vs => { const h = new Set(); vs.forEach((v, k) => { if (!v.i || h.has(v.i)) v.i = k || h.has('v0') ? NC.newId('v') : 'v0'; h.add(v.i); }); };
 const packNt = n => { oneId(n.vs); const {gh, tr, ...o} = n; return {...o, vs:n.vs.map(v => ({...v, ls:packLs(v.ls)}))}; }, openNt = d => { const {tr, ...o} = d; return {...o, vs:(o.vs && o.vs.length ? o.vs : [{i:'v0', n:'원본', ls:[ln('')]}]).map(v => ({...v, ls:v.ls && v.ls.length ? unpackLs(v.ls) : [ln('')]}))}; };
 const prefDoc = () => { const d = {}; PREF.forEach(k => { if (S[k] !== undefined) d[k] = jc(S[k]); }); d.lex = jc(LEX); return {id:'x_prefs', d}; }, chatDoc = c => ({id:'a_' + c.id, d:{...c, m:c.m.map(m => ({...m, ls:packLs(m.ls)}))}});
@@ -66,6 +66,8 @@ function toUi(id, doc) {
   if (t === 'y') { if (doc.del) delete S.yt[k]; else S.yt[k] = jc(d); UIX[id] = {id, d:jc(d)}; return; }
   if (t === 'a') { const i = S.ais.findIndex(c => c.id === k); if (doc.del) { if (i >= 0) S.ais.splice(i, 1); delete UIX[id]; return; } const c = {...jc(d), m:jc(d.m || []).map(m => ({...m, ls:unpackLs(m.ls || [])}))}; if (i < 0) S.ais.push(c); else clr(S.ais[i], c); UIX[id] = jc(chatDoc(c)); return; }
   const i = S.notes.findIndex(n => n.id === k), j = S.trash.findIndex(x => x.n.id === k); if (doc.del) { if (i >= 0) S.notes.splice(i, 1); if (j >= 0) S.trash.splice(j, 1); delete UIX[id]; delete SIG[k]; return; }
+  // 회의록 앱에서 '노트로' 를 끈 회의: 글은 회의 쪽에 있고 여기서는 목록에만 없다. 지운 것이 아니라 표지도 휴지통도 쓰지 않는다. 다시 켜면 노트북과 판까지 그대로 돌아온다
+  if (d.mo && !isTr(d)) { if (i >= 0) S.notes.splice(i, 1); if (j >= 0) S.trash.splice(j, 1); UIX[id] = {id, d:jc(d)}; delete SIG[k]; return; }
   if (isTr(d)) { if (i >= 0) S.notes.splice(i, 1); const {tr, ...n} = d, x = {n:jc(n), at:tr.at || jNow(), nb:tr.nb || null, nbn:tr.nbn || '', i:tr.i || 0}; if (j >= 0) S.trash[j] = x; else { S.trash.push(x); S.trash.sort((a, b) => a.at < b.at ? 1 : -1); } UIX[id] = {id, d:{...jc(packNt(x.n)), tr:{at:x.at, nb:x.nb, nbn:x.nbn, i:x.i}}}; SIG[k] = x; return; }
   if (j >= 0) S.trash.splice(j, 1); const n = openNt(jc(d)); n.id = k; let o = n; if (i < 0) S.notes.unshift(n); else {
     o = S.notes[i]; const was = o.vs; n.vs.forEach(v => { const p = was.findIndex(w => w.i && w.i === v.i), w = was[p]; if (!w) return; if (NC.same(packLs(w.ls), packLs(v.ls))) { v.ls = w.ls; return; } });
@@ -84,7 +86,7 @@ function acApply() {
   clearTimeout(apT); apT = 0; if (!AC.ready) return; acCollect(); let ids = acStale(); if (ids.includes('x_prefs') && usOnly()) { const d = NE.docs.x_prefs; S.us = jc(d.d.us || {}); S.usn = jc(d.d.usn || {}); UIX.x_prefs = prefDoc(); APX.x_prefs = d; ids = ids.filter(i => i !== 'x_prefs'); acKeep(); } if (!ids.length) { if (AC.pendingNote && AC.heard) { acHash(); render(); } acPurge(); acPaint(); return; } if (!acFree()) { apT = setTimeout(acApply, 700); return; }
   const s = S.edit ? sel() : null, at = s && [s.a, s.z].map(p => [(L()[p[0]] || {}).i, p[1], (L()[p[0]] || {t:''}).t]), cur = S.id, had = S.notes.some(n => n.id === cur), y0 = main.scrollTop; ids.forEach(id => { const d = NE.docs[id]; toUi(id, d); APX[id] = d; }); acFix();
   if (AC.pendingNote && (AC.heard || S.notes.some(n => n.id === AC.pendingNote))) { acHash(); render(); }
-  else if (S.id !== cur) { if (S.edit) endEdit(); if (had) { if (lay() === 'one') S.scr = 'list'; toast('다른 기기에서 지운 노트예요'); } S.v = 0; render(); }
+  else if (S.id !== cur) { if (S.edit) endEdit(); if (had) { if (lay() === 'one') S.scr = 'list'; toast((x => x && x.d && x.d.mo && !x.d.tr)(NE.docs['n_' + cur]) ? '회의록 앱에서 뺀 노트예요' : '다른 기기에서 지운 노트예요'); } S.v = 0; render(); }
   else if (S.edit) { patch(); const p = at.map(([i, o, t]) => { const k = L().findIndex(l => l.i === i); if (k < 0) return null; const n = L()[k].t; return [k, t === n ? o : n.startsWith(t.slice(0, o)) ? o : n.endsWith(t.slice(o)) ? n.length - t.length + o : Math.min(o, n.length)]; }); if (document.activeElement === ed) { const a = p[0] || p[1] || [Math.max(0, L().length - 1), 0]; setSel(a, p[1] || a); } renderDoc(); drawList(); renderOl(); if (S.wm) dk(); }
   else { render(); main.scrollTop = y0; } if (S.sheet) drawSheet(); acPurge(); acPaint(); acKeep(); acPushSoon();
 }
@@ -107,7 +109,7 @@ function acTx(id, f) {
     const s = await t.get(ref), r = f(s.exists ? docSnap(s.data()) : null);
     let saved = false;
     if (r.write) {
-      t.set(ref, {v:NC.V, rev:r.rev, del:!!r.doc.del, ...NC.wrap(r.j), w:r.w, ws:r.ws, dev:DEV0, nAt:fv.serverTimestamp()});
+      t.set(ref, {v:NC.V, rev:r.rev, del:!!r.doc.del, ...NC.wrap(r.j), ...NC.link(r.doc), w:r.w, ws:r.ws, dev:DEV0, nAt:fv.serverTimestamp()});
       if (r.hist) {
         const j = JSON.stringify(r.hist);
         if (NC.bytes(j) < NC.J_MAX) { t.set(histRef(root, histKey(id.slice(2))), histData(id.slice(2), j)); saved = true; }
@@ -327,7 +329,7 @@ async function histRestore(x) {
     else Object.assign(next.vs[0], {i:NC.newId('v'), n:apVn(n), ap0:n.vs[0].ls.map(l => l.t)});
     next.vs.unshift(n.vs[0]);
   }
-  next.up = jNow();
+  next.up = jNow(); ['mt', 'mo', 'mv', 'mb', 'mm', 'mk', 'mz'].forEach(k => { if (n[k] === undefined) delete next[k]; else next[k] = n[k]; });   // 회의록에 이어진 것은 지금 그대로
   if (NC.bytes(JSON.stringify({id:'n_' + id, d:packNt(next)})) > NC.J_MAX) throw {code:'note/too-big'};
   const backup = await histWrite(id, ep, plan.backup, '', 'restore');
   // 기다리는 동안 편집·이동·계정 전환이 있었으면 이미 남긴 백업만 유지한다.
@@ -345,7 +347,7 @@ function histCopy(x) {
   if (!x || x.ep !== AC.ep || S.view || x.d.id !== S.id) throw {code:'note/inactive'};
   histGuard(x.d.id, x.ep);
   const n = openNt(jc(x.d));
-  n.id = noteId(); n.title = `${nameOf(n)} (${mAt(x.at)} 모습)`; n.up = jNow(); delete n.pin;
+  n.id = noteId(); n.title = `${nameOf(n)} (${mAt(x.at)} 모습)`; n.up = jNow(); delete n.pin; ['mt', 'mo', 'mv', 'mb', 'mm', 'mk', 'mz', 'mi'].forEach(k => { delete n[k]; });
   S.notes.unshift(n); closeSheet(); openNote(n.id); save();
   return n.id;
 }
@@ -387,7 +389,9 @@ function acHash() {
     if (S.edit) endEdit();
     S.scr = 'list';
     // 새 기기에서는 첫 계정 응답을 화면에 반영한 뒤에만 없는 노트라고 판단한다.
-    if (!AC.heard) AC.pendingNote = id;
+    // 회의록 앱에서 방금 '노트로' 를 누른 것(mt_)은 여기까지 오는 데 몇 초 걸린다
+    if (AC.pnI !== id) { AC.pnI = id; AC.pnT = Date.now(); } const w = /^mt_/.test(id) ? 15e3 - Date.now() + AC.pnT : 0;
+    if (!AC.heard || w > 0) { AC.pendingNote = id; if (w > 0) setTimeout(() => acApplySoon(), w + 50); }
     else toast('이 기기에 없는 노트예요');
     acUrl();
   }

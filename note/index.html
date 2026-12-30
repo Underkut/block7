@@ -900,6 +900,52 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .lhr{display:flex;align-items:center}.lhr > i{flex:none;display:flex;color:var(--text3)}.lhr .stp{flex:1;justify-content:center}.lhr .stp b{min-width:58px}.lh0{flex:none;display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:12px;color:var(--text2);transition:opacity var(--ts)}.lh0:disabled{opacity:.25}@media (hover:hover){.lhr .stp button:hover,.lh0:not(:disabled):hover{background:var(--hover)}}.lhr .stp button:active,.lh0:active{background:var(--soft)}
 .menu.lhm{width:272px;min-width:0;padding:12px}.lhm h4{margin:0 2px 2px;font-size:calc(13.5px*var(--mt,1));font-weight:650;color:var(--text2)}.menu.lhm button{width:auto;gap:0;padding:0;justify-content:center;text-align:center}.menu.lhm .stp button{width:44px;min-height:44px;font-size:calc(22px*var(--ms,1));border-radius:50%}.menu.lhm .lh0{width:38px;min-height:38px}.menu.lhm .lhr > i{padding-left:4px}.menu.lhm .seg{margin-top:8px}.menu.lhm .seg button{min-height:calc(38px*var(--ml,1));font-size:calc(14px*var(--ms,1));border-radius:8.5px;background:none!important}
 .lhp{display:flex;align-items:center;gap:6px;margin-top:4px;padding-top:4px;border-top:1px solid var(--line)}.lhp .lhr{flex:1;min-width:0}.lhp .lhr > i{width:34px;justify-content:center}.lhp .lhr svg{width:20px;height:20px}.lhp .stp button{width:38px;height:38px;font-size:20px}.lhp .stp b{font-size:15.5px;min-width:52px}.lhp .seg{flex:none;width:92px}
+/* ---------- 회의록 모드 ---------- 색 · 이름 탭 · ON AIR 는 회의록 앱(meet)의 값 그대로 */
+:root{--s-need:#c9495f;--s-decided:#3f9a79;--s-doing:#4f7dc6;--s-etc:#8a6bbd;--s-vague:#d2722f;--s-tbd:#efcb2f;--b-need:#f9dfe4;--b-decided:#dcefe7;--b-doing:#d9e8f8;--b-etc:#e8dcf8;--b-vague:#fbdcc3;--b-tbd:#fcea94;--air:#C1442F}
+:root[data-theme="dark"]{--s-need:#df7688;--s-decided:#5fb997;--s-doing:#7ea4e2;--s-etc:#ab8fd9;--s-vague:#e08c50;--s-tbd:#ecd052;--b-need:#4a2831;--b-decided:#203c32;--b-doing:#253653;--b-etc:#382d4e;--b-vague:#50311b;--b-tbd:#5a4e12;--air:#CB5440}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--s-need:#df7688;--s-decided:#5fb997;--s-doing:#7ea4e2;--s-etc:#ab8fd9;--s-vague:#e08c50;--s-tbd:#ecd052;--b-need:#4a2831;--b-decided:#203c32;--b-doing:#253653;--b-etc:#382d4e;--b-vague:#50311b;--b-tbd:#5a4e12;--air:#CB5440}}
+.b1 .nlb{margin:0 -2px}
+/* 글자색 → 뜻이 있는 여섯 색. 색 번호는 그대로이고 보이는 모습만 바뀐다. 청록 · 자주 · 회색은 뜻이 없는 노트 색으로 남는다 */
+.mt :is(#ed,.pv){--mk:var(--b-need)}.mt #ed .l:not(.xmemo) :is(.c1,.c7,.c8,.c3,.c5,.c6){color:var(--text);background:var(--mk);border-radius:5px;padding:1px 0;box-shadow:-3px 0 0 var(--mk),3px 0 0 var(--mk);-webkit-box-decoration-break:clone;box-decoration-break:clone;transition:background .6s var(--ez),box-shadow .6s var(--ez),color .6s}
+.mt #ed .c1{--mk:var(--b-need)}.mt #ed .c7{--mk:var(--b-decided)}.mt #ed .c8{--mk:var(--b-doing)}.mt #ed .c3{--mk:var(--b-etc)}.mt #ed .c5{--mk:var(--b-vague)}.mt #ed .c6{--mk:var(--b-tbd)}.mt #ed .hl:not(.c1,.c7,.c8,.c3,.c5,.c6){background:none;box-shadow:none}
+.mt .pc[data-op="c1"]{--c:var(--s-need)!important}.mt .pc[data-op="c7"]{--c:var(--s-decided)!important}.mt .pc[data-op="c8"]{--c:var(--s-doing)!important}.mt .pc[data-op="c3"]{--c:var(--s-etc)!important}.mt .pc[data-op="c5"]{--c:var(--s-vague)!important}.mt .pc[data-op="c6"]{--c:var(--s-tbd)!important}
+.mt :is(.tpop,.nrx) :is(.pc[data-op="c2"],.pc[data-op="c4"],.pc[data-op="c9"]){display:none}.mt :is(.tpop,.nrx) .pc[data-op="c1"]{order:1}.mt :is(.tpop,.nrx) .pc[data-op="c7"]{order:2}.mt :is(.tpop,.nrx) .pc[data-op="c8"]{order:3}.mt :is(.tpop,.nrx) .pc[data-op="c3"]{order:4}.mt :is(.tpop,.nrx) .pc[data-op="c5"]{order:5}.mt :is(.tpop,.nrx) .pc[data-op="c6"]{order:6}.mt :is(.hlb,.fmt .tcb){display:none!important}
+/* 도구 줄: 여섯 색이 맨 앞(회의록 앱의 자리), 그 뒤에 글머리 · 단계 · >> · 네모 · 비행기 */
+.mt .fmt .ft{display:none}.mt .fmt .f2{display:none}.mt.mtx .fmt .f2{display:flex}.mtf{display:flex;align-items:center;gap:0;width:100%;min-width:0}.mtf .pc{flex:0 1 34px;min-width:29px}.mtf .rb{flex:0 0 38px;width:38px}.mtf .dv{flex:none;margin:0 6px}.mtf .gg{font-weight:700;letter-spacing:-.08em;font-size:15px}.mtf .aa{margin-left:auto;font-size:15px;font-weight:600}.wide .mtf{width:auto;flex:1}.wide .mtf .pc{flex:0 0 36px}
+.one .mtf .pc{flex:1 1 30px;max-width:36px}.one .mtf .rb{flex:1 1 31px;min-width:29px;width:auto}.one .mtf .dv{margin:0 2px}.mt .fmt{flex-wrap:wrap}
+/* 색 이름표: 변신할 때 한 번 보였다가 스르르 사라진다 */
+.mtl{position:absolute;z-index:7;left:0;right:0;top:calc(var(--bh,60px) + 2px);margin:0 auto;width:max-content;max-width:calc(100% - 24px);display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;padding:10px 18px;border-radius:20px;background:var(--glass2);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:var(--gsh);font-size:13.5px;font-weight:550;color:var(--text2);pointer-events:none}.mtl span{display:inline-flex;align-items:center;gap:7px;white-space:nowrap}.mtl i{width:13px;height:13px;border-radius:50%;background:var(--c)}
+/* 큰 챕터 = 분야의 이름 탭, 그 아래 제목 = 안건 */
+.mt :is(.cps,#note0){display:none}.mt #paper.cards{padding-bottom:10px}.mt #paper.cards .hint{border-radius:18px;margin-bottom:14px}
+.mt .ed.cv .l{transition:background-color .4s}.mt .ed.cv .l.mf{display:table;border:0;margin:34px 0 0;padding:0 20px 0 var(--in);min-height:42px;line-height:42px;border-radius:18px 18px 0 0;font-size:15.5px;font-weight:650;letter-spacing:-.015em;color:var(--text);background:var(--paper)}.mt .ed.cv .l.mf:first-child{margin-top:0}.mt .ed.cv .l.mf :is(span){font-size:1em!important}.mt .ed.cv .l.mf::before{top:0;max-height:42px;left:-46px}
+.mt .ed.cv .l.mf::after{content:"";position:absolute;left:100%;bottom:0;width:14px;height:14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--paper) 14px)}.mt .ed.cv .l.mf.k2{border-radius:18px}.mt .ed.cv .l.mf.k2::after{display:none}
+.mt .ed.cv .l.mf + .l.k1{margin-top:0;border-top-width:14px;border-radius:0 18px 0 0}.mt .ed.cv .l.mf + .l.k1.k2{border-radius:0 18px 18px 18px}.mt .ed.cv .l.k1:first-child{border-radius:18px 18px 0 0}
+.mt .ed.cv .l.mh{font-size:18px;font-weight:650;letter-spacing:-.018em;line-height:1.55;color:var(--text);padding-top:.5em;min-height:0}.mt .ed.cv .l.mh.sb{font-size:16.5px}.mt .ed.cv .l.mc:not(.k1):not(.sb){margin-top:0;box-shadow:inset 0 1px 0 var(--line);padding-top:1em}.mt .ed.cv .l.mz + .l.mc:not(.sb){box-shadow:none}
+.mt .ed.cv .l.mh:not(.ch){font-size:17px}.mt .l.xmemo.xa::after{content:"나만 보는 메모 · 공유에도 나가지 않아요"!important}
+/* 할 일 네모 · 전할 일 비행기 */
+.mt .l.mp{padding-left:calc(var(--lv,0)*var(--st) + 1.7em)}.l.mp::before{content:"";box-shadow:none!important;border-radius:0!important;width:19px;height:19px;margin-top:.36em;cursor:pointer;background:var(--s-doing)!important;-webkit-mask:var(--pl) center/contain no-repeat;mask:var(--pl) center/contain no-repeat;position:absolute;left:calc(var(--lv,0)*var(--st));transition:transform .5s var(--ez),background .3s;--pl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 3.8 3.6 10.2l6.7 3.1 3.2 6.9z'/%3E%3Cpath d='M20.5 3.8 10.3 13.3'/%3E%3C/svg%3E")}
+.l.mp.ms::before{--pl:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' stroke='%23000' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20.5 3.8 3.6 10.2l6.7 3.1 3.2 6.9z'/%3E%3C/svg%3E")}.l.mp.ms{text-decoration:none!important;color:var(--text)}.l.mp.ms::after{content:"전했어요";margin-left:8px;font-size:12.5px;color:var(--text3)}.l.mp.don:not(.ms)::before{background:var(--text3)!important}
+.mt .l[data-b="4"]:not(.mp)::before{box-shadow:inset 0 0 0 1.6px var(--s-doing)}.mt .l.don:not(.mp)::before{background:var(--s-doing)}
+@keyframes mpgo{0%{transform:none}45%{transform:translate(16px,-14px) scale(.7);opacity:0}46%{transform:translate(-10px,9px) scale(.7);opacity:0}100%{transform:none;opacity:1}}.l.mpg::before{animation:mpgo .8s var(--ez)}
+/* 지난 회의에서 이어올 안건 · ON AIR */
+#mtc:not(:empty){margin:18px var(--out) 0}.mtc{border-radius:18px;background:color-mix(in srgb,var(--paper) 62%,var(--mat));box-shadow:inset 0 0 0 1.4px color-mix(in srgb,var(--text) 8%,transparent)}.mtc > button{display:flex;align-items:center;gap:9px;width:100%;min-height:48px;padding:0 var(--in);text-align:left;font-size:14.5px;font-weight:600;color:var(--text2)}.mtc > button em{font-weight:450;color:var(--text3)}.mtc > button svg{margin-left:auto;color:var(--faint);transition:transform var(--ts) var(--ez)}.mtc.o > button svg{transform:rotate(180deg)}.mtc .x{display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--tm) var(--ez)}.mtc.o .x{grid-template-rows:1fr}.mtc .x > div{overflow:hidden}.mtc .r{display:flex;align-items:center;gap:10px;min-height:52px;padding:4px 10px 4px var(--in)}.mtc .r span{flex:1;min-width:0;line-height:1.4}.mtc .r b{display:block;font-size:15.5px;font-weight:600}.mtc .r small{font-size:13px;color:var(--text3)}.mtc .r button{flex:none;min-height:38px;padding:0 14px;border-radius:19px;font-size:14px;font-weight:600;background:var(--soft);color:var(--text)}.mtc .x > div > :last-child{margin-bottom:8px}
+.mto{position:relative;flex:none;display:inline-flex;align-items:center;justify-content:center;height:30px;margin:0 6px;padding:0 10px;border-radius:6px;font-size:12px;font-weight:600;letter-spacing:1.3px;color:var(--text2);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 20%,transparent);white-space:nowrap;transition:color .3s,box-shadow .3s}.mto b{position:relative;font-weight:600;margin-right:-1.3px}.mto::after{inset:-8px -5px}.mto::before{content:"";position:absolute;inset:0;border-radius:6px;background:var(--air);opacity:0;transition:opacity .3s}.mto[aria-pressed="true"]{color:#fff;box-shadow:none}.mto[aria-pressed="true"]::before{opacity:1;animation:oaB 3.4s ease-in-out infinite}@keyframes oaB{0%,100%{opacity:1}50%{opacity:.45}}
+@media (max-width:420px){.mto{padding:0 8px;margin:0 2px;letter-spacing:.8px;font-size:11px}}
+#mtb{position:absolute;z-index:12;left:0;right:0;top:0;height:3px;background:var(--air);opacity:0;transition:opacity .5s;pointer-events:none}.mt.hot #mtb{opacity:1}
+.rmk{flex:none;margin-left:6px}.l.nls{animation:nlsyn 1.7s ease-out}.row.nln{animation:nlrow .9s var(--ez)}@keyframes nlrow{0%{opacity:0;transform:translateY(-8px)}100%{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.l.mpg::before,.row.nln,.mto::before{animation:none!important}}
+/* 두 앱 공통: 로고 단추 · 줄 안의 기호 · 묻는 판 */
+.nlb{position:relative;width:44px;min-width:44px;height:44px;border-radius:22px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.nlb img{width:26px;height:26px;border-radius:50%;filter:grayscale(1);opacity:.42;transition:filter .7s var(--ez),opacity .7s var(--ez),transform .52s var(--ez);-webkit-user-drag:none}.nlb.sq img{border-radius:7px}
+.nlb[aria-pressed="true"] img{filter:none;opacity:1}.nlb:active img{transform:scale(.84)}
+@media (hover:hover){.nlb:hover img{opacity:.8}.nlb[aria-pressed="true"]:hover img{opacity:1;transform:scale(1.06)}}
+.nlb .rg{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;box-shadow:0 0 0 2px #d70800;opacity:0;pointer-events:none}.nlb.sq .rg{border-radius:8px;box-shadow:0 0 0 2px #f2683c}
+.nlk{display:inline-block;width:15px;height:15px;border-radius:50%;vertical-align:-2px;flex:none;background:url(meet-72.png) center/cover no-repeat}.nlk.sq{border-radius:4.5px}
+.nat{font-weight:600;color:var(--text)}.nwho{font-weight:600;color:var(--text);background:color-mix(in srgb,var(--text) 8%,transparent);border-radius:6px;padding:1px 5px 2px;margin:0 1px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.neq{color:var(--text3)}
+.neq.q{color:var(--text);font-weight:700;border-radius:5px;padding:0 5px;margin:0 1px;box-shadow:inset 0 0 0 1.4px color-mix(in srgb,var(--text) 30%,transparent);cursor:pointer}
+.nlq{position:absolute;z-index:60;padding:16px 18px 12px;border-radius:18px;background:var(--pop);box-shadow:var(--pshadow);font-size:14px;line-height:1.55;color:var(--text2)}.nlq b{display:block;font-size:15.5px;font-weight:650;color:var(--text)}.nlq p{margin:4px 0 10px}.nlq div{display:flex;justify-content:flex-end;gap:6px;margin-right:-6px}.nlq button{min-height:40px;padding:0 14px;border-radius:12px;font-size:14.5px;font-weight:600;color:var(--text2)}.nlq .y{background:var(--ink);color:var(--ink-on)}
+@keyframes nlsyn{0%{background-color:color-mix(in srgb,var(--text) 9%,transparent)}100%{background-color:transparent}}
+@media (prefers-reduced-motion:reduce){.nlb img{transition:none}}
 </style>
 </head>
 <body>
@@ -1083,7 +1129,8 @@ const NC = (() => {
   }
 
   /* ----- 맞추기 (이 기기 ↔ 계정) -----
-     docs 지금 모습 · base {rev, doc} 계정과 마지막으로 같았던 모습 · tries 답을 못 받은 보내기 {w, doc}. 답을 잃어도 실은 닿았는지 이름표(w)로 알아본다 */
+     docs 지금 모습 · base {rev, doc} 계정과 마지막으로 같았던 모습 · tries 답을 못 받은 보내기 {w, doc, s}. 답을 잃어도 실은 닿았는지 이름표(w)로 알아본다
+     ⚠️ s = 보낼 때의 이 기기 글. 보내면서 다른 기기의 글과 합쳐졌으면(doc) 이 기기에는 그 글이 아직 없다. doc 을 바탕으로 견주면 그 글을 이 기기가 지운 것으로 읽는다 */
   function makeEngine(io) {   // io: {tx(id, fn), now(), changed(ids, from), wid()}
     const E = {docs:{}, base:{}, tries:{}, seen:{}, busy:false, err:'', gen:0, bad:{}}, wid = io.wid || (() => newId('w'));
     E.clear = () => { E.gen++; for (const o of [E.docs, E.base, E.tries, E.seen, E.bad]) for (const k of Object.keys(o)) delete o[k]; };
@@ -1092,16 +1139,16 @@ const NC = (() => {
     E.dirty = () => Object.keys(E.docs).filter(id => !E.base[id] || !same(E.base[id].doc, E.docs[id]));
     // was = 화면이 마지막으로 받아 간 모습: 그 사이에 들어온 다른 기기의 변경을 되돌리지 않게
     E.put = (doc, was) => { const c = E.docs[doc.id], n = c ? merge3(was || c, doc, c) : doc; if (c && same(c, n)) return c; delete E.bad[doc.id]; return E.docs[doc.id] = n; };
-    const landed = (id, cur) => { const t = E.tries[id]; if (t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w))) { E.base[id] = {rev:cur.rev, doc:t.doc}; return true; } return false; };
+    const landed = (id, cur) => { const t = E.tries[id]; if (t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w))) { E.base[id] = {rev:cur.rev, doc:t.doc}; return t.s || t.doc; } return null; };
     // 계정에서 온 모습 {rev, doc, w, ws}
-    E.pull = (id, cur) => { const x = cur && cur.doc, b = E.base[id]; if (!isDoc(x) || x.id !== id || b && b.rev >= cur.rev) return false; const own = landed(id, cur), had = E.docs[id], n = merge3(own ? E.base[id].doc : b ? b.doc : null, had, x); E.base[id] = {rev:cur.rev, doc:x}; delete E.tries[id]; E.docs[id] = n; if (had && same(had, n)) return false; io.changed([id], 'remote'); return true; };
+    E.pull = (id, cur) => { const x = cur && cur.doc, b = E.base[id]; if (!isDoc(x) || x.id !== id || b && b.rev >= cur.rev) return false; const own = landed(id, cur), had = E.docs[id], n = merge3(own || (b ? b.doc : null), had, x); E.base[id] = {rev:cur.rev, doc:x}; delete E.tries[id]; E.docs[id] = n; if (had && same(had, n)) return false; io.changed([id], 'remote'); return true; };
     E.push = async id => {
       const sent = E.docs[id], gen = E.gen; if (!sent) return; const w = wid(), seen = {}; let tried = null;
       let r; try {
         r = await io.tx(id, cur => {   // 여러 번 불릴 수 있다
-          const x = cur && isDoc(cur.doc) ? cur.doc : null, t = E.tries[id], own = t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w)), b = own ? t.doc : E.base[id] ? E.base[id].doc : null, m = x ? merge3(b, sent, x) : sent, rev = cur ? cur.rev : 0; if (cur && !x) throw {code:'note/unreadable'};
+          const x = cur && isDoc(cur.doc) ? cur.doc : null, t = E.tries[id], own = t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w)), b = own ? t.s || t.doc : E.base[id] ? E.base[id].doc : null, m = x ? merge3(b, sent, x) : sent, rev = cur ? cur.rev : 0; if (cur && !x) throw {code:'note/unreadable'};
           if (x && same(m, x)) return {rev, doc:x}; const j = JSON.stringify(m); if (bytes(j) > J_MAX) throw {code:'note/too-big'};
-          Object.keys(seen).forEach(k => delete seen[k]); Object.assign(seen, E.seen); tried = {w, doc:m}; return {rev:rev + 1, doc:m, j, w, ws:[...((cur && cur.ws) || []), ...(cur && cur.w ? [cur.w] : [])].slice(-6), write:true, hist:histOf(x, m, seen, io.now())};
+          Object.keys(seen).forEach(k => delete seen[k]); Object.assign(seen, E.seen); tried = m === sent ? {w, doc:m} : {w, doc:m, s:sent}; return {rev:rev + 1, doc:m, j, w, ws:[...((cur && cur.ws) || []), ...(cur && cur.w ? [cur.w] : [])].slice(-6), write:true, hist:histOf(x, m, seen, io.now())};
         });
       } catch (e) { if (E.gen === gen && tried && !/permission|too-big/.test(String(e && e.code))) E.tries[id] = tried; throw e; }
       if (E.gen !== gen) return; Object.assign(E.seen, seen); delete E.tries[id]; const now = E.docs[id], b1 = E.base[id];
@@ -1127,11 +1174,13 @@ const NC = (() => {
   /* ----- 옛 판이 다룰 수 없는 노트 ----- 12/27 의 판은 표를 빈 줄로 보아 지우거나 글을 섞을 수 있다. 표가 든 노트는 옛 판이 못 읽는 꼴(j 빔, jn 에 내용)로 적는다
      옛 판은 읽지 못하는 것을 고치지도 덮지도 않는다(note/unreadable). 그 기기에서 쓴 글은 그 기기에 남아 있다가 새 판을 열면 합쳐진다 */
   const newOnly = j => j.includes('"x":"tb"'), wrap = j => newOnly(j) ? {j:'', jn:j} : {j}, unwrap = x => (x && (x.jn || x.j)) || '';
-  return {V, wrap, unwrap, J_MAX, HIST_MS, HIST_LIMIT, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, histRead, histRestore, histDrops, lenOf, isDoc, makeEngine, makeSave};
+  // 회의록 앱에도 있는 노트는 문서 겉에 mt 를 단다: 회의록 앱이 그것만 골라 듣는다(노트를 모두 읽지 않게)
+  const link = doc => doc && !doc.del && doc.d && (doc.d.mt || doc.d.mo) ? {mt:1} : {};
+  return {V, wrap, unwrap, link, J_MAX, HIST_MS, HIST_LIMIT, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, histRead, histRestore, histDrops, lenOf, isDoc, makeEngine, makeSave};
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 26-1230-6', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 26-1231-1', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -1746,7 +1795,7 @@ const kdOf = n => (nbOf(n) || kindOf(n)).n, firstT = n => { const l = n.vs[0].ls
 const nameOf = n => n.k === 'dic' ? n.tr || n.title || '새 낱말' : jAuto(n) && firstT(n) ? n.title + ' ' + firstT(n) : n.title || (n.day ? `${n.day} ${n.kd ? kindOf(n).n : n.k === 'ment' ? '멘트' : '설교'}` : autoName(n));   // 제목을 아직 안 쓴 노트는 예배와 종류로 부른다
 const km = n => `<i class="km ${n.k}" style="--c:${C((nbOf(n) || {}).c)}"></i>`, dot2 = s => `${+s.slice(5, 7)}.${+s.slice(8)}`, rs = n => { const r = refsIn(n.ref || '')[0]; return r ? refName(r, 1) : ''; };
 const rowAt = n => `data-act="${S.pick ? 'pickT' : 'open'}" data-id="${n.id}" aria-current="${n.id === S.id}"${S.pick ? ` data-pk="${S.pick.has(n.id) ? 1 : 0}"` : ''}${openIds().includes(n.id) ? ' data-op1="1"' : ''} aria-label="${esc(nameOf(n))}, ${esc(kdOf(n))}, ${dot2(n.date)}"`, tEl = (n, t) => `<span class="t${n.title || n.k === 'dic' ? '' : ' t0'}">${t || esc(nameOf(n))}</span>`;
-const PIN = `<span class="pn">${I('pin', 's')}</span>`, rMk = n => (n.pin ? PIN : '') + (offOf(n) ? `<span class="pn of" title="오프라인에 저장됨">${I('offl', 's')}</span>` : ''), gh = (b, s = '') => `<div class="gh"><span>${b}</span>${s}</div>`;
+const PIN = `<span class="pn">${I('pin', 's')}</span>`, rMk = n => (n.mt ? '<span class="pn"><i class="nlk" title="회의록 앱에도 있음"></i></span>' : '') + (n.pin ? PIN : '') + (offOf(n) ? `<span class="pn of" title="오프라인에 저장됨">${I('offl', 's')}</span>` : ''), gh = (b, s = '') => `<div class="gh"><span>${b}</span>${s}</div>`;
 const orEl = n => `<span class="or" lang="${n.lang === '히브리어' ? 'he' : 'el'}">${esc(n.or || '')}</span>`;
 const row2 = n => { if (n.k === 'dic') return `<button class="row" ${rowAt(n)}><span class="mid">${tEl(n)}<span class="s">${esc(n.ko || '')}</span></span>${orEl(n)}</button>`; const s = [rs(n) && `<b>${esc(rs(n))}</b>`, esc(nnSub(n)), n.vs.length > 1 && `판 ${n.vs.length}`].filter(Boolean).join('<u></u>'); return `<button class="row" ${rowAt(n)}>${km(n)}<span class="mid">${tEl(n)}${s ? `<span class="s">${s}</span>` : ''}</span>${rMk(n)}</button>`; };
 const row1 = (n, left, right) => `<button class="row r1" ${rowAt(n)}>${left || km(n)}<span class="mid">${tEl(n, n.k === 'dic' ? `${esc(nameOf(n))}<em>${esc(n.ko || '')}</em>` : nnSub(n) ? `${esc(nameOf(n))}<em>${esc(nnSub(n))}</em>` : '')}</span>${rMk({...n, pin:S.tab === 'note' && !S.q ? 0 : n.pin})}${right || (n.k === 'dic' ? orEl(n) : `<span class="n">${dot2(n.date)}</span>`)}</button>`;
@@ -1850,7 +1899,7 @@ function cardSet(ls, F) { const hs = heads(ls).filter(h => h.d === 1).map(h => h
 function lineInfo(ls, key, base) {
   const NW = numW(ls), F = foldSet(ls, key), K = S.cards && cardSet(ls, F), o = ls.map((l, k) => { const H = isHead(l), bx = l.x && !atom(l), im = isPic(l), p2 = pairOf(ls, k), A = alOf(l); return {c:['l', H && 'ch', l.h > 0 && 'hs' + l.h, l.h === 't' && 'hst', l.b === 3 && (!ls[k + 1] || ls[k + 1].b !== 3) && 've', F[k] && 'fd', F['s' + k] ? 'fs' : F['h' + k] && 'fh', base && l.t.trim() && base.get(l.i) !== l.t && 'df', K && (K[k] & 1) && 'k1', K && (K[k] & 2) && 'k2', l.x && 'x' + l.x, im && l.x === 'ai' && 'ximg', bx && (!ls[k - 1] || ls[k - 1].x !== l.x) && 'xa', bx && (!ls[k + 1] || ls[k + 1].x !== l.x) && 'xz', l.b === 4 && l.q && 'don', l.b === 5 && l.q && 'j' + ({1:'d'}[l.q] || l.q), H && !l.h && secH(l) && 'hs2 sec', im && itemAt(ls, k) >= 0 && 'jc', l.lv && !l.b && !atom(l) && itemAt(ls, k) >= 0 && 'ji', A && 'ta-' + A, im && 'a' + (l.g.al === '2' && !p2 ? 'c' : l.g.al || 'c'), im && l.g.al !== 'l' && l.g.al !== 'r' && !p2 && (l.g.pa || (itemAt(ls, k) >= 0 ? 'l' : 'c')) !== 'c' && 'p' + (l.g.pa || 'l'), p2 === 2 && 'p2', (p2 === 1 || k > 0 && pairOf(ls, k - 1) === 2) && 'clr'].filter(Boolean).join(' '), n:F['h' + k] && !F['s' + k] ? [F['p' + k], F['h' + k] + '줄'].filter(Boolean).join('  ·  ') : '', g:l.b === 4 ? '' : glyph(l, k, ls), w:NW[k]}; }); o.K = !!K; return o;
 }
-const lineHtml = l => l.x === 'tb' ? ttDraw(l) : l.x === 'ai' ? aiCard(l) : l.x === 'img' ? picHtml(l) : l.x === 'hr' ? '<i class="hrl"></i>' : l.t ? runHtml(l.t, l.m) : '<br>';
+const lineHtml = l => l.x === 'tb' ? ttDraw(l) : l.x === 'ai' ? aiCard(l) : l.x === 'img' ? picHtml(l) : l.x === 'hr' ? '<i class="hrl"></i>' : l.t ? mtMark(l, runHtml(l.t, l.m)) : '<br>';
 function deco() {
   bulSet(nt()); const ls = L(), I0 = lineInfo(ls, S.id + S.v, S.diff && S.v ? new Map(nt().vs[0].ls.map(l => [l.i, l.t])) : null);
   [...ed.children].forEach((e, k) => { const l = ls[k], a = I0[k]; if (!l) return; const c = a.c + (isPic(l) && l.i === S.im ? ' on' : ''); if (e.className !== c) e.className = c; if (a.n) e.dataset.n = a.n; if (a.w ? e._w !== a.w : e._w) { e._w = a.w; if (a.w) e.style.setProperty('--nw', a.w.toFixed(2) + 'em'); else e.style.removeProperty('--nw'); } if (l.b) { e.dataset.b = l.b; e.dataset.g = a.g; } else if (e.dataset.b) { delete e.dataset.b; delete e.dataset.g; } if (isPic(l)) imPut(e, ls, k); if (e.dataset.lv !== String(l.lv)) { e.dataset.lv = l.lv; e.style.setProperty('--lv', l.lv); } });
@@ -2214,7 +2263,7 @@ const ACT = {
   },
   rsT(e) { S.rf[e.dataset.k] = !S.rf[e.dataset.k]; renderRl(); save(); }, rlRef(e) { sheet({k:'ref', r:refsIn(e.dataset.r)[0]}); }, rlW(e) { sheet({k:'find', q:e.dataset.w}); },
   olT() { if (lay() === 'three') { slide(() => { S.rail = !S.rail; }); return; } if (!heads(L()).length && !cands(L()).length) return; if (olOpen()) { olShut(); return; } tpX(); olSet({o:true}); if (olOpen()) an($('ol'), [{opacity:0, transform:'scale(.94)'}, {opacity:1, transform:'none'}], 300); }, olX() { lay() === 'three' ? ACT.olT() : olShut(); }, candOne(e) { ACT.cand([e.dataset.l]); }, candAll() { ACT.cand(cands(L()).map(c => c.l.i)); }, cand(ids) { const n = ids.length; push(); vr().ls = opCands(L(), ids); patch(); after(); renderOl(); toast(n > 1 ? `${n}줄을 챕터로 만들었어요` : '챕터로 만들었어요', ['되돌리기', () => { undo(); renderOl(); }]); }, candX() { S.hide['c' + S.id] = 1; renderOl(); }, nk(e) { const o = S.sheet; o.kind = e.dataset.v; o.date = o.kind === 'ser3' ? free('ser', 3) : free(likeOf(o.kind) === 'ment' ? 'ment' : 'ser', 0); drawSheet(); }, nCopy() { S.sheet.copy = !S.sheet.copy; drawSheet(); }, nGo() { const o = S.sheet; makeNote(o.kind, o.date, o.copy, o.nbp); }, mkDay(e) { makeNote(e.dataset.k, e.dataset.d); },
-  delVer() { const n = nt(), i = S.v, x = n.vs[i]; if (!i) return; goVer(i - 1, -1); n.vs.splice(i, 1); renderTabs(); drawList(); save(); toast(`${x.n} 판을 지웠어요`, ['되돌리기', () => { n.vs.splice(i, 0, x); goVer(i, 1); renderTabs(); }]); }, diff() { S.diff = !S.diff; deco(); hint(); },
+  delVer() { const n = nt(), i = S.v, x = n.vs[i]; if (!i) return; if (n.mt && mtV(n) === x) { toast('회의록에 이어진 판이에요.\n위의 회의록 로고를 눌러 뺀 뒤에 지워 주세요'); return; } goVer(i - 1, -1); n.vs.splice(i, 1); renderTabs(); drawList(); save(); toast(`${x.n} 판을 지웠어요`, ['되돌리기', () => { n.vs.splice(i, 0, x); goVer(i, 1); renderTabs(); }]); }, diff() { S.diff = !S.diff; deco(); hint(); },
   undo() { undo(); }, done() { endEdit(); }, when() { const n = nt(); sheet({k:'when', date:n.date}); }, whenGo() { const n = nt(); n.date = S.sheet.date; if (n.day) n.day = dayN(n.date); closeSheet(); renderDoc(); drawList(); save(); }, view() { openView(); },
   paintAll(e) { const all = !!(e && e.closest && e.closest('.hint')); if (S.edit && !flat(sel()) && !all) { const r = sugAt(L(), sel()); if (!r.length) { toast('고른 글에는\n칠할 낱말이 없어요'); return; } act(l => opSugAt(l, r)); hint(); glow(); sync(); toast(`고른 곳의 ${r.length}곳을 칠했어요`, ['되돌리기', () => undo()]); return; } const k = suggest(L()).length; if (!k) { toast('칠할 낱말이 없어요'); return; } if (S.edit) act(l => opSuggest(l)); else { push(); vr().ls = opSuggest(L()); patch(); after(); } hint(); glow(); toast(`${k}곳을 칠했어요`, ['되돌리기', () => undo()]); }, hideSg() { S.hide[S.id + S.v] = 1; hint(); glow(); }, autoT() { S.auto = !S.auto; drawSheet(); save(); }, lxDel(e) { LEX[+e.dataset.g].w.splice(+e.dataset.w, 1); lexV++; drawSheet(); hint(); glow(); save(); },
   jump(e) { if (lay() === 'one' && olOpen()) olShut(); jump(e.dataset.l); }, jumpX(e) { const l = e.dataset.l; closeSheet(); setTimeout(() => jump(l), 30); }, goLine(e) { openNote(e.dataset.id, e.dataset.l); }, goNote(e) { const id = e.dataset.id; closeSheet(); openNote(id); }, word(e) { sheet({k:'word', id:e.dataset.id}); },
@@ -2350,7 +2399,7 @@ document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' &&
 document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && g && g.ms) { if (!e.buttons) { gEnd(); rdEnd(); ndEnd(); return; } drag(e.clientX, e.clientY, e); } });
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-op="bul"]') && !S.view) { e.preventDefault(); if (!TOUCH) bulMenu(e.target.closest('[data-op="bul"]').getBoundingClientRect()); return; } const nb = e.target.closest('.row[data-nb]'); if (nb && !S.view) { e.preventDefault(); if (!TOUCH) nbMenu(nb.dataset.nb.replace('=', ''), {x:e.clientX, y:e.clientY, bottom:e.clientY, top:e.clientY}); return; } if (S.view) { e.preventDefault(); return; } const r = e.target.closest('.row[data-id]'), l = e.target.closest('#ed .l'); if (TOUCH) { if (r || l && !S.edit) e.preventDefault(); return; } const p = {x:e.clientX, y:e.clientY, bottom:e.clientY, top:e.clientY}; if (r) { e.preventDefault(); rowMenu(r.dataset.id, p); } else if (l && !S.edit) { e.preventDefault(); gMenu(lineMenu([...ed.children].indexOf(l)), p); } });
 const besideNote = id => { S.scr = 'note'; if (!S.wm) { if (S.id === id) return; arrange(PRE[0], [S.id, id]); drawList(); } else splitAt(S.wm.h, 'r', nWin({tabs:[{id, v:0}]})); };
-function rowMenu(id, r) { const n = S.notes.find(x => x.id === id); gMenu([['=', [['lect', '뷰 모드', () => { openNote(id); openView(); }], ['tabs', '새 탭', () => otNew(id)], lay() !== 'one' && ['view', '옆 창', () => besideNote(id)], ['pin', n.pin ? '고정 풀기' : '고정', () => pinT(id), '', '', '', !!n.pin], ['offl', offOf(n) ? '저장됨' : '오프라인', () => offT(n), '', '', '', offOf(n)]]], ['이 노트', [['check', '여러 개 고르기', () => { S.pick = new Set([id]); drawList(); }], ['nb', '노트북 옮기기', () => nbMove(id, r)], ['dup', '복사해서 새로 쓰기', () => { if (!n.day && n.k !== 'dic') { jFrom(n.id); return; } const c = JSON.parse(JSON.stringify(n)); Object.assign(c, {id:noteId(), pin:0, title:n.title && n.title + ' 이어서'}); c.vs = [{n:'원본', ls:c.vs[0].ls.map(l => ({...l, i:newId()}))}]; if (n.day) c.date = free(n.k, dt(n.date).getDay()); S.notes.push(c); drawList(); openNote(c.id); }], ['trash', '지우기', () => delNote(id), '', 'dng']]]], r); }
+function rowMenu(id, r) { const n = S.notes.find(x => x.id === id); gMenu([['=', [['lect', '뷰 모드', () => { openNote(id); openView(); }], ['tabs', '새 탭', () => otNew(id)], lay() !== 'one' && ['view', '옆 창', () => besideNote(id)], ['pin', n.pin ? '고정 풀기' : '고정', () => pinT(id), '', '', '', !!n.pin], ['offl', offOf(n) ? '저장됨' : '오프라인', () => offT(n), '', '', '', offOf(n)]]], ['이 노트', [['check', '여러 개 고르기', () => { S.pick = new Set([id]); drawList(); }], ['nb', '노트북 옮기기', () => nbMove(id, r)], ['dup', '복사해서 새로 쓰기', () => { if (!n.day && n.k !== 'dic') { jFrom(n.id); return; } const c = mtBare(JSON.parse(JSON.stringify(n))); Object.assign(c, {id:noteId(), pin:0, title:n.title && n.title + ' 이어서'}); c.vs = [{n:'원본', ls:c.vs[0].ls.map(l => ({...l, i:newId()}))}]; if (n.day) c.date = free(n.k, dt(n.date).getDay()); S.notes.push(c); drawList(); openNote(c.id); }], ['trash', '지우기', () => delNote(id), '', 'dng']]]], r); }
 // 색 점을 문지르면 챕터 이름이 따라 나온다. 손가락일 때는 손에 가리지 않게 왼쪽으로 멀리, 한 줄 위에, 크게. 뷰 모드의 레일도 같은 것을 쓴다(view.js)
 function railRub(d, go) {
   const hit = y => [...d.children].find(b => b.dataset.l && y >= b.getBoundingClientRect().top && y < b.getBoundingClientRect().bottom); let lab = null, on = null;
@@ -6516,7 +6565,7 @@ function acKeepNow() {
 function acEm(now) { if (TRY) return; if (!now) { if (!PDS.size && AC.em) { AC.em = 0; lsSet(LS_E, null); } return; } const o = {uid:AC.uid, r:{}}; let n = 0; [...PDS].forEach(id => { if (NE.docs[id]) { o.r[id] = {rec:NE.rec(id), last:LASTR[id] || null}; n++; } }); if (n) { AC.em = 1; lsSet(LS_E, JSON.stringify(o)); } }
 
 /* ----- 화면 ↔ 저장 모습 ----- */
-const PREF = 'nbs sets kss kinds kn bent core auto cpm lays km tags fsv pl vn vx ffo ffp hl zp tdays aio aik aiq sort nbu ntm vov lkp fcap mnp gdm gnd gnq us usn usx sdt nnf lg'.split(' '), DEVK = 'nb id v tab theme fold ol tb look wm side rail rf cards aiw aiu yo fre tgf qo sw1 vim cw lb off hide fl fsc qf tgs fso ypos side0 ot tk dw'.split(' ');
+const PREF = 'nbs sets kss kinds kn bent core auto cpm lays km tags fsv pl vn vx ffo ffp hl zp tdays aio aik aiq sort nbu ntm vov lkp fcap mnp gdm gnd gnq us usn usx sdt nnf lg mtn mtz'.split(' '), DEVK = 'nb id v tab theme fold ol tb look wm side rail rf cards aiw aiu yo fre tgf qo sw1 vim cw lb off hide fl fsc qf tgs fso ypos side0 ot tk dw'.split(' ');
 const jc = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x)), oneId = vs => { const h = new Set(); vs.forEach((v, k) => { if (!v.i || h.has(v.i)) v.i = k || h.has('v0') ? NC.newId('v') : 'v0'; h.add(v.i); }); };
 const packNt = n => { oneId(n.vs); const {gh, tr, ...o} = n; return {...o, vs:n.vs.map(v => ({...v, ls:packLs(v.ls)}))}; }, openNt = d => { const {tr, ...o} = d; return {...o, vs:(o.vs && o.vs.length ? o.vs : [{i:'v0', n:'원본', ls:[ln('')]}]).map(v => ({...v, ls:v.ls && v.ls.length ? unpackLs(v.ls) : [ln('')]}))}; };
 const prefDoc = () => { const d = {}; PREF.forEach(k => { if (S[k] !== undefined) d[k] = jc(S[k]); }); d.lex = jc(LEX); return {id:'x_prefs', d}; }, chatDoc = c => ({id:'a_' + c.id, d:{...c, m:c.m.map(m => ({...m, ls:packLs(m.ls)}))}});
@@ -6543,6 +6592,8 @@ function toUi(id, doc) {
   if (t === 'y') { if (doc.del) delete S.yt[k]; else S.yt[k] = jc(d); UIX[id] = {id, d:jc(d)}; return; }
   if (t === 'a') { const i = S.ais.findIndex(c => c.id === k); if (doc.del) { if (i >= 0) S.ais.splice(i, 1); delete UIX[id]; return; } const c = {...jc(d), m:jc(d.m || []).map(m => ({...m, ls:unpackLs(m.ls || [])}))}; if (i < 0) S.ais.push(c); else clr(S.ais[i], c); UIX[id] = jc(chatDoc(c)); return; }
   const i = S.notes.findIndex(n => n.id === k), j = S.trash.findIndex(x => x.n.id === k); if (doc.del) { if (i >= 0) S.notes.splice(i, 1); if (j >= 0) S.trash.splice(j, 1); delete UIX[id]; delete SIG[k]; return; }
+  // 회의록 앱에서 '노트로' 를 끈 회의: 글은 회의 쪽에 있고 여기서는 목록에만 없다. 지운 것이 아니라 표지도 휴지통도 쓰지 않는다. 다시 켜면 노트북과 판까지 그대로 돌아온다
+  if (d.mo && !isTr(d)) { if (i >= 0) S.notes.splice(i, 1); if (j >= 0) S.trash.splice(j, 1); UIX[id] = {id, d:jc(d)}; delete SIG[k]; return; }
   if (isTr(d)) { if (i >= 0) S.notes.splice(i, 1); const {tr, ...n} = d, x = {n:jc(n), at:tr.at || jNow(), nb:tr.nb || null, nbn:tr.nbn || '', i:tr.i || 0}; if (j >= 0) S.trash[j] = x; else { S.trash.push(x); S.trash.sort((a, b) => a.at < b.at ? 1 : -1); } UIX[id] = {id, d:{...jc(packNt(x.n)), tr:{at:x.at, nb:x.nb, nbn:x.nbn, i:x.i}}}; SIG[k] = x; return; }
   if (j >= 0) S.trash.splice(j, 1); const n = openNt(jc(d)); n.id = k; let o = n; if (i < 0) S.notes.unshift(n); else {
     o = S.notes[i]; const was = o.vs; n.vs.forEach(v => { const p = was.findIndex(w => w.i && w.i === v.i), w = was[p]; if (!w) return; if (NC.same(packLs(w.ls), packLs(v.ls))) { v.ls = w.ls; return; } });
@@ -6561,7 +6612,7 @@ function acApply() {
   clearTimeout(apT); apT = 0; if (!AC.ready) return; acCollect(); let ids = acStale(); if (ids.includes('x_prefs') && usOnly()) { const d = NE.docs.x_prefs; S.us = jc(d.d.us || {}); S.usn = jc(d.d.usn || {}); UIX.x_prefs = prefDoc(); APX.x_prefs = d; ids = ids.filter(i => i !== 'x_prefs'); acKeep(); } if (!ids.length) { if (AC.pendingNote && AC.heard) { acHash(); render(); } acPurge(); acPaint(); return; } if (!acFree()) { apT = setTimeout(acApply, 700); return; }
   const s = S.edit ? sel() : null, at = s && [s.a, s.z].map(p => [(L()[p[0]] || {}).i, p[1], (L()[p[0]] || {t:''}).t]), cur = S.id, had = S.notes.some(n => n.id === cur), y0 = main.scrollTop; ids.forEach(id => { const d = NE.docs[id]; toUi(id, d); APX[id] = d; }); acFix();
   if (AC.pendingNote && (AC.heard || S.notes.some(n => n.id === AC.pendingNote))) { acHash(); render(); }
-  else if (S.id !== cur) { if (S.edit) endEdit(); if (had) { if (lay() === 'one') S.scr = 'list'; toast('다른 기기에서 지운 노트예요'); } S.v = 0; render(); }
+  else if (S.id !== cur) { if (S.edit) endEdit(); if (had) { if (lay() === 'one') S.scr = 'list'; toast((x => x && x.d && x.d.mo && !x.d.tr)(NE.docs['n_' + cur]) ? '회의록 앱에서 뺀 노트예요' : '다른 기기에서 지운 노트예요'); } S.v = 0; render(); }
   else if (S.edit) { patch(); const p = at.map(([i, o, t]) => { const k = L().findIndex(l => l.i === i); if (k < 0) return null; const n = L()[k].t; return [k, t === n ? o : n.startsWith(t.slice(0, o)) ? o : n.endsWith(t.slice(o)) ? n.length - t.length + o : Math.min(o, n.length)]; }); if (document.activeElement === ed) { const a = p[0] || p[1] || [Math.max(0, L().length - 1), 0]; setSel(a, p[1] || a); } renderDoc(); drawList(); renderOl(); if (S.wm) dk(); }
   else { render(); main.scrollTop = y0; } if (S.sheet) drawSheet(); acPurge(); acPaint(); acKeep(); acPushSoon();
 }
@@ -6584,7 +6635,7 @@ function acTx(id, f) {
     const s = await t.get(ref), r = f(s.exists ? docSnap(s.data()) : null);
     let saved = false;
     if (r.write) {
-      t.set(ref, {v:NC.V, rev:r.rev, del:!!r.doc.del, ...NC.wrap(r.j), w:r.w, ws:r.ws, dev:DEV0, nAt:fv.serverTimestamp()});
+      t.set(ref, {v:NC.V, rev:r.rev, del:!!r.doc.del, ...NC.wrap(r.j), ...NC.link(r.doc), w:r.w, ws:r.ws, dev:DEV0, nAt:fv.serverTimestamp()});
       if (r.hist) {
         const j = JSON.stringify(r.hist);
         if (NC.bytes(j) < NC.J_MAX) { t.set(histRef(root, histKey(id.slice(2))), histData(id.slice(2), j)); saved = true; }
@@ -6804,7 +6855,7 @@ async function histRestore(x) {
     else Object.assign(next.vs[0], {i:NC.newId('v'), n:apVn(n), ap0:n.vs[0].ls.map(l => l.t)});
     next.vs.unshift(n.vs[0]);
   }
-  next.up = jNow();
+  next.up = jNow(); ['mt', 'mo', 'mv', 'mb', 'mm', 'mk', 'mz'].forEach(k => { if (n[k] === undefined) delete next[k]; else next[k] = n[k]; });   // 회의록에 이어진 것은 지금 그대로
   if (NC.bytes(JSON.stringify({id:'n_' + id, d:packNt(next)})) > NC.J_MAX) throw {code:'note/too-big'};
   const backup = await histWrite(id, ep, plan.backup, '', 'restore');
   // 기다리는 동안 편집·이동·계정 전환이 있었으면 이미 남긴 백업만 유지한다.
@@ -6822,7 +6873,7 @@ function histCopy(x) {
   if (!x || x.ep !== AC.ep || S.view || x.d.id !== S.id) throw {code:'note/inactive'};
   histGuard(x.d.id, x.ep);
   const n = openNt(jc(x.d));
-  n.id = noteId(); n.title = `${nameOf(n)} (${mAt(x.at)} 모습)`; n.up = jNow(); delete n.pin;
+  n.id = noteId(); n.title = `${nameOf(n)} (${mAt(x.at)} 모습)`; n.up = jNow(); delete n.pin; ['mt', 'mo', 'mv', 'mb', 'mm', 'mk', 'mz', 'mi'].forEach(k => { delete n[k]; });
   S.notes.unshift(n); closeSheet(); openNote(n.id); save();
   return n.id;
 }
@@ -6864,7 +6915,9 @@ function acHash() {
     if (S.edit) endEdit();
     S.scr = 'list';
     // 새 기기에서는 첫 계정 응답을 화면에 반영한 뒤에만 없는 노트라고 판단한다.
-    if (!AC.heard) AC.pendingNote = id;
+    // 회의록 앱에서 방금 '노트로' 를 누른 것(mt_)은 여기까지 오는 데 몇 초 걸린다
+    if (AC.pnI !== id) { AC.pnI = id; AC.pnT = Date.now(); } const w = /^mt_/.test(id) ? 15e3 - Date.now() + AC.pnT : 0;
+    if (!AC.heard || w > 0) { AC.pendingNote = id; if (w > 0) setTimeout(() => acApplySoon(), w + 50); }
     else toast('이 기기에 없는 노트예요');
     acUrl();
   }
@@ -7053,6 +7106,323 @@ if (TRYQ && F2.gd) {
   const FS = {tryd:['봄 모임 안내문', G + 'document'], trys:['봄 모임 준비표', G + 'spreadsheet']}; dvApi = async u => { await new Promise(r => setTimeout(r, 150)); const m = u.match(/files\/(\w+)/); if (m) return /export/.test(u) ? J(doc) : J({id:m[1], name:FS[m[1]][0], mimeType:FS[m[1]][1], modifiedTime:'2026-12-01T00:00:00Z'}); return J(/ranges=/.test(u) ? {sheets:[sheet]} : {sheets:Array.from({length:82}, (_, i) => ({properties:{title:`${i + 1}주차 ${['안내', '차량', '음향'][i % 3]}`}}))}); };
   Object.assign(F2, {gdOn:1, gdf:1}); setTimeout(() => { S.gdm = Object.entries(FS).map(([id, [n, m]]) => ({id, n, m, u:''})); }, 0);
 }
+/* ---------- 노트 한 장 ↔ 회의 한 건 ---------- (HB 12/31 "회의록 1건 = 노트 1개")
+   두 앱이 같은 파일을 쓴다: 노트앱은 note/src 에서 이어 붙이고, 회의록 앱은 tools/build-meet-nl.sh 가 meet/index.html 의 <script id="note-core"> 에 넣는다(tests/test_link.js 가 어긋남을 잡는다)
+   글은 노트의 줄(ls) 한 벌뿐이다. 회의록은 그 줄을 분야와 안건으로 나눠 보여 주는 모습이고, 회의에만 있는 것은 노트의 mi 에 줄의 이름표로 묶어 둔다
+     n.mt 1 회의록 앱에도 있음 · n.mo 1 노트앱의 목록에서만 뺌(글은 회의 쪽 문서) · n.mv 이어진 판의 이름표 · n.mb 'n' 노트에서 · 'm' 회의록에서 태어남 · n.mm 그 회의의 번호 · n.mk 마지막에 켠 앱 · n.mz 켜거나 끈 때
+     mi = {m 회의의 날짜 · 배치 · 참석 같은 것, c {줄: {id 카드 번호, o 카드의 상태}}, t 안건 글인 줄, k 분야가 아닌 묶음(개요 · 기도), hc · up · fl 나누기의 예외, a ON AIR 동안 쓴 줄}
+   toMeet  줄 → 회의     fromMeet  회의에서 고친 것만 줄에 얹는다. ⚠️ 고치지 않은 줄은 한 글자도, 서식 하나도 바뀌지 않는다
+   여기서 쓰는 줄 = {i, lv, b, q, h, hd, x, g, t, k:[[글자 수, {c 색, z 크기, b 굵게, i 기울임, n 밑줄 · 취소선 · 형광펜 · 글꼴, u 주소}]]}. 화면(DOM)도 저장소도 모른다 */
+var MT = (function () {
+  'use strict';
+  // 노트의 색 번호 ↔ 회의록의 뜻. 청록(2) · 자주(4) · 회색(9)은 뜻이 없는 노트 색으로 남는다
+  const C2M = {1:'n', 7:'d', 8:'x', 3:'e', 5:'v', 6:'t'}, M2C = {n:1, d:7, x:8, e:3, v:5, t:6, '.':0};
+  const FXZ = [70, 80, 90, 100, 110, 120, 135, 150, 175, 200, 240], NOF = '분야 없음', ZW = '\u200b', SP = {overview:'개요', summary:'핵심 요약', prayer:'기도', mine:'내 기록', sensitive:'내 기록'};
+  const J = JSON.stringify, cp = x => x === undefined ? undefined : JSON.parse(J(x));
+  /* 새 줄의 이름표는 어느 카드의 무슨 글인지로 정한다: 두 기기가 같은 것을 옮겨 적어도 줄이 둘이 되지 않게(노트의 합치기는 줄을 이름표로 짝짓는다) */
+  const h32 = (s, h) => { for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }; let used = new Set(), ctx = ''; const nid = t => { for (let k = 0; ; k++) { const s = ctx + '|' + t + '|' + k, i = 'lm' + h32(s, 5381) + h32(s, 52711); if (!used.has(i)) { used.add(i); return i; } } };
+  const K0 = {c:0, z:0, b:0, i:0};
+  const chars = l => { const o = []; (l.k || []).forEach(([n, a]) => { for (let j = 0; j < n; j++) o.push(a); }); while (o.length < l.t.length) o.push(K0); o.length = l.t.length; return o; };
+  const pack = a => { const o = []; let p = ''; a.forEach(x => { const s = J([x.c || 0, x.z || 0, x.b || 0, x.i || 0, x.n || 0, x.u || '']); if (s === p) o[o.length - 1][0]++; else o.push([1, x]); p = s; }); return o; };
+  const atom = l => l.x === 'hr' || l.x === 'img' || l.x === 'ai' || l.x === 'tb', HD = l => l.b === 3 || l.x || !l.t.trim() ? 0 : l.h > 0 ? l.h : l.h ? 0 : l.hd || 0;
+  const hid = l => l.x === 'hr' || !atom(l) && !l.t.trim();
+  // 회의록에서 글로 고칠 수 없는 것은 자리표로 보인다. 지우거나 옮기는 것은 노트에서만
+  const AK = {yt:'영상', lk:'링크 카드', file:'파일', drv:'드라이브 파일', mon:'monday', gn:'구글 노트북'}, tok = l => { const g = l.g || {}; if (l.x === 'tb') return `⟦표 ${(g.r || []).length}×${((g.r || [])[0] || []).length}⟧`; if (l.x === 'img') return g.s || g.dw ? '⟦손그림⟧' : '⟦그림⟧'; return `⟦${AK[g.k] || '카드'}⟧`; };
+  // 줄 앞머리: 들여쓰기 · 글머리 · 맨 앞 표시(☐ 할 일 · ☑ 끝냄 · ➤ 전달함 · ✔ 전달한 일 끝남) · 번호. 회의록 앱의 pl() 과 같게 읽는다. 글머리와 표시가 함께면 표시만 남는다(노트의 줄은 앞머리가 하나)
+  const HP = /^([\t \u00a0\u3000]*)(?:([-*•◦▪●○■‣∙])[ \t\u00a0]+)?(?:([☐☑➤✔])[ \u00a0]?)?/, NP = /^([\t \u00a0\u3000]*)\d{1,3}\. /, lvW = s => { let w = 0; for (const c of s) w += c === '\t' ? 4 : 1; return Math.min(5, w >= 4 ? Math.round(w / 4) : w >= 2 ? 1 : 0); };
+  const hp = s => { const m = HP.exec(s); if (!m[2] && !m[3]) { const n = NP.exec(s); if (n) return {n:n[0].length, lv:lvW(n[1]), g:'#'}; } return {n:m[0].length, lv:lvW(m[1]), g:m[3] || (m[2] === '-' ? '-' : m[2] ? '•' : '')}; }, AT = /(^|[\s(,·、&+/])@/, GB = {'•':[1, ''], '-':[2, ''], '☐':[4, ''], '☑':[4, '1'], '➤':[4, 's'], '✔':[4, 'd'], '#':[5, ''], '':[0, '']};
+  const fxn = a => (a.b ? 1 : 0) | (a.i ? 2 : 0) | (a.n & 1 ? 4 : 0) | (a.n & 2 ? 8 : 0) | (z => z && z !== 100 ? (FXZ.reduce((p, v, i) => Math.abs(v - z) < Math.abs(FXZ[p] - z) ? i : p, 0) + 1) * 16 : 0)(a.z), fxs = n => n ? String.fromCharCode(0xE000 + n) : '.', fxo = ch => !ch || ch === '.' ? 0 : ch.charCodeAt(0) - 0xE000;
+
+  /* ----- 줄 하나의 회의록 모습 ----- s 글 · m 색 표식 · f 서식 표식 (셋의 길이는 언제나 같다) */
+  function show(l, no, head) {
+    if (atom(l)) { const s = tok(l); return {s, m:'.'.repeat(s.length), f:'.'.repeat(s.length), p:0, a:0}; }
+    const a = l.t.length - l.t.trimStart().length, x = l.t.trim(), ks = chars(l).slice(a, a + x.length), lv = Math.min(5, l.lv || 0);
+    const g = head ? '' : l.b === 1 ? (lv % 2 ? '◦ ' : '• ') : l.b === 2 ? '- ' : l.b === 4 ? (l.q === '1' ? '☑ ' : l.q === 's' ? AT.test(x) ? '➤ ' : '☐ ' : l.q === 'd' ? AT.test(x) ? '✔ ' : '☑ ' : '☐ ') : l.b === 5 ? (no || 1) + '. ' : '', p = head ? '' : ' '.repeat(lv * 4) + g, d = '.'.repeat(p.length);
+    return {s:p + x, m:d + (l.x === 'memo' ? '.'.repeat(x.length) : ks.map(k => C2M[k.c] || '.').join('')), f:d + ks.map(k => fxs(fxn(k))).join(''), p:p.length, a};
+  }
+  // 번호 줄의 차례
+  function nums(ls) { const o = {}, st = []; ls.forEach(l => { if (hid(l)) return; if (l.b !== 5) { if (!l.lv || HD(l)) st.length = 0; return; } st.length = Math.min(st.length, (l.lv || 0) + 1); const n = l.r > 0 ? l.r : (st[l.lv || 0] || 0) + 1; st[l.lv || 0] = n; o[l.i] = n; }); return o; }
+
+  /* ----- 나누기 -----
+     가장 큰 챕터 = 분야, 그 아래 제목 = 안건(더 작은 제목은 하위 안건). 제목 없이 쓴 글은 빈 줄마다 한 덩어리가 안건이 되고 첫 줄이 이름이다.
+     챕터가 하나도 없으면 노트 전체가 '분야 없음' 한 분야 */
+  function parse(ls, mi = {}) {
+    const hs = ls.map(HD), any = hs.filter(Boolean), L0 = mi.fl || (any.length ? Math.min(...any) : 0), F = [], up = mi.up || {}, hc = mi.hc || {}, tx = mi.t || {}, kd = mi.k || {}; let f = null, c = null, st = [], gap = true, pre = [], last = null;
+    const field = (l, lv) => { f = {l, lv, t:l && kd[l.i] || '', cards:[], tail:[]}; F.push(f); c = null; st = []; last = f; }, tail = l => { if (last) (last.tail || (last.tail = [])).push(l); else pre.push(l); };
+    const card = (l, lv) => { if (!f) field(null, 0); c = {l, lv, h:!!lv, up:'', body:[], tail:[]}; f.cards.push(c); last = c; return c; };
+    ls.forEach((l, n) => {
+      const d = hs[n]; if (d && d <= L0 && !hc[l.i]) { field(l, d); gap = true; return; }
+      if (f && f.t) { if (hid(l)) { tail(l); return; } const b = {l, tail:[]}; f.body = f.body || []; f.body.push(b); last = b; return; }
+      if (d) { const D = Math.max(d, L0 + (hc[l.i] ? 1 : 0)); while (st.length && st[st.length - 1].lv >= D) st.pop(); const p = st[st.length - 1], k = card(l, D), w = up[l.i] && f.cards.find(x => x !== k && x.l.i === up[l.i]); k.up = w ? w.l.i : p ? p.l.i : ''; st.push(k); gap = false; return; }
+      if (hid(l)) { tail(l); if (l.x !== 'hr') gap = true; return; }
+      if (!c && l.x === 'memo') { tail(l); return; }   // 안건 앞에 홀로 선 메모는 안건이 되지 않는다(이름은 공유에 나간다)
+      if (!c || !c.h && gap && !l.lv && !l.b && !l.x) { card(l, 0); gap = false; return; }
+      const b = {l, tail:[]}; c.body.push(b); last = b; gap = false;
+    });
+    // 안건 글(text)과 내 기록(note): 회의록에서 안건 글로 쓴 줄만 안건 글이다. 노트에서 쓴 줄은 모두 내 기록이라, 색을 칠하기 전에는 공유에 나가지 않는다. 나만 보는 메모는 어떤 때에도 안건 글이 되지 않는다
+    F.forEach(f => f.cards.forEach(c => { const on = c.body.map(b => !!tx[b.l.i] && b.l.x !== 'memo'); let end = on.lastIndexOf(true) + 1; for (let i = 0; i < end; i++) if (!on[i] && (atom(c.body[i].l) || c.body[i].l.x === 'memo')) end = i; c.nt = end; }));
+    return {F, pre, L0};
+  }
+
+  // 글 사이의 빈 줄은 한 줄로 보인다. 맨 뒤와 안건 사이의 빈 줄은 줄에 딸려만 다닌다
+  const E0 = {s:'', m:'', f:''}, blank = b => (b.tail || []).some(l => l.x !== 'hr'), seq = (B, no) => { const o = []; B.forEach((b, k) => { o.push(b.w || show(b.l, no[b.l.i])); if (k < B.length - 1 && blank(b)) o.push(E0); }); return o; }, lis = B => { const o = []; B.forEach((b, k) => { o.push(liOf(b.l)); if (k < B.length - 1 && blank(b)) o.push(null); }); return o; };
+  /* ----- 노트 → 회의 ----- */
+  function toMeet(doc) {
+    const mi = doc.mi || {}, P = parse(doc.ls, mi), no = nums(doc.ls), ci = mi.c || {}, cards = [], fo = [], used = {};
+    P.F.forEach(f => {
+      if (f.t) { const s = seq(f.body || [], no), id = (ci[f.l.i] || {}).id || 'n' + f.l.i; cards.push({...cp((ci[f.l.i] || {}).o || {}), id, t:f.t, text:s.map(x => x.s).join('\n'), tm:s.map(x => x.m).join('.'), _h:f.l.i}); f.id = id; return; }
+      let n = f.l ? f.l.t.trim() : NOF; while (used[n]) n += ZW; used[n] = 1; f.key = n; if (f.cards.length) fo.push(n); const ids = {};
+      f.cards.forEach(c => {
+        const q = ci[c.l.i] || {}, hb = {l:c.l, tail:c.tail, w:show(c.l, 0, 1)}, Tb = [hb, ...c.body.slice(0, c.nt)], Nb = c.body.slice(c.nt), T = seq(Tb, no), N = seq(Nb, no), id = q.id || 'n' + c.l.i; ids[c.l.i] = id; c.id = id;
+        cards.push({flags:[], cm:[], inc:false, memo:null, conflict:null, at:{}, sent:{}, tr:'', src:'prep', kept:null, trMiss:false, g:'prep', st:null, ...cp(q.o || {}), id, t:'item', f:n, up:c.up ? ids[c.up] || '' : '',
+          text:T.map(x => x.s).join('\n'), tm:T.map(x => x.m).join('.'), tf:T.map(x => x.f).join('.'), note:N.map(x => x.s).join('\n'), nm:N.map(x => x.m).join('.'), nf:N.map(x => x.f).join('.'),
+          li:{text:lis(Tb), note:lis(Nb)}, _h:c.l.i});
+      });
+    });
+    return {m:{...cp(mi.m || {}), title:doc.title || '', cards, fo}, P};
+  }
+  const liOf = l => ({i:l.i, x:l.x || '', g:l.x === 'tb' || l.x === 'img' ? l.g : undefined});
+
+  /* ----- 회의 → 노트 ----- */
+  function lcs(a, b, eq) { const n = a.length, m = b.length, T = Array.from({length:n + 1}, () => new Uint16Array(m + 1)), o = []; for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) T[i][j] = eq(a[i], b[j]) ? T[i + 1][j + 1] + 1 : Math.max(T[i + 1][j], T[i][j + 1]); for (let i = 0, j = 0; i < n && j < m;) if (eq(a[i], b[j])) o.push([i++, j++]); else if (T[i + 1][j] >= T[i][j + 1]) i++; else j++; return o; }
+  const bodyOf = s => s.slice(hp(s).n), cut = (t, m, f) => { const o = []; let s = 0; m = (m || '').padEnd(t.length, '.'); f = (f || '').padEnd(t.length, '.'); t.split('\n').forEach(x => { o.push({s:x, m:m.slice(s, s + x.length), f:f.slice(s, s + x.length)}); s += x.length + 1; }); return o; };
+  const like = (a, b) => { const M = Math.min(a.length, b.length); let p = 0, s = 0; while (p < M && a[p] === b[p]) p++; while (s < M - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s++; return M ? (p + s) / Math.max(a.length, b.length) : 0; };
+  // 줄 하나에 고친 것만 얹는다. was = 고치기 전에 보이던 모습
+  function edit(l, was, now, head) {
+    if (atom(l)) return l; if (was.s === now.s && was.m === now.m && was.f === now.f) return l;
+    const o = {...l}, H0 = {n:0, lv:0, g:''}, M = head ? H0 : hp(now.s), W = head ? H0 : hp(was.s), raw = now.s.slice(0, M.n) === was.s.slice(0, W.n), mp = raw ? was.p : M.n, x = now.s.slice(mp), y = was.s.slice(was.p), nm = now.m.slice(mp), nf = now.f.slice(mp), wm = was.m.slice(was.p), wf = was.f.slice(was.p);
+    if (!head && !raw) { if (M.lv !== Math.min(5, l.lv || 0)) o.lv = M.lv; if (M.g !== W.g) { const [n, q] = GB[M.g]; if (n !== l.b) { o.b = n; delete o.r; } o.q = n === 4 ? q : n === l.b ? l.q : ''; if (n && o.h) { delete o.h; o.hd = 0; } } }
+    const k0 = chars(l), old = k0.slice(was.a, was.a + y.length), M2 = Math.min(x.length, y.length); let p = 0, s = 0; while (p < M2 && x[p] === y[p]) p++; while (s < M2 - p && x[x.length - 1 - s] === y[y.length - 1 - s]) s++;
+    const ks = [...Array(x.length)].map((_, i) => {
+      const j = i < p ? i : i >= x.length - s ? i - x.length + y.length : -1, src = j >= 0 ? old[j] : old[p - 1] || (old[y.length - s] || K0), k = {...src}; if (j < 0) delete k.u; const dm = j >= 0 ? wm[j] : l.x === 'memo' ? '.' : C2M[k.c] || '.', df = j >= 0 ? wf[j] : fxs(fxn(k));
+      if (nm[i] !== undefined && nm[i] !== dm) k.c = M2C[nm[i]] || 0;
+      if (nf[i] !== undefined && nf[i] !== df) { const n = fxo(nf[i]), d = fxo(df); k.b = n & 1; k.i = n >> 1 & 1; k.n = (k.n || 0) & ~3 | n >> 2 & 3; if (!k.n) delete k.n; if (n >> 4 !== d >> 4) k.z = n >> 4 ? FXZ[(n >> 4) - 1] : 0; if (k.z === 100) k.z = 0; }
+      return k; });
+    const same = x === y; o.t = l.t.slice(0, was.a) + x + (same ? l.t.slice(was.a + y.length) : ''); o.k = pack([...k0.slice(0, was.a), ...ks, ...(same ? k0.slice(was.a + y.length) : [])]); if (o.h && !o.t.trim()) o.t = '제목 없음'; return o;
+  }
+  const fresh = (now, head, h) => { const n = {i:nid(now.s.trim()), lv:0, b:0, q:'', t:'', k:[]}; if (h) n.h = h; return edit(n, {s:'', m:'', f:'', p:0, a:0}, now, head); };
+  // 줄 묶음 맞추기: 같은 줄 → 그대로, 닮은 줄 → 고친 줄, 나머지 → 새 줄. 표와 그림은 지워졌어도 제자리에 되돌린다
+  function align(base, no, all, hd) {   // hd: 앞에 제목 줄이 있다(그 줄 뒤의 빈 줄도 본다)
+    const lines = [], gp = []; let g0 = false; all.forEach(x => { if (x.s.trim()) { lines.push(x); gp.push(false); } else if (gp.length) gp[gp.length - 1] = true; else g0 = true; }); gp[gp.length - 1] = false;
+    const gapT = (b, on, was) => { const t = b.tail || []; return on === was ? t : on ? [...t, fresh(E0)] : t.filter(l => l.x === 'hr'); };
+    const A = base.map(b => ({b, w:show(b.l, no[b.l.i])})), eq = (a, x) => a.w.s === x.s || bodyOf(a.w.s) === bodyOf(x.s) && bodyOf(x.s) !== '', to = new Array(lines.length).fill(null), P = lcs(A, lines, eq), hit = new Set(); P.forEach(([i, j]) => { to[j] = i; hit.add(i); });
+    let i0 = 0, j0 = 0; [...P, [A.length, lines.length]].forEach(([i1, j1]) => { let i = i0; for (let j = j0; j < j1; j++) { let best = -1, v = .34; for (let q = i; q < i1; q++) { if (atom(A[q].b.l)) continue; const k = like(bodyOf(A[q].w.s), bodyOf(lines[j].s)); if (k > v) { v = k; best = q; } } if (best < 0 && i1 - i === 1 && j1 - j0 === 1 && !atom(A[i].b.l)) best = i; if (best >= 0) { to[j] = best; hit.add(best); i = best + 1; } } i0 = i1 + 1; j0 = j1 + 1; });
+    const endI = to.lastIndexOf(A.length - 1), mvT = A.length && endI >= 0 && endI < lines.length - 1 && !gp[endI] && to.slice(endI + 1).every(x => x === null) ? A[A.length - 1].b.tail || [] : null;   // 맨 끝에 이어 쓴 줄은 끝의 빈 줄보다 앞에 선다
+    const out = [], lost = A.map((a, i) => i).filter(i => !hit.has(i) && atom(A[i].b.l)); const put = lim => { while (lost.length && lost[0] < lim) { const q = A[lost.shift()].b; out.push({l:q.l, tail:q.tail}); } };
+    lines.forEach((x, j) => { const i = to[j], lastN = j === lines.length - 1; if (i !== null) { put(i); const b = A[i].b, w = i < A.length - 1 && blank(b); out.push({l:edit(b.l, A[i].w, x), tail:mvT && j === endI ? [] : lastN || i === A.length - 1 && !gp[j] ? b.tail : gapT(b, gp[j], w || i === A.length - 1 && blank(b))}); return; } out.push({l:fresh(x), tail:lastN && mvT ? mvT : gp[j] ? [fresh(E0)] : []}); });
+    put(1e9); out.gap = g0 && out.length > 0; return out;
+  }
+  const strip = s => s.replace(/\u200b+$/, '').trim(), OWN = new Set(['id', 't', 'text', 'tm', 'tf', 'note', 'nm', 'nf', 'f', 'up', 'li', 'lv', '_h', 'isNew']);
+  const rest = c => { const o = {}; Object.keys(c).forEach(k => { if (!OWN.has(k)) o[k] = c[k]; }); return cp(o); };
+  function fromMeet(doc, m) {
+    const {P} = toMeet(doc), no = nums(doc.ls), mi = cp(doc.mi || {}), B = new Map(), FB = new Map(); P.F.forEach(f => { if (!f.t) FB.set(f.key, f); f.cards.forEach(c => B.set(c.id, {c, f})); if (f.t) B.set(f.id, {f}); });
+    const its = m.cards.filter(c => c.t === 'item'), sp = m.cards.filter(c => c.t !== 'item' && (c.text || '').trim()), by = new Map(); its.forEach(c => { if (!by.has(c.f)) by.set(c.f, []); by.get(c.f).push(c); });
+    // 이름만 바뀐 분야: 그 안건이 모두 새 이름으로 갔고 옛 이름은 비었다
+    const ren = new Map(); by.forEach((l, n) => { if (FB.has(n)) return; const h = {}; l.forEach(c => { const b = B.get(c.id); if (b && b.f.key && !by.has(b.f.key)) h[b.f.key] = (h[b.f.key] || 0) + 1; }); const k = Object.keys(h).sort((a, b) => h[b] - h[a])[0]; if (k !== undefined && FB.get(k).cards.length <= h[k]) ren.set(k, n); });
+    const at = new Map(P.F.filter(f => !f.t).map(f => [ren.get(f.key) || f.key, f])), plan = P.F.map(f => f.t ? {sp:f} : {n:ren.get(f.key) || f.key, f}); [...by.keys()].forEach(n => { if (!at.has(n)) { const o = {n, f:null}, k = plan.map(p => !!p.sp).lastIndexOf(false); plan.splice(k + 1, 0, o); } });
+    let L0 = P.L0; const newF = plan.some(p => p.n && (!p.f || !p.f.l && p.n !== NOF)); if (newF && !L0) L0 = mi.fl = 1;
+    const ci = {}, tx = {}, kd = {};
+    const build = force => {
+      used = new Set(doc.ls.map(l => l.i)); ctx = ''; const out = [...P.pre], hc = {}, ups = {}, put = (l, tail) => { out.push(l, ...(tail || [])); }; Object.keys(ci).forEach(k => delete ci[k]); Object.keys(tx).forEach(k => delete tx[k]); Object.keys(kd).forEach(k => delete kd[k]);
+      plan.forEach(p => {
+        if (p.sp) { const f = p.sp, c = sp.find(x => x.id === f.id); ctx = f.id; if (!c) { if (!m.cards.some(x => x.id === f.id)) return; put(f.l, f.tail); (f.body || []).forEach(b => put(b.l, b.tail)); kd[f.l.i] = f.t; ci[f.l.i] = {id:f.id}; return; } put(f.l, f.tail); align(f.body || [], no, cut(c.text, c.tm)).forEach(x => put(x.l, x.tail)); kd[f.l.i] = f.t; ci[f.l.i] = {id:c.id, o:rest(c)}; return; }
+        const l = by.get(p.n) || [], hard = force === 1 || force && force.has(p.n), kids = {}, ids = new Set(l.map(c => c.id)); l.forEach(c => { const u = c.up && ids.has(c.up) ? c.up : ''; (kids[u] = kids[u] || []).push(c); });
+        const nm = strip(p.n); ctx = 'f|' + nm; let h = p.f && p.f.l; if (h && strip(p.f.key) !== nm) h = edit(h, show(h, 0, 1), {s:nm, m:show(h, 0, 1).m.padEnd(nm.length, '.').slice(0, nm.length), f:show(h, 0, 1).f.padEnd(nm.length, '.').slice(0, nm.length)}, 1); else if (!h && nm !== NOF && l.length) { h = fresh({s:nm, m:'', f:''}, 1, L0 || 1); if (out.length && !hid(out[out.length - 1])) out.push(fresh(E0)); }
+        if (h) put(h, p.f ? p.f.tail : []); let hdd = false, prev = null;
+        const go = (c, d, pl) => { ctx = c.id;
+          const b = B.get(c.id), T = cut(c.text || '', c.tm, c.tf), N = c.note ? cut(c.note, c.nm, c.nf) : [], bc = b && b.c, w = bc && show(bc.l, 0, 1), t0 = T[0]; let pre1 = null, hl = bc ? edit(bc.l, w, t0, 1) : fresh({s:t0.s.trim() || '제목 없음', m:t0.m, f:t0.f}, 1), lv = bc ? bc.lv : 0;
+          const moved = !bc || (bc.up ? (B.get(c.up) || {c:{l:{}}}).c.l.i !== bc.up : !!c.up) || b.f !== p.f, canon = hard || moved || hdd && !lv || d && !lv;
+          if (canon) { const D = Math.min(5, d ? pl + 1 : (L0 || 1) + 1); if (!L0) { L0 = mi.fl = 1; } if (atom(hl)) { const t = tok(hl).replace(/[⟦⟧]| .*$/g, ''); pre1 = hl; hl = fresh({s:t, m:'', f:''}, 1); } { hl = {...hl, h:D, lv:0, b:0, q:''}; delete hl.x; lv = D; if (D <= L0) hc[hl.i] = 1; } } else if (mi.hc && mi.hc[hl.i]) hc[hl.i] = 1;
+          if (lv) hdd = true; if (!lv && prev && out.length && !hid(out[out.length - 1])) out.push(fresh(E0));
+          if (c.up) ups[hl.i] = c.up; ci[hl.i] = {id:c.id, o:rest(c)}; prev = c;
+          const base = bc ? bc.body : [], nt = bc ? bc.nt : 0, X = align(base.slice(0, nt), no, T.slice(1)), Y = align(base.slice(nt), no, N), ht = bc && !pre1 ? bc.tail : [], hw = !!bc && nt > 0 && blank(bc); const mvH = bc && !pre1 && !bc.body.length && ht.length && (X.length || Y.length) && !X.gap; if (mvH) { const z = Y.length ? Y : X; z[z.length - 1].tail = [...z[z.length - 1].tail, ...ht]; } put(hl, mvH ? [] : !X.length || X.gap === hw && nt > 0 ? ht : X.gap ? [...ht, fresh(E0)] : ht.filter(l => l.x === 'hr')); if (pre1) put(pre1, bc.tail); X.forEach(x => { put(x.l, x.tail); if (!atom(x.l)) tx[x.l.i] = 1; }); Y.forEach(x => put(x.l, x.tail));
+          (kids[c.id] || []).forEach(k => go(k, d + 1, Math.max(lv, L0 + 1)));
+        }; (kids[''] || []).forEach(c => go(c, 0, 0));
+      });
+      sp.forEach(c => { if (B.has(c.id)) return; ctx = c.id; const h = fresh({s:SP[c.t] || '글', m:'', f:''}, 1, L0 || 1); if (out.length && !hid(out[out.length - 1])) out.push(fresh(E0)); out.push(h); kd[h.i] = c.t; ci[h.i] = {id:c.id, o:rest(c)}; align([], no, cut(c.text, c.tm)).forEach(x => out.push(...[c.t === 'mine' || c.t === 'sensitive' ? {...x.l, x:'memo'} : x.l], ...(x.tail || []))); });
+      const id2l = {}; Object.keys(ci).forEach(k => { id2l[ci[k].id] = k; }); return {out:out.length ? out : [fresh(E0)], hc, ups:Object.fromEntries(Object.entries(ups).map(([k, v]) => [k, id2l[v] || '']))};
+    };
+    const done = (r, over) => { const x = {...mi, c:cp(ci), t:cp(tx), k:cp(kd), hc:r.hc, up:over ? r.ups : {}}; ['hc', 'up', 't', 'k'].forEach(k => { if (!Object.keys(x[k]).length) delete x[k]; }); return {...doc, title:m.title || '', ls:r.out, mi:x}; };
+    // 다시 나눠 보아 회의록의 모습과 다른 분야만 제목을 붙여 바로잡는다(붙여 쓴 글이 다른 안건으로 갈라지거나 합쳐지지 않게)
+    const sig = d => { const o = {}; toMeet(d).m.cards.forEach(c => { if (c.t === 'item') (o[strip(c.f)] = o[strip(c.f)] || []).push(c.id + '<' + (c.up || '') + '<' + c.note.split('\n').filter(s => s.trim()).length + '<' + c.text.split('\n').filter(s => s.trim()).length); }); return o; }, want = {}; by.forEach((l, n) => { const ids = new Set(l.map(c => c.id)), o = []; const go = u => l.filter(c => (c.up && ids.has(c.up) ? c.up : '') === u).forEach(c => { o.push(c.id + '<' + u + '<' + (c.note || '').split('\n').filter(s => s.trim()).length + '<' + Math.max(1, (c.text || '').split('\n').filter(s => s.trim()).length)); go(c.id); }); go(''); want[strip(n)] = (want[strip(n)] || []).concat(o); });
+    const bad = d => { const s = sig(d), o = new Set(); by.forEach((l, n) => { if (J(s[strip(n)] || []) !== J(want[strip(n)])) o.add(n); }); return o; };
+    let r = done(build(null)), q = bad(r); if (q.size) { r = done(build(q)); q = bad(r); } if (q.size) { r = done(build(1)); q = bad(r); } if (q.size) r = done(build(1), 1);
+    const mm = {}; Object.keys(m).forEach(k => { if (!/^(title|cards)$/.test(k)) mm[k] = m[k]; }); r.mi.m = cp(mm); return r;
+  }
+
+  /* ----- 저장된 줄 ↔ 여기서 쓰는 줄 ----- 노트의 표식(core.js 의 mk) 그대로: 색 · 크기 · 굵게 · 기울임이 한 글자에 들고, 주소와 밑줄은 u · d 에 따로 있다 */
+  const M0 = 0x100, M1 = 0x4E00, ZL = [0, 80, 135, 180], zE = z => z <= 500 ? z : 500 + Math.min(380, Math.round((z - 500) / 3)), zD = e => e <= 500 ? e : 500 + (e - 500) * 3;
+  const dec = ch => { const q = ch ? ch.charCodeAt(0) : M0; if (q >= 0xE000 || q < M0) return K0; if (q >= M1) { const n = q - M1, r = n % 40; return {c:r % 10, z:zD((n / 40 | 0) + 1), b:r / 10 & 1, i:r >= 20 ? 1 : 0}; } const n = q - M0, r = n % 40; return {c:r % 10, z:ZL[r / 10 | 0], b:n % 80 >= 40 ? 1 : 0, i:n >= 80 ? 1 : 0}; };
+  const enc = ({c, z, b, i}) => { if (z > 0 && z < 4) z = ZL[z]; return z && z !== 100 ? String.fromCharCode(M1 + (zE(z) - 1) * 40 + (c || 0) + (b ? 10 : 0) + (i ? 20 : 0)) : String.fromCharCode(M0 + (c || 0) + (b ? 40 : 0) + (i ? 80 : 0)); };
+  // 저절로 알아보는 제목(core.js 의 isHead): 줄 전체가 큰 글씨이거나 괄호로만 된 줄. 성경 장절은 아니다
+  const sec = l => !l.lv && !l.b && !l.x && /^\s*(<[^<>]{1,40}>|\[[^[\]]{1,30}\])\s*$/.test(l.t) && !/\d\s*[:：장편]/.test(l.t), auto = (l, z) => !l.h && l.b !== 3 && !l.x && !!l.t.trim() && (!l.lv && !l.b && [...l.t].every((ch, i) => !ch.trim() || z(i) > 120) || sec(l));
+  const loC = new WeakMap(); function lo(s) {
+    const had = loC.get(s); if (had) return had; const {m, u, d, ...o} = s, t = o.t = typeof s.t === 'string' ? s.t : '', k = [], cut = new Set([0, t.length]); (u || []).concat(d || []).forEach(([a, z]) => { cut.add(Math.min(a, t.length)); cut.add(Math.min(z, t.length)); }); for (let i = 1; i < t.length; i++) if ((m || '')[i] !== (m || '')[i - 1]) cut.add(i);
+    const C = [...cut].sort((a, b) => a - b); for (let j = 0; j + 1 < C.length; j++) { const a = C[j], x = {...dec((m || '')[a])}; (d || []).forEach(([s, e, n]) => { if (a >= s && a < e && n) x.n = n; }); (u || []).forEach(([s, e, v]) => { if (a >= s && a < e && v) x.u = v; }); const p = k[k.length - 1]; if (p && same(p[1], x)) p[0] += C[j + 1] - a; else k.push([C[j + 1] - a, x]); }
+    o.k = k; if (auto(o, i => dec((m || '')[i]).z)) o.hd = 1; loC.set(s, o); return o;
+  }
+  function li(l) { const {k, hd, ...o} = l, u = [], d = []; let m = '', p = 0; (k || []).forEach(([n, a]) => { m += enc(a).repeat(n); const add = (L, v) => { const q = L[L.length - 1]; if (q && q[1] === p && q[2] === v) q[1] = p + n; else L.push([p, p + n, v]); }; if (a.n) add(d, a.n); if (a.u) add(u, a.u); p += n; }); o.m = m.padEnd(o.t.length, String.fromCharCode(M0)).slice(0, o.t.length); if (u.length) o.u = u; if (d.length) o.d = d; if (!o.lv) o.lv = 0; if (!o.b) o.b = 0; if (o.q === undefined) o.q = ''; return o; }
+  const canon = x => x === undefined ? 'u' : x === null || typeof x !== 'object' ? J(x) : Array.isArray(x) ? '[' + x.map(canon).join(',') + ']' : '{' + Object.keys(x).filter(k => x[k] !== undefined).sort().map(k => J(k) + ':' + canon(x[k])).join(',') + '}', same = (a, b) => a === b || canon(a) === canon(b), lin = l => canon({...l, hd:undefined});
+  /* ----- 저장된 노트(d) → 줄 묶음(D), 고친 줄 묶음 → 저장할 노트 ----- */
+  const verOf = d => (d.vs || []).find(v => v.i && v.i === d.mv) || (d.vs || [])[0], fromNote = d => ({id:d.id, title:d.title || '', ls:((verOf(d) || {}).ls || []).map(lo), mi:d.mi || {}});
+  function toNote(d, D) { const v = verOf(d), old = new Map(v.ls.map(l => [l.i, l])), ls = D.ls.map(l => { const p = old.get(l.i); return p && lin(lo(p)) === lin(l) ? p : li(l); }), keep = ls.length === v.ls.length && ls.every((l, i) => l === v.ls[i]); return {...d, title:D.title, mi:D.mi, vs:keep ? d.vs : d.vs.map(w => w === v ? {...w, ls} : w)}; }
+  /* ----- 회의록 앱이 저장하는 꼴(meet-core 의 docOf: cards 묶음 + ord 차례)로 ----- ON AIR 표시는 줄마다 줄의 이름표로 두었다가 줄 차례의 0 · 1 로 편다 */
+  // 노트에서 태어난 회의의 번호(회의 번호는 40자까지)
+  const mid = i => i.length <= 36 ? 'nl_' + i : 'nl_' + i.slice(0, 20) + h32(i, 5381);
+  const NOT = '제목 없는 노트', bare = s => s.slice(hp(s).n).trim(), airS = (l, a) => (l || []).map(x => x && a[x.i] ? '1' : '0').join('');
+  function mdoc(D, id) {
+    const m = toMeet(D).m, a = (D.mi || {}).a || {}, o = {...m, id, title:D.title.trim() ? D.title : NOT, ord:[], cards:{}}, f0 = ((D.mi || {}).m || {}).fo; o.fo = [...m.fo, ...(Array.isArray(f0) ? f0 : []).filter(f => !m.fo.includes(f))]; if (!o.fo.length) delete o.fo;
+    m.cards.forEach(c => { const {li:L, _h, ...x} = c; if (L) x.lv = {text:airS(L.text, a), note:airS(L.note, a)}; o.ord.push(c.id); o.cards[c.id] = x; }); return o;
+  }
+  function docEdit(D, d) {
+    const {id, v, nl, ord, cards, share, ...top} = d, cs = ord.map(i => ({note:'', nm:'', ...cards[i], id:i, t:cards[i].t || 'item', f:cards[i].f || '기타'})); void id; void v; void nl; void share; if (top.title === NOT && !D.title.trim()) top.title = D.title; const r = fromMeet(D, {...top, cards:cs}), by = new Map(toMeet(r).m.cards.map(c => [c.id, c])), a = {};
+    cs.forEach(c => { const q = by.get(c.id); if (c.t !== 'item' || !q || !q.li) return; for (const f of ['text', 'note']) { const L = (c[f] || '').split('\n'), on = (c.lv && c.lv[f] || '').length === L.length ? c.lv[f] : L.map(l => c.src === 'live' && bare(l) ? '1' : '0').join(''); if (!on.includes('1')) continue; const R = (q[f] || '').split('\n'), I = q.li[f], put = (i, j) => { if (on[i] === '1' && I[j]) a[I[j].i] = 1; }; if (R.length === L.length) L.forEach((_, i) => put(i, i)); else lcs(L.map(bare), R.map(bare), (x, y) => x === y && x !== '').forEach(([i, j]) => put(i, j)); } });
+    if (Object.keys(a).length) r.mi.a = a; else delete r.mi.a; return r;
+  }
+  return {lo, li, dec, enc, canon, same, sec, verOf, fromNote, toNote, mdoc, edit:docEdit, mid, hp, NOT, AT, toMeet, fromMeet, parse, show, nums, chars, pack, atom, hid, tok, C2M, M2C, NOF, strip, SP};
+})();
+if (typeof module !== 'undefined') module.exports = MT;
+/* ---------- 회의록 모드의 줄 안 기호 ---------- (HB 12/31 00:49, 00:51. 회의록 앱의 atOf · asOf 와 같은 뜻으로 읽는다)
+   []  어디에 쓰든 그 줄 맨 앞의 체크박스가 된다      @이름  전할 일. 맨 앞에 비행기, 이름은 쓴 자리에 남는다
+   =   일=사람, 사람=일 모두. 아는 이름이 있는 쪽이 담당자다. 양쪽이 숫자면 계산이고, 어느 쪽인지 모르면 짐작하지 않고 눌러서 고르게 한다 */
+var MS = (function () {
+  const N = new Set(), NO = new Set(), T = /(담임목사|부목사|교육전도사|행정간사|목사|강도사|전도사|간사|집사|권사|장로|사모|선생|교사|부장|팀장|리더|셀장|대표|형제|자매|님)+$/, bare = s => { const b = s.replace(T, ''); return b.length > 1 ? b : s; }, num = s => /^[\d.,%₩원()+\-*/×÷]+$/.test(s);
+  const known = s => { const b = bare(s); return b.length > 1 && [...N].some(n => n === b || n.length > 2 && n.slice(1) === b); };
+  const AT = /(^|[\s(,·、&+/])@([^\s@=,·、()&+/]*)/, hasAt = t => { const m = AT.exec(t); return !!m && !/^[\w.-]+\.[a-z]/i.test(m[2]); };
+  function eqs(t) {
+    const o = []; for (let p = t.indexOf('='); p >= 0; p = t.indexOf('=', p + 1)) {
+      if (/[=<>!:+*/%&?~-]/.test(t[p - 1] || '') || /[=>]/.test(t[p + 1] || '')) continue; { const w = /\S*$/.exec(t.slice(0, p))[0] + /^\S*/.exec(t.slice(p))[0]; if (/:\/\/|www\.|[?&#][\w.-]*=/.test(w)) continue; } const L = /([^\s=,·]+)\s?$/.exec(t.slice(0, p)), R = /^\s?([^\s=,·]+(?:, ?[^\s=,·]+)*)/.exec(t.slice(p + 1)); if (!L || !R || num(L[1]) || num(R[1])) continue;
+      const rs = R[1].split(/, ?/), l0 = L.index, r0 = p + 1 + R[0].length - R[1].length, k = L[1] + '=' + R[1]; if (NO.has(k)) continue; const rn = []; let q = r0; for (const x of rs) { if (!known(x)) break; const a = t.indexOf(x, q); rn.push([a, a + x.length]); q = a + x.length; }
+      if (rn.length) o.push({p, who:rn}); else if (known(L[1])) o.push({p, who:[[l0, l0 + L[1].length]]}); else o.push({p, who:[], l:L[1], r:rs[0], k}); }
+    return o; }
+  const esc = s => String(s).replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+  // 그려진 글(html)에 이름표를 입힌다. 글자는 하나도 바뀌지 않는다
+  function mark(html, at) {
+    if (!/[=@]/.test(html)) return html; const P = html.split(/(<[^>]*>)/), t = P.map(x => x[0] === '<' && /^<[a-z/]/i.test(x) ? '' : esc(x)).join(''), S = []; if (at !== false) { const g = new RegExp(AT.source, 'g'); let m; while ((m = g.exec(t))) if (!/^[\w.-]+\.[a-z]/i.test(m[2])) S.push([m.index + m[1].length, m.index + m[0].length, 'nat']); }
+    eqs(t).forEach(e => { S.push([e.p, e.p + 1, e.who.length ? 'neq' : 'neq q']); e.who.forEach(w => S.push([w[0], w[1], 'nwho'])); }); if (!S.length) return html; S.sort((a, b) => a[0] - b[0]);
+    let n = 0; return P.map(x => { if (x[0] === '<' && /^<[a-z/]/i.test(x)) return x; const y = esc(x), a = n; n += y.length; let h = '', k = 0; for (const [s, e, c] of S) { const p = Math.max(s - a, k), q = Math.min(e - a, y.length); if (q <= p || p < 0) continue; h += enc(y.slice(k, p)) + `<span class="${c}">` + enc(y.slice(p, q)) + '</span>'; k = q; } return h + enc(y.slice(k)); }).join(''); }
+  const enc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+  return {N, NO, known, bare, hasAt, eqs, mark};
+})();
+/* 되돌리기 어려운 것을 묻는 작은 판. 단추 바로 밑에 뜨고, 바깥을 누르면 닫힌다 */
+function nlAsk(btn, o) {
+  const old = document.querySelector('.nlq'); if (old) old.remove(); const A = document.getElementById('app').getBoundingClientRect(), r = btn.getBoundingClientRect(), e = document.createElement('div'); e.className = 'nlq'; e.setAttribute('role', 'alertdialog'); e.innerHTML = '<b></b><p></p><div><button type="button" class="n">그대로 두기</button><button type="button" class="y"></button></div>'; e.querySelector('b').textContent = o.t; e.querySelector('p').textContent = o.s; e.querySelector('.y').textContent = o.y;
+  document.getElementById('app').append(e); const w = Math.min(300, A.width - 20); e.style.width = w + 'px'; e.style.left = Math.max(10, Math.min(A.width - w - 10, r.right - A.left - w + 8)) + 'px'; e.style.top = r.bottom - A.top + 8 + 'px'; const an = e.animate && e.animate([{opacity:0, transform:'translateY(-6px) scale(.98)'}, {opacity:1, transform:'none'}], {duration:300, easing:'cubic-bezier(.33,.62,.08,1)'}); void an;
+  const x = () => { document.removeEventListener('pointerdown', out, true); document.removeEventListener('keydown', esk, true); if (!e.isConnected) return; const a = e.animate && e.animate([{opacity:1}, {opacity:0}], {duration:200}); if (a) a.onfinish = () => e.remove(); else e.remove(); setTimeout(() => e.remove(), 400); }, out = v => { if (!e.contains(v.target)) x(); }, esk = v => { if (v.key === 'Escape') { v.stopPropagation(); x(); } }; setTimeout(() => { document.addEventListener('pointerdown', out, true); document.addEventListener('keydown', esk, true); }, 0);
+  e.querySelector('.n').onclick = v => { v.stopPropagation(); x(); }; e.querySelector('.y').onclick = v => { v.stopPropagation(); x(); o.f(); };
+}
+/* ---------- 회의록 모드: 노트 한 장이 회의 한 건이 된다 ---------- (HB 12/31 "회의록 1건을 노트 1개로", "내용은 그대로인데 모드가 바뀐다")
+   글은 그대로이고 보이는 모습만 바뀐다. 회의에만 있는 것은 n.mi 에 줄의 이름표로 묶여 있다(mconv.js 의 맨 위). 이 앱이 하는 일은 넷:
+     켜고 끄기(mt · mv · mz) / 회의록 앱의 색 이름 · 도구 · 단축키 · 이름 탭으로 보여 주기 / 줄 안의 기호 '[]' '@' '=' / ON AIR 와 이어올 안건
+   회의록 앱(block7.my/meet)은 같은 노트 문서를 직접 읽고 쓴다. 두 앱 사이에 따로 오가는 것은 pray/{uid}/c/meetco 한 장(회의록 앱이 적는 이어올 안건과 아는 이름)뿐이고, 여기서는 읽기만 한다
+   ⚠️ 한 앱에서 끄거나 지워도 다른 앱의 글은 지우지 않는다. n.mo(회의록 앱이 노트 목록에서만 뺀 것)는 S.notes 에 넣지 않을 뿐 지운 것이 아니다(acct.js 의 toUi) */
+let mtO = false, mtA = null, mtOO = false, mtDg = {co:{}, nm:[], ti:[], wd:'2', sh:[]}, mtCh = null;
+const MTK = ['mt', 'mo', 'mv', 'mb', 'mm', 'mk', 'mz', 'mi'], mtBare = n => { MTK.forEach(k => { delete n[k]; }); return n; };   // 베껴 만든 노트는 회의에 이어져 있지 않다
+const MCOL = [['1', '결정 필요'], ['7', '결정·기록'], ['8', '실행함'], ['3', '특이사항'], ['5', '애매'], ['6', '미정']], MCV = {1:'need', 7:'decided', 8:'doing', 3:'etc', 5:'vague', 6:'tbd'};
+const mtV = n => MT.verOf(n) || n.vs[0], mtOn = (n = nt()) => !!(n && n.mt && vr() === mtV(n) && !S.wm), mtHot = n => !!(n && n.mt && ((n.mi || {}).m || {}).phase === 'during'), mtHM = () => new Date().toTimeString().slice(0, 5);
+const mtMid = n => n.mb === 'm' && /^[\w-]{1,40}$/.test(n.mm || '') ? n.mm : MT.mid(n.id);
+XR.push(() => { delete S.mtn; delete S.mtz; });   // S.mtn '=' 에서 고른 이름 · S.mtz 담당이 아니라고 한 것. 쓰기 전에는 칸을 만들지 않는다(설정 글이 괜히 바뀌지 않게)
+const mtNames = () => { MS.N.clear(); MS.NO.clear(); mtDg.nm.forEach(x => MS.N.add(MS.bare(x))); (S.mtn || []).forEach(x => MS.N.add(x)); (S.mtz || []).forEach(x => MS.NO.add(x)); };
+// 비행기: '@이름' 이 있는 줄. 네모(☐ ☑)와 함께 있으면 네모가 이긴다(내가 하는 일에 사람 이름이 든 것). q 's' 전했음 · 'd' 끝남
+const mtPl = l => !atom(l) && l.x !== 'memo' && MS.hasAt(l.t) && !(l.b === 4 && l.q !== 's' && l.q !== 'd');
+function mtMark(l, h) { return mtO && l.x !== 'memo' ? MS.mark(h) : h; }
+/* 분야 = 이름 탭과 종이 한 장, 제목 = 안건 */
+function mtCls(ls) {
+  const P = MT.parse(ls.map(l => ({...l, hd:isHead(l) && !(l.h > 0) ? 1 : 0})), nt().mi || {}), at = new Map(ls.map((l, i) => [l.i, i])), o = {}, st = [], add = (i, c) => { o[i] = (o[i] || '') + ' ' + c; };
+  P.F.forEach(f => { const a = f.l ? at.get(f.l.i) : f.cards.length ? at.get(f.cards[0].l.i) : -1; if (a >= 0) st.push([a, !!f.l]); if (f.l) add(a, 'mf'); f.cards.forEach((c, k) => { if (atom(ls[at.get(c.l.i)])) return; add(at.get(c.l.i), 'mh' + (k ? ' mc' : '') + (c.up ? ' sb' : '')); }); }); if (!st.length) st.push([0, false]); else if (st[0][0] > 0 && ls.slice(0, st[0][0]).some(l => l.t.trim())) st.unshift([0, false]); else st[0][0] = 0; return {o, st, h:new Set(P.F.filter(f => f.l).map(f => at.get(f.l.i)))};
+}
+{ const f = lineInfo; lineInfo = (ls, key, base) => {
+  const r = f(ls, key, base); if (!mtO || key !== S.id + S.v || ls !== L()) return r; const {o, st, h} = mtCls(ls); r.K = true;
+  r.forEach((x, i) => { x.c = x.c.replace(/ k[12]\b/g, '') + (o[i] || ''); const l = ls[i]; if (mtPl(l)) { const s = l.b === 4 && l.q === 's'; x.c += ' mp' + (s ? ' ms' : ''); if (s) x.c = x.c.replace(/\bdon\b/, ''); } });
+  st.forEach(([a], k) => { const z = k + 1 < st.length ? st[k + 1][0] : ls.length, b = h.has(a) ? a + 1 : a; let s = -1, e = -1; for (let i = b; i < z; i++) if (!/\bfd\b/.test(r[i].c)) { if (s < 0) s = i; e = i; } if (s < 0) r[a].c += ' k2'; else { r[s].c += ' k1'; r[e].c += ' k2'; } }); return r; }; }
+{ const f = patch; patch = (...a) => { mtO = mtOn(); f(...a); }; }
+{ const f = deco; deco = (...a) => { mtO = mtOn(); f(...a); }; }
+
+/* ----- 위쪽 단추와 도구 줄 ----- */
+const mtBtn = () => { const n = nt(), on = !!n.mt, h = mtHot(n); return (mtOn() ? `<button class="mto" data-act="mtAir" aria-pressed="${h}" aria-label="ON AIR. 켜 둔 동안 쓴 기록에 표시가 남아요" ${tip('ON AIR  ⌥8')}><b>ON AIR</b></button>` : '') + (n.k === 'dic' || !on && isGhost(n) ? '' : `<button class="ib nlb" data-act="mtT" aria-pressed="${on}" aria-label="${on ? '노트로만 두기' : '회의록으로'}" ${tip(on ? '노트로만 두기' : '회의록으로')}><i class="rg"></i><img src="meet-72.png" alt="" draggable="false"></button>`); };
+const mtBar = () => `<div class="mtf" role="group" aria-label="회의록 도구">${MCOL.map(([c, t], i) => `<button class="pc" data-op="c${c}" aria-pressed="false" aria-label="${t}" ${tip(`${t}  ⌥${i + 1}`)}><i></i></button>`).join('')}<i class="dv"></i><button class="rb" data-op="bul" aria-label="글머리" ${tip('글머리  ⌥B')}>${I('bul')}</button><button class="rb" data-op="out" aria-label="내어쓰기" ${tip('내어쓰기  ⌥[')}>${I('outd')}</button><button class="rb" data-op="in" aria-label="들여쓰기" ${tip('들여쓰기  ⌥]')}>${I('ind')}</button><button class="rb" data-op="nx" aria-label="한 일 기록" ${tip('한 일 기록 &gt;&gt;  ⌥.')}><span class="gg">&gt;&gt;</span></button><button class="rb" data-act="mtTk" aria-label="할 일 네모" ${tip('할 일. [] 를 써도 돼요')}><svg class="i" viewBox="0 0 24 24"><rect x="4.5" y="4.5" width="15" height="15" rx="4.6"/></svg></button><button class="rb" data-act="mtAt" aria-label="전할 일" ${tip('전할 일. @이름 을 써도 돼요')}><svg class="i" viewBox="0 0 24 24"><path d="M20.5 3.8 3.6 10.2l6.7 3.1 3.2 6.9zM20.5 3.8 10.3 13.3"/></svg></button><button class="rb aa" data-act="mtAa" aria-pressed="${app.classList.contains('mtx')}" aria-label="노트 도구 펴기, 접기" ${tip('노트 도구 펴기, 접기')}>Aa</button></div>`;
+{ const f = renderBar; renderBar = (...a) => { f(...a); mtO = mtOn(); app.classList.toggle('mt', mtO); app.classList.toggle('hot', mtO && mtHot(nt())); const m = $('bar').querySelector('.b1 [data-act="noteMenu"]'); if (m) m.insertAdjacentHTML('beforebegin', mtBtn()); if (mtO) $('fmt').insertAdjacentHTML('afterbegin', mtBar()); if (!$('mtb')) { const b = document.createElement('div'); b.id = 'mtb'; pane.append(b); } }; }
+// 가까운 도구의 색 이름도 회의록의 이름으로
+document.addEventListener('mouseover', e => { const p = mtO && e.target.closest && e.target.closest('.pc[data-op^="c"]'), i = p ? MCOL.findIndex(x => 'c' + x[0] === p.dataset.op) : -1; if (i >= 0 && p.dataset.tip !== undefined) p.dataset.tip = `${MCOL[i][1]}  ⌥${i + 1}`; }, true);
+
+/* ----- 회의록 앱이 적어 둔 것 ----- 이어올 안건(co, 노트마다 · '*' 는 다음 회의) · 아는 이름(nm) · 쓰고 있는 자동 제목(ti) · 기본 회의 요일(wd) · 남에게 보낸 노트(sh) */
+function mtDig(x) { let j; try { j = JSON.parse(x.j); } catch (_) { return; } if (!j || typeof j !== 'object') return; const A = v => Array.isArray(v) ? v : [], s = v => typeof v === 'string' ? v : ''; mtDg = {co:j.co && typeof j.co === 'object' ? j.co : {}, nm:A(j.nm).filter(v => s(v)), ti:A(j.ti).filter(v => s(v)), wd:/^[0-6-]$/.test(j.wd) ? j.wd : '2', sh:A(j.sh)}; mtNames(); if (mtOn() && !S.view && !comp) { if (!S.edit) patch(true); mtCo(); } }
+{ const f = acListen; acListen = () => { f(); if (TRY || !AC.fb || !AC.uid || !AC.un.length) return; const uid = AC.uid; AC.un.push(AC.fb.db.collection('pray').doc(uid).collection('c').doc('meetco').onSnapshot(s => { if (AC.uid === uid && s.exists) mtDig(s.data()); }, () => {})); }; }
+{ const f = acWipe; acWipe = () => { mtDg = {co:{}, nm:[], ti:[], wd:'2', sh:[]}; mtA = null; f(); }; }
+
+/* ----- 지난 회의에서 이어올 안건 ----- */
+const mtCos = n => { if (!n || ((n.mi || {}).m || {}).phase === 'after') return []; const l = mtDg.co[n.id] || mtDg.co['*'], arr = Array.isArray(l) ? l.filter(c => c && typeof c.id === 'string' && typeof c.x === 'string' && c.mid !== mtMid(n)) : []; if (!arr.length) return arr; const had = new Set(Object.values((n.mi || {}).c || {}).map(c => ((c.o || {}).from || {}).id).filter(Boolean)); if (!had.size) return arr; const live = new Set(MT.toMeet(MT.fromNote(packNt(n))).m.cards.map(c => (c.from || {}).id).filter(Boolean)); return arr.filter(c => !live.has(c.id)); };
+function mtCo() { let e = $('mtc'); if (!e) { e = document.createElement('div'); e.id = 'mtc'; $('doc').after(e); } const n = nt(), l = mtOn(n) ? mtCos(n) : []; if (!l.length) { if (e.innerHTML) e.innerHTML = ''; e._h = ''; return; } const h = `<div class="mtc${mtOO ? ' o' : ''}"><button data-act="mtCoO" aria-expanded="${mtOO}">지난 회의에서 이어올 안건 <em>${l.length}</em>${I('chev', 's')}</button><div class="x"><div>${l.map(c => `<div class="r"><span><b>${esc(c.x.split('\n')[0])}</b><small>${esc([c.f === MT.NOF ? '' : c.f, c.m].filter(Boolean).join(', '))}</small></span><button data-act="mtCoG" data-c="${esc(c.id)}">이어오기</button></div>`).join('')}</div></div></div>`; if (e._h !== h) { const was = !!e.innerHTML; e.innerHTML = h; e._h = h; if (!was) an(e.firstChild, [{opacity:0}, {opacity:1}], 620); } }
+{ const f = renderDoc; renderDoc = (...a) => { f(...a); mtCo(); }; }
+// 회의 모습에서 고친 것을 이 노트의 줄에 얹는다. 고치지 않은 줄은 같은 물건 그대로
+function mtPut(n, f) { const p = packNt(n), D = MT.fromNote(p), d = MT.mdoc(D, mtMid(n)); f(d); const q = MT.toNote(p, MT.edit(D, d)), v = mtV(n), old = new Map(v.ls.map((l, i) => [l.i, i])), P = MT.verOf(p).ls; push(); v.ls = MT.verOf(q).ls.map(l => { const i = old.get(l.i); return i !== undefined && P[i] === l ? v.ls[i] : unpackLs([l])[0]; }); n.mi = q.mi; patch(); after(); }
+function mtCarry(id) {
+  const n = nt(), c = mtCos(n).find(c => c.id === id); if (!c) return; const s = v => typeof v === 'string' ? v : '', nid = 'c' + NC.newId('n'), was = new Set(L().map(l => l.i)); if (S.edit) endEdit();
+  mtPut(n, d => { d.cards[nid] = {id:nid, t:'item', f:s(c.f) || MT.NOF, g:s(c.g) || 'prep', st:c.st || null, text:c.x, tm:s(c.k), note:s(c.n), nm:s(c.nk), flags:Array.isArray(c.fl) ? c.fl.slice() : [], cm:[], at:c.at && typeof c.at === 'object' ? {...c.at} : {}, sent:{}, src:'carry', from:{mid:s(c.mid), id:c.id, date:s(c.d)}, up:''}; d.ord.push(nid); if (!(d.fo || (d.fo = [])).includes(d.cards[nid].f)) d.fo.push(d.cards[nid].f); });
+  save(); renderDoc(); mtFlash(L().filter(l => !was.has(l.i)).map(l => l.i), 1); toast('이어왔어요. 지난 기록도 함께예요');
+}
+const mtFlash = (ids, go) => { ids.slice(0, 40).forEach((i, k) => { const e = lineEl(i); if (!e) return; e.classList.remove('nls'); void e.offsetWidth; e.classList.add('nls'); setTimeout(() => e.classList.remove('nls'), 1800); if (go && !k && e.scrollIntoView) e.scrollIntoView({block:'center', behavior:calm() ? 'auto' : 'smooth'}); }); };
+
+/* ----- ON AIR ----- 켜 둔 동안 고치거나 더한 줄에 표시(mi.a)를 남긴다. 다른 기기 · 회의록 앱에서 온 줄은 그쪽이 표시한다 */
+function mtLive(reset) {
+  const n = nt(); if (!mtOn(n) || !mtHot(n)) { mtA = null; return; } const ls = mtV(n).ls, k = n.id + '|' + n.mv, get = () => new Map(ls.map(l => [l.i, l.t])); if (reset || !mtA || mtA.k !== k) { mtA = {k, ls, m:get()}; return; } if (mtA.ls === ls && !S.edit) return;
+  let a = null; ls.forEach(l => { if (atom(l) || !l.t.trim() || mtA.m.get(l.i) === l.t) return; (a = a || {...((n.mi || {}).a)})[l.i] = 1; }); if (a && !NC.same(a, (n.mi || {}).a)) n.mi = {...n.mi, a}; mtA = {k, ls, m:get()};
+}
+{ const f = acCollect; acCollect = full => { if (AC.ready) mtLive(); return f(full); }; }
+{ const f = toUi; toUi = (id, doc) => { const cur = id === 'n_' + S.id && !S.view && AC.ready && mtOn(), was = cur && new Map(L().map(l => [l.i, l.t])); f(id, doc); if (id !== 'n_' + S.id) return; mtLive(true); if (was && id === 'n_' + S.id && mtOn()) mtCh = L().filter(l => l.t.trim() && was.get(l.i) !== l.t).map(l => l.i); }; }
+// 회의록 앱에서 켜고 끈 것 · 고친 줄이 들어왔을 때
+{ const f = acApply; acApply = () => { const o = mtO, n = S.notes.find(n => n.id === S.id), a = n && !!n.mt, h = mtHot(n); f(); if (S.view || !AC.ready) return; const m = nt(); if (S.edit && m === n && (o !== mtOn() || a !== !!m.mt || h !== mtHot(m))) { renderBar(); patch(true); sync(); } if (mtCh) { mtFlash(mtCh); mtCh = null; } }; }
+
+/* ----- 켜고 끄기 ----- */
+const mtDay = () => { const d = dt(TODAY); if (mtDg.wd !== '-') d.setDate(d.getDate() + (+mtDg.wd - d.getDay() + 7) % 7); return ymd(d); };
+const mtTi = d => { const b = `회의록 ${d.slice(2, 4)}-${d.slice(5, 7)}${d.slice(8)}-`, l = [...S.notes.map(n => n.title), ...Object.values(NE.docs).map(x => x.d && x.d.mo ? x.d.title : ''), ...mtDg.ti].filter(t => (t || '').startsWith(b)).map(t => +t.slice(b.length) || 0); return b + (Math.max(0, ...l) + 1); };
+// 글자 '[]' 는 줄 맨 앞의 네모가 된다. '[x]' 는 줄 맨 앞에서만, 끝낸 네모로
+const BXN = /\[[ \u00a0]?\]|［[ \u3000]?］/, mtBx1 = l => {
+  if (atom(l) || l.x === 'memo') return null; const t = l.t, d = /^\s*\[[xXvV✓]\](?=\s|$)/.exec(t), r = d ? null : BXN.exec(t); if (!d && !r) return null; const a = d ? d[0].length - 3 : r.index; let z = a + (d ? 3 : r[0].length); if (/[ \u00a0]/.test(t[z] || '') && (!t.slice(0, a).trim() || /[ \u00a0]/.test(t[a - 1]))) z++;
+  const n = {...l, t:t.slice(0, a) + t.slice(z), m:l.m.slice(0, a) + l.m.slice(z), b:4, q:l.b === 4 ? l.q : d ? '1' : ''}; delete n.h; delete n.r; return {l:n, a, z};
+};
+const mtBox = ls => { let c = 0; const o = ls.map(l => { if (!/[[［]/.test(l.t)) return l; for (let k = 0; k < 9; k++) { const r = mtBx1(l); if (!r) break; l = r.l; c++; } return l; }); return c ? o : null; };
+const mtDots = () => { const w = S.edit ? [...$('fmt').querySelectorAll('.ft .pc i')].filter(e => e.offsetParent !== null) : [], t = S.edit && $('fmt').querySelector('.tcb i'); return (w.length ? w.map(e => [e.parentNode.dataset.op, e.getBoundingClientRect()]) : t && t.offsetParent !== null ? [['*', t.getBoundingClientRect()]] : []); };
+function mtFx(from, on) {
+  const b = $('bar').querySelector('.nlb'), r = b && b.querySelector('.rg'); if (b) an(b.querySelector('img'), [{transform:'scale(.7)'}, {transform:'scale(1.14)', offset:.5}, {transform:'none'}], 680); if (r && on) an(r, [{opacity:.7, transform:'scale(.8)'}, {opacity:0, transform:'scale(2)'}], 900);
+  if (S.edit && on) [...$('fmt').querySelectorAll('.mtf .pc i')].forEach((e, i) => { const q = from.find(x => x[0] === e.parentNode.dataset.op) || from.find(x => x[0] === '*') || from[0]; if (!q) return; const z = e.getBoundingClientRect(); an(e, [{transform:`translate(${q[1].left - z.left}px,${q[1].top - z.top}px)`, opacity:q[0] === '*' ? 0 : 1}, {transform:'none', opacity:1}], 760, {delay:i * 45, fill:'backwards'}); });
+  if (S.edit) [...$('fmt').querySelectorAll(on ? '.mtf .rb' : '.ft .pc, .f2 .rb')].forEach((e, i) => { if (e.offsetParent !== null) an(e, [{opacity:0}, {opacity:1}], 420, {delay:on ? 240 + i * 25 : i * 12, fill:'backwards'}); });
+  an($('paper'), [{opacity:.25}, {opacity:1}], 760); [...ed.querySelectorAll(on ? '.l.mf' : '.l.ch')].slice(0, 12).forEach((e, i) => an(e, [{transform:on ? 'translateY(12px)' : 'translateY(-6px)'}, {transform:'none'}], 620, {delay:i * 60, fill:'backwards'}));
+  if (on) { const o = document.createElement('div'); document.querySelectorAll('.mtl').forEach(x => x.remove()); o.className = 'mtl'; o.innerHTML = MCOL.map(([c, t]) => `<span class="pc0"><i style="--c:var(--s-${MCV[c]})"></i>${t}</span>`).join(''); pane.append(o); if (S.edit) o.style.top = $('bar').offsetHeight + 6 + 'px'; an(o, [{opacity:0, transform:'translateY(-8px)'}, {opacity:1, transform:'none'}], 520, {delay:260, fill:'backwards'}); setTimeout(() => fadeOff(o, [{opacity:1}, {opacity:0}], 700), 4200); setTimeout(() => o.remove(), 5000); }
+}
+// 회의록 앱을 연다. 방금 쓴 글이 먼저 떠나게 하고, 그쪽은 이 회의가 올 때까지 기다린다(meet 의 mShow)
+function mtOpen(n, md) { if (TRY) { toast('둘러보기에서는\n회의록 앱을 열지 않아요'); return; } acCollect(); acKeepNow(); acPush(); const u = `https://block7.my/meet/#m=${mtMid(n)}${md ? '&after' : ''}`; window.open(u, 'b7meet') || (location.href = u); }
+function mtSet(on, say = true) {
+  if (comp) return; if (on) apFork(); const n = nt(), s = S.edit ? sel() : null, from = mtDots(); $('fmt') && tpX(); oneId(n.vs); n.mk = 'n'; n.mz = Math.max(Date.now(), (+n.mz || 0) + 1);
+  if (on) { n.mt = 1; delete n.mo; delete n.gh; if (!n.mb) n.mb = 'n'; n.mv = vr().i; const m = (n.mi || {}).m || {}; if (!m.date) n.mi = {...n.mi, m:{...m, date:mtDay(), phase:m.phase || 'before'}}; if (!n.title.trim()) n.title = mtTi(n.mi.m.date); const b = mtBox(L()); if (b) { push(); vr().ls = b; } } else n.mt = 0;
+  stamp(); renderNote(); drawList(); save(); if (S.edit && s) { ed.focus({preventScroll:true}); setSel(oneDef(s, L()).a, oneDef(s, L()).z); sync(); } mtFx(from, on);
+  if (on) { if (say) toast('회의록 앱에도\n나타나요', ['회의록에서 열기', () => mtOpen(n)]); } else if (say) toast('회의록 앱의 목록에서\n빠졌어요', ['되돌리기', () => { if (nt().id === n.id && !n.mt) mtSet(true, false); }]);
+}
+Object.assign(ACT, {
+  mtT(e) { const n = nt(); if (!n.mt) { mtSet(true); return; } if (!mtOn(n) && !S.wm) { const i = n.vs.indexOf(mtV(n)); if (i >= 0 && goVer(i, i < S.v ? -1 : 1)) { renderNote(); toast('회의록에 이어진 판이에요'); return; } } const m = n.mb === 'm', sh = mtDg.sh.includes(n.id); if (m || sh) { nlAsk(e, {t:'회의록 앱에서 뺄까요?', s:sh ? '이 회의는 다른 분께 보낸 적이 있어요. 이미 보낸 것은 그대로 보이고, 회의록 앱의 목록에서만 빠져요.' : '이 글은 회의록 앱에서 처음 쓴 회의예요. 글은 이 노트에 그대로 남고, 다시 누르면 분야와 안건도 그대로 돌아와요.', y:'빼기', f:() => { if (nt() === n && n.mt) mtSet(false); }}); return; } mtSet(false); },
+  mtAa(e) { const o = app.classList.toggle('mtx'); e.setAttribute('aria-pressed', o); const f = $('fmt').querySelector('.f2'); if (o) an(f, [{opacity:0, transform:'translateY(-6px)'}, {opacity:1, transform:'none'}], 360); main.style.setProperty('--fh', $('fmt').offsetHeight + 'px'); },
+  mtTk() { if (!S.edit) startEdit(); act((l, s) => opBullet(l, s, 4)); },
+  mtAt(e) { if (!S.edit) startEdit(); const s = sel(), put = w => act(l => { const i = s.z[0], c = s.z[1], x = l[i]; if (!x || atom(x)) return l; const q = c && !/\s/.test(x.t[c - 1]) ? ' ' : ''; return {ls:insText(l, [i, c], q + '@' + w + ' ', PL), pos:[i, c + q.length + w.length + 2]}; }), l = [...MS.N].filter(x => x.length < 6).slice(0, 7); if (!l.length) { put(''); return; } menu([...l.map(x => ['user', x, () => put(x)]), '-', ['clock', '받을 분은 나중에', () => put('')]], e.getBoundingClientRect()); },
+  mtAir() { const n = nt(); if (!mtOn(n)) return; acCollect(); const m = {...(n.mi || {}).m}, on = m.phase !== 'during', t = mtHM(); if (on) { m.phase = 'during'; if (!m.started) m.started = t; if (!m.time) m.time = t; } else { m.phase = Object.keys((n.mi || {}).a || {}).length ? 'after' : 'before'; m.ended = t; } n.mi = {...n.mi, m}; mtLive(true); stamp(); app.classList.toggle('hot', on); const b = $('bar').querySelector('.mto'); if (b) { b.setAttribute('aria-pressed', on); an(b, on ? [{opacity:.2}, {opacity:1, offset:.25}, {opacity:.3, offset:.5}, {opacity:1}] : [{opacity:.4}, {opacity:1}], on ? 620 : 300); } mtCo(); drawList(); save(); toast(on ? '지금부터 쓰는 줄에\n회의 중 표시가 남아요' : 'ON AIR 를 껐어요'); },
+  mtCoO(e) { mtOO = !mtOO; e.parentNode.classList.toggle('o', mtOO); e.setAttribute('aria-expanded', mtOO); $('mtc')._h = ''; }, mtCoG(e) { mtCarry(e.dataset.c); } });
+if (!ICON.user) ICON.user = '<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c.8-3.6 3.6-5.4 7-5.4s6.200 1.800 7 5.400"/>'; if (!ICON.clock) ICON.clock = '<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>';
+
+/* ----- 단축키: 회의록 앱의 것으로 ----- */
+window.addEventListener('keydown', e => { if (!mtO || !e.altKey || e.metaKey || e.ctrlKey || e.shiftKey || S.sheet || S.view) return; const m = /^Digit([1-9])$/.exec(e.code), k = m && +m[1]; if (!k) return; e.preventDefault(); e.stopImmediatePropagation(); if (k < 7) runOp('c' + MCOL[k - 1][0]); else if (k === 8) ACT.mtAir(); else toast(k === 7 ? '회의 전 화면은\n회의록 앱에 있어요' : '회의 후 화면은\n회의록 앱에 있어요', ['회의록에서 열기', () => mtOpen(nt(), k === 9)]); }, true);
+
+/* ----- 줄 안의 기호 ----- 쓰는 중에 알아본다. 조합 중인 한글은 건드리지 않는다 */
+let mtSy = 0; function mtSym() {
+  clearTimeout(mtSy); if (!mtO || comp || TC || !S.edit || document.activeElement !== ed) return; const ls = L(), s = sel(), l = ls[s.a[0]]; if (!l || !flat(s)) return;
+  { const r = mtBx1(l); if (r) { const c = s.a[1], i = s.a[0]; act(o => { const n = o.slice(); n[i] = r.l; return {ls:n, pos:[i, Math.min(r.l.t.length, c <= r.a ? c : c >= r.z ? c - (r.z - r.a) : r.a)]}; }); an(lineEl(l.i), [{opacity:.4}, {opacity:1}], 420); return; } }
+  const e = lineEl(l.i), h = lineHtml(l); if (e && l.t && e.innerHTML !== h) { const z = document.createElement('div'); z.innerHTML = h; if (z.textContent === e.textContent && z.innerHTML !== e.innerHTML) { e.innerHTML = h; e._h = h; setSel(s.a, s.z); } } deco(); }
+ed.addEventListener('input', () => { if (!mtO) return; clearTimeout(mtSy); const l = L()[sel().a[0]]; mtSy = setTimeout(mtSym, l && mtBx1(l) ? 0 : 380); }); ed.addEventListener('compositionend', () => { if (!mtO) return; clearTimeout(mtSy); mtSy = setTimeout(mtSym, 60); });
+// 비행기: 전할 일 → 전했어요 → 끝남 → 처음으로. 네모와 같은 자리에서 누른다
+document.addEventListener('click', e => { if (!mtO || S.view || !e.target.closest) return; const q = e.target.closest('.neq.q'); if (q && ed.contains(q)) { e.preventDefault(); e.stopImmediatePropagation(); mtWho(q); return; }
+  const l = e.target.closest('#ed .l.mp'); if (!l) return; const r = l.getBoundingClientRect(), x = r.left + (parseFloat(getComputedStyle(l).paddingLeft) || 0) + (parseFloat(getComputedStyle(l).borderLeftWidth) || 0); if (e.clientX > x || e.clientX < x - 34) return; e.preventDefault(); e.stopImmediatePropagation(); mtFly(l.dataset.i); }, true);
+function mtFly(id) { const i = L().findIndex(l => l.i === id); if (i < 0) return; push(); const o = cl(L()), l = o[i], q = l.b === 4 ? l.q : ''; if (q === 'd') { l.b = l.pb || 0; l.q = ''; delete l.pb; } else if (q === 's') l.q = 'd'; else { if (l.b && l.b !== 4) l.pb = l.b; l.b = 4; l.q = 's'; delete l.r; } vr().ls = o; patch(); after(); if (l.q === 's') { const e = lineEl(id); if (e) { e.classList.add('mpg'); setTimeout(() => e.classList.remove('mpg'), 900); } } }
+function mtWho(q) { const l = L().find(l => l.i === q.closest('.l').dataset.i), n = [...q.closest('.l').querySelectorAll('.neq')].indexOf(q), x = l && MS.eqs(l.t)[n]; if (!x || !x.k) return; const add = w => () => { const b = MS.bare(w); S.mtn = [...(S.mtn || []).filter(y => y !== b), b].slice(-300); mtNames(); save(); patch(true); toast(`이제 ‘${b}’ 이름을\n담당자로 알아봐요`); }; menu([['user', `담당자는 ${x.r}`, add(x.r)], ['user', `담당자는 ${x.l}`, add(x.l)], '-', ['x', '담당자 아님', () => { S.mtz = [...(S.mtz || []), x.k].slice(-300); mtNames(); save(); patch(true); }]], q.getBoundingClientRect()); }
+{ const f = prefUi; prefUi = d => { f(d); mtNames(); }; }
+if (AC.ready) render();
 </script>
 </body>
 </html>
