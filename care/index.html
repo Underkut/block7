@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 심방 노트 v. 26-1230-5 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
+<!-- 심방 노트 v. 26-1230-6 — BLOCK7·Sweeter 와 별개인 독립 앱 (care/ → sweeter.my/care/) · C1 열람판 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -480,7 +480,7 @@ body.dragging{cursor:grabbing}
 .asv-g{display:grid;grid-template-rows:0fr;opacity:0;visibility:hidden;transition:grid-template-rows 520ms cubic-bezier(.33,.62,.08,1),opacity 300ms cubic-bezier(.33,.62,.08,1),visibility 0s 520ms}
 .asv-gi{overflow:hidden;min-height:0}
 .asv[data-open="1"] .asv-pg{grid-template-rows:1fr;opacity:1;visibility:visible;transition-delay:0s}
-.asv-sum{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}.asv-chip{font:inherit;font-size:12px;line-height:24px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx2);white-space:nowrap;cursor:pointer;transition:background-color 300ms cubic-bezier(.33,.62,.08,1),color 300ms cubic-bezier(.33,.62,.08,1),border-color 300ms cubic-bezier(.33,.62,.08,1)}
+.asv-sum{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}.asv-chip{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;font:inherit;font-size:12px;line-height:24px;padding:0 8px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--tx2);white-space:nowrap;cursor:pointer;transition:background-color 300ms cubic-bezier(.33,.62,.08,1),color 300ms cubic-bezier(.33,.62,.08,1),border-color 300ms cubic-bezier(.33,.62,.08,1)}
 .asv-chip[aria-pressed="true"]{background:var(--s2);color:var(--ac);border-color:var(--ac)}.asv-chip:active{opacity:.55}
 .asv-p .an.nf{display:none}.asv-p.fi{animation:asvfi 300ms cubic-bezier(.33,.62,.08,1)}@keyframes asvfi{from{opacity:.3}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.asv-g,.asv-x svg,.asv-chip{transition:none}.asv-p.fi{animation:none}}
@@ -1337,7 +1337,7 @@ button.tlx{display:grid;grid-template-columns:46px 1fr;gap:10px;width:100%;paddi
      tests/test_care.js 가 이 덩어리만 떼어 시험한다. 시트 · 폼을 읽고 쓰는 판단과 열람 셈은 전부 여기 둔다.
      ⚠️ 규칙을 고치면 시험부터 고친다. 계획 · 까닭은 docs/ROADMAP.md '1106-C'. -->
 <script id="care-core">
-const APP_VERSION = 'v. 26-1230-5';
+const APP_VERSION = 'v. 26-1230-6';
 const CARE_KEY = 'b7care_v1';            // 이 기기 저장(고른 파일 id · 시험 상태). 심방 내용은 담지 않는다
 const PICKER_APP_ID = '517626689480';    // 구글 클라우드 프로젝트 번호(block7-8f24e) — 고르기 창이 '이 앱이 고른 파일' 로 묶는 기준
 // 고르기 창 전용 공개 키 (HB 2026-11-06 만듦: 웹사이트 sweeter.my/* · Google Picker API 하나만).
@@ -6866,6 +6866,38 @@ function vAttend() {
 }
 // 1230 출석 탭 예배 줄 — 지난주와 비교(괄호 속 ▲ 파랑 · ▼ 빨강, 앱의 완료 · 결석 색) + 최근 세 회차 꺾은선(두 회차 이상 기록이 있을 때만)
 const ASV_CHEV = '<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 8l5 5 5-5"/></svg>';
+// 1230 예배 줄 접기 · 소속 칩 — 표시만 바꾸고 다시 그리지 않는다(화면 메모리 S.asvOpen · S.asvSel 뿐)
+function asvCur(w) { const labels = [...w.querySelectorAll('.asv-chip')].map(c => c.dataset.v), sel = (S.asvSel || {})[w.dataset.k]; return w.dataset.open === '1' ? (sel ? sel.filter(x => labels.includes(x)) : labels) : []; }   // 지금 눌려 있는 칩(접혀 있으면 없음)
+function asvApply(w, open, sel, anim) {
+  const key = w.dataset.k, O = S.asvOpen || (S.asvOpen = {}), SL = S.asvSel || (S.asvSel = {}), chips = [...w.querySelectorAll('.asv-chip')];
+  O[key] = open ? 1 : 0; if (open && sel) SL[key] = sel; else delete SL[key];
+  w.dataset.open = open ? '1' : '0'; const f = w.querySelector('.asv-fb'); if (f) f.setAttribute('aria-expanded', String(open));
+  chips.forEach(c => c.setAttribute('aria-pressed', String(open && (!sel || sel.includes(c.dataset.v)))));
+  w.querySelectorAll('.asv-p .an[data-r]').forEach(x => x.classList.toggle('nf', !!(open && sel && !sel.includes(x.dataset.r))));
+  const pp = w.querySelector('.asv-p'); if (pp && anim && !RM.matches) { pp.classList.remove('fi'); void pp.offsetWidth; pp.classList.add('fi'); }
+}
+function asvSetSel(w, list, anim) {   // 고른 칩 목록으로 — 하나도 없으면 접힘 · 전부면 '모두 눌림'
+  const labels = [...w.querySelectorAll('.asv-chip')].map(c => c.dataset.v), v = labels.filter(x => list.includes(x));
+  if (!v.length) asvApply(w, false, undefined, anim); else asvApply(w, true, v.length === labels.length ? undefined : v, anim);
+}
+// 1230 칩 쓸기 — 출석 이름 알약처럼: 칩 위를 좌우로 쓸면 지나간 칩이 처음 누른 칩과 같은 쪽(켜기 · 끄기)으로, 거꾸로 되돌아오면 다시 원래대로. 위아래는 화면 스크롤(칩 CSS touch-action:pan-y)
+const ASW = { on: false, sweep: false, w: null, chips: [], i0: 0, base: [], tgt: true, pid: null, x: 0, y: 0, sup: false };
+document.addEventListener('pointerdown', e => {
+  const c = e.target.closest && e.target.closest('.asv-chip'); if (!c || e.button > 0) return;
+  const w = c.closest('.asv'); if (!w) return; const chips = [...w.querySelectorAll('.asv-chip')], base = asvCur(w);
+  Object.assign(ASW, { on: true, sweep: false, w, chips, i0: chips.indexOf(c), base, tgt: !base.includes(c.dataset.v), pid: e.pointerId, x: e.clientX, y: e.clientY });
+});
+document.addEventListener('pointermove', e => {
+  if (!ASW.on || e.pointerId !== ASW.pid) return;
+  if (!ASW.sweep) { const dx = e.clientX - ASW.x, dy = e.clientY - ASW.y; if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(dy)) return; ASW.sweep = true; }
+  const el = document.elementFromPoint(e.clientX, e.clientY), c = el && el.closest && el.closest('.asv-chip'); let i = c && ASW.chips.indexOf(c); if (c == null || i < 0) return;
+  const lo = Math.min(ASW.i0, i), hi = Math.max(ASW.i0, i), pass = ASW.chips.slice(lo, hi + 1).map(x => x.dataset.v);
+  const next = ASW.tgt ? ASW.base.concat(pass.filter(x => !ASW.base.includes(x))) : ASW.base.filter(x => !pass.includes(x));
+  asvSetSel(ASW.w, next, false);
+});
+const asvSweepEnd = e => { if (!ASW.on || (e.pointerId != null && e.pointerId !== ASW.pid)) return; if (ASW.sweep) { ASW.sup = true; setTimeout(() => { ASW.sup = false; }, 400); } ASW.on = false; ASW.sweep = false; };
+document.addEventListener('pointerup', asvSweepEnd); document.addEventListener('pointercancel', asvSweepEnd);
+document.addEventListener('click', e => { if (ASW.sup && e.target.closest && e.target.closest('.asv-chip')) { e.stopPropagation(); e.preventDefault(); ASW.sup = false; } }, true);
 // 1230 꺾은선 회차 수 — 폰 8주 · 패드나 컴퓨터(화면 폭 768 이상) 12주
 function trendWeeks() { return (document.documentElement.clientWidth || innerWidth) >= 768 ? 12 : 8; }
 function trendDelta(tr) {
@@ -6878,7 +6910,7 @@ function trendSvg(tr) {
   const sc = trendScale(pts), W = n * 8, H = 14, px = i => 4 + i * 8, py = v => H - 3 - (v - sc.lo) / (sc.hi - sc.lo) * (H - 6);
   const last = have[have.length - 1], prev = have[have.length - 2], ang = Math.atan2(py(last.v) - py(prev.v), px(last.i) - px(prev.i)) * 180 / Math.PI, lab = '최근 ' + n + '회차 출석: ' + pts.map(v => v == null ? '–' : v).join(' · ');
   // 끝은 점이 아니라 작은 삼각형 화살표(마지막 선의 방향) — 선은 화살표 밑동까지만
-  return '<svg class="tsp" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(lab) + '"><polyline points="' + have.map(x => px(x.i) + ',' + py(x.v).toFixed(1)).join(' ') + '"/><path d="M3.4 0L-2 2.6L-2 -2.6Z" transform="translate(' + px(last.i) + ' ' + py(last.v).toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"/></svg>';
+  return '<svg class="tsp" width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(lab) + '"><polyline points="' + have.map(x => px(x.i) + ',' + py(x.v).toFixed(1)).join(' ') + '"/><path d="M2.6 0L-1.5 2L-1.5 -2Z" transform="translate(' + px(last.i) + ' ' + py(last.v).toFixed(1) + ') rotate(' + ang.toFixed(1) + ')"/></svg>';
 }
 // 1207 화면에 보이는 예배 이름 — 시트 글자 '주일 오전' 은 그대로 두고 목록에서만 '그 외 오전'(1 · 2 · 3부에 안 든 오전)
 function svcShow(svc) { return nameKey(svc) === nameKey('주일 오전') ? '그 외 오전' : (svc || ''); }
@@ -10610,19 +10642,8 @@ document.addEventListener('click', e => {
   if (a === 'hwfold') { const L = topLayer(); if (!L || L.type !== 'attedit') return; L.hwOpen = !L.hwOpen; const w = b.closest('.hwfold'); if (w) { w.dataset.open = String(L.hwOpen); b.setAttribute('aria-expanded', String(L.hwOpen)); b.setAttribute('aria-label', '어떻게 ' + (L.hwOpen ? '접기' : '펴기')); } return; }
   if (a === 'rmoreb') { const L = topLayer(); if (!L || L.type !== 'attedit') return; L.rmoreOpen = !L.rmoreOpen; render(); return; }
   if (a === 'asvbulk') { const i = v.indexOf('|'); S.attPop = null; seatBulkOpen(v.slice(0, i), v.slice(i + 1)); return; }   // 1230 예배 이름 글자 버튼 → 그 날짜 · 그 예배가 골라진 '출석 한꺼번에'(HB 12/30)
-  if (a === 'asvfold' || a === 'asvchip') {   // 1230 예배 줄 — 머리줄 누름 = 접기 · 펴기(펼칠 때 모든 소속 칩이 눌린 채) / 칩 누름 = 복수 선택 거르기(접혀 있으면 펴며 그 소속만 · 모두 풀면 접힘). 다시 그리지 않고 표시만 바꿈(화면 메모리뿐)
-    const w = b.closest('.asv'); if (!w) return; const key = w.dataset.k, O = S.asvOpen || (S.asvOpen = {}), SL = S.asvSel || (S.asvSel = {}), chips = [...w.querySelectorAll('.asv-chip')], labels = chips.map(c => c.dataset.v);
-    let open = w.dataset.open === '1', sel = SL[key];
-    if (a === 'asvfold') { open = !open; sel = undefined; }
-    else if (!open) { open = true; sel = [b.dataset.v]; }
-    else { const cur = sel || labels; sel = cur.includes(b.dataset.v) ? cur.filter(x => x !== b.dataset.v) : cur.concat([b.dataset.v]); if (!sel.length) { open = false; sel = undefined; } else if (sel.length === labels.length) sel = undefined; }
-    O[key] = open ? 1 : 0; if (sel) SL[key] = sel; else delete SL[key];
-    w.dataset.open = open ? '1' : '0'; const f = w.querySelector('.asv-fb'); if (f) f.setAttribute('aria-expanded', String(open));
-    chips.forEach(c => c.setAttribute('aria-pressed', String(open && (!sel || sel.includes(c.dataset.v)))));
-    const pp = w.querySelector('.asv-p'); w.querySelectorAll('.asv-p .an[data-r]').forEach(x => x.classList.toggle('nf', !!(open && sel && !sel.includes(x.dataset.r))));
-    if (pp && a === 'asvchip' && !RM.matches) { pp.classList.remove('fi'); void pp.offsetWidth; pp.classList.add('fi'); }
-    return;
-  }
+  if (a === 'asvfold') { const w = b.closest('.asv'); if (w) asvApply(w, w.dataset.open !== '1', undefined, false); return; }   // 1230 예배 줄 머리줄 = 접기 · 펴기(펼 때 모든 소속 칩이 눌린 채)
+  if (a === 'asvchip') { const w = b.closest('.asv'); if (!w) return; const cur = asvCur(w); asvSetSel(w, cur.includes(b.dataset.v) ? cur.filter(x => x !== b.dataset.v) : cur.concat([b.dataset.v]), true); return; }   // 칩 누름 = 복수 선택 거르기
   if (a === 'afold') { const L = topLayer(); if (L && L.type === 'attedit') attFoldToggle(L, k); return; }
   if (a === 'aetc') { const L = topLayer(); if (optCtx(L)) { L.open = L.open || {}; L.open[k] = !L.open[k]; L.plus = null; render(); if (L.open[k]) { const i = document.querySelector('.layer:last-child .pills[data-k="' + k + '"] ~ input.etc, .layer:last-child #methodChips[data-k="' + k + '"] ~ input.etc'); if (i) i.focus(); } } return; }
   if (a === 'aplus') { const L = topLayer(); if (L) { L.plus = L.plus === k ? null : k; render(); } return; }
