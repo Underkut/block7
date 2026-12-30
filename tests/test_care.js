@@ -72,7 +72,7 @@ this.A = { APP_VERSION, CARE_KEY, PICKER_KEY, APP_COLS, TABS, C0_MAX_ROWS, heade
   PALIAS_COL, peopleAliases, aliasOf, aliasNames, attAlias, peopleEditPlan, spaceSplit, splitNamesBy, spaceNames, spaceStuck,
   PGONE, PDEL_MAX, peopleGone, personDelPlan, personShowPlan,
   SIGI_TAB, SIGI_HEAD, SIGI_KINDS, SIGI_SOON_DAYS, STORY_COL, REPORT_COL, storyNames, atQuery, atApply, storyOf, sigiApprox, sigiText, sigiRange, sigiLabel, parseSigiTab, sigiOfPerson, sigiSoon, sigiRow, sigiPatch, sigiFindRow, sigiValidate, SR_WEEKS, SR_TREND, srchPeople, attSearchStats, attInsightLines, ngActive,
-  ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
+  ATT_ABS, ATT_ABS_HEAD, attAbsOn, attOnly, svcTrend, attClash, attClashPlan, parseAbsent, attMixed, absRowOf, ATT_KEYS,
   attParseAll, SVC_JOIN_MARK, svcJoin, svcAbbr, bulkKinds, bulkKeyOf, bulkFull, bulkHave, bulkApart, bulkRelAll, bulkGiveBack, attOver, attOverKeep, attWrote, absRowOf,
   BULK_KINDS, BULK_MAX, BULK_WIN, bulkSvcName, bulkKindOf, bulkHit, bulkShort, bulkDone, bulkFrom, bulkPre, bulkPrev, bulkOn, bulkTap, bulkSet, bulkNames, bulkTop, bulkPlan, bulkUndoRows, BULK_DEL_MAX, bulkSimple, bulkDelPlan, bulkDelAll, bulkNewOk, bulkPeoplePlan, bulkExcl,
   BS_SVC, bsSvcName, bsAttParse, bulkDayOk, nameHit, bulkAbsPlan, archKeys, REP_ALL, REP_COLS, REP_WHY, REP_ON, REP_DEF, repCfg, repYmd, repOutParse, repOutOn, repOutPlan, repModel, repText, REP_HIST, FLOW_URL, FLOW_PUB, flowKeyOk, flowSvcOf, repPayload, flowNotesMerge, flowSinceOf, flowNoteK, flowPresentRow, repDays, repKinds, flowAutoK, repSvcCounts, repSvcLabel, REP_ABSWHY, prRatio };`, ctx);
@@ -2259,7 +2259,7 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(77) 출석 한꺼번에 — 자리 옮김만 있어도 저장 버튼 활성화',
     /data-act="bksave"' \+ \(lab \? '' : ' disabled'\)/.test(UI), true);
   sc.eq('(74) 출석 탭 — 예배 라벨 열은 제목 · 인원 · 맵핀 세로 · 둘 다 seatsee',
-    [/<div class="asv-n"><button class="asv-t" data-act="seatsee"[^>]*>' \+ esc\(nmv[^<]*<\/button><small>' \+ pr\.length \+ '<\/small><button class="asv-m" data-act="seatsee"[^>]*aria-label="' \+ esc\(nmv \|\| '출석'\) \+ ' 자리 보기">' \+ IC\.mappin \+ '<\/button><\/div>/.test(UI),
+    [/<div class="asv-n"><button class="asv-t" data-act="seatsee"[^>]*>' \+ esc\(nmv[^<]*<\/button><small>' \+ pr\.length \+ trendDelta\(svcTrend\(all, d\.date, g\.svc\)\) \+ '<\/small>' \+ trendSvg\(svcTrend\(all, d\.date, g\.svc\)\) \+ '<button class="asv-m" data-act="seatsee"[^>]*aria-label="' \+ esc\(nmv \|\| '출석'\) \+ ' 자리 보기">' \+ IC\.mappin \+ '<\/button><\/div>/.test(UI),
       /\.asv-n\{display:flex;flex-direction:column/.test(HTML), !/\.asv-n\{[^}]*min-width:6\.5em/.test(HTML)],
     [true, true, true]);
   sc.eq('(74) 출석 탭 — 예배 묶음 안 출석 · 결석을 가른 뒤 각각 ㄱㄴㄷ 순', [/attByName/.test(UI) && /filter\(a => !a\.abs\)\.sort\(attByName\), ab = g\.items\.filter\(a => a\.abs\)\.sort\(attByName\)/.test(UI)], [true]);
@@ -2453,6 +2453,15 @@ sc.eq('⑨ 이 기기 저장 이름이 다른 앱과 겹치지 않는다', ['b7v
   sc.eq('(90) 자판이 떠 있어도 자리 알약 · 이미 적힌 분 머리 · 접기 첫 누름이 먹는다(TAP_PICK) · 켜졌지만 마지막이 아닌 자리는 먼저 마지막 선택으로(한 번 더 누르면 꺼짐)',
     [/const TAP_PICK = [^\n]*\[data-act="bkseat"\],\[data-act="bkdnfold"\],\[data-act="bkprevfold"\],\[data-act="bkall"\]/.test(HTML),
      /if \(at >= 0 && v !== '' && L\.seatIn && nameKey\(L\.seatIn\) !== k\) \{ L\.seatIn = v; render\(\);/.test(HTML)], [true, true]);
+  { const mk = (d, s, n, abs) => ({ name: n, date: d, svc: s, abs: !!abs });
+    const L = [mk('2026-12-30', '수요예배', '가'), mk('2026-12-30', '수요예배', '나'), mk('2026-12-30', '수요 예배', '다'), mk('2026-12-23', '수요예배', '가'), mk('2026-12-23', '수요예배', '나'), mk('2026-12-23', '수요예배', '라', true), mk('2026-12-16', '수요예배', '가'), mk('2026-12-30', '금요예배', '가')];
+    sc.eq('(92) 예배 최근 세 회차 — 같은 예배 이름 · 결석 줄 ✗ · 지난주 비교', [J(A.svcTrend(L, '2026-12-30', '수요예배')), J(A.svcTrend(L, '2026-12-30', '금요예배')), A.svcTrend(L, 'x', '수요예배')], [{ pts: [1, 2, 3], diff: 1 }, { pts: [null, null, 1], diff: null }, null]);
+    sc.eq('(92) 이름 후보 초성 · 같은 이름 맨 앞 · 이름 상자 기본 접힘 · 어떻게 접기 · 소속 더보기 · 약도 손잡이 · 지난주 비교 삼각형',
+      [/hit = attNames\(\)\.filter\(n => nameHit\(n, q\)\)/.test(HTML),
+       /function ngFolded\(L\) \{ return !L && saved\(\)\.ngFold !== false; \}/.test(HTML),
+       /function hwFoldHtml\(/.test(HTML) && /a === 'hwfold'/.test(HTML) && /a === 'rmoreb'/.test(HTML),
+       /\.bkmaph::before/.test(HTML) && /BKMH\.dbl/.test(HTML),
+       /function trendDelta\(/.test(HTML) && /function trendSvg\(/.test(HTML) && /\.dl\.up\{color:var\(--done\)\}/.test(HTML) && /\.dl\.dn\{color:var\(--abs\)\}/.test(HTML)], [true, true, true, true, true]); }
   sc.eq('(91) 안 오신 분 \'중고이하 -\': 중고등부 · 초등이하 소속을 셈 · 명단에서 뺌(이 기기에만 absNoYouth · 부산 - 와 겹쳐 씀)',
     [/function arYouth\(n\) \{ return rolesOf\(n\)\.map\(norm\)\.some\(r => \/\^\(중고등부\|초등 \?이하\)\$\/\.test\(r\)\); \}/.test(HTML),
      /data-act="aryh" aria-pressed="' \+ arNoYouth\(\)/.test(HTML) && /if \(a === 'aryh'\) \{ const on = !arNoYouth\(\); save\(\{ absNoYouth: on \}\)/.test(HTML),
