@@ -46,7 +46,6 @@ function smDraw() {
   const n = nt(), b = nbOf(n), h = document.querySelector('.b1 .hd'), e = $('smr'); if (!h || !e) return; const t = esc(nameOf(n)), day = n.day ? '' : md(n.date), tg = tgOf(n).slice(0, 2).map(x => `<span class="stg" style="--c:${C(x.c)}">${esc(x.n)}</span>`).join(''), ch = smOn && app.classList.contains('scrolled') ? `<span class="sch" style="--c:${C(headC(smOn.l))}">${esc(smOn.l.t)}</span>` : '', nb = b ? `<span>${esc(b.n)}</span>` : '';
   const m = ch || [day && `<span>${day}</span>`, nb].filter(Boolean).join('') + tg, H = `<b>${t}</b><small>${m}</small>`, K = `${b ? nbG(b) : I('memo', 's')}<b>${t}</b><small>${ch || (day ? `<span>${day}</span>` : '') + tg}</small>`; if (h._h !== H) { h._h = H; h.innerHTML = H; } if (e._h !== K) { e._h = K; e.innerHTML = K; }
 }
-Object.assign(ACT, { toTop() { main.scrollTo ? main.scrollTo({top:0, behavior:calm() ? 'auto' : 'smooth'}) : main.scrollTop = 0; } });
 
 /* ---------- 자주 쓰는 판 이름: 심방노트의 알약과 같은 손놀림 ----------
    톡 = 쓰기 · 꾹 = 고치기와 지우기 · 누른 채 끌기 = 차례 · 마우스는 바로 끌고 오른쪽 단추가 메뉴 · 끝의 + = 더하기
