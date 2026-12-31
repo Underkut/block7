@@ -29,7 +29,7 @@ const APP = {
   // 폴더째가 아니라 고른 메모만
   async pick(uid, b) { const l = C.picks(b.l); if (!l) throw E("bad"); await kick(uid, { pick: l }); return { ok: 1 }; },
   async peek(uid) { const q = at(); await kick(uid, { pkq: q }); return { ok: 1, pkq: q }; },
-  async list(uid, b) { const s = await top(uid).collection("peek").doc(C.hash(C.str(b.f, 200))).get(), d = s.exists ? s.data() : {}; if (s.exists && dead(d)) return { n: [], c: 0, lk: 0, old: 1 }; let n = []; try { n = JSON.parse(d.j || "[]"); } catch (e) {} return { n, c: d.c || 0, lk: d.lk || 0 }; },
+  async list(uid, b) { const s = await top(uid).collection("peek").doc(C.hash(C.str(b.f, 200))).get(), d = s.exists ? s.data() : {}; if (s.exists && dead({ x: d.x || (((await top(uid).get()).data() || {}).pkt || 0) + DAY })) return { n: [], c: 0, lk: 0, old: 1 }; let n = []; try { n = JSON.parse(d.j || "[]"); } catch (e) {} return { n, c: d.c || 0, lk: d.lk || 0 }; },
   // 한 번에 조금씩. 비우는 것은 앱이 계정에 닿은 뒤(ack)
   async take(uid) { const s = await top(uid).collection("in").orderBy("m", "desc").limit(12).get(); const l = []; let z = 0; for (const d of s.docs) { const x = d.data(); z += Buffer.byteLength(x.h || ""); if (l.length && z > 3e6) break; l.push(x); } return { l, more: s.size > l.length || s.size === 12 ? 1 : 0 }; },
   // 가져가는 사이에 더 새 글이 왔으면 지우지 않는다
