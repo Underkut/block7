@@ -8,7 +8,7 @@
 var CM = null, cpR = 0, cpL = null, cpM = null, scnT = null, scnI = 0;
 
 /* 1. 손으로 스크롤하는 동안만. 노트를 열거나 글을 쓰다 화면이 저절로 움직인 것은 세지 않는다 */
-function scnOn(e) { scnT = scnT || new Map(); if (!e.classList.contains('scn')) e.classList.add('scn'); clearTimeout(scnT.get(e)); scnT.set(e, setTimeout(() => e.classList.remove('scn'), 1500)); }
+function scnOn(e) { scnT = scnT || new Map(); if (!e.classList.contains('scn')) e.classList.add('scn'); clearTimeout(scnT.get(e)); scnT.set(e, setTimeout(() => e.classList.remove('scn'), 2000)); }
 ['wheel', 'touchmove'].forEach(k => document.addEventListener(k, () => { scnI = Date.now(); }, {passive:true, capture:true}));
 document.addEventListener('pointermove', e => { if (e.buttons && !CM) scnI = Date.now(); }, {passive:true}); document.addEventListener('keydown', e => { if (!S.edit && /^(Arrow|Page|Home|End| )/.test(e.key)) scnI = Date.now(); }, true);
 document.addEventListener('scroll', e => { const t = e.target; if (t !== main && !(t.classList && t.classList.contains('pv'))) return; if (t.classList.contains('scn') || Date.now() - scnI < 400) scnOn(t); if (cpM) cpSoon(); }, {passive:true, capture:true});

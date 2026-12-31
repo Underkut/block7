@@ -105,7 +105,7 @@ const NC = (() => {
       Number.isInteger(r[0]) && r[0] >= 0 && Number.isInteger(r[1]) && r[1] >= r[0]);
     const cell = l => obj(l) && typeof l.t === 'string' && typeof l.m === 'string' && ranges(l.u) && ranges(l.d);
     const table = g => obj(g) && Array.isArray(g.r) && g.r.length && g.r.every(r => Array.isArray(r) && r.length && r.every(cell));
-    const line = l => cell(l) && str(l.i) && (!l.x || ['hr','memo'].includes(l.x) ||
+    const line = l => cell(l) && str(l.i) && (!l.x || ['hr','memo','p','q','e','cp'].includes(l.x) ||
       l.x === 'img' && obj(l.g) && str(l.g.p).trim() && (!l.g.ts || table(l.g.ts)) ||
       l.x === 'tb' && table(l.g) ||
       l.x === 'ai' && obj(l.g) && Array.isArray(l.g.ls) && l.g.ls.every(line));

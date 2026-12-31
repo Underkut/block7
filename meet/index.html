@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1231-7 -->
+<!-- MEET v. 26-1231-8 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1400,7 +1400,7 @@ const NC = (() => {
       Number.isInteger(r[0]) && r[0] >= 0 && Number.isInteger(r[1]) && r[1] >= r[0]);
     const cell = l => obj(l) && typeof l.t === 'string' && typeof l.m === 'string' && ranges(l.u) && ranges(l.d);
     const table = g => obj(g) && Array.isArray(g.r) && g.r.length && g.r.every(r => Array.isArray(r) && r.length && r.every(cell));
-    const line = l => cell(l) && str(l.i) && (!l.x || ['hr','memo'].includes(l.x) ||
+    const line = l => cell(l) && str(l.i) && (!l.x || ['hr','memo','p','q','e','cp'].includes(l.x) ||
       l.x === 'img' && obj(l.g) && str(l.g.p).trim() && (!l.g.ts || table(l.g.ts)) ||
       l.x === 'tb' && table(l.g) ||
       l.x === 'ai' && obj(l.g) && Array.isArray(l.g.ls) && l.g.ls.every(line));
@@ -2096,7 +2096,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1231-7";
+const APP_VERSION = "v. 26-1231-8";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
