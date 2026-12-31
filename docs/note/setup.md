@@ -39,9 +39,15 @@ cd ~ && ([ -d block7 ] || git clone https://github.com/Underkut/block7.git) && c
 3. 맥이 '메모를 제어하도록 허용' 을 물으면 **허용**
 4. 노트앱의 애플 메모 화면에서 가져올 폴더를 켜기
 
-따로 까는 프로그램은 없어요. 맥이 켜져 있는 동안 5분마다 새 메모와 바뀐 메모만 와요. 잠근 메모와 이미지는 오지 않아요. 도우미는 있는 메모를 고치거나 지우지 않고, 앱에서 보낸 글로 새 메모를 만들기만 해요.
+따로 까는 프로그램은 없어요. 맥이 켜져 있는 동안 5분마다 새 메모와 바뀐 메모만 와요. 폴더 이름을 누르면 메모의 제목과 첫 줄을 보고 골라서 가져올 수 있어요(목록은 누른 뒤 1분쯤, 서버에 하루만 있어요). 잠근 메모와 이미지는 오지 않아요. 도우미는 있는 메모를 고치거나 지우지 않고, 앱에서 보낸 글로 새 메모를 만들기만 해요.
 지우기: `curl -fsSL https://sweeter.my/note/mac/install.sh | bash -s uninstall`
 
 ## 서버가 하는 일
 `note-functions/src/index.js` 맨 위에 적혀 있어요. 시험: `node tests/test_note_server.js`.
-서버를 고친 뒤 다시 올리기: 위 한 줄을 다시 붙여 넣기.
+서버를 고친 뒤 다시 올리기: 위 한 줄을 다시 붙여 넣기. 노트 서버만 올리면 될 때는(2~3분) Cloud Shell 에 이 한 줄:
+
+```
+cd ~ && ([ -d block7 ] || git clone https://github.com/Underkut/block7.git) && cd block7 && git pull && cd note-functions && (cd src && npm install --silent) && firebase deploy --only functions:note --project block7-8f24e
+```
+
+맥 도우미를 고친 뒤: 노트앱 설정 → 애플 메모 → **다시 잇기, 맥 바꾸기** → 새 한 줄을 맥의 터미널에. 켜 둔 폴더와 들어온 노트는 그대로예요.
