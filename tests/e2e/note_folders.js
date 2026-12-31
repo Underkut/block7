@@ -28,5 +28,12 @@ const {chromium} = require('playwright'), fs = require('fs'), path = require('pa
 
     p = await open(touch, null); await p.grab('C'); t = await p.at('A', .1); await p.to(...t); await p.drop(); eq(`${w} 목록 전체: 차례 바꾸기`, await p.tree(), 'C A(a1 a2(x1) a3) B(b1)'); await p.grab('C'); t = await p.at('B', .5); await p.to(...t); await p.drop(); eq(`${w} 목록 전체: 폴더에 넣기`, [await p.tree(), p.errs], ['A(a1 a2(x1) a3) B(b1 C)', []]); await p.context().close();
   }
+  // 폰: 세로선의 손잡이는 엄지가 처음에 위아래로 흔들려도, 살짝 옆을 잡아도 잡힌다(HB 12/31 "자꾸 이 자리에서 핸들이 안 잡혀")
+  for (const [name, off, wob] of [['가운데를 잡고 처음에 아래로 흔들림', 0, [1, 8]], ['손잡이 옆 22px 에서', -22, [-1, 7]], ['곧게', 0, [-6, 0]]]) {
+    const p = await open(1, 'A'), cd = await p.context().newCDPSession(p), ev = (t, x, y) => cd.send('Input.dispatchTouchEvent', {type:t, touchPoints:t === 'touchEnd' ? [] : [{x, y}]});
+    const k = await p.evaluate(() => { const r = document.querySelector('.lrg i').getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }), u = () => p.evaluate(() => Math.round(LR.x)), a = await u(), x = k[0] + off, y = k[1];
+    await ev('touchStart', x, y); await ev('touchMove', x + wob[0], y + wob[1]); await wait(p, 30); for (let i = 1; i <= 8; i++) { await ev('touchMove', x - 12 * i, y + wob[1] + i); await wait(p, 30); } await wait(p, 150); await ev('touchEnd'); await wait(p, 1200);
+    eq(`손잡이: ${name}`, [await u() < a - 40, p.errs], [true, []]); await p.context().close();
+  }
   await B.close(); srv.close(); console.log(`\n${ok} 통과 · ${bad} 실패`); process.exit(bad ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

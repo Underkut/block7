@@ -924,6 +924,7 @@ i.km.ic{width:15px;height:15px;display:inline-flex;align-items:center;justify-co
 [data-lay="one"] .lrw.pk.full .lrs *{touch-action:pan-y}
 [data-lay="one"] .lrw.on.full.pk .lrg{top:0;bottom:0;height:auto;margin:0;width:48px}
 .lrk{display:none}.lrg i{z-index:1}
+@media (hover:none){.lrw.on:not(.full) .lrg i::after{content:'';position:absolute;left:-24px;right:-24px;top:-36px;bottom:-36px}}
 [data-lay="one"] .lrw.on.full.pk .lrk{display:flex;flex-direction:column;position:absolute;left:0;top:0;bottom:0;width:300px;overflow:hidden;pointer-events:none;text-align:left;background:var(--side);border-radius:24px 0 0 24px;box-shadow:0 0 0 .5px rgba(var(--rsh),.1),-2px 0 5px rgba(var(--rsh),.12),-10px 0 24px -5px rgba(var(--rsh),.24)}
 .lrk .sbody{overflow:hidden}
 :root[data-theme="dark"] [data-lay="one"] .lrw.on.full.pk .lrk{background:#121317;box-shadow:inset 1px 1px 0 rgba(255,255,255,.075),-10px 0 26px rgba(0,0,0,.9)}
