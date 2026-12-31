@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1231-12 -->
+<!-- MEET v. 26-1231-13 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2113,7 +2113,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1231-12";
+const APP_VERSION = "v. 26-1231-13";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -2731,6 +2731,7 @@ function spDraw() {
   if (!spw.parentNode) $('bar').parentNode.append(spw); const b = $('bar').querySelector('[data-act="meetMenu"]'), on = !!(spMt() && b && b.offsetWidth); spw.classList.toggle('on', on); if (!on) { spOpen(false); return; }
   let x = 0, y = 0; for (let e = b; e && e !== spw.offsetParent; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } if (spw.offsetParent) { spw.style.left = x + 'px'; spw.style.top = y + b.offsetHeight + 8 + 'px'; } spShow();
 }
+if (window.ResizeObserver) new ResizeObserver(() => { if (spw.classList.contains('on')) spDraw(); }).observe($('bar'));   // 창 · 열 너비가 바뀌면 ⋮ 를 따라간다
 spw.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spOpen(true); });
 spw.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !spDg) spT = setTimeout(() => spOpen(false), 260); });
 spw.firstChild.addEventListener('click', e => { if (e.pointerType === 'mouse') spOpen(true); else spOpen(!spw.classList.contains('open')); });
