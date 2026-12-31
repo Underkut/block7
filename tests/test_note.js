@@ -211,7 +211,7 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
     ok('최근 노트는 마우스가 있는 컴퓨터에만', /\$\{TOUCH \? '' : `<button class="ib rcb"/.test(ap) && /if \(!TOUCH\) \{/.test(hd));
     const f = new Function('S', 'setOf', (st.match(/const LHM = [^\n]*/) || [''])[0] + ' return [lhP, lhK];'), S0 = {lg:0}, [P, K] = f(S0, () => ({st:{p:{h:1.75}}}));
     ok('줄 간격: 정하지 않으면 세트 그대로', P({}) === 1.75 && K({}) === 1); S0.lg = 1.6; ok('줄 간격: 모든 노트, 이 노트가 앞섬, 이상한 값은 버림', P({}) === 1.6 && P({lg:2}) === 2 && P({lg:9}) === 1.6 && P({lg:'x'}) === 1.6);
-    ok('줄 간격은 기기끼리 맞춤', / nnf lg mtn mtz'\.split/.test(rd('note/src/acct.js')));
+    ok('줄 간격은 기기끼리 맞춤', / nnf lg mtn mtz io ik'\.split/.test(rd('note/src/acct.js')));
   }
 
   /* 버전 기록 화면(hver.js, 12/29): 메뉴 · 단축키 · 옛 길 정리 · 복원 흐름 */
