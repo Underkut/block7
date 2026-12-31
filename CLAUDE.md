@@ -641,7 +641,8 @@ PLAUD 심방 녹음 → (집 · 사무실 Mac 중 켜진 쪽이) 받기 → whis
   복사 블럭은 줄의 `x:'cp'`(만들기 `opCp`, core.js). 줄의 새 `x` 를 더하면 `engine.js` 의 `histShape` 에도: 빠지면 그 노트는 버전 기록으로 되돌릴 수 없다. 창을 고를 때 목록이 따라가는 것은 `winNb`(목록에서 연 노트에는 부르지 말 것).
 - **판 번호 단추는 새 버전 확인**(`verGet`, `srv.js`): `sw.js` 첫 줄의 판과 견준다.
 - **유튜브 카드**: 접기 단추는 늘 보인다. 접어도 재생기는 200px 넘게 화면에 남긴다(유튜브 규칙). ⛔ 화면을 떠난 재생은 규칙이 막으니 돌아가는 길을 만들지 말 것. 자막은 끄고 시작한다(`ytCc`).
-- **애플 메모**: 맥 도우미(`note/mac/helper.js`, osascript 만 씀 · 설치 `note/mac/install.sh`, launchd `my.sweeter.note`) → 우체통(`note-functions/src/apn.js`) → 앱(`apple.js`). 판(`VER`)은 도우미와 `apn.js` 가 같게. 시험 `node tests/test_note_mac.js`.
+- **말로 고치기**(`say.js`, 1231-11): 고른 글을 말대로 지우기 · 바꾸기 · N명씩 줄바꿈 · 잇기 · 정렬. ⛔ AI 를 부르지 않는다(HB 12/31 '규칙으로 되는 것만'). 못 알아들으면 null: 짐작해서 고치지 말 것. 말을 더하면 `tests/test_note_say.js` 에 먼저. 고르지 않은 글은 한 글자도 바뀌지 않아야 한다.
+- **애플 메모**: 폴더의 겹은 AppleScript 로 묻는다(JXA 만 믿지 말 것). 고르기 전에 보는 제목과 첫 줄(`peek`)은 HB 가 폴더를 펼칠 때만 받고 서버에 하루만 둔다. 도우미가 1분마다 하는 `ask` 에 쓰기나 횟수 세기를 더하지 말 것(비용). 맥 도우미(`note/mac/helper.js`, osascript 만 씀 · 설치 `note/mac/install.sh`, launchd `my.sweeter.note`) → 우체통(`note-functions/src/apn.js`) → 앱(`apple.js`). 판(`VER`)은 도우미와 `apn.js` 가 같게. 시험 `node tests/test_note_mac.js`.
   ⛔ 어느 쪽 글도 덮어쓰지 말 것: 첫 판은 늘 애플 메모 그대로, HB 가 고치면 '고친 글' 판이 갈라진다(`apFork` 는 `push` 가 부른다. 글을 고치는 새 길도 `push` 를 먼저). 도우미는 있는 메모를 고치거나 지우지 않는다(만들기만). 도우미의 기록에 글과 이름을 남기지 말 것.
   노트 · 줄 · 노트북의 이름표는 메모의 번호와 글에서 셈한다(`apH`): 두 기기가 함께 가져가도 하나가 된다. 우체통은 계정에 닿은 뒤에만 비운다.
 - 시안(`P2`)의 단추는 이제 `p2('무엇')` 으로만 묻는다: `PT` 는 다 만든 것, `F2` 는 서버가 켜 준 것. 계획은 `docs/ROADMAP.md` 1227-N.
