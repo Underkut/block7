@@ -20,3 +20,21 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && AC
 // 설정을 열 때마다 다시 묻는다. 서버가 방금 준비됐을 수 있다(HB 12/29 04:34)
 { const f = ACT.set; ACT.set = e => { if (AC.heard && Date.now() - f2At > 15e3) f2Ask(true); f(e); }; }
 p2Fix();
+/* 판 번호를 누르면: 새 판이 있는지 묻고, 있으면 글을 이 기기에 적어 둔 뒤 새로 받는다. 새 판의 이름은 sw.js 첫 줄에 있다 */
+const verN = v => (v.match(/\d+/g) || []).map(Number), verNewer = (a, b) => { const x = verN(a), y = verN(b); for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] > y[i]; return false; };
+let verBusy = 0;
+async function verGet() {
+  if (verBusy) return; verBusy = 1; toast('새 버전을 확인하고 있어요');
+  try {
+    const t = await (await fetch('sw.js?c=' + Date.now(), {cache:'no-store'})).text(), nv = (t.match(/^\/\/ 판: (v\. [\w-]+)/) || [])[1];
+    if (!nv) toast('확인하지 못했어요\n잠시 뒤에 다시 눌러 주세요');
+    else if (!verNewer(nv, APPV)) toast(`최신 버전이에요\n${APPV}`);
+    else {
+      toast(`새 버전을 받아요\n${nv}`); if (S.edit) endEdit(); acCollect(true); await acKeepNow().catch(() => {});
+      try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('note-v')).map(k => caches.delete(k))); await fetch(location.pathname, {cache:'reload'}); } catch (_) {}
+      location.reload();
+    }
+  } catch (_) { toast('확인하지 못했어요\n인터넷 연결을 확인해 주세요'); }
+  verBusy = 0;
+}
+Object.assign(ACT, { verGet() { verGet(); } });

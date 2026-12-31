@@ -119,3 +119,18 @@ document.addEventListener('contextmenu', e => { if (!e.target.closest || !e.targ
 function tpFit() { const e = $('tpop'); if (!e || e.hidden) return; const F = $('fmt').getBoundingClientRect(), low = blLow(barLim(pane.getBoundingClientRect())[1]), t = F.top + (e.offsetTop || F.height), m = () => e.classList.toggle('mo', e.scrollHeight - e.scrollTop - e.clientHeight > 6); e.style.maxHeight = Math.max(110, low - t) + 'px'; e.onscroll = m; m(); }
 // 키보드가 오르내려 자리가 달라지면 접힌 줄의 자리부터 다시 잡는다
 if (window.visualViewport) visualViewport.addEventListener('resize', () => { if (tpk && !nrk) tpFit(); else if (near.on) { if (nrk) { const [top, l0] = barLim(pane.getBoundingClientRect()), low = blLow(l0); near.y = Math.max(top, Math.min(near.y, low - (near.h || 44))); } nearPut(); } });
+/* ----- 위 도구 줄: 폭에 맞춰 더 보여 주고 꺾쇠는 맨 끝에(HB 12/31) ----- 좁은 화면에서 감추던 단추(.wo)를 자주 쓰는 차례로 자리가 되는 만큼 꺼낸다 */
+const FMX = ['[data-op="in"]', '[data-op="out"]', '.ffb', '[data-op="it"]', '[data-op="un"]', '.lkk', '[data-act="plus"]', '[data-op="st"]', '#alb', '[data-op="nx"]', '[data-op="og"]'];
+function fmtFit() {
+  const f = document.querySelector('.fmt .f2'); if (!f) return; const wo = [...f.querySelectorAll('.wo')]; wo.forEach(b => b.classList.remove('fx')); if (pane.classList.contains('wide') || !f.clientWidth) return;
+  const W = b => b.classList.contains('stb') ? 66 : b.classList.contains('szb') ? 46 : b.classList.contains('ffb') ? 92 : 34, on = b => getComputedStyle(b).display !== 'none'; let used = [...f.children].filter(b => b.tagName === 'BUTTON' && on(b)).reduce((a, b) => a + W(b), 0) + 6;
+  for (const q of FMX) { const b = f.querySelector(q); if (!b || !b.classList.contains('wo') || on(b)) continue; if (used + W(b) > f.clientWidth) break; b.classList.add('fx'); used += W(b); }
+}
+{ const f = renderBar; renderBar = (...a) => { f(...a); fmtFit(); }; const g = setEd; setEd = (...a) => { g(...a); fmtFit(); }; const h = tbShow; tbShow = (...a) => { h(...a); fmtFit(); }; }
+if (window.ResizeObserver) new ResizeObserver(() => fmtFit()).observe(pane);
+/* 펼친 칸 안의 말풍선: 칸이 굴러가는 상자라 밖으로 나간 말풍선은 잘린다. 올려놓는 순간 자리를 보고 위, 왼쪽, 오른쪽을 정한다 */
+document.addEventListener('pointerover', e => {
+  if (e.pointerType !== 'mouse') return; const b = e.target.closest && e.target.closest('[data-tip]'), box = b && b.closest('.tpop,.nrx'); if (!box) return;
+  const r = b.getBoundingClientRect(), B = box.getBoundingClientRect(), half = (b.dataset.tip.length * 12 + 24) / 2, m = (r.left + r.right) / 2;
+  b.classList.toggle('tipu', r.bottom + 32 > B.bottom && r.top - 32 >= B.top); b.classList.toggle('tipl', m - half < B.left); b.classList.toggle('tipr', m + half > B.right);
+});
