@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1231-9 -->
+<!-- MEET v. 26-1231-10 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1011,7 +1011,7 @@ main[data-ly] .wrap > .pg:not(.fld){margin-left:0;margin-right:0;max-width:720px
 :is(#bd.grid,#bd.free) > .fld > .tabr{flex:none;align-items:center;min-height:44px;height:44px;padding:0 4px 0 0;cursor:grab;touch-action:none;background:var(--paper);box-shadow:0 1px 0 var(--line);position:relative;z-index:2;-webkit-user-select:none;user-select:none}
 :is(#bd.grid,#bd.free) .tab{height:44px;padding:0 6px 0 16px;background:none;border-radius:0;touch-action:none;min-width:0;flex:0 1 auto;overflow:hidden}:is(#bd.grid,#bd.free) .tab span{overflow:hidden;text-overflow:ellipsis}:is(#bd.grid,#bd.free) .tab::after{display:none}
 :is(#bd.grid,#bd.free) > .fld > .pgb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;border-radius:0;padding:18px 18px 28px 20px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-:is(#bd.grid,#bd.free) .fld.nar{--st:11px}:is(#bd.grid,#bd.free) .fld.nar > .pgb{padding:14px 12px 22px 15px}:is(#bd.grid,#bd.free) .fld.nar .tab{padding-left:13px}.fld.nar .card .tx{font-size:15px;line-height:1.7}.fld.nar .card .tx .tt{font-size:15.5px}.fld.nar .subs .card .tx{font-size:14.5px}.fld.nar .cpb{display:none!important}
+:is(#bd.grid,#bd.free) .fld.nar{--st:11px}:is(#bd.grid,#bd.free) .fld.nar > .pgb{padding:14px 15px 22px}:is(#bd.grid,#bd.free) .fld.nar .tab{padding-left:13px}.fld.nar .card .tx{font-size:15px;line-height:1.7}.fld.nar .card .tx .tt{font-size:15.5px}.fld.nar .subs .card .tx{font-size:14.5px}.fld.nar .cpb{display:none!important}
 /* 그리드: 칸은 맞닿고 카드는 프리와 같은 간격 · 둥글기로 떨어져 보인다 */
 #bd.grid > .fld{border-radius:14px;box-shadow:0 0 0 .5px color-mix(in srgb,var(--text) 14%,transparent),0 3px 12px rgba(var(--shc),.06)}#bd.grid > .fld.mv,#bd.grid > .fld.rzg{z-index:9!important}
 .gph{position:absolute;left:0;top:0;border-radius:14px;background:color-mix(in srgb,var(--text) 9%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 26%,transparent);opacity:0;pointer-events:none;transition:opacity .2s}.gph.on{opacity:1}
@@ -1119,7 +1119,8 @@ main[data-dense] .cards,main[data-dense] #bd .cards{gap:4px}main[data-dense] #bd
 .rfb{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 20px 60px 24px}.rfs2 + .rfs2{margin-top:32px}.rfn{display:flex;align-items:center;gap:7px;min-height:38px;margin-bottom:8px;font-size:13.5px;color:var(--text2);border-bottom:1px solid var(--line)}.rfn b{font-weight:600}.rfn em{font-style:normal;color:var(--text3)}.rfn .ib{margin-left:auto;margin-right:-8px;color:var(--text3)}.rfb .cards{gap:22px;padding-top:8px}.rfb .card .tx{font-size:15px;line-height:1.7}.rfb .card .tx .tt{font-size:16px}.rfb .subs.af{margin-top:-8px}.rfb .card .upd{display:none}
 #app[data-lay="one"] .rfb{padding:4px 14px 60px 18px}
 /* ---------- 드롭존 ---------- */
-.zns{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
+.hold{position:absolute;inset:0;z-index:27;margin:0;padding:0!important;overflow:visible;background:none;min-height:0}.hold > #bd{position:absolute;left:0;top:0;height:0;margin:0}#bd .fld.ghd{opacity:0!important}
+.zns{position:absolute;inset:0;z-index:29;pointer-events:none;overflow:hidden}
 /* 쉴 때는 가장자리의 얇은 띠(--zp). 손이 가까이 오면 서랍처럼 나와 제 폭(--zw)이 된다 */
 .zr{position:absolute;right:0;top:var(--zt);width:var(--zw);display:flex;flex-direction:column;gap:12px}.zl{position:absolute;left:0;top:var(--zt);width:var(--zw)}
 .zn{--z:var(--text);--zt2:var(--text2);height:var(--zh)}.zn.z-d{--z:var(--s-decided);--zt2:var(--i-decided)}.zn.z-w{--z:var(--s-tbd);--zt2:var(--i-tbd)}.zn.z-x{--z:var(--s-need);--zt2:var(--i-need)}
@@ -1128,7 +1129,7 @@ main[data-dense] .cards,main[data-dense] #bd .cards{gap:4px}main[data-dense] #bd
 .zns.nr .zi{gap:10px;border-radius:24px 0 0 24px}.zns.nr .zl .zi{border-radius:0 24px 24px 0}.zns.nr .zi svg{width:28px;height:28px}.zns.nr .zi b{width:min-content;font-size:15px;line-height:1.3;text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:normal}
 .zr .zn:nth-child(2) .zi{transition-delay:.05s,0s,0s,0s}.zns.on .zi{transform:translateX(calc(100% - var(--zp)))}.zns.on .zl .zi{transform:translateX(calc(var(--zp) - 100%))}
 .zns.on .o .zi{transform:none;background:color-mix(in srgb,var(--z) 28%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--z) 50%,transparent);transition-duration:.34s,.22s,.22s,.3s}.zns .o :is(svg,b){opacity:1}
-.zns.on .o .hov .zi{transform:scale(1.07);background:color-mix(in srgb,var(--z) 60%,transparent);box-shadow:inset 0 0 0 2.5px var(--z);transition-delay:0s}.hov .zi svg{transform:scale(1.2)}.zns.pick .o .zn:not(.hov) .zi{opacity:.5}
+.zns.on .o .hov .zi{transform:scale(1.07);background:color-mix(in srgb,var(--z) 60%,transparent);box-shadow:inset 0 0 0 2.5px var(--z);transition-delay:0s}.hov .zi svg{transform:scale(1.2)}.zns.pick .o .zn:not(.hov) .zi{opacity:.75}
 .zns.off .zn:not(.eat) .zi{opacity:0}.zns.on .o .eat .zi{animation:znE .42s var(--ez)}@keyframes znE{0%{transform:scale(1.07)}38%{transform:scale(1.13)}100%{transform:scale(1)}}
 main[data-flt] #bd .rz{display:none!important}main[data-flt] #bd .tabr > .fch{visibility:hidden}
 #bd .fld.toz > .pgb{opacity:.35}#bd .fld.toz > .tabr{box-shadow:none}#bd .fld > .pgb{transition:opacity .2s}main.sorting .fld.toz{transition:transform .2s var(--ez)}.dchip.toz{opacity:.9}
@@ -1822,7 +1823,9 @@ var MC = (function () {
   // 같은 너비에서도 분야마다: 한 기기가 옮긴 카드와 다른 기기가 옮긴 카드가 둘 다 남는다. 겹치는 것은 화면이 다시 쌓는다(gPack). 프리(it)는 잰 너비(W)가 같을 때만 나눠 합친다
   const mergeAt = (b, x, y) => { const B = obj(b) || {}, X = obj(x), Y = obj(y); if (!X || !Y || (obj(X.it) && obj(Y.it) && X.W !== Y.W)) return pick3(b, x, y); if (!obj(X.it) || !obj(Y.it)) return unionMap(B, X, Y); return { W: X.W, it: unionMap(B.W === X.W ? obj(B.it) || {} : {}, X.it, Y.it) }; };
   const mergeBy = (b, x, y) => { const B = obj(b) || {}, X = obj(x) || {}, Y = obj(y) || {}, o = {}; for (const k of new Set([...Object.keys(X), ...Object.keys(Y)])) { const v = mergeAt(B[k], X[k], Y[k]); if (!empty(v)) o[k] = v; } return o; };
-  function mergeLy(b, x, y) { if (same(x, y)) return x; const B = obj(b) || {}, X = obj(x) || {}, Y = obj(y) || {}, o = {}; for (const k of new Set([...Object.keys(X), ...Object.keys(Y)])) { const v = k === 'g' || k === 'w' ? mergeBy(B[k], X[k], Y[k]) : k === 'pk' || k === 'fd' ? unionMap(B[k], X[k], Y[k]) : pick3(B[k], X[k], Y[k]); if (!empty(v)) o[k] = v; } return o; }
+  // 회의 후 화면의 배치(a): 모양 v 는 하나를 고르고, 자리는 회의 전과 같은 규칙으로
+  const mergeA = (b, x, y) => { const B = obj(b) || {}, X = obj(x) || {}, Y = obj(y) || {}, o = {}; setK(o, 'v', pick3(B.v, X.v, Y.v)); for (const k of ['g', 'w']) setK(o, k, mergeBy(B[k], X[k], Y[k])); return o; };
+  function mergeLy(b, x, y) { if (same(x, y)) return x; const B = obj(b) || {}, X = obj(x) || {}, Y = obj(y) || {}, o = {}; for (const k of new Set([...Object.keys(X), ...Object.keys(Y)])) { const v = k === 'g' || k === 'w' ? mergeBy(B[k], X[k], Y[k]) : k === 'a' ? mergeA(B.a, X.a, Y.a) : k === 'pk' || k === 'fd' ? unionMap(B[k], X[k], Y[k]) : pick3(B[k], X[k], Y[k]); if (!empty(v)) o[k] = v; } return o; }
   const wrote = (b, c) => str(c.text) !== str(b.text) || str(c.note) !== str(b.note);
   function mergeOrd(b, x, y, has) {
     let o; if (b && same(b, x)) o = y.slice(); else if (b && same(b, y)) o = x.slice(); else o = x.slice();
@@ -2096,7 +2099,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1231-9";
+const APP_VERSION = "v. 26-1231-10";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -2699,7 +2702,7 @@ function render() {
   const rb = rail.querySelector('.rbody'); if (rb) railTop = rb.scrollTop;
   const a = document.activeElement, foc = a && a.dataset && a.dataset.mx ? {k:a.dataset.mx, s:a.selectionStart, e:a.selectionEnd} : a && a.id === 'q' ? {q:1} : null;
   const cls = shellClass(), s = scr(), gho = mk ? takeGhost(mk) : null;
-  shell.className = 'shell ' + cls + (S.wide && canv() ? ' full' : '') + (shell.classList.contains('cwm') ? ' cwm' : ''); app.dataset.lay = layOf(); app.dataset.wide = cls === 'three' && window.innerWidth >= 1520 ? 1 : 0; app.dataset.mode = S.view === 'mine' && s === 'detail' ? modeOf(meeting()) : ''; app.dataset.scr = $('pane').dataset.scr = S.view === 'mine' ? s : 'read'; main.dataset.mode = app.dataset.mode; { const v = canv() ? LY(mB).v : '', set = (e, k, x) => { if (x) e.dataset[k] = x; else delete e.dataset[k]; }; set(app, 'ly', v); set(main, 'ly', v); set(main, 'wh', s === 'detail' && !S.pick ? S.wh : ''); set(main, 'dense', s === 'detail' && !S.pick && mB && cfDense(mB) ? '1' : ''); set(main, 'flt', flOn() ? '1' : ''); } if (!nd || !PS || nd.scr !== 'detail' || nd.mode !== PS.mode) S.vp = false;
+  shell.className = 'shell ' + cls + (S.wide && canv() ? ' full' : '') + (shell.classList.contains('cwm') ? ' cwm' : ''); app.dataset.lay = layOf(); app.dataset.wide = cls === 'three' && window.innerWidth >= 1520 ? 1 : 0; app.dataset.mode = S.view === 'mine' && s === 'detail' ? modeOf(meeting()) : ''; app.dataset.scr = $('pane').dataset.scr = S.view === 'mine' ? s : 'read'; main.dataset.mode = app.dataset.mode; { const v = canv() ? BL(mB).v : '', set = (e, k, x) => { if (x) e.dataset[k] = x; else delete e.dataset[k]; }; set(app, 'ly', v); set(main, 'ly', v); set(main, 'wh', s === 'detail' && !S.pick ? S.wh : ''); set(main, 'dense', s === 'detail' && !S.pick && mB && cfDense(mB) ? '1' : ''); set(main, 'flt', flOn() || aBd() && canv() && bdFl(mB) ? '1' : ''); } if (!nd || !PS || nd.scr !== 'detail' || nd.mode !== PS.mode) S.vp = false;
   rfLay(cls); cwDraw(cls); renderTop(); renderSide(cls); renderBar(cls); lgPut();
   main.innerHTML = `<div class="wrap${isPick() ? ' pickm' : ''}">` + (S.view === 'mine' ? (s === 'list' ? vList() : s === 'none' ? vNone() : s === 'detail' ? vDetail() : s === 'check' ? vCheck() : s === 'send' ? vSend() : vShare())
                  : S.view === 'recv' ? vRecv() : vViewer()) + '</div>';
@@ -2796,9 +2799,9 @@ function renderBar(cls) {
   if (s === 'check') return row(`<button class="ib back glass" data-act="back" aria-label="뒤로">${I('back')}</button><div class="hd">${SEL().edit ? '새 내용 확인' : '나가는 내용 확인'}<small>${dHd(m)}</small></div>`);
   if (S.pick) return row(`<div class="hd">${SEL().edit ? '담은 것 바꾸기' : '보여 줄 것 고르기'}<small>누르면 담기고, 다시 누르면 빠져요</small></div><span class="sp"></span><button class="tbtn g" data-act="pickEnd">닫기</button>`);
   const mode = modeOf(m);
-  const go = mode === 'after' && shUse() ? `<button class="btn pri sm" data-act="pickStart">공유</button>` : '', y = LY(m), can = y.v !== 'stack', bd = mode === 'before', hot = isHot(m);
+  const go = mode === 'after' && shUse() ? `<button class="btn pri sm" data-act="pickStart">공유</button>` : '', y = LY(m), can = y.v !== 'stack', bd = mode === 'before', af = LA(m).v, hot = isHot(m);
   const lyn = can ? {grid:'그리드', free:'프리'}[y.v] : BDO[y.o], hotb = true ? `<button class="hotb" data-act="hotT" aria-pressed="${hot}" aria-label="ON AIR, 회의중 ${hot ? '끄기' : '켜기'}" title="켜 둔 동안 적은 것은 회의 중 기록으로 남아요"><b>ON AIR</b></button>` : '', lifb = !bd && !lifeIn1() ? `<button class="lifeb glass" data-act="lifeT" aria-label="회의 후 화면 닫고 회의 전으로" title="회의 전으로">회의 후${I('x', 's')}</button>` : '';
-  const lyb = bd ? `<button class="lyb glass" data-act="lyMenu" aria-haspopup="menu" aria-label="배치, 지금 ${lyn}" title="배치">${I(can ? y.v : {reg:'oreg', abc:'oabc', my:'omy'}[y.o])}<span>${lyn}</span></button>` : '';
+  const lyb = bd ? `<button class="lyb glass" data-act="lyMenu" aria-haspopup="menu" aria-label="배치, 지금 ${lyn}" title="배치">${I(can ? y.v : {reg:'oreg', abc:'oabc', my:'omy'}[y.o])}<span>${lyn}</span></button>` : `<button class="lyb glass" data-act="lyMenu" aria-haspopup="menu" aria-label="배치, 지금 ${AFV[af]}" title="배치">${I(af === 'stack' ? 'oreg' : af)}<span>${AFV[af]}</span></button>`;
   row(`<div class="idle">${cls === 'one' ? `<button class="ib back glass" data-act="back" aria-label="목록">${I('back')}</button>` : ''}${lifb}${hotb}${cfBar(m)}</div>
     ${fmtHtml(`<button class="ib" data-act="undo" aria-label="실행취소" title="실행취소  ⌘Z">${I('undo')}</button><button class="fnew" data-act="newHere" hidden>${I('plus','s')}<span>새 안건</span></button><button class="fdone" data-act="writeDone">완료</button>`)}
     <div class="idle r">${go}${cls === 'one' ? '' : `<button class="ib glass" data-act="find" aria-label="이 회의에서 찾기" title="이 회의에서 찾기">${I('search')}</button>`}<button class="ib${layOf() === 'one' ? '' : ' glass'}" data-act="undo" aria-label="실행취소" title="실행취소  ⌘Z">${I('undo')}</button>${lyb}${ADM() || m.nl ? nlBtn(m) : ''}<button class="ib glass" data-act="meetMenu" aria-label="더 보기" aria-expanded="false">${I('vdots')}${I('x')}</button></div>`);
@@ -2972,7 +2975,7 @@ const tallyHtml = m => { const l = MC.tallyOf(m.cards); return l.length ? `<div 
 /* ---------- 회의 후: 내 여섯 색으로, 줄 단위로 ---------- (HB 12/30 22:34~22:37)
    예전의 단계(준비 · 결정 · 진행 · 완료 · 추후) 묶음은 HB 의 구분이 아니어서 뺐다. 줄에 칠한 색마다 한 묶음이고, 한 줄에 색이 둘이면 두 묶음에 다 나온다(다른 색 부분은 흐리게). 색 없는 줄은 맨 아래 접어 둔다.
    제목 '작게' = 줄 바로 뒤에 분야와 안건 제목을 작은 글씨로 · '크게' = 분야와 안건 제목이 줄 앞에 조금 크고 굵게. "공간이 낭비되는 것 싫어" 가 이 화면의 기준 */
-S.afO = ''; S.afS = ''; S.afA = false; const afBig = () => true;
+const AFV = {stack:'한 줄로', grid:'그리드', free:'프리'}; S.afO = ''; S.afS = ''; S.afA = false; const afBig = () => true;
 const AFK = [...PAINT, ['0', '색 없는 줄']];
 const afOrd = m => bdAll(m).flatMap(f => bdTree(m, f));
 function afRows(m) {
@@ -2996,15 +2999,16 @@ function afHtml(m) {
   for (const id of wt) if (!X.some(([k, , R]) => !afShut(m, k) && R.some(r => r.c.id === id))) { const x = X.find(([, , R]) => R.some(r => r.c.id === id)); if (x) S.fold[m.id + '|co-' + x[0]] = false; else if (!flt) continue; else { S.cf = S.wh = ''; S.scope = 'all'; X = afSecs(m); const y = X.find(([, , R]) => R.some(r => r.c.id === id)); if (y) S.fold[m.id + '|co-' + y[0]] = false; } }
   const seat = id => { const v = X.filter(([k, , R]) => !afShut(m, k) && R.some(r => r.c.id === id)).map(x => x[0]); return id === S.afO && v.includes(S.afS) ? S.afS : v[0]; }, at = new Map(wt.map(id => [id, seat(id)]));
   const lab = c => `<span>${esc(c.f)}</span> ${esc(firstLine(c.text))}`, row = (r, k) => `<div class="afr${r.ti ? ' ti' : ''}" data-act="afE" data-id="${r.c.id}" data-f="${r.f}" data-s="${r.l.s}" data-k="${k}">${lineHtml(r.c, r.f, r.l, {t:r.t})}${big ? '' : `<button class="afw" data-act="afO" data-id="${r.c.id}" data-k="${k}">${r.ti ? esc(r.c.f) : lab(r.c)}${afBadge(r.c)}</button>`}</div>`;
+  const cv = aBd() && LA(m).v !== 'stack', rz = k => cv ? ['n', 'e', 's', 'w', 'nw', 'ne', 'se', 'sw'].map(d => `<i class="rz ${d}" data-rz="${d}" data-f="co-${k}"></i>`).join('') : '';
   const sec = ([k, n, R]) => {
     const shut = afShut(m, k); let h = '', last = '', grp = ''; const shutG = () => { if (grp) h += '</div>'; grp = ''; }; if (!shut) for (const r of R) {
       if (at.get(r.c.id) === k) { if (!put.has(r.c.id)) { put.add(r.c.id); shutG(); h += `<div class="afc"><button class="aft on" data-act="afO" data-id="${r.c.id}" data-k="${k}" aria-expanded="true"><span>${esc(r.c.f)}</span>${I('chev', 's')}</button>${cMine(r.c, 'after')}</div>`; } last = ''; continue; }
       if (grp !== r.c.id) { shutG(); h += '<div class="afg">'; grp = r.c.id; } if (big && last !== r.c.id) { h += `<button class="aft" data-act="afO" data-id="${r.c.id}" data-k="${k}"><span>${esc(r.c.f)}</span><b>${esc(firstLine(r.c.text))}</b>${afBadge(r.c)}</button>`; last = r.c.id; } if (big && r.ti) continue; h += row(r, k);
     }
     shutG();
-    return pg(foldTab(m, 'co-' + k, n, R.length).replace('<span>', `<span><i class="dotc s-${KST[k] || 'none'}"></i>`), `<button class="ib cpb" data-act="cpCo" data-k="${k}" aria-label="${n} 줄 복사" title="복사">${I('copy', 's')}</button>`, shut ? null : `<div class="afl">${h}</div>`, 'stage co' + (shut ? ' shut' : ''), `data-stage="co-${k}" data-co="${k}" id="co-${k}"`);
+    return pg(foldTab(m, 'co-' + k, n, R.length).replace('<span>', `<span><i class="dotc s-${KST[k] || 'none'}"></i>`), `<button class="ib cpb" data-act="cpCo" data-k="${k}" aria-label="${n} 줄 복사" title="복사">${I('copy', 's')}</button>`, shut ? null : `<div class="afl">${h}</div>`, 'stage co' + (cv ? ' fld' : '') + (shut ? ' shut' : ''), `data-stage="co-${k}" data-co="${k}" id="co-${k}"${cv ? ` data-f="co-${k}"` : ''}`).replace(/<\/section>$/, rz(k) + '</section>');
   };
-  return `<div class="afs big">${X.map(sec).join('') || `<div class="empty">${items(m).length ? '해당하는 줄이 없습니다' : '아직 안건이 없습니다'}</div>`}</div>`;
+  return `<div class="afs big${cv ? ` bd ${LA(m).v}" id="bd` : ''}">${cv ? '<i class="gph"></i>' : ''}${X.map(sec).join('') || `<div class="empty">${items(m).length ? '해당하는 줄이 없습니다' : '아직 안건이 없습니다'}</div>`}</div>`;
 }
 function tailHtml(m, mode) {
   const tail = m.cards.filter(c => ['prayer','sensitive','mine'].includes(c.t)); if (!tail.length || mode !== 'pick' && flOn()) return '';
@@ -3373,14 +3377,28 @@ const LY = m => m.ly || (m.ly = {v:'stack', o:'reg', s:'prog', my:[], last:'', g
 function bdReg(m) { const h = m.fr || (m.fr = []), has = new Set(items(m).map(c => c.f)); items(m).forEach(c => { h.includes(c.f) || h.push(c.f); }); return h.filter(f => has.has(f)); }
 // 치워 둔 분야(y.ps, y.pk[분야] 'd' 완료 · 없으면 대기)와 안건을 모두 치운 분야는 판에서 빠진다. bdAll 은 그것까지 모두
 const bdPs = m => { const p = LY(m).ps || (LY(m).ps = []); return p.length ? bdAll(m).filter(f => p.includes(f)) : []; }, bdOrder = m => { const p = LY(m).ps || []; return bdAll(m).filter(f => !p.includes(f) && !dnAll(m, f)); };
-const bdPop = (m, f) => { const y = LY(m); y.ps = (y.ps || []).filter(x => x !== f); if (y.pk) delete y.pk[f]; }, bdShut = (m, f) => !!(LY(m).fd && LY(m).fd[f]) || !items(m).some(c => c.f === f && !isDn(m, c));
+const bdPop = (m, f) => { const y = LY(m); y.ps = (y.ps || []).filter(x => x !== f); if (y.pk) delete y.pk[f]; }, bdShut = (m, f) => aBd() ? afShut(m, f.slice(3)) : !!(LY(m).fd && LY(m).fd[f]) || !items(m).some(c => c.f === f && !isDn(m, c));
 function bdAll(m) { const r = bdReg(m), y = LY(m); if (y.o === 'abc') return r.slice().sort(bdCol.compare); if (y.o === 'my') { const k = y.my.filter(f => r.includes(f)); return k.concat(r.filter(f => !k.includes(f))); } return r; }
-const inBd = () => S.view === 'mine' && scr() === 'detail' && !S.pick && modeOf(meeting()) === 'before', canv = () => inBd() && LY(meeting()).v !== 'stack';
+const inBd = () => S.view === 'mine' && scr() === 'detail' && !S.pick && modeOf(meeting()) === 'before', canv = () => (inBd() || aBd()) && BL(meeting()).v !== 'stack';
+/* 회의 후(1231-9): 색 묶음도 그리드 · 프리로 놓는다. 자리 셈 · 끌기 · 크기 바꾸기는 회의 전과 같은 것을 쓰고, 어느 판의 자리인지만 다르다.
+   BL(m) 지금 화면의 배치 {v, last, g, w, n} — 회의 전은 m.ly 자신, 회의 후는 m.ly.a. bdFs(m) 지금 판에 놓인 카드 이름(회의 전 분야, 회의 후 'co-색') */
+const aBd = () => S.view === 'mine' && scr() === 'detail' && !S.pick && modeOf(meeting()) === 'after', LA0 = () => ({v:'stack', last:'', g:{}, w:{}, n:0}), LA = m => LY(m).a || (LY(m).a = LA0()), BL = m => aBd() ? LA(m) : LY(m);
+// 거르는 중에도 자리는 모든 묶음으로 셈한다
+const afAll = m => { const k = [S.cf, S.wh, S.scope]; S.cf = S.wh = ''; S.scope = 'all'; try { return afSecs(m); } finally { [S.cf, S.wh, S.scope] = k; } }, bdFs = m => aBd() ? afAll(m).map(x => 'co-' + x[0]) : bdOrder(m);
 /* ----- 자리 셈: 그리드 ----- 칸 수는 화면 너비에 따라 셋(넓음 12 · 가운데 8 · 폰 4). 자리는 너비마다 따로 기억한다 */
-const BN = {l:12, m:8, s:4}, BW = {l:3, m:3, s:2}, BRH = 36, BMH = 4, FMW = {l:220, m:200, s:156}, FMH = 118;
+const BN = {l:12, m:8, s:4}, BMN = 168, bdMin = (c, W) => c === 's' ? 2 : Math.max(2, Math.ceil(BMN / (W / BN[c]) - .01)), BRH = 36, BMH = 4, FMW = {l:150, m:150, s:150}, FMH = 118;
 const bdCls = W => W >= 860 ? 'l' : W >= 460 ? 'm' : 's', bdEl = f => [...main.querySelectorAll('#bd > .fld')].find(e => e.dataset.f === f), bdW = () => { const b = $('bd'); return (b && b.clientWidth) || Math.max(300, main.clientWidth - {one:12, two:20, three:28}[layOf()]); };
-// 담긴 글의 양으로 처음 높이를 어림한다
-const bdRows = (m, f) => { const n = bdTree(m, f).reduce((a, c) => a + 2.3 + Math.min(4, P(c, 'text').length + P(c, 'note').length - 1) * .8, 1.6); return Math.max(5, Math.min(13, Math.round(n))); };
+/* ----- 글의 가로 폭 ----- (HB 12/31 "각 카드별로 텍스트가 이미 있는 가로 폭을 파악해서, 얼마든지 여러 멀티 단 구조도 스마트하게")
+   카드마다 담긴 줄의 너비를 재서 필요한 만큼만 칸을 준다: 짧은 글은 좁게, 긴 글은 넓게(긴 줄은 줄바꿈되므로 320px 까지만 바란다). BTP 는 글 밖의 여백 */
+const BTP = 66, bdTw = (() => { const M = new Map(); let x = null; return t => { t = t.trim(); if (!t) return 0; let w = M.get(t); if (w === undefined) { if (!x) { x = document.createElement('canvas').getContext('2d'); if (x) x.font = '600 16px ' + (getComputedStyle(document.body).fontFamily || 'sans-serif'); } w = x ? x.measureText(t.slice(0, 200)).width : t.length * 15; if (M.size > 4000) M.clear(); M.set(t, w); } return w; }; })();
+function bdTx(m, f) {   // {n 안건 수, l 줄마다 너비}
+  if (aBd()) { const x = afAll(m).find(q => 'co-' + q[0] === f), l = [], h = new Set(); if (x) x[2].forEach(r => { if (!h.has(r.c.id)) { h.add(r.c.id); l.push(bdTw(r.c.f + ' ' + firstLine(r.c.text))); } if (!r.ti) l.push(bdTw((r.c[r.f] || '').slice(r.l.s, r.l.e))); }); return {n:h.size, l}; }
+  const T = bdTree(m, f), l = T.flatMap(c => { const d = Math.min(4, bdPath(m, c).length) * 18; return (c.text + (c.note ? '\n' + c.note : '')).split('\n').slice(0, 7).map(q => bdTw(pl(q).x) + d); }); return {n:T.length, l};
+}
+const bdFull = t => Math.max(0, ...t.l) + BTP, bdNeed = (t, c, W) => Math.max(BMN, Math.min(bdFull(t), 320, W / (c === 'l' ? 3 : 2))), bdNu = (t, c, W) => Math.max(bdMin(c, W), Math.min(BN[c], Math.ceil(bdNeed(t, c, W) / (W / BN[c]) - .01)));
+// 그 너비에서 글이 차지할 높이(칸 수)
+const bdHt = (t, w) => Math.max(5, Math.min(13, Math.round((58 + t.n * 40 + t.l.reduce((a, x) => a + Math.min(4, Math.max(1, Math.ceil(x / Math.max(90, w - BTP)))) * 27, 0)) / BRH)));
+const bdRows = (m, f, w) => bdHt(bdTx(m, f), w || 320);
 /* 위로 붙여 쌓는다. act(손에 쥔 것)는 놓으려는 자리를 먼저 차지하고, 겹치는 것은 밑으로 비킨다. dn 이면 아래로 내리는 중이라 지나온 것이 위로 올라온다 */
 function gPack(L, fs, act, dn) {
   const a = fs.map(f => Object.assign({f}, L[f])), key = i => i.f === act ? (dn ? i.y + i.h : i.y) : i.y + i.h / 2, out = {}, put = [];
@@ -3388,23 +3406,31 @@ function gPack(L, fs, act, dn) {
   for (const i of a) { let y = 0; for (const p of put) if (p.x < i.x + i.w && i.x < p.x + p.w) y = Math.max(y, p.y + p.h); const o = {x:i.x, y, w:i.w, h:i.h}; if (i.o) o.o = i.o; put.push(o); out[i.f] = o; }
   return out;
 }
-function gAuto(m, c, fs, lead) {
-  const N = BN[c], L = {}; if (lead && fs.length > 1) {   // 세로에서 옆으로 꺼낸 분야(lead): 두 줄로 나누되, 손이 있는 높이(lead.row)에 그 분야의 자리가 오게
-    const w = N / 2, b = lead.side > 0 ? 1 : 0, H = [0, 0], put = (f, i) => { const h = bdRows(m, f); L[f] = {x:i * w, y:H[i], w, h}; H[i] += h; }; let on = false;
-    fs.forEach(f => { if (f === lead.f) return; if (!on && H[b] + bdRows(m, f) / 2 > (lead.row || 0)) { put(lead.f, b); on = true; } put(f, H[b] < H[1 - b] ? b : 1 - b); }); if (!on) put(lead.f, b); return gPack(L, fs, lead.f);
+// 처음 놓기: 단의 수는 글의 폭이 정한다. 단마다 가장 넓은 카드가 들어갈 만큼 주고, 남는 칸은 글이 긴 단에 보탠다. lead 는 세로에서 옆으로 꺼낸 분야(손이 있는 단 · 높이에 둔다)
+function gAuto(m, c, fs, lead, W = bdW()) {
+  const N = BN[c], u = W / N, L = {}, T = new Map(fs.map(f => [f, bdTx(m, f)])), nu = f => bdNu(T.get(f), c, W); if (!fs.length) return L; const ld = lead && fs.length > 1 && fs.includes(lead.f) ? lead : null;
+  const lay = ws => {   // 단 너비 ws 로 나눠 담는다: 차례대로 가장 짧은 단에
+    const n = ws.length, H = Array(n).fill(0), C = ws.map(() => []), at = ld && Math.max(0, Math.min(n - 1, Math.max(ld.side > 0 ? 1 : 0, ld.px === undefined ? ld.side > 0 ? n - 1 : 0 : Math.floor(ld.px / W * n)))), h = (f, i) => bdHt(T.get(f), ws[i] * u), put = (f, i) => { C[i].push(f); H[i] += h(f, i); }; let on = !ld;
+    fs.forEach(f => { if (ld && f === ld.f) return; if (!on && H[at] + h(ld.f, at) / 2 > (ld.row || 0)) { put(ld.f, at); on = true; } put(f, H.indexOf(Math.min(...H))); }); if (!on) put(ld.f, at); return C;
+  };
+  for (let n = Math.min(fs.length, Math.floor(N / bdMin(c, W))); n > 0; n--) {
+    const C = lay(Array(n).fill(N / n)), ws = C.map(l => Math.max(bdMin(c, W), ...l.map(nu))), full = C.map(l => Math.min(900, Math.max(BMN, ...l.map(f => bdFull(T.get(f)))))); let r = N - ws.reduce((a, b) => a + b, 0); if (n === 1) { ws[0] = N; r = 0; } if (r < 0) continue;
+    for (; r > 0; r--) { let b = 0; ws.forEach((w, i) => { if (full[i] / w > full[b] / ws[b] + 1e-6) b = i; }); ws[b]++; }
+    let x = 0; C.forEach((l, i) => { let y = 0; l.forEach(f => { const h = bdHt(T.get(f), ws[i] * u); L[f] = {x, y, w:ws[i], h}; y += h; }); x += ws[i]; }); return gPack(L, fs, ld ? ld.f : undefined);
   }
-  const n = c === 'l' && fs.length > 2 ? 3 : Math.min(2, fs.length) || 1, w = N / n, H = Array(n).fill(0); fs.forEach(f => { const i = H.indexOf(Math.min(...H)), h = bdRows(m, f); L[f] = {x:i * w, y:H[i], w, h}; H[i] += h; }); return gPack(L, fs);
 }
 // 접은 분야는 이름과 안건 제목 한 줄만 남는다. 펼 때를 위해 접기 전 높이를 o 에 둔다
 const bdLow = (m, fs, L, h) => fs.forEach(f => { const r = L[f]; if (!r) return; if (bdShut(m, f)) { if (!r.o) { r.o = r.h; r.h = h; } } else if (r.o) { r.h = r.o; delete r.o; } });
 // 이 너비의 자리. 없으면 만들고, 새로 생긴 분야는 맨 아래에 둔다
 function gOf(m, W, lead) {
-  const c = bdCls(W), y = LY(m), fs = bdOrder(m), N = BN[c]; let L = y.g[c];
-  if (!L) { const q = y.w[c]; L = q && fs.some(f => q.it[f]) ? gFrom(m, W, q, fs) : gAuto(m, c, fs, lead); }
-  fs.forEach(f => { if (!L[f]) { const w = N / 2, B = x => Math.max(0, ...fs.filter(g => L[g] && L[g].x < x + w && x < L[g].x + L[g].w).map(g => L[g].y + L[g].h)), x = B(0) <= B(w) ? 0 : w; L[f] = {x, y:B(x), w, h:bdRows(m, f)}; } });
+  const c = bdCls(W), y = BL(m), fs = bdFs(m), N = BN[c]; let L = y.g[c];
+  if (!L) { const q = y.w[c]; L = q && fs.some(f => q.it[f]) ? gFrom(m, W, q, fs) : gAuto(m, c, fs, lead, W); }
+  fs.forEach(f => { if (L[f]) return;   // 새로 생긴 카드: 지금 단 가운데 가장 짧은 곳 밑에, 그 단의 너비로
+    const t = bdTx(m, f), q = fs.filter(g => L[g]), B = (x, w) => Math.max(0, ...q.filter(g => L[g].x < x + w && x < L[g].x + L[g].w).map(g => L[g].y + L[g].h)), S0 = q.length ? q.map(g => [L[g].x, L[g].w]) : [[0, bdNu(t, c, W)]]; let b = null; S0.forEach(([x, w]) => { const y = B(x, w); if (!b || y < b.y || y === b.y && x < b.x) b = {x, y, w}; });
+    L[f] = {x:b.x, y:b.y, w:b.w, h:bdHt(t, b.w * W / N)}; });
   bdLow(m, fs, L, 2); return y.g[c] = Object.assign({}, L, gPack(L, fs));
 }
-function gFrom(m, W, q, fs) { const c = bdCls(W), N = BN[c], u = W / N, k = W / q.W, L = {}; fs.forEach(f => { const r = q.it[f]; if (!r) return; const w = Math.max(BW[c], Math.min(N, Math.round(r.w * k / u))); L[f] = {w, x:Math.max(0, Math.min(N - w, Math.round(r.x * k / u))), y:Math.max(0, Math.round(r.y / BRH)), h:Math.max(BMH, Math.round((r.o || r.h) / BRH))}; }); return L; }
+function gFrom(m, W, q, fs) { const c = bdCls(W), N = BN[c], u = W / N, k = W / q.W, L = {}; fs.forEach(f => { const r = q.it[f]; if (!r) return; const w = Math.max(bdMin(c, W), Math.min(N, Math.round(r.w * k / u))); L[f] = {w, x:Math.max(0, Math.min(N - w, Math.round(r.x * k / u))), y:Math.max(0, Math.round(r.y / BRH)), h:Math.max(BMH, Math.round((r.o || r.h) / BRH))}; }); return L; }
 /* 크기 바꾸기: 잡은 카드만 바뀌고 반대쪽 변은 제자리. 겹치는 이웃은 밑으로 비킨다. 위로 붙여 쌓는 배치라 위쪽 변은 바로 위 카드와 경계를 나눠 갖는다(빈칸이 생기지 않게) */
 function gSize(L0, fs, f, d, dw, dh, N, min, shut = () => false) {
   const L = smCp(L0, fs), a = L[f], A = L0[f];
@@ -3416,19 +3442,19 @@ function gSize(L0, fs, f, d, dw, dh, N, min, shut = () => false) {
 }
 /* ----- 자리 셈: 프리 ----- 픽셀 그대로. 너비가 달라지면 가로만 비율로 맞춘다. z 는 앞뒤 차례 */
 function wOfs(m, W, lead) {
-  const c = bdCls(W), y = LY(m), fs = bdOrder(m); let q = y.w[c];
-  if (!q) { const L = y.g[c] || gAuto(m, c, fs, lead), u = W / BN[c], g = bdGp(c); q = {W, it:{}}; fs.forEach((f, i) => { const r = L[f]; if (r) q.it[f] = {x:Math.round(r.x * u + g), y:r.y * BRH + g, w:Math.round(r.w * u - g * 2), h:(r.o || r.h) * BRH - g * 2, z:i + 1}; }); y.w[c] = q; }
+  const c = bdCls(W), y = BL(m), fs = bdFs(m); let q = y.w[c];
+  if (!q) { const L = y.g[c] || gAuto(m, c, fs, lead, W), u = W / BN[c], g = bdGp(c); q = {W, it:{}}; fs.forEach((f, i) => { const r = L[f]; if (r) q.it[f] = {x:Math.round(r.x * u + g), y:r.y * BRH + g, w:Math.round(r.w * u - g * 2), h:(r.o || r.h) * BRH - g * 2, z:i + 1}; }); y.w[c] = q; }
   if (Math.abs(q.W - W) > 1) { const k = W / q.W; for (const f in q.it) { q.it[f].x = Math.round(q.it[f].x * k); q.it[f].w = Math.round(q.it[f].w * k); } q.W = W; }
-  let n = 0; fs.forEach(f => { if (!q.it[f]) { const w = Math.min(W - 24, c === 's' ? 230 : 320), t = $('bd') ? Math.max(0, main.scrollTop - 60) : 0; q.it[f] = {x:Math.min(W - w, 22 + n * 28), y:t + 26 + n * 30, w, h:Math.min(420, bdRows(m, f) * BRH), z:fTop(q) + 1}; n++; } const r = q.it[f]; r.w = Math.min(W, Math.max(Math.min(FMW[c], W), r.w)); r.x = Math.max(0, Math.min(W - r.w, r.x)); r.y = Math.max(0, r.y); });
+  let n = 0; fs.forEach(f => { if (!q.it[f]) { const w = Math.min(W - 24, c === 's' ? 230 : 320), t = $('bd') ? Math.max(0, main.scrollTop - 60) : 0; q.it[f] = {x:Math.min(W - w, 22 + n * 28), y:t + 26 + n * 30, w, h:Math.min(420, bdRows(m, f, w) * BRH), z:fTop(q) + 1}; n++; } const r = q.it[f]; r.w = Math.min(W, Math.max(Math.min(FMW[c], W), r.w)); r.x = Math.max(0, Math.min(W - r.w, r.x)); r.y = Math.max(0, r.y); });
   bdLow(m, fs, q.it, 88); return q;
 }
 const fTop = q => Math.max(0, ...Object.values(q.it).map(r => r.z || 0));
 // 그리드도 프리처럼 카드 사이를 띄운다(HB 12/30 "자유 배치 모드 때처럼 유격이 그 정도로 있으면 돼"). 칸은 그대로 맞닿아 있고 그릴 때만 네 변을 들인다
 const bdGp = c => c === 's' ? 4 : 7;
-function bdRects(m, W, lead) { const o = {}; if (LY(m).v === 'grid') { const c = bdCls(W), L = gOf(m, W, lead), u = W / BN[c], g = bdGp(c); for (const f in L) { const r = L[f], x = Math.round(r.x * u); o[f] = {x:x + g, y:r.y * BRH + g, w:Math.round((r.x + r.w) * u) - x - g * 2, h:r.h * BRH - g * 2, z:1}; } } else Object.assign(o, wOfs(m, W, lead).it); return o; }
+function bdRects(m, W, lead) { const o = {}; if (BL(m).v === 'grid') { const c = bdCls(W), L = gOf(m, W, lead), u = W / BN[c], g = bdGp(c); for (const f in L) { const r = L[f], x = Math.round(r.x * u); o[f] = {x:x + g, y:r.y * BRH + g, w:Math.round((r.x + r.w) * u) - x - g * 2, h:r.h * BRH - g * 2, z:1}; } } else Object.assign(o, wOfs(m, W, lead).it); return o; }
 /* 거르는 동안에는 보이는 분야만 위 · 왼쪽부터 당겨 모은다(HB 12/30 20:37 "아예 안보이게 해"). 창 높이도 남은 글에 맞춰 줄인다.
    적어 둔 자리(y.g · y.w)는 읽기만 하므로 필터를 끄면 원래 배치 그대로다. 그동안 옮기기 · 크기 바꾸기는 받지 않는다 */
-const bdFl = m => flOn() || !!S.only[m.id];
+const bdFl = m => flOn() || (aBd() ? S.scope !== 'all' : !!S.only[m.id]);
 function bdFlt(m, W, els) {
   const R0 = bdRects(m, W), e0 = bdGp(bdCls(W)), g = e0 * 2, put = [], o = {}; els.filter(e => R0[e.dataset.f]).sort((a, b) => { const p = R0[a.dataset.f], q = R0[b.dataset.f]; return p.y - q.y || p.x - q.x; }).forEach((e, i) => {
     const r = R0[e.dataset.f], w = Math.min(r.w, W - g); e.style.width = w + 'px'; const p = e.querySelector(':scope > .pgb'), n = p ? [...p.children].reduce((a, k) => a + k.offsetHeight, 0) : 0, h = n ? Math.min(bdShut(m, e.dataset.f) ? 420 : r.h, Math.max(88, 44 + n + 50)) : r.h; let bx = null;
@@ -3458,7 +3484,7 @@ function bsTo(f, e, r, o = {}) {
 const EZS = (() => { try { if (!window.CSS || !CSS.supports('transition-timing-function', 'linear(0, 1)')) return EZ; } catch (_) { return EZ; } let x = 0, v = 0; const o = ['0']; for (let i = 1; i <= 40; i++) { for (let k = 0; k < 6; k++) { v += ((1 - x) * 210 - v * 23.5) * .0025; x += v * .0025; } o.push(x.toFixed(4)); } o[40] = '1'; return `linear(${o.join(',')})`; })();
 const anS = (e, kf, d = 600, o = {}) => an(e, kf, d, Object.assign({easing:EZS}, o));
 function bdPlace(o = {}) {
-  const B = $('bd'), m = meeting(); if (!B || !canv()) { BS.clear(); bsKey = ''; return; } const W = bdW(), v = LY(m).v, R = bdFl(m) && !o.lead ? bdFlt(m, W, [...B.querySelectorAll(':scope > .fld')]) : bdRects(m, W, o.lead), free = v === 'free', top = free ? fTop(LY(m).w[bdCls(W)]) : 0, key = m.id + S.view; let H = 0; if (key !== bsKey) { BS.clear(); bsKey = key; } if (o.seed) o.seed.forEach((r, f) => { const q = {x:r.left - o.at.left, y:r.top - o.at.top, w:r.width, h:Math.min(r.height, innerHeight)}; BS.set(f, Object.assign({f, v:{x:0, y:0, w:0, h:0}, t:Object.assign({}, q), r:0, s:0, k:'go'}, q)); });
+  const B = $('bd'), m = meeting(); if (!B || !canv()) { BS.clear(); bsKey = ''; return; } const W = bdW(), v = BL(m).v, R = bdFl(m) && !o.lead ? bdFlt(m, W, [...B.querySelectorAll(':scope > .fld')]) : bdRects(m, W, o.lead), free = v === 'free', top = free ? fTop(BL(m).w[bdCls(W)]) : 0, key = m.id + S.view + (aBd() ? 'a' : ''); let H = 0; if (key !== bsKey) { BS.clear(); bsKey = key; } if (o.seed) o.seed.forEach((r, f) => { const q = {x:r.left - o.at.left, y:r.top - o.at.top, w:r.width, h:Math.min(r.height, innerHeight)}; BS.set(f, Object.assign({f, v:{x:0, y:0, w:0, h:0}, t:Object.assign({}, q), r:0, s:0, k:'go'}, q)); });
   const h = o.held && R[o.held], els = [...B.querySelectorAll(':scope > .fld')], far = e => { const r = R[e.dataset.f]; return h && r ? Math.hypot(r.x + r.w / 2 - h.x - h.w / 2, r.y + r.h / 2 - h.y - h.h / 2) : 0; }, had = new Set(els.map(e => e.dataset.f)); for (const f of [...BS.keys()]) if (f !== '\u0000g' && !had.has(f)) BS.delete(f);
   // 손에서 가까운 창부터 차례로 비켜서 물결처럼 이어진다
   els.sort((a, b) => o.held ? far(a) - far(b) : 0).forEach((e, i) => { const f = e.dataset.f, r = R[f]; if (!r) return; H = Math.max(H, r.y + r.h); e.style.zIndex = r.z || 1; e.classList.toggle('nar', r.w < 256); e.classList.toggle('front', free && r.z === top); if (o.held === f && !o.drop) { const b = BS.get(f); if (b && b.e !== e) { b.e = e; b.tf = b.wf = b.hf = ''; bsDraw(b); } return; } bsTo(f, e, r, {now:o.now, k:o.k || 'go', wait:o.wave === 0 || o.drop && f === o.held ? 0 : Math.min(.11, i * (o.wave || .016))}); });
@@ -3517,13 +3543,13 @@ function bdTops(o) { const l = main.querySelectorAll('#bd > .fld > .pgb'); if (!
 // 분야 이름이 바뀌면 순서와 자리도 새 이름으로. 되돌리는 일을 돌려준다
 function bdRen(m, a, b) { const was = JSON.stringify([LY(m), m.fr || []]), y = LY(m), ren = l => { const h = l.includes(b); return h ? l.filter(f => f !== a) : l.map(f => f === a ? b : f); }, key = o => { if (o && o[a]) { if (!o[b]) o[b] = o[a]; delete o[a]; } }; y.my = ren(y.my); y.ps = ren(y.ps || []); key(y.fd); key(y.pk); m.fr = ren(m.fr || []); Object.values(y.g).forEach(key); Object.values(y.w).forEach(q => key(q.it)); if (BS.has(a) && !BS.has(b)) { const s = BS.get(a); s.f = b; BS.set(b, s); BS.delete(a); } lyCm(m); return () => { const [l, f] = JSON.parse(was); m.ly = l; m.fr = f; lyCm(m); }; }
 /* ----- 앞으로 꺼내기 ----- */
-function bdFront(f) { const m = meeting(); if (!m || LY(m).v !== 'free' || !canv() || bdFl(m)) return; const q = LY(m).w[bdCls(bdW())], r = q && q.it[f]; if (!r) return; const t = fTop(q); if (r.z !== t || Object.values(q.it).filter(o => o.z === t).length > 1) r.z = t + 1; main.querySelectorAll('#bd > .fld').forEach(e => { const o = q.it[e.dataset.f]; if (o) e.style.zIndex = o.z; e.classList.toggle('front', e.dataset.f === f); }); }
+function bdFront(f) { const m = meeting(); if (!m || BL(m).v !== 'free' || !canv() || bdFl(m)) return; const q = BL(m).w[bdCls(bdW())], r = q && q.it[f]; if (!r) return; const t = fTop(q); if (r.z !== t || Object.values(q.it).filter(o => o.z === t).length > 1) r.z = t + 1; main.querySelectorAll('#bd > .fld').forEach(e => { const o = q.it[e.dataset.f]; if (o) e.style.zIndex = o.z; e.classList.toggle('front', e.dataset.f === f); }); }
 document.addEventListener('pointerdown', e => { const s = e.target.closest && e.target.closest('#bd > .fld'); if (s) { S.lastF = s.dataset.f; bdFront(s.dataset.f); } }, {passive:true, capture:true});
 /* ----- 배치가 바뀌는 움직임: 분야 카드마다 있던 자리와 크기에서 새 자리로. 자유 배치 쪽은 스프링(bdPlace), 세로 쪽은 차례로 이어지는 같은 곡선 ----- */
-const bdBox = () => MO() ? new Map([...main.querySelectorAll('#bd > .fld')].map(e => [e.dataset.f, e.getBoundingClientRect()])) : null;
+const bdBox = () => MO() ? new Map([...main.querySelectorAll('#bd > .fld,.afs > .co')].map(e => [e.dataset.f || e.dataset.stage, e.getBoundingClientRect()])) : null;
 function bdFlip(was, skip) {
-  if (!was || canv()) return; const H = innerHeight; let i = 0; main.querySelectorAll('#bd > .fld').forEach(e => {
-    if (e.dataset.f === skip) return; const o = was.get(e.dataset.f), r = e.getBoundingClientRect(); if (!o || !r.width || (r.top > H + 200 && o.top > H + 200)) return; const dx = o.left - r.left, dy = Math.max(-H, Math.min(H, o.top - r.top)); if (Math.abs(dx) + Math.abs(dy) + Math.abs(o.width - r.width) < 2) return;
+  if (!was || canv()) return; const H = innerHeight; let i = 0; main.querySelectorAll('#bd > .fld,.afs > .co').forEach(e => {
+    const f = e.dataset.f || e.dataset.stage; if (f === skip) return; const o = was.get(f), r = e.getBoundingClientRect(); if (!o || !r.width || (r.top > H + 200 && o.top > H + 200)) return; const dx = o.left - r.left, dy = Math.max(-H, Math.min(H, o.top - r.top)); if (Math.abs(dx) + Math.abs(dy) + Math.abs(o.width - r.width) < 2) return;
     anS(e, [{transform:`translate(${dx}px,${dy}px)`, width:o.width + 'px'}, {transform:'none', width:r.width + 'px'}], 640, {delay:Math.min(140, i++ * 24), fill:'backwards'});
   });
 }
@@ -3542,26 +3568,46 @@ function bdAuto() {
   const G = d.k === 'c' && canv() && d.G && d.G.querySelector('.pgb'); if (G) { const r = G.getBoundingClientRect(), n = d.x > r.left && d.x < r.right && d.y > r.top - 10 && d.y < r.bottom + 10 ? v(d.y, r.top, r.bottom) : 0, o = G.scrollTop; if (n) { G.scrollTop += c(n); if (G.scrollTop !== o) { bdMove(d.x, d.y); return; } } }
   const n = v(d.y, T, d.k === 'c' ? d.tray.getBoundingClientRect().top : M.bottom), o = main.scrollTop; if (!n) return; main.scrollTop += c(n); if (main.scrollTop !== o) bdMove(d.x, d.y);
 }
-function bdEnd(cancel) { const d = dg; if (!d) return; dg = null; if (!cancel && d.zh === 'x') { cancel = true; znClose(d, 'x'); toast('이동을 취소했어요'); } clearInterval(d.auto); app.classList.remove('dragging'); geEnd = Date.now(); if (d.k === 'r') crEnd(d, cancel); else if (d.k === 'f') fdEnd(d, cancel); else cdEnd(d, cancel); }
+function bdEnd(cancel) { const d = dg; if (!d) return; dg = null; if (!cancel && d.zh === 'x') { cancel = true; znClose(d, 'x'); toast('이동을 취소했어요'); } clearInterval(d.auto); ghOff(d); app.classList.remove('dragging'); geEnd = Date.now(); if (d.k === 'r') crEnd(d, cancel); else if (d.k === 'f') fdEnd(d, cancel); else cdEnd(d, cancel); }
 /* ----- 놓는 자리로 배치를 고른다 ----- (HB 12/30 21:56 "내가 딱 마춰서 놓는지, 자유로운 자리에 놓는지 … 판단해줄 수 있을까?")
    그리드에서 끄는 동안 카드의 왼쪽 위가 다른 카드나 칸의 가장자리에 가까우면(fdT) 놓일 칸이 보이고, 그때 놓으면 그리드. 칸이 안 보일 때 놓으면 프리로 바뀌고 다른 카드는 보이던 자리를 지킨다.
    들어갈 때보다 나올 때 거리가 1.6배 멀어 경계에서 깜빡이지 않는다. 프리에서는 맞춘 그 카드만 가지런해지고 배치는 프리로 남는다 */
 const fdT = W => Math.round(Math.max(28, Math.min(46, W * .055)));
-function gSnap(d, X, Y) {   // 그리드: 놓일 칸 {gx, gy} 또는 null
-  const N = BN[d.c], u = d.W / N, g = bdGp(d.c), a = d.L0[d.f], T = fdT(d.W) * (d.sn ? 1.6 : 1); if (d.home) { if (Math.hypot(X - d.home.X, Y - d.home.Y) <= fdT(d.W) * 1.6) return {gx:a.x, gy:a.y}; d.home = null; }
-  const O = d.fs.filter(f => f !== d.f).map(f => d.L0[f]), near = (l, v, k) => l.filter(q => q >= 0).map(q => [q, Math.abs(q * k + g - v)]).filter(q => q[1] <= T).sort((p, q) => p[1] - q[1]).map(q => q[0]);
-  const xs = near([...new Set([a.x, 0, N - a.w, ...O.flatMap(o => [o.x, o.x + o.w, o.x - a.w, o.x + o.w - a.w])])].filter(x => x + a.w <= N), X, u), ys = near([...new Set([a.y, 0, ...O.flatMap(o => [o.y, o.y + o.h])])], Y, BRH);
+function gSnap(d, X, Y, hx, hy) {   // 그리드: 놓일 칸 {gx, gy, L 그때의 배치} 또는 null
+  const N = BN[d.c], u = d.W / N, g = bdGp(d.c), a = d.L0[d.f], mn = Math.min(a.w, bdMin(d.c, d.W)), T = fdT(d.W) * (d.sn ? 1.6 : 1), to = (gx, gy, w) => ({gx, gy, gw:w, L:Object.assign({}, d.L0, {[d.f]:Object.assign({}, a, {x:gx, y:gy, w})})}); if (d.home) { if (Math.hypot(X - d.home.X, Y - d.home.Y) <= fdT(d.W) * 1.6) return to(a.x, a.y, a.w); d.home = null; }
+  const O = d.fs.filter(f => f !== d.f).map(f => d.L0[f]), near = (l, v, k) => l.filter(q => q >= 0).map(q => [q, Math.abs(q * k + g - v)]).filter(q => q[1] <= T).sort((p, q) => p[1] - q[1]).map(q => q[0]), ins = gIns(d, X, Y, hx, hy, T); if (ins) return ins;
+  // 다른 단에 놓으면 그 단의 너비를 따른다. 줄이 딱 맞는 너비면 쥔 카드의 너비 그대로
+  const ends = new Set([N, ...O.flatMap(o => [o.x, o.x + o.w])]), fit = (gx, gy) => { if (gx === a.x || ends.has(gx + a.w)) return a.w; const q = O.filter(o => o.x === gx), t = q.filter(o => o.y === gy || o.y + o.h === gy), w = Math.min(...(t.length ? t : q).map(o => o.w)); return !isFinite(w) ? a.w : w < a.w || w - a.w < mn ? w : a.w; };
+  const xs = near([...new Set([a.x, 0, N - a.w, ...O.flatMap(o => [o.x, o.x + o.w, o.x - a.w, o.x + o.w - a.w])])].filter(x => x + mn <= N), X, u), ys = near([...new Set([a.y, 0, ...O.flatMap(o => [o.y, o.y + o.h])])], Y, BRH);
   // 위로 붙여 쌓은 뒤의 자리가 놓은 자리와 많이 다르면(허공) 맞춘 것이 아니다. 제 빈자리가 메워지며 올라가는 만큼은 괜찮다
-  for (const gy of ys) for (const gx of xs) { const p = gPack(Object.assign({}, d.L0, {[d.f]:Object.assign({}, a, {x:gx, y:gy})}), d.fs, d.f)[d.f], up = (gy - p.y) * BRH; if (up <= T || gy > a.y && gx < a.x + a.w && a.x < gx + a.w && up <= a.h * BRH + T) return {gx, gy}; } return null;
+  for (const gy of ys) for (const gx of xs) { const w = fit(gx, gy); if (gx + w > N) continue; const s = to(gx, gy, w), p = gPack(s.L, d.fs, d.f)[d.f], up = (gy - p.y) * BRH; if (up <= T || gy > a.y && gx < a.x + a.w && a.x < gx + w && up <= a.h * BRH + T) return s; }
+  // 옆이 비어 있는데 쥔 카드보다 좁으면 그 빈 폭에 맞춘다
+  const r = hy / BRH, row = O.filter(o => o.y <= r && r < o.y + o.h), l = Math.max(0, ...row.filter(o => (o.x + o.w) * u <= hx).map(o => o.x + o.w)), e = Math.min(N, ...row.filter(o => o.x * u >= hx).map(o => o.x)); if (row.length && e - l >= mn && e - l < a.w && !row.some(o => o.x * u < hx && hx < (o.x + o.w) * u)) { const y = Math.max(0, ...O.filter(o => o.x < e && l < o.x + o.w && o.y + o.h <= r).map(o => o.y + o.h)); if ((r - y) * BRH < a.h * BRH + T) return to(l, y, e - l); } return null;
+}
+/* 단과 단 사이(또는 양쪽 끝)에 끼우기: 손이 카드의 옆 변에 오면 그 사이가 벌어지며 단이 하나 는다. 자리는 글보다 넓게 쓰는 카드부터 조금씩 내준다.
+   맨 윗줄 카드의 옆이면 그 줄이 지나는 데까지 한 단이 새로 생기고, 아래쪽 카드의 옆이면 그 카드들만 폭을 나눈다. 더 줄일 수 없으면(글이 읽히는 너비 bdMin) 끼우지 않는다 */
+function gIns(d, X, Y, hx, hy, T) {
+  const N = BN[d.c], u = d.W / N, r = hy / BRH, mn = bdMin(d.c, d.W), a = d.L0[d.f], O = d.fs.filter(f => f !== d.f).map(f => Object.assign({f}, d.L0[f])), inR = o => o.y <= r && r < o.y + o.h, was = d.sn && d.sn.P; if (hy < 0 || d.fs.length < 2) return null;
+  const P = [...new Set([0, N, ...O.flatMap(o => [o.x, o.x + o.w])])].map(p => [p, p === 0 && hx < 0 || p === N && hx > d.W ? 0 : Math.abs(hx - p * u)]).filter(q => q[1] <= (q[0] === was ? 36 : 22)).sort((p, q) => p[1] - q[1]).map(q => q[0])[0]; if (P === undefined) return null;
+  const lo = O.find(o => o.x + o.w === P && inR(o)), hi = O.find(o => o.x === P && inR(o)), by = [lo, hi].filter(Boolean); if (!by.length) return null; if (P !== was && Math.abs(X - P * u) < T && by.some(o => Math.abs(Y - o.y * BRH) < 24 || Math.abs(Y - (o.y + o.h) * BRH) < 24)) return null;   // 카드 위아래에 놓으려는 것
+  const cut = O.filter(o => o.x < P && P < o.x + o.w), y0 = Math.max(0, ...cut.filter(o => o.y < r).map(o => o.y + o.h)), y1 = Math.min(1e9, ...cut.filter(o => o.y > r).map(o => o.y)); let xa = 0, xb = N, R, gy = y0;
+  if (by.some(o => o.y === y0)) { const B = O.filter(o => o.y < y1 && y0 < o.y + o.h); for (let on = true; on;) { on = false; R = B.filter(o => o.x < xb && xa < o.x + o.w); for (const o of R) if (o.y < y0 || o.y + o.h > y1 || o.x < xa || o.x + o.w > xb) { if (o.x + o.w <= P) xa = Math.max(xa, o.x + o.w); else xb = Math.min(xb, o.x); on = true; break; } } }
+  else { R = by; xa = lo ? lo.x : P; xb = hi ? hi.x + hi.w : P; gy = Math.min(...by.map(o => o.y)); }
+  if (!R.length || !by.some(o => R.includes(o))) return null; const nu = f => d.nu.get(f), row = R.filter(inR), E = [...new Set([xa, xb, P, ...R.flatMap(o => [o.x, o.x + o.w])])].sort((p, q) => p - q);
+  for (let wn = Math.max(mn, Math.min(xb - xa, Math.round((xb - xa) * nu(d.f) / (row.reduce((n, o) => n + nu(o.f), 0) + nu(d.f))))); wn >= mn; wn--) {
+    const S0 = E.slice(1).map((e, i) => ({x:E[i], w:e - E[i], on:R.filter(o => o.x < e && E[i] < o.x + o.w)})), W = new Map(R.map(o => [o, o.w])); let k = wn;
+    for (; k > 0; k--) { let b = null, q = -1; for (const s of S0) { if (!s.w || s.on.some(o => W.get(o) <= mn)) continue; const v = s.on.length ? Math.min(...s.on.map(o => W.get(o) / nu(o.f))) : 1e9; if (v > q + 1e-6 || v > q - 1e-6 && s.w > b.w) { q = v; b = s; } } if (!b) break; b.w--; b.on.forEach(o => W.set(o, W.get(o) - 1)); } if (k) continue;
+    const L = Object.assign({}, d.L0), nx = new Map(); let x = xa; S0.forEach(s => { if (s.x === P) { nx.set(null, x); x += wn; } nx.set(s.x, x); x += s.w; }); if (P === xb) nx.set(null, x); R.forEach(o => { L[o.f] = Object.assign({}, d.L0[o.f], {x:nx.get(o.x), w:W.get(o)}); }); const gx = nx.get(null); L[d.f] = Object.assign({}, a, {x:gx, y:gy, w:wn}); return {gx, gy, gw:wn, P, L};
+  } return null;
 }
 function wSnap(d, X, Y) {   // 프리: 가지런해질 자리 {x, y} 또는 null. 다른 창을 덮는 자리는 맞춘 것으로 보지 않는다
-  const g = bdGp(d.c), G = g * 2, T = fdT(d.W) * (d.sn ? 1.6 : 1), {w, h} = d.r, it = LY(d.m).w[d.c].it, top = main.scrollTop - 200, end = main.scrollTop + main.clientHeight + 200, O = d.fs.filter(f => f !== d.f).map(f => it[f]).filter(o => o && o.y < end && o.y + o.h > top), near = (l, v) => l.map(q => [q, Math.abs(q - v)]).filter(q => q[1] <= T).sort((p, q) => p[1] - q[1]);
+  const g = bdGp(d.c), G = g * 2, T = fdT(d.W) * (d.sn ? 1.6 : 1), {w, h} = d.r, it = BL(d.m).w[d.c].it, top = main.scrollTop - 200, end = main.scrollTop + main.clientHeight + 200, O = d.fs.filter(f => f !== d.f).map(f => it[f]).filter(o => o && o.y < end && o.y + o.h > top), near = (l, v) => l.map(q => [q, Math.abs(q - v)]).filter(q => q[1] <= T).sort((p, q) => p[1] - q[1]);
   const xs = near([g, d.W - g - w, ...O.flatMap(o => [o.x, o.x + o.w + G, o.x - G - w, o.x + o.w - w])], X).filter(q => q[0] >= 0 && q[0] + w <= d.W), ys = near([g, ...O.flatMap(o => [o.y, o.y + o.h + G, o.y - G - h])], Y).filter(q => q[0] >= 0); let b = null;
   for (const [x, dx] of xs) for (const [y, dy] of ys) if ((!b || dx + dy < b.q) && !O.some(o => x < o.x + o.w && o.x < x + w && y < o.y + o.h && o.y < y + h)) b = {x, y, q:dx + dy}; return b;
 }
 // 칸에 맞지 않게 놓았다: 보이던 그대로 프리로. 그리드의 자리는 끌기 전 것으로 남겨 둔다
 function fdFree(d) {
-  const m = d.m, y = LY(m), c = d.c; y.g[c] = JSON.parse(JSON.stringify(d.L0)); const R = bdRects(m, d.W), q = {W:d.W, it:{}}; d.fs.forEach((f, i) => { const r = R[f], o = d.L0[f]; q.it[f] = {x:r.x, y:r.y, w:r.w, h:r.h, z:i + 1}; if (o.o) q.it[f].o = o.o * BRH - bdGp(c) * 2; }); const b = d.b.t, r = q.it[d.f]; r.x = Math.round(Math.max(0, Math.min(d.W - r.w, d.X))); r.y = Math.round(Math.max(0, d.Y)); r.z = d.fs.length + 1;
+  const m = d.m, y = BL(m), c = d.c; y.g[c] = JSON.parse(JSON.stringify(d.L0)); const R = bdRects(m, d.W), q = {W:d.W, it:{}}; d.fs.forEach((f, i) => { const r = R[f], o = d.L0[f]; q.it[f] = {x:r.x, y:r.y, w:r.w, h:r.h, z:i + 1}; if (o.o) q.it[f].o = o.o * BRH - bdGp(c) * 2; }); const b = d.b.t, r = q.it[d.f]; r.x = Math.round(Math.max(0, Math.min(d.W - r.w, d.X))); r.y = Math.round(Math.max(0, d.Y)); r.z = d.fs.length + 1;
   y.w[c] = q; y.v = y.last = 'free'; y.n = (y.n || 0) + 1; lyCm(m); b.x = r.x; b.y = r.y; S.still = true; render(); S.still = false;
 }
 /* 분야 카드 */
@@ -3570,11 +3616,20 @@ function fdStart(m, f, x, y) {
   const e = bdEl(f); if (!e) return; const r = e.getBoundingClientRect(), d = dg = {bd:1, k:'f', m, f, e, x0:x, y0:y, ox:x - r.left, oy:Math.min(44, y - r.top), old:bdKeep(m), st:main.scrollTop, flt:bdFl(m)}; e.style.transformOrigin = d.ox + 'px ' + d.oy + 'px'; if (canv()) { fdLift(d); return; }
   // 세로 정렬: 분야 카드들이 이름과 첫 줄만 남기고 오므라들어 차례가 한눈에 들어온다. 쥔 것은 손 밑에 그대로
   const was = bdBox(); main.classList.add('sorting'); main.scrollTop += e.getBoundingClientRect().top - (y - d.oy); d.sort = true; e.classList.add('mv'); if (was) main.querySelectorAll('#bd > .fld').forEach(n => { if (n === e) return; const o = was.get(n.dataset.f), q = n.getBoundingClientRect(), t = o.top - q.top; if (Math.abs(t) > 1 && Math.abs(t) < innerHeight) anS(n, [{transform:`translateY(${t}px)`}, {transform:'none'}], 520); });
-  d.ord0 = [...main.querySelectorAll('#bd > .fld')].map(n => n.dataset.f); d.hint = document.createElement('div'); d.hint.className = 'pghint glass bdh'; d.hint.innerHTML = `${I('free', 's')}<span>옆에서 잠깐 멈추면 <b>자유 배치</b></span>`; d.hint.style.opacity = 0; $('pane').append(d.hint);
+  d.ord0 = [...main.querySelectorAll('#bd > .fld')].map(n => n.dataset.f); d.hint = document.createElement('div'); d.hint.className = 'pghint glass bdh'; d.hint.innerHTML = `${I('free', 's')}<span>옆에서 잠깐 멈추면 <b>자유 배치</b></span>`; d.hint.style.opacity = 0; $('pane').append(d.hint); ghOn(d);
 }
+/* 손에 쥔 카드의 사본: 본문 칸은 넘친 것을 잘라 내므로, 쥔 카드는 모든 열 위에 뜬 사본이 보여 준다. 원래 카드는 그 자리에서 셈만 하고(투명) 사본이 매 순간 그 모습을 따라간다. 드롭존은 사본보다 위에 있어 글이 가리지 않는다 */
+function ghOn(d) {
+  ghOff(d); const B = $('bd'), e = d.e; if (!B || !e) return; const M = main.cloneNode(false), b = B.cloneNode(false), c = e.cloneNode(true), v = [...c.querySelectorAll('.pgb')]; dead(c); M.removeAttribute('id'); M.classList.add('gho', 'hold'); M.setAttribute('aria-hidden', 'true'); b.append(c); M.append(b); shell.append(M); e.querySelectorAll('.pgb').forEach((p, i) => { if (v[i]) v[i].scrollTop = p.scrollTop; }); e.classList.add('ghd');
+  const g = d.gh = {M, b, c, e}; ghSync(d); const go = () => { if (d.gh !== g) return; ghSync(d); requestAnimationFrame(go); }; requestAnimationFrame(go);
+}
+function ghSync(d) {
+  const g = d.gh, B = $('bd'); if (!g || !B) return; const r = B.getBoundingClientRect(), A = shell.getBoundingClientRect(), s = g.c.style, t = g.e.style; g.b.style.transform = `translate(${r.left - A.left}px,${r.top - A.top}px)`; g.b.style.width = r.width + 'px'; if (d.sort) { s.position = 'absolute'; s.left = g.e.offsetLeft + 'px'; s.top = g.e.offsetTop + 'px'; s.width = g.e.offsetWidth + 'px'; s.margin = 0; } else { s.width = t.width; s.height = t.height; } s.transform = t.transform; s.transformOrigin = t.transformOrigin; g.c.classList.toggle('toz', g.e.classList.contains('toz')); g.c.classList.toggle('nar', g.e.classList.contains('nar'));
+}
+function ghOff(d) { const g = d.gh; if (!g) return; d.gh = null; g.M.remove(); g.e.classList.remove('ghd'); }
 function fdLift(d) {   // 창 하나를 손에 쥔다
-  const W = d.W = bdW(), c = d.c = bdCls(W), y = LY(d.m); d.free = y.v === 'free'; d.fs = bdOrder(d.m); d.e.classList.add('mv'); const b = d.b = BS.get(d.f); b.held = true; b.wait = 0; b.k = 'hold'; if (d.flt) { d.e.style.zIndex = 9; bsRun(); return; }
-  if (d.free) { bdFront(d.f); d.r = y.w[c].it[d.f]; b.t.w = d.r.w; b.t.h = d.r.h; } else { const r = bdRects(d.m, W)[d.f]; d.L0 = JSON.parse(JSON.stringify(y.g[c])); b.t.w = r.w; b.t.h = r.h; bdPlace({held:d.f}); d.sn = {gx:d.L0[d.f].x, gy:d.L0[d.f].y}; $('bd').querySelector('.gph').classList.add('on'); } bsRun();
+  const W = d.W = bdW(), c = d.c = bdCls(W), y = BL(d.m); d.free = y.v === 'free'; d.fs = bdFs(d.m); d.e.classList.add('mv'); const b = d.b = BS.get(d.f); b.held = true; b.wait = 0; b.k = 'hold'; if (d.flt) { d.e.style.zIndex = 9; bsRun(); ghOn(d); return; }
+  if (d.free) { bdFront(d.f); d.r = y.w[c].it[d.f]; b.t.w = d.r.w; b.t.h = d.r.h; } else { const r = bdRects(d.m, W)[d.f]; d.L0 = JSON.parse(JSON.stringify(y.g[c])); d.w0 = b.t.w = r.w; b.t.h = r.h; d.nu = new Map(d.fs.map(f => [f, bdNu(bdTx(d.m, f), c, W)])); bdPlace({held:d.f}); d.sn = {gx:d.L0[d.f].x, gy:d.L0[d.f].y, gw:d.L0[d.f].w, L:d.L0}; $('bd').querySelector('.gph').classList.add('on'); } bsRun(); ghOn(d);
 }
 function fdMove(d, x, y) {
   if (d.sort) {
@@ -3583,34 +3638,34 @@ function fdMove(d, x, y) {
     if (ok(p) && Y < p.offsetTop + p.offsetHeight / 2) at = p; else if (ok(n) && Y + e.offsetHeight > n.offsetTop + n.offsetHeight / 2) at = n; if (!at) return;
     const o = at.getBoundingClientRect().top; at === p ? p.before(e) : n.after(e); const t = o - at.getBoundingClientRect().top; if (MO() && Math.abs(t) > 1) anS(at, [{transform:`translateY(${t}px)`}, {transform:'none'}], 520); d.ty = y - d.oy - (pr.getBoundingClientRect().top + e.offsetTop); tf(); return;
   }
-  const B = $('bd').getBoundingClientRect(), X = d.X = x - B.left - d.ox, Y = d.Y = Math.max(0, y - B.top - d.oy), z = znHit(d, x, y), g = $('bd').querySelector('.gph'), s0 = d.sn; d.b.z = z ? -.62 : 0; d.e.classList.toggle('toz', !!z);
-  const s = z === 'x' && !d.free && !d.flt && !d.out ? {gx:d.L0[d.f].x, gy:d.L0[d.f].y} : z || d.flt ? null : d.free ? wSnap(d, X, Y) : gSnap(d, X, Y); if (!d.flt) d.sn = s; if (!!s && !s0 && !z && navigator.vibrate) try { navigator.vibrate(5); } catch (_) {}
-  // 맞을 때는 손에 쥔 카드가 그 칸 쪽으로 살짝 끌린다
-  const bot = Y + d.b.t.h + 120, u = d.W / BN[d.c], e0 = bdGp(d.c), sx = s && (d.free ? s.x : s.gx * u + e0), sy = s && (d.free ? s.y : s.gy * BRH + e0), pull = s && !d.home && !z ? .45 : 0; d.b.t.x = Math.max(-30, Math.min(d.W - d.b.t.w + 30, X + (pull ? (sx - X) * pull : 0))); d.b.t.y = Y + (pull ? (sy - Y) * pull : 0); if (!MO()) { bsPut(d.b); bsDraw(d.b); } bsRun(); if (bot > $('bd').offsetHeight) $('bd').style.height = bot + 'px'; if (g) g.classList.toggle('on', !!s); if (d.flt) return;
+  const B = $('bd').getBoundingClientRect(), hx = x - B.left, hy = y - B.top, X = d.X = hx - d.ox, Y0 = hy - d.oy, Y = d.Y = Math.max(0, Y0), z = znHit(d, x, y), g = $('bd').querySelector('.gph'), s0 = d.sn; d.b.z = z ? -.62 : 0; d.e.classList.toggle('toz', !!z);
+  const s = z === 'x' && !d.free && !d.flt && !d.out ? {gx:d.L0[d.f].x, gy:d.L0[d.f].y, gw:d.L0[d.f].w, L:d.L0} : z || d.flt ? null : d.free ? wSnap(d, X, Y) : gSnap(d, X, Y, hx, hy); if (!d.flt) d.sn = s; if (!!s && !s0 && !z && navigator.vibrate) try { navigator.vibrate(5); } catch (_) {}
+  // 맞을 때는 손에 쥔 카드가 그 칸 쪽으로 살짝 끌린다. 끄는 동안에는 어디에도 막히지 않는다(HB 12/31 "어디 막히지 말고 손 끄는대로 가게"). 판 안으로 들이는 것은 놓을 때
+  const bot = Y + d.b.t.h + 120, u = d.W / BN[d.c], e0 = bdGp(d.c), sx = s && (d.free ? s.x : s.gx * u + e0), sy = s && (d.free ? s.y : s.gy * BRH + e0), pull = s && !d.home && !z ? .45 : 0; if (!d.free && !d.flt) d.b.t.w = s ? Math.round(s.gw * u) - e0 * 2 : d.w0; const X1 = hx - Math.min(d.ox, d.b.t.w - 24); d.b.t.x = X1 + (pull && !(s.P >= 0) ? (sx - X1) * pull : 0); d.b.t.y = Y0 + (pull && !(s.P >= 0) ? (sy - Y0) * pull : 0); if (!MO()) { bsPut(d.b); bsDraw(d.b); } bsRun(); if (bot > $('bd').offsetHeight) $('bd').style.height = bot + 'px'; if (g) g.classList.toggle('on', !!s); if (d.flt) return;
   if (d.free) { if (s && g) bsTo('\u0000g', g, {x:s.x, y:s.y, w:d.r.w, h:d.r.h}, {k:'size', now:!s0}); return; }
-  const k = s ? s.gx + ',' + s.gy : ''; if (d.gk === k) return; d.gk = k;   // 맞지 않는 동안에는 다른 카드가 제자리로
-  LY(d.m).g[d.c] = s ? Object.assign({}, d.L0, gPack(Object.assign({}, d.L0, {[d.f]:Object.assign({}, d.L0[d.f], {x:s.gx, y:s.gy})}), d.fs, d.f)) : JSON.parse(JSON.stringify(d.L0)); bdPlace({held:d.f});
+  const k = s ? [s.gx, s.gy, s.gw, s.P].join() : ''; if (d.gk === k) return; d.gk = k;   // 맞지 않는 동안에는 다른 카드가 제자리로
+  BL(d.m).g[d.c] = s ? Object.assign({}, d.L0, gPack(s.L, d.fs, d.f)) : JSON.parse(JSON.stringify(d.L0)); bdPlace({held:d.f});
 }
 // 세로에서 옆으로 끌려 나왔다: 그 자리에서 자유 배치로 바뀌고, 손에 쥔 채로 이어서 놓는다
 function fdOut(d, x, y, side, quick) {
   const was = bdBox(), m = d.m, L = LY(m); d.e.style.transform = ''; d.e.classList.remove('mv'); main.classList.remove('sorting'); d.hint.remove(); d.sort = false; d.out = true; const c0 = bdCls(bdW()), had = !!L.g[c0]; L.v = L.last = 'grid'; S.lead = {f:d.f, side}; bdSeed = was; S.still = true; render(); S.still = false; S.lead = null; bdSeed = null; app.classList.add('dragging');
   d.e = bdEl(d.f); { const w = bdRects(m, bdW())[d.f].w; d.ox = Math.min(d.ox, Math.max(40, w * .5)); } const top = main.getBoundingClientRect().top + barH(), b = $('bd').getBoundingClientRect(); if (y < b.top) main.scrollTop -= Math.max(0, top - b.top); fdLift(d);
   // 화면이 바뀐 뒤 손이 있는 높이를 다시 재서, 처음 만드는 그리드라면 그 높이에 이 분야의 자리를 둔다
-  if (!had) { d.b.held = false; LY(m).g[c0] = gAuto(m, c0, bdOrder(m), {f:d.f, side, row:Math.max(0, (y - d.oy - $('bd').getBoundingClientRect().top) / BRH)}); fdLift(d); }
+  if (!had) { d.b.held = false; LY(m).g[c0] = gAuto(m, c0, bdOrder(m), {f:d.f, side, px:x - $('bd').getBoundingClientRect().left, row:Math.max(0, (y - d.oy - $('bd').getBoundingClientRect().top) / BRH)}); fdLift(d); }
   // 멈춰서 꺼냈으면 처음에는 그 옆자리가 맞춰질 칸(보인다). 멈추지 않고 바로 놓았으면 손이 그 옆줄까지 갔을 때만 그리드(가다 만 자리면 프리)
   { const q = bdRects(m, d.W)[d.f], v = $('bd').getBoundingClientRect(), px = x - v.left, py = y - v.top, T = fdT(d.W), inn = px >= q.x - T && px <= q.x + q.w + T && (!had || py >= q.y - T && py <= q.y + q.h + T); d.sn = null; d.home = inn || !quick && !had ? {X:px - d.ox, Y:Math.max(0, py - d.oy)} : null; } fdMove(d, x, y); coachDone('lay'); if (navigator.vibrate) try { navigator.vibrate(12); } catch (_) {}
 }
 function fdEnd(d, cancel) {
   const m = d.m, z = cancel ? '' : d.zh; znClose(d, z); if (z) { fdZone(d, z); return; }
   const fl = d.flt && !cancel && Math.hypot(d.x - d.x0, d.y - d.y0) > 40; if (fl) toast('모아 보는 동안에는 자리를 바꾸지 않아요');
-  if (d.sort && !cancel && !d.flt && fdOff(d)) { dg = d; fdOut(d, d.x, d.y, Math.sign(d.x - d.x0), true); dg = null; app.classList.remove('dragging'); } const e = d.e; e.classList.remove('toz'); if (d.hint) d.hint.remove();
+  if (d.sort && !cancel && !d.flt && fdOff(d)) { dg = d; fdOut(d, d.x, d.y, Math.sign(d.x - d.x0), true); ghOff(d); dg = null; app.classList.remove('dragging'); } const e = d.e; e.classList.remove('toz'); if (d.hint) d.hint.remove();
   if (d.sort) { const was = bdBox(), o = [...main.querySelectorAll('#bd > .fld')].map(n => n.dataset.f), chg = !cancel && o.some((f, i) => f !== d.ord0[i]); main.classList.remove('sorting'); if (chg) { const L = LY(m), k = L.my.filter(f => !o.includes(f)); L.my = o.concat(k); L.o = 'my'; } S.still = true; render(); S.still = false; const n = bdEl(d.f); if (cancel) main.scrollTop = d.st; else if (n) { const r = n.getBoundingClientRect(), t = topY(); if (r.top < t || r.top > innerHeight - 160) main.scrollTop += r.top - t - 24; } bdFlip(was); if (chg) toast('분야 순서를 직접 정했어요', ['되돌리기', () => bdBack(m, d.old)]); return; }
   const b = d.b; b.held = false; b.z = 0; b.k = 'go'; const g = $('bd').querySelector('.gph'); if (g) g.classList.remove('on'); e.classList.remove('mv'); if (d.flt) { bdPlace({held:d.f, drop:true}); return; } if (cancel) { b.y += d.st - main.scrollTop; bdBack(m, d.old, d.st); return; }
   const say = t => toast(t, ['되돌리기', () => bdBack(m, d.old)]), FR = '프리로 바뀌었어요\n놓일 칸이 보일 때 놓으면 그리드가 돼요';
   if (!d.free && !d.sn) { fdFree(d); say(FR); return; }
   // 프리: 맞춘 자리면 그 자리에, 아니면 놓은 빠르기만큼 조금 더 미끄러져 멈춘다
   if (d.free) { const r = d.r, go = q => MO() && Math.abs(b.v[q]) > 160 ? Math.max(-110, Math.min(110, b.v[q] * .09)) : 0; r.x = Math.round(d.sn ? d.sn.x : Math.max(0, Math.min(d.W - r.w, d.X + go('x')))); r.y = Math.round(d.sn ? d.sn.y : Math.max(0, d.Y + go('y'))); }
-  bdPlace({held:d.f, drop:true}); LY(m).n = (LY(m).n || 0) + 1; lyCm(m); hist(); if (d.out) say('그리드로 바뀌었어요\n이름 줄을 잡아 옮기고, 가장자리를 끌어 크기를 바꿔요');
+  bdPlace({held:d.f, drop:true}); BL(m).n = (BL(m).n || 0) + 1; lyCm(m); hist(); if (d.out) say('그리드로 바뀌었어요\n이름 줄을 잡아 옮기고, 가장자리를 끌어 크기를 바꿔요');
 }
 /* 안건 카드: 카드 가운데에 놓으면 그 안(하위 안건), 사이에 놓으면 그 자리. 딸린 하위 안건은 늘 함께 간다 */
 const bdDep = (m, c) => bdPath(m, c).length;
@@ -3683,12 +3738,12 @@ function cdEnd(d, cancel) {
 }
 /* ----- 크기 바꾸기: 가장자리와 모서리 ----- */
 let rz = null;
-document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.rz'); if (!h || e.button || rz || dg || !canv() || bdFl(meeting()) || (/[ns]/.test(h.dataset.rz) && bdShut(meeting(), h.dataset.f))) return; e.preventDefault(); if (S.ed) saveEdit(); const m = meeting(), f = h.dataset.f, el = bdEl(f), W = bdW(), c = bdCls(W), y = LY(m); if (!el) return; rz = {id:e.pointerId, h, d:h.dataset.rz, m, f, el, W, c, free:y.v === 'free', x:e.clientX, y:e.clientY, st:main.scrollTop, fs:bdOrder(m)}; if (rz.free) { rz.r = y.w[c].it[f]; rz.r0 = Object.assign({}, rz.r); } else rz.L0 = JSON.parse(JSON.stringify(y.g[c])); try { h.setPointerCapture(e.pointerId); } catch (_) {} el.classList.add('rzg'); app.classList.add('rzing'); app.dataset.rz = rz.d; });
+document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.rz'); if (!h || e.button || rz || dg || !canv() || bdFl(meeting()) || (/[ns]/.test(h.dataset.rz) && bdShut(meeting(), h.dataset.f))) return; e.preventDefault(); if (S.ed) saveEdit(); const m = meeting(), f = h.dataset.f, el = bdEl(f), W = bdW(), c = bdCls(W), y = BL(m); if (!el) return; rz = {id:e.pointerId, h, d:h.dataset.rz, m, f, el, W, c, free:y.v === 'free', x:e.clientX, y:e.clientY, st:main.scrollTop, fs:bdFs(m)}; if (rz.free) { rz.r = y.w[c].it[f]; rz.r0 = Object.assign({}, rz.r); } else rz.L0 = JSON.parse(JSON.stringify(y.g[c])); try { h.setPointerCapture(e.pointerId); } catch (_) {} el.classList.add('rzg'); app.classList.add('rzing'); app.dataset.rz = rz.d; });
 document.addEventListener('pointermove', e => {
   const z = rz; if (!z || e.pointerId !== z.id) return; const dx = e.clientX - z.x, dy = e.clientY - z.y + main.scrollTop - z.st; if (z.free) { const o = z.r0, r = z.r, mw = Math.min(FMW[z.c], z.W); if (z.d.includes('e')) r.w = Math.round(Math.max(mw, Math.min(z.W - o.x, o.w + dx))); if (z.d.includes('w')) { const x = Math.max(0, Math.min(o.x + o.w - mw, o.x + dx)); r.x = Math.round(x); r.w = Math.round(o.x + o.w - x); } if (z.d.includes('s')) r.h = Math.round(Math.max(FMH, o.h + dy)); if (z.d.includes('n')) { const y = Math.max(0, Math.min(o.y + o.h - FMH, o.y + dy)); r.y = Math.round(y); r.h = Math.round(o.y + o.h - y); } bdPlace({k:'hold', wave:0}); return; }
-  const N = BN[z.c], gw = Math.round(dx / (z.W / N)), gh = Math.round(dy / BRH); if (z.gw === gw && z.gh === gh) return; z.gw = gw; z.gh = gh; LY(z.m).g[z.c] = Object.assign({}, z.L0, gSize(z.L0, z.fs, z.f, z.d, gw, gh, N, BW[z.c], f => bdShut(z.m, f))); bdPlace({k:'size', wave:0});
+  const N = BN[z.c], gw = Math.round(dx / (z.W / N)), gh = Math.round(dy / BRH); if (z.gw === gw && z.gh === gh) return; z.gw = gw; z.gh = gh; BL(z.m).g[z.c] = Object.assign({}, z.L0, gSize(z.L0, z.fs, z.f, z.d, gw, gh, N, bdMin(z.c, z.W), f => bdShut(z.m, f))); bdPlace({k:'size', wave:0});
 });
-const rzEnd = e => { const z = rz; if (!z || e.pointerId !== z.id) return; rz = null; z.el.classList.remove('rzg'); app.classList.remove('rzing'); delete app.dataset.rz; geEnd = Date.now(); LY(z.m).n = (LY(z.m).n || 0) + 1; lyCm(z.m); hist(); main.querySelectorAll('#bd .mx textarea').forEach(grow); }; document.addEventListener('pointerup', rzEnd); document.addEventListener('pointercancel', rzEnd);
+const rzEnd = e => { const z = rz; if (!z || e.pointerId !== z.id) return; rz = null; z.el.classList.remove('rzg'); app.classList.remove('rzing'); delete app.dataset.rz; geEnd = Date.now(); BL(z.m).n = (BL(z.m).n || 0) + 1; lyCm(z.m); hist(); main.querySelectorAll('#bd .mx textarea').forEach(grow); }; document.addEventListener('pointerup', rzEnd); document.addEventListener('pointercancel', rzEnd);
 /* ---------- 그리드의 경계 ---------- (HB 12/30 22:28 · 22:32 · 22:33)
    카드 가장자리 안쪽을 잡으면 그 카드만, 카드 사이 빈틈을 잡으면 맞닿은 카드의 변이 함께, 세 장(ㅏㅓㅗㅜ) · 네 장(+)이 만나는 곳을 잡으면 가로세로가 한꺼번에 바뀐다.
    컴퓨터에서는 빈틈에 마우스가 가면 그 모양의 손잡이가 떠오른다. 손가락에서는 손잡이 없이 바로 잡힌다. 셈은 칸 수로만 하고 화면은 스프링이 따라간다 */
@@ -3720,20 +3775,20 @@ function smShow(h, px, py, W, N) {   // 손잡이를 그 자리에
   const B = $('bd'); if (!B) return; if (!h) { if (smH) { smH = null; delete B.dataset.sm; const e = B.querySelector(':scope > .smh'); if (e) e.classList.remove('on'); } return; }
   const e = smE(), m = h.m || {}, u = W / N; smH = h; B.dataset.sm = h.k; e.dataset.k = h.k; e.classList.toggle('on', !TOUCH); ['up', 'dn', 'lf', 'rt'].forEach((k, i) => e.children[i].classList.toggle('on', h.k === 'j' ? !!m[k] : h.k === 'x' ? i < 2 : i > 1)); e.style.transform = `translate(${Math.round(h.k === 'y' ? px : h.X * u)}px,${Math.round(h.k === 'x' ? py : h.Y * BRH)}px)`;
 }
-const smOk = m => canv() && LY(m).v === 'grid' && !bdFl(m) && !dg && !rz;
+const smOk = m => canv() && BL(m).v === 'grid' && !bdFl(m) && !dg && !rz;
 function smHit(e, wide) {
-  const m = meeting(), B = $('bd'); if (!m || !B || !smOk(m)) return null; const W = bdW(), c = bdCls(W), L = LY(m).g[c], fs = bdOrder(m); if (!L || fs.length < 2 || fs.some(f => !L[f])) return null; const r = B.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, g = bdGp(c), h = smAt(L, fs, W, BN[c], px, py, g + (wide ? 5 : 1), wide ? g + 9 : 20, f => bdShut(m, f)); return h && {h, m, W, c, L, fs, px, py};
+  const m = meeting(), B = $('bd'); if (!m || !B || !smOk(m)) return null; const W = bdW(), c = bdCls(W), L = BL(m).g[c], fs = bdFs(m); if (!L || fs.length < 2 || fs.some(f => !L[f])) return null; const r = B.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top, g = bdGp(c), h = smAt(L, fs, W, BN[c], px, py, g + (wide ? 5 : 1), wide ? g + 9 : 20, f => bdShut(m, f)); return h && {h, m, W, c, L, fs, px, py};
 }
 document.addEventListener('pointermove', e => { if (sm || e.pointerType === 'touch') return; const B = $('bd'); if (!B) return; if (e.target !== B || e.buttons) { smShow(null); return; } const q = smHit(e); smShow(q && q.h, q && q.px, q && q.py, q && q.W, q && BN[q.c]); }, {passive:true});
 function smStart(e, q) {
-  e.preventDefault(); if (S.ed) saveEdit(); tipOff(); sm = Object.assign(q, {id:e.pointerId, x:e.clientX, y:e.clientY, st:main.scrollTop, L0:JSON.parse(JSON.stringify(LY(q.m).g[q.c]))}); try { $('bd').setPointerCapture(e.pointerId); } catch (_) {} smShow(q.h, q.px, q.py, q.W, BN[q.c]); const n = $('bd').querySelector('.smh'); if (n) n.classList.add('hold'); app.classList.add('rzing'); app.dataset.rz = q.h.k === 'x' ? 'e' : q.h.k === 'y' ? 's' : 'j'; if (navigator.vibrate) try { navigator.vibrate(6); } catch (_) {}
+  e.preventDefault(); if (S.ed) saveEdit(); tipOff(); sm = Object.assign(q, {id:e.pointerId, x:e.clientX, y:e.clientY, st:main.scrollTop, L0:JSON.parse(JSON.stringify(BL(q.m).g[q.c]))}); try { $('bd').setPointerCapture(e.pointerId); } catch (_) {} smShow(q.h, q.px, q.py, q.W, BN[q.c]); const n = $('bd').querySelector('.smh'); if (n) n.classList.add('hold'); app.classList.add('rzing'); app.dataset.rz = q.h.k === 'x' ? 'e' : q.h.k === 'y' ? 's' : 'j'; if (navigator.vibrate) try { navigator.vibrate(6); } catch (_) {}
 }
 document.addEventListener('pointerdown', e => { if (sm || e.button || e.isPrimary === false) return; const B = $('bd'), t = e.target, z = e.pointerType === 'touch' || TOUCH; if (!B || !(t === B || z && t.closest && t.closest('#bd.grid .rz'))) return; const q = smHit(e, z); if (q) { smStart(e, q); e.stopImmediatePropagation(); } }, {capture:true});
 document.addEventListener('pointermove', e => {
   const z = sm; if (!z || e.pointerId !== z.id) return; const N = BN[z.c], dx = Math.round((e.clientX - z.x) / (z.W / N)), dy = Math.round((e.clientY - z.y + main.scrollTop - z.st) / BRH); if (z.dx === dx && z.dy === dy) return; z.dx = dx; z.dy = dy; const L = smCp(z.L0, z.fs), h = Object.assign({}, z.h);
-  z.h.l.forEach(q => { const v = smPush(L, q, q.ax === 'x' ? dx : dy, q.ax === 'x' ? BW[z.c] : BMH); if (q.ax === 'x') h.X = q.P + v; else h.Y = q.P + v; }); LY(z.m).g[z.c] = Object.assign({}, z.L0, gPack(L, z.fs)); bdPlace({k:'size', wave:0}); smShow(h, z.px, z.py, z.W, N);
+  z.h.l.forEach(q => { const v = smPush(L, q, q.ax === 'x' ? dx : dy, q.ax === 'x' ? bdMin(z.c, z.W) : BMH); if (q.ax === 'x') h.X = q.P + v; else h.Y = q.P + v; }); BL(z.m).g[z.c] = Object.assign({}, z.L0, gPack(L, z.fs)); bdPlace({k:'size', wave:0}); smShow(h, z.px, z.py, z.W, N);
 });
-const smEnd = e => { const z = sm; if (!z || e.pointerId !== z.id) return; sm = null; const n = $('bd') && $('bd').querySelector('.smh'); if (n) n.classList.remove('hold'); smShow(null); app.classList.remove('rzing'); delete app.dataset.rz; geEnd = Date.now(); if (MC.same(LY(z.m).g[z.c], z.L0)) return; LY(z.m).n = (LY(z.m).n || 0) + 1; lyCm(z.m); hist(); main.querySelectorAll('#bd .mx textarea').forEach(grow); touch(); };
+const smEnd = e => { const z = sm; if (!z || e.pointerId !== z.id) return; sm = null; const n = $('bd') && $('bd').querySelector('.smh'); if (n) n.classList.remove('hold'); smShow(null); app.classList.remove('rzing'); delete app.dataset.rz; geEnd = Date.now(); if (MC.same(BL(z.m).g[z.c], z.L0)) return; BL(z.m).n = (BL(z.m).n || 0) + 1; lyCm(z.m); hist(); main.querySelectorAll('#bd .mx textarea').forEach(grow); touch(); };
 document.addEventListener('pointerup', smEnd); document.addEventListener('pointercancel', smEnd);
 // 손가락: 빈틈이나 가장자리를 잡았으면 화면 넘기기나 쓸기로 넘어가지 않게
 document.addEventListener('touchstart', e => { if (!sm && !rz) return; if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); }, {capture:true, passive:false});
@@ -3842,8 +3897,8 @@ let zsT = 0; function zSay(n) { if (!n) return; let e = $('zsay'); if (!e) { e =
    회의중을 켜고 끈 것, 접고 편 것은 넣지 않는다. 단추는 노트앱처럼 위 막대 오른쪽, 쓰는 중에도 그 자리 */
 const HI = {}; let hiB = false;
 function hiSnap(m) {
-  const cards = m.cards.filter(c => !(c.isNew && !c.text.trim())).map(c => { const o = {}; for (const k in c) if (k[0] !== '_') o[k] = c[k]; if (o.up === '') delete o.up; return o; }), y = LY(m), b = S.buf[bufKey(m)], o = {t:m.title, date:m.date, time:m.time, place:m.place, att:m.att, cards, fr:m.fr || [], ta:m.ta || 0, co:m.co || {}, b:b && bufOn(bufKey(m)) ? {h:b.h, t:b.t, m:b.m, multi:b.multi, fl:b.fl, fo:b.fo} : 0}, L = {v:y.v, o:y.o, s:y.s, my:y.my, ps:y.ps || [], pk:y.pk || {}, n:y.n || 0};
-  return {k:JSON.stringify([o, L]), s:JSON.stringify([o, Object.assign({g:y.g, w:y.w, last:y.last}, L)])};
+  const cards = m.cards.filter(c => !(c.isNew && !c.text.trim())).map(c => { const o = {}; for (const k in c) if (k[0] !== '_') o[k] = c[k]; if (o.up === '') delete o.up; return o; }), y = LY(m), b = S.buf[bufKey(m)], o = {t:m.title, date:m.date, time:m.time, place:m.place, att:m.att, cards, fr:m.fr || [], ta:m.ta || 0, co:m.co || {}, b:b && bufOn(bufKey(m)) ? {h:b.h, t:b.t, m:b.m, multi:b.multi, fl:b.fl, fo:b.fo} : 0}, L = {v:y.v, o:y.o, s:y.s, my:y.my, ps:y.ps || [], pk:y.pk || {}, n:y.n || 0, a:{v:LA(m).v, n:LA(m).n || 0}};
+  return {k:JSON.stringify([o, L]), s:JSON.stringify([o, Object.assign({g:y.g, w:y.w, last:y.last}, L, {a:LA(m)})])};
 }
 const hiSel = () => { const a = activeTa(); return a && a.dataset.mx ? {k:a.dataset.mx, s:a.selectionStart, e:a.selectionEnd} : null; };
 function hist(ty) {
@@ -3853,12 +3908,12 @@ function hist(ty) {
 function hiBtn() { const M0 = hM(), h = M0 && HI[M0.id]; document.querySelectorAll('[data-act="undo"]').forEach(b => b.classList.toggle('non', !(h && h.un.length))); document.querySelectorAll('[data-act="redo"]').forEach(b => b.classList.toggle('non', !(h && h.re.length))); }
 function hiGo(d) {
   const m = hM(); if (!m || S.pick) return; hist(); const h = HI[m.id], x = (d < 0 ? h.un : h.re).pop(); if (!x) { toast(d < 0 ? '더 되돌릴 것이 없어요' : '다시 할 것이 없어요'); return; } (d < 0 ? h.re : h.un).push(h.cur); const was = h.cur; h.cur = x; h.ty = ''; $('toastWrap').innerHTML = ''; toast.go = null;
-  const [o, L] = JSON.parse(x.s), w0 = JSON.parse(was.s), y = LY(m), by = new Map(m.cards.map(c => [c.id, c])), lay = JSON.stringify([L.v, L.o, L.my, L.ps, L.pk, L.n, L.s]) !== JSON.stringify([w0[1].v, w0[1].o, w0[1].my, w0[1].ps, w0[1].pk, w0[1].n, w0[1].s]), chg = o.cards.find(c => { const p = w0[0].cards.find(q => q.id === c.id); return !p || JSON.stringify(p) !== JSON.stringify(c); });
+  const [o, L] = JSON.parse(x.s), w0 = JSON.parse(was.s), y = LY(m), by = new Map(m.cards.map(c => [c.id, c])), lay = JSON.stringify([L.v, L.o, L.my, L.ps, L.pk, L.n, L.s, L.a.v, L.a.n]) !== JSON.stringify([w0[1].v, w0[1].o, w0[1].my, w0[1].ps, w0[1].pk, w0[1].n, w0[1].s, w0[1].a.v, w0[1].a.n]), chg = o.cards.find(c => { const p = w0[0].cards.find(q => q.id === c.id); return !p || JSON.stringify(p) !== JSON.stringify(c); });
   const put0 = () => {
     m.title = o.t; m.date = o.date; m.time = o.time; m.place = o.place; m.att = o.att; m.fr = o.fr; m.co = o.co; if (o.ta) m.ta = 1; else delete m.ta; m.cards = o.cards.map(c => { const e = by.get(c.id); if (!e) return c; for (const k in e) if (!(k in c)) delete e[k]; return Object.assign(e, c); }); m.cards.forEach(c => { if (c.t !== 'item') return; c._o = {text:c.text, note:c.note || ''}; c._x = {text:c.text, note:c.note || ''}; c._f = c.f; }); Object.assign(y, L); if (lay) lyCm(m); const k = bufKey(m); if (o.b) S.buf[k] = o.b; else if (S.buf[k]) S.buf[k] = blankBuf(); fxP = null;
     if (S.ed && !m.cards.some(c => c.id === S.ed.id)) S.ed = null;
   };
-  hiB = true; try { const a = document.activeElement; if (lay && inBd() && m.id === S.mid) bdGo(put0); else { put0(); if (chg && !S.ed && !(a && a.dataset && a.dataset.mx)) S.hiF = chg.id; render(); } } finally { hiB = false; }
+  hiB = true; try { const a = document.activeElement; if (lay && (inBd() || aBd()) && m.id === S.mid) bdGo(put0); else { put0(); if (chg && !S.ed && !(a && a.dataset && a.dataset.mx)) S.hiF = chg.id; render(); } } finally { hiB = false; }
   { const z = hiSnap(m); z.sel = x.sel; h.cur = z; } const t = x.sel && taOf(x.sel.k); if (t) { t.focus({preventScroll:true}); t.setSelectionRange(Math.min(x.sel.s, t.value.length), Math.min(x.sel.e, t.value.length)); syncTools(); } else { const c = S.hiF && $('card-' + S.hiF); if (c) { c.scrollIntoView({block:'nearest'}); c.classList.add('flash'); } } S.hiF = ''; hiBtn(); touch();
 }
 /* ---------- 열 너비 (HB 12/30 "1,2열, 2,3열 사이 가로 폭 조절 가능하게. 끝까지 밀면 숨기기") ----------
@@ -4032,7 +4087,7 @@ const rfList = () => S.meetings.filter(m => m.id !== S.mid).sort((a, b) => dkey(
 const ZN = {d:['회의 완료', 'check'], w:['회의 대기', 'later'], x:['이동 취소', 'undo']}, ZNG = {ph:20, no:36}, znPh = () => layOf() === 'one' || Math.min(window.innerWidth, window.innerHeight) < 500;
 const znB = k => `<div class="zn z-${k}" data-z="${k}"><div class="zi">${I(ZN[k][1])}<b>${ZN[k][0]}</b></div></div>`;
 function znOpen(d, x, y) {
-  if (!d || d.zn) return; const P = $('pane'), W = P.clientWidth, H = P.clientHeight, bh = barH(), ph = znPh(), zh = Math.round((Math.max(96, Math.min(240, H * .27, (H - bh - 34) / 2)) + 104) / 2), zw = Math.round((Math.max(124, Math.min(210, W * .27)) + 80) / 2 * (ph ? 1 / 2 : 2 / 3)), e = d.zn = document.createElement('div'); e.style.cssText = `--zw:${zw}px;--zh:${zh}px;--zp:${ph ? 7 : 10}px;--zt:${Math.round(Math.max(bh + 12, H / 3 - zh))}px`; e.className = 'zns' + (zw < 84 ? ' nr' : ''); e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<div class="zr">${znB('d')}${znB('w')}</div><div class="zl">${znB('x')}</div>`; P.append(e); void e.offsetWidth; e.classList.add('on');
+  if (!d || d.zn) return; const P = $('pane'), W = P.clientWidth, H = P.clientHeight, bh = barH(), ph = znPh(), zh = Math.round((Math.max(96, Math.min(240, H * .27, (H - bh - 34) / 2)) + 104) / 2), zw = Math.round((Math.max(124, Math.min(210, W * .27)) + 80) / 2 * (ph ? 1 / 2 : 2 / 3)), e = d.zn = document.createElement('div'); e.style.cssText = `--zw:${zw}px;--zh:${zh}px;--zp:${ph ? 7 : 10}px;--zt:${Math.round(Math.max(bh + 12, H / 3 - zh))}px`; e.className = 'zns' + (zw < 84 ? ' nr' : ''); e.setAttribute('aria-hidden', 'true'); { const a = P.getBoundingClientRect(), b = app.getBoundingClientRect(); e.style.cssText += `;inset:auto;left:${a.left - b.left}px;top:${a.top - b.top}px;width:${W}px;height:${H}px`; } e.innerHTML = `<div class="zr">${aBd() ? '' : znB('d') + znB('w')}</div><div class="zl">${znB('x')}</div>`; app.append(e); void e.offsetWidth; e.classList.add('on');   // 끄는 카드보다 위에. 색 묶음은 치우는 것이 아니라 취소만
   d.zg = ph ? ZNG.ph : ZNG.no; d.zh = d.zs = ''; d.zl = false; d.zx = znAt(d, 'r', x, y, 0).k; { const l = znAt(d, 'l', x, y, 0); d.zk = l.q <= l.w + d.zg; }
 }
 // 한쪽 가장자리에서 손이 있는 곳: q 가장자리에서 떨어진 거리, near 존이 나올 만큼 가까운가, k 놓으면 받을 존
@@ -5267,7 +5322,9 @@ function spot(t) {
   if ((e = t.closest('#st-carry')) && modeOf(m) === 'before') {   // 이어올 안건: 이름 줄은 통째로, 줄은 한 건씩
     if (t.closest('.ib,.linkbtn,.more')) return null; const q = t.closest('.crow'), id = q ? q.dataset.cr : '*', w = q || t.closest('.tabr') && e.querySelector('.tab'); return w ? {el:w, up:w, list:() => crList(id), cr:id, drag:1, bd:1, im:1} : null;
   }
-  if (t.closest('#bd')) {   // 회의 전 화면: 이름 줄은 분야 카드를, 제목은 안건 카드를 잡는다
+  if (t.closest('#bd') && modeOf(m) === 'after') {   // 회의 후: 색 묶음의 이름 줄만 잡는다. 안건은 색이 자리를 정하므로 끌지 않는다
+    if ((e = t.closest('.fld > .tabr')) && !t.closest('.ib')) { const f = e.closest('.fld').dataset.f, tb = e.querySelector('.tab'); return {el:tb, up:tb, list:() => tabList(m, f), fd:f, drag:f, bd:1, im:1}; }
+  } else if (t.closest('#bd')) {   // 회의 전 화면: 이름 줄은 분야 카드를, 제목은 안건 카드를 잡는다
     if ((e = t.closest('.fld > .tabr')) && !t.closest('.ib,.fed')) { const p = e.closest('.fld'), f = p.dataset.f, tb = e.querySelector('.tab'); return {el:tb, up:tb, list:() => tabList(m, 'all', f), fd:f, drag:f, bd:1, im:1}; }
     if ((e = t.closest('.card .tt'))) { const el = e.closest('.card'), c = findCard(el.id.slice(5))[1]; if (c && c.t === 'item' && !(S.ed && S.ed.id === c.id && S.ed.f !== 'title')) return {el, up:e, list:() => cardList(m, c), sw:() => cardSw(m, c), drag:c, bd:1, im:1}; }
   }
@@ -6013,10 +6070,12 @@ const ACT = {
   rowAir(e, ev) { if (ev) { ev.preventDefault(); ev.stopPropagation(); } const m = S.meetings.find(x => x.id === e.dataset.id); if (m) airSet(m); },
   whT() { S.wh = S.wh === 'live' ? '' : 'live'; S.ck = new Set(); S.zoom = {}; render(); main.scrollTop = 0; }, whOff() { S.wh = ''; render(); }, wh(e) { S.wh = e.dataset.v; S.ck = new Set(); render(); },
   // 배치
-  lyMenu(e) { const m = meeting(), y = LY(m), can = y.v !== 'stack'; openMenu(e, [{hd:'세로 정렬', h:34}, ...Object.keys(BDO).map(k => ({a:'lyO', d:{v:k}, i:{reg:'oreg', abc:'oabc', my:'omy'}[k], n:BDO[k], on:!can && y.o === k})), '-', {hd:'자유 배치', h:34}, {a:'bdV', d:{v:'grid'}, i:'grid', n:'그리드', on:y.v === 'grid'}, {a:'bdV', d:{v:'free'}, i:'free', n:'프리', on:y.v === 'free'}, ...(can && layOf() !== 'one' ? [{a:'bdWide', i:S.wide ? 'nar' : 'wide', n:S.wide ? '목록 보이기' : '넓게 보기'}] : []), '-', {hd:'분야 카드 안의 안건', h:34}, ...Object.keys(BDS).map(k => ({a:'lyS', d:{v:k}, i:{prog:'prog', reg:'oreg'}[k], n:BDS[k], on:(k === 'reg') === !bdProg(m)}))]); },
+  lyMenu(e) { const m = meeting(), y = LY(m), can = y.v !== 'stack', fit = {a:'bdFit', i:'wide', n:'글 폭에 맞춰 다시 놓기'}; if (aBd()) { const v = LA(m).v; openMenu(e, [{hd:'색 묶음 배치', h:34}, ...Object.keys(AFV).map(k => ({a:'bdV', d:{v:k}, i:k === 'stack' ? 'oreg' : k, n:AFV[k], on:v === k})), ...(v !== 'stack' ? ['-', ...(v === 'grid' ? [fit] : []), ...(layOf() !== 'one' ? [{a:'bdWide', i:S.wide ? 'nar' : 'wide', n:S.wide ? '목록 보이기' : '넓게 보기'}] : [])] : [])]); return; } openMenu(e, [{hd:'세로 정렬', h:34}, ...Object.keys(BDO).map(k => ({a:'lyO', d:{v:k}, i:{reg:'oreg', abc:'oabc', my:'omy'}[k], n:BDO[k], on:!can && y.o === k})), '-', {hd:'자유 배치', h:34}, {a:'bdV', d:{v:'grid'}, i:'grid', n:'그리드', on:y.v === 'grid'}, {a:'bdV', d:{v:'free'}, i:'free', n:'프리', on:y.v === 'free'}, ...(y.v === 'grid' ? [fit] : []), ...(can && layOf() !== 'one' ? [{a:'bdWide', i:S.wide ? 'nar' : 'wide', n:S.wide ? '목록 보이기' : '넓게 보기'}] : []), '-', {hd:'분야 카드 안의 안건', h:34}, ...Object.keys(BDS).map(k => ({a:'lyS', d:{v:k}, i:{prog:'prog', reg:'oreg'}[k], n:BDS[k], on:(k === 'reg') === !bdProg(m)}))]); },
   lyS(e) { const m = meeting(), v = e.dataset.v, o = bdProg(m) ? 'prog' : 'reg'; if (o === v) return; flushBuf(); LY(m).s = v; render(); toast(v === 'prog' ? '진행정도순으로 놓았어요\n결정 필요 · 할 일 · 준비 · 추후 확인 · 완료' : '등록순으로 놓았어요', ['되돌리기', () => { LY(m).s = o; render(); }]); },
   lyO(e) { const m = meeting(), y = LY(m), v = e.dataset.v, was = bdKeep(m), can = y.v !== 'stack'; if (!can && y.o === v) return; flushBuf(); const no = v === 'my' && !y.my.length; bdGo(() => { if (no) y.my = bdAll(m); y.v = 'stack'; y.o = v; }); if (can) main.scrollTop = 0; toast(no ? '이름 탭을 잡고 위아래로 끌면 순서가 바뀌어요' : `${BDO[v]}${ro(BDO[v])} 세로 정렬했어요`, ['되돌리기', () => bdBack(m, was)]); },
-  bdV(e) { const m = meeting(), y = LY(m), v = e.dataset.v; if (y.v === v) return; flushBuf(); bdGo(() => { y.v = v; y.last = v; }); coachDone('lay'); },
+  // 그리드를 처음처럼: 글의 폭을 다시 재서 단을 나눈다
+  bdFit() { const m = meeting(), y = BL(m), W = bdW(), c = bdCls(W), was = bdKeep(m); if (bdFl(m)) { toast('모아 보는 동안에는 자리를 바꾸지 않아요'); return; } flushBuf(); bdGo(() => { y.g[c] = gAuto(m, c, bdFs(m), null, W); y.n = (y.n || 0) + 1; lyCm(m); }); toast('글 폭에 맞춰 다시 놓았어요', ['되돌리기', () => bdBack(m, was)]); },
+  bdV(e) { const m = meeting(), y = BL(m), v = e.dataset.v; if (y.v === v) return; flushBuf(); bdGo(() => { y.v = v; y.last = v; }); coachDone('lay'); },
   bdWide() { bdGo(() => { S.wide = !S.wide; }); },
   sideFold() { const off = S.cw.a === 0; hvShut(true); cwSet('a', off ? undefined : 0, true); cwSave(); render(); },
   // 하위 안건
@@ -6576,16 +6635,21 @@ async function readTab() { try { const s = await IDB.get(A.uid); if (s && (!LAST
 /* ----- 배치와 분야 차례의 저장 모습 -----
    보기만 해서는 아무것도 적히지 않게: 처음 값은 적지 않고, 저절로 셈한 자리(그리드 · 프리)는 사용자가 옮기거나 크기를 바꾼 때(lyCm)에만 적는다. 그래야 두 기기가 저마다 셈한 자리로 서로 덮지 않는다 */
 const lyJ = o => JSON.parse(JSON.stringify(o)), isO = o => !!o && typeof o === 'object' && !Array.isArray(o), lyNum = (r, ks) => isO(r) && ks.every(k => Number.isFinite(r[k]) && Math.abs(r[k]) < 1e5);
-function lyCm(m) { const y = LY(m), has = new Set(items(m).map(c => c.f)), pick = o => Object.fromEntries(Object.entries(o || {}).filter(([f]) => has.has(f))); m._ly = lyJ({g:Object.fromEntries(Object.entries(y.g).map(([c, l]) => [c, pick(l)])), w:Object.fromEntries(Object.entries(y.w).map(([c, q]) => [c, {W:q.W, it:pick(q.it)}]))}); }
+function lyCm(m) {
+  const y = LY(m), has = new Set(items(m).map(c => c.f)), cm = (y, ok) => { const pick = o => Object.fromEntries(Object.entries(o || {}).filter(([f]) => ok(f))); return {g:Object.fromEntries(Object.entries(y.g).map(([c, l]) => [c, pick(l)])), w:Object.fromEntries(Object.entries(y.w).map(([c, q]) => [c, {W:q.W, it:pick(q.it)}]))}; }, old = m._ly || {}, af = aBd() && m === meeting();
+  // 만진 판의 자리만 적는다. 다른 판이 저절로 셈한 자리는 그대로 두지 않는다(보기만 한 것은 적지 않는다)
+  m._ly = lyJ(af ? {g:old.g || {}, w:old.w || {}, a:cm(LA(m), f => /^co-.$/.test(f))} : Object.assign(cm(y, f => has.has(f)), old.a ? {a:old.a} : {}));
+}
 function lyOut(m) {
   const y = m.ly; if (!y) return undefined; const o = {}, q = m._ly || {}; if (y.v !== 'stack') o.v = y.v; if (y.o !== 'reg') o.o = y.o; if (y.s === 'reg') o.s = 'reg'; if (y.my && y.my.length) o.my = y.my.slice(); if (y.ps && y.ps.length) o.pk = Object.fromEntries(y.ps.map(f => [f, (y.pk || {})[f] === 'd' ? 'd' : 'w'])); if (y.fd && Object.keys(y.fd).length) o.fd = Object.assign({}, y.fd);
-  for (const k of ['g', 'w']) if (q[k] && Object.keys(q[k]).length) o[k] = q[k]; return Object.keys(o).length ? o : undefined;
+  for (const k of ['g', 'w']) if (q[k] && Object.keys(q[k]).length) o[k] = q[k]; { const a = {}, p = q.a || {}; if (y.a && y.a.v !== 'stack') a.v = y.a.v; for (const k of ['g', 'w']) if (p[k] && Object.keys(p[k]).length) a[k] = p[k]; if (Object.keys(a).length) o.a = a; } return Object.keys(o).length ? o : undefined;
 }
 function lyIn(m, d) {   // 저장된 글 → 화면의 배치. 이 기기에서 저절로 셈해 둔 자리는 저장된 것이 없을 때만 그대로 쓴다
   const o = isO(d) ? d : {}, was = m.ly, q0 = m._ly || {}, L = l => Array.isArray(l) ? [...new Set(l.filter(f => typeof f === 'string' && f))] : [], g = {}, w = {}, pk = isO(o.pk) ? o.pk : {}; if (was && MC.same(lyOut(m) || {}, o)) return;
-  for (const c of Object.keys(BN)) { const a = isO(o.g) && o.g[c], b = isO(o.w) && o.w[c]; if (isO(a)) g[c] = Object.fromEntries(Object.entries(a).filter(([, r]) => lyNum(r, ['x', 'y', 'w', 'h']) && r.w > 0 && r.x >= 0 && r.x + r.w <= BN[c] && r.h > 0).map(([f, r]) => [f, Object.assign({}, r)])); if (isO(b) && b.W > 100 && isO(b.it)) w[c] = {W:b.W, it:Object.fromEntries(Object.entries(b.it).filter(([, r]) => lyNum(r, ['x', 'y', 'w', 'h'])).map(([f, r]) => [f, Object.assign({}, r)]))}; }
-  m._ly = lyJ({g, w}); if (was) for (const c of Object.keys(BN)) { if (!g[c] && was.g[c] && !(q0.g || {})[c]) g[c] = was.g[c]; if (!w[c] && was.w[c] && !(q0.w || {})[c]) w[c] = was.w[c]; }
-  const v = ['grid', 'free'].includes(o.v) ? o.v : 'stack'; m.ly = {v, o:['abc', 'my'].includes(o.o) ? o.o : 'reg', s:o.s === 'reg' ? 'reg' : 'prog', my:L(o.my), last:v === 'stack' ? was && was.last || '' : v, g, w, ps:Object.keys(pk), pk:Object.fromEntries(Object.entries(pk).filter(([, z]) => z === 'd')), n:was && was.n || 0}; if (isO(o.fd) && Object.keys(o.fd).length) m.ly.fd = Object.assign({}, o.fd);
+  const rd = (o, g, w) => { for (const c of Object.keys(BN)) { const a = isO(o.g) && o.g[c], b = isO(o.w) && o.w[c]; if (isO(a)) g[c] = Object.fromEntries(Object.entries(a).filter(([, r]) => lyNum(r, ['x', 'y', 'w', 'h']) && r.w > 0 && r.x >= 0 && r.x + r.w <= BN[c] && r.h > 0).map(([f, r]) => [f, Object.assign({}, r)])); if (isO(b) && b.W > 100 && isO(b.it)) w[c] = {W:b.W, it:Object.fromEntries(Object.entries(b.it).filter(([, r]) => lyNum(r, ['x', 'y', 'w', 'h'])).map(([f, r]) => [f, Object.assign({}, r)]))}; } };
+  const own = (g, w, was, q) => { if (was) for (const c of Object.keys(BN)) { if (!g[c] && was.g[c] && !(q.g || {})[c]) g[c] = was.g[c]; if (!w[c] && was.w[c] && !(q.w || {})[c]) w[c] = was.w[c]; } }, oa = isO(o.a) ? o.a : {}, A0 = LA0(), wa = was && was.a; rd(o, g, w); rd(oa, A0.g, A0.w);
+  m._ly = lyJ(Object.assign({g, w}, isO(o.a) ? {a:{g:A0.g, w:A0.w}} : {})); own(g, w, was, q0); own(A0.g, A0.w, wa, q0.a || {}); if (['grid', 'free'].includes(oa.v)) A0.v = A0.last = oa.v; else if (wa) A0.last = wa.last; A0.n = wa && wa.n || 0;
+  const v = ['grid', 'free'].includes(o.v) ? o.v : 'stack'; m.ly = {v, o:['abc', 'my'].includes(o.o) ? o.o : 'reg', s:o.s === 'reg' ? 'reg' : 'prog', my:L(o.my), last:v === 'stack' ? was && was.last || '' : v, g, w, ps:Object.keys(pk), pk:Object.fromEntries(Object.entries(pk).filter(([, z]) => z === 'd')), n:was && was.n || 0, a:A0}; if (isO(o.fd) && Object.keys(o.fd).length) m.ly.fd = Object.assign({}, o.fd);
 }
 // 분야가 들어온 차례: 안건 차례에서 저절로 나오는 그대로면 적지 않는다
 const frEx = (l, m) => { const r = [...new Set([...(l || []), ...items(m).map(c => c.f)])], has = new Set(items(m).map(c => c.f)); return r.filter(f => has.has(f)); };
@@ -7016,7 +7080,7 @@ if (!T0 && !VW) {
 }
 
 // 시험용 내부 접근 (시험할 때만 열린다)
-if (T0 || EMU) window.__meet = {sgFind, RCV, pool, tdAll, tdIds, newsNew, SEEN, REP, VW, VS, viewLoad, shOne, shBy, shAll, shs, snapOf, snapCard, diffOf, sayOf, shLive, shIn, shDoc, KEYS, S, ACT, ICON, A, E, MC, applyMemo, applyDraft, items, render, findCard, followups, carryable, parseWho, todos, shellClass, setRes, parse, norm, pl, parseBlocks, copyLines, toPlain, toHtml, hasSt, box, stageOf, sync, saveNow, pushNow, takeIn, RULES, verGet, SV, LG, LGT, paintState, setStaff, fitSel, SETS, FIELDS, fieldsOf, staffGet, OUT, recs, srcAll, sdLeft, free, sdSend, sdOut, sdFlush, sdUndo, sdWake, sdNow, sdStart, sdMap, dflt, openMeeting, bdKids, bdUp, bdSub, bdPath, bdTree, bdFix, bdPut, bdSame, bdOrder, bdNest, bdRects, bdZoom, bdReveal, lvNext, lvN, lvAll, lvSum, lvSync, lvInit, isHot, LY, BS, bsTick, gPack, gSize, gOf, wOfs, fxMap, fxBox, fxOp, fxNum, fxWord, fxc, fxz, HI, hist, hiGo, fnHit, cwSet, bdSib, bdProg, bdAll, bdPs, bdShut, shL, shN, isDn, awy, foldOf, cdAim, modeOf, allOrder, agNav, rfM, hM, rfE, gpOld, rvSet, ttlOf, wdyD, wdyOf, dIn, lifeIn1, prevMeeting, carryable, coAll, coTop, coN, coL, zOf, bdFlt, fdT, isOpen, dnAll, dnLeft, foldAllState, csOf, dts, shOk, lnOk, clOk, clCut, clNow, clOf, copyLines, get dg() { return dg; }, get rz() { return rz; }, bxFix, asOf, toggleTodo, todos0, lyOut, lyIn, lyCm, frOut, NE, NLA, NLF, NLP, MT, NC, nlOnSet, nlOffSet, nlOn, nlSteps, nlShr, nlKeepNow, nlCoOf, nlCo, delMeet, listen, nlStart, onUser, smAt, smPush, smArms, afBig, saveEdit, bdEl, uiDoc, toUi, pf, pfSet, tdList, asAll, afSecs, UI0, collect, applyNow, airSet};
+if (T0 || EMU) window.__meet = {sgFind, RCV, pool, tdAll, tdIds, newsNew, SEEN, REP, VW, VS, viewLoad, shOne, shBy, shAll, shs, snapOf, snapCard, diffOf, sayOf, shLive, shIn, shDoc, KEYS, S, ACT, ICON, A, E, MC, applyMemo, applyDraft, items, render, findCard, followups, carryable, parseWho, todos, shellClass, setRes, parse, norm, pl, parseBlocks, copyLines, toPlain, toHtml, hasSt, box, stageOf, sync, saveNow, pushNow, takeIn, RULES, verGet, SV, LG, LGT, paintState, setStaff, fitSel, SETS, FIELDS, fieldsOf, staffGet, OUT, recs, srcAll, sdLeft, free, sdSend, sdOut, sdFlush, sdUndo, sdWake, sdNow, sdStart, sdMap, dflt, openMeeting, bdKids, bdUp, bdSub, bdPath, bdTree, bdFix, bdPut, bdSame, bdOrder, bdNest, bdRects, bdZoom, bdReveal, lvNext, lvN, lvAll, lvSum, lvSync, lvInit, isHot, LY, BS, bsTick, gPack, gSize, gOf, wOfs, fxMap, fxBox, fxOp, fxNum, fxWord, fxc, fxz, HI, hist, hiGo, fnHit, cwSet, bdSib, bdProg, bdAll, bdPs, bdShut, shL, shN, isDn, awy, foldOf, cdAim, modeOf, allOrder, agNav, rfM, hM, rfE, gpOld, rvSet, ttlOf, wdyD, wdyOf, dIn, lifeIn1, prevMeeting, carryable, coAll, coTop, coN, coL, zOf, bdFlt, fdT, isOpen, dnAll, dnLeft, foldAllState, csOf, dts, shOk, lnOk, clOk, clCut, clNow, clOf, copyLines, get dg() { return dg; }, get rz() { return rz; }, bxFix, asOf, toggleTodo, todos0, lyOut, lyIn, lyCm, frOut, NE, NLA, NLF, NLP, MT, NC, nlOnSet, nlOffSet, nlOn, nlSteps, nlShr, nlKeepNow, nlCoOf, nlCo, delMeet, listen, nlStart, onUser, smAt, smPush, smArms, afBig, saveEdit, bdEl, uiDoc, toUi, pf, pfSet, tdList, asAll, afSecs, UI0, collect, applyNow, airSet, BL, LA, aBd, bdFs, gAuto, gIns, gSnap, bdMin, bdNu, bdTx, bdW, bdCls, BN};
 app.classList.toggle('tch', TOUCH); fitVV();
 if (T0) { (T0.staff || []).forEach(p => STAFF.push(p)); ME = T0.me || ''; if (T0.seed) T0.seed({C, IT, SH, N, S}); lastCls = shellClass() + layOf(); render(); } else VW ? viewBoot() : boot();
 }
