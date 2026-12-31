@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1231-10 -->
+<!-- MEET v. 26-1231-11 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2099,7 +2099,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1231-10";
+const APP_VERSION = "v. 26-1231-11";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -3541,7 +3541,7 @@ function bdReveal(m, id) {
 // 다시 그려도 창마다 읽던 자리가 그대로 있게. 인자 없이 부르면 적어 두고, 적은 것을 주면 되돌린다
 function bdTops(o) { const l = main.querySelectorAll('#bd > .fld > .pgb'); if (!o) { const m = meeting(), r = {k:m && m.id, t:{}}; l.forEach(e => { if (e.scrollTop) r.t[e.parentNode.dataset.f] = e.scrollTop; }); return r; } if (o.k === S.mid) l.forEach(e => { const t = o.t[e.parentNode.dataset.f]; if (t) e.scrollTop = t; }); }
 // 분야 이름이 바뀌면 순서와 자리도 새 이름으로. 되돌리는 일을 돌려준다
-function bdRen(m, a, b) { const was = JSON.stringify([LY(m), m.fr || []]), y = LY(m), ren = l => { const h = l.includes(b); return h ? l.filter(f => f !== a) : l.map(f => f === a ? b : f); }, key = o => { if (o && o[a]) { if (!o[b]) o[b] = o[a]; delete o[a]; } }; y.my = ren(y.my); y.ps = ren(y.ps || []); key(y.fd); key(y.pk); m.fr = ren(m.fr || []); Object.values(y.g).forEach(key); Object.values(y.w).forEach(q => key(q.it)); if (BS.has(a) && !BS.has(b)) { const s = BS.get(a); s.f = b; BS.set(b, s); BS.delete(a); } lyCm(m); return () => { const [l, f] = JSON.parse(was); m.ly = l; m.fr = f; lyCm(m); }; }
+function bdRen(m, a, b) { const was = JSON.stringify([LY(m), m.fr || []]), y = LY(m), ren = l => { const h = l.includes(b); return h ? l.filter(f => f !== a) : l.map(f => f === a ? b : f); }, key = o => { if (o && o[a]) { if (!o[b]) o[b] = o[a]; delete o[a]; } }; y.my = ren(y.my); y.ps = ren(y.ps || []); key(y.fd); key(y.pk); m.fr = ren(m.fr || []); Object.values(y.g).forEach(key); Object.values(y.w).forEach(q => key(q.it)); if (BS.has(a) && !BS.has(b)) { const s = BS.get(a); s.f = b; BS.set(b, s); BS.delete(a); } lyCm(m, 'b'); return () => { const [l, f] = JSON.parse(was); m.ly = l; m.fr = f; lyCm(m, 'b'); }; }
 /* ----- 앞으로 꺼내기 ----- */
 function bdFront(f) { const m = meeting(); if (!m || BL(m).v !== 'free' || !canv() || bdFl(m)) return; const q = BL(m).w[bdCls(bdW())], r = q && q.it[f]; if (!r) return; const t = fTop(q); if (r.z !== t || Object.values(q.it).filter(o => o.z === t).length > 1) r.z = t + 1; main.querySelectorAll('#bd > .fld').forEach(e => { const o = q.it[e.dataset.f]; if (o) e.style.zIndex = o.z; e.classList.toggle('front', e.dataset.f === f); }); }
 document.addEventListener('pointerdown', e => { const s = e.target.closest && e.target.closest('#bd > .fld'); if (s) { S.lastF = s.dataset.f; bdFront(s.dataset.f); } }, {passive:true, capture:true});
@@ -3555,7 +3555,7 @@ function bdFlip(was, skip) {
 }
 // 다시 그리되, 있던 자리에서 이어서 움직이게. 세로에서 자유 배치로 갈 때는 지금 보이는 자리를 스프링의 출발점으로 준다
 let bdSeed = null; function bdGo(f, st) { const was = bdBox(), c0 = canv(); f(); if (!c0 && was) bdSeed = was; S.still = true; render(); S.still = false; bdSeed = null; if (st !== undefined) main.scrollTop = st; bdFlip(was); }
-const bdKeep = m => JSON.stringify(LY(m)), bdBack = (m, s, st) => bdGo(() => { m.ly = JSON.parse(s); lyCm(m); }, st);
+const bdKeep = m => JSON.stringify(LY(m)), bdBack = (m, s, st) => bdGo(() => { const q = JSON.parse(s), at = lyDf(LY(m), q); m.ly = q; if (at) lyCm(m, at); }, st);
 /* ----- 끌기 ----- dg 하나를 함께 쓴다(bd:1). k 'f' 분야 카드, 'c' 안건 카드.
    분야 카드는 이름 줄을 잡고, 안건 카드는 제목을 잡는다 — 손을 댄 자리로 한 번 정하고 떼기 전까지 바뀌지 않는다 */
 function bdStart(s, x, y) {
@@ -3908,9 +3908,9 @@ function hist(ty) {
 function hiBtn() { const M0 = hM(), h = M0 && HI[M0.id]; document.querySelectorAll('[data-act="undo"]').forEach(b => b.classList.toggle('non', !(h && h.un.length))); document.querySelectorAll('[data-act="redo"]').forEach(b => b.classList.toggle('non', !(h && h.re.length))); }
 function hiGo(d) {
   const m = hM(); if (!m || S.pick) return; hist(); const h = HI[m.id], x = (d < 0 ? h.un : h.re).pop(); if (!x) { toast(d < 0 ? '더 되돌릴 것이 없어요' : '다시 할 것이 없어요'); return; } (d < 0 ? h.re : h.un).push(h.cur); const was = h.cur; h.cur = x; h.ty = ''; $('toastWrap').innerHTML = ''; toast.go = null;
-  const [o, L] = JSON.parse(x.s), w0 = JSON.parse(was.s), y = LY(m), by = new Map(m.cards.map(c => [c.id, c])), lay = JSON.stringify([L.v, L.o, L.my, L.ps, L.pk, L.n, L.s, L.a.v, L.a.n]) !== JSON.stringify([w0[1].v, w0[1].o, w0[1].my, w0[1].ps, w0[1].pk, w0[1].n, w0[1].s, w0[1].a.v, w0[1].a.n]), chg = o.cards.find(c => { const p = w0[0].cards.find(q => q.id === c.id); return !p || JSON.stringify(p) !== JSON.stringify(c); });
+  const [o, L] = JSON.parse(x.s), w0 = JSON.parse(was.s), y = LY(m), by = new Map(m.cards.map(c => [c.id, c])), chg = o.cards.find(c => { const p = w0[0].cards.find(q => q.id === c.id); return !p || JSON.stringify(p) !== JSON.stringify(c); });
   const put0 = () => {
-    m.title = o.t; m.date = o.date; m.time = o.time; m.place = o.place; m.att = o.att; m.fr = o.fr; m.co = o.co; if (o.ta) m.ta = 1; else delete m.ta; m.cards = o.cards.map(c => { const e = by.get(c.id); if (!e) return c; for (const k in e) if (!(k in c)) delete e[k]; return Object.assign(e, c); }); m.cards.forEach(c => { if (c.t !== 'item') return; c._o = {text:c.text, note:c.note || ''}; c._x = {text:c.text, note:c.note || ''}; c._f = c.f; }); Object.assign(y, L); if (lay) lyCm(m); const k = bufKey(m); if (o.b) S.buf[k] = o.b; else if (S.buf[k]) S.buf[k] = blankBuf(); fxP = null;
+    m.title = o.t; m.date = o.date; m.time = o.time; m.place = o.place; m.att = o.att; m.fr = o.fr; m.co = o.co; if (o.ta) m.ta = 1; else delete m.ta; m.cards = o.cards.map(c => { const e = by.get(c.id); if (!e) return c; for (const k in e) if (!(k in c)) delete e[k]; return Object.assign(e, c); }); m.cards.forEach(c => { if (c.t !== 'item') return; c._o = {text:c.text, note:c.note || ''}; c._x = {text:c.text, note:c.note || ''}; c._f = c.f; }); { const at = lyDf(w0[1], L); Object.assign(y, L); if (at) lyCm(m, at); } const k = bufKey(m); if (o.b) S.buf[k] = o.b; else if (S.buf[k]) S.buf[k] = blankBuf(); fxP = null;
     if (S.ed && !m.cards.some(c => c.id === S.ed.id)) S.ed = null;
   };
   hiB = true; try { const a = document.activeElement; if (lay && (inBd() || aBd()) && m.id === S.mid) bdGo(put0); else { put0(); if (chg && !S.ed && !(a && a.dataset && a.dataset.mx)) S.hiF = chg.id; render(); } } finally { hiB = false; }
@@ -6635,10 +6635,12 @@ async function readTab() { try { const s = await IDB.get(A.uid); if (s && (!LAST
 /* ----- 배치와 분야 차례의 저장 모습 -----
    보기만 해서는 아무것도 적히지 않게: 처음 값은 적지 않고, 저절로 셈한 자리(그리드 · 프리)는 사용자가 옮기거나 크기를 바꾼 때(lyCm)에만 적는다. 그래야 두 기기가 저마다 셈한 자리로 서로 덮지 않는다 */
 const lyJ = o => JSON.parse(JSON.stringify(o)), isO = o => !!o && typeof o === 'object' && !Array.isArray(o), lyNum = (r, ks) => isO(r) && ks.every(k => Number.isFinite(r[k]) && Math.abs(r[k]) < 1e5);
-function lyCm(m) {
-  const y = LY(m), has = new Set(items(m).map(c => c.f)), cm = (y, ok) => { const pick = o => Object.fromEntries(Object.entries(o || {}).filter(([f]) => ok(f))); return {g:Object.fromEntries(Object.entries(y.g).map(([c, l]) => [c, pick(l)])), w:Object.fromEntries(Object.entries(y.w).map(([c, q]) => [c, {W:q.W, it:pick(q.it)}]))}; }, old = m._ly || {}, af = aBd() && m === meeting();
+// 두 모습에서 달라진 판: 'b' 회의 전 · 'a' 회의 후. 되돌릴 때는 보고 있는 화면이 아니라 되돌아간 판을 적는다
+const lyDf = (p, q) => { const k = o => JSON.stringify([o.v, o.o, o.my || [], o.ps || [], o.pk || {}, o.n || 0, o.s]), n = o => o.a && o.a.n || 0; return (k(p) !== k(q) ? 'b' : '') + (n(p) !== n(q) ? 'a' : ''); };
+function lyCm(m, at = aBd() && m === meeting() ? 'a' : 'b') {
+  const y = LY(m), has = new Set(items(m).map(c => c.f)), cm = (y, ok) => { const pick = o => Object.fromEntries(Object.entries(o || {}).filter(([f]) => ok(f))); return {g:Object.fromEntries(Object.entries(y.g).map(([c, l]) => [c, pick(l)])), w:Object.fromEntries(Object.entries(y.w).map(([c, q]) => [c, {W:q.W, it:pick(q.it)}]))}; }, old = m._ly || {}, b = at.includes('b') ? cm(y, f => has.has(f)) : {g:old.g || {}, w:old.w || {}}, a = at.includes('a') ? cm(LA(m), f => /^co-.$/.test(f)) : old.a;
   // 만진 판의 자리만 적는다. 다른 판이 저절로 셈한 자리는 그대로 두지 않는다(보기만 한 것은 적지 않는다)
-  m._ly = lyJ(af ? {g:old.g || {}, w:old.w || {}, a:cm(LA(m), f => /^co-.$/.test(f))} : Object.assign(cm(y, f => has.has(f)), old.a ? {a:old.a} : {}));
+  m._ly = lyJ(a ? Object.assign(b, {a}) : b);
 }
 function lyOut(m) {
   const y = m.ly; if (!y) return undefined; const o = {}, q = m._ly || {}; if (y.v !== 'stack') o.v = y.v; if (y.o !== 'reg') o.o = y.o; if (y.s === 'reg') o.s = 'reg'; if (y.my && y.my.length) o.my = y.my.slice(); if (y.ps && y.ps.length) o.pk = Object.fromEntries(y.ps.map(f => [f, (y.pk || {})[f] === 'd' ? 'd' : 'w'])); if (y.fd && Object.keys(y.fd).length) o.fd = Object.assign({}, y.fd);
