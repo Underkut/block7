@@ -21,7 +21,7 @@ function mtCls(ls) {
 { const f = lineInfo; lineInfo = (ls, key, base) => {
   const r = f(ls, key, base); if (!mtO || key !== S.id + S.v || ls !== L()) return r; const {o, st, h} = mtCls(ls); r.K = true;
   r.forEach((x, i) => { x.c = x.c.replace(/ k[12]\b/g, '') + (o[i] || ''); const l = ls[i]; if (mtPl(l)) { const s = l.b === 4 && l.q === 's'; x.c += ' mp' + (s ? ' ms' : ''); if (s) x.c = x.c.replace(/\bdon\b/, ''); } });
-  st.forEach(([a], k) => { const z = k + 1 < st.length ? st[k + 1][0] : ls.length, b = h.has(a) ? a + 1 : a; let s = -1, e = -1; for (let i = b; i < z; i++) if (!/\bfd\b/.test(r[i].c)) { if (s < 0) s = i; e = i; } if (s < 0) r[a].c += ' k2'; else { r[s].c += ' k1'; r[e].c += ' k2'; } }); return r; }; }
+  st.forEach(([a], k) => { const z = k + 1 < st.length ? st[k + 1][0] : ls.length, b = h.has(a) ? a + 1 : a; let s = -1, e = -1; for (let i = b; i < z; i++) if (!/\bfd\b/.test(r[i].c)) { if (s < 0) s = i; e = i; } if (s < 0) r[a].c += ' k2'; else { r[s].c += ' k1' + (s > b && h.has(a) ? ' mtk' : ''); r[e].c += ' k2'; } }); return r; }; }
 { const f = patch; patch = (...a) => { mtO = mtOn(); f(...a); }; }
 { const f = deco; deco = (...a) => { mtO = mtOn(); f(...a); }; }
 
