@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1231-10 -->
+<!-- MEET v. 26-1231-11 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -374,7 +374,7 @@ main[data-mode="during"]{--pb:84px}
 .vj em{font-size:13px;color:var(--text3);font-variant-numeric:tabular-nums}.vj button[aria-current="true"]{color:var(--text);font-weight:650}
 
 /* ---------- 종이와 색인 탭: 종이마다 이름이 하나, 쓰는 종이에는 연필 ---------- */
-.pg{position:relative;--here:var(--paper);--r:18px;margin:40px var(--out) 0;scroll-margin-top:76px}
+.pg{position:relative;--here:var(--paper);--r:18px;margin:calc(40px * var(--ksg,1)) var(--out) 0;scroll-margin-top:76px}
 .tabr{display:flex;align-items:flex-end;min-height:40px;padding-right:6px}
 .tab{position:relative;display:inline-flex;align-items:center;gap:7px;height:40px;padding:0 18px 0 var(--in);border-radius:var(--r) var(--r) 0 0;background:var(--paper);font-size:15px;font-weight:650;letter-spacing:-.015em;white-space:nowrap}
 .tab::after{content:"";position:absolute;left:100%;bottom:0;width:14px;height:14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--paper) 14px)}
@@ -385,14 +385,14 @@ main[data-mode="during"]{--pb:84px}
 .shut .tab{border-radius:var(--r)}.shut .tab::after{display:none}
 .tabr .ib{height:40px;color:var(--faint);position:relative}.tabr .linkbtn{padding:0 8px;color:var(--text2);font-weight:500}
 .pg.old{--here:var(--sheet2)}.old .tab{background:var(--sheet2);color:var(--text2);font-weight:500;font-size:14px}.old .tab::after{background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--sheet2) 14px)}.old .pgb{background:var(--sheet2)}
-.stage{margin-top:44px}
-.stage.shut + .stage{margin-top:14px}
+.stage{margin-top:calc(44px * var(--ksg,1))}
+.stage.shut + .stage{margin-top:calc(14px * var(--ksg,1))}
 .fld .fh{margin:0 -10px 12px 0}
-.stage .fld + .fld{margin-top:52px}
+.stage .fld + .fld{margin-top:calc(52px * var(--ksg,1))}
 .fh{display:flex;align-items:center;min-height:32px;font-size:14px;font-weight:600;color:var(--text2)}
 .fh .n{margin-left:6px;font-weight:400;color:var(--text3);font-variant-numeric:tabular-nums}
 .fh .ib{height:32px;position:relative;color:var(--faint)}.fh .ib::after{content:"";position:absolute;inset:-6px 0}
-.cards{display:flex;flex-direction:column;gap:40px}
+.cards{display:flex;flex-direction:column;gap:calc(40px * var(--ksg,1))}
 .more{display:inline-flex;align-items:center;gap:4px;min-height:44px;margin-top:6px;font-size:14px;color:var(--text3)}
 .more .chev{transition:transform .15s}.more[aria-expanded="true"] .chev{transform:rotate(180deg)}
 
@@ -409,8 +409,8 @@ main[data-mode="during"]{--pb:84px}
 .ct1 .ib{height:36px;margin:-5px -10px -5px 0;color:var(--faint);position:relative}
 .ct1 .ib::after{content:"";position:absolute;inset:-4px 0}
 .inci{display:inline-flex;align-items:center;height:26px;color:var(--faint);padding:0 6px}
-.tx{font-size:16px;line-height:1.85;color:var(--text2)}
-.tx .tt{font-size:17px;font-weight:600;line-height:1.5;letter-spacing:-.014em;color:var(--title);padding-bottom:7px}
+.tx{font-size:16px;line-height:calc(1.85 * var(--ksl,1));color:var(--text2)}
+.tx .tt{font-size:17px;font-weight:600;line-height:calc(1.5 * var(--ksl,1));letter-spacing:-.014em;color:var(--title);padding-bottom:calc(7px * var(--ksg,1))}
 .tx.plain{color:var(--text)}
 .tx.pk{color:var(--text2)}
 .tx.ed{cursor:text}
@@ -479,7 +479,7 @@ mark{padding:1px 0;box-shadow:-3px 0 0 var(--sb),3px 0 0 var(--sb)}
 
 /* ---------- 쓰는 칸: 글자는 textarea가, 색은 뒤 판이 ---------- */
 .mx{position:relative;--mx:0px}
-.mx .bk,.mx textarea{font:inherit;font-size:17px;line-height:1.95;letter-spacing:-.006em;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;padding:0 var(--mx);margin:0;border:0;width:100%;border-radius:0}
+.mx .bk,.mx textarea{font:inherit;font-size:17px;line-height:calc(1.95 * var(--ksl,1));letter-spacing:-.006em;white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;padding:0 var(--mx);margin:0;border:0;width:100%;border-radius:0}
 .mx .bk,.mx .bk *{color:transparent!important;-webkit-text-fill-color:transparent!important}   /* 뒤 판은 색 바탕만 보인다 */
 .mx .bk{position:absolute;top:0;left:0;pointer-events:none;-webkit-user-select:none;user-select:none}
 .mx textarea{position:relative;display:block;outline:none;resize:none;background:none;color:var(--text);min-height:30px;overflow:hidden;tab-size:4;-webkit-appearance:none}
@@ -503,7 +503,7 @@ main[data-mode="during"]{display:flex;flex-direction:column}main[data-mode="duri
 .where .ib:last-child{margin-left:-2px}
 .cur{margin-top:12px}
 .cur .tx{font-size:17px}
-.cur .tx .tt{font-size:27px;font-weight:700;letter-spacing:-.028em;line-height:1.35;padding-bottom:4px}
+.cur .tx .tt{font-size:27px;font-weight:700;letter-spacing:-.028em;line-height:calc(1.35 * var(--ksl,1));padding-bottom:4px}
 .shell.three .cur .tx .tt{font-size:30px}
 .fin{display:flex;align-items:center;flex-wrap:wrap;gap:0 14px;min-height:40px;margin-top:4px;font-size:14px;color:var(--text3)}
 .fin .stbtn{min-height:40px}.fin .stbtn .sc{display:block;color:var(--faint);width:15px;height:15px;margin-left:-5px}
@@ -985,9 +985,9 @@ kbd{font:600 12px/1 ui-sans-serif,-apple-system,system-ui,sans-serif;letter-spac
 .nadd{display:flex;align-items:center;gap:8px;width:100%;min-height:42px;margin-top:8px;padding:0 13px;border-radius:12px;background:color-mix(in srgb,var(--fill) 70%,transparent);color:var(--text3);font-size:14.5px;text-align:left;cursor:text}.nadd svg{width:15px;height:15px}#bd .nadd{min-height:34px;margin-top:4px;transition:background .25s,color .25s,opacity .25s}
 .qk{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:8px}.qk button{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px 0 10px;border-radius:18px;background:var(--fill);font-size:13.5px;font-weight:550;color:var(--text2)}.qk svg{width:15px;height:15px;color:var(--text3)}
 /* 하위 안건: 카드 안의 둥근 카드(HB 12/30 22:31). 겹마다 바탕을 번갈아 달리하고, 깊어져도 글 너비가 남게 안쪽 여백은 작게 */
-#bd{position:relative;--st:18px;--gp:34px}#bd .cards{gap:var(--gp)}
-.node{position:relative;transition:opacity .2s}.subs{position:relative;margin:14px -4px 0;display:flex;flex-direction:column;gap:8px}
-.subs .card .tx .tt{font-size:16px;padding-bottom:4px}.subs .card .tx{font-size:15px;line-height:1.75}.subs .subs{margin-top:12px}
+#bd{position:relative;--st:18px;--gp:34px}#bd .cards{gap:calc(var(--gp) * var(--ksg,1))}
+.node{position:relative;transition:opacity .2s}.subs{position:relative;margin:calc(14px * var(--ksg,1)) -4px 0;display:flex;flex-direction:column;gap:calc(8px * var(--ksg,1))}
+.subs .card .tx .tt{font-size:16px;padding-bottom:4px}.subs .card .tx{font-size:15px;line-height:calc(1.75 * var(--ksl,1))}.subs .subs{margin-top:calc(12px * var(--ksg,1))}
 .upn{font-size:13px;margin-bottom:2px;min-height:22px}
 .unf.kid{margin-left:0;order:-1;color:var(--text2);font-weight:550}
 .deeper{display:inline-flex;align-items:center;gap:4px;min-height:40px;margin:8px 0 0 3px;padding:0 12px 0 14px;border-radius:12px;background:color-mix(in srgb,var(--text) 6%,transparent);font-size:13.5px;font-weight:600;color:var(--text2)}.deeper svg{width:14px;height:14px}
@@ -1011,7 +1011,7 @@ main[data-ly] .wrap > .pg:not(.fld){margin-left:0;margin-right:0;max-width:720px
 :is(#bd.grid,#bd.free) > .fld > .tabr{flex:none;align-items:center;min-height:44px;height:44px;padding:0 4px 0 0;cursor:grab;touch-action:none;background:var(--paper);box-shadow:0 1px 0 var(--line);position:relative;z-index:2;-webkit-user-select:none;user-select:none}
 :is(#bd.grid,#bd.free) .tab{height:44px;padding:0 6px 0 16px;background:none;border-radius:0;touch-action:none;min-width:0;flex:0 1 auto;overflow:hidden}:is(#bd.grid,#bd.free) .tab span{overflow:hidden;text-overflow:ellipsis}:is(#bd.grid,#bd.free) .tab::after{display:none}
 :is(#bd.grid,#bd.free) > .fld > .pgb{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;border-radius:0;padding:18px 18px 28px 20px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-:is(#bd.grid,#bd.free) .fld.nar{--st:11px}:is(#bd.grid,#bd.free) .fld.nar > .pgb{padding:14px 15px 22px}:is(#bd.grid,#bd.free) .fld.nar .tab{padding-left:13px}.fld.nar .card .tx{font-size:15px;line-height:1.7}.fld.nar .card .tx .tt{font-size:15.5px}.fld.nar .subs .card .tx{font-size:14.5px}.fld.nar .cpb{display:none!important}
+:is(#bd.grid,#bd.free) .fld.nar{--st:11px}:is(#bd.grid,#bd.free) .fld.nar > .pgb{padding:14px 15px 22px}:is(#bd.grid,#bd.free) .fld.nar .tab{padding-left:13px}.fld.nar .card .tx{font-size:15px;line-height:calc(1.7 * var(--ksl,1))}.fld.nar .card .tx .tt{font-size:15.5px}.fld.nar .subs .card .tx{font-size:14.5px}.fld.nar .cpb{display:none!important}
 /* 그리드: 칸은 맞닿고 카드는 프리와 같은 간격 · 둥글기로 떨어져 보인다 */
 #bd.grid > .fld{border-radius:14px;box-shadow:0 0 0 .5px color-mix(in srgb,var(--text) 14%,transparent),0 3px 12px rgba(var(--shc),.06)}#bd.grid > .fld.mv,#bd.grid > .fld.rzg{z-index:9!important}
 .gph{position:absolute;left:0;top:0;border-radius:14px;background:color-mix(in srgb,var(--text) 9%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 26%,transparent);opacity:0;pointer-events:none;transition:opacity .2s}.gph.on{opacity:1}
@@ -1097,7 +1097,7 @@ mark.fh{background:var(--b-tbd);color:inherit;border-radius:3px;box-shadow:0 0 0
 /* 지금 분야 이름 · 제목만 보기 */
 #cnm{position:absolute;z-index:5;top:calc(var(--bh) + 4px);left:50%;max-width:min(320px,70%);height:32px;padding:0 15px;border-radius:16px;font-size:13.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:0;visibility:hidden;transform:translate(-50%,-10px);transition:transform .38s var(--ez),opacity .26s,visibility 0s .38s}#cnm.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:transform .42s var(--ez),opacity .28s,visibility 0s,top .4s var(--ez)}#app.faint #cnm{top:14px}
 .cfs .cfc.all{width:36px;color:var(--text2)}.cfm .cfc.all{margin-bottom:5px}.cfs .cfc.all::after{content:"";position:absolute;right:1px;top:12px;bottom:12px;width:1px;background:var(--line)}
-main[data-dense] .cards,main[data-dense] #bd .cards{gap:4px}main[data-dense] #bd .subs,main[data-dense] .subs.af{margin-top:2px}main[data-dense] .subs,main[data-dense] .subs .node{gap:4px}main[data-flt]:not([data-dense]) #bd .cards,main[data-flt]:not([data-dense]) .stage .cards{gap:20px}
+main[data-dense] .cards,main[data-dense] #bd .cards{gap:calc(4px * var(--ksg,1))}main[data-dense] #bd .subs,main[data-dense] .subs.af{margin-top:calc(2px * var(--ksg,1))}main[data-dense] .subs,main[data-dense] .subs .node{gap:calc(4px * var(--ksg,1))}main[data-flt]:not([data-dense]) #bd .cards,main[data-flt]:not([data-dense]) .stage .cards{gap:calc(20px * var(--ksg,1))}
 /* 보던 자리로 */
 #bkb{position:absolute;z-index:5;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));width:48px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--text);opacity:0;visibility:hidden;transform:translateY(18px) scale(.8);transition:transform .42s var(--ez),opacity .28s,visibility 0s .42s}#bkb.on{opacity:1;visibility:visible;transform:none;transition:transform .42s var(--ez),opacity .28s,visibility 0s}#bkb svg{width:20px;height:20px}#app.writing #bkb{opacity:0;visibility:hidden}#app.faint #bkb.on{opacity:.8;transform:scale(.88)}
 .flyc{position:absolute;left:0;top:0;z-index:40;display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;background:var(--paper);box-shadow:0 14px 34px rgba(var(--shc),.2),0 0 0 .5px var(--line);font-size:14px;font-weight:600;color:var(--text);pointer-events:none;transform-origin:20px 50%;will-change:transform}.flyc span:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1227,15 +1227,15 @@ main[data-flt] #bd .rz{display:none!important}main[data-flt] #bd .tabr > .fch{vi
 .fmt .rtb{gap:0}
 /* ---------- 회의 후: 색으로 모은 줄 ---------- */
 .afh{display:flex;align-items:center;gap:8px;min-height:34px;margin:4px 0 -14px;position:relative;z-index:1}.afh .sp{flex:1}.afh small{font-size:12px;color:var(--text3)}
-.pg.co{margin-top:20px}.pg.co > .pgb{padding-top:9px;padding-bottom:11px}.pg.co + .pg.co.shut{margin-top:14px}.co .tab .dotc{margin:0 8px 0 0;flex:none}
-.afl{display:block}.afr{position:relative;padding:4px 8px;margin:0 -8px;border-radius:9px;line-height:1.6;font-size:16px;cursor:text;overflow-wrap:anywhere;transition:background .18s}
+.pg.co{margin-top:calc(20px * var(--ksg,1))}.pg.co > .pgb{padding-top:9px;padding-bottom:11px}.pg.co + .pg.co.shut{margin-top:calc(14px * var(--ksg,1))}.co .tab .dotc{margin:0 8px 0 0;flex:none}
+.afl{display:block}.afr{position:relative;padding:calc(4px * var(--ksg,1)) 8px;margin:0 -8px;border-radius:9px;line-height:calc(1.6 * var(--ksl,1));font-size:16px;cursor:text;overflow-wrap:anywhere;transition:background .18s}
 .afr .ln{display:inline;padding:0;margin:0;font-size:inherit;line-height:inherit;font-weight:inherit}.afr .ln > i{margin:0 7px 0 0;position:static;font-style:normal;color:var(--text3)}.afr .ln > span{display:inline;padding:0}.afr .ln > :is(.ck,.tdp){margin-right:7px}
 .afr + .afr{box-shadow:0 -.5px 0 color-mix(in srgb,var(--line) 70%,transparent)}
 @media (hover:hover){.afr:hover{background:color-mix(in srgb,var(--fill) 60%,transparent)}}
 .afw{display:inline;margin-left:9px;padding:0;font-size:12.5px;line-height:1.4;color:var(--text3);text-align:left;position:relative;overflow-wrap:anywhere}.afw::after{content:"";position:absolute;inset:-7px -6px}.afw > span:first-child{color:var(--text2);margin-right:4px}.afn{font-style:normal;margin-left:7px;font-size:12px;font-weight:600;color:var(--accent,var(--text2))}
 @media (hover:hover){.afw:hover{color:var(--text)}}
 /* 크게: 본문보다 1~2px 만 크고 굵게, 한 줄에 */
-.aft{display:flex;align-items:baseline;gap:8px;width:100%;padding:0;margin:9px 0 1px;font-size:17px;line-height:1.45;text-align:left;color:var(--title,var(--text))}.afl > .aft:first-child{margin-top:0}.aft span{flex:none;font-size:16px;font-weight:600;color:var(--text2)}.aft b{font-weight:700;min-width:0;overflow-wrap:anywhere}
+.aft{display:flex;align-items:baseline;gap:8px;width:100%;padding:0;margin:9px 0 1px;font-size:17px;line-height:calc(1.45 * var(--ksl,1));text-align:left;color:var(--title,var(--text))}.afl > .aft:first-child{margin-top:0}.aft span{flex:none;font-size:16px;font-weight:600;color:var(--text2)}.aft b{font-weight:700;min-width:0;overflow-wrap:anywhere}
 .big .afr{padding-top:2px;padding-bottom:2px}.big .afr + .afr{box-shadow:none}
 .afc{margin:6px -10px;padding:8px 10px 10px;border-radius:13px;background:color-mix(in srgb,var(--text) 3.5%,var(--paper));--nb:color-mix(in srgb,var(--text) 3.5%,var(--paper))}.aft.on{align-items:center;font-size:13px;margin:0 0 2px}.aft.on span{font-size:13px}.aft.on svg{margin-left:auto;width:16px;height:16px;color:var(--text3);transform:rotate(180deg)}
 /* 이 묶음의 색이 아닌 부분은 흐리게. 묶음 이름과 같은 이름표는 다시 적지 않는다 */
@@ -1254,7 +1254,7 @@ main[data-flt] #bd .rz{display:none!important}main[data-flt] #bd .tabr > .fch{vi
 .smh{position:absolute;left:0;top:0;width:0;height:0;z-index:12;opacity:0;pointer-events:none;transition:opacity .22s}.smh.on{opacity:1}.smh b{position:absolute;border-radius:3px;background:var(--text2);opacity:0;transition:opacity .18s,background .2s}.smh b.on{opacity:1}.smh b:is(.u,.d){left:-2px;width:4px;height:22px}.smh b.u{top:-20px}.smh b.d{top:-2px}.smh b:is(.l,.r){top:-2px;height:4px;width:22px}.smh b.l{left:-20px}.smh b.r{left:-2px}.smh.hold b{background:var(--text)}
 /* ---------- 하위 안건 카드 ---------- */
 .subs > :is(.node,.slot){border-radius:12px}.subs > .node{--nb:color-mix(in srgb,var(--text) 4.5%,var(--paper));padding:9px 11px 14px;background:var(--nb)}.subs .subs > .node{--nb:var(--paper)}.subs .subs .subs > .node{--nb:color-mix(in srgb,var(--text) 4.5%,var(--paper))}.subs .subs .subs .subs > .node{--nb:var(--paper)}.subs .subs .subs .subs .subs > .node{--nb:color-mix(in srgb,var(--text) 4.5%,var(--paper))}
-main[data-dense] .subs > .node{padding:5px 11px 6px}main[data-dense] #bd .subs{gap:5px;margin-top:6px}#bd .fld.nar .subs > .node{padding-left:9px;padding-right:9px}
+main[data-dense] .subs > .node{padding:5px 11px 6px}main[data-dense] #bd .subs{gap:calc(5px * var(--ksg,1));margin-top:calc(6px * var(--ksg,1))}#bd .fld.nar .subs > .node{padding-left:9px;padding-right:9px}
 /* ---------- 목록 줄의 ON AIR ---------- 켜진 등은 늘 보이고, 꺼진 등은 마우스를 올린 줄(손가락은 지금 연 회의 줄)에만 */
 .tagw{flex:none;position:relative;display:inline-flex;align-items:center;justify-content:flex-end;gap:8px;min-width:62px}.tagw .tag{transition:opacity .25s}.rair{position:relative;display:inline-flex;transition:opacity .25s;cursor:pointer}.rair::after{content:"";position:absolute;inset:-12px -10px}.rair .oal{height:20px;font-size:10px}
 .rair:not(.on){position:absolute;right:0;top:50%;margin-top:-10px;opacity:0;pointer-events:none}@media (hover:hover){.row:hover .rair:not(.on){opacity:1;pointer-events:auto}.row:hover .tagw:has(.rair:not(.on)) .tag{opacity:0}.rair:hover .oal:not(.on){color:var(--text2);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 38%,transparent)}}
@@ -1269,12 +1269,25 @@ main[data-dense] .subs > .node{padding:5px 11px 6px}main[data-dense] #bd .subs{g
 .side.peek{width:288px;z-index:19;margin:60px 0 8px;border-radius:0 16px 16px 0;box-shadow:0 0 50px rgba(var(--shc),.22)}.side.peek .sfold,.bar.lh .sfold{display:none}.side > .shead{container-type:inline-size}@container (max-width:232px){.shead .brand-row .verbtn:not([data-new]){display:none}.shead .brand-row .ib{min-width:32px}}.side.peek,.side.peek.chid{visibility:visible;opacity:1}
 .seg.tri{container-type:inline-size}.seg.tri button{min-width:0;white-space:normal;word-break:keep-all;gap:4px}
 @container (max-width:232px){.seg.tri em{display:none}.seg.tri button{font-size:12.5px;letter-spacing:-.03em;padding:0 2px}}
-main[data-mode="before"] .fld .cards,main[data-mode="before"] #bd .fld .cards{gap:8px}
+main[data-mode="before"] .fld .cards,main[data-mode="before"] #bd .fld .cards{gap:calc(8px * var(--ksg,1))}
 main[data-mode="before"] .fld .cards > .node > .card:not(.into){background:color-mix(in srgb,var(--text) 4.5%,var(--paper));--nb:color-mix(in srgb,var(--text) 4.5%,var(--paper))}
 main[data-mode="before"] .fld .cards > .node > .card{border-radius:12px;margin:0 -10px;padding:12px 12px 18px}
 main[data-mode="before"] #bd .fld .cards > .node > .card > .cft{left:4px;right:4px;top:auto;bottom:-2px;height:22px;background:none}
 main[data-mode="before"][data-dense] .fld .cards > .node > .card{padding:7px 12px}
-.afg{margin:0 -10px 8px;padding:6px 10px 8px;border-radius:12px;background:color-mix(in srgb,var(--text) 4.5%,var(--paper))}.afg:last-child{margin-bottom:0}.afg > .aft{margin:2px 0 1px}.afl > .afc{margin:0 -10px 8px}
+.afg{margin:0 -10px calc(8px * var(--ksg,1));padding:6px 10px 8px;border-radius:12px;background:color-mix(in srgb,var(--text) 4.5%,var(--paper))}.afg:last-child{margin-bottom:0}.afg > .aft{margin:2px 0 1px}.afl > .afc{margin:0 -10px calc(8px * var(--ksg,1))}
+/* ---------- 간격 조절 (HB 12/31): ⋮ 아래 둥근 단추, 컴퓨터는 마우스를 올리면 펼쳐진다 ---------- */
+#spw{position:absolute;z-index:7;display:none;width:44px;height:44px;transition:opacity var(--tf) var(--ez),transform var(--tf) var(--ez)}#spw.on{display:block}.shell.one #spw{width:38px;height:42px}
+.spb{width:100%;height:100%;display:grid;place-items:center;border-radius:22px;color:var(--text)}.spb:active,#spw.open .spb{background:var(--glass2)}
+.spp{position:absolute;right:0;top:100%;margin-top:8px;display:flex;gap:4px;padding:12px 8px 8px;border-radius:22px;background:var(--pop)!important;box-shadow:0 10px 34px rgba(var(--shc),.18);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.94);transform-origin:100% 0;transition:opacity .22s,transform .32s var(--ez),visibility 0s .32s}
+.spp::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:10px}
+#spw.open .spp{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .32s var(--ez),visibility 0s}
+.spc{display:flex;flex-direction:column;align-items:center;gap:6px;width:56px;font-size:12px;color:var(--text2);white-space:nowrap}
+.spc b{font-weight:600;color:var(--text)}.spc em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--text3)}
+.spt{position:relative;width:44px;height:150px;touch-action:none;cursor:ns-resize;outline:none;border-radius:12px}.spt:focus-visible{box-shadow:0 0 0 2px var(--text2)}
+.spt i{position:absolute;left:20px;width:4px;top:9px;bottom:9px;border-radius:2px;background:var(--fill)}.spt i u{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p) * 100%);border-radius:2px;background:var(--text2)}
+.spt s{position:absolute;left:13px;width:18px;height:18px;border-radius:9px;background:var(--paper);box-shadow:0 0 0 1.5px var(--text2),0 2px 8px rgba(var(--shc),.25);bottom:calc(var(--p) * (100% - 18px))}
+.spr{min-height:32px;padding:0 4px;font-size:12px;color:var(--text3)}.spr:disabled{opacity:0;pointer-events:none}
+#app.faint #spw:not(.open){opacity:.8;transform:scale(.88)}#app:not([data-wide="1"]).writing #spw,#app.dragging #spw{opacity:0;pointer-events:none;visibility:hidden}
 </style>
 </head>
 <body>
@@ -1703,14 +1716,15 @@ var MC = (function () {
      회의: ly 배치 · fr 분야가 들어온 차례 · co 이어올 안건을 치운 곳 · ta 저절로 붙인 제목 · ended ON AIR 를 끈 때.
      모두 없어도 되는 칸이고, 처음 값이면 적지 않는다 — 예전 회의는 열어 보기만 해서는 달라지지 않는다.
      v 2 = 이 칸들을 아는 판이 적은 글. 옛 판은 모르는 칸을 버리고 적으므로, v 가 없는 글이 오면 버려진 칸을 바탕(base)에서 되살린다(heal).
+     v 4 = 줄 간격 · 카드 간격(sp = {l 줄, g 카드}, 백분율, 100 은 적지 않음)을 아는 판. v 가 4 보다 작은 글에 sp 가 없으면 바탕에서 되살린다.
      v 3 = 노트앱과 이어진 표시(nl)를 아는 판. v 가 3 보다 작은 글에 nl 이 없으면 떼어진 것이 아니라 옛 판이 모르고 버린 것이다 */
-  const V2 = 2, V3 = 3, NEWC = ['up', 'tf', 'nf', 'lv', 'dn', 'dk'], NEWM = ['ly', 'fr', 'co', 'ta', 'ended'];
+  const V2 = 2, V3 = 3, V4 = 4, NEWC = ['up', 'tf', 'nf', 'lv', 'dn', 'dk'], NEWM = ['ly', 'fr', 'co', 'ta', 'ended', 'sp'];
   const BOXC = '\u2610\u2611\u27a4\u2714', LHEAD = new RegExp('^[\\t \u00a0\u3000]*(?:[-*•◦▪●○■‣∙][ \\t\u00a0]+)?(?:[' + BOXC + '][ \u00a0]?)?');   // 글머리와 맨 앞 표시(☐ 할 일 · ☑ 끝냄 · ➤ 전달함 · ✔ 전달한 일 끝남)
   const lineBare = l => l.replace(LHEAD, '').trim(), lv0 = (t, live) => str(t).split('\n').map(l => live && lineBare(l) ? '1' : '0').join('');
   const fitF = (t, m) => { m = str(m); if (!/[^.]/.test(m)) return ''; let o = ''; for (let i = 0; i < t.length; i++) { const k = m.charCodeAt(i); o += t[i] !== '\n' && k > 0xE000 && k < 0xE000 + 192 ? m[i] : '.'; } return /[^.]/.test(o) ? o : ''; };
   const fitL = (t, m, live) => { const d = lv0(t, live); m = str(m); return m.length === d.length && /^[01]*$/.test(m) ? m : d; };
   const CARD_STR = ['t', 'f', 'g', 'src', 'tr', 'up'], CARD_ANY = ['flags', 'auto', 'from', 'at', 'sent', 'memo', 'conflict', 'kept', 'cm'], CARD_BOOL = ['trMiss', 'inc'];
-  const MEET_STR = ['title', 'date', 'time', 'place', 'phase', 'started', 'ended', 'src'], MEET_ANY = ['att', 'fo', 'mergeRes', 'memoRes', 'rec', 'share', 'ly', 'fr', 'co', 'ta', 'nl'];
+  const MEET_STR = ['title', 'date', 'time', 'place', 'phase', 'started', 'ended', 'src'], MEET_ANY = ['att', 'fo', 'mergeRes', 'memoRes', 'rec', 'share', 'ly', 'fr', 'co', 'ta', 'nl', 'sp'];
   const empty = x => x == null || x === '' || x === false || (Array.isArray(x) ? !x.length : typeof x === 'object' && !Object.keys(x).length);
   const copy = x => JSON.parse(JSON.stringify(x));
   function cardDoc(c) {
@@ -1726,7 +1740,7 @@ var MC = (function () {
   }
   // 화면의 회의 → 저장할 글. 막 만들어 아직 빈 안건(isNew)은 적지 않는다
   function docOf(m) {
-    const o = { id: m.id, v: V3 }; for (const k of MEET_STR) if (str(m[k])) o[k] = m[k]; if (m.merged) o.merged = true; if (m.del) o.del = true;
+    const o = { id: m.id, v: V4 }; for (const k of MEET_STR) if (str(m[k])) o[k] = m[k]; if (m.merged) o.merged = true; if (m.del) o.del = true;
     for (const k of MEET_ANY) if (!empty(m[k])) o[k] = copy(m[k]);
     o.ord = []; o.cards = {};
     for (const c of m.cards) { if (!c || !c.id || o.cards[c.id] || (c.isNew && !str(c.text).trim() && !str(c.note).trim())) continue; o.ord.push(c.id); o.cards[c.id] = cardDoc(c); }
@@ -1748,7 +1762,7 @@ var MC = (function () {
   /* 옛 판이 적은 글(raw 에 v 가 없음)에는 새 칸이 빠져 있다. 지운 것이 아니므로 마지막으로 같았던 모습(b)에서 되살린다.
      글이 그 사이에 바뀌었으면 서식과 줄 표시는 줄을 맞춰 옮긴다. 돌려준 것이 x 와 다르면 고쳐 적을 것이 있다는 뜻 */
   function heal(raw, x, b) {
-    const v = +(obj(raw) || {}).v || 0; if (!x || !b || v >= V3) return x; const y = v >= V2 ? x : heal1(x, b); return b.nl && !y.nl ? Object.assign({}, y, { nl: b.nl }) : y;
+    const v = +(obj(raw) || {}).v || 0; if (!x || !b || v >= V4) return x; let y = v >= V2 ? x : heal1(x, b); if (v < V3 && b.nl && !y.nl) y = Object.assign({}, y, { nl: b.nl }); return b.sp && !y.sp ? Object.assign({}, y, { sp: b.sp }) : y;
   }
   function heal1(x, b) {
     let any = false; const o = Object.assign({}, x, { cards: Object.assign({}, x.cards) }); for (const k of NEWM) if (b[k] !== undefined && x[k] === undefined) { o[k] = b[k]; any = true; }
@@ -1836,10 +1850,10 @@ var MC = (function () {
      (지운 줄 모르고 회의 내내 쓴 글이 통째로 없어지지 않게). base 가 없으면 아무것도 지운 것으로 읽지 않는다 */
   function merge3(b, x, y) {
     if (!x) return y || null; if (!y) return x; if (same(x, y) || (b && same(b, y))) return x; if (b && same(b, x)) return y;
-    const B = b || { cards: {}, ord: null }, o = { id: x.id, v: V3 };
+    const B = b || { cards: {}, ord: null }, o = { id: x.id, v: V4 };
     for (const k of MEET_STR) { const v = pick3(b ? B[k] : undefined, x[k], y[k]); if (v) o[k] = v; }
     if (x.merged || y.merged) { if (pick3(b ? !!B.merged : undefined, !!x.merged, !!y.merged)) o.merged = true; }
-    for (const k of MEET_ANY) setK(o, k, k === 'rec' || k === 'co' ? unionMap(B[k], x[k], y[k]) : k === 'ly' ? mergeLy(B.ly, x.ly, y.ly) : pick3(b ? B[k] : undefined, x[k], y[k]));
+    for (const k of MEET_ANY) setK(o, k, k === 'rec' || k === 'co' || k === 'sp' ? unionMap(B[k], x[k], y[k]) : k === 'ly' ? mergeLy(B.ly, x.ly, y.ly) : pick3(b ? B[k] : undefined, x[k], y[k]));
     const cards = {};
     for (const id of new Set([...Object.keys(x.cards), ...Object.keys(y.cards)])) {
       const c = B.cards[id], p = x.cards[id], q = y.cards[id];
@@ -2099,7 +2113,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1231-10";
+const APP_VERSION = "v. 26-1231-11";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -2153,6 +2167,7 @@ const ICON = {
   outd:'<path d="M4 5h16M12 10h8M12 14h8M4 19h16"/><path d="M7.5 9.5L4.5 12l3 2.5"/>',
   dots:'<path d="M5.5 12h.01M12 12h.01M18.5 12h.01" stroke-width="2.6"/>',
   view:'<path d="M4 7h16M7 12h10M10 17h4"/>',
+  space:'<path d="M5 4.5h14M5 19.5h14M12 8.2v7.6M9.4 10.6 12 8l2.6 2.6M9.4 13.4 12 16l2.6-2.6"/>',
   vdots:'<path d="M12 5.5v.01M12 12v.01M12 18.5v.01" stroke-width="2.8"/>',
   upd:'<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/>',
   gear:'<path d="M4 7h9M18 7h2M4 17h2M11 17h9"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="8.5" cy="17" r="2.3"/>',
@@ -2694,6 +2709,40 @@ function animSegs(sn) {   // 지금 보이던 자리에서 새 자리로
   if (sn) app.querySelectorAll('.seg[data-seg]').forEach(s => { const i = +s.dataset.i, o = sn.seg.get(s.dataset.seg); if (i >= 0 && o !== undefined && Math.abs(o - i) > .01) an(s.querySelector('.pill'), [{transform:`translateX(${o * 100}%)`}, {transform:`translateX(${i * 100}%)`}]); });
 }
 
+/* ---------- 줄 간격 · 카드 간격 (HB 12/31 2-6) ----------
+   회의마다 m.sp = {l 줄, g 카드} 백분율. 100 은 적지 않는다(열어 보기만 해서는 회의가 달라지지 않게).
+   ⋮ 아래 단추를 컴퓨터는 올리면, 손가락은 누르면 펼친다. 끄는 동안 화면이 바로 따라오고 놓을 때 적는다(실행취소 됨).
+   프리 모드의 큰 카드 자리는 사용자가 놓은 픽셀 그대로라 카드 간격이 닿지 않는다 */
+function spV(m, k) { const R = k === 'l' ? [70, 150] : [25, 300], v = +((m && m.sp) || {})[k]; return v ? Math.max(R[0], Math.min(R[1], Math.round(v))) : 100; }
+function spMt() { return S.view === 'mine' && scr() === 'detail' && !S.pick ? meeting() : null; }
+const SPL = {l:['줄', '줄 간격', 70, 150], g:['카드', '카드 사이 간격', 25, 300]}, spw = document.createElement('div'); let spDg = null, spT = 0;
+spw.id = 'spw';
+spw.innerHTML = `<button class="spb glass" aria-label="간격 조절" aria-expanded="false">${I('space')}</button><div class="spp glass" role="group" aria-label="간격 조절">${Object.entries(SPL).map(([k, [n, full, a, b]]) => `<div class="spc"><b>${n}</b><div class="spt" data-k="${k}" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${full}" aria-valuemin="${a}" aria-valuemax="${b}"><i><u></u></i><s></s></div><em></em><button class="spr" data-r="${k}">처음대로</button></div>`).join('')}</div>`;
+// 100 이 막대의 가운데
+const spPos = (k, v) => { const [, , a, b] = SPL[k]; return v < 100 ? (v - a) / (100 - a) / 2 : .5 + (v - 100) / (b - 100) / 2; };
+const spVal = (k, p) => { const [, , a, b] = SPL[k], v = Math.round((p < .5 ? a + p * 2 * (100 - a) : 100 + (p - .5) * 2 * (b - 100)) / 5) * 5; return Math.abs(v - 100) <= (k === 'g' ? 10 : 4) ? 100 : v; };
+function spShow() { const m = spMt(); spw.querySelectorAll('.spt').forEach(t => { const k = t.dataset.k, v = spV(m, k), c = t.parentNode; t.style.setProperty('--p', spPos(k, v)); t.setAttribute('aria-valuenow', v); c.querySelector('em').textContent = v + '%'; c.querySelector('.spr').disabled = v === 100; }); }
+function spVars() { const m = spMt(); for (const [k, n] of [['l', '--ksl'], ['g', '--ksg']]) { const v = spV(m, k); if (v === 100) main.style.removeProperty(n); else main.style.setProperty(n, v / 100); } }
+function spPut(m, k, v) { const o = Object.assign({}, m.sp); if (v === 100) delete o[k]; else o[k] = v; if (Object.keys(o).length) m.sp = o; else delete m.sp; }
+function spLive(k, v) { const m = spMt(); if (!m || spV(m, k) === v) return false; spPut(m, k, v); spVars(); spShow(); document.querySelectorAll('#main .mx textarea[data-mx]').forEach(grow); if (canv()) bdPlace({now:true}); return true; }
+const spKeep = () => { S.still = true; render(); S.still = false; };
+function spOpen(on) { clearTimeout(spT); spw.classList.toggle('open', on); spw.firstChild.setAttribute('aria-expanded', on); if (on) spShow(); }
+function spDraw() {
+  if (!spw.parentNode) $('bar').parentNode.append(spw); const b = $('bar').querySelector('[data-act="meetMenu"]'), on = !!(spMt() && b && b.offsetWidth); spw.classList.toggle('on', on); if (!on) { spOpen(false); return; }
+  let x = 0, y = 0; for (let e = b; e && e !== spw.offsetParent; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } if (spw.offsetParent) { spw.style.left = x + 'px'; spw.style.top = y + b.offsetHeight + 8 + 'px'; } spShow();
+}
+spw.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') spOpen(true); });
+spw.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !spDg) spT = setTimeout(() => spOpen(false), 260); });
+spw.firstChild.addEventListener('click', e => { if (e.pointerType === 'mouse') spOpen(true); else spOpen(!spw.classList.contains('open')); });
+document.addEventListener('pointerdown', e => { if (!spw.contains(e.target)) spOpen(false); }, {passive:true, capture:true});
+spw.addEventListener('keydown', e => { const t = e.target.closest('.spt'); if (e.key === 'Escape') { e.stopPropagation(); spOpen(false); return; } const d = {ArrowUp:5, ArrowRight:5, ArrowDown:-5, ArrowLeft:-5}[e.key]; if (!t || !d) return; e.preventDefault(); e.stopPropagation(); const k = t.dataset.k, [, , a, b] = SPL[k]; if (spLive(k, Math.max(a, Math.min(b, spV(spMt(), k) + d)))) { spKeep(); t.focus(); } });
+const spAt = e => { const r = spDg.t.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.bottom - 9 - e.clientY) / (r.height - 18))); if (spLive(spDg.k, spVal(spDg.k, p))) spDg.ch = true; };
+spw.addEventListener('pointerdown', e => { e.stopPropagation(); const t = e.target.closest('.spt'); if (!t || e.button || !spMt()) return; e.preventDefault(); spDg = {t, k:t.dataset.k, id:e.pointerId, ch:false}; try { t.setPointerCapture(e.pointerId); } catch (_) {} spAt(e); });
+spw.addEventListener('pointermove', e => { if (spDg && e.pointerId === spDg.id) spAt(e); });
+const spEnd = e => { if (!spDg || e.pointerId !== spDg.id) return; const ch = spDg.ch; spDg = null; if (ch) spKeep(); if (e.pointerType === 'mouse' && !spw.matches(':hover')) spOpen(false); };
+spw.addEventListener('pointerup', spEnd); spw.addEventListener('pointercancel', spEnd);
+spw.addEventListener('click', e => { const r = e.target.closest('.spr'); if (r && spLive(r.dataset.r, 100)) spKeep(); });
+
 function render() {
   if (S.view === 'recv') rSee(); sgSee(); sgP = null; const mB = S.view === 'mine' && meeting(); if (mB) { bdFix(mB); items(mB).forEach(c => lvSync(mB, c)); } const pgT = bdTops();
   if (lastKey) S.scroll[lastKey] = main.scrollTop;
@@ -2703,7 +2752,7 @@ function render() {
   const a = document.activeElement, foc = a && a.dataset && a.dataset.mx ? {k:a.dataset.mx, s:a.selectionStart, e:a.selectionEnd} : a && a.id === 'q' ? {q:1} : null;
   const cls = shellClass(), s = scr(), gho = mk ? takeGhost(mk) : null;
   shell.className = 'shell ' + cls + (S.wide && canv() ? ' full' : '') + (shell.classList.contains('cwm') ? ' cwm' : ''); app.dataset.lay = layOf(); app.dataset.wide = cls === 'three' && window.innerWidth >= 1520 ? 1 : 0; app.dataset.mode = S.view === 'mine' && s === 'detail' ? modeOf(meeting()) : ''; app.dataset.scr = $('pane').dataset.scr = S.view === 'mine' ? s : 'read'; main.dataset.mode = app.dataset.mode; { const v = canv() ? BL(mB).v : '', set = (e, k, x) => { if (x) e.dataset[k] = x; else delete e.dataset[k]; }; set(app, 'ly', v); set(main, 'ly', v); set(main, 'wh', s === 'detail' && !S.pick ? S.wh : ''); set(main, 'dense', s === 'detail' && !S.pick && mB && cfDense(mB) ? '1' : ''); set(main, 'flt', flOn() || aBd() && canv() && bdFl(mB) ? '1' : ''); } if (!nd || !PS || nd.scr !== 'detail' || nd.mode !== PS.mode) S.vp = false;
-  rfLay(cls); cwDraw(cls); renderTop(); renderSide(cls); renderBar(cls); lgPut();
+  rfLay(cls); cwDraw(cls); renderTop(); renderSide(cls); renderBar(cls); lgPut(); spVars(); spDraw();
   main.innerHTML = `<div class="wrap${isPick() ? ' pickm' : ''}">` + (S.view === 'mine' ? (s === 'list' ? vList() : s === 'none' ? vNone() : s === 'detail' ? vDetail() : s === 'check' ? vCheck() : s === 'send' ? vSend() : vShare())
                  : S.view === 'recv' ? vRecv() : vViewer()) + '</div>';
   renderDock(cls); renderRail(cls); pkDraw(); rfDraw(cls); renderLayer(); renderMenu();
@@ -3450,7 +3499,7 @@ function wOfs(m, W, lead) {
 }
 const fTop = q => Math.max(0, ...Object.values(q.it).map(r => r.z || 0));
 // 그리드도 프리처럼 카드 사이를 띄운다(HB 12/30 "자유 배치 모드 때처럼 유격이 그 정도로 있으면 돼"). 칸은 그대로 맞닿아 있고 그릴 때만 네 변을 들인다
-const bdGp = c => c === 's' ? 4 : 7;
+const bdGp = c => Math.round((c === 's' ? 4 : 7) * spV(spMt(), 'g') / 100);
 function bdRects(m, W, lead) { const o = {}; if (BL(m).v === 'grid') { const c = bdCls(W), L = gOf(m, W, lead), u = W / BN[c], g = bdGp(c); for (const f in L) { const r = L[f], x = Math.round(r.x * u); o[f] = {x:x + g, y:r.y * BRH + g, w:Math.round((r.x + r.w) * u) - x - g * 2, h:r.h * BRH - g * 2, z:1}; } } else Object.assign(o, wOfs(m, W, lead).it); return o; }
 /* 거르는 동안에는 보이는 분야만 위 · 왼쪽부터 당겨 모은다(HB 12/30 20:37 "아예 안보이게 해"). 창 높이도 남은 글에 맞춰 줄인다.
    적어 둔 자리(y.g · y.w)는 읽기만 하므로 필터를 끄면 원래 배치 그대로다. 그동안 옮기기 · 크기 바꾸기는 받지 않는다 */
@@ -3897,7 +3946,7 @@ let zsT = 0; function zSay(n) { if (!n) return; let e = $('zsay'); if (!e) { e =
    회의중을 켜고 끈 것, 접고 편 것은 넣지 않는다. 단추는 노트앱처럼 위 막대 오른쪽, 쓰는 중에도 그 자리 */
 const HI = {}; let hiB = false;
 function hiSnap(m) {
-  const cards = m.cards.filter(c => !(c.isNew && !c.text.trim())).map(c => { const o = {}; for (const k in c) if (k[0] !== '_') o[k] = c[k]; if (o.up === '') delete o.up; return o; }), y = LY(m), b = S.buf[bufKey(m)], o = {t:m.title, date:m.date, time:m.time, place:m.place, att:m.att, cards, fr:m.fr || [], ta:m.ta || 0, co:m.co || {}, b:b && bufOn(bufKey(m)) ? {h:b.h, t:b.t, m:b.m, multi:b.multi, fl:b.fl, fo:b.fo} : 0}, L = {v:y.v, o:y.o, s:y.s, my:y.my, ps:y.ps || [], pk:y.pk || {}, n:y.n || 0, a:{v:LA(m).v, n:LA(m).n || 0}};
+  const cards = m.cards.filter(c => !(c.isNew && !c.text.trim())).map(c => { const o = {}; for (const k in c) if (k[0] !== '_') o[k] = c[k]; if (o.up === '') delete o.up; return o; }), y = LY(m), b = S.buf[bufKey(m)], o = {t:m.title, date:m.date, time:m.time, place:m.place, att:m.att, cards, fr:m.fr || [], ta:m.ta || 0, co:m.co || {}, sp:m.sp || 0, b:b && bufOn(bufKey(m)) ? {h:b.h, t:b.t, m:b.m, multi:b.multi, fl:b.fl, fo:b.fo} : 0}, L = {v:y.v, o:y.o, s:y.s, my:y.my, ps:y.ps || [], pk:y.pk || {}, n:y.n || 0, a:{v:LA(m).v, n:LA(m).n || 0}};
   return {k:JSON.stringify([o, L]), s:JSON.stringify([o, Object.assign({g:y.g, w:y.w, last:y.last}, L, {a:LA(m)})])};
 }
 const hiSel = () => { const a = activeTa(); return a && a.dataset.mx ? {k:a.dataset.mx, s:a.selectionStart, e:a.selectionEnd} : null; };
@@ -3910,7 +3959,7 @@ function hiGo(d) {
   const m = hM(); if (!m || S.pick) return; hist(); const h = HI[m.id], x = (d < 0 ? h.un : h.re).pop(); if (!x) { toast(d < 0 ? '더 되돌릴 것이 없어요' : '다시 할 것이 없어요'); return; } (d < 0 ? h.re : h.un).push(h.cur); const was = h.cur; h.cur = x; h.ty = ''; $('toastWrap').innerHTML = ''; toast.go = null;
   const [o, L] = JSON.parse(x.s), w0 = JSON.parse(was.s), y = LY(m), by = new Map(m.cards.map(c => [c.id, c])), lay = JSON.stringify([L.v, L.o, L.my, L.ps, L.pk, L.n, L.s, L.a.v, L.a.n]) !== JSON.stringify([w0[1].v, w0[1].o, w0[1].my, w0[1].ps, w0[1].pk, w0[1].n, w0[1].s, w0[1].a.v, w0[1].a.n]), chg = o.cards.find(c => { const p = w0[0].cards.find(q => q.id === c.id); return !p || JSON.stringify(p) !== JSON.stringify(c); });
   const put0 = () => {
-    m.title = o.t; m.date = o.date; m.time = o.time; m.place = o.place; m.att = o.att; m.fr = o.fr; m.co = o.co; if (o.ta) m.ta = 1; else delete m.ta; m.cards = o.cards.map(c => { const e = by.get(c.id); if (!e) return c; for (const k in e) if (!(k in c)) delete e[k]; return Object.assign(e, c); }); m.cards.forEach(c => { if (c.t !== 'item') return; c._o = {text:c.text, note:c.note || ''}; c._x = {text:c.text, note:c.note || ''}; c._f = c.f; }); Object.assign(y, L); if (lay) lyCm(m); const k = bufKey(m); if (o.b) S.buf[k] = o.b; else if (S.buf[k]) S.buf[k] = blankBuf(); fxP = null;
+    m.title = o.t; m.date = o.date; m.time = o.time; m.place = o.place; m.att = o.att; m.fr = o.fr; m.co = o.co; if (o.sp) m.sp = o.sp; else delete m.sp; if (o.ta) m.ta = 1; else delete m.ta; m.cards = o.cards.map(c => { const e = by.get(c.id); if (!e) return c; for (const k in e) if (!(k in c)) delete e[k]; return Object.assign(e, c); }); m.cards.forEach(c => { if (c.t !== 'item') return; c._o = {text:c.text, note:c.note || ''}; c._x = {text:c.text, note:c.note || ''}; c._f = c.f; }); Object.assign(y, L); if (lay) lyCm(m); const k = bufKey(m); if (o.b) S.buf[k] = o.b; else if (S.buf[k]) S.buf[k] = blankBuf(); fxP = null;
     if (S.ed && !m.cards.some(c => c.id === S.ed.id)) S.ed = null;
   };
   hiB = true; try { const a = document.activeElement; if (lay && (inBd() || aBd()) && m.id === S.mid) bdGo(put0); else { put0(); if (chg && !S.ed && !(a && a.dataset && a.dataset.mx)) S.hiF = chg.id; render(); } } finally { hiB = false; }
@@ -6666,7 +6715,7 @@ function sync(e) { clearTimeout(colT); colT = 0; if (!A.ready) return; const n =
 function toUi(d, m) {   // 있던 물건을 그대로 고쳐 쓴다 (되돌리기와 화면이 같은 물건을 쥐고 있다)
   m = m || {id:d.id, cards:[], sh:SH()}; for (const k of ['title', 'time', 'place', 'started', 'ended', 'src']) m[k] = d[k] || ''; m.date = d.date || MC.ymd(TODAY); m.phase = d.phase || 'before'; m.att = (d.att || []).slice(); m.merged = !!d.merged; m.rec = Object.assign({}, d.rec);
   if (d.ta) m.ta = 1; else delete m.ta; m._fr = Array.isArray(d.fr) && d.fr.length ? d.fr.filter(f => typeof f === 'string' && f) : undefined; m.fr = (m._fr || []).slice(); lyIn(m, d.ly);
-  for (const k of ['fo', 'mergeRes', 'memoRes', 'co', 'nl']) { if (d[k]) m[k] = JSON.parse(JSON.stringify(d[k])); else delete m[k]; }
+  for (const k of ['fo', 'mergeRes', 'memoRes', 'co', 'nl', 'sp']) { if (d[k]) m[k] = JSON.parse(JSON.stringify(d[k])); else delete m[k]; }
   const old = new Map(m.cards.map(c => [c.id, c])), fresh = m.cards.filter(c => c.isNew);
   m.cards = d.ord.map(id => { const n = MC.cardUi(id, d.cards[id]), c = old.get(id); if (!c) return n; for (const k of Object.keys(c)) if (!(k in n)) delete c[k]; return Object.assign(c, n); });
   fresh.forEach(c => { if (!m.cards.includes(c)) insertItem(m, c); }); lvInit(m); bdFix(m); return m;
