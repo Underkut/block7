@@ -223,6 +223,7 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
     ok('hver.js 가 빌드에 들어 있음', /acct\.js hver\.js/.test(build) && /id="hvnm"/.test(rd('note/index.html')));
     ok('뷰 모드에서는 열지 않음, 복원 중 중복 누름 막음', /function histOpen\(\) \{\s*if \(S\.view/.test(hv) && /h\.busy\) return;\s*\n?\s*h\.busy = true/.test(hv));
     ok('복원 전 백업은 \'복원 전 백업\' 글자 + 유턴 아이콘', /x\.why === 'restore'[^\n]*uturn[^\n]*복원 전 백업/.test(hv) && /uturn:'/.test(rd('note/src/icon.js')));
+    ok('회의록 모드의 이름표가 갈래 메뉴의 단추 줄(.mtl)과 이름이 겹치지 않음', !/\.mtl\b/.test(rd('note/src/mt.css').replace(/\/\*[\s\S]*?\*\//g, '')) && !/className = 'mtl'/.test(rd('note/src/mt.js')) && /class="mtl"/.test(rd('note/src/menu.js')));
     ok('완료 단추 · 쓰는 칸 16px 아래 없음', !/완료/.test(hv) && !/font-size:1[0-5]px/.test(rd('note/src/style.css').split('버전 기록(hver.js')[1].split('폴더 레일(lane.js)')[0]));
     const calls = [], vm = require('vm'), esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
     const doc = {addEventListener() {}, querySelectorAll: () => [], querySelector: () => null, activeElement: null};

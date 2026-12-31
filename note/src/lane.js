@@ -112,6 +112,28 @@ function lrDrv() { const x0 = LR.x, W = lrGe().W; LR.dr = {id:-1, m:1, s:[], o:0
     if (d.row) d.row.classList.remove('lro'); if (hit) hit.classList.remove('lrh'); const bk = () => { LR.pk = ''; if (LR.on > 0 && !LR.full) { lrDraw(); lrGo(lrX(lrU(), lrGe(LR.bg === undefined ? 1 : LR.bg))); } };
     if (ok && d.to) { const e = hit && hit.querySelector('.nbi'); fly(e && e.getBoundingClientRect(), 1); setTimeout(() => { lsFlip(() => moveNb(d.n, d.to), d.n.id); const z = lrE('lrw') && [...lrE('lrw').querySelectorAll('.lri')].find(x => x.dataset.nb.replace('=', '') === d.to); lrPop(z); setTimeout(bk, calm() ? 0 : 260); }, calm() ? 0 : 270); return; }
     fly(d.row && d.row.isConnected ? d.row.getBoundingClientRect() : null, 0); bk(); if (ok && d.dz) dropOn(d.n.id, d.dz); }; }
+/* 폴더와 노트북을 끌어 옮기기: 손짓과 놓는 일은 tree.js 의 nd 그대로. 여기서는 두 열에서 자리를 찾는다
+   바깥 열의 폴더 위에 머물면 그 안이 옆 열에 열리고, 옆 열의 폴더 위에 머물면 그 자리에서 펼쳐진다. 옆 열의 빈 곳은 그 폴더의 맨 끝이다 */
+{ const cols = () => ['A', 'B'].map(k => lrE('lr' + k)), wide = () => { const g = LR.bg === undefined ? 1 : LR.bg, G = lrGe(g), t = Math.max(lrX(lrU(), G), G.s[2]); if (t > LR.g + 1 || LR.ride) lrGo(t); }, pill = () => { const n = getNb(); [lrAt(), n ? n.id : ''].forEach((id, i) => { const c = cols()[i], e = id && c.querySelector(`.lri[data-nb="${id}"]`); lrPill(c, e && !e.classList.contains('gone') ? id : ''); }); };
+  const rows = c => [...c.querySelectorAll('.lri')].filter(e => !/^[=-]/.test(e.dataset.nb) && !nd.no.has(e.dataset.nb)), colAt = x => { const [A, B] = cols(), S0 = side.getBoundingClientRect(); if (x < S0.left - 40 || x > S0.left + LR.x + 12) return null; return x <= A.getBoundingClientRect().right || LR.bp < .5 ? A : B; };
+  NDL = {
+    on:() => LR.on > 0 && !LR.full && !LR.fl && !!lrE('lrw'), col:colAt, go() { lrTip(); LR.pk = lrAt(); wide(); },
+    at(x, y) {
+      const c = colAt(x); if (!c || y < c.getBoundingClientRect().top - 30) return null; const ln = nd.ln, inA = c === lrE('lrA'), top = inA ? '' : lrAt(); if (nd.no.has(top)) return null; if (nd.to && !ln.hidden && c.contains(ln)) { const q = ndR(ln); if (y >= q.top && y <= q.bottom) return nd.to; }
+      const rs = rows(c), e = rs.find(e => y < ndR(e).bottom); if (!e) { const z = kids(top).filter(b => !nd.no.has(b.id)).pop(); return z ? {up:top, ref:z.id, pos:'a', d:0} : {up:top, pos:'i', d:0}; }
+      const r = ndR(e), n = nbX(e.dataset.nb), f = (y - r.top) / (r.height || 1), up = upOf(n), d = +e.style.getPropertyValue('--d') || 0;
+      if (n.f) { if (f < .27) return {up, ref:n.id, pos:'b', e, d}; if (f > .73) { const k = !inA && n.o ? kids(n.id).filter(b => !nd.no.has(b.id)) : null; return !k ? {up, ref:n.id, pos:'a', e, d} : k[0] ? {up:n.id, ref:k[0].id, pos:'b', e, d:d + 1} : {up:n.id, pos:'i', e, d, inn:1}; } return {up:n.id, pos:'i', e, d, inn:1}; }
+      if (!nd.b.f && f > .24 && f < .76) return {up, ref:n.id, pos:f < .5 ? 'b' : 'a', e, d, grp:n.id}; return {up, ref:n.id, pos:f < .5 ? 'b' : 'a', e, d};
+    },
+    shut:t => { const b = nbX(t.up); return upOf(b) ? !b.o : lrAt() !== b.id; },
+    open(t) { const b = nbX(t.up); if (upOf(b)) b.o = 1; else LR.pk = b.id; buzz(); nd.ln.remove(); LR.h.A = LR.h.B = ''; lrDraw(); wide(); ndMark(); nd.gk0 = nd.key = '-'; pill(); },
+    // 빈칸 끼우기: 펼친 폴더의 뒤는 그 안의 것 모두의 뒤다
+    put(t) {
+      if (t) { const ln = nd.ln, l = lrE(t.up ? 'lrB' : 'lrA').querySelector('.lrl'), q = id => l.querySelector(`.lri[data-nb="${id}"]`); ln.style.setProperty('--tin', Math.min(t.d, 4) * 9 + 'px'); let r = t.ref && q(t.ref); if (r && t.pos === 'b') r.before(ln); else if (r) { if (t.up) { const u = under(t.ref); let z; while ((z = r.nextElementSibling) && (z === ln || u.has(z.dataset.nb.replace('=', '')))) r = z; } if (r !== ln) r.after(ln); } else l.appendChild(ln); }
+      pill();
+    },
+    end() { pill(); setTimeout(() => { if (nd || rd) return; LR.pk = ''; if (NDL.on()) { lrDraw(); lrGo(lrX(lrU(), lrGe(LR.bg === undefined ? 1 : LR.bg))); } }, calm() ? 0 : 420); }
+  }; }
 /* 이름이 가려져 있을 때 마우스를 올리면 이름이 뜬다 */
 let lrN = null; function lrTip(e) { if (lrN) { const o = lrN; lrN = null; if (calm()) o.remove(); else an(o, [{opacity:1}, {opacity:0}], 120, {fill:'forwards'}).onfinish = () => o.remove(); } if (!e || TOUCH || rd || LR.dr || LR.fl) return; const a = !!e.closest('.lrA'), G = lrGe(); if (LR.x >= (a ? G.s[3] : G.s[2]) - 14) return; const n = document.createElement('div'), r = e.getBoundingClientRect(), S0 = shell.getBoundingClientRect(); n.className = 'lrn'; n.textContent = e.getAttribute('aria-label'); n.style.top = r.top - S0.top + r.height / 2 + 'px'; n.style.left = Math.max(side.getBoundingClientRect().left - S0.left + LR.x, r.left - S0.left + G.I) + 6 + 'px'; shell.appendChild(n); an(n, [{opacity:0, transform:'translate(-8px,-50%) scale(.9)'}, {opacity:1, transform:'translate(0,-50%)'}], 240, {easing:EZS}); lrN = n; }
 side.addEventListener('pointerover', e => { if (e.pointerType !== 'mouse') return; const i = e.target.closest('.lri'); if (i !== lrTip.e) { lrTip.e = i; lrTip(i); } }); side.addEventListener('pointerleave', () => { lrTip.e = null; lrTip(); }); side.addEventListener('scroll', () => { if (lrN) { lrTip.e = null; lrTip(); } }, true); side.addEventListener('pointerdown', () => lrTip(), true);
