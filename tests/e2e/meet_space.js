@@ -32,7 +32,9 @@ const type = {'.html':'text/html', '.js':'text/javascript', '.png':'image/png', 
   await E(p, () => { __meet.S.mode.m1 = 'before'; __meet.render(); }); await ly(p, 'grid'); const gg = () => E(p, () => { const r = [...document.querySelectorAll('#main #bd > .fld')].map(e => e.getBoundingClientRect()); r.sort((a, b) => a.top - b.top || a.left - b.left); return Math.round(r[1].left - r[0].right); });
   await hov(p); await drag(p, 'g', 1); const w0 = await gg(); await hov(p); await p.click('#spw .spr[data-r="g"]'); await rest(p); const w1 = await gg(); await shot(p, 's6-grid'); eq('⑨ 그리드: 처음대로 누르면 카드 사이가 기본(14px)', [w0, w1, await sp(p)], [42, 14, {l:150}]);
   await p.click('#spw .spr[data-r="l"]'); await rest(p); eq('⑩ 둘 다 처음대로면 칸이 없어짐', await sp(p), null);
-  await p.focus('#spw .spt[data-k="l"]'); await p.keyboard.press('ArrowUp'); await rest(p); eq('⑪ 키보드로도', await sp(p), {l:105}); eq('· 오류 없음', p.errs, []);
+  await p.setViewportSize({width:1250, height:900}); await rest(p); eq('⑪-b 창이 좁아져도 단추는 ⋮ 바로 아래', await btn(p), [0, true, true]);
+  await p.setViewportSize({width:1500, height:900}); await rest(p); eq('⑪-c 다시 넓혀도', await btn(p), [0, true, true]);
+  await hov(p); await p.focus('#spw .spt[data-k="l"]'); await p.keyboard.press('ArrowUp'); await rest(p); eq('⑪ 키보드로도', await sp(p), {l:105}); eq('· 오류 없음', p.errs, []);
 
   p = await open(390, 800, {hasTouch:true, isMobile:true}); await rest(p); await shot(p, 'm1-button'); eq('⑫ 폰: 단추가 ⋮ 아래', (await btn(p)).slice(1), [true, true]);
   await p.tap('#spw > button'); await p.waitForTimeout(500); await shot(p, 'm2-open'); eq('⑫ 폰: 누르면 펼쳐짐', await opened(p), 'visible');
