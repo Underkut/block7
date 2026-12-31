@@ -221,5 +221,11 @@ const len = d => Object.values(d.cards).every(c => c.text.length === c.tm.length
     const f1 = (n, e) => { const i = APP.indexOf(n); return APP.slice(i, APP.indexOf(e, i) + e.length); }, bx = new Function('MC', 'TABW', 'MAXD', 'pl', f1('const BXR = ', '\n') + f1('function bxFix(t, m) {', '\n}\n') + 'return bxFix;')(MC, 2, 9, l => { const h = /^(\s*(?:[-•]\s)?)([☐☑➤✔] ?)?/.exec(l); return { n: h[0].length, k: (h[2] || '').trim(), x: l.slice(h[0].length) }; });
     sc.eq("⑪ '[]' 는 줄 어디에 써도 맨 앞 네모로 · 색은 글자를 따라감 · 다른 대괄호는 그대로", [bx('- 표 [] 사기', 'dddddddddd'), bx('[x] 끝냄', '').t, bx('[메모] a[1] 확인', '')].map(x => x && x.t !== undefined ? [x.t, x.m.length === x.t.length] : x), [['- ☐ 표 사기', true], '☑ 끝냄', null]);
     sc.eq("⑪ '>>' 는 한 일 기록(HB 12/31): 색은 언제나 실행함 · 할 일 셈은 네모와 @이름 · 예전 복사본만 예전 셈", [/if \(g\.nx && g\.col === '\.'\)/.test(APP), /if \(c\.td && c\.tv !== 2\) return todos0\(c\);/.test(APP)], [true, true]); }
+    /* 2-6 줄 간격 · 카드 간격(sp) */
+    { const base = MC.docOf({ id: 'm9', title: '가', cards: [] }), A = Object.assign({}, base, { sp: { l: 120 } }), B = Object.assign({}, base, { sp: { g: 200 } });
+      sc.eq('⑫ 간격: 안 만졌으면 적지 않음 · 적은 것은 다시 읽어도 남음', ['sp' in base, MC.normDoc(A).sp.l], [false, 120]);
+      const m = MC.merge3(base, A, B).sp || {}; sc.eq('⑫ 간격: 한 기기는 줄, 다른 기기는 카드를 바꿔도 둘 다 남음', [m.l, m.g], [120, 200]);
+      const old = v => Object.assign(JSON.parse(J(base)), { v }), H = v => (MC.heal(old(v), MC.normDoc(old(v)), A).sp || {}).l || 0;
+      sc.eq('⑫ 간격: 모르는 옛 판(v 3)이 적은 글은 되살림 · 새 판이 처음대로 돌린 것은 그대로', [H(3), H(4)], [120, 0]); }
   sc.done();
 })().catch(e => { console.error(e); process.exit(1); });
