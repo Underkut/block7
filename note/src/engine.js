@@ -141,7 +141,8 @@ const NC = (() => {
   }
 
   /* ----- 맞추기 (이 기기 ↔ 계정) -----
-     docs 지금 모습 · base {rev, doc} 계정과 마지막으로 같았던 모습 · tries 답을 못 받은 보내기 {w, doc}. 답을 잃어도 실은 닿았는지 이름표(w)로 알아본다 */
+     docs 지금 모습 · base {rev, doc} 계정과 마지막으로 같았던 모습 · tries 답을 못 받은 보내기 {w, doc, s}. 답을 잃어도 실은 닿았는지 이름표(w)로 알아본다
+     ⚠️ s = 보낼 때의 이 기기 글. 보내면서 다른 기기의 글과 합쳐졌으면(doc) 이 기기에는 그 글이 아직 없다. doc 을 바탕으로 견주면 그 글을 이 기기가 지운 것으로 읽는다 */
   function makeEngine(io) {   // io: {tx(id, fn), now(), changed(ids, from), wid()}
     const E = {docs:{}, base:{}, tries:{}, seen:{}, busy:false, err:'', gen:0, bad:{}}, wid = io.wid || (() => newId('w'));
     E.clear = () => { E.gen++; for (const o of [E.docs, E.base, E.tries, E.seen, E.bad]) for (const k of Object.keys(o)) delete o[k]; };
@@ -150,16 +151,16 @@ const NC = (() => {
     E.dirty = () => Object.keys(E.docs).filter(id => !E.base[id] || !same(E.base[id].doc, E.docs[id]));
     // was = 화면이 마지막으로 받아 간 모습: 그 사이에 들어온 다른 기기의 변경을 되돌리지 않게
     E.put = (doc, was) => { const c = E.docs[doc.id], n = c ? merge3(was || c, doc, c) : doc; if (c && same(c, n)) return c; delete E.bad[doc.id]; return E.docs[doc.id] = n; };
-    const landed = (id, cur) => { const t = E.tries[id]; if (t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w))) { E.base[id] = {rev:cur.rev, doc:t.doc}; return true; } return false; };
+    const landed = (id, cur) => { const t = E.tries[id]; if (t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w))) { E.base[id] = {rev:cur.rev, doc:t.doc}; return t.s || t.doc; } return null; };
     // 계정에서 온 모습 {rev, doc, w, ws}
-    E.pull = (id, cur) => { const x = cur && cur.doc, b = E.base[id]; if (!isDoc(x) || x.id !== id || b && b.rev >= cur.rev) return false; const own = landed(id, cur), had = E.docs[id], n = merge3(own ? E.base[id].doc : b ? b.doc : null, had, x); E.base[id] = {rev:cur.rev, doc:x}; delete E.tries[id]; E.docs[id] = n; if (had && same(had, n)) return false; io.changed([id], 'remote'); return true; };
+    E.pull = (id, cur) => { const x = cur && cur.doc, b = E.base[id]; if (!isDoc(x) || x.id !== id || b && b.rev >= cur.rev) return false; const own = landed(id, cur), had = E.docs[id], n = merge3(own || (b ? b.doc : null), had, x); E.base[id] = {rev:cur.rev, doc:x}; delete E.tries[id]; E.docs[id] = n; if (had && same(had, n)) return false; io.changed([id], 'remote'); return true; };
     E.push = async id => {
       const sent = E.docs[id], gen = E.gen; if (!sent) return; const w = wid(), seen = {}; let tried = null;
       let r; try {
         r = await io.tx(id, cur => {   // 여러 번 불릴 수 있다
-          const x = cur && isDoc(cur.doc) ? cur.doc : null, t = E.tries[id], own = t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w)), b = own ? t.doc : E.base[id] ? E.base[id].doc : null, m = x ? merge3(b, sent, x) : sent, rev = cur ? cur.rev : 0; if (cur && !x) throw {code:'note/unreadable'};
+          const x = cur && isDoc(cur.doc) ? cur.doc : null, t = E.tries[id], own = t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w)), b = own ? t.s || t.doc : E.base[id] ? E.base[id].doc : null, m = x ? merge3(b, sent, x) : sent, rev = cur ? cur.rev : 0; if (cur && !x) throw {code:'note/unreadable'};
           if (x && same(m, x)) return {rev, doc:x}; const j = JSON.stringify(m); if (bytes(j) > J_MAX) throw {code:'note/too-big'};
-          Object.keys(seen).forEach(k => delete seen[k]); Object.assign(seen, E.seen); tried = {w, doc:m}; return {rev:rev + 1, doc:m, j, w, ws:[...((cur && cur.ws) || []), ...(cur && cur.w ? [cur.w] : [])].slice(-6), write:true, hist:histOf(x, m, seen, io.now())};
+          Object.keys(seen).forEach(k => delete seen[k]); Object.assign(seen, E.seen); tried = m === sent ? {w, doc:m} : {w, doc:m, s:sent}; return {rev:rev + 1, doc:m, j, w, ws:[...((cur && cur.ws) || []), ...(cur && cur.w ? [cur.w] : [])].slice(-6), write:true, hist:histOf(x, m, seen, io.now())};
         });
       } catch (e) { if (E.gen === gen && tried && !/permission|too-big/.test(String(e && e.code))) E.tries[id] = tried; throw e; }
       if (E.gen !== gen) return; Object.assign(E.seen, seen); delete E.tries[id]; const now = E.docs[id], b1 = E.base[id];
@@ -185,6 +186,8 @@ const NC = (() => {
   /* ----- 옛 판이 다룰 수 없는 노트 ----- 12/27 의 판은 표를 빈 줄로 보아 지우거나 글을 섞을 수 있다. 표가 든 노트는 옛 판이 못 읽는 꼴(j 빔, jn 에 내용)로 적는다
      옛 판은 읽지 못하는 것을 고치지도 덮지도 않는다(note/unreadable). 그 기기에서 쓴 글은 그 기기에 남아 있다가 새 판을 열면 합쳐진다 */
   const newOnly = j => j.includes('"x":"tb"'), wrap = j => newOnly(j) ? {j:'', jn:j} : {j}, unwrap = x => (x && (x.jn || x.j)) || '';
-  return {V, wrap, unwrap, J_MAX, HIST_MS, HIST_LIMIT, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, histRead, histRestore, histDrops, lenOf, isDoc, makeEngine, makeSave};
+  // 회의록 앱에도 있는 노트는 문서 겉에 mt 를 단다: 회의록 앱이 그것만 골라 듣는다(노트를 모두 읽지 않게)
+  const link = doc => doc && !doc.del && doc.d && (doc.d.mt || doc.d.mo) ? {mt:1} : {};
+  return {V, wrap, unwrap, link, J_MAX, HIST_MS, HIST_LIMIT, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, histRead, histRestore, histDrops, lenOf, isDoc, makeEngine, makeSave};
 })();
 if (typeof module !== 'undefined') module.exports = NC;
