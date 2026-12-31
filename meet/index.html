@@ -1120,13 +1120,16 @@ main[data-dense] .cards,main[data-dense] #bd .cards{gap:4px}main[data-dense] #bd
 #app[data-lay="one"] .rfb{padding:4px 14px 60px 18px}
 /* ---------- 드롭존 ---------- */
 .zns{position:absolute;inset:0;z-index:8;pointer-events:none;overflow:hidden}
-.zr{position:absolute;right:0;top:var(--zt);width:var(--zw);display:flex;flex-direction:column;gap:12px}
-.zn{--z:var(--text);--zt2:var(--text2);height:var(--zh)}.zn.z-d{--z:var(--s-decided);--zt2:var(--i-decided)}.zn.z-w{--z:var(--s-tbd);--zt2:var(--i-tbd)}
-.zi{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:36px 0 0 36px;color:var(--zt2);background:color-mix(in srgb,var(--z) 26%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--z) 48%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);transform:translateX(106%);transform-origin:100% 50%;transition:transform .46s var(--ez),background .22s,box-shadow .22s,opacity .3s}
-.zi svg{width:38px;height:38px;stroke-width:2;transition:transform .34s var(--ez)}.zi b{font-size:17px;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
-.zr .zn:nth-child(2) .zi{transition-delay:.05s,0s,0s,0s}.zns.on .zi{transform:none}
-.zns.on .near .zi{transform:scale(1.03)}.zns.on .hov .zi{transform:scale(1.07);background:color-mix(in srgb,var(--z) 60%,transparent);box-shadow:inset 0 0 0 2.5px var(--z);transition-delay:0s}.hov .zi svg{transform:scale(1.2)}.zns.pick .zn:not(.hov) .zi{opacity:.5}
-.zns.off .zn:not(.eat) .zi{opacity:0}.zns.on .eat .zi{animation:znE .42s var(--ez)}@keyframes znE{0%{transform:scale(1.07)}38%{transform:scale(1.13)}100%{transform:scale(1)}}
+/* 쉴 때는 가장자리의 얇은 띠(--zp). 손이 가까이 오면 서랍처럼 나와 제 폭(--zw)이 된다 */
+.zr{position:absolute;right:0;top:var(--zt);width:var(--zw);display:flex;flex-direction:column;gap:12px}.zl{position:absolute;left:0;top:var(--zt);width:var(--zw)}
+.zn{--z:var(--text);--zt2:var(--text2);height:var(--zh)}.zn.z-d{--z:var(--s-decided);--zt2:var(--i-decided)}.zn.z-w{--z:var(--s-tbd);--zt2:var(--i-tbd)}.zn.z-x{--z:var(--s-need);--zt2:var(--i-need)}
+.zi{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:32px 0 0 32px;color:var(--zt2);background:color-mix(in srgb,var(--z) 62%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--z) 70%,transparent);-webkit-backdrop-filter:blur(10px) saturate(1.3);backdrop-filter:blur(10px) saturate(1.3);transform:translateX(106%);transform-origin:100% 50%;transition:transform .5s var(--ez),background .3s,box-shadow .3s,opacity .3s}.zl .zi{border-radius:0 32px 32px 0;transform:translateX(-106%);transform-origin:0 50%}
+.zi svg,.zi b{opacity:0;transition:opacity .26s,transform .34s var(--ez)}.zi svg{width:34px;height:34px;stroke-width:2}.zi b{font-size:16px;font-weight:650;letter-spacing:-.02em;white-space:nowrap}
+.zns.nr .zi{gap:10px;border-radius:24px 0 0 24px}.zns.nr .zl .zi{border-radius:0 24px 24px 0}.zns.nr .zi svg{width:28px;height:28px}.zns.nr .zi b{width:min-content;font-size:15px;line-height:1.3;text-align:center;white-space:normal;word-break:keep-all}
+.zr .zn:nth-child(2) .zi{transition-delay:.05s,0s,0s,0s}.zns.on .zi{transform:translateX(calc(100% - var(--zp)))}.zns.on .zl .zi{transform:translateX(calc(var(--zp) - 100%))}
+.zns.on .o .zi{transform:none;background:color-mix(in srgb,var(--z) 28%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--z) 50%,transparent);transition-duration:.34s,.22s,.22s,.3s}.zns .o :is(svg,b){opacity:1}
+.zns.on .o .hov .zi{transform:scale(1.07);background:color-mix(in srgb,var(--z) 60%,transparent);box-shadow:inset 0 0 0 2.5px var(--z);transition-delay:0s}.hov .zi svg{transform:scale(1.2)}.zns.pick .o .zn:not(.hov) .zi{opacity:.5}
+.zns.off .zn:not(.eat) .zi{opacity:0}.zns.on .o .eat .zi{animation:znE .42s var(--ez)}@keyframes znE{0%{transform:scale(1.07)}38%{transform:scale(1.13)}100%{transform:scale(1)}}
 main[data-flt] #bd .rz{display:none!important}main[data-flt] #bd .tabr > .fch{visibility:hidden}
 #bd .fld.toz > .pgb{opacity:.35}#bd .fld.toz > .tabr{box-shadow:none}#bd .fld > .pgb{transition:opacity .2s}main.sorting .fld.toz{transition:transform .2s var(--ez)}.dchip.toz{opacity:.9}
 #app .menu{max-height:calc(100% - 84px);overflow-y:auto;overscroll-behavior:contain}
@@ -1168,11 +1171,11 @@ main[data-flt] #bd .rz{display:none!important}main[data-flt] #bd .tabr > .fch{vi
 /* 머리 줄 밑으로 글자 끝이 비쳐 남지 않게 */
 .bar::before{inset:0 0 -12px;background:linear-gradient(var(--mat) calc(100% - 13px),transparent)}
 /* 그림 안내 */
-.zone .zg,.zone .zy{position:absolute;right:0;width:26px;height:32px;border-radius:9px 0 0 9px;background:color-mix(in srgb,var(--s-decided) 40%,transparent);animation:gfZ3 var(--D) var(--ez) infinite}.zone .zg{top:8px}.zone .zy{top:46px;background:color-mix(in srgb,var(--s-tbd) 45%,transparent)}
+.zone .zg,.zone .zy{position:absolute;right:0;width:26px;height:32px;border-radius:9px 0 0 9px;background:color-mix(in srgb,var(--s-decided) 40%,transparent);animation:gfZ3 var(--D) var(--ez) infinite}.zone .zg{top:8px}.zone .zy{top:46px;background:color-mix(in srgb,var(--s-tbd) 45%,transparent)}.zone .zx{position:absolute;left:0;top:8px;width:26px;height:32px;border-radius:0 9px 9px 0;background:color-mix(in srgb,var(--s-need) 40%,transparent);animation:gfZ4 var(--D) var(--ez) infinite}
 .zone .b{position:absolute;left:14px;top:40px;width:72px;display:flex;align-items:center;gap:7px;height:24px;padding:0 9px;border-radius:7px;background:var(--paper);animation:gfZ1 var(--D) var(--ez) infinite}.zone .fg{animation:gfZ2 var(--D) var(--ez) infinite}
 @keyframes gfZ1{0%,16%{transform:none;opacity:1}26%{transform:scale(1.05);box-shadow:0 5px 14px rgba(var(--shc),.2)}54%{transform:translate(48px,-16px) scale(.8);opacity:1;box-shadow:0 5px 14px rgba(var(--shc),.2)}66%,90%{transform:translate(72px,-16px) scale(.2);opacity:0}91%{transform:none;opacity:0}to{transform:none;opacity:1}}
 @keyframes gfZ2{0%{transform:translate(50px,80px);opacity:0}14%,24%{transform:translate(50px,54px);opacity:1}54%{transform:translate(98px,34px);opacity:1}70%,to{transform:translate(100px,44px);opacity:0}}
-@keyframes gfZ3{0%,18%{transform:translateX(110%)}32%,80%{transform:none}92%,to{transform:translateX(110%)}}
+@keyframes gfZ3{0%,18%{transform:translateX(110%)}26%,36%{transform:translateX(82%)}50%,72%{transform:none}84%{transform:translateX(82%)}94%,to{transform:translateX(110%)}}@keyframes gfZ4{0%,18%{transform:translateX(-110%)}26%,84%{transform:translateX(-82%)}94%,to{transform:translateX(-110%)}}
 @media (prefers-reduced-motion:reduce){.zi,.ctx,.cfd,.cft{transition:none!important}}
 /* ---------- 노트와 한 벌 ---------- */
 .nlb{position:relative}.nlb img{width:25px;height:25px;border-radius:7px;filter:grayscale(1);opacity:.42;transition:filter .7s var(--ez),opacity .7s var(--ez),transform .52s var(--ez);-webkit-user-drag:none;pointer-events:none}.nlb[aria-pressed="true"] img{filter:none;opacity:1}.nlb:active img{transform:scale(.84)}
@@ -3512,8 +3515,8 @@ function bdFlip(was, skip) {
   });
 }
 // 다시 그리되, 있던 자리에서 이어서 움직이게. 세로에서 자유 배치로 갈 때는 지금 보이는 자리를 스프링의 출발점으로 준다
-let bdSeed = null; function bdGo(f) { const was = bdBox(), c0 = canv(); f(); if (!c0 && was) bdSeed = was; S.still = true; render(); S.still = false; bdSeed = null; bdFlip(was); }
-const bdKeep = m => JSON.stringify(LY(m)), bdBack = (m, s) => bdGo(() => { m.ly = JSON.parse(s); lyCm(m); });
+let bdSeed = null; function bdGo(f, st) { const was = bdBox(), c0 = canv(); f(); if (!c0 && was) bdSeed = was; S.still = true; render(); S.still = false; bdSeed = null; if (st !== undefined) main.scrollTop = st; bdFlip(was); }
+const bdKeep = m => JSON.stringify(LY(m)), bdBack = (m, s, st) => bdGo(() => { m.ly = JSON.parse(s); lyCm(m); }, st);
 /* ----- 끌기 ----- dg 하나를 함께 쓴다(bd:1). k 'f' 분야 카드, 'c' 안건 카드.
    분야 카드는 이름 줄을 잡고, 안건 카드는 제목을 잡는다 — 손을 댄 자리로 한 번 정하고 떼기 전까지 바뀌지 않는다 */
 function bdStart(s, x, y) {
@@ -3522,11 +3525,11 @@ function bdStart(s, x, y) {
 }
 const bdMove = (x, y) => { const d = dg; d.x = x; d.y = y; if (d.qx === undefined || Math.hypot(x - d.qx, y - d.qy) > 5) { d.qx = x; d.qy = y; d.qt = Date.now(); } if (d.k === 'r') crMove(d, x, y); else if (d.k === 'f') fdMove(d, x, y); else cdMove(d, x, y); };
 function bdAuto() {
-  const d = dg; if (!d || d.k === 'r' || d.hit || d.zh) return; if (d.sort && !d.flt && fdOff(d) && !d.zs && Date.now() - d.qt > 240) { fdOut(d, d.x, d.y, Math.sign(d.x - d.x0)); return; } const M = main.getBoundingClientRect(), T = M.top + barH(), v = (y, a, b) => y < a + 44 ? -(a + 44 - y) / 5 : y > b - 44 ? (y - b + 44) / 5 : 0, c = n => Math.max(-14, Math.min(14, n));
+  const d = dg; if (!d || d.k === 'r' || d.hit || d.zh) return; if (d.sort && !d.flt && fdOff(d) && !d.zs && !d.zl && Date.now() - d.qt > 240) { fdOut(d, d.x, d.y, Math.sign(d.x - d.x0)); return; } const M = main.getBoundingClientRect(), T = M.top + barH(), v = (y, a, b) => y < a + 44 ? -(a + 44 - y) / 5 : y > b - 44 ? (y - b + 44) / 5 : 0, c = n => Math.max(-14, Math.min(14, n));
   const G = d.k === 'c' && canv() && d.G && d.G.querySelector('.pgb'); if (G) { const r = G.getBoundingClientRect(), n = d.x > r.left && d.x < r.right && d.y > r.top - 10 && d.y < r.bottom + 10 ? v(d.y, r.top, r.bottom) : 0, o = G.scrollTop; if (n) { G.scrollTop += c(n); if (G.scrollTop !== o) { bdMove(d.x, d.y); return; } } }
   const n = v(d.y, T, d.k === 'c' ? d.tray.getBoundingClientRect().top : M.bottom), o = main.scrollTop; if (!n) return; main.scrollTop += c(n); if (main.scrollTop !== o) bdMove(d.x, d.y);
 }
-function bdEnd(cancel) { const d = dg; if (!d) return; dg = null; clearInterval(d.auto); app.classList.remove('dragging'); geEnd = Date.now(); if (d.k === 'r') crEnd(d, cancel); else if (d.k === 'f') fdEnd(d, cancel); else cdEnd(d, cancel); }
+function bdEnd(cancel) { const d = dg; if (!d) return; dg = null; if (!cancel && d.zh === 'x') { cancel = true; znClose(d, 'x'); toast('이동을 취소했어요'); } clearInterval(d.auto); app.classList.remove('dragging'); geEnd = Date.now(); if (d.k === 'r') crEnd(d, cancel); else if (d.k === 'f') fdEnd(d, cancel); else cdEnd(d, cancel); }
 /* ----- 놓는 자리로 배치를 고른다 ----- (HB 12/30 21:56 "내가 딱 마춰서 놓는지, 자유로운 자리에 놓는지 … 판단해줄 수 있을까?")
    그리드에서 끄는 동안 카드의 왼쪽 위가 다른 카드나 칸의 가장자리에 가까우면(fdT) 놓일 칸이 보이고, 그때 놓으면 그리드. 칸이 안 보일 때 놓으면 프리로 바뀌고 다른 카드는 보이던 자리를 지킨다.
    들어갈 때보다 나올 때 거리가 1.6배 멀어 경계에서 깜빡이지 않는다. 프리에서는 맞춘 그 카드만 가지런해지고 배치는 프리로 남는다 */
@@ -3562,15 +3565,15 @@ function fdLift(d) {   // 창 하나를 손에 쥔다
 }
 function fdMove(d, x, y) {
   if (d.sort) {
-    const dx = x - d.x0, e = d.e, z = znHit(d, x, y); e.classList.toggle('toz', !!z); d.hint.style.opacity = !z && !d.zs && !d.flt && fdOff(d) ? 1 : 0;
+    const dx = x - d.x0, e = d.e, z = znHit(d, x, y); e.classList.toggle('toz', !!z); d.hint.style.opacity = !z && !d.zs && !d.zl && !d.flt && fdOff(d) ? 1 : 0;
     const pr = $('bd'), base = pr.getBoundingClientRect().top + e.offsetTop; d.ty = y - d.oy - base; const vx = x - (d.lx === undefined ? x : d.lx); d.lx = x; d.rt = (d.rt || 0) * .8 + Math.max(-1.2, Math.min(1.2, vx * .08)) * .2; const tf = () => { e.style.transform = `translate3d(${dx}px,${d.ty}px,0) rotate(${d.rt.toFixed(3)}deg) scale(${d.zh ? .36 : 1.012})`; }; tf(); if (z || d.zs || d.flt) return; const Y = e.offsetTop + d.ty, p = e.previousElementSibling, n = e.nextElementSibling, ok = s => s && s.matches('.fld'); let at = 0;
     if (ok(p) && Y < p.offsetTop + p.offsetHeight / 2) at = p; else if (ok(n) && Y + e.offsetHeight > n.offsetTop + n.offsetHeight / 2) at = n; if (!at) return;
     const o = at.getBoundingClientRect().top; at === p ? p.before(e) : n.after(e); const t = o - at.getBoundingClientRect().top; if (MO() && Math.abs(t) > 1) anS(at, [{transform:`translateY(${t}px)`}, {transform:'none'}], 520); d.ty = y - d.oy - (pr.getBoundingClientRect().top + e.offsetTop); tf(); return;
   }
   const B = $('bd').getBoundingClientRect(), X = d.X = x - B.left - d.ox, Y = d.Y = Math.max(0, y - B.top - d.oy), z = znHit(d, x, y), g = $('bd').querySelector('.gph'), s0 = d.sn; d.b.z = z ? -.62 : 0; d.e.classList.toggle('toz', !!z);
-  const s = z || d.flt ? null : d.free ? wSnap(d, X, Y) : gSnap(d, X, Y); if (!d.flt) d.sn = s; if (!!s && !s0 && !z && navigator.vibrate) try { navigator.vibrate(5); } catch (_) {}
+  const s = z === 'x' && !d.free && !d.flt && !d.out ? {gx:d.L0[d.f].x, gy:d.L0[d.f].y} : z || d.flt ? null : d.free ? wSnap(d, X, Y) : gSnap(d, X, Y); if (!d.flt) d.sn = s; if (!!s && !s0 && !z && navigator.vibrate) try { navigator.vibrate(5); } catch (_) {}
   // 맞을 때는 손에 쥔 카드가 그 칸 쪽으로 살짝 끌린다
-  const bot = Y + d.b.t.h + 120, u = d.W / BN[d.c], e0 = bdGp(d.c), sx = s && (d.free ? s.x : s.gx * u + e0), sy = s && (d.free ? s.y : s.gy * BRH + e0), pull = s && !d.home ? .45 : 0; d.b.t.x = Math.max(-30, Math.min(d.W - d.b.t.w + 30, X + (pull ? (sx - X) * pull : 0))); d.b.t.y = Y + (pull ? (sy - Y) * pull : 0); if (!MO()) { bsPut(d.b); bsDraw(d.b); } bsRun(); if (bot > $('bd').offsetHeight) $('bd').style.height = bot + 'px'; if (g) g.classList.toggle('on', !!s); if (d.flt) return;
+  const bot = Y + d.b.t.h + 120, u = d.W / BN[d.c], e0 = bdGp(d.c), sx = s && (d.free ? s.x : s.gx * u + e0), sy = s && (d.free ? s.y : s.gy * BRH + e0), pull = s && !d.home && !z ? .45 : 0; d.b.t.x = Math.max(-30, Math.min(d.W - d.b.t.w + 30, X + (pull ? (sx - X) * pull : 0))); d.b.t.y = Y + (pull ? (sy - Y) * pull : 0); if (!MO()) { bsPut(d.b); bsDraw(d.b); } bsRun(); if (bot > $('bd').offsetHeight) $('bd').style.height = bot + 'px'; if (g) g.classList.toggle('on', !!s); if (d.flt) return;
   if (d.free) { if (s && g) bsTo('\u0000g', g, {x:s.x, y:s.y, w:d.r.w, h:d.r.h}, {k:'size', now:!s0}); return; }
   const k = s ? s.gx + ',' + s.gy : ''; if (d.gk === k) return; d.gk = k;   // 맞지 않는 동안에는 다른 카드가 제자리로
   LY(d.m).g[d.c] = s ? Object.assign({}, d.L0, gPack(Object.assign({}, d.L0, {[d.f]:Object.assign({}, d.L0[d.f], {x:s.gx, y:s.gy})}), d.fs, d.f)) : JSON.parse(JSON.stringify(d.L0)); bdPlace({held:d.f});
@@ -3588,8 +3591,8 @@ function fdEnd(d, cancel) {
   const m = d.m, z = cancel ? '' : d.zh; znClose(d, z); if (z) { fdZone(d, z); return; }
   const fl = d.flt && !cancel && Math.hypot(d.x - d.x0, d.y - d.y0) > 40; if (fl) toast('모아 보는 동안에는 자리를 바꾸지 않아요');
   if (d.sort && !cancel && !d.flt && fdOff(d)) { dg = d; fdOut(d, d.x, d.y, Math.sign(d.x - d.x0), true); dg = null; app.classList.remove('dragging'); } const e = d.e; e.classList.remove('toz'); if (d.hint) d.hint.remove();
-  if (d.sort) { const was = bdBox(), o = [...main.querySelectorAll('#bd > .fld')].map(n => n.dataset.f), chg = !cancel && o.some((f, i) => f !== d.ord0[i]); main.classList.remove('sorting'); if (chg) { const L = LY(m), k = L.my.filter(f => !o.includes(f)); L.my = o.concat(k); L.o = 'my'; } S.still = true; render(); S.still = false; const n = bdEl(d.f); if (n) { const r = n.getBoundingClientRect(), t = topY(); if (r.top < t || r.top > innerHeight - 160) main.scrollTop += r.top - t - 24; } bdFlip(was); if (chg) toast('분야 순서를 직접 정했어요', ['되돌리기', () => bdBack(m, d.old)]); return; }
-  const b = d.b; b.held = false; b.z = 0; b.k = 'go'; const g = $('bd').querySelector('.gph'); if (g) g.classList.remove('on'); e.classList.remove('mv'); if (d.flt) { bdPlace({held:d.f, drop:true}); return; } if (cancel) { bdBack(m, d.old); return; }
+  if (d.sort) { const was = bdBox(), o = [...main.querySelectorAll('#bd > .fld')].map(n => n.dataset.f), chg = !cancel && o.some((f, i) => f !== d.ord0[i]); main.classList.remove('sorting'); if (chg) { const L = LY(m), k = L.my.filter(f => !o.includes(f)); L.my = o.concat(k); L.o = 'my'; } S.still = true; render(); S.still = false; const n = bdEl(d.f); if (cancel) main.scrollTop = d.st; else if (n) { const r = n.getBoundingClientRect(), t = topY(); if (r.top < t || r.top > innerHeight - 160) main.scrollTop += r.top - t - 24; } bdFlip(was); if (chg) toast('분야 순서를 직접 정했어요', ['되돌리기', () => bdBack(m, d.old)]); return; }
+  const b = d.b; b.held = false; b.z = 0; b.k = 'go'; const g = $('bd').querySelector('.gph'); if (g) g.classList.remove('on'); e.classList.remove('mv'); if (d.flt) { bdPlace({held:d.f, drop:true}); return; } if (cancel) { b.y += d.st - main.scrollTop; bdBack(m, d.old, d.st); return; }
   const say = t => toast(t, ['되돌리기', () => bdBack(m, d.old)]), FR = '프리로 바뀌었어요\n놓일 칸이 보일 때 놓으면 그리드가 돼요';
   if (!d.free && !d.sn) { fdFree(d); say(FR); return; }
   // 프리: 맞춘 자리면 그 자리에, 아니면 놓은 빠르기만큼 조금 더 미끄러져 멈춘다
@@ -3601,12 +3604,12 @@ const bdDep = (m, c) => bdPath(m, c).length;
 function cdStart(m, c, x, y) {
   const el = $('card-' + c.id), sub = bdSub(m, c); if (!el) return; const node = el.closest('.node'), r = el.querySelector('.tt').getBoundingClientRect(), A = app.getBoundingClientRect(), b = document.createElement('div'), w = Math.max(150, Math.min(r.width, 280)); b.className = 'dchip'; b.style.width = w + 'px'; b.innerHTML = `${dts(c)}<span>${esc(firstLine(c.text))}</span>${sub.length > 1 ? `<em>+${sub.length - 1}</em>` : ''}`; app.append(b);
   const T = document.createElement('div'); T.className = 'dtray glass'; const fs = bdAll(m); FIELDS().forEach(f => fs.includes(f) || fs.push(f)); T.innerHTML = fs.map(f => `<span class="dt" data-f="${esc(f)}">${esc(f)}</span>`).join(''); $('pane').append(T); if (MO()) an(T, [{transform:'translateY(120%)'}, {transform:'none'}], TM.l);
-  const x0 = r.left - A.left, y0 = r.top - A.top; BS.set('\u0000c', {f:'\u0000c', e:b, x:x0, y:y0, v:{x:0, y:0}, t:{x:x0, y:y0}, r:0, s:0, k:'hold', held:true}); dg = {bd:1, k:'c', m, c, sub, node, b, an:[], tray:T, A, ox:Math.min(x - r.left, w - 20), oy:Math.min(Math.max(8, y - r.top), 30), old:{o:m.cards.slice(), l:sub.map(s => [s, s.f, s.up || ''])}}; cdOpen(dg); coachDone('drag'); coachDone('nest');
+  const x0 = r.left - A.left, y0 = r.top - A.top; BS.set('\u0000c', {f:'\u0000c', e:b, x:x0, y:y0, v:{x:0, y:0}, t:{x:x0, y:y0}, r:0, s:0, k:'hold', held:true}); dg = {bd:1, k:'c', m, c, sub, node, b, an:[], tray:T, A, st:main.scrollTop, tp:bdTops(), ox:Math.min(x - r.left, w - 20), oy:Math.min(Math.max(8, y - r.top), 30), old:{o:m.cards.slice(), l:sub.map(s => [s, s.f, s.up || ''])}}; cdOpen(dg); coachDone('drag'); coachDone('nest');
 }
 const bdIn = (r, x, y) => x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
 function cdMove(d, x, y) {
   const zn = znHit(d, x, y), hit = zn ? null : [...d.tray.children].find(t => { const r = t.getBoundingClientRect(); return x >= r.left - 3 && x <= r.right + 3 && y >= r.top - 8 && y <= r.bottom + 8; }) || null; if (hit !== d.hit) { if (d.hit) d.hit.classList.remove('on'); d.hit = hit; if (hit) hit.classList.add('on'); d.b.classList.toggle('in', !!hit); } d.b.classList.toggle('toz', !!zn);
-  { const b = BS.get('\u0000c'); if (b) { b.t.x = x - d.A.left - d.ox; b.t.y = y - d.A.top - d.oy - (hit ? 58 : 0); b.z = zn ? -.3 : 0; if (!MO()) { b.x = b.t.x; b.y = b.t.y; bsDraw(b); } bsRun(); } } const t = hit || zn ? (d.G = null) : cdAim(d, x, y); d.t = t; const on = t && t.into ? $('card-' + t.up) : null; if (d.on !== on) { if (d.on) d.on.classList.remove('into'); d.on = on; if (on) on.classList.add('into'); }
+  { const b = BS.get('\u0000c'); if (b) { b.t.x = x - d.A.left - d.ox; b.t.y = y - d.A.top - d.oy - (hit ? 58 : 0); b.z = zn ? -.3 : 0; if (!MO()) { b.x = b.t.x; b.y = b.t.y; bsDraw(b); } bsRun(); } } const t = zn === 'x' ? (d.G = null, d.t0) : hit || zn ? (d.G = null) : cdAim(d, x, y); d.t = t; const on = t && t.into ? $('card-' + t.up) : null; if (d.on !== on) { if (d.on) d.on.classList.remove('into'); d.on = on; if (on) on.classList.add('into'); }
   if (d.Gon !== d.G) { if (d.Gon) d.Gon.classList.remove('aim'); d.Gon = d.G; if (d.G) d.G.classList.add('aim'); } cdSlot(d, t);
 }
 /* ----- 놓을 자리가 열린다 ----- (HB 12/30 22:31 "라인으로 표시하고 있는데 그렇게 말고, 그 카드들이 밀려나게")
@@ -3622,7 +3625,7 @@ function cdFlip(d, fs, f) {
   els.forEach(e => { const r = e.getBoundingClientRect(), v = was.get(e) - r.top; go.set(e, v); let p = e.parentElement; while (p && !go.has(p) && p.id !== 'bd') p = p.parentElement; const q = v - (p && go.get(p) || 0); if (Math.abs(q) > 1 && Math.abs(q) < H * 1.5 && r.top < H + 300 && r.top + r.height > -300) d.an.push(an(e, [{transform:`translateY(${q}px)`}, {transform:'none'}], 380, {easing:EZS})); });
 }
 function cdOpen(d) {
-  const c = d.c, F0 = d.node.closest('.fld'), h = Math.round(Math.max(44, Math.min(120, d.node.offsetHeight || 60))), S0 = d.slot = document.createElement('div'); S0.className = 'slot'; S0.style.height = h + 'px'; const m = d.m, sib = bdSib(m, c.f, c.up || ''), i = sib.indexOf(c); d.t = {f:c.f, up:c.up || '', bf:sib[i + 1] || null, af:null, pos:sib.slice(i + 1).find(o => $('card-' + o.id)) || null, home:true};
+  const c = d.c, F0 = d.node.closest('.fld'), h = Math.round(Math.max(44, Math.min(120, d.node.offsetHeight || 60))), S0 = d.slot = document.createElement('div'); S0.className = 'slot'; S0.style.height = h + 'px'; const m = d.m, sib = bdSib(m, c.f, c.up || ''), i = sib.indexOf(c); d.t = {f:c.f, up:c.up || '', bf:sib[i + 1] || null, af:null, pos:sib.slice(i + 1).find(o => $('card-' + o.id)) || null, home:true}; d.t0 = d.t;
   cdFlip(d, [F0], () => { d.node.style.display = 'none'; cdMap(d); cdPlace(d, d.t); });
 }
 const cdKey = t => t ? t.f + '|' + t.up + '|' + (t.pos ? t.pos.id : '') : '';
@@ -3647,7 +3650,7 @@ function cdAim(d, x, y) {
   const last = up => { const s = sibs(up); return {f, up, bf:null, pos:seen(s, nth(s, r + 1))}; }; if (!rows.length) return last(z && !d.sub.includes(z) ? z.id : ''); let g = rows.length;
   for (let i = 0; i < rows.length; i++) { const o = rows[i], e = Math.min(o.h * .3, 24); if (cy <= o.y + e) { g = i; break; } if (cy < o.y + o.h - e) return Object.assign(last(o.c.id), {into:true}); }
   const pv = rows[g - 1], nx = rows[g], D = o => bdDep(m, o.c); let lo = nx ? D(nx) : base, hi = pv ? D(pv) : lo; lo = Math.max(lo, base); if (z && pv && pv.c === z) hi = lo = base; if (hi < lo) hi = lo;
-  const at = k => { if (nx && D(nx) === k) return nx.x; let p = pv && pv.c; while (p && bdDep(m, p) > k) p = bdUp(m, p); const w = p && rows.find(q => q.c === p); return w ? w.x + (bdDep(m, p) < k ? 14 : 0) : F.px + 18; }; let k = lo; for (let i = lo; i <= hi; i++) if (Math.abs(at(i) - (cx - 12)) < Math.abs(at(k) - (cx - 12))) k = i;
+  const at = k => { if (nx && D(nx) === k) return nx.x; let p = pv && pv.c; while (p && bdDep(m, p) > k) p = bdUp(m, p); const w = p && rows.find(q => q.c === p); return w ? w.x + (bdDep(m, p) < k ? 14 : 0) : F.px + 18; }; const X = cx - 12 - (d.zl ? Math.max(0, d.zn.querySelector('.zl').getBoundingClientRect().right - G.r.left - at(lo)) : 0); let k = lo; for (let i = lo; i <= hi; i++) if (Math.abs(at(i) - X) < Math.abs(at(k) - X)) k = i;   // 왼쪽 존 옆에서는 존의 가장자리부터 깊이를 센다. 존에 가려 바깥 깊이를 못 고르는 일이 없게
   let up = '', bf = null; if (nx && D(nx) === k) { up = nx.c.up || ''; bf = nx.c; } else { let p = pv && pv.c; while (p && bdDep(m, p) > k) p = bdUp(m, p); if (p && bdDep(m, p) < k) { up = p.id; bf = sibs(p.id)[0] || null; } else if (p) { up = p.up || ''; const s = bdSib(m, f, up), i = s.indexOf(p); bf = s.slice(i + 1).find(o => !d.sub.includes(o)) || null; } }
   // 진행정도순: 같은 정도끼리 모이므로, 정말로 놓일 자리에 빈자리를 연다
   const s = sibs(up), i0 = bf ? s.indexOf(bf) : s.length, i = Math.max(nth(s, r), Math.min(nth(s, r + 1), i0)), a = s[i - 1], ok = a && bdRk(m, a) === r, pos = seen(s, i); if (i !== i0) return {f, up, bf:s[i] || null, af:ok ? a : null, fix:true, pos}; return ok && (!bf || bdRk(m, bf) !== r) ? {f, up, bf, af:a, pos} : {f, up, bf, pos};
@@ -3661,7 +3664,7 @@ const bdSame = (m, w) => w.o.length === m.cards.length && w.o.every((x, i) => x 
 function cdEnd(d, cancel) {
   const {m, c, b, tray:T, sub} = d, z = cancel ? '' : d.zh; znClose(d, z); const br = b.getBoundingClientRect(); BS.delete('\u0000c'); if (d.on) d.on.classList.remove('into'); if (d.Gon) d.Gon.classList.remove('aim'); if (MO()) an(T, [{transform:'none'}, {transform:'translateY(130%)'}], TM.m).onfinish = () => T.remove(); else T.remove(); setTimeout(() => T.remove(), TM.m + 300);
   if (z) { cdZone(d, z, br); cdOff(d); return; }
-  const t = cancel ? null : d.hit ? {f:d.hit.dataset.f, up:'', bf:null} : d.t, f0 = c.f, u0 = c.up || ''; if (t && !(d.hit && t.f === f0 && !u0)) bdPut(m, c, t); const chg = !bdSame(m, d.old); if (chg) { handF(m.id); if (c.up) { delete S.shutN[c.up]; } render(); if (d.hit) { bdFront(c.f); const e = $('card-' + c.id); if (e) e.scrollIntoView({block:'center'}); } } if (chg) cdOff(d); else cdFlip(d, [...new Set([d.node.closest('.fld'), d.slot.closest('.fld')].filter(Boolean))], () => { d.slot.remove(); if (d.tmp) d.tmp.remove(); d.node.style.display = ''; });
+  const t = cancel ? null : d.hit ? {f:d.hit.dataset.f, up:'', bf:null} : d.t, f0 = c.f, u0 = c.up || ''; if (t && !(d.hit && t.f === f0 && !u0)) bdPut(m, c, t); const chg = !bdSame(m, d.old); if (chg) { handF(m.id); if (c.up) { delete S.shutN[c.up]; } render(); if (d.hit) { bdFront(c.f); const e = $('card-' + c.id); if (e) e.scrollIntoView({block:'center'}); } } if (chg) cdOff(d); else cdFlip(d, [...new Set([d.node.closest('.fld'), d.slot.closest('.fld')].filter(Boolean))], () => { d.slot.remove(); if (d.tmp) d.tmp.remove(); d.node.style.display = ''; if (cancel) { main.scrollTop = d.st; bdTops(d.tp); } });
   const e = $('card-' + c.id), n = e && e.querySelector('.tt'), A = app.getBoundingClientRect(); if (MO() && n) { const r = n.getBoundingClientRect(); an(b, [{transform:`translate(${br.left - A.left}px,${br.top - A.top}px) scale(1.03)`, opacity:1}, {opacity:1, offset:.6}, {transform:`translate(${r.left - A.left}px,${r.top - A.top - 6}px) scale(1)`, opacity:0}], 420, {easing:EZS}).onfinish = () => b.remove(); setTimeout(() => b.remove(), TM.m + 300); } else b.remove();
   if (!chg) return; const k = sub.length > 1 ? `\n하위 안건 ${sub.length - 1}개도 함께 갔어요` : '', p = bdUp(m, c), say = c.up && c.up !== u0 && p ? `'${firstLine(p.text).slice(0, 14)}${firstLine(p.text).length > 14 ? '…' : ''}' 안에 넣었어요` : c.f !== f0 ? `${c.f}${ro(c.f)} 옮겼어요` : u0 && !c.up ? '하위에서 밖으로 꺼냈어요' : '순서를 바꿨어요'; toast(say + k + (t.fix ? '\n진행정도가 같은 안건 곁에 놓였어요' : ''), ['되돌리기', () => { bdUndo(m, d.old); render(); }]);
 }
@@ -4001,17 +4004,25 @@ const rfUp = () => { const d = rfD; if (!d) return; rfD = null; rfE.style.opacit
 const rfList = () => S.meetings.filter(m => m.id !== S.mid).sort((a, b) => dkey(b.date) - dkey(a.date)).slice(0, 12);
 /* ---------- 드롭존 ----------
    HB 12/30 19:01 "다 버튼 없애고 패드를 드래그 하면 우측 위에서 삼 분의 일 지점에 … 드랍 존", 19:04 "그린존은 회의 완료 / 노랑존은 회의 대기 / 둘 다 당장 눈 앞의 메인 작업장에서 치워두는 거야"(빨강은 보류).
-   분야나 안건을 끌기 시작하면 오른쪽 가장자리에 반투명한 큰 두 자리가 나온다(HB 12/30 19:32 "크기 시원하게 더 키워줘"). 크기는 가운데 칸에 맞춘다.
-   가까이 가면 자리가 마중 나오고, 들어가면 쥔 카드가 손끝으로 작아진다. 끌기를 시작한 자리가 존 안이면 한 번 벗어난 뒤부터 받는다 */
-const ZN = {d:['회의 완료', 'check'], w:['회의 대기', 'later']};
+   HB 12/31 09:13 "가로 폭을 컴과 패드에서는 지금의 2/3 정도로 줄이고, 폰에서는 지금의 1/2로", "같은 사이즈의 붉은 계열 드랍존을 … 왼쪽 엣지에서 나오게 하고 거기 떨어뜨리면 '이동 취소'", 09:14 가까이 갈 때만 커지기 "이번에 같이 넣어".
+   쉴 때는 양쪽 가장자리의 얇은 띠라 뒤의 카드를 가리지 않는다. 손이 존의 높이에서 가장자리로 다가오면(폭 + ZNG) 그쪽만 서랍처럼 나오고, 멀어지면(폭 + ZNG + 24) 다시 띠가 된다. 받는 자리는 나온 폭 그대로.
+   존 안에서 끌기를 시작했으면 한 번 벗어난 뒤부터 받는다. '이동 취소'는 제목이 왼쪽에 몰려 있어 더 엄하게: 왼쪽 끝에서 시작한 끌기는 옆으로 한 번 빠져나온 뒤에야 켜진다(왼쪽 끝을 따라 위아래로 옮기는 일이 취소되지 않게) */
+const ZN = {d:['회의 완료', 'check'], w:['회의 대기', 'later'], x:['이동 취소', 'undo']}, ZNG = {ph:20, no:36}, znPh = () => layOf() === 'one' || Math.min(window.innerWidth, window.innerHeight) < 500;
 const znB = k => `<div class="zn z-${k}" data-z="${k}"><div class="zi">${I(ZN[k][1])}<b>${ZN[k][0]}</b></div></div>`;
-function znNear(d, x, y) { let b = null; d.zn.querySelectorAll('.zn').forEach(e => { const r = e.getBoundingClientRect(), q = Math.hypot(Math.max(r.left - x, x - r.right, 0), Math.max(r.top - y, y - r.bottom, 0)); if (!b || q < b.q) b = {e, q, k:e.dataset.z}; }); return b; }
 function znOpen(d, x, y) {
-  if (!d || d.zn) return; const P = $('pane'), W = P.clientWidth, H = P.clientHeight, bh = barH(), zh = Math.round((Math.max(96, Math.min(240, H * .27, (H - bh - 34) / 2)) + 104) / 2), zw = Math.round((Math.max(124, Math.min(210, W * .27)) + 80) / 2), e = d.zn = document.createElement('div'); e.style.cssText = `--zw:${zw}px;--zh:${zh}px;--zt:${Math.round(Math.max(bh + 12, H / 3 - zh))}px`; e.className = 'zns'; e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<div class="zr">${znB('d')}${znB('w')}</div>`; $('pane').append(e); void e.offsetWidth; e.classList.add('on'); const n = znNear(d, x, y); d.zx = n && n.q <= 8 ? n.k : ''; d.zh = d.zs = '';
+  if (!d || d.zn) return; const P = $('pane'), W = P.clientWidth, H = P.clientHeight, bh = barH(), ph = znPh(), zh = Math.round((Math.max(96, Math.min(240, H * .27, (H - bh - 34) / 2)) + 104) / 2), zw = Math.round((Math.max(124, Math.min(210, W * .27)) + 80) / 2 * (ph ? 1 / 2 : 2 / 3)), e = d.zn = document.createElement('div'); e.style.cssText = `--zw:${zw}px;--zh:${zh}px;--zp:${ph ? 7 : 10}px;--zt:${Math.round(Math.max(bh + 12, H / 3 - zh))}px`; e.className = 'zns' + (zw < 84 ? ' nr' : ''); e.setAttribute('aria-hidden', 'true'); e.innerHTML = `<div class="zr">${znB('d')}${znB('w')}</div><div class="zl">${znB('x')}</div>`; P.append(e); void e.offsetWidth; e.classList.add('on');
+  d.zg = ph ? ZNG.ph : ZNG.no; d.zh = d.zs = ''; d.zl = false; d.zx = znAt(d, 'r', x, y, 0).k; { const l = znAt(d, 'l', x, y, 0); d.zk = l.q <= l.w + d.zg; }
+}
+// 한쪽 가장자리에서 손이 있는 곳: q 가장자리에서 떨어진 거리, near 존이 나올 만큼 가까운가, k 놓으면 받을 존
+function znAt(d, s, x, y, open) {
+  let k = '', b = 1e9, q = 0, w = 0, e = open ? 24 : 0; d.zn.querySelectorAll('.z' + s + ' .zn').forEach(e => { const r = e.getBoundingClientRect(), v = Math.max(r.top - y, y - r.bottom, 0); w = r.width; q = s === 'l' ? x - r.left : r.right - x; if (v < b) { b = v; k = e.dataset.z; } });
+  // 분야 창을 왼쪽 줄에 놓는 것과 헷갈리지 않게: 창은 벽 너머로 밀어 넣을 때(왼쪽 변이 가장자리를 넘을 때)만 취소로 본다
+  if (s === 'l' && d.k === 'f' && d.b) w = Math.max(32, Math.min(w, d.ox - 12)); return {q, w, near:q >= -44 && q <= w + d.zg + e && b <= (open ? 60 : 40), k:q >= -8 && q <= w && b <= 8 ? k : ''};
 }
 function znHit(d, x, y) {
-  if (!d.zn) return ''; const n = znNear(d, x, y); let k = n && n.q <= 8 ? n.k : ''; if (d.zx) { if (k === d.zx) k = ''; else d.zx = ''; } const s = !d.zx && n && n.q < 44 ? n.k : '';
-  if (k !== d.zh || s !== d.zs) { d.zn.querySelectorAll('.zn').forEach(e => { e.classList.toggle('hov', e.dataset.z === k); e.classList.toggle('near', e.dataset.z === s && !k); }); d.zn.classList.toggle('pick', !!k); if (k && k !== d.zh && navigator.vibrate) try { navigator.vibrate(10); } catch (_) {} } d.zh = k; d.zs = s; return k;
+  if (!d.zn) return ''; const R = d.zn.querySelector('.zr'), L = d.zn.querySelector('.zl'), r = znAt(d, 'r', x, y, d.zs), l = znAt(d, 'l', x, y, d.zl); if (d.zk && l.q > L.offsetWidth + d.zg + 8) d.zk = false; let k = r.k; if (d.zx) { if (k === d.zx) k = ''; else d.zx = ''; } if (l.k && !d.zk) k = l.k;
+  const s = r.near && !d.zx, n = l.near && !d.zk; if (s !== !!d.zs) R.classList.toggle('o', s); if (n !== d.zl) L.classList.toggle('o', n); d.zs = s ? 'r' : ''; d.zl = n;
+  if (k !== d.zh) { d.zn.querySelectorAll('.zn').forEach(e => e.classList.toggle('hov', e.dataset.z === k)); d.zn.classList.toggle('pick', !!k); if (k && navigator.vibrate) try { navigator.vibrate(10); } catch (_) {} } d.zh = k; return k;
 }
 function znClose(d, z) { const e = d.zn; if (!e) return; d.zn = null; const h = z && e.querySelector('.z-' + z); d.zq = h && h.getBoundingClientRect(); if (!MO()) { e.remove(); return; } if (h) h.classList.add('eat'); e.classList.add('off'); setTimeout(() => e.classList.remove('on'), z ? 260 : 0); setTimeout(() => e.remove(), z ? 900 : 620); }
 // 놓은 것이 존 안으로 쏙 들어간다
@@ -4091,7 +4102,7 @@ function coPut(m, id, k) {
   bdGo(() => { m.co = Object.assign({}, was); ids.forEach(i => { m.co[i] = k; }); }); coachDone('zone'); toast(k === 'w' ? '회의 대기로 치웠어요\n이번 회의 나중에 꺼내면 돼요' : '이번 회의에서는 다루지 않기로 하고 치웠어요', ['되돌리기', () => { bdGo(() => { m.co = was; }); }]);
 }
 function coOut(m, id) { const o = Object.assign({}, m.co); if (id === '*') delete o['*']; else { const c = findCard(id)[1], A = coAll(m); [c, ...coKids(A, c)].forEach(x => { delete o[x.id]; }); } m.co = o; }
-/* 끌기: 제목 조각이 손에 붙고, 오른쪽에 두 자리가 나온다. 존 밖에서 놓으면 제자리로 */
+/* 끌기: 제목 조각이 손에 붙고, 가장자리에 존이 나온다. 존 밖에서 놓으면 제자리로 */
 function crStart(m, id, x, y) {
   const all = id === '*', el = all ? $('st-carry') : [...main.querySelectorAll('.crow')].find(e => e.dataset.cr === id), h = el && (all ? el.querySelector('.tab') : el); if (!h) return; const r = h.getBoundingClientRect(), A = app.getBoundingClientRect(), b = document.createElement('div'), c = all ? null : findCard(id)[1], w = Math.max(150, Math.min(r.width, 280)), n = all ? coN(m) : coKids(carryable(m), c).length;
   b.className = 'dchip'; b.style.width = w + 'px'; b.innerHTML = `${c ? dts(c) : I('carry', 's')}<span>${c ? esc(firstLine(c.text)) : '이어올 안건'}</span>${n ? `<em>${all ? n : '+' + n}</em>` : ''}`; app.append(b); el.classList.add('away');
@@ -5434,7 +5445,7 @@ const FIG = {
   drag:() => `<div class="gf drag"><div class="d d2"><em class="s-doing"></em><u style="width:44%"></u></div><div class="d d3"><em class="s-need"></em><u style="width:52%"></u></div><div class="d d1"><em class="s-decided"></em><u style="width:60%"></u></div>${TOUCH ? finger : arrow()}</div>`,
   lay:() => `<div class="gf lay"><div class="w w1">${bars(0, 70)}</div><div class="w w2">${bars(0, 60)}</div><div class="w w3">${bars(0, 76)}</div>${TOUCH ? finger : arrow()}</div>`,
   mk:() => `<div class="gf mk"><div><s>[]</s><i class="q"></i><u style="width:50%"></u></div><div><i class="p">${I('send')}</i><u style="width:34%"></u><b>@</b></div><div><u style="width:26%;margin-left:0"></u><s class="eq">=</s><b class="nm"></b></div></div>`,
-  zone:() => `<div class="gf zone"><i class="zg"></i><i class="zy"></i><div class="b"><em class="s-doing"></em><u style="width:46%"></u></div>${TOUCH ? finger : arrow()}</div>`,
+  zone:() => `<div class="gf zone"><i class="zg"></i><i class="zy"></i><i class="zx"></i><div class="b"><em class="s-doing"></em><u style="width:46%"></u></div>${TOUCH ? finger : arrow()}</div>`,
   nest:() => `<div class="gf nest"><div class="a"><em class="s-decided"></em><u style="width:52%"></u></div><s></s><div class="b"><em class="s-doing"></em><u style="width:40%"></u></div>${TOUCH ? finger : arrow()}</div>`,
   dots:() => `<div class="gf dots"><div class="dp"><p class="s-need"><u style="width:40%"></u><em></em></p><p class="s-doing"><u style="width:52%"></u><em></em></p><p class="s-decided"><u style="width:34%"></u><em></em></p><p class="s-tbd"><u style="width:46%"></u><em></em></p></div>${TOUCH ? finger : arrow()}</div>`,
   indent:() => `<div class="gf indent"><div class="l0">${bars(64)}</div><div class="l1"><em></em><u style="width:48%"></u></div><div class="l0">${bars(40)}</div>${TOUCH ? [0, 1].map(o => `<span class="chv${o ? ' o' : ''}">${[0, 1, 2, 3, 4].map(i => `<b style="--k:${i}">${CHV}</b>`).join('')}</span>`).join('') : ''}${TOUCH ? finger : '<span class="kb">Tab</span>'}</div>`
@@ -5443,7 +5454,7 @@ const FIG = {
 const SHG = ['share', '고른 것만 복사되어 나가요', '내 기록은 켜 둔 색의 줄만 나가요. 나중에 원본을 고쳐도 보낸 것은 그대로예요'];
 const GUIDE = () => TOUCH ? [
   ['mk', '[] 는 내가 할 일, @이름은 전달할 일', '줄 어디에 써도 맨 앞에 표시가 생기고, 왼쪽 목록의 할 일에 모여요. 맡은 사람은 일=이름으로 적어요. >> 는 한 일을 적는 자리예요'],
-  ['zone', '끌면 오른쪽에 나타나는 두 자리에 치우기', '초록은 회의 완료, 노랑은 회의 대기예요. 안건도 분야도, 지난 회의에서 이어올 안건도 놓을 수 있고, 다시 꺼낼 때는 오른쪽 가장자리의 색 이름표'],
+  ['zone', '끌어서 가장자리로 가면 커지는 자리에 놓기', '오른쪽 초록은 회의 완료, 노랑은 회의 대기, 왼쪽 빨강은 이동 취소예요. 안건도 분야도, 지난 회의에서 이어올 안건도 놓을 수 있고, 다시 꺼낼 때는 오른쪽 가장자리의 색 이름표'],
   ['lay', '분야 카드를 옆으로 끌면 자유 배치', '이름을 옆으로 끌어요. 꾹 누른 뒤 위아래로 끌면 순서가 바뀌어요. 놓일 칸이 보일 때 놓으면 그리드, 아니면 프리. 돌아올 때는 오른쪽 위 배치 단추'],
   ['nest', '안건을 끌어 다른 분야로, 다른 안건 안으로', '제목을 꾹 누른 뒤 끌어요. 카드 가운데에 놓으면 하위 안건, 사이에 놓으면 그 자리'],
   ['tap', '누르면 바로 고치기', '회의 이름, 안건 제목, 글 모두 그 자리에서'],
@@ -5456,7 +5467,7 @@ const GUIDE = () => TOUCH ? [
   SHG
 ] : [
   ['mk', '[] 는 내가 할 일, @이름은 전달할 일', '줄 어디에 써도 맨 앞에 표시가 생기고, 왼쪽 목록의 할 일에 모여요. 맡은 사람은 일=이름으로 적어요. >> 는 한 일을 적는 자리예요'],
-  ['zone', '끌면 오른쪽에 나타나는 두 자리에 치우기', '초록은 회의 완료, 노랑은 회의 대기예요. 안건도 분야도, 지난 회의에서 이어올 안건도 놓을 수 있고, 다시 꺼낼 때는 오른쪽 목록 밑'],
+  ['zone', '끌어서 가장자리로 가면 커지는 자리에 놓기', '오른쪽 초록은 회의 완료, 노랑은 회의 대기, 왼쪽 빨강은 이동 취소예요. 안건도 분야도, 지난 회의에서 이어올 안건도 놓을 수 있고, 다시 꺼낼 때는 오른쪽 목록 밑'],
   ['lay', '분야 카드를 옆으로 끌면 자유 배치', '이름을 잡고 끌어요. 위아래로 끌면 순서가 바뀌어요. 놓일 칸이 보일 때 놓으면 그리드, 아니면 프리. 돌아올 때는 오른쪽 위 배치 단추'],
   ['nest', '안건을 끌어 다른 분야로, 다른 안건 안으로', '제목을 잡고 끌어요. 카드 가운데에 놓으면 하위 안건, 사이에 놓으면 그 자리'],
   ['tap', '누르면 바로 고치기', '회의 이름, 안건 제목, 글 모두 그 자리에서'],
