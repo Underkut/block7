@@ -28,7 +28,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // h. 26-1212-3 — (1212) 비심방 답 꼴(템플릿 02~09 에서 온 지침)
 // h. 26-1212-4 — (1212) 템플릿 10~15 도 비심방 답 꼴(판단 덩어리 guideKind 가 '[목적]' 첫 줄이면 다음 줄까지 봄) — 판단 덩어리만 새로
 // h. 26-1212-5 — (1212 Codex 리뷰) 알림을 녹음별 줄(chainBy)로 — new → wait → get 이 뒤바뀌지 않게
-export const HELPER_VERSION = 'h. 26-1221-1';
+export const HELPER_VERSION = 'h. 26-1231-1';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -565,7 +565,7 @@ async function syncDrive(drive) {
   if (missing.length) {
     const js = await getMany('job', missing), real = missing.filter(id => js[id] && js[id].st === 'done' && !js[id].gone);
     missing.forEach(id => { if (js[id] && js[id].gone) st.gone.add(id); });
-    const p = PH.gonePlan(real);
+    const p = PH.gonePlan(real, js, st.mac);   // (1231) 전사한 Mac 만 '없음' 판정
     st.goneWarn = p.held ? '드라이브 폴더에서 끝난 전사 파일 ' + p.held + '개가 한꺼번에 안 보여 \'드라이브에 없음\' 으로 적지 않았습니다 — 드라이브 앱을 확인해 주세요' : '';
     if (p.set.length) { const r = await commit(p.set.map(id => upd(['job', id], { gone: true }, { serverAt: true }))); if (r.ok) { p.set.forEach(id => st.gone.add(id)); log('드라이브에 없음', p.set.length + '개'); } }
   } else st.goneWarn = '';
