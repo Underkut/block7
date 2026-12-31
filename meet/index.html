@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1231-3 -->
+<!-- MEET v. 26-1231-4 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -195,6 +195,7 @@ main[data-mode="during"]{--pb:84px}
 .side .shead{padding:14px 12px 6px 20px}
 .brand-row{display:flex;align-items:center;min-height:44px}
 .brand{color:var(--title);font-size:21px;font-weight:700;letter-spacing:-.035em}
+.verbtn{border:0;background:none;padding:4px 2px;margin-left:2px;font-size:11px;color:var(--faint,var(--text3));opacity:.75;white-space:nowrap}
 /* 로고 = 저장 상태. 빨강은 앱에서 '결정 필요'라서 로고와 로고 둘레 선에만 쓴다 */
 .lgbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 0;flex:none;color:var(--text)}
 .lgo{position:relative;display:block;width:24px;height:24px;flex:none}
@@ -2085,7 +2086,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1231-3";
+const APP_VERSION = "v. 26-1231-4";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -2714,7 +2715,7 @@ function render() {
 function renderTop() { $('top').innerHTML = ''; }
 
 /* ---------- 1열 · 회의 고르기 ---------- */
-const listHead = (lf = '') => `<div class="shead"><div class="brand-row"><button class="lgbtn" data-act="saveSt" aria-label="저장 상태"><i class="lgslot"></i><span class="brand">meet</span></button><span class="sp"></span>
+const listHead = (lf = '') => `<div class="shead"><div class="brand-row"><button class="lgbtn" data-act="saveSt" aria-label="저장 상태"><i class="lgslot"></i><span class="brand">meet</span></button><button class="verbtn" data-act="verGet" title="${A.newVer ? '새 버전 받기' : APP_VERSION}">${APP_VERSION.replace(/^v\. \d{2}-/, 'v.')}${A.newVer ? ' ↓' : ''}</button><span class="sp"></span>
     <button class="ib q" data-act="set" aria-label="설정" title="설정">${I('gear','s')}</button><button class="ib" data-act="newMeet" aria-label="새 회의" title="새 회의">${I('plus')}</button></div>${lf}
     <label class="search">${I('search','s')}<input id="q" type="search" inputmode="search" placeholder="${STAFF.length ? '회의, 사람, 내용 찾기' : '회의, 내용 찾기'}" value="${esc(S.q)}" data-in="q" aria-label="찾기"></label>
     ${seg('list', [['meet', RCV().length ? '내 회의' : '회의'], ...(RCV().length ? [['recv',`받은 회의${RCV().some(rNews) ? '<i class="nwd"></i>' : ''}`]] : []), ['follow', RCV().length ? '남은 안건' : `남은 안건 <em>${followN()}</em>`], ['todo', RCV().length ? '할 일' : `할 일 <em>${tdN()}</em>`]], tabOf(), 'listTab', RCV().length ? 'sm tri qd' : 'sm tri')}</div>`;
@@ -2726,7 +2727,7 @@ function renderSide(cls) {
   side.innerHTML = ['two','three'].includes(cls) ? listHead(lifeRow()) + `<div class="sbody" id="lbody">${vListBody()}</div>` : ''; if (go) go();
 }
 const vList = () => `<div id="lbody">${vListBody()}</div>`;
-function vListBody() { if (tabOf() === 'recv') return rcvRows(); return S.listTab === 'todo' ? vTodo() : S.listTab === 'follow' ? vFollow() : `<div class="syncs">${stHtml0()}</div>${newsEntry()}${shEntry()}` + vArrived() + vRows() + `<div class="foot">${A.newVer ? `<button class="linkbtn" data-act="verGet">${I('upd','s')}새 버전 받기</button>` : `meet ${APP_VERSION}`}</div>`; }
+function vListBody() { if (tabOf() === 'recv') return rcvRows(); return S.listTab === 'todo' ? vTodo() : S.listTab === 'follow' ? vFollow() : `<div class="syncs">${stHtml0()}</div>${newsEntry()}${shEntry()}` + vArrived() + vRows() + ''; }
 const vNone = () => `<div class="empty big">${I('pen')}<br>${!T0 && !A.heard && A.st === 'wait' ? '회의를 불러오는 중이에요' : `회의를 하나 만들면 여기서 준비하고 적어요<br><button class="btn sec2" style="margin-top:14px" data-act="newMeet">${I('plus','s')}새 회의</button>`}</div>`;
 function vArrived() {
   if (!ADM() || S.q.trim() || !S.inbox.length) return '';
@@ -2785,7 +2786,7 @@ function renderBar(cls) {
   if (S.pick) return row(`<div class="hd">${SEL().edit ? '담은 것 바꾸기' : '보여 줄 것 고르기'}<small>누르면 담기고, 다시 누르면 빠져요</small></div><span class="sp"></span><button class="tbtn g" data-act="pickEnd">닫기</button>`);
   const mode = modeOf(m);
   const go = mode === 'after' && shUse() ? `<button class="btn pri sm" data-act="pickStart">공유</button>` : '', y = LY(m), can = y.v !== 'stack', bd = mode === 'before', hot = isHot(m);
-  const lyn = can ? {grid:'그리드', free:'프리'}[y.v] : BDO[y.o], hotb = bd || hot ? `<button class="hotb" data-act="hotT" aria-pressed="${hot}" aria-label="ON AIR, 회의중 ${hot ? '끄기' : '켜기'}" title="켜 둔 동안 적은 것은 회의 중 기록으로 남아요"><b>ON AIR</b></button>` : '', lifb = !bd && !lifeIn1() ? `<button class="lifeb glass" data-act="lifeT" aria-label="회의 후 화면 닫고 회의 전으로" title="회의 전으로">회의 후${I('x', 's')}</button>` : '';
+  const lyn = can ? {grid:'그리드', free:'프리'}[y.v] : BDO[y.o], hotb = true ? `<button class="hotb" data-act="hotT" aria-pressed="${hot}" aria-label="ON AIR, 회의중 ${hot ? '끄기' : '켜기'}" title="켜 둔 동안 적은 것은 회의 중 기록으로 남아요"><b>ON AIR</b></button>` : '', lifb = !bd && !lifeIn1() ? `<button class="lifeb glass" data-act="lifeT" aria-label="회의 후 화면 닫고 회의 전으로" title="회의 전으로">회의 후${I('x', 's')}</button>` : '';
   const lyb = bd ? `<button class="lyb glass" data-act="lyMenu" aria-haspopup="menu" aria-label="배치, 지금 ${lyn}" title="배치">${I(can ? y.v : {reg:'oreg', abc:'oabc', my:'omy'}[y.o])}<span>${lyn}</span></button>` : '';
   row(`<div class="idle">${cls === 'one' ? `<button class="ib back glass" data-act="back" aria-label="목록">${I('back')}</button>` : ''}${lifb}${hotb}${cfBar(m)}</div>
     ${fmtHtml(`<button class="ib" data-act="undo" aria-label="실행취소" title="실행취소  ⌘Z">${I('undo')}</button><button class="fnew" data-act="newHere" hidden>${I('plus','s')}<span>새 안건</span></button><button class="fdone" data-act="writeDone">완료</button>`)}
@@ -2960,7 +2961,7 @@ const tallyHtml = m => { const l = MC.tallyOf(m.cards); return l.length ? `<div 
 /* ---------- 회의 후: 내 여섯 색으로, 줄 단위로 ---------- (HB 12/30 22:34~22:37)
    예전의 단계(준비 · 결정 · 진행 · 완료 · 추후) 묶음은 HB 의 구분이 아니어서 뺐다. 줄에 칠한 색마다 한 묶음이고, 한 줄에 색이 둘이면 두 묶음에 다 나온다(다른 색 부분은 흐리게). 색 없는 줄은 맨 아래 접어 둔다.
    제목 '작게' = 줄 바로 뒤에 분야와 안건 제목을 작은 글씨로 · '크게' = 분야와 안건 제목이 줄 앞에 조금 크고 굵게. "공간이 낭비되는 것 싫어" 가 이 화면의 기준 */
-S.afO = ''; S.afS = ''; S.afA = false; const afBig = () => pf('ttl') === 'big';
+S.afO = ''; S.afS = ''; S.afA = false; const afBig = () => true;
 const AFK = [...PAINT, ['0', '색 없는 줄']];
 const afOrd = m => bdAll(m).flatMap(f => bdTree(m, f));
 function afRows(m) {
@@ -2991,7 +2992,7 @@ function afHtml(m) {
     }
     return pg(foldTab(m, 'co-' + k, n, R.length).replace('<span>', `<span><i class="dotc s-${KST[k] || 'none'}"></i>`), `<button class="ib cpb" data-act="cpCo" data-k="${k}" aria-label="${n} 줄 복사" title="복사">${I('copy', 's')}</button>`, shut ? null : `<div class="afl">${h}</div>`, 'stage co' + (shut ? ' shut' : ''), `data-stage="co-${k}" data-co="${k}" id="co-${k}"`);
   };
-  return `<div class="afh"><span class="sp"></span><small>제목</small>${seg('ttl', [['', '작게'], ['big', '크게']], big ? 'big' : '', 'afT', 'sm')}</div><div class="afs${big ? ' big' : ''}">${X.map(sec).join('') || `<div class="empty">${items(m).length ? '해당하는 줄이 없습니다' : '아직 안건이 없습니다'}</div>`}</div>`;
+  return `<div class="afs big">${X.map(sec).join('') || `<div class="empty">${items(m).length ? '해당하는 줄이 없습니다' : '아직 안건이 없습니다'}</div>`}</div>`;
 }
 function tailHtml(m, mode) {
   const tail = m.cards.filter(c => ['prayer','sensitive','mine'].includes(c.t)); if (!tail.length || mode !== 'pick' && flOn()) return '';
@@ -3902,7 +3903,7 @@ const cfNum = (m, k) => items(m).filter(c => !awy(m, c)).reduce((n, c) => n + ['
 const cfAll = (m, nm) => { const sh = foldAllState(m), n = sh ? modeOf(m) === 'after' ? '모두 접기' : '제목만 보기' : '모두 펼치기'; return `<button class="cfc all" data-act="foldAll" aria-label="${n}" title="${n}">${I(sh ? 'foldc' : 'foldo', 's')}${nm ? `<span>${n}</span>` : ''}</button>`; };
 const cfDense = m => { if (modeOf(m) === 'after') return false; const l = items(m).map(c => foldOf(c, modeOf(m))).filter(Boolean); return l.some(f => f.min) && !l.some(f => f.open); };
 const cfBtns = (m, nm) => cfAll(m, nm) + PAINT.map(([k, n]) => { const x = cfNum(m, k), on = S.cf.includes(k); return `<button class="cfc k-${k}" data-act="cfT" data-v="${k}" aria-pressed="${on}" aria-label="${n} ${x}줄 모아 보기" title="${n}" ${x || on ? '' : 'disabled'}><i></i>${nm ? `<span>${n}</span>` : ''}</button>`; }).join('')
-  + (lvSum(m) ? `<button class="cfc live" data-act="whT" aria-pressed="${S.wh === 'live'}" aria-label="회의 중에 적은 것만" title="회의 중에 적은 것만">${airL(S.wh === 'live')}${nm ? '<span>회의 중</span>' : ''}</button>` : '')
+  + (lvSum(m) ? `<button class="cfc live" data-act="whT" aria-pressed="${S.wh === 'live'}" aria-label="회의 중에 적은 것만" title="회의 중에 적은 것만">${airL(S.wh === 'live', 'AIR')}${nm ? '<span>회의 중</span>' : ''}</button>` : '')
   + `<button class="cfc cx" data-act="cfX" aria-label="모두 보기" title="모두 보기" ${S.cf || S.wh ? '' : 'hidden'}>${I('x', 's')}${nm ? '<span>모두 보기</span>' : ''}</button>`;
 const cfBar = m => `<div class="cfs" role="group" aria-label="색으로 모아 보기">${cfBtns(m)}</div>`;
 /* 넓으면 머리 줄에 늘 펴져 있고(.cfs), 좁으면 왼쪽 아래에 뜬 단추 하나가 위로 펴진다(#cff). 켠 색은 접힌 단추에도 그대로 보인다 */
@@ -4118,7 +4119,7 @@ const crList = id => [id === '*' ? {a:'carryAll', i:'plus', n:'모두 가져오�
    HB 12/30 20:41 "스튜디오 방송국에서 빨간 ON AIR 표시 느낌", 21:32 "필터 켰을 때만 배경을 뭔가 어른어른", "투명으로 왔다갔다", 21:41 "1번 벽돌".
    회의중 = ON AIR. 위 단추와 맨 위 띠는 벽돌 빨강 ↔ 투명으로 천천히 숨 쉰다. 줄에는 아무 표시도 하지 않는다.
    '회의 중에 적은 것만' 필터는 같은 등 모양. 켜면 그 등에서 옅은 전파가 배경으로 퍼진다. 필터를 끄거나 화면이 안 보이면 멈춘다 */
-const airL = on => `<span class="oal${on ? ' on' : ''}" aria-hidden="true">ON AIR</span>`;
+const airL = (on, t) => `<span class="oal${on ? ' on' : ''}" aria-hidden="true">${t || 'ON AIR'}</span>`;
 const oab = document.createElement('div'); oab.id = 'oab'; app.append(oab); const oaf = document.createElement('div'); oaf.id = 'oaf'; oaf.setAttribute('aria-hidden', 'true'); $('pane').prepend(oaf); let airT = 0;
 function airDraw() {
   const m = S.view === 'mine' && scr() === 'detail' && !S.pick ? meeting() : null, hot = !!m && isHot(m), on = !!m && S.wh === 'live'; oab.classList.toggle('on', hot); if (on === (app.dataset.air === '1') && !on) return; clearTimeout(airT);
