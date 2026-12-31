@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1231-5 -->
+<!-- MEET v. 26-1231-6 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -193,9 +193,9 @@ main[data-mode="during"]{--pb:84px}
 /* ---------- 1열 · 회의 고르기 ---------- */
 .shead{flex:none;padding:14px 16px 4px 24px}
 .side .shead{padding:14px 12px 6px 20px}
-.brand-row{display:flex;align-items:baseline;min-height:44px}.brand-row .ib{align-self:center}
+.brand-row{display:flex;align-items:center;min-height:44px}
 .brand{color:var(--title);font-size:21px;font-weight:700;letter-spacing:-.035em}
-.verbtn{border:0;background:none;padding:0 2px;margin-left:2px;line-height:1;font-size:11px;color:var(--faint,var(--text3));opacity:.75;white-space:nowrap}
+.verbtn{border:0;background:none;padding:0 2px;margin-left:2px;line-height:1;transform:translateY(4px);font-size:11px;color:var(--faint,var(--text3));opacity:.75;white-space:nowrap}
 /* 로고 = 저장 상태. 빨강은 앱에서 '결정 필요'라서 로고와 로고 둘레 선에만 쓴다 */
 .lgbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 0;flex:none;color:var(--text)}
 .lgo{position:relative;display:block;width:24px;height:24px;flex:none}
@@ -674,7 +674,7 @@ button.tab{color:var(--text)}.tab.ft .chev{transform:none!important}.fed{box-sha
 .dialog p{margin:0 0 20px;font-size:15px;color:var(--text2)}
 .dialog .btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .dialog .btn.sec2{background:color-mix(in srgb,var(--text) 7%,transparent)}
-.toast{position:absolute;left:50%;transform:translateX(-50%);top:70px;z-index:30;max-width:calc(100% - 32px);min-height:44px;display:flex;align-items:center;gap:6px;padding:7px 18px;border-radius:22px;background:var(--ink);color:var(--ink-on);font-size:14px;line-height:1.4;width:max-content;white-space:pre-line}
+.toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:30;max-width:calc(100% - 32px);min-height:44px;display:flex;align-items:center;gap:6px;padding:7px 18px;border-radius:22px;background:var(--ink);color:var(--ink-on);font-size:14px;line-height:1.4;width:max-content;white-space:pre-line}
 .toast button{min-height:40px;margin:-5px -10px -5px 0;padding:0 10px;font-weight:650;color:inherit;white-space:nowrap}
 #app:not([data-lay="one"]) .layer{justify-content:center;align-items:center;padding:24px}
 #app:not([data-lay="one"]) .sheet{width:100%;max-width:520px;border-radius:22px;max-height:86%}
@@ -2086,7 +2086,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1231-5";
+const APP_VERSION = "v. 26-1231-6";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
