@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1231-4 -->
+<!-- MEET v. 26-1231-5 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -193,9 +193,9 @@ main[data-mode="during"]{--pb:84px}
 /* ---------- 1열 · 회의 고르기 ---------- */
 .shead{flex:none;padding:14px 16px 4px 24px}
 .side .shead{padding:14px 12px 6px 20px}
-.brand-row{display:flex;align-items:center;min-height:44px}
+.brand-row{display:flex;align-items:baseline;min-height:44px}.brand-row .ib{align-self:center}
 .brand{color:var(--title);font-size:21px;font-weight:700;letter-spacing:-.035em}
-.verbtn{border:0;background:none;padding:4px 2px;margin-left:2px;font-size:11px;color:var(--faint,var(--text3));opacity:.75;white-space:nowrap}
+.verbtn{border:0;background:none;padding:0 2px;margin-left:2px;line-height:1;font-size:11px;color:var(--faint,var(--text3));opacity:.75;white-space:nowrap}
 /* 로고 = 저장 상태. 빨강은 앱에서 '결정 필요'라서 로고와 로고 둘레 선에만 쓴다 */
 .lgbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 8px 0 0;flex:none;color:var(--text)}
 .lgo{position:relative;display:block;width:24px;height:24px;flex:none}
@@ -2086,7 +2086,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1231-4";
+const APP_VERSION = "v. 26-1231-5";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -6975,7 +6975,7 @@ function delMeet(m) {
 }
 /* ----- 새 버전 ----- */
 async function verCheck() { if (T0 || EMU) return; try { const t = await (await fetch('index.html?v=' + Date.now(), {cache:'no-store'})).text(), m = /const APP_VERSION = "([^"]+)"/.exec(t), v = m && m[1] !== APP_VERSION ? m[1] : ''; if (v !== A.newVer) { A.newVer = v; redrawIdle(); } } catch (_) {} }
-async function verGet() { await saveNow(); try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('meet-')).map(k => caches.delete(k))); } catch (_) {} location.reload(); }
+async function verGet() { await verCheck(); if (!A.newVer) { toast('최신 버전입니다\n' + APP_VERSION); return; } await saveNow(); try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('meet-')).map(k => caches.delete(k))); } catch (_) {} location.reload(); }
 
 /* ----- 시작 ----- */
 const drawAll = () => { lastCls = shellClass() + layOf(); render(); };
