@@ -317,5 +317,20 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
   vs.scrollTop = 85; f.vpNo(); ok('직접 옮긴 뒤 옛 기록 제외', f.vpAim(-1) === 0 && !V.ph.length && vpn.textContent === '2 / 3');
 }
 
+// 복사 블럭과 가로줄 블럭(1231-9)
+{
+  const c = rd('note/src/core.js'), h = rd('note/src/hrb.js'), ap = rd('note/src/app.js'), cut = (s, a, z) => s.slice(s.indexOf(a), s.indexOf(z, s.indexOf(a))); let id = 0;
+  const f = new Function('ln', 'S', `const cl = ls => ls.map(l => ({...l})), atom = l => ['hr','img','ai','tb'].includes(l.x), isHead = l => l.h > 0, L = () => [];` + cut(c, 'const span =', '\n') + '\n' + cut(c, 'const hrEnd', '\n') + '\n' + cut(c, 'const heads', '\n') + '\n' + cut(c, 'const chEnd', '\n') + '\n' + cut(c, 'function opCp(', '// 가로줄 · 그림') + cut(h, 'function hbBlks(', 'function hbSoon') + cut(ap, 'function foldSet(', '// 접힌 곳을 고치게') + 'return {opCp, hbBlks, cpRuns, foldSet};');
+  const S = {id:'n', v:0, fold:{}}, F = f((t, m, o = {}) => L('x' + ++id, t, {m, ...o}), S), X = ls => ls.map(l => (l.x || '') + ':' + l.t).join('|');
+  let r = F.opCp([L('a', '문자에서 이만큼 고르기'), L('b', '끝')], {a:[0, 5], z:[0, 8]}); ok('줄의 가운데를 고르면 그 글만', X(r.ls) === ':문자에서|cp:이만큼|:고르기|:끝' && r.ls.every(l => l.m.length === l.t.length) && NC.same(r.sel, {a:[1, 0], z:[1, 3]}), r);
+  r = F.opCp([L('a', '하나', {b:1}), L('b', '둘', {b:1}), L('m', '비밀', {x:'memo'}), L('c', '셋')], {a:[0, 1], z:[3, 0]}); ok('글머리는 줄째로, 나만 보는 메모는 담지 않음', X(r.ls) === 'cp:하나|cp:둘|memo:비밀|:셋', X(r.ls));
+  r = F.opCp([L('a', '하나', {x:'cp'}), L('b', '둘')], {a:[1, 0], z:[1, 1]}); ok('옆의 복사 블럭과 따로', X(r.ls) === 'cp:하나|:|cp:둘|:' && F.cpRuns(r.ls).length === 2, X(r.ls));
+  r = F.opCp(r.ls, {a:[2, 1], z:[2, 1]}); ok('한 번 더 누르면 풀림', F.cpRuns(r.ls).length === 1);
+  const D = [L('a', '위'), L('h', '', {x:'hr'}), L('b', '제목', {h:1}), L('c', '글'), L('k', '', {x:'hr'}), L('d', '아래')], B = F.hbBlks(D).map(b => [b.h, b.a, b.z].join()); ok('가로줄로 나눈 블럭', B.join('/') === ',0,1/h,2,4/k,5,6', B); ok('가로줄이 없으면 블럭도 없음', !F.hbBlks([L('a', '글')]).length);
+  S.fold.n0 = {h:true, b:true}; r = F.foldSet(D); ok('가로줄 블럭을 접으면 그 안의 제목까지, 다음 가로줄은 그대로', r[2] && r[3] && !r.s2 && !r[4] && !r[0] && r.h1 === 2 && r.p1 === "제목" && !r[5], r);
+  const doc = x => ({id:'z', title:'', vs:[{i:'v', n:'', ls:[L('a', '글', {x})]}]}); ok('상자가 든 노트도 지난 모습으로 되돌릴 수 있음', ['p', 'q', 'e', 'cp', 'memo'].every(x => NC.histRestore(doc(x), {d:doc(x)})) && !NC.histRestore(doc('zz'), {d:doc('zz')}));
+  ok('옆 창의 번호도 너비를 받음', /--nw:\$\{a\.w/.test(cut(rd('note/src/desk.js'), 'function pvHtml0', 'function emptyHtml')));
+}
+
 console.log(`\n결과: 통과 ${n - bad} · 실패 ${bad}`); process.exit(bad ? 1 : 0);
 })();

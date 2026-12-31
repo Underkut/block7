@@ -1266,7 +1266,7 @@ main[data-dense] .subs > .node{padding:5px 11px 6px}main[data-dense] #bd .subs{g
 .shell.one .rtb [data-op="at"]{display:none}@media (max-width:419px){.shell.one .bar .fmt .pc{width:25px}.shell.one .bar .fmt .rtb .rb{width:29px}}@media (max-width:389px){.shell.one .bar .fmt .pc{width:24px}.shell.one .bar .fmt .rtb .rb{width:27px}.shell.one .bar .fmt .fnew{padding:0 6px}.shell.one .bar .fmt [data-act="undo"]{width:34px;min-width:34px}}
 /* HB 12/31: 1열 접기와 잠깐 보기, 좁은 1열의 탭 겹침, 분야·색 묶음 안 카드 구분 */
 #sbb{position:absolute;z-index:21;left:14px;top:10px;background:var(--glass)}.shell.rfs #sbb{display:none}.shell.rfs.cha .b1{padding-left:26px}.shell.cha.three .b1,.shell.cha.read .b1,.shell.cha.two .b1{padding-left:68px}
-.side.peek{width:288px;z-index:19;top:60px;bottom:8px;border-radius:0 16px 16px 0;box-shadow:0 0 50px rgba(var(--shc),.22)}.side.peek .sfold,.bar.lh .sfold{display:none}.side > .shead{container-type:inline-size}@container (max-width:232px){.shead .brand-row .verbtn:not([data-new]){display:none}.shead .brand-row .ib{min-width:32px}}.side.peek,.side.peek.chid{visibility:visible;opacity:1}
+.side.peek{width:288px;z-index:19;margin:60px 0 8px;border-radius:0 16px 16px 0;box-shadow:0 0 50px rgba(var(--shc),.22)}.side.peek .sfold,.bar.lh .sfold{display:none}.side > .shead{container-type:inline-size}@container (max-width:232px){.shead .brand-row .verbtn:not([data-new]){display:none}.shead .brand-row .ib{min-width:32px}}.side.peek,.side.peek.chid{visibility:visible;opacity:1}
 .seg.tri{container-type:inline-size}.seg.tri button{min-width:0;white-space:normal;word-break:keep-all;gap:4px}
 @container (max-width:232px){.seg.tri em{display:none}.seg.tri button{font-size:12.5px;letter-spacing:-.03em;padding:0 2px}}
 main[data-mode="before"] .fld .cards,main[data-mode="before"] #bd .fld .cards{gap:8px}
@@ -1401,7 +1401,7 @@ const NC = (() => {
       Number.isInteger(r[0]) && r[0] >= 0 && Number.isInteger(r[1]) && r[1] >= r[0]);
     const cell = l => obj(l) && typeof l.t === 'string' && typeof l.m === 'string' && ranges(l.u) && ranges(l.d);
     const table = g => obj(g) && Array.isArray(g.r) && g.r.length && g.r.every(r => Array.isArray(r) && r.length && r.every(cell));
-    const line = l => cell(l) && str(l.i) && (!l.x || ['hr','memo'].includes(l.x) ||
+    const line = l => cell(l) && str(l.i) && (!l.x || ['hr','memo','p','q','e','cp'].includes(l.x) ||
       l.x === 'img' && obj(l.g) && str(l.g.p).trim() && (!l.g.ts || table(l.g.ts)) ||
       l.x === 'tb' && table(l.g) ||
       l.x === 'ai' && obj(l.g) && Array.isArray(l.g.ls) && l.g.ls.every(line));

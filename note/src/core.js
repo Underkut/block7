@@ -26,7 +26,7 @@ const runs = (t, m) => { const o = []; for (let i = 0; i < t.length;) { let j = 
 const LGC = '\u25b7', ytU = u => /^https?:\/\/((www|m|music)\.)?(youtu\.be|youtube(-nocookie)?\.com)\//i.test(u || ''), lgOut = l => l.t.includes(LGC) && l.m ? [...l.t].map((c, i) => c === LGC && ytU(un(l.m[i]).u) ? un(l.m[i]).u : c).join('') : l.t;
 const runHtml = (t, m) => runs(t, m).map(([x, k]) => k === PL ? esc(x) : `<span class="${cls(k)}${x === LGC && ytU(un(k).u) ? ' yl' : ''}">${esc(x)}</span>`).join('');
 // 줄의 종류 x: 없음 = 글 · hr 가로줄 · img 그림(g 에 설정) · q 인용 · p 핵심 문장 · e 예화 · memo 나만 보는 메모. 글머리 b 에는 4 할 일(q '1' = 했음)과 5 번호가 더 있다
-const atom = l => !!l && (l.x === 'hr' || l.x === 'img' || l.x === 'ai' || l.x === 'tb'), BOX = {p:'핵심 문장', q:'인용', e:'예화', memo:'나만 보는 메모'};
+const atom = l => !!l && (l.x === 'hr' || l.x === 'img' || l.x === 'ai' || l.x === 'tb'), BOX = {p:'핵심 문장', q:'인용', e:'예화', memo:'나만 보는 메모', cp:'복사 블럭'};
 // 번호는 적어 두지 않고 차례로 센다. 빈 줄 · 그림 · 더 들어간 줄은 건너뛰고, 같은 깊이의 보통 글 · 제목 · 가로줄을 만나면 1 부터 다시
 // 한 단계 들어간 번호는 1-1, 두 단계는 1-1-1. q 는 상태다: '1' 끝남 · 's' 보냄 · 'm' 다른 노트로 옮김 · 'l' 나중에
 const skipN = l => l.x === 'img' || l.x === 'ai' || l.x === 'tb' || !l.t.trim() && l.x !== 'hr' && l.b !== 5;
@@ -102,6 +102,14 @@ function opBack(ls, i) {
 }
 // 상자: 고른 줄들을 그 상자에 넣는다. 이미 그 상자면 뺀다. 빈 줄이면 빈 상자부터
 function opBox(ls, s, x) { const o = cl(ls), [p, q] = span(s), g = o.slice(p, q + 1).filter(l => !atom(l)); if (!g.length) return null; const on = g.every(l => l.x === x); g.forEach(l => { if (on) delete l.x; else { l.x = x; if (l.b === 3) { l.b = 0; l.q = ''; } } }); return {ls:o, pos:p === q ? s.a : undefined}; }
+// 복사 블럭: 고른 글만 담는다. 줄의 가운데를 골랐으면 거기서 줄을 나눈다(글머리와 제목은 줄째로). 옆에 다른 복사 블럭이 있으면 빈 줄로 떼어 따로 복사되게. 나만 보는 메모는 담지 않는다
+function opCp(ls, s) {
+  const o = cl(ls); let [p, q] = span(s); const ok = l => !atom(l) && l.x !== 'memo', g = o.slice(p, q + 1).filter(ok), one = s.a[0] === s.z[0] && s.a[1] === s.z[1]; if (!g.length) return null;
+  if (g.every(l => l.x === 'cp')) { if (one) { while (p && o[p - 1].x === 'cp') p--; while (o[q + 1] && o[q + 1].x === 'cp') q++; } for (let i = p; i <= q; i++) if (o[i].x === 'cp') delete o[i].x; return {ls:o, sel:s}; }
+  const cut = (i, c) => { const l = o[i]; if (!ok(l) || l.b || l.h || l.x === 'cp' || !l.t.slice(0, c).trim() || !l.t.slice(c).trim()) return false; const a = l.t.slice(0, c).trimEnd().length, b = l.t.length - l.t.slice(c).trimStart().length, {i:_, t, m, r, ...x} = l; o.splice(i + 1, 0, ln(t.slice(b), m.slice(b), x)); l.t = t.slice(0, a); l.m = m.slice(0, a); return true; };
+  if (!one) { if (q === s.z[0]) cut(q, s.z[1]); if (cut(p, s.a[1])) { p++; q++; } } for (let i = p; i <= q; i++) if (ok(o[i])) o[i].x = 'cp';
+  if (!o[q + 1]) o.push(ln('')); else if (o[q].x === 'cp' && o[q + 1].x === 'cp') o.splice(q + 1, 0, ln('')); if (p && o[p].x === 'cp' && o[p - 1].x === 'cp') { o.splice(p, 0, ln('')); p++; q++; } return {ls:o, sel:one ? {a:[p, s.a[1]], z:[p, s.a[1]]} : {a:[p, 0], z:[q, o[q].t.length]}};
+}
 // 가로줄 · 그림: 빈 줄이면 그 자리에, 아니면 다음 줄에. 뒤에는 늘 쓸 수 있는 줄이 있다
 function opAtom(ls, i, add) { const o = cl(ls), e = !atom(o[i]) && !o[i].t.trim(), at = e ? i : i + 1; o.splice(at, e ? 1 : 0, ...add); const n = at + add.length; if (!o[n] || atom(o[n])) o.splice(n, 0, ln('')); return {ls:o, pos:[n, 0]}; }
 const hrLn = () => ln('', '', {x:'hr'}), opTodo = (ls, i) => { const o = cl(ls); o[i].q = o[i].q ? '' : '1'; return o; };
@@ -279,6 +287,7 @@ const allBig = l => !!l.t.trim() && [...l.t].every((ch, i) => !ch.trim() || un(l
 const autoH = l => l.lv === 0 && !l.b && !l.x && allBig(l), isHead = l => !!l.t.trim() && l.b !== 3 && !l.x && (l.h > 0 || (!l.h && (autoH(l) || secH(l))));
 // 꺾쇠나 대괄호로만 된 줄은 구역의 제목이다: <부서>, [Verse]. 성경 장절은 아니다
 const secH = l => !l.lv && !l.b && !l.x && /^\s*(<[^<>]{1,40}>|\[[^[\]]{1,30}\])\s*$/.test(l.t) && !refsIn(l.t).length;
+const hrEnd = (ls, k) => { for (let j = k + 1; j < ls.length; j++) if (ls[j].x === 'hr') return j; return ls.length; };   // 가로줄 k 의 블럭이 끝나는 자리
 const heads = ls => ls.map((l, i) => ({l, i, d:l.h > 0 ? l.h : 1})).filter(x => isHead(x.l));
 const chEnd = (hs, k, n) => { for (let j = k + 1; j < hs.length; j++) if (hs[j].d <= hs[k].d) return hs[j].i; return n; };   // 이 챕터가 끝나는 줄 번호
 function opHead(ls, s) { const o = cl(ls), [p, q] = span(s), g = o.slice(p, q + 1).filter(l => l.t.trim() && l.b !== 3); if (!g.length) return null; const on = g.every(isHead); g.forEach(l => { delete l.h; if (!on) delete l.x; if (on ? autoH(l) : !autoH(l)) l.h = on ? -1 : 1; if (!on) l.b = 0; }); return o; }
