@@ -15,10 +15,10 @@ let nnM = null; function nnMap(no) {
 }
 const nnNum = n => { const m = nnMap(); return m.get(n.id) || nnNo(n) || (m.top.get(nnKey(n)) || 0) + 1; };
 // 새 노트를 넣은 바로 뒤나 노트북을 옮긴 뒤에: 번호를 적어 둔다
-function nnSet(...ns) { ns.forEach(n => { if (!n || !nnOn(n) || nnNo(n)) return; const q = nnKey(n); n.tn = q + '|' + ((nnMap(n.id).top.get(q) || 0) + 1); nnM = null; }); }
+function nnSet(...ns) { ns.forEach(n => { if (!n || !nnOn(n)) return; if (!nnNo(n)) { const q = nnKey(n); n.tn = q + '|' + ((nnMap(n.id).top.get(q) || 0) + 1); nnM = null; } n.title = autoName(n); }); }
 // 칸들을 잇는다. 비는 칸은 앞의 글자까지 함께 빠진다
 function nnJoin(f, v) { let o = '', w = '', on = 0, last = 1; nnOk(f).forEach(([k, a]) => { if (k === 't') { w += a || ''; return; } const x = k === 'd' ? (NNDF[a] || NNDF.ymd)(v.d) : String(v[k] || ''); if (!x) { last = 0; w = ''; return; } if (on || last) o += w; o += x; w = ''; on = 1; last = 1; }); return (last ? o + w : o).trim(); }
-function autoName(n) { const v = {b:nbOf(n) ? nbOf(n).n : kindOf(n).n, d:n.date, n:nnHas('n') ? nnNum(n) : 0, f:nnHas('f') ? firstT(n) : ''}; return nnJoin(S.nnf, v) || nnJoin(NND(), {...v, n:nnNum(n)}); }
+function autoName(n) { const v = {b:nbOf(n) ? nbOf(n).n : kindOf(n).n, d:n.date, n:nnHas('n') && nnNum(n) > 1 ? nnNum(n) : 0, f:nnHas('f') ? firstT(n) : ''}; return nnJoin(S.nnf, v) || nnJoin(NND(), {...v, n:nnNum(n)}); }
 // 이름만으로는 무슨 글인지 모르니 목록에는 첫 줄을 함께
 const nnSub = n => nnOn(n) && !nnHas('f') ? firstT(n) : '';
 
