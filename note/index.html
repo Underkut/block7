@@ -7409,7 +7409,7 @@ function histCopy(x) {
   return n.id;
 }
 // 버전 기록 화면은 hver.js
-Object.assign(ACT, { acctO() { if (S.edit) endEdit(); sheet({k:'acct'}); }, rulesO() { sheet({k:'rules'}); }, rulesC() { copyT(RULES).then(ok => toast(ok ? '복사했어요' : '길게 눌러 골라서\n복사해 주세요')); }, acAgain() { toast('다시 맞추고 있어요'); fbTry(); if (AC.fb) { AC.at = 0; acListen(); acPushSoon(0); picMiss(); } }, acCopy() { const l = failNo().map(id => S.notes.find(n => 'n_' + n.id === id)).filter(Boolean); copyT(l.map(n => [n.title, ...n.vs.map(v => plainOf(v.ls))].filter(Boolean).join('\n')).join('\n\n')).then(ok => toast(ok ? '복사했어요\n메모나 카톡에 붙여 두세요' : '복사하지 못했어요')); }, acRe() { acCollect(true); if (reCan()) location.reload(); else acPaint(); }, acOutQ() { sheet({k:'acout'}); }, acOut() { acOut(); } });
+Object.assign(ACT, { acctO() { if (S.edit) endEdit(); sheet({k:'acct'}); }, rulesO() { sheet({k:'rules'}); }, rulesC() { copyT(RULES).then(ok => toast(ok ? '복사했어요' : '길게 눌러 골라서\n복사해 주세요')); }, acAgain() { toast('다시 맞추고 있어요'); fbTry(); if (AC.fb) { AC.at = 0; acListen(); acPushSoon(0); picMiss(); } }, acCopy() { const l = failNo().map(id => S.notes.find(n => 'n_' + n.id === id)).filter(Boolean); copyT(l.map(n => [n.title, ...n.vs.map(v => toPlain(v.ls))].filter(Boolean).join('\n')).join('\n\n')).then(ok => toast(ok ? '복사했어요\n메모나 카톡에 붙여 두세요' : '복사하지 못했어요')); }, acRe() { acCollect(true); if (reCan()) location.reload(); else acPaint(); }, acOutQ() { sheet({k:'acout'}); }, acOut() { acOut(); } });
 const copyT = async t => { try { await navigator.clipboard.writeText(t); return true; } catch (_) { return false; } };
 
 /* ----- 목록 ----- 첫 줄에 저장이 어긋난 까닭, 노트가 없으면 그 까닭 */
