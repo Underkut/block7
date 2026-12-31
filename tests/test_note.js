@@ -154,7 +154,34 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
     const APPV = (all.match(/APPV = '(v\. 26-\d{4}-\d+)'/) || [])[1]; ok('판 이름', !!APPV && h.includes(APPV)); ok('2단계는 가려져 있음', /const P2 = false/.test(all)); try { new Function(h.slice(h.lastIndexOf('<script>') + 8, h.lastIndexOf('</script>'))); ok('문법', true); } catch (e) { ok('문법', false, e.message); }
     ok('block7.my 로 열리면 sweeter.my/note 로', h.includes("location.replace('https://sweeter.my/note/' + location.search + location.hash)"));
     const inbox = ac.slice(ac.indexOf('async function noteInTake('), ac.indexOf('async function acOut('));
-    ok('초안은 본인 받은 칸에서 저장 뒤에만 비운다', inbox.includes("collection('notein').doc(uid).collection('in')") && /AC.uid !== uid\) return;\s*save\(\);[^]*for \(const doc of done\)/.test(inbox) && inbox.includes('await doc.ref.delete()'));
+    ok('초안은 본인 받은 칸에서 읽는다', inbox.includes("collection('notein').doc(uid).collection('in')"));
+    for (const mode of ['old', 'new', 'backupFail', 'changed', 'offline']) {
+      const cloud = Cloud(), NE = Dev(cloud), events = [];
+      const old = {id:'ph_a', title:'전', vs:[{n:'원본', ls:[L('a','첫 글')]}, {n:'수정', ls:[L('b','둘째 글')]}]};
+      const before = J(old), S = {id:'other', notes:mode === 'new' ? [] : [old]};
+      const doc = {id:'a', data:() => ({v:'hb-note.v1', j:JSON.stringify({title:'후', md:'새 글'})}),
+        ref:{delete:async () => events.push('delete')}};
+      const db = {collection:() => db, doc:() => db, get:async () => ({docs:[doc]})};
+      cloud.off = mode === 'offline';
+      const take = require('vm').runInNewContext(inbox + '\nnoteInTake', {
+        AC:{uid:'u', ep:1, fb:{db}}, S, NC, NE, jc:J, packNt:J, TODAY:'오늘', jNow:() => '지금',
+        tidyPaste:t => ({ls:[L('c',t)]}), render() {}, toast() {}, save() { events.push('save'); },
+        async histWrite(id, ep, j) {
+          await 0;
+          ok('덮기 전 제목과 모든 판 백업', id === old.id && NC.same(old,before) && NC.same(JSON.parse(j),before));
+          events.push('backup');
+          if (mode === 'backupFail') throw Error();
+          if (mode === 'changed') old.title = '직접 고침';
+        },
+        acCollect(full) { if (full) NE.put({id:'n_ph_a', d:J(S.notes[0])}); },
+        async acPush() { try { await NE.pushAll(); events.push('sent'); } catch (_) {} }
+      });
+      await take('u');
+      if (mode === 'backupFail' || mode === 'changed') {
+        ok('백업 실패·도중 변경은 덮지 않음', events.join() === 'backup' && NC.same(old.vs,before.vs) && old.title === (mode === 'changed' ? '직접 고침' : '전'));
+      } else if (mode === 'offline') ok('계정 저장 실패 시 원본 유지', events.join() === 'backup,save');
+      else ok('계정 저장 뒤에만 비움 ' + mode, events.join() === (mode === 'new' ? '' : 'backup,') + 'save,sent,delete' && cloud.m.n_ph_a.doc.d.title === '후', events);
+    }
     const own = ac.replace('return root.doc(key);', '').replace("collection('notein').doc(uid).collection('in')", '');
     ok('⭐ note_ 문서만 쓴다', [...own.matchAll(/\.doc\(([^)]*)/g)].every(m => /^AC\.uid$|note_/.test(m[1])));
     const remote = ac.replace(/t\.objectStore\([^)]+\)\.delete\(|PDS\.delete\(id\)|histChecked\.delete\(stamp\)/g, '');

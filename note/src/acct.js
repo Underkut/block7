@@ -173,18 +173,38 @@ async function noteInTake(uid) {
   if (snap.empty || AC.ep !== ep || AC.uid !== uid) return;
   const done = [];
   for (const doc of snap.docs) {
+    if (AC.ep !== ep || AC.uid !== uid || AC.leaving) return;
     try {
       const d = doc.data(); if (d.v !== 'hb-note.v1') continue;
       const j = JSON.parse(d.j); if (!j || !j.md) continue;
       const id = 'ph_' + doc.id, old = S.notes.find(x => x.id === id);
-      if (old) { old.title = j.title || old.title; old.up = jNow(); old.vs = [{n:'원본', ls:tidyPaste(j.md).ls}]; }
-      else S.notes.unshift({id, k:'etc', nb:null, day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs:[{n:'원본', ls:tidyPaste(j.md).ls}]});
-      done.push(doc);
+      const vs = [{n:'원본', ls:tidyPaste(j.md).ls}];
+      if (old) {
+        // histSave는 열린 노트 전용이라 같은 기록 쓰기 경로에 직접 보낸다.
+        if (S.id === id && S.edit) endEdit();
+        const before = JSON.stringify(packNt(old));
+        await histWrite(id, ep, before, 'PlaudHub 초안 받기 전');
+        if (AC.ep !== ep || AC.uid !== uid || AC.leaving) return;
+        if (!S.notes.includes(old) || (S.id === id && S.edit) || JSON.stringify(packNt(old)) !== before) continue;
+        old.title = j.title || old.title; old.up = jNow(); old.vs = vs;
+      }
+      else S.notes.unshift({id, k:'etc', nb:null, day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs});
+      done.push({doc, key:'n_' + id, expected:jc(packNt(old || S.notes[0]))});
     } catch (_) {}
   }
   if (!done.length || AC.ep !== ep || AC.uid !== uid) return;
-  save(); render(); toast('PlaudHub 초안 ' + done.length + '개를 노트로 받았습니다');
-  for (const doc of done) { try { await doc.ref.delete(); } catch (_) {} }
+  save(); acCollect(true); render();
+  await acPush();
+  // 전송 중이거나 실패해도 acPush는 돌아온다. 계정이 확인한 판만 비운다.
+  let count = 0;
+  for (const {doc, key, expected} of done) {
+    if (AC.ep !== ep || AC.uid !== uid || AC.leaving) return;
+    const base = NE.base[key];
+    if (!base || !base.rev || !NC.same(base.doc.d, expected)) continue;
+    count++;
+    try { await doc.ref.delete(); } catch (_) {}
+  }
+  if (count && AC.ep === ep && AC.uid === uid) toast('PlaudHub 초안 ' + count + '개를 노트로 받았습니다');
 }
 async function acOut() {
   acCollect(true); await acKeepNow().catch(() => {}); const uid = AC.uid, clean = !NE.dirty().length && !AC.picN, fc = clean && !fPend(); AC.leaving = true; closeSheet(); try { await (await fbLoad()).auth.signOut(); } catch (_) {} acWipe(); lsSet(LS_U, null); store.set('', {theme:S.theme});
