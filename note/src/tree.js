@@ -15,6 +15,9 @@ const NCN = ['', '빨강', '청록', '남보라', '자주', '주황', '황토', 
 const icOf = b => b.id === '-' || b.id[0] === '=' ? 'memo' : ICON[b.ic] && ICN[b.ic] ? b.ic : b.f ? 'fold' : 'nb', nbG = (b, d = 0) => `<i class="ng${b.f ? ' f' : ''}" style="--c:${C(b.c)}${d ? `;margin-left:${Math.min(d, 7) * 16}px` : ''}">${I(icOf(b))}</i>`;
 const nbX = id => S.nbs.find(b => b.id === id), upOf = b => { const p = b.up && nbX(b.up); return p && p.f && p !== b ? b.up : ''; }, kids = (up, arc) => S.nbs.filter(b => upOf(b) === up && (arc || !b.arc));
 const under = id => { const o = new Set([id]); let n = 0; while (n !== o.size) { n = o.size; S.nbs.forEach(b => { if (o.has(upOf(b))) o.add(b.id); }); } return o; };
+/* 노트 제목 앞의 표시(설정): 'top' 소속 최상위 폴더의 그림, 'nb' 소속 노트북의 그림, 'dot' 예전의 색 점. 노트북이 없는 노트는 종이 그림 */
+S.tmk = S.tmk || 'top'; XK.push('tmk'); XR.push(() => { S.tmk = 'top'; });
+{ const dot0 = km; km = n => { if (S.tmk === 'dot') return dot0(n); const b = nbOf(n), a = b && S.tmk === 'top' ? upsOf(b)[0] || b : b; return `<i class="km ic" style="--c:${a ? C(a.c) : 'var(--faint)'}">${I(a ? icOf(a) : 'memo')}</i>`; }; }
 const upsOf = b => { const o = []; let p = b && upOf(b); while (p && !o.some(x => x.id === p)) { const q = nbX(p); o.unshift(q); p = upOf(q); } return o; }, pathOf = b => upsOf(b).map(x => x.n).join(' › '), isArc = b => !!b && (!!b.arc || upsOf(b).some(x => x.arc)), inNbs = (nb, id) => nb === id || !!nb && !!nbX(id) && !!nbX(id).f && under(id).has(nb);
 const nbTree = (up = '', d = 0) => kids(up).flatMap(b => [[b, d], ...(b.f ? nbTree(b.id, d + 1) : [])]), nbItems = (fn, cur) => nbTree().map(([b, d]) => [nbG(b, d), b.n, () => fn(b), b.id === cur ? '지금' : '', b.id === cur ? 'now' : '']);
 const dirV = {}, dirOf = id => { const f = nbX(id); if (!f) return null; const o = dirV[id] = dirV[id] || {id:'=' + id, k:''}; o.n = '바로 둔 노트'; o.c = f.c; o.f0 = f; return o; };
