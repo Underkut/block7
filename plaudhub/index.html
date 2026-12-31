@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-1230-2 -->
+<!-- PLAUDHUB v. 26-1231-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -271,9 +271,9 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-1230-2";
+const APP_VERSION = "v. 26-1231-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
-const HELPER_LATEST = 'h. 26-1221-1';
+const HELPER_LATEST = 'h. 26-1231-1';
 const PROJECT = 'block7-8f24e';
 const SITE = 'https://block7.my/plaudhub/';
 const PAIR_PORT = 47211;
@@ -1002,7 +1002,11 @@ function locateTxt(id, rec, files, heads, map) {
     const f = F.includes(ex) && mine(ex) ? ex : F.find(x => x !== ex && nameFits(x, base) && mine(x)); if (f) return { file: f, sure: false }; }
   return null;
 }
-function gonePlan(missing, cap) { const m = (missing || []).slice(); return m.length > (cap || GONE_CAP) ? { set: [], held: m.length } : { set: m, held: 0 }; }
+function gonePlan(missing, jobs, mac, cap) {   // (1231) '드라이브에 없음' 은 전사한 Mac(job.mac)만 판정 — 다른 Mac 은 드라이브 동기화가 늦어도 파일이 안 보일 뿐이라 번갈아 뒤집는 반복이 생김
+  const all = missing || [];
+  if (all.length > (cap || GONE_CAP)) return { set: [], held: all.length };   // 한꺼번에 많이 안 보이면 드라이브 앱 문제로 보고 판정 보류(자기 것만 골라도 마찬가지)
+  if (!mac) return { set: [], held: 0 };
+  return { set: all.filter(id => jobs && jobs[id] && jobs[id].mac === mac), held: 0 }; }
 
 /* ---------- P4 AI 초안 (HB 11/24 '나' — OpenAI API) ----------
    전사가 끝나면 AI 열쇠가 있는 Mac 도우미가 지침(기본 = ChatGPT 운영 지침 v2.2)대로 ①~⑧ 초안 + hb-care.v1 묶음을 받는다
