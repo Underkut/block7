@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-1231-6 -->
+<!-- MEET v. 26-1231-7 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1020,7 +1020,6 @@ main[data-ly] .wrap > .pg:not(.fld){margin-left:0;margin-right:0;max-width:720px
 :is(#bd.grid,#bd.free) > .fld.mv{box-shadow:0 0 0 .5px color-mix(in srgb,var(--text) 20%,transparent),0 26px 60px rgba(var(--shc),.26)}
 /* 가장자리와 모서리: 보이는 것보다 넓게 잡힌다 */
 .rz{display:none}:is(#bd.grid,#bd.free) .rz{display:block;position:absolute;z-index:3;touch-action:none}.rz.e,.rz.w{top:44px;bottom:16px;width:9px;cursor:ew-resize}.rz.e{right:0}.rz.w{left:0}.rz.s{left:18px;right:18px;bottom:0;height:9px;cursor:ns-resize}.rz.se,.rz.sw{bottom:0;width:20px;height:20px;z-index:4}.rz.se{right:0;cursor:nwse-resize}.rz.sw{left:0;cursor:nesw-resize}
-.rz.se::after{content:"";position:absolute;right:5px;bottom:5px;width:8px;height:8px;border:solid var(--faint);border-width:0 2px 2px 0;border-radius:0 0 3px 0;opacity:0;transition:opacity .25s}
 #app.tch .rz.e,#app.tch .rz.w{width:14px}#app.tch .rz.s{height:14px}#app.tch .rz.se,#app.tch .rz.sw{width:32px;height:32px}
 .rzing,.rzing *{-webkit-user-select:none!important;user-select:none!important}.rzing[data-rz="e"] *,.rzing[data-rz="w"] *{cursor:ew-resize!important}.rzing[data-rz="s"] *{cursor:ns-resize!important}.rzing[data-rz="se"] *{cursor:nwse-resize!important}.rzing[data-rz="sw"] *{cursor:nesw-resize!important}
 /* 안건을 끄는 동안 */
@@ -1245,7 +1244,7 @@ main[data-flt] #bd .rz{display:none!important}main[data-flt] #bd .tabr > .fch{vi
 .rz.n{left:18px;right:18px;top:0;height:7px;cursor:ns-resize}.rz.ne,.rz.nw{top:0;width:16px;height:16px;z-index:4}.rz.ne{right:0;cursor:nesw-resize}.rz.nw{left:0;cursor:nwse-resize}
 :is(#bd.grid,#bd.free) .rz::after{content:"";position:absolute;opacity:0;transition:opacity .25s,background .2s,border-color .2s}
 .rz:is(.n,.s)::after{left:50%;width:30px;height:3px;margin-left:-15px;border-radius:2px;background:var(--faint)}.rz.n::after{top:3px}.rz.s::after{bottom:3px}.rz:is(.e,.w)::after{top:50%;height:30px;width:3px;margin-top:-15px;border-radius:2px;background:var(--faint)}.rz.e::after{right:3px}.rz.w::after{left:3px}
-.rz:is(.ne,.nw,.se,.sw)::after{width:8px;height:8px;border:solid var(--faint)}.rz.se::after{right:5px;bottom:5px;border-width:0 2px 2px 0;border-radius:0 0 4px 0}.rz.sw::after{left:5px;bottom:5px;border-width:0 0 2px 2px;border-radius:0 0 0 4px}.rz.ne::after{right:5px;top:5px;border-width:2px 2px 0 0;border-radius:0 4px 0 0}.rz.nw::after{left:5px;top:5px;border-width:2px 0 0 2px;border-radius:4px 0 0 0}
+.rz:is(.ne,.nw,.se,.sw)::after{width:14px;height:14px;border:solid var(--faint)}.rz.se::after{right:3px;bottom:3px;border-width:0 2px 2px 0;border-radius:0 0 11px 0}.rz.sw::after{left:3px;bottom:3px;border-width:0 0 2px 2px;border-radius:0 0 0 11px}.rz.ne::after{right:3px;top:3px;border-width:2px 2px 0 0;border-radius:0 11px 0 0}.rz.nw::after{left:3px;top:3px;border-width:2px 0 0 2px;border-radius:11px 0 0 0}
 @media (hover:hover){#bd .fld:hover > .rz::after{opacity:.55}#bd .fld:hover > .rz:hover::after,#bd .fld.rzg > .rz::after{opacity:1}#bd .rz:is(.n,.s,.e,.w):hover::after{background:var(--text2)}#bd .rz:is(.ne,.nw,.se,.sw):hover::after{border-color:var(--text2)}}
 #app.tch .rz::after{display:none}#app.tch .rz.n{height:11px}#app.tch .rz:is(.ne,.nw){width:22px;height:22px}
 .rzing[data-rz="n"] *{cursor:ns-resize!important}.rzing[data-rz="nw"] *{cursor:nwse-resize!important}.rzing[data-rz="ne"] *{cursor:nesw-resize!important}.rzing[data-rz="j"] *{cursor:move!important}.shutf .rz:is(.n,.ne,.nw){display:none!important}
@@ -1264,6 +1263,17 @@ main[data-dense] .subs > .node{padding:5px 11px 6px}main[data-dense] #bd .subs{g
 @keyframes gfM1{0%,34%{opacity:1;transform:none}46%,92%{opacity:0;transform:scale(.6)}to{opacity:1}}@keyframes gfM2{0%,36%{opacity:0;transform:scale(.6)}50%,92%{opacity:1;transform:none}to{opacity:0}}
 /* 폰의 도구 줄: 네모가 더해진 만큼 폭을 나눈다. '전달할 일'은 Aa 판 안에 */
 .shell.one .rtb [data-op="at"]{display:none}@media (max-width:419px){.shell.one .bar .fmt .pc{width:25px}.shell.one .bar .fmt .rtb .rb{width:29px}}@media (max-width:389px){.shell.one .bar .fmt .pc{width:24px}.shell.one .bar .fmt .rtb .rb{width:27px}.shell.one .bar .fmt .fnew{padding:0 6px}.shell.one .bar .fmt [data-act="undo"]{width:34px;min-width:34px}}
+/* HB 12/31: 1열 접기와 잠깐 보기, 좁은 1열의 탭 겹침, 분야·색 묶음 안 카드 구분 */
+#sbb{position:absolute;z-index:21;left:14px;top:10px;background:var(--glass)}.shell.rfs #sbb{display:none}.shell.rfs.cha .b1{padding-left:26px}.shell.cha.three .b1,.shell.cha.read .b1,.shell.cha.two .b1{padding-left:68px}
+.side.peek{width:288px;z-index:19;top:60px;bottom:8px;border-radius:0 16px 16px 0;box-shadow:0 0 50px rgba(var(--shc),.22)}.side.peek .sfold,.bar.lh .sfold{display:none}.side > .shead{container-type:inline-size}@container (max-width:232px){.shead .brand-row .verbtn:not([data-new]){display:none}.shead .brand-row .ib{min-width:32px}}.side.peek,.side.peek.chid{visibility:visible;opacity:1}
+.seg.tri{container-type:inline-size}.seg.tri button{min-width:0;white-space:normal;word-break:keep-all;gap:4px}
+@container (max-width:232px){.seg.tri em{display:none}.seg.tri button{font-size:12.5px;letter-spacing:-.03em;padding:0 2px}}
+main[data-mode="before"] .fld .cards,main[data-mode="before"] #bd .fld .cards{gap:8px}
+main[data-mode="before"] .fld .cards > .node > .card:not(.into){background:color-mix(in srgb,var(--text) 4.5%,var(--paper));--nb:color-mix(in srgb,var(--text) 4.5%,var(--paper))}
+main[data-mode="before"] .fld .cards > .node > .card{border-radius:12px;margin:0 -10px;padding:12px 12px 18px}
+main[data-mode="before"] #bd .fld .cards > .node > .card > .cft{left:4px;right:4px;top:auto;bottom:-2px;height:22px;background:none}
+main[data-mode="before"][data-dense] .fld .cards > .node > .card{padding:7px 12px}
+.afg{margin:0 -10px 8px;padding:6px 10px 8px;border-radius:12px;background:color-mix(in srgb,var(--text) 4.5%,var(--paper))}.afg:last-child{margin-bottom:0}.afg > .aft{margin:2px 0 1px}.afl > .afc{margin:0 -10px 8px}
 </style>
 </head>
 <body>
@@ -2086,12 +2096,13 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-1231-6";
+const APP_VERSION = "v. 26-1231-7";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
 /* ---------- 아이콘 (선 굵기 1.7 통일) ---------- */
 const ICON = {
+  sidebar:'<rect x="3.5" y="5" width="17" height="14" rx="3"/><path d="M9.5 5v14"/>',
   ud:'<path d="M8.5 9.5L12 6l3.5 3.5M8.5 14.5L12 18l3.5-3.5"/>',
   num:'<path d="M10 6.5h10M10 12h10M10 17.5h10M4.5 5l1.5-.8v4.3M4.3 15.8c0-1.5 2.700-1.5 2.700.1 0 1-2.700 2-2.700 3.100H7"/>',
   undo:'<path d="M4.66 9H14.5A5.5 5.5 0 0 1 14.5 20H10.5" transform="translate(-0.32 -0.25)"/><path d="M8.5 13.5L5.38 10.38C4.41 9.41 4.41 8.59 5.38 7.62L8.5 4.5" transform="translate(-0.32 -0.25)"/>',
@@ -2688,7 +2699,7 @@ function render() {
   const rb = rail.querySelector('.rbody'); if (rb) railTop = rb.scrollTop;
   const a = document.activeElement, foc = a && a.dataset && a.dataset.mx ? {k:a.dataset.mx, s:a.selectionStart, e:a.selectionEnd} : a && a.id === 'q' ? {q:1} : null;
   const cls = shellClass(), s = scr(), gho = mk ? takeGhost(mk) : null;
-  shell.className = 'shell ' + cls + (S.wide && canv() ? ' full' : ''); app.dataset.lay = layOf(); app.dataset.wide = cls === 'three' && window.innerWidth >= 1520 ? 1 : 0; app.dataset.mode = S.view === 'mine' && s === 'detail' ? modeOf(meeting()) : ''; app.dataset.scr = $('pane').dataset.scr = S.view === 'mine' ? s : 'read'; main.dataset.mode = app.dataset.mode; { const v = canv() ? LY(mB).v : '', set = (e, k, x) => { if (x) e.dataset[k] = x; else delete e.dataset[k]; }; set(app, 'ly', v); set(main, 'ly', v); set(main, 'wh', s === 'detail' && !S.pick ? S.wh : ''); set(main, 'dense', s === 'detail' && !S.pick && mB && cfDense(mB) ? '1' : ''); set(main, 'flt', flOn() ? '1' : ''); } if (!nd || !PS || nd.scr !== 'detail' || nd.mode !== PS.mode) S.vp = false;
+  shell.className = 'shell ' + cls + (S.wide && canv() ? ' full' : '') + (shell.classList.contains('cwm') ? ' cwm' : ''); app.dataset.lay = layOf(); app.dataset.wide = cls === 'three' && window.innerWidth >= 1520 ? 1 : 0; app.dataset.mode = S.view === 'mine' && s === 'detail' ? modeOf(meeting()) : ''; app.dataset.scr = $('pane').dataset.scr = S.view === 'mine' ? s : 'read'; main.dataset.mode = app.dataset.mode; { const v = canv() ? LY(mB).v : '', set = (e, k, x) => { if (x) e.dataset[k] = x; else delete e.dataset[k]; }; set(app, 'ly', v); set(main, 'ly', v); set(main, 'wh', s === 'detail' && !S.pick ? S.wh : ''); set(main, 'dense', s === 'detail' && !S.pick && mB && cfDense(mB) ? '1' : ''); set(main, 'flt', flOn() ? '1' : ''); } if (!nd || !PS || nd.scr !== 'detail' || nd.mode !== PS.mode) S.vp = false;
   rfLay(cls); cwDraw(cls); renderTop(); renderSide(cls); renderBar(cls); lgPut();
   main.innerHTML = `<div class="wrap${isPick() ? ' pickm' : ''}">` + (S.view === 'mine' ? (s === 'list' ? vList() : s === 'none' ? vNone() : s === 'detail' ? vDetail() : s === 'check' ? vCheck() : s === 'send' ? vSend() : vShare())
                  : S.view === 'recv' ? vRecv() : vViewer()) + '</div>';
@@ -2715,8 +2726,8 @@ function render() {
 function renderTop() { $('top').innerHTML = ''; }
 
 /* ---------- 1열 · 회의 고르기 ---------- */
-const listHead = (lf = '') => `<div class="shead"><div class="brand-row"><button class="lgbtn" data-act="saveSt" aria-label="저장 상태"><i class="lgslot"></i><span class="brand">meet</span></button><button class="verbtn" data-act="verGet" title="${A.newVer ? '새 버전 받기' : APP_VERSION}">${APP_VERSION.replace(/^v\. \d{2}-/, 'v.')}${A.newVer ? ' ↓' : ''}</button><span class="sp"></span>
-    <button class="ib q" data-act="set" aria-label="설정" title="설정">${I('gear','s')}</button><button class="ib" data-act="newMeet" aria-label="새 회의" title="새 회의">${I('plus')}</button></div>${lf}
+const listHead = (lf = '') => `<div class="shead"><div class="brand-row"><button class="lgbtn" data-act="saveSt" aria-label="저장 상태"><i class="lgslot"></i><span class="brand">meet</span></button><button class="verbtn"${A.newVer ? ' data-new' : ''} data-act="verGet" title="${A.newVer ? '새 버전 받기' : APP_VERSION}">${APP_VERSION.replace(/^v\. \d{2}-/, 'v.')}${A.newVer ? ' ↓' : ''}</button><span class="sp"></span>
+    <button class="ib q sfold" data-act="sideFold" aria-label="회의 목록 접기" title="회의 목록 접기">${I('sidebar','s')}</button><button class="ib q" data-act="set" aria-label="설정" title="설정">${I('gear','s')}</button><button class="ib" data-act="newMeet" aria-label="새 회의" title="새 회의">${I('plus')}</button></div>${lf}
     <label class="search">${I('search','s')}<input id="q" type="search" inputmode="search" placeholder="${STAFF.length ? '회의, 사람, 내용 찾기' : '회의, 내용 찾기'}" value="${esc(S.q)}" data-in="q" aria-label="찾기"></label>
     ${seg('list', [['meet', RCV().length ? '내 회의' : '회의'], ...(RCV().length ? [['recv',`받은 회의${RCV().some(rNews) ? '<i class="nwd"></i>' : ''}`]] : []), ['follow', RCV().length ? '남은 안건' : `남은 안건 <em>${followN()}</em>`], ['todo', RCV().length ? '할 일' : `할 일 <em>${tdN()}</em>`]], tabOf(), 'listTab', RCV().length ? 'sm tri qd' : 'sm tri')}</div>`;
 const tabOf = () => S.listTab === 'recv' && !RCV().length ? 'meet' : S.listTab;   // 받은 것이 하나도 없으면 그 칸도 없다
@@ -2986,10 +2997,11 @@ function afHtml(m) {
   const seat = id => { const v = X.filter(([k, , R]) => !afShut(m, k) && R.some(r => r.c.id === id)).map(x => x[0]); return id === S.afO && v.includes(S.afS) ? S.afS : v[0]; }, at = new Map(wt.map(id => [id, seat(id)]));
   const lab = c => `<span>${esc(c.f)}</span> ${esc(firstLine(c.text))}`, row = (r, k) => `<div class="afr${r.ti ? ' ti' : ''}" data-act="afE" data-id="${r.c.id}" data-f="${r.f}" data-s="${r.l.s}" data-k="${k}">${lineHtml(r.c, r.f, r.l, {t:r.t})}${big ? '' : `<button class="afw" data-act="afO" data-id="${r.c.id}" data-k="${k}">${r.ti ? esc(r.c.f) : lab(r.c)}${afBadge(r.c)}</button>`}</div>`;
   const sec = ([k, n, R]) => {
-    const shut = afShut(m, k); let h = '', last = ''; if (!shut) for (const r of R) {
-      if (at.get(r.c.id) === k) { if (!put.has(r.c.id)) { put.add(r.c.id); h += `<div class="afc"><button class="aft on" data-act="afO" data-id="${r.c.id}" data-k="${k}" aria-expanded="true"><span>${esc(r.c.f)}</span>${I('chev', 's')}</button>${cMine(r.c, 'after')}</div>`; } last = ''; continue; }
-      if (big && last !== r.c.id) { h += `<button class="aft" data-act="afO" data-id="${r.c.id}" data-k="${k}"><span>${esc(r.c.f)}</span><b>${esc(firstLine(r.c.text))}</b>${afBadge(r.c)}</button>`; last = r.c.id; } if (big && r.ti) continue; h += row(r, k);
+    const shut = afShut(m, k); let h = '', last = '', grp = ''; const shutG = () => { if (grp) h += '</div>'; grp = ''; }; if (!shut) for (const r of R) {
+      if (at.get(r.c.id) === k) { if (!put.has(r.c.id)) { put.add(r.c.id); shutG(); h += `<div class="afc"><button class="aft on" data-act="afO" data-id="${r.c.id}" data-k="${k}" aria-expanded="true"><span>${esc(r.c.f)}</span>${I('chev', 's')}</button>${cMine(r.c, 'after')}</div>`; } last = ''; continue; }
+      if (grp !== r.c.id) { shutG(); h += '<div class="afg">'; grp = r.c.id; } if (big && last !== r.c.id) { h += `<button class="aft" data-act="afO" data-id="${r.c.id}" data-k="${k}"><span>${esc(r.c.f)}</span><b>${esc(firstLine(r.c.text))}</b>${afBadge(r.c)}</button>`; last = r.c.id; } if (big && r.ti) continue; h += row(r, k);
     }
+    shutG();
     return pg(foldTab(m, 'co-' + k, n, R.length).replace('<span>', `<span><i class="dotc s-${KST[k] || 'none'}"></i>`), `<button class="ib cpb" data-act="cpCo" data-k="${k}" aria-label="${n} 줄 복사" title="복사">${I('copy', 's')}</button>`, shut ? null : `<div class="afl">${h}</div>`, 'stage co' + (shut ? ' shut' : ''), `data-stage="co-${k}" data-co="${k}" id="co-${k}"`);
   };
   return `<div class="afs big">${X.map(sec).join('') || `<div class="empty">${items(m).length ? '해당하는 줄이 없습니다' : '아직 안건이 없습니다'}</div>`}</div>`;
@@ -3857,7 +3869,16 @@ function cwDraw(cls) {
   for (const k of ['a', 'b']) { const v = S.cw[k], n = k === 'a' ? '--c1' : '--c2'; if (v === undefined) shell.style.removeProperty(n); else shell.style.setProperty(n, v + 'px'); const show = !(S.wide && canv()) && (k === 'a' ? ['two', 'three'].includes(cls) : cls === 'three'); let h = $('ch' + k); if (!show) { if (h) h.remove(); continue; }
     if (!h) { h = document.createElement('div'); h.id = 'ch' + k; h.className = 'colh ' + k; h.dataset.col = k; h.setAttribute('role', 'separator'); h.setAttribute('aria-orientation', 'vertical'); h.tabIndex = 0; h.innerHTML = '<i></i>'; shell.append(h); } h.classList.toggle('hid', v === 0); h.setAttribute('aria-label', (k === 'a' ? '회의 목록' : '안건 목차') + (v === 0 ? ' 꺼내기' : ' 너비 바꾸기')); h.title = v === 0 ? '누르거나 끌면 다시 나와요' : '끌어서 너비 바꾸기, 끝까지 밀면 숨기기'; }
   side.classList.toggle('chid', S.cw.a === 0); rail.classList.toggle('chid', S.cw.b === 0);
+  const off = cwHid('a') && !(S.wide && canv()); shell.classList.toggle('cha', off); let b = $('sbb'); if (!off) { if (b) b.remove(); hvShut(true); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'sbb'; b.className = 'ib glass'; b.dataset.act = 'sideFold'; b.setAttribute('aria-label', '회의 목록 펴기'); b.title = '회의 목록 펴기'; b.innerHTML = I('sidebar'); shell.append(b); }
 }
+/* 1열을 접어 둔 동안: 마우스를 왼쪽 끝이나 펴기 단추에 두면 잠깐 겹쳐 나오고, 벗어나면 들어간다 (HB 12/31, 노트앱 · 크롬 세로 탭처럼). 누르면 펼친 채 고정 */
+let hvT = 0, hvOut = false;
+function hvOpen() { if (side.classList.contains('peek') && !hvOut) return; hvOut = false; side.getAnimations && side.getAnimations().forEach(a => a.cancel()); side.classList.add('peek'); fitSel(); if (MO()) an(side, [{transform:'translateX(-100%)'}, {transform:'none'}], TM.s); }
+function hvShut(now) { clearTimeout(hvT); hvT = 0; if (!side.classList.contains('peek')) return; const end = () => { hvOut = false; side.classList.remove('peek'); side.getAnimations && side.getAnimations().forEach(a => a.cancel()); }; if (now || !MO()) return end(); if (hvOut) return; hvOut = true; const a = an(side, [{transform:'none'}, {transform:'translateX(-100%)'}], TM.s, {fill:'forwards'}); a.onfinish = () => { if (hvOut) end(); }; }
+document.addEventListener('mousemove', e => { if (TOUCH || e.buttons || !shell.classList.contains('cha')) return; const on = side.classList.contains('peek') && !hvOut, at = e.target.closest && e.target.closest('#sbb'), edge = e.clientX - app.getBoundingClientRect().left < 8;
+  if (!on) { if (at || edge && !S.sheet && !S.menu) { if (!hvT) hvT = setTimeout(() => { hvT = 0; hvOpen(); }, 130); } else { clearTimeout(hvT); hvT = 0; } return; }
+  if (at || edge || e.target.closest('#side') || S.sheet || S.menu || side.contains(document.activeElement) && document.activeElement.id === 'q') { clearTimeout(hvT); hvT = 0; } else if (!hvT) hvT = setTimeout(() => { hvT = 0; hvShut(); }, 320); });
 const cwSave = () => { try { localStorage.setItem(CWK, JSON.stringify(S.cw)); } catch (_) {} };
 function cwSet(k, v, soft) { if (soft && MO()) { shell.classList.add('cwm'); clearTimeout(cwSet.t); cwSet.t = setTimeout(() => shell.classList.remove('cwm'), 460); } if (v === undefined) delete S.cw[k]; else S.cw[k] = v; cwDraw(shellClass()); renderDots(); pkDraw(); }
 let cz = null;
@@ -5997,6 +6018,7 @@ const ACT = {
   lyO(e) { const m = meeting(), y = LY(m), v = e.dataset.v, was = bdKeep(m), can = y.v !== 'stack'; if (!can && y.o === v) return; flushBuf(); const no = v === 'my' && !y.my.length; bdGo(() => { if (no) y.my = bdAll(m); y.v = 'stack'; y.o = v; }); if (can) main.scrollTop = 0; toast(no ? '이름 탭을 잡고 위아래로 끌면 순서가 바뀌어요' : `${BDO[v]}${ro(BDO[v])} 세로 정렬했어요`, ['되돌리기', () => bdBack(m, was)]); },
   bdV(e) { const m = meeting(), y = LY(m), v = e.dataset.v; if (y.v === v) return; flushBuf(); bdGo(() => { y.v = v; y.last = v; }); coachDone('lay'); },
   bdWide() { bdGo(() => { S.wide = !S.wide; }); },
+  sideFold() { const off = S.cw.a === 0; hvShut(true); cwSet('a', off ? undefined : 0, true); cwSave(); render(); },
   // 하위 안건
   addKid(e) { const id = e.dataset.id, [m, p] = findCard(id); if (!p) return; if (S.ed) endEd(); flushBuf(); if (!findCard(id)[1]) { render(); return; } const c = IT(p.f, 'prep', null, '', {src:isHot(m) ? 'live' : 'prep', up:p.id}), l = bdSub(m, p); c.isNew = true; m.cards.splice(Math.max(...l.map(x => m.cards.indexOf(x))) + 1, 0, c); if (bdPath(m, c).length >= BDEEP) bdReveal(m, c.id); delete S.shutN[p.id]; render(); startEdit(c.id, 'title'); const el = $('card-' + c.id); if (el) el.scrollIntoView({block:'nearest'}); },
   // 분야 접기 · 3열로 넘기기
