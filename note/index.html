@@ -1230,7 +1230,7 @@ const NC = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 26-1231-11', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 26-1231-12', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -3239,21 +3239,23 @@ function sayTok(x) {
 // 글자가 아니라 뜻을 가리키는 말. 따옴표 없이 나오면 앱이 할 일이 아니다
 const MEAN = /^(이|그|저)?\s*(글|문장|문장들|말투|내용|텍스트|이것|그것|이거|그거|전체|단어|단어들|표현|표현들|맞춤법|오타|어투|말|문단|제목|이름|이름들|불필요한.*|필요\s?없는.*|어색한.*|틀린.*|잘못된.*|어려운.*)$/, TOM = /(존댓말|반말|높임말|경어|구어체|문어체|영어|한국어|한글|일본어|중국어|헬라어|히브리어|표|목록|시|글|말투|말|문장|스타일|느낌|체)$/;
 const TAIL = '(?:[가-힣]{0,3}\\s?(?:줘요?|주세요|주십시오|줄래\\??|주라|봐|봐줘|줄\\s*것|것)?)?\\s*[.!~?]*$', DEL = '(?:삭제|제거|지우|지워|지울|없애|없앨|없앤|빼|뺄|뺀)', CHG = '(?:교체|변경|치환|대체|바꾸|바꿔|바꿀|바꾼|고쳐|고치)', BRK = '(?:줄\\s*바꿈|줄\\s*을?\\s*(?:바꾸|바꿔|나누|나눠|끊|띄)|엔터|끊|나눠|나누|한\\s*줄)', RX = (s, f) => new RegExp(s, f);
+// 할 일을 읽은 뒤에 남은 말. 말끝뿐이어야 한다: 다른 부탁이 남으면 흘려버리지 않고 못 알아들은 것으로 친다(여러 일이면 sayRead 가 나눠 읽는다)
+const ends = (r, w) => RX(`^(?:[가-힣]{0,3}[,\\s]+(?:(?:${w})[가-힣]{0,3}\\s+)*(?:${w}))?${TAIL}`).test(r), NOC = `(?:쉼표|콤마|,)\\s*(?:[은는을를도]\\s*)?(?:모두|전부|다|싹)?\\s*(?:없이|${DEL}[가-힣]{0,3})`;
 const sayBad = o => /["'“‘「]/.test(o) ? 0 : RX(`(${DEL}|${CHG}|${BRK}|붙이|붙여|넣|정렬)[가-힣]{0,3}?\\s?(?:고|고서|서|며|면서|뒤에?|후에?|다음에?)[,\\s]`).test(o + ' ');
 function sayOne(t, text) {
   let m; const has = v => text.includes(v), lit = o => { const k = sayTok(o); return !k || !k.sure && MEAN.test(o.trim()) ? null : k; };
   // N명씩
-  m = t.match(/(\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(명|개|사람|분|단어|낱말|줄)\s*씩/); if (m && RX(BRK).test(t.slice(m.index)) || m && /(묶|배치|정리|나열)/.test(t.slice(m.index))) { const n = +m[1] || NKO[m[1]]; if (!n) return null; if (m[2] === '줄') return [{k:'gap', n}]; return [{k:'grp', n, u:m[2] === '분' ? '명' : m[2], off:RX(`(쉼표|콤마|,)[^,]{0,8}?${DEL}|쉼표\\s*없이`).test(t) ? 1 : 0}]; }
+  m = t.match(/(\d+|한|두|세|네|다섯|여섯|일곱|여덟|아홉|열)\s*(명|개|사람|분|단어|낱말|줄)\s*씩/); if (m && RX(BRK).test(t.slice(m.index)) || m && /(묶|배치|정리|나열)/.test(t.slice(m.index))) { const n = +m[1] || NKO[m[1]]; if (!n || sayBad(t.slice(0, m.index).replace(RX(NOC), '')) || /(번역|요약|다듬)/.test(t.slice(0, m.index)) || !ends(' ' + t.slice(m.index + m[0].length).replace(RX(NOC), '').trim(), `${BRK}|줄|묶|배치|정리|나열|모두|전부|다|서|끊어서`)) return null; if (m[2] === '줄') return [{k:'gap', n}]; return [{k:'grp', n, u:m[2] === '분' ? '명' : m[2], off:RX(`(쉼표|콤마|,)[^,]{0,8}?${DEL}|쉼표\\s*없이`).test(t) ? 1 : 0}]; }
   // 줄에 하는 일
   if (RX(`^(?:모든\\s*)?(?:빈|비어\\s*있는|공백)\\s*(?:줄|행)[은는을를들만]*\\s*(?:모두|전부|다|싹)?\\s*${DEL}${TAIL}`).test(t)) return [{k:'empty'}]; if (RX(`^(?:모든\\s*)?(?:중복|겹치는|겹친|같은)\\s*(?:된|되는)?\\s*(?:줄|것|이름|항목|단어)?[은는을를들]*\\s*(?:하나만\\s*남기고)?\\s*(?:모두|전부|다|싹)?\\s*${DEL}${TAIL}`).test(t)) return [{k:'uniq'}];
-  if (/^(?:줄\s*(?:순서)?[을를]?\s*)?(?:가나다|이름|글자|사전|오름차|내림차|역)?\s*(?:순|순서|순으로|순서로|순서대로|순대로)?\s*(?:으로|로)?\s*정렬/.test(t) || /^(?:가나다|이름|사전)\s*순/.test(t)) return [{k:'sort', d:/내림|역|거꾸로|반대/.test(t) ? -1 : 1}]; if (RX(`^(?:줄\\s*)?순서[를]?\\s*(?:거꾸로|반대로|뒤집)`).test(t)) return [{k:'rev'}];
+  m = t.match(RX(`^(?:(?:줄|이름|단어|항목)들?\\s*(?:순서)?[을를은는]?\\s+)?(가나다|이름|글자|사전|오름차|내림차)?\\s*(역|반대|거꾸로)?\\s*(순서?(?:대로|으로|로)?)?\\s*(반대로|거꾸로|역으로)?\\s*(정렬|나열|배열|배치|놓|줄\\s*세|바꾸|바꿔)?${TAIL}`)); if (m && (m[5] === '정렬' || m[1] && m[3])) return [{k:'sort', d:m[1] === '내림차' || m[2] || m[4] ? -1 : 1}]; if (RX(`^(?:줄\\s*)?순서[를]?\\s*(?:거꾸로|반대로)?\\s*(?:뒤집|바꾸|바꿔|정렬|놓)?${TAIL}`).test(t) && /거꾸로|반대로|뒤집/.test(t)) return [{k:'rev'}];
   m = t.match(RX(`^(.+?)\\s*(?:으로|로)\\s*(시작하는|끝나는)\\s*(?:줄|행)[은는을를들]*\\s*(?:모두|전부|다|싹)?\\s*${DEL}${TAIL}`)) || t.match(RX(`^(.+?)(?:이|가)?\\s*(있는|들어\\s*있는|들어간|든|포함된|포함한|없는)\\s*(?:줄|행)[은는을를들]*\\s*(?:모두|전부|다|싹)?\\s*${DEL}${TAIL}`)); if (m) { const o = lit(m[1]); return o && !sayBad(m[1]) ? [{k:'drop', w:m[2] === '시작하는' ? 'a' : m[2] === '끝나는' ? 'z' : m[2] === '없는' ? 'no' : 'in', v:o.v}] : null; }
-  m = t.match(/^(?:각|모든|매)?\s*줄(?:마다|들)?\s*(?:의)?\s*(?:맨\s*)?(앞|처음|뒤|끝)(?:에|에다)?\s*(.+?)(?:을|를)?\s*(?:모두|전부|다)?\s*(?:붙이|붙여|넣|추가|달아|달)[가-힣\s]*[.!~]*$/); if (m) { const o = sayTok(m[2]); return o && o.v !== '\n' && !TOM.test(m[2].trim() + '') || o && o.sure ? [{k:'put', w:/앞|처음/.test(m[1]) ? 'a' : 'z', v:o.sure && m[1] && /앞|처음/.test(m[1]) && /^[-*•·#>]$/.test(o.v) ? o.v + ' ' : o.v}] : null; }
+  m = t.match(/^(?:각|모든|매)?\s*줄(?:마다|들)?\s*(?:의)?\s*(?:맨\s*)?(앞|처음|뒤|끝)(?:에|에다)?\s*(.+?)(?:을|를)?\s*(?:모두|전부|다)?\s*(?:붙이|붙여|넣|추가|달아|달)(.*)$/); if (m && ends(m[3], '넣|줘|주')) { const o = sayTok(m[2]); return o && o.v !== '\n' && !TOM.test(m[2].trim() + '') || o && o.sure ? [{k:'put', w:/앞|처음/.test(m[1]) ? 'a' : 'z', v:o.sure && m[1] && /앞|처음/.test(m[1]) && /^[-*•·#>]$/.test(o.v) ? o.v + ' ' : o.v}] : null; }
   // 잇기와 나누기
-  m = t.match(/^(?:(.+?)(?:으로|로)\s*)?(?:구분해서\s*|구분하여\s*)?(?:모두\s*|전부\s*|다\s*)?(?:한\s*줄로|이어\s*붙|이어서\s*붙|이어\s*줘|연결|합쳐|합치)/); if (m && !sayBad(m[1] || '')) { let g = ' '; const q = (m[1] || '').replace(/(줄[을들]*|글[을]?|모두|전부|한)\s*/g, '').trim(); if (q) { const o = sayTok(q); if (!o || !o.sure) return null; g = /^[,;]$/.test(o.v) ? o.v + ' ' : o.v; } return [{k:'join', v:g}]; }
-  m = t.match(RX(`^(.+?)\\s*(?:마다|에서|을\\s*기준으로|를\\s*기준으로|기준으로|단위로|뒤에서|뒤에|다음에|으로|로)\\s*(?:모두\\s*|전부\\s*|다\\s*)?${BRK}`)); if (m && !/["'“‘]/.test(t.slice(m[0].length))) { if (/^(문장|한\s*문장)$/.test(m[1].trim())) return [{k:'sent'}]; const o = lit(m[1]); if (o && o.v !== '\n' && !sayBad(m[1])) return [{k:'split', v:o.v}]; if (!o) return null; }
+  m = t.match(/^(?:(.+?)(?:으로|로)\s*)?(?:구분해서\s*|구분하여\s*)?(?:모두\s*|전부\s*|다\s*)?(?:한\s*줄로|이어\s*붙|이어서\s*붙|이어\s*줘|연결|합쳐|합치)/); if (m && !sayBad(m[1] || '') && ends(t.slice(m[0].length), '이어|붙|연결|합|만들|모두|쭉')) { let g = ' '; const q = (m[1] || '').replace(/(줄[을들]*|글[을]?|모두|전부|한)\s*/g, '').trim(); if (q) { const o = sayTok(q); if (!o || !o.sure) return null; g = /^[,;]$/.test(o.v) ? o.v + ' ' : o.v; } return [{k:'join', v:g}]; }
+  m = t.match(RX(`^(.+?)\\s*(?:마다|에서|을\\s*기준으로|를\\s*기준으로|기준으로|단위로|뒤에서|뒤에|다음에|으로|로)\\s*(?:모두\\s*|전부\\s*|다\\s*)?${BRK}`)); if (m && ends(t.slice(m[0].length), BRK)) { if (/^(문장|한\s*문장)$/.test(m[1].trim())) return [{k:'sent'}]; const o = lit(m[1]); if (o && o.v !== '\n' && !sayBad(m[1])) return [{k:'split', v:o.v}]; if (!o) return null; }
   // A 를 B 로
-  if (/(대문자|소문자)로/.test(t) && RX(CHG).test(t) && !/["'“‘]/.test(t)) return [{k:'case', up:/대문자로/.test(t) ? 1 : 0}];
+  if (RX(`^(?:(?:모든|모두|전부)\\s*)?(?:(?:영어|영문|알파벳|글자)[은는을를]?\\s*)?(?:모두|전부|다)?\\s*(?:대문자|소문자)로\\s*(?:모두|전부|다|싹)?\\s*${CHG}${TAIL}`).test(t)) return [{k:'case', up:/대문자로/.test(t) ? 1 : 0}];
   m = t.match(RX(`^(.+?)(?:을|를|은|는)?\\s+(.+?)(?:으로|로)\\s*(?:모두\\s*|전부\\s*|다\\s*|싹\\s*)?${CHG}${TAIL}`)); if (m && !sayBad(m[1])) {
     // 조사까지 읽는 자리가 여럿이면, 글에 실제로 있는 쪽을 고른다
     const mm = [...t.matchAll(/(을|를|은|는)?\s+/g)].map(q => [t.slice(0, q.index), t.slice(q.index + q[0].length)]).map(([a, z]) => { const y = z.match(RX(`^(.*?)(?:으로|로)\\s*(?:모두\\s*|전부\\s*|다\\s*|싹\\s*)?${CHG}${TAIL}`)); return y && y[1].trim() ? [a, y[1]] : null; }).filter(Boolean), ok = mm.map(([a, b]) => { const x = lit(a), y = sayTok(b); return x && y && !(!y.sure && (TOM.test(b.trim()) || MEAN.test(b.trim()))) && !sayBad(a) && !sayBad(b) ? {a:x, b:y} : null; }).filter(Boolean), c = ok.find(o => has(o.a.v)) || ok[0]; if (!c) return null; if (c.b.v === '\n') return [{k:'split', v:c.a.v, off:1}]; if (c.a.v === '\n') return [{k:'join', v:/^[,;]$/.test(c.b.v) ? c.b.v + ' ' : c.b.v}]; return [{k:'rep', a:c.a.v, b:c.b.v}]; }
@@ -3296,7 +3298,12 @@ function sayDo(D, o) {
   const R = k === 'rev' ? it.slice().reverse() : it.slice().sort((a, b) => o.d * a.t.trim().localeCompare(b.t.trim(), 'ko', {numeric:true})), n = R.some((x, i) => x !== it[i]) ? 1 : 0; return {D:n ? back(R) : D, n, say:k === 'rev' ? `${it.length}${nm}의 순서를 뒤집어요` : `${it.length}${nm}를 ${o.d > 0 ? '가나다순으로' : '거꾸로'} 놓아요`.replace('줄를', '줄을'), no:'이미 그 순서예요'};
 }
 function sayRun(ls, s, ops) {
-  let [p, a] = s.a, [q, z] = s.z; if (q > p && z === 0 && (ls[q].t || q < ls.length - 1)) { q--; z = ls[q].t.length; } if (ops.some(o => sayWhole(o.k))) { a = 0; z = ls[q].t.length; }
+  let [p, a] = s.a, [q, z] = s.z; if (q > p && z === 0 && (ls[q].t || q < ls.length - 1)) { q--; z = ls[q].t.length; } 
+  // 줄에 하는 일은 줄 전체로 넓혀 본다. 고르지 않은 글이 지워지거나 자리를 옮기게 되면 넓히지 않는다: 한 줄의 가운데면 고른 것끼리만, 아니면 다시 골라 달라고 한다
+  if (ops.some(o => sayWhole(o.k))) {
+    const cutOff = (ls[p].t.slice(0, a) + ls[q].t.slice(z)).trim(), W = ops.filter(o => sayWhole(o.k)); if (!cutOff || ops.every(o => /^(empty|put|gap)$/.test(o.k))) { a = 0; z = ls[q].t.length; }
+    else if (p === q && W.every(o => /^(uniq|sort|rev)$/.test(o.k))) { const x = ls[p].t.slice(a, z); if (x.trim()) { a += x.length - x.trimStart().length; z -= x.length - x.trimEnd().length; } } else return {er:'줄의 일부만 골랐어요. 줄 처음부터 끝까지 골라 주세요'};
+  }
   let D = ls.slice(p, q + 1).map((l, i) => { const f = i ? 0 : a, e = i === q - p ? z : l.t.length; return {l, t:l.t.slice(f, e), m:l.m.slice(f, e)}; }); const x0 = ls[p], y0 = ls[q], pre = [x0.t.slice(0, a), x0.m.slice(0, a)], post = [y0.t.slice(z), y0.m.slice(z)], say = []; let n = 0, no = '';
   for (const o of ops) { const r = sayDo(D, o); if (r.er) return {er:r.er}; if (r.n) { D = r.D; n += r.n; say.push(r.say); } else no = no || r.no; } if (!n) return {er:no || '바꿀 것이 없어요'}; if (no) say.push(no);
   if (!D.length) D = [{l:x0, t:'', m:''}]; const used = new Set(), out = D.map((x, i) => { let t = x.t, m = x.m; if (!i) { t = pre[0] + t; m = pre[1] + m; } if (i === D.length - 1) { t += post[0]; m += post[1]; } if (!x.l) return ln('', ''); if (!used.has(x.l.i)) { used.add(x.l.i); return {...x.l, t, m}; } const {i:_, r, ...k} = x.l; if (k.b === 3) { k.b = 0; k.q = ''; } if (k.b === 4) k.q = ''; return ln(t, m, {...k, t, m}); });
@@ -4498,7 +4505,7 @@ function apIn(x) {
 
 /* ----- 서버와 ----- */
 const apAsk = b => srv('apn', b), apOk = () => !TRY && p2('apn') && AC.heard && !!AC.uid && navigator.onLine !== false;
-async function apGet() { const ep = AC.ep, r = await apAsk({op:'get'}); if (AC.ep !== ep) throw {code:'x/out'}; const was = AP.st; if (was && AP.pkS) r.pick = was.pick; if (was && was.pkt !== r.pkt) AP.ls = {}; AP.st = r; AP.on = r.mac ? 1 : 0; AP.er = ''; return r; }
+async function apGet() { const ep = AC.ep, r = await apAsk({op:'get'}); if (AC.ep !== ep) throw {code:'x/out'}; const was = AP.st; if (was && AP.pkS) r.pick = was.pick; if (was && was.pkt !== r.pkt) AP.ls = {}; if (was && was.pkt && !r.pkt && !(r.pkq > 0)) AP.o = {}; AP.st = r; AP.on = r.mac ? 1 : 0; AP.er = ''; return r; }
 // 화면이 다른 일을 하는 중이면 기다리고, 그래도 안 끝나면 이번은 그만둔다(다음 분에 다시). 뷰 모드에서는 절대 들이지 않는다. 계정에 닿은 것만 우체통에서 비운다
 const apFree = () => !S.view && (acFree() || !!(S.sheet && S.sheet.k === 'apn'));
 async function apTake(force) {
@@ -4514,7 +4521,7 @@ async function apTake(force) {
 /* ----- 고르기 전에 보기 (HB 12/31 "실제 메모도 메모 제목과 첫 줄 까지는 보고나서 판단해서 가져올 수 있으면") -----
    폴더를 펼치면 맥에 한 번 물어 모든 폴더의 제목과 첫 줄을 받는다. 서버에는 하루만 있고, 이 기기에는 적지 않는다(AP.ls 는 기억에만). 고른 메모(AP.st.pick)는 폴더째 켠 것과 똑같이 계속 맞춘다 */
 const apPre = () => AP.st.lv >= 3, apAsking = () => AP.st.pkq > AP.st.pkt, apGot = id => S.notes.some(n => n.id === 'ap' + apH(id));
-async function apSee(f) { const ep = AC.ep; if (AP.st.v < 3) return; try { if (!AP.st.pkt) { if (!apAsking()) { const r = await apAsk({op:'peek'}); if (AC.ep !== ep || !AP.st) return; AP.st.pkq = r.pkq; } } else if (!AP.ls[f]) { const t = AP.st.pkt, r = await apAsk({op:'list', f}); if (AC.ep !== ep || !AP.st || AP.st.pkt !== t) return; AP.ls[f] = r; } } catch (_) { if (AC.ep !== ep) return; AP.o[f] = 0; toast('지금은 닿지 못했어요\n잠시 뒤에 다시 눌러 주세요'); } apDraw(); }
+async function apSee(f) { const ep = AC.ep; if (AP.st.v < 3) return; try { if (!AP.st.pkt) { if (!apAsking()) { const r = await apAsk({op:'peek'}); if (AC.ep !== ep || !AP.st) return; AP.st.pkq = r.pkq; } } else if (!AP.ls[f]) { const t = AP.st.pkt, r = await apAsk({op:'list', f}); if (AC.ep !== ep || !AP.st || AP.st.pkt !== t) return; if (r.old) { AP.o = {}; AP.ls = {}; await apGet(); toast('하루가 지나 목록을 지웠어요\n폴더를 다시 누르면 새로 물어요'); } else AP.ls[f] = r; } } catch (_) { if (AC.ep !== ep) return; AP.o[f] = 0; toast('지금은 닿지 못했어요\n잠시 뒤에 다시 눌러 주세요'); } apDraw(); }
 let apTk = 0; setInterval(async () => { if (apTk || document.hidden || !S.sheet || S.sheet.k !== 'apn' || !AP.on || !AP.st || !apPre() || !apAsking() || !apOk()) return; apTk = 1; try { await apGet(); if (AP.st.pkt && !apAsking()) Object.keys(AP.o).filter(f => AP.o[f]).forEach(apSee); apDraw(); } catch (_) {} apTk = 0; }, 8e3);
 // 여러 개를 잇달아 누르므로 잠깐 모아서 한 번에
 function apSave() { clearTimeout(AP.pkS); AP.pkS = setTimeout(apSend, 700); }
