@@ -24,7 +24,7 @@ const Y = require("./yt-core"), P = require("./page-core"), M = require("./mon")
 initializeApp();
 const REGION = "asia-northeast3", YT_KEY = defineSecret("NOTE_YT_KEY");
 const ORIGINS = ["https://sweeter.my"];
-const LIMIT = { yt: 400, page: 300, mon: 3000, apn: 3000, mac: 3000 };      // 한 계정이 하루에
+const LIMIT = { yt: 400, page: 300, mon: 3000, apn: 3000, mac: 4000 };      // 한 계정이 하루에
 const ytKey = () => { const k = String(YT_KEY.value() || "").trim(); return k.length > 30 ? k : ""; };   // 아직 못 만들었으면 setup.sh 가 none 을 넣는다
 const day = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 
@@ -72,7 +72,7 @@ exports.note = onRequest({ region: REGION, cors: ORIGINS, secrets: [YT_KEY], mem
   // 맥의 도우미: 앱의 로그인이 없다. 번호를 열쇠로 바꾸거나(join), 열쇠로 넣고 받아 간다
   if (k === "mac") try {
     if (b.op === "join") { if (await over("mac-join", "mac")) return say(429, { err: "limit" }); return say(200, await A.join(b)); }
-    const u = await A.whose(req.get("X-Note-Key")); if (!u) return say(401, { err: "key" }); if (await over(u, "mac")) return say(429, { err: "limit" }); return say(200, await A.mac(u, b));
+    const u = await A.whose(req.get("X-Note-Key")); if (!u) return say(401, { err: "key" }); if (b.op !== "ask" && await over(u, "mac")) return say(429, { err: "limit" }); return say(200, await A.mac(u, b));
   } catch (e) { if (!/^(code|bad)$/.test(e.code || "")) console.error("note mac", String((e && e.message) || e).slice(0, 160)); return say(e.code === "code" ? 403 : e.code === "bad" ? 400 : 502, { err: e.code === "code" || e.code === "bad" ? e.code : "server" }); }
   const t = await who(req); if (!t) return say(401, { err: "login" });
   try {

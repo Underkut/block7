@@ -50,6 +50,9 @@ const INFO = {
     [`<div class="fwi"><i class="on">설교</i><i>성경</i><i>원어</i></div>`, '모양을 골라요', '열려 있던 탭들이 창으로 나뉘어 들어가고, ‘한 창 (탭)’을 고르면 다시 탭으로 모여요. 창 사이를 끌면 너비가 바뀌고, 창 이름을 끌면 자리가 바뀌어요.'],
     [F0.pl(['옆에 새 창', '아래에', '이 창만', '닫기']), '창 이름에 마우스를 올리면', '자주 쓰는 단추가 이름과 함께 나와요. ‘이 창만 남기기’로 닫은 창은 되돌리기 한 번에 모두 돌아와요.'],
     [F0.pl(['설교 준비', '주일 아침', '+'], -1), '자주 쓰는 배열을 저장', '칸마다 어떤 노트가 올지까지 기억해요. 다음에 누르면 최근 설교, 성경, 원어가 제자리에 떠요.']]},
+  say:{t:'말로 고치기', l:'고른 글을 어떻게 고칠지 말하면 바로 고쳐요. 인터넷 없이 되고, 글은 밖으로 나가지 않아요.', w:'글을 고르면 나오는 ‘말로’, 점 세 개 메뉴의 글 돕기', s:[
+    [F0.box('<span>*표를 모두 #으로 바꿔</span>', 'in') + F0.dn() + F0.box('<b># 첫째 # 둘째</b>', 'pl'), '지우기와 바꾸기', '바꿀 글자를 ‘따옴표’에 넣으면 더 정확해요. 여러 일을 ‘하고’로 이어도 돼요.'],
+    [F0.box('<span>쉼표 없애면서 5명씩 줄바꿈해</span>', 'in'), '줄 나누기, 잇기, 정렬', '고칠 모습을 먼저 보여 주고, 누른 뒤에도 되돌릴 수 있어요.']]},
   ai:{t:'AI 대화', l:'쓰시는 구독 그대로 묻고, 답을 노트에 넣어요. 앱이 대신 보내지는 않아요.', w:'노트의 점 세 개 메뉴에서 ‘AI에게 묻기’, 컴퓨터는 ⌥Q', s:[
     [F0.box('<span>고른 글과 물을 말</span>') + F0.row(F0.bt('복사하고 열기', 1)), '묻기', '고른 글과 물을 말을 복사하고 AI를 옆에 열어요. 거기에 붙여 넣기만 하면 돼요. 노트 전체가 저절로 나가지 않아요.'],
     [F0.row(F0.bt('답 넣기', 1)) + F0.dn() + F0.box('<b>등잔 예화를 짧게</b><small>펼치면 답이 보여요</small>', 'pl'), '답 넣기', 'AI의 답을 복사해 돌아오면 물었던 자리에 접히는 카드로 들어가요. 뷰 모드와 복사에서는 빠져요.'],
@@ -68,6 +71,7 @@ const INFO = {
     [F0.box(`${I('clip', 's')}성탄 반주.mp3`, 'mn'), '카드로 붙어요', 'PDF, 이미지, 영상은 노트 안에서 펼쳐진 채로 보여요. 옆으로 밀면 쪽이 넘어가고, 꺾쇠를 누르면 접혀요. 이름을 누르면 이미지처럼 크기와 자리를 바꿔요. 뷰 모드에도 나와요.'],
     [F0.box('<span>문서에서 고른 문단</span>') + F0.dn() + F0.box('<span>노트에 들어간 문단</span><small>원본이 바뀌면 알려 줘요</small>', 'pl'), '드라이브 문서', '구글 문서에서 필요한 문단만 골라 넣어요. 앱은 HB님이 고른 파일만 볼 수 있어요.']]},
   apn:{t:'애플 메모', l:'맥이 켜져 있는 동안 고른 폴더의 메모가 이 앱으로 들어와요.', w:'설정의 ‘애플 메모’', s:[
+    [F0.pl(['폴더', '메모 제목'], 1), '골라서 가져와요', '폴더째 켜거나, 폴더 이름을 눌러 메모의 제목과 첫 줄을 보고 골라요.'],
     [F0.row(F0.box('애플 메모'), `<div class="far r">${I('right', 's')}</div>`, F0.box('이 앱', 'pl')), '한 방향으로 들어와요', '애플 메모의 원래 글은 앱이 고치지 않아요.'],
     [F0.pl(['애플 메모', '고친 글'], 1), '고치면 판이 나뉘어요', '여기서 고치면 ‘고친 글’에 따로 남아요. 그 뒤 애플 메모에 새 줄이 생기면 가져올지 물어요.']]},
   find:{t:'찾기와 태그', l:'낱말, 초성, 구절, 날짜, 태그로 찾아요.', w:'목록 위의 찾기, 컴퓨터는 ⇧⌥F', s:[
@@ -105,7 +109,7 @@ const INFO = {
     [F0.box('<span><b class="fc">은혜</b>는</span>'), '조사 빼기', '커서만 두고 색을 누르면 조사를 뺀 낱말만 칠해져요.'],
     [`<div class="frw">${F0.ic('alL')}${F0.ic('alC')}${F0.ic('alR')}</div>`, '정렬', '정렬 단추를 누를 때마다 왼쪽, 가운데, 오른쪽으로 바뀌어요. 여러 줄을 고르면 함께 바뀌어요.']]}
 };
-const INK = {snd:'snd', plc:'snd', jcap:'num', jud:'jud', mkVer:'ver', verN:'ver', sets:'sets', setN:'sets', kinds:'kinds', kd:'kinds', img:'img', wins:'wins', lay:'wins', ask:'ai', ais:'ai', aic:'ai', aput:'ai', aio:'ai', aik:'ai', mon:'mon', monto:'mon', monok:'mon', wcal:'wk', lyp:'wk', gn:'gn', gna:'gn', gnt:'gn', files:'files', fcap:'files', flk:'files', drv:'drv', dvd:'drv', apn:'apn', apto:'apn', flt:'find', tags:'find', fsv:'find', find:'find', bible:'bible', ref:'bible', nk:'bible', nb:'nb', nbf:'nb', yt:'yt', ytcp:'yt', yttr:'yt', ytsg:'yt', tools:'sty', lib:'lib', libv:'lib', trash:'trash'};
+const INK = {snd:'snd', plc:'snd', jcap:'num', jud:'jud', mkVer:'ver', verN:'ver', sets:'sets', setN:'sets', kinds:'kinds', kd:'kinds', img:'img', wins:'wins', lay:'wins', say:'say', ask:'ai', ais:'ai', aic:'ai', aput:'ai', aio:'ai', aik:'ai', mon:'mon', monto:'mon', monok:'mon', wcal:'wk', lyp:'wk', gn:'gn', gna:'gn', gnt:'gn', files:'files', fcap:'files', flk:'files', drv:'drv', dvd:'drv', apn:'apn', apto:'apn', flt:'find', tags:'find', fsv:'find', find:'find', bible:'bible', ref:'bible', nk:'bible', nb:'nb', nbf:'nb', yt:'yt', ytcp:'yt', yttr:'yt', ytsg:'yt', tools:'sty', lib:'lib', libv:'lib', trash:'trash'};
 const infB = (k, c = '') => `<button class="ib inf ${c}" data-act="info" data-v="${k}" aria-label="${INFO[k].t} 설명" ${tip('쓰는 법')}>${I('info', 's')}</button>`;
 SH.info = o => { const x = INFO[o.t]; return [x.t, `<div class="ifl">${x.l}</div><div class="ifw">${I('pin', 's')}<span>${x.w}</span></div>${x.s.map(([f, t, d], i) => `<section class="ifs"><div class="ifg" aria-hidden="true">${f}</div><b><i>${i + 1}</i>${t}</b><p>${d}</p></section>`).join('')}`, x.go && S.notes.some(n => n.id === x.go[1]) ? `<button class="btn sec w" data-act="infGo" data-id="${x.go[1]}">${x.go[0]}</button>` : '']; };
 const INFO0 = {...INFO}; if (!P2) ['mon', 'wk', 'gn', 'files', 'apn'].forEach(k => { delete INFO[k]; });

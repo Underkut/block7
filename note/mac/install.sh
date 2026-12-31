@@ -7,7 +7,7 @@
 # 하는 일 (따로 까는 프로그램 없음. sudo 를 쓰지 않는다):
 #   1. 도우미 파일 하나를 ~/Library/Application Support/sweeter-note 에 둔다
 #   2. 번호를 이 맥만의 열쇠로 바꿔 같은 폴더에 둔다(나만 읽게)
-#   3. 5분마다 돌게 ~/Library/LaunchAgents 에 표 한 장(my.sweeter.note.plist)을 두고 켠다
+#   3. 1분마다 돌게(부탁이 있는지만 묻고, 메모를 맞추는 것은 5분마다) ~/Library/LaunchAgents 에 표 한 장(my.sweeter.note.plist)을 두고 켠다
 #   4. 맥이 '메모를 제어하도록 허용' 을 물으면 HB 가 누른다
 set -u
 SITE="${NOTE_SITE:-https://sweeter.my/note/mac/}"
@@ -52,7 +52,7 @@ cat > "$PLIST" <<P
 <plist version="1.0"><dict>
 <key>Label</key><string>$LABEL</string>
 <key>ProgramArguments</key><array><string>/usr/bin/osascript</string><string>-l</string><string>JavaScript</string><string>$DIR/helper.js</string></array>
-<key>StartInterval</key><integer>300</integer>
+<key>StartInterval</key><integer>60</integer>
 <key>RunAtLoad</key><true/>
 <key>StandardErrorPath</key><string>$DIR/err.log</string>
 <key>ProcessType</key><string>Background</string>
