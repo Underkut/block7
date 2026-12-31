@@ -1,0 +1,37 @@
+// 노트앱: 회의록과 이어진 노트의 색 모아 보기(mflt.js). 보이는 줄이 맞는가 · 감춘 줄이 고치기, 복사, 저장에서 그대로인가
+// node tests/e2e/note_filter.js [사진 둘 폴더]   글은 모두 지어낸 것. ?try=1 이라 저장과 로그인에 닿지 않는다
+const {chromium} = require('playwright'), fs = require('fs'), path = require('path'), http = require('http'), ROOT = path.join(__dirname, '../..'), OUT = process.argv[2], T = {'.html':'text/html', '.js':'text/javascript', '.png':'image/png', '.json':'application/json'};
+(async () => {
+  const srv = http.createServer((q, r) => { let f = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (f.endsWith('/')) f += 'index.html'; if (!fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, {'content-type':T[path.extname(f)] || 'text/plain'}); r.end(fs.readFileSync(f)); }).listen(0);
+  let ok = 0, bad = 0; const eq = (n, a, b) => { const y = JSON.stringify(a) === JSON.stringify(b); y ? ok++ : bad++; console.log((y ? '  ✓ ' : '  ✗ ') + n + (y ? '' : `\n     나옴 ${JSON.stringify(a)}\n     바람 ${JSON.stringify(b)}`)); };
+  const B = await chromium.launch();
+  for (const touch of [1, 0]) {
+    const w = touch ? '손가락' : '마우스', c = await B.newContext(touch ? {viewport:{width:390, height:844}, deviceScaleFactor:2, hasTouch:true, isMobile:true, colorScheme:'dark'} : {viewport:{width:1280, height:860}}), p = await c.newPage(), errs = [], wait = (n = 700) => p.waitForTimeout(n), shot = n => OUT ? p.screenshot({path:path.join(OUT, `${n}-${touch}.png`)}) : 0;
+    p.on('pageerror', e => errs.push(e.message)); await p.goto(`http://127.0.0.1:${srv.address().port}/note/?try=1`); await p.waitForFunction(() => typeof mfDraw === 'function' && typeof mtA !== 'undefined'); await wait();
+    await p.evaluate(() => {
+      const L1 = (i, t, c, o = {}) => ({...ln(t, rep(mk(c || 0), t.length), o), i}), n = {...S.notes[0], id:'nf', k:'etc', title:'봄 모임 준비', mt:1, mb:'n', mk:'n', mv:'v1', mz:1, mi:{m:{date:'2026-12-31', phase:'before'}, a:{b3:1}}, vs:[{i:'v1', n:'원본', ls:[
+        L1('A', '행사', 0, {h:1}), L1('a', '순서 정하기', 0, {h:2}), L1('a1', '첫 노래를 고른다', 1), L1('a2', '색 없는 줄'), L1('a3', '의자는 서른 개', 7, {b:4}), ln('', ''), L1('b', '간식', 0, {h:2}), L1('b1', '귤을 산다', 8), L1('b2', '나만 보는 줄', 1, {x:'memo'}), L1('b3', '회의 중에 쓴 줄'),
+        L1('C', '안내', 0, {h:1}), L1('c', '초대 글', 0, {h:2}), L1('d', '문구', 0, {h:3}), L1('d1', '문구는 두 줄로', 1), L1('d2', '날짜를 다시 본다', 5), L1('e', '끝 인사'), ...Array.from({length:30}, (_, k) => L1('z' + k, '덧붙인 글 ' + k))]}]};
+      S.notes = [n]; S.id = 'nf'; S.v = 0; S.scr = 'note'; S.side = 1; S.wm = null; render(); });
+    await wait(900); const vis = () => p.evaluate(() => [...ed.children].filter(e => e.offsetParent !== null && e.offsetHeight).map(e => e.dataset.i).filter(i => i[0] !== 'z').join(' ')), full = () => p.evaluate(() => JSON.stringify(L().map(l => [l.i, l.t, l.m, l.h, l.b, l.q, l.lv, l.x]))), all = await vis(), F0 = await full(), tap = s => touch ? p.locator(s).tap() : p.locator(s).click();
+    eq(`${w} 단추가 왼쪽 아래에`, await p.evaluate(() => { const r = mff.querySelector('.cfo').getBoundingClientRect(), P = pane.getBoundingClientRect(); return [mff.classList.contains('on'), Math.round(r.left - P.left), Math.round(P.bottom - r.bottom), Math.round(r.width)]; }), [true, 12, 18, 48]);
+    await tap('#mff .cfo'); await wait(); await shot('open'); eq(`${w} 여섯 색과 회의 중, 없는 색은 흐리게`, await p.evaluate(() => [...mff.querySelectorAll('.cfc')].map(b => b.innerText.replace('AIR', '').trim() + (b.disabled ? '-' : ''))), ['제목만 보기', '결정 필요', '결정·기록', '실행함', '특이사항-', '애매', '미정-', '회의 중']);
+    await tap('#mff [data-v="1"]'); await wait(); await shot('red'); eq(`${w} 결정 필요: 줄과 그 안건 · 분야만(메모는 빼고)`, await vis(), 'A a a1 C c d d1'); await tap('#mff [data-v="7"]'); await wait(300); eq(`${w} 색을 더하면 함께`, await vis(), 'A a a1 a3 C c d d1');
+    await wait(2300); eq(`${w} 2초 뒤 접히고 켠 색은 남음`, await p.evaluate(() => [mff.classList.contains('open'), mff.querySelectorAll('.cfo .dts i').length, mf.c]), [false, 2, '17']); await shot('two'); eq(`${w} 글은 그대로`, await full() === F0, true);
+    eq(`${w} 고른 글 복사: 보이는 줄만`, await p.evaluate(() => { const r = document.createRange(), a = lineEl('a1'), z = lineEl('a3'); r.setStart(a, 0); r.setEnd(z, z.childNodes.length); const s = getSelection(); s.removeAllRanges(); s.addRange(r); let t = ''; const e = {clipboardData:{setData(k, v) { if (k === 'text/plain') t = v; }}, preventDefault() {}}; clip(e); s.removeAllRanges(); return [t.includes('첫 노래'), t.includes('색 없는'), t.includes('서른')]; }), [true, false, true]);
+    eq(`${w} 목차로 건너뛰면 풀림`, await p.evaluate(() => { jump('b'); return [mf.c, !lineEl('b').classList.contains('fd')]; }), ['', true]); await wait();
+    // 거르는 채로 네모를 누르기
+    await p.evaluate(() => { main.scrollTop = 0; mfSet({c:'7'}); }); await wait(); { const b = await p.locator('#ed [data-i="a3"]').boundingBox(); touch ? await p.touchscreen.tap(b.x + 12, b.y + b.height / 2) : 0; } if (!touch) await p.evaluate(() => { push(); vr().ls = opTodo(L(), 4); patch(); after(); }); await wait(300); eq(`${w} 끝낸 표시만 바뀌고 걸러진 채`, [await p.evaluate(() => L()[4].q), await vis()], ['1', 'A a a3']);
+    await p.evaluate(() => { undo(); mfOff(); }); await wait(300); eq(`${w} 되돌리면 처음 글`, await full() === F0, true);
+    // 거르는 채로 줄을 눌러 쓰기: 모두 보이고, 누른 줄은 제자리, 지우기가 감춘 줄에 닿지 않는다
+    await p.evaluate(() => mfSet({c:'1'})); await wait(); const b = await p.locator('#ed [data-i="d1"]').boundingBox(); touch ? await p.touchscreen.tap(b.x + b.width - 60, b.y + b.height / 2) : await p.mouse.click(b.x + b.width - 60, b.y + b.height / 2); await wait();
+    eq(`${w} 누르면 그 줄에서 쓰기, 모두 보임`, [await p.evaluate(() => [S.edit, L()[sel().a[0]].i]), await vis()], [[true, 'd1'], all]); if (!touch) eq(`${w} 누른 줄이 제자리`, Math.abs((await p.locator('#ed [data-i="d1"]').boundingBox()).y - b.y) < 60, true);
+    await p.evaluate(() => { const i = L().findIndex(l => l.i === 'd2'); setSel([i, L()[i].t.length]); }); await p.keyboard.type('!'); await wait(300); await p.evaluate(() => endEdit()); await wait(); eq(`${w} 마치면 다시 거르고, 고친 줄은 남음`, await vis(), 'A a a1 C c d d1 d2');
+    eq(`${w} 고친 줄 말고는 그대로`, await p.evaluate(F => { const a = JSON.parse(F), b = L(); return a.length === b.length && a.every((x, i) => x[0] === b[i].i && (x[0] === 'd2' ? b[i].t === x[1] + '!' : x[1] === b[i].t && x[2] === b[i].m)); }, F0), true);
+    await p.evaluate(() => { mfSet({c:'', live:true}); }); await wait(300); eq(`${w} 회의 중에 쓴 줄만`, await vis(), 'A b b3'); await shot('live'); await p.evaluate(() => mfSet({c:'1', live:false})); await tap('#mff .cfo'); await wait(); await tap('#mff .cx'); await wait(); eq(`${w} 모두 보기`, [await vis(), await p.evaluate(() => mf.c)], [all, '']);
+    // 접어 둔 것: 거르면 보이고, 풀면 접힌 그대로
+    await p.evaluate(() => { S.fold[S.id + S.v] = {A:true}; deco(); }); const sh = await vis(); await p.evaluate(() => mfSet({c:'1'})); await wait(300); eq(`${w} 접힌 곳의 줄도 찾아 보임`, await vis(), 'A a a1 C c d d1'); await p.evaluate(() => mfOff()); await wait(300); eq(`${w} 풀면 접힌 그대로`, await vis(), sh);
+    await p.evaluate(() => { nt().mt = 0; mfSet({c:'1'}); renderNote(); }); eq(`${w} 이어지지 않은 노트에는 없음`, await p.evaluate(() => [mff.classList.contains('on'), ed.querySelectorAll('.fd').length > 20]), [false, false].map((x, i) => i ? sh.split(' ').length < all.split(' ').length && false : x)); eq(`${w} 오류 없음`, errs, []); await c.close();
+  }
+  await B.close(); srv.close(); console.log(`\n${ok} 통과 · ${bad} 실패`); process.exit(bad ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

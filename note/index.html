@@ -989,7 +989,7 @@ i.km.ic{width:15px;height:15px;display:inline-flex;align-items:center;justify-co
 .mt :is(.cps:not(.hbs),#note0){display:none}.mt #paper.cards{padding-bottom:10px}.mt #paper.cards .hint{border-radius:18px;margin-bottom:14px}
 .mt .ed.cv .l{transition:background-color .4s}.mt .ed.cv .l.mf{display:table;border:0;margin:34px 0 0;padding:0 20px 0 var(--in);min-height:42px;line-height:42px;border-radius:18px 18px 0 0;font-size:15.5px;font-weight:650;letter-spacing:-.015em;color:var(--text);background:var(--paper)}.mt .ed.cv .l.mf:first-child{margin-top:0}.mt .ed.cv .l.mf :is(span){font-size:1em!important}.mt .ed.cv .l.mf::before{top:0;max-height:42px;left:-46px}
 .mt .ed.cv .l.mf::after{content:"";position:absolute;left:100%;bottom:0;width:14px;height:14px;background:radial-gradient(circle at 100% 0,transparent 13.5px,var(--paper) 14px)}.mt .ed.cv .l.mf.k2{border-radius:18px}.mt .ed.cv .l.mf.k2::after{display:none}
-.mt .ed.cv .l.mf + .l.k1{margin-top:0;border-top-width:14px;border-radius:0 18px 0 0}.mt .ed.cv .l.mf + .l.k1.k2{border-radius:0 18px 18px 18px}.mt .ed.cv .l.k1:first-child{border-radius:18px 18px 0 0}
+:is(.mt .ed.cv .l.mf + .l.k1,.mt .ed.cv .l.mf ~ .l.k1.mtk){margin-top:0;border-top-width:14px;border-radius:0 18px 0 0}:is(.mt .ed.cv .l.mf + .l.k1.k2,.mt .ed.cv .l.mf ~ .l.k1.k2.mtk){border-radius:0 18px 18px 18px}.mt .ed.cv .l.k1:first-child{border-radius:18px 18px 0 0}
 .mt .ed.cv .l.mh{font-size:18px;font-weight:650;letter-spacing:-.018em;line-height:1.55;color:var(--text);padding-top:.5em;min-height:0}.mt .ed.cv .l.mh.sb{font-size:16.5px}.mt .ed.cv .l.mc:not(.k1):not(.sb){margin-top:0;box-shadow:inset 0 1px 0 var(--line);padding-top:1em}.mt .ed.cv .l.mz + .l.mc:not(.sb){box-shadow:none}
 .mt .ed.cv .l.mh:not(.ch){font-size:17px}.mt .l.xmemo.xa::after{content:"나만 보는 메모 · 공유에도 나가지 않아요"!important}
 /* 할 일 네모 · 전할 일 비행기 */
@@ -1016,6 +1016,15 @@ i.km.ic{width:15px;height:15px;display:inline-flex;align-items:center;justify-co
 .nlq{position:absolute;z-index:60;padding:16px 18px 12px;border-radius:18px;background:var(--pop);box-shadow:var(--pshadow);font-size:14px;line-height:1.55;color:var(--text2)}.nlq b{display:block;font-size:15.5px;font-weight:650;color:var(--text)}.nlq p{margin:4px 0 10px}.nlq div{display:flex;justify-content:flex-end;gap:6px;margin-right:-6px}.nlq button{min-height:40px;padding:0 14px;border-radius:12px;font-size:14.5px;font-weight:600;color:var(--text2)}.nlq .y{background:var(--ink);color:var(--ink-on)}
 @keyframes nlsyn{0%{background-color:color-mix(in srgb,var(--text) 9%,transparent)}100%{background-color:transparent}}
 @media (prefers-reduced-motion:reduce){.nlb img{transition:none}}
+/* 색으로 모아 보기: 회의록 앱의 #cff 와 같은 값 */
+#mff{position:absolute;z-index:5;left:12px;bottom:calc(18px + env(safe-area-inset-bottom));display:none;transition:opacity .3s,visibility .3s}#mff.on{display:block}.writing #mff{opacity:0;visibility:hidden;pointer-events:none}
+.cfo{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-width:48px;height:48px;padding:0 14px;border-radius:24px;color:var(--text)}.cfo svg{width:18px;height:18px}.cfo.has{background:var(--glass2)}#mff .dts{display:inline-flex;align-items:center;gap:3px;flex:none}#mff .dts i{width:10px;height:10px;border-radius:50%;background:var(--sc)}.one #mff .dts:not(:last-child) i:nth-child(n+3){display:none}
+.cfi{display:grid;grid-template-columns:8px 8px;gap:4px}.cfi i{width:8px;height:8px;border-radius:50%;background:var(--sc)}
+.cfm{position:absolute;left:0;bottom:56px;display:flex;flex-direction:column;padding:7px;border-radius:22px;transform-origin:24px 100%;opacity:0;visibility:hidden;transform:translateY(14px) scale(.86);transition:transform .38s var(--ez),opacity .28s,visibility 0s .38s}#mff.open .cfm{opacity:1;visibility:visible;transform:none;transition:transform .42s var(--ez),opacity .26s,visibility 0s}
+.cfc{position:relative;flex:none;display:inline-flex;align-items:center;gap:12px;height:42px;padding:0 18px 0 13px;border-radius:15px;font-size:15px;white-space:nowrap;color:var(--text2);transition:opacity .25s}.cfc i{width:10px;height:10px;border-radius:50%;background:var(--sc);transition:transform .34s var(--ez)}.cfc svg{width:16px;height:16px;margin:0 -3px}.cfc:disabled{opacity:.22}.cfc.all{margin-bottom:5px}.cfc.live{gap:10px;padding-left:11px}
+.cfc[aria-pressed="true"]{color:var(--text);font-weight:600;background:color-mix(in srgb,var(--text) 7%,transparent)}.cfc[aria-pressed="true"] i{transform:scale(1.3)}@media (hover:hover){.cfc:not(:disabled):hover{color:var(--text)}}
+.oal{flex:none;display:inline-flex;align-items:center;justify-content:center;height:22px;padding:0 6px 0 7px;border-radius:5px;font-size:10.5px;font-weight:600;letter-spacing:1px;line-height:1;color:var(--text3);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--text) 20%,transparent);white-space:nowrap}.oal.on{background:var(--air);color:#fff;box-shadow:none}
+.mt .ed.cv .l.fd{display:none}.mff #hbs{display:none}.mff .ed .l.ch::before{display:none!important}.mff .ed .l.mfx{color:var(--text3)!important}@media (prefers-reduced-motion:reduce){.cfm,.cfc i{transition:none}}
 </style>
 </head>
 <body>
@@ -1250,7 +1259,7 @@ const NC = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 26-1231-17', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 26-1231-18', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -2034,7 +2043,7 @@ function putCh(ls, re, stop, name, add, gap) { const hs = heads(ls), k = hs.find
 function renderCap() { $('cap').innerHTML = `<button data-act="view" ${''}>${I('lect')}뷰 모드</button>`; }
 function renderNote() { wSave(); renderBar(); renderDoc(); renderTabs(); glowOff(); ed.innerHTML = ''; patch(true); hint(); renderWk(); renderJb(); tail(); renderOl(); renderCap(); setEd(S.edit); glow(); }
 function render() { fit(); renderSide(); dk(); renderNote(); }
-function markHead() { const top = main.getBoundingClientRect().top + 130; let on = null; heads(L()).forEach(({l}) => { const e = lineEl(l.i); if (e && e.getBoundingClientRect().top <= top) on = l.i; }); document.querySelectorAll('.oln[data-l],.dots [data-l]').forEach(b => { const v = String(on ? b.dataset.l === on : false); if (b.getAttribute('aria-current') !== v) b.setAttribute('aria-current', v); }); const b = $('ol').querySelector('.oln[aria-current="true"]'), q = $('ol').querySelector('.ols'); if (q && on !== markHead.on || q && !q._p || q && b && q._r !== b.parentNode) { q._p = 1; q._r = b && b.parentNode; q.style.opacity = b ? 1 : 0; if (b) { const r = b.parentNode, B = q.parentNode; q.style.height = r.offsetHeight + 'px'; q.style.transform = `translateY(${r.offsetTop}px)`; if (on !== markHead.on) { if (r.offsetTop < B.scrollTop) B.scrollTop = r.offsetTop; else if (r.offsetTop + r.offsetHeight > B.scrollTop + B.clientHeight) B.scrollTop = r.offsetTop + r.offsetHeight - B.clientHeight; } } } markHead.on = on; smOn = heads(L()).find(h => h.l.i === on); smDraw(); }
+function markHead() { const top = main.getBoundingClientRect().top + 130; let on = null; heads(L()).forEach(({l}) => { const e = lineEl(l.i); if (e && !e.classList.contains('fd') && e.getBoundingClientRect().top <= top) on = l.i; }); document.querySelectorAll('.oln[data-l],.dots [data-l]').forEach(b => { const v = String(on ? b.dataset.l === on : false); if (b.getAttribute('aria-current') !== v) b.setAttribute('aria-current', v); }); const b = $('ol').querySelector('.oln[aria-current="true"]'), q = $('ol').querySelector('.ols'); if (q && on !== markHead.on || q && !q._p || q && b && q._r !== b.parentNode) { q._p = 1; q._r = b && b.parentNode; q.style.opacity = b ? 1 : 0; if (b) { const r = b.parentNode, B = q.parentNode; q.style.height = r.offsetHeight + 'px'; q.style.transform = `translateY(${r.offsetTop}px)`; if (on !== markHead.on) { if (r.offsetTop < B.scrollTop) B.scrollTop = r.offsetTop; else if (r.offsetTop + r.offsetHeight > B.scrollTop + B.clientHeight) B.scrollTop = r.offsetTop + r.offsetHeight - B.clientHeight; } } } markHead.on = on; smOn = heads(L()).find(h => h.l.i === on); smDraw(); }
 const lineEl = id => [...ed.children].find(e => e.dataset.i === id);
 
 /* ---------- 커서와 고른 데 ---------- */
@@ -2380,7 +2389,7 @@ let dnAt=null; document.addEventListener('mousedown', e => { dnAt=e.button===0?{
 // 챕터 제목 왼쪽의 꺾쇠
 // 번호나 네모, 그리고 글 끝에 그려진 끝남 표시. 끝남 표시는 글이 아니라 그림이라 글이 끝난 자리에서 재어 본다
 const ckHit = e => e.target.closest('#ed') || e.target.closest('#main') ? [...ed.children].find(l => { if (l.dataset.b !== '4' && l.dataset.b !== '5') return false; const r = l.getBoundingClientRect(), s = getComputedStyle(l); if (e.clientY < r.top || e.clientY > r.bottom) return false; if (e.clientX < r.left + (parseFloat(s.paddingLeft) || 0) && e.clientX > r.left - 20) return true; if (!/\bj[dslm]\b/.test(l.className)) return false; let q = null; try { const R = document.createRange(); R.selectNodeContents(l); q = [...R.getClientRects()].pop(); } catch (_) {} return !!q && e.clientX > q.right + 1 && e.clientX < q.right + (l.classList.contains('jd') ? 40 : 62) && e.clientY > q.top - 8 && e.clientY < q.bottom + 8; }) : null;
-const foldHit = (e, tab) => { const T = e.target; if (!T.closest || !T.closest('#pane') || T.closest('button,textarea,a,[data-act]')) return null; const l = [...ed.children].find(l => { if (!l.classList.contains('ch') || l.classList.contains('fd') || l.dataset.b && !l.classList.contains('fs')) return false; const r = l.getBoundingClientRect(); return e.clientY >= r.top && e.clientY <= r.bottom; }); if (!l) return null; if (l.classList.contains('fs') && !tab) return l; const r = l.getBoundingClientRect(), x = r.left + (parseFloat(getComputedStyle(l).paddingLeft) || 0) + (parseFloat(getComputedStyle(l).borderLeftWidth) || 0); return e.clientX < x + 3 && e.clientX > x - 48 || !tab && l.classList.contains('fh') && e.clientY > r.bottom - 27 ? l : null; }, chHit = e => { const l = foldHit(e, 1); return l && !l.dataset.b ? l : null; };   // chHit: 꺾쇠 자리만(끌기, chap.js)
+const foldHit = (e, tab) => { const T = e.target; if (mfOn() || !T.closest || !T.closest('#pane') || T.closest('button,textarea,a,[data-act]')) return null; const l = [...ed.children].find(l => { if (!l.classList.contains('ch') || l.classList.contains('fd') || l.dataset.b && !l.classList.contains('fs')) return false; const r = l.getBoundingClientRect(); return e.clientY >= r.top && e.clientY <= r.bottom; }); if (!l) return null; if (l.classList.contains('fs') && !tab) return l; const r = l.getBoundingClientRect(), x = r.left + (parseFloat(getComputedStyle(l).paddingLeft) || 0) + (parseFloat(getComputedStyle(l).borderLeftWidth) || 0); return e.clientX < x + 3 && e.clientX > x - 48 || !tab && l.classList.contains('fh') && e.clientY > r.bottom - 27 ? l : null; }, chHit = e => { const l = foldHit(e, 1); return l && !l.dataset.b ? l : null; };   // chHit: 꺾쇠 자리만(끌기, chap.js)
 document.addEventListener('click', e => { if (dnAt && e.detail && Date.now()-dnAt.t<2000 && Math.hypot(e.clientX-dnAt.x,e.clientY-dnAt.y)>6) { dnAt=null; return; } dnAt=null;
   if (S.view) { vClick(e); return; } if (holdOn || Date.now() - held < 250 || Date.now() - swEnd < 350) { e.preventDefault(); return; }
   if (!e.target.closest('.layer,#menuWrap,#toastWrap') && winClick(e)) return;
@@ -7663,6 +7672,75 @@ if (TRYQ && /[?&]all=1\b/.test(location.search)) setTimeout(() => {
   const W = ['첫 생각', '산책하며 적은 것', '모임 정리', '다음 주에 볼 것', '짧은 이야기', '질문 셋', '준비물', '아침에 떠오른 말', '고쳐 쓴 글'], day = i => { const d = new Date(Date.now() - i * 864e5 * 1.3); return new Date(d - d.getTimezoneOffset() * 6e4).toISOString(); };
   ['t1', 't1', 't1', 't1', 't1', 't1', 't1', 't1', 't1', 't2', 't2', 'T1', 't3', 't3', 't4', 't5', 't6', 't6', 't7', 't8', 't0', 't0', null].forEach((b, i) => S.notes.push({id:'try' + i, k:'etc', nb:b, day:'', date:day(i).slice(0, 10), up:day(i).slice(0, 16), title:`${W[i % 9]} ${i + 1}`, en:'', ref:'', vs:[{n:'원본', ls:[ln('지어낸 글입니다. 이 줄은 목록에 보이는 첫 줄입니다.'), ln(''), ln('둘째 줄.')]}]})); openNote('try0'); S.scr = 'list'; S.tab = 'nb'; S.nb = null; render();
 }, 0);
+/* ---------- 회의록 색으로 모아 보기 ---------- (HB 12/31 19:01 "그거 색 점을 눌러서 필터링해서 볼 수 있게", 19:02 "노트 안에서 카드와 행들을 거르는 … 회의록 앱의 동그란 플로팅 버튼 그대로")
+   회의록과 이어진 노트에만. 단추의 모습 · 차례 · 저절로 접히는 때는 회의록 앱의 #cff 와 같다(meet/index.html 의 cfDraw)
+   · 보기만 바꾼다: 줄은 모두 제자리에 있고 class 'fd' 로 감출 뿐이다. 거르는 동안에는 접어 둔 것도 따로 보지 않는다
+   · 색이 하나라도 맞는 줄과 그 줄의 안건 · 분야 이름이 보인다. '회의 중'(ON AIR 동안 쓴 줄)을 함께 켜면 둘 다 맞는 줄만
+   ⛔ 감춘 줄이 있는 채로 글을 쓰게 하지 말 것: 지우기나 고르기가 안 보이는 줄까지 닿는다. 쓰기 시작하면(setEd) 모두 보이고, 마치면 다시 거른다. 그사이 고친 줄은 색이 달라도 끌 때까지 남긴다(mf.keep)
+   켠 색은 기억하지 않는다: 저장도 되지 않고 다른 노트를 열면 풀린다 */
+let mf = {k:'', c:'', live:false, o:false, keep:new Set(), snap:null, vis:null, y:0};
+const mfKey = () => S.id + '|' + S.v;
+function mfOn() { return !!(mf.c || mf.live) && mf.k === mfKey() && !S.edit && !S.view && mtOn(); }
+const mfHas = (l, C) => { if (l.x === 'memo') return false; const g = m => [...(m || '')].some(ch => C.includes(String(un(ch).c))); return l.x === 'tb' ? ((l.g || {}).r || []).some(r => r.some(c => c && c.t && g(c.m))) : !atom(l) && !!l.t.trim() && g(l.m); };
+const mfAir = l => !!((nt().mi || {}).a || {})[l.i] && (atom(l) || !!l.t.trim());
+// 보일 줄: 이름표 → 1 맞는 줄 · 2 그 줄의 안건과 분야 이름 · 3 하위 안건만 맞아서 흐리게 보이는 안건
+function mfVis(ls) {
+  if (mf.snap) { ls.forEach(l => { const o = mf.snap.get(l.i); if (o ? o.t !== l.t || o.m !== l.m || o.g !== l.g || o.q !== l.q || o.b !== l.b : l.t.trim() || atom(l)) mf.keep.add(l.i); }); mf.snap = null; }
+  const up = new Map(), own = new Set(), v = new Map(); MT.parse(ls.map(l => ({...l, hd:isHead(l) && !(l.h > 0) ? 1 : 0})), nt().mi || {}).F.forEach(f => { const F = f.l ? f.l.i : ''; (f.body || []).forEach(b => up.set(b.l.i, F)); f.cards.forEach(c => { up.set(c.l.i, c.up || F); own.add(c.l.i); c.body.forEach(b => up.set(b.l.i, c.l.i)); }); });
+  ls.forEach(l => { if (mf.keep.has(l.i) || (!mf.c || mfHas(l, mf.c)) && (!mf.live || mfAir(l))) v.set(l.i, 1); }); if (!v.size) return null;
+  [...v.keys()].forEach(i => { let p = up.get(i), d = own.has(i) ? 3 : 2; for (let n = 0; p && n < 50; n++) { const w = v.get(p); if (!w || w > d) v.set(p, d); if (own.has(p)) d = 3; p = up.get(p); } }); return v;
+}
+{ const f = lineInfo; lineInfo = (ls, key, base) => { const r = f(ls, key, base); if (key !== S.id + S.v || ls !== L() || !mfOn()) return r; const v = mf.vis = mfVis(ls); if (!v) return r; r.forEach((x, i) => { const s = v.get(ls[i].i); x.c = x.c.replace(/ (fd|fs|fh)\b/g, '') + (!s ? ' fd' : s === 3 ? ' mfx' : ''); x.n = ''; }); return r; }; }
+{ const f = deco; deco = (...a) => { if (mf.k !== mfKey()) mfReset(); f(...a); if (mfOn() && !mf.vis) { mfReset(); f(...a); } mfDraw(); }; }
+function mfReset() { mf = {k:mfKey(), c:'', live:false, o:false, keep:new Set(), snap:null, vis:null, y:0}; }
+
+/* ----- 감춘 줄을 지키는 곳 ----- */
+const mfEl = (id, y) => { const k = [...ed.children], up = e => e && !e.classList.contains('fd'); let e = id && k.find(e => e.dataset.i === id); if (e && !up(e)) { const i = k.indexOf(e); e = k.slice(i).find(up) || k.slice(0, i).reverse().find(up); } return e || k.find(e => up(e) && e.getBoundingClientRect().bottom > y); };
+const mfAt = id => { const y = main.getBoundingClientRect().top + 110, e = mfEl(id, y); return e ? {id:e.dataset.i, t:e.getBoundingClientRect().top} : null; }, mfBack = a => { const e = a && mfEl(a.id, 0); if (e) main.scrollTop += e.getBoundingClientRect().top - a.t; };
+const mfSnap = () => { if (!mf.snap) mf.snap = new Map(L().map(l => [l.i, l])); };
+let mfTap = '';   // 누른 줄이 손가락 밑에 그대로 있게
+{ const f = setEd; setEd = (on, ...r) => { if (!on || S.edit || !mfOn()) return f(on, ...r); const a = mfAt(mfTap); mfSnap(); S.edit = true; deco(); S.edit = false; mfBack(a); f(on, ...r); }; }
+{ const f = startEdit; startEdit = (x, y, p) => {
+  if (S.edit || !mfOn()) return f(x, y, p); if (!p && x !== undefined) { let n = null, o = 0; try { if (document.caretPositionFromPoint) { const q = document.caretPositionFromPoint(x, y); if (q) { n = q.offsetNode; o = q.offset; } } else if (document.caretRangeFromPoint) { const r = document.caretRangeFromPoint(x, y); if (r) { n = r.startContainer; o = r.startOffset; } } } catch (_) {}
+    if (n && n !== ed && ed.contains(n)) p = pos(n, o); else { const k = [...ed.children], e = k.filter(e => !e.classList.contains('fd') && e.getAttribute('contenteditable') !== 'false' && e.getBoundingClientRect().top <= y).pop(), i = k.indexOf(e); if (i >= 0) p = [i, L()[i].t.length]; } }
+  mfTap = p && L()[p[0]] ? L()[p[0]].i : ''; try { f(undefined, undefined, p); } finally { mfTap = ''; } }; }
+{ const f = endEdit; endEdit = () => { if (!S.edit || !(mf.c || mf.live) || mf.k !== mfKey()) return f(); const l = L()[sel().a[0]], e = l && lineEl(l.i), a = e ? {id:l.i, t:e.getBoundingClientRect().top} : mfAt(''); f(); mfBack(a); }; }
+{ const f = push; push = (...a) => { if (mfOn()) mfSnap(); return f(...a); }; }
+// 읽는 중에 고른 자리가 감춘 줄을 품고 있으면: 복사는 보이는 줄만, 고치는 일은 먼저 모두 보이고 다시 고르게 한다
+const mfHid = s => mfOn() && !!mf.vis && L().slice(s.a[0], s.z[0] + 1).some(l => !mf.vis.has(l.i));
+{ const f = clip; clip = (e, kill) => { const s = sel(); if (flat(s) || !mfHid(s) || !ed.contains(window.getSelection().anchorNode)) return f(e, kill); const x = outLs(cut(L(), s).filter((l, k) => mf.vis.has(L()[s.a[0] + k].i))).ls; e.clipboardData.setData('text/plain', toPlain(x)); e.clipboardData.setData('text/html', toHtml(x)); e.preventDefault(); toast('보이는 줄만 복사했어요'); }; }
+{ const f = act; act = g => { if (!S.edit && !tcx && mfHid(sel())) { mfOff(); toast('가려진 줄이 섞여 있어\n모두 보이게 했어요. 다시 골라 주세요'); return false; } return f(g); }; }
+// 목차 · 찾기로 가려진 줄에 가면 거르기를 푼다
+{ const f = jump; jump = id => { if (mfOn() && mf.vis && !mf.vis.has(id)) mfOff(); f(id); }; }
+
+/* ----- 단추 ----- */
+const mff = document.createElement('div'); mff.id = 'mff'; pane.append(mff); let mfT = 0, mfKb = false, mfBusy = false;
+const mfAirL = (on, t) => `<span class="oal${on ? ' on' : ''}" aria-hidden="true">${t || 'ON AIR'}</span>`, mfDot = c => `<i style="--sc:var(--s-${MCV[c]})"></i>`;
+const mfBtns = () => { const ls = L(), on = mf.c || mf.live, hs = !on && heads(ls).length > 1, sh = hs && !foldedAll(); return (hs ? `<button class="cfc all" data-act="foldAll">${I(sh ? 'foldc' : 'foldo', 's')}<span>${sh ? '제목만 보기' : '모두 펼치기'}</span></button>` : '')
+  + MCOL.map(([c, n]) => { const x = ls.filter(l => mfHas(l, c)).length, p = mf.c.includes(c); return `<button class="cfc" data-act="mfC" data-v="${c}" aria-pressed="${p}" aria-label="${n} ${x}줄 모아 보기" ${x || p ? '' : 'disabled'}>${mfDot(c)}<span>${n}</span></button>`; }).join('')
+  + (mf.live || ls.some(mfAir) ? `<button class="cfc live" data-act="mfL" aria-pressed="${mf.live}" aria-label="회의 중에 적은 것만">${mfAirL(mf.live, 'AIR')}<span>회의 중</span></button>` : '') + (on ? `<button class="cfc cx" data-act="mfX">${I('x', 's')}<span>모두 보기</span></button>` : ''); };
+function mfDraw() {
+  const on = mtOn() && (mf.c || mf.live || L().some(l => mfHas(l, '178356') || mfAir(l)) || heads(L()).length > 1); app.classList.toggle('mff', mfOn()); mff.classList.toggle('on', !!on); if (!on) { mf.o = false; mff.classList.remove('open'); mff.innerHTML = ''; return; } if (S.edit) { mf.o = false; mff.classList.remove('open'); return; }
+  if (!mff.firstChild) mff.innerHTML = '<div class="cfm glass" role="group" aria-label="색으로 모아 보기"></div><button class="cfo glass" data-act="mfO"></button>';
+  const o = mff.querySelector('.cfo'), F = mff.querySelector('.cfm'), a = MCOL.map(x => x[0]).filter(c => mf.c.includes(c)), h = mf.o ? I('x', 's') : a.length || mf.live ? (a.length ? `<span class="dts">${a.map(mfDot).join('')}</span>` : '') + (mf.live ? mfAirL(true) : '') : `<span class="cfi">${['1', '7', '8', '6'].map(mfDot).join('')}</span>`;
+  if (o._h !== h) o.innerHTML = o._h = h; o.setAttribute('aria-expanded', mf.o); o.setAttribute('aria-label', mf.o ? '색 고르기 접기' : '색으로 모아 보기'); o.classList.toggle('has', !!(a.length || mf.live)); const op = mf.o && !mff.classList.contains('open'), b = mfBtns(); mff.classList.toggle('open', mf.o);
+  if (F._h !== b) { const at = document.activeElement, k = F.contains(at) ? at.dataset.act + (at.dataset.v || '') : ''; mfBusy = true; F.innerHTML = F._h = b; if (k) ([...F.children].find(x => x.dataset.act + (x.dataset.v || '') === k) || F.firstChild).focus({preventScroll:true}); mfBusy = false; }
+  if (op) [...F.children].reverse().forEach((x, i) => an(x, [{opacity:0, transform:'translateY(16px) scale(.8)'}, {opacity:1, transform:'translateY(-2px) scale(1.03)', offset:.65}, {opacity:1, transform:'none'}], 460, {delay:i * 26, fill:'backwards'}));
+}
+// 바꾼 뒤의 자리: 켜면 맨 위부터, 끄면 보던 줄이 그 자리에. 움직이지 않고 껐으면 켜기 전의 자리로
+function mfSet(p) {
+  const was = mfOn(), y = main.scrollTop, a = was && mfAt(''); Object.assign(mf, p, {keep:new Set(), snap:null}); if (!was) mf.y = y; S.im && imX(); deco(); renderOl(); glow();
+  if (mfOn()) { main.scrollTop = 0; const H = innerHeight; [...ed.children].filter(e => { if (e.classList.contains('fd')) return false; const r = e.getBoundingClientRect(); return r.top < H && r.bottom > 0; }).slice(0, 24).forEach((e, i) => an(e, [{opacity:.2, transform:'translateY(14px)'}, {opacity:1, transform:'none'}], 520, {delay:i * 16, fill:'backwards'})); } else if (was) { if (y < 6) main.scrollTop = mf.y; else mfBack(a); an($('paper'), [{opacity:.35}, {opacity:1}], 420); }
+}
+function mfOff() { if (mf.c || mf.live) mfSet({c:'', live:false, o:false}); }
+const mfArm = () => { clearTimeout(mfT); if (mf.o && !mfKb) mfT = setTimeout(() => { if (mf.o && !mfKb) { mf.o = false; mfDraw(); } }, 2000); };
+mff.addEventListener('pointerdown', () => { mfKb = false; clearTimeout(mfT); }); mff.addEventListener('click', () => setTimeout(mfArm, 0)); mff.addEventListener('pointercancel', mfArm);
+mff.addEventListener('keydown', e => { mfKb = true; clearTimeout(mfT); if (e.key === 'Escape' && mf.o) { e.stopPropagation(); mf.o = mfKb = false; mfDraw(); mff.querySelector('.cfo').focus(); } }); mff.addEventListener('focusout', e => { if (mfBusy || !mfKb || mff.contains(e.relatedTarget)) return; mfKb = false; mfArm(); });
+document.addEventListener('pointerdown', e => { if (mf.o && !(e.target.closest && e.target.closest('#mff'))) { mf.o = false; mfDraw(); } }, true);
+Object.assign(ACT, {
+  mfO() { mf.o = !mf.o; mfDraw(); }, mfC(e) { const c = e.dataset.v; mfSet({c:mf.c.includes(c) ? mf.c.replace(c, '') : mf.c + c}); const i = mff.querySelector(`.cfc[data-v="${c}"] i`); an(i, [{transform:'scale(.6)'}, {transform:'scale(1.5)', offset:.45}, {transform:mf.c.includes(c) ? 'scale(1.3)' : 'none'}], 520); },
+  mfL() { mfSet({live:!mf.live}); }, mfX() { mfOff(); } });
+Object.assign(USA, {mfO:'색으로 모아 보기', mfC:'색 골라 모아 보기', mfL:'회의 중만 모아 보기', mfX:'모아 보기 끄기'});
 /* ---------- 노트 한 장 ↔ 회의 한 건 ---------- (HB 12/31 "회의록 1건 = 노트 1개")
    두 앱이 같은 파일을 쓴다: 노트앱은 note/src 에서 이어 붙이고, 회의록 앱은 tools/build-meet-nl.sh 가 meet/index.html 의 <script id="note-core"> 에 넣는다(tests/test_link.js 가 어긋남을 잡는다)
    글은 노트의 줄(ls) 한 벌뿐이다. 회의록은 그 줄을 분야와 안건으로 나눠 보여 주는 모습이고, 회의에만 있는 것은 노트의 mi 에 줄의 이름표로 묶어 둔다
@@ -7892,7 +7970,7 @@ function mtCls(ls) {
 { const f = lineInfo; lineInfo = (ls, key, base) => {
   const r = f(ls, key, base); if (!mtO || key !== S.id + S.v || ls !== L()) return r; const {o, st, h} = mtCls(ls); r.K = true;
   r.forEach((x, i) => { x.c = x.c.replace(/ k[12]\b/g, '') + (o[i] || ''); const l = ls[i]; if (mtPl(l)) { const s = l.b === 4 && l.q === 's'; x.c += ' mp' + (s ? ' ms' : ''); if (s) x.c = x.c.replace(/\bdon\b/, ''); } });
-  st.forEach(([a], k) => { const z = k + 1 < st.length ? st[k + 1][0] : ls.length, b = h.has(a) ? a + 1 : a; let s = -1, e = -1; for (let i = b; i < z; i++) if (!/\bfd\b/.test(r[i].c)) { if (s < 0) s = i; e = i; } if (s < 0) r[a].c += ' k2'; else { r[s].c += ' k1'; r[e].c += ' k2'; } }); return r; }; }
+  st.forEach(([a], k) => { const z = k + 1 < st.length ? st[k + 1][0] : ls.length, b = h.has(a) ? a + 1 : a; let s = -1, e = -1; for (let i = b; i < z; i++) if (!/\bfd\b/.test(r[i].c)) { if (s < 0) s = i; e = i; } if (s < 0) r[a].c += ' k2'; else { r[s].c += ' k1' + (s > b && h.has(a) ? ' mtk' : ''); r[e].c += ' k2'; } }); return r; }; }
 { const f = patch; patch = (...a) => { mtO = mtOn(); f(...a); }; }
 { const f = deco; deco = (...a) => { mtO = mtOn(); f(...a); }; }
 
