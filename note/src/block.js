@@ -4,9 +4,10 @@ const INS = [
   ['s1', 'chap', '제목 1', '챕터 제목. 목차에 들어가고 접혀요', '# 챕터 대지'], ['s2', 'chap', '제목 2', '챕터 안의 작은 제목', '## 소제목 챕터'], ['s3', 'chap', '제목 3', '더 작은 제목', '### 소제목'], ['s4', 'chap', '제목 4', '앞에 색 네모가 붙는 작은 제목. 요점을 늘어놓을 때', '#### 소제목 네모 요점'], ['s5', 'chap', '제목 5', '색 꼬리표. 적용, 예화, 기도처럼 짧은 말에', '##### 소제목 꼬리표 라벨 태그'], ['st', 'chap', '제목', '맨 위의 큰 제목. 목차에는 안 들어가요', '큰 제목'], ['bible', 'book', '성경 구절', '장절을 골라 본문 넣기', '말씀 본문'], ['p', 'key', '핵심 문장', '꼭 남기고 싶은 한 문장', '명제 요점 상자'], ['q', 'quote', '인용', '책이나 다른 분의 말', '따옴표 상자'], ['e', 'lamp', '예화', '이야기를 한 덩어리로', '이야기 상자'],
   ['memo', 'lock', '나만 보는 메모', '뷰 모드와 복사에서 빠져요', '비밀 메모 상자'], ['img', 'pic', '이미지', '사진을 고르거나 찍기', '그림 사진'], ['tb', 'tb', '표', '칸 수를 골라 새 표 넣기', '표 칸 table 도표'], ['dw', 'scrib', '손그림', '손가락, 펜슬, 마우스로 그려 넣기', '그리기 손글씨 스케치 펜슬 draw'], ['ask', 'ai', 'AI에게 묻기', '쓰시는 AI를 열어 묻고 답을 카드로', 'ai gpt 질문 지피티 클로드 제미나이'], ...(P2 ? [['drv', 'cloud', 'Google 드라이브', '파일의 한 부분을 카드로', '드라이브 구글 문서 표 발표'], ['gn', 'cards', '구글 노트북', '슬라이드, 요약, 음성을 부탁해요', '구글 노트북 notebooklm 슬라이드 요약 음성 비디오']] : []), ['yt', 'play', '유튜브 영상', '썸네일로 들어가고, 누르면 그 자리에서 나와요', '유튜브 영상 동영상 youtube 비디오'], ['lk', 'lnk', '링크', '웹 주소나 다른 노트로 잇기', '링크 주소 연결 link'], ['hr', 'line', '가로줄', '흐름이 바뀌는 자리', '--- 구분선 선'], ['todo', 'check', '할 일', '누르면 줄이 그어져요', '체크 목록'], ['num', 'num', '번호 목록', '차례를 저절로 세요', '숫자 1.'], ['bul', 'bul', '글머리', '점 목록', '점 목록 *']
 ];
+S.io = Array.isArray(S.io) ? S.io : []; S.ik = S.ik && typeof S.ik === 'object' ? S.ik : {}; XK.push('io', 'ik'); XR.push(() => { S.io = []; S.ik = {}; });
 const sl = {on:false, i:'', l:[], k:0, h:0};
 // 제목 여섯 줄은 '제목' 한 줄 안에(12/29 HB: 줄줄이 자리를 차지한다). 찾는 글을 치면 바로 나온다
-const insH = x => /^s[t1-5]$/.test(x[0]), insHs = () => INS.filter(insH).sort((a, b) => (b[0] === 'st') - (a[0] === 'st')), insTop = () => [['hs', 'chap', '제목', '제목, 제목 1부터 5까지', ''], ...INS.filter(x => !insH(x))];
+const insH = x => /^s[t1-5]$/.test(x[0]), insHs = () => INS.filter(insH).sort((a, b) => (b[0] === 'st') - (a[0] === 'st')), insAll = () => [['hs', 'chap', '제목', '제목, 제목 1부터 5까지', ''], ...INS.filter(x => !insH(x))], insOrd = () => { const all = insAll(), by = Object.fromEntries(all.map(x => [x[0], x])); return [...(S.io || []).map(k => by[k]).filter(Boolean), ...all.filter(x => !(S.io || []).includes(x[0]))]; }, insTop = () => insOrd();
 const insFind = q => { q = sq(q); if (!q) return INS; const f = finder(q); return INS.filter(x => f(x[2]) || x[4].split(' ').some(w => w && (sq(w).startsWith(q) || f(w)))); };
 function slX() { sl.h = 0; if (sl.on) { sl.on = false; $('slm').hidden = true; } }
 // 줄에 '/' 로 시작하는 글만 있을 때 뜬다. 한글을 조합하는 동안에도 따라 걸러진다
@@ -25,6 +26,20 @@ function insDo(k) {
     if (/^s[t1-5]$/.test(k)) return {ls:opStyle(o, s, k[1]), pos:flat(s) ? s.a : undefined}; return opBullet(o, s, {todo:4, num:5, bul:1}[k]);
   });
   if (k === 'bible') ACT.bible(); if (k === 'img') picPick(); if (k === 'tb') ttAsk(); if (k === 'dw') dwOpen(); if (k === 'lk') lkIn(); if (k === 'ask') askOpen(); if (k === 'file') fPick(); if (k === 'drv') sideOpen('drv'); if (k === 'yt') ytOpen(); if (k === 'mon') mOpen({}); if (k === 'gn') gnOpen([S.id]);
+}
+/* 넣기 순서·단축키 설정 (설정 > 손짓과 단축키 > 줄 앞에 쓰면 > 넣기 아래) */
+const insSetHtml = () => `<div class="gsh">넣기 순서와 단축키</div><div class="lbl">손잡이를 끌어 순서를 바꾸면 / 목록에도 그대로 나와요. 키 칸을 누르고 원하는 조합을 누르면 지정돼요</div><div class="insl" id="insl">${insOrd().map(x => `<div class="insr" data-k="${x[0]}"><span class="insh" aria-label="끌어 순서 바꾸기">≡</span>${I(x[1], 's')}<span class="insn">${x[2]}</span>${x[0] === 'hs' ? '' : `<button class="insk" data-act="insKey" data-v="${x[0]}">${S.sheet && S.sheet.icap === x[0] ? '키를 누르세요' : S.ik[x[0]] ? kStr(S.ik[x[0]]) : '지정 안 함'}</button>`}</div>`).join('')}</div>`;
+Object.assign(ACT, { insKey(e) { const o = S.sheet; o.icap = o.icap === e.dataset.v ? '' : e.dataset.v; drawSheet(); } });
+document.addEventListener('keydown', e => {
+  const o = S.sheet;
+  if (o && o.k === 'guide' && o.icap) { e.preventDefault(); e.stopImmediatePropagation(); if (/^(Alt|Shift|Control|Meta)/.test(e.code)) return; if (e.key === 'Escape') { o.icap = ''; drawSheet(); return; } const c = kEv(e); if (!/[acm]/.test(c.split('|')[0])) { toast('⌥ ⌃ ⌘ 가운데 하나를\n함께 눌러 주세요'); return; } const w = Object.keys(S.ik).find(k => k !== o.icap && S.ik[k] === c), nm = w ? (insAll().find(x => x[0] === w) || [])[2] : (KEYS.find(x => kNow(x) === c) ? (KEYS.find(x => kNow(x) === c)[5] || '다른 단축키') : FIX[c] || ''); if (nm) { toast(`${kStr(c)} 는 이미\n‘${nm}’에 쓰고 있어요`); return; } if (TAKEN.test(c)) { toast(`${kStr(c)} 는 브라우저나 맥이 쓰는 키예요\n다른 키를 눌러 주세요`); return; } S.ik[o.icap] = c; o.icap = ''; drawSheet(); save(); return; }
+  if (S.view || S.sheet || !(e.altKey || e.ctrlKey || e.metaKey) || /^(INPUT|TEXTAREA)$/.test((e.target || {}).tagName || '')) return; const k = Object.keys(S.ik).find(x => S.ik[x] === kEv(e)); if (k) { e.preventDefault(); e.stopImmediatePropagation(); insDo(k); }
+}, true);
+{ let d = null;
+  document.addEventListener('pointerdown', e => { const h = e.target.closest && e.target.closest('.insh'); if (!h) return; const row = h.closest('.insr'), list = row.parentNode, rows = [...list.children]; d = {row, rows, y: e.clientY, i: rows.indexOf(row), h: row.offsetHeight, to: rows.indexOf(row)}; row.classList.add('drag'); try { h.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
+  document.addEventListener('pointermove', e => { if (!d) return; const dy = e.clientY - d.y; d.row.style.transform = `translateY(${dy}px)`; const to = Math.max(0, Math.min(d.rows.length - 1, d.i + Math.round(dy / d.h))); d.to = to; d.rows.forEach((r, i) => { if (r === d.row) return; r.style.transform = i > d.i && i <= to ? `translateY(${-d.h}px)` : i < d.i && i >= to ? `translateY(${d.h}px)` : ''; }); });
+  const end = () => { if (!d) return; const {rows, i, to} = d; d = null; rows.forEach(r => { r.style.transform = ''; r.classList.remove('drag'); }); if (to !== i) { const ks = rows.map(r => r.dataset.k); ks.splice(to, 0, ks.splice(i, 1)[0]); S.io = ks; save(); drawSheet(); } };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
 }
 /* ---------- 그림 ----------
    원본은 한 번만 넣고(긴 쪽 1600px, 다시 그리면서 위치 정보도 사라진다) 다듬기는 줄의 g 에 설정으로만 적는다: 언제든 처음으로
