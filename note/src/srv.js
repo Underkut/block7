@@ -31,8 +31,9 @@ async function verGet() {
     else if (!verNewer(nv, APPV)) toast(`최신 버전이에요\n${APPV}`);
     else {
       toast(`새 버전을 받아요\n${nv}`); if (S.edit) endEdit(); acCollect(true); await acKeepNow().catch(() => {});
-      try { const ks = await caches.keys(); await Promise.all(ks.filter(k => k.startsWith('note-v')).map(k => caches.delete(k))); await fetch(location.pathname, {cache:'reload'}); } catch (_) {}
-      location.reload();
+      // 저장해 둔 앱은 지우지 않는다(받다 끊겨도 인터넷 없이 열려야 한다). 새 화면이 다 받아진 것을 본 뒤에만 새로 연다
+      if ((await (await fetch(location.pathname, {cache:'reload'})).text()).includes(`APPV = '${nv}'`)) location.reload();
+      else toast('아직 다 받지 못했어요\n잠시 뒤에 다시 눌러 주세요');
     }
   } catch (_) { toast('확인하지 못했어요\n인터넷 연결을 확인해 주세요'); }
   verBusy = 0;
