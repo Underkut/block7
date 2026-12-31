@@ -47,7 +47,7 @@ cd ~ && ([ -d block7 ] || git clone https://github.com/Underkut/block7.git) && c
 서버를 고친 뒤 다시 올리기: 위 한 줄을 다시 붙여 넣기. 노트 서버만 올리면 될 때는(2~3분) Cloud Shell 에 이 한 줄:
 
 ```
-cd ~ && ([ -d block7 ] || git clone https://github.com/Underkut/block7.git) && cd block7 && git pull && cd note-functions && (cd src && npm install --silent) && firebase deploy --only functions:note --project block7-8f24e
+cd ~ && ([ -d block7 ] || git clone https://github.com/Underkut/block7.git) && cd block7 && git pull && cd note-functions && (cd src && npm install --silent) && firebase deploy --only functions:note --project block7-8f24e && gcloud firestore fields ttls update dieAt --collection-group=peek --enable-ttl --async --project=block7-8f24e --quiet
 ```
 
 맥 도우미를 고친 뒤: 노트앱 설정 → 애플 메모 → **다시 잇기, 맥 바꾸기** → 새 한 줄을 맥의 터미널에. 켜 둔 폴더와 들어온 노트는 그대로예요.

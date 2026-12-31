@@ -39,6 +39,8 @@ fi
 say "4. 노트 서버 올리기 (2~3분)"
 if (cd src && npm install --silent --no-audit --no-fund) && firebase deploy --only functions:note --project "$P"; then good "노트 서버"; else bad "노트 서버"; fi
 
+gcloud firestore fields ttls update dieAt --collection-group=peek --enable-ttl --async --project "$P" --quiet >/dev/null 2>&1 && good "메모 목록 하루 뒤 지우기" || bad "메모 목록 하루 뒤 지우기"
+
 say "5. 구글 로그인 문에 노트앱 더하기 (2~3분)"
 echo "   지우기(delete)를 묻는 말이 나오면 N 을 누르세요"
 if (cd ../gcal-functions/src && npm install --silent --no-audit --no-fund) && (cd ../gcal-functions && firebase deploy --only functions:gcal --project "$P"); then good "구글 로그인 문"; else bad "구글 로그인 문"; fi

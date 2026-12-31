@@ -41,7 +41,7 @@ function apIn(x) {
 
 /* ----- 서버와 ----- */
 const apAsk = b => srv('apn', b), apOk = () => !TRY && p2('apn') && AC.heard && !!AC.uid && navigator.onLine !== false;
-async function apGet() { const ep = AC.ep, r = await apAsk({op:'get'}); if (AC.ep !== ep) throw {code:'x/out'}; const was = AP.st; if (was && AP.pkS) r.pick = was.pick; if (was && was.pkt !== r.pkt) AP.ls = {}; AP.st = r; AP.on = r.mac ? 1 : 0; AP.er = ''; return r; }
+async function apGet() { const ep = AC.ep, r = await apAsk({op:'get'}); if (AC.ep !== ep) throw {code:'x/out'}; const was = AP.st; if (was && AP.pkS) r.pick = was.pick; if (was && was.pkt !== r.pkt) AP.ls = {}; if (was && was.pkt && !r.pkt && !(r.pkq > 0)) AP.o = {}; AP.st = r; AP.on = r.mac ? 1 : 0; AP.er = ''; return r; }
 // 화면이 다른 일을 하는 중이면 기다리고, 그래도 안 끝나면 이번은 그만둔다(다음 분에 다시). 뷰 모드에서는 절대 들이지 않는다. 계정에 닿은 것만 우체통에서 비운다
 const apFree = () => !S.view && (acFree() || !!(S.sheet && S.sheet.k === 'apn'));
 async function apTake(force) {
@@ -57,7 +57,7 @@ async function apTake(force) {
 /* ----- 고르기 전에 보기 (HB 12/31 "실제 메모도 메모 제목과 첫 줄 까지는 보고나서 판단해서 가져올 수 있으면") -----
    폴더를 펼치면 맥에 한 번 물어 모든 폴더의 제목과 첫 줄을 받는다. 서버에는 하루만 있고, 이 기기에는 적지 않는다(AP.ls 는 기억에만). 고른 메모(AP.st.pick)는 폴더째 켠 것과 똑같이 계속 맞춘다 */
 const apPre = () => AP.st.lv >= 3, apAsking = () => AP.st.pkq > AP.st.pkt, apGot = id => S.notes.some(n => n.id === 'ap' + apH(id));
-async function apSee(f) { const ep = AC.ep; if (AP.st.v < 3) return; try { if (!AP.st.pkt) { if (!apAsking()) { const r = await apAsk({op:'peek'}); if (AC.ep !== ep || !AP.st) return; AP.st.pkq = r.pkq; } } else if (!AP.ls[f]) { const t = AP.st.pkt, r = await apAsk({op:'list', f}); if (AC.ep !== ep || !AP.st || AP.st.pkt !== t) return; AP.ls[f] = r; } } catch (_) { if (AC.ep !== ep) return; AP.o[f] = 0; toast('지금은 닿지 못했어요\n잠시 뒤에 다시 눌러 주세요'); } apDraw(); }
+async function apSee(f) { const ep = AC.ep; if (AP.st.v < 3) return; try { if (!AP.st.pkt) { if (!apAsking()) { const r = await apAsk({op:'peek'}); if (AC.ep !== ep || !AP.st) return; AP.st.pkq = r.pkq; } } else if (!AP.ls[f]) { const t = AP.st.pkt, r = await apAsk({op:'list', f}); if (AC.ep !== ep || !AP.st || AP.st.pkt !== t) return; if (r.old) { AP.o = {}; AP.ls = {}; await apGet(); toast('하루가 지나 목록을 지웠어요\n폴더를 다시 누르면 새로 물어요'); } else AP.ls[f] = r; } } catch (_) { if (AC.ep !== ep) return; AP.o[f] = 0; toast('지금은 닿지 못했어요\n잠시 뒤에 다시 눌러 주세요'); } apDraw(); }
 let apTk = 0; setInterval(async () => { if (apTk || document.hidden || !S.sheet || S.sheet.k !== 'apn' || !AP.on || !AP.st || !apPre() || !apAsking() || !apOk()) return; apTk = 1; try { await apGet(); if (AP.st.pkt && !apAsking()) Object.keys(AP.o).filter(f => AP.o[f]).forEach(apSee); apDraw(); } catch (_) {} apTk = 0; }, 8e3);
 // 여러 개를 잇달아 누르므로 잠깐 모아서 한 번에
 function apSave() { clearTimeout(AP.pkS); AP.pkS = setTimeout(apSend, 700); }
