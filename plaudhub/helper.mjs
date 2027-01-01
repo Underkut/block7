@@ -8,8 +8,9 @@
 //  · (P3) 고른 녹음을 한 번에 하나씩 맡아(tryClaim · 5분마다 renew) 받기 → ffmpeg → whisper.cpp → 드라이브 'HB-심방-전사/녹음번호.txt'
 //  · (P4) 이 Mac 에 OpenAI 열쇠가 있으면: 초안을 기다리는 녹음(job.dr = wait)을 맡아 지침대로 ①~⑧ 초안 + hb-care.v1 묶음을 받고
 //    심방 노트 규격(care-core pkValidate)으로 본 뒤 HB 암호로 잠가 draft/{녹음번호} 에. 시트에는 쓰지 않는다(승인은 계기판에서 HB 가)
+//  · (0101) 회의록 앱이 맡긴 전사문 정리: 쪽지함 pray/{HB}/c/meetai_… (ai = new) 를 맡아(run) 적힌 글 그대로 OpenAI 에 묻고 답만 적는다(ok · fail). 무엇을 물을지는 회의록 앱(tpPrompt)이 정하고, 답을 읽는 것도 그쪽이다
 //  · 127.0.0.1:47211 에서 block7.my 계기판의 '이 Mac 연결' 만 받는다(로그인 열쇠 · 잠금 키 · OpenAI 열쇠를 건네받음)
-// 하지 않는 것: sudo · 비공식 PLAUD 도구 · 음성 주소(24시간 열쇠)를 명령 줄 · 기록 · 계정에 남기기 · 전사 글 · 초안을 평문으로 계정 · 기록에 두기 · OpenAI 열쇠를 계정에 두기.
+// 하지 않는 것: sudo · 비공식 PLAUD 도구 · 음성 주소(24시간 열쇠)를 명령 줄 · 기록 · 계정에 남기기 · 전사 글 · 초안을 평문으로 계정 · 기록에 두기(회의록 앱이 맡긴 글은 앱이 제 칸에 둔 것이라 예외, 답을 적을 때 물을 글은 지움) · OpenAI 열쇠를 계정에 두기.
 //
 // 판단(CLI 글 읽기 · 고르기 · 맡기 · 명령 표 · 값 바꾸기)은 계기판 index.html 의 <script id="plaudhub-core"> 한 곳 —
 // 여기서는 그 파일을 받아 그 덩어리만 떼어(core.js) 쓴다. 두 벌로 두지 않는다.
@@ -28,7 +29,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // h. 26-1212-3 — (1212) 비심방 답 꼴(템플릿 02~09 에서 온 지침)
 // h. 26-1212-4 — (1212) 템플릿 10~15 도 비심방 답 꼴(판단 덩어리 guideKind 가 '[목적]' 첫 줄이면 다음 줄까지 봄) — 판단 덩어리만 새로
 // h. 26-1212-5 — (1212 Codex 리뷰) 알림을 녹음별 줄(chainBy)로 — new → wait → get 이 뒤바뀌지 않게
-export const HELPER_VERSION = 'h. 26-1231-1';
+// h. 27-0101-1 — (회의록 FB25) 전사문 정리 맡기(meetTick). 회의록 앱이 이 판부터 일을 맡긴다(meet/index.html TPH)
+export const HELPER_VERSION = 'h. 27-0101-1';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -45,6 +47,7 @@ const TICK_MS = envMs('PLAUDHUB_TICK_MS', 30e3);       // 요청 · 소식 차�
 const JOB_MS = envMs('PLAUDHUB_JOB_MS', 3 * 60e3);     // 쉬는 동안 맡을 일감을 보는 간격(읽기 횟수를 아끼려 3분)
 const BEAT_MS = envMs('PLAUDHUB_BEAT_MS', 5 * 60e3);   // 소식이 같으면 이 간격(1204 — 예전 2분). 바뀌면 바로(50초에 한 번까지)
 const DRAFT_MS = envMs('PLAUDHUB_DRAFT_MS', 3 * 60e3); // (P4) 초안 기다리는 녹음을 보는 간격 — 열쇠가 있는 Mac 만(대개 0개, 읽기 한 번). 1204: 1분 → 3분(계기판이 초안을 청하면 '지금' 요청도 함께 보내 30초 안)
+const MEET_MS = envMs('PLAUDHUB_MEET_MS', 30e3);       // (0101) 회의록 앱이 맡긴 정리를 보는 간격 — 사람이 기다리는 일이라 짧게. 열쇠가 있는 Mac 만(대개 0개, 읽기 한 번)
 const AI_BASE = process.env.PLAUDHUB_OPENAI_URL || '';
 const PUSH_ENV = process.env.PLAUDHUB_PUSH_URL;          // (1206-2) 시험만 가짜 알림 서버로 · 'off' 면 안 보냄(실제는 core 의 PUSH_URL)   // 시험만 가짜 OpenAI 로(실제는 core 의 AI_URL)
 const AI_MS = envMs('PLAUDHUB_AI_MS', 8 * 60e3);       // 한 번 부르는 데 기다리는 시간
@@ -58,7 +61,7 @@ process.env.PLAUD_TELEMETRY_DISABLED = '1'; process.env.DO_NOT_TRACK = '1'; proc
 let PH = null;   // 판단 덩어리
 const st = { tok: null, idTok: '', idExp: 0, mac: '', skew: 0, doing: '쉼', ready: {}, models: [], err: '', warn: '', cli: '', lastBeat: 0, lastList: 0, lastReady: 0, lastJob: 0, jobs: null, jobKnown: new Set(), jobSeen: 0, jobFull: 0, set: null, lastSet: 0, recFp: '', recFull: 0,
   busy: false, needPair: false, sentKey: '', job: null, recs: null, done: new Set(), key: '', disk: {}, lastSync: 0, listed: 0, kicks: {}, gone: new Set(), goneWarn: '', okSeen: new Set(), pOk: new Set(),
-  ai: '', aim: [], lastAim: 0, lastDraft: 0, drafting: '', aiWarn: '', CARE: null, rulesOld: 0, useWarn: '' };
+  ai: '', aim: [], lastAim: 0, lastDraft: 0, drafting: '', lastMeet: 0, meeting: '', aiWarn: '', CARE: null, rulesOld: 0, useWarn: '' };
 
 function log(...a) { const s = a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' '); console.log(new Date().toISOString(), PH ? PH.clean(s, 2000) : s.replace(/https?:\/\/\S+/g, '[주소]')); }
 function readJson(f, d) { try { return JSON.parse(fs.readFileSync(path.join(DIR, f), 'utf8')); } catch (_) { return d; } }
@@ -253,7 +256,7 @@ export const jobIO = {
 };
 
 /* ---------- 소식 · 목록 · 요청 ---------- */
-const doingNow = () => st.job ? PH.workLabel(st.job, Date.now()) + (st.drafting ? ' · AI 초안' : '') : st.drafting ? 'AI 초안 만드는 중' : st.doing;
+const doingNow = () => st.job ? PH.workLabel(st.job, Date.now()) + (st.drafting ? ' · AI 초안' : st.meeting ? ' · 회의록 정리' : '') : st.drafting ? 'AI 초안 만드는 중' : st.meeting ? '회의록 정리 중' : st.doing;
 // 저장 공간(P3b): 남은 공간 · 깔린 모델 크기 · 일 폴더(임시 소리 · WAV)를 녹음별로 — 계기판 줄마다 · 합계 · 비우기
 function diskNow() {
   const work = {};
@@ -872,6 +875,41 @@ async function draftOne(id, ver, settings, job) {
   }
 }
 
+/* ---------- 회의록 앱이 맡긴 전사문 정리 (0101, 회의록 FB25) ----------
+   자리: 쪽지함 pray/{HB}/c/meetai_{번호} { v, ai: new → run → ok | fail, q 물을 글, a 답, err, at }. 앱은 답을 받으면 그 장을 지운다.
+   여기서는 글을 읽거나 고치지 않는다 — q 를 그대로 묻고 답(JSON 글)을 그대로 적는다. 모델은 계기판의 '저절로 · 첫 초안' 모델, 사용량도 함께 센다.
+   기록에는 번호 · 모델 · 걸린 시간만(회의 글 ✗). 이틀 지난 것은 집지 않는다 */
+const MEET_RE = /^meetai_[A-Za-z0-9]{6,40}$/, MEET_OLD = 2 * 24 * 3600e3, MEET_LEASE = 15 * 60e3;
+const meetDoc = id => DB() + '/pray/' + st.tok.uid + '/c/' + id;
+function meetUpd(id, fields, del, ver) {
+  const f = {}; for (const k of Object.keys(fields)) f[k] = PH.fsEnc(fields[k]);
+  return { update: { name: meetDoc(id), fields: f }, updateMask: { fieldPaths: Object.keys(fields).concat(del || []) }, updateTransforms: [{ fieldPath: 'at', setToServerValue: 'REQUEST_TIME' }], currentDocument: { updateTime: ver } };
+}
+async function meetTick(settings) {
+  st.lastMeet = Date.now(); if (!st.ai || st.meeting) return;
+  const r = await fsCall('POST', DB() + '/pray/' + st.tok.uid + ':runQuery', { structuredQuery: { from: [{ collectionId: 'c' }], where: { fieldFilter: { field: { fieldPath: 'ai' }, op: 'IN', value: PH.fsEnc(['new', 'run']) } }, limit: 10 } });
+  if (!r.ok) throw new Error('회의록 정리 찾기 ' + r.status);
+  const now = serverNow(), L = (Array.isArray(r.j) ? r.j : []).filter(x => x && x.document).map(x => PH.fsDoc(x.document)).filter(x => MEET_RE.test(x.id) && typeof x.q === 'string' && x.q).filter(x => { const age = now - Date.parse(x._ut); return x.ai === 'new' ? age < MEET_OLD : age > MEET_LEASE && age < MEET_OLD; }).sort((a, b) => Date.parse(a._ut) - Date.parse(b._ut)), x = L[0];
+  if (!x) return;
+  const took = await commit([meetUpd(x.id, { ai: 'run' }, null, x._ut)]); if (!took.ok) return;   // 그 사이 다른 Mac 이 집었거나 앱이 거둠
+  const ver = ((took.j.writeResults || [])[0] || {}).updateTime; st.meeting = x.id; beat(true).catch(() => { });
+  meetOne(x.id, x.q, ver, settings).catch(e => log('회의록 정리 오류', x.id, String(e.message || e))).finally(() => { st.meeting = ''; st.lastMeet = 0; beat(true).catch(() => { }); });
+}
+async function meetOne(id, q, ver, settings) {
+  const t0 = Date.now(); let model = '';
+  const put = async (fields, del) => { const r = await commit([meetUpd(id, fields, del, ver)]); if (!r.ok) log('회의록 정리 — 그 사이 거둠, 적지 않음', id); return r.ok; };
+  try {
+    model = PH.aiModelFor(settings, false); if (!model) throw new Fail('PlaudHub ' + PH.AI_NEED);
+    const r = await aiFetch('/chat/completions', { model, messages: [{ role: 'user', content: q }], response_format: { type: 'json_object' } }, st.ai, AI_MS);
+    if (!r.ok) throw new Fail(r.status ? PH.aiErr(r.status, r.j) : 'OpenAI 에 ' + (r.err || '닿지 못함'));
+    await useAdd(model, r.j); const c = (r.j.choices || [])[0] || {}, a = String((c.message || {}).content || '');
+    if (c.finish_reason === 'length') throw new Fail('전사문이 길어 답이 중간에 끊겼어요. 둘로 나눠 붙여 주세요'); if (!a.trim()) throw new Fail('빈 답이 왔어요'); if (Buffer.byteLength(a) > 800000) throw new Fail('답이 너무 길어요');
+    if (await put({ ai: 'ok', a, model }, ['q'])) log('회의록 정리', id, model, Math.round((Date.now() - t0) / 1000) + '초');
+  } catch (e) {
+    const why = e instanceof Fail ? e.message : '도우미 오류'; await put({ ai: 'fail', err: PH.clean(why, 200) }, ['q']).catch(() => { }); log('회의록 정리 실패', id, model, e instanceof Fail ? PH.clean(why, 120) : String(e && e.message || e));
+  }
+}
+
 // (1128 ④ · 12/19) 하던 전사 중에 HB 가 전사 힘을 바꾸면: 우선순위와 백그라운드 등급(taskpolicy)은 그 자리에서 따라감(일꾼 수·GPU 는 다음 녹음부터).
 //   우선순위를 다시 올리는 것(Light → Power)은 Mac 이 관리자에게만 허락해 그대로 두지만, 백그라운드 등급 되돌리기(-B)는 관리자 없이 된다
 function renice(settings) {
@@ -901,6 +939,7 @@ async function tick() {
     if (Date.now() - st.lastList > LIST_MS) { await refreshList(settings); if (st.err) log('알림', st.err); st.doing = '쉼'; await beat(false); }
     if (!st.job && Date.now() - st.lastJob > JOB_MS) await pickWork(settings);
     if ((st.ai || st.aiWarn) && Date.now() - st.lastDraft > DRAFT_MS) await draftTick(settings);
+    if (st.ai && Date.now() - st.lastMeet >= MEET_MS - 1000) await meetTick(settings);
   } catch (e) { log('차례 실패', String(e.message || e)); }
   finally { st.busy = false; }
 }
@@ -968,3 +1007,4 @@ async function main() {
 if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process.argv[1])).href) main();
 export function _setCore(ph) { PH = ph; }
 export const _st = st;
+export const _meetTick = meetTick;
