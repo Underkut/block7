@@ -151,7 +151,7 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
       const parts = sh.match(/\{ cat (.*?); printf '([^']+)'/);
       st = e.code === 'EPERM' && parts && parts[1].split(' ').map(f => rd('note/src/' + f)).join('') + parts[2].replace(/\\n/g, '\n') === h ? 0 : 1;
     } ok('note/index.html = note/src (./tools/build-note.sh)', !st); ok('모든 조각이 실린다', src.every(f => sh.includes(f)), src.filter(f => !sh.includes(f)));
-    const APPV = (all.match(/APPV = '(v\. 26-\d{4}-\d+)'/) || [])[1]; ok('판 이름', !!APPV && h.includes(APPV)); ok('2단계는 가려져 있음', /const P2 = false/.test(all)); try { new Function(h.slice(h.lastIndexOf('<script>') + 8, h.lastIndexOf('</script>'))); ok('문법', true); } catch (e) { ok('문법', false, e.message); }
+    const APPV = (all.match(/APPV = '(v\. \d\d-\d{4}-\d+)'/) || [])[1]; ok('판 이름', !!APPV && h.includes(APPV)); ok('2단계는 가려져 있음', /const P2 = false/.test(all)); try { new Function(h.slice(h.lastIndexOf('<script>') + 8, h.lastIndexOf('</script>'))); ok('문법', true); } catch (e) { ok('문법', false, e.message); }
     ok('block7.my 로 열리면 sweeter.my/note 로', h.includes("location.replace('https://sweeter.my/note/' + location.search + location.hash)"));
     const inbox = ac.slice(ac.indexOf('async function noteInTake('), ac.indexOf('async function acOut('));
     ok('초안은 본인 받은 칸에서 읽는다', inbox.includes("collection('notein').doc(uid).collection('in')"));

@@ -27,7 +27,7 @@ function swOn(row, d = 1) {
 }
 // drag() 에서 부른다. true 면 이 움직임은 목록 밀기다
 function swRow(x, y, e) {
-  const r = g.row; if (!r.dataset.id || !r.closest('#lbody') || S.pick || g.ok || g.swn) return false; const dx = x - g.x, dy = y - g.y, ax = Math.abs(dx), ay = Math.abs(dy);
+  const r = g.row; if (!r.dataset.id || !r.closest('#lbody') || S.pick || g.ok || g.swn) return false; if (LR.on > 0 && !LR.full && LR.x >= lrW() * .45) return false;   /* 폴더를 열어 목록이 반쯤 이하로 보일 때는 밀기가 없다(HB 27-0101) */ const dx = x - g.x, dy = y - g.y, ax = Math.abs(dx), ay = Math.abs(dy);
   if (g.on !== 'row') { if (ay > 8 && ay >= ax) { g.swn = 1; return false; } if (ax < 8 || ax < ay * 1.2) return false; const was = SW && SW.row === r ? SW.w : 0; if (dx > 0 && !was && g.x - app.getBoundingClientRect().left < BKE) { g.swn = 1; return false; } clearTimeout(g.t); g.on = 'row'; if (!was) swOn(r, dx > 0 ? -1 : 1); g.sb0 = was; g.sx = x; g.st = Date.now(); g.sv = 0; }
   if (e && e.cancelable) e.preventDefault(); if (!SW) return true; const n = Date.now(); if (n - g.st > 30) { g.sv = (x - g.sx) / (n - g.st); g.sx = x; g.st = n; } let w = Math.max(0, g.sb0 - dx * SW.s); w = Math.min(w, SW.W); const far = w > Math.max(swO(SW) + 60, SW.W * .6); if (far !== !!SW.far) { SW.far = far; SW.act.classList.toggle('far', far); SW.act.classList.add('tg'); clearTimeout(SW.tg); { const a = SW.act; SW.tg = setTimeout(() => a.classList.remove('tg'), 200); } buzz(); } swTo(w); return true;
 }
