@@ -245,5 +245,112 @@ const len = d => Object.values(d.cards).every(c => c.text.length === c.tm.length
       const X = ed(M, o => { o.tp[0].out = []; o.tp[0].ops.push({o:'ln', id:'c1', x:'가', f:'note'}); }), Y = ed(M, o => { o.tp[0].fx = [{a:'가', b:'나'}]; o.tp[0].out.push({id:'l2', x:'둘'}); }), Z = MC.merge3(M, X, Y).tp[0]; sc.eq('⑭ 같은 묶음을 둘이 만져도 하나씩 합침', [Z.out.map(q => q.id).join(), Z.ops.length, Z.fx.length], ['l2', 2, 1]);
       const o5 = cp(M); o5.v = 5; delete o5.tp; delete o5.cards.c1.sr; const h = MC.heal(o5, MC.normDoc(o5), M); sc.eq('⑭ 모르는 옛 판(v 5)이 버린 것은 되살림', [K(h), h.tp.length, K(MC.heal(Object.assign({}, o5, {v:6}), MC.normDoc(o5), M))], ['하나 둘:3|표 사기:5,7', 1, '']);
       sc.eq('⑭ 공유 복사본에는 나가지 않음', /"sr"|"tp"|나중/.test(JSON.stringify(MC.snapNorm({title:'가', tp:M.tp, cards:[Object.assign({id:'c1'}, M.cards.c1)]}))), false); }
+  // ⑮ 리뷰에서 지적한 경로를 실제 앱 함수로 시험한다. 저장소와 네트워크만 흉내 낸다.
+  const section = (start, end) => {
+    const i = APP.indexOf(start), j = APP.indexOf(end, i);
+    if (i < 0 || j < 0) throw new Error('시험할 구역을 찾을 수 없음: ' + start);
+    return APP.slice(i, j);
+  };
+  const runApp = (code, globals, result) => vm.runInNewContext(code + '\n' + result, globals);
+  {
+    const cp = {nw:1, b:'10', g:'g1', n:'새 안건', t:'@준비팀 첫 줄\n둘째 줄', pk:{준비팀:'t3'}};
+    const MW = {cp, q:{k:'up', c:cp, rid:'create001'}, dr:{nw10:{n:cp.n, t:cp.t}}, got:{}, js:{}};
+    const board = {its:[], ld:{}}, item = {id:'55', ups:[]}, requests = [], saved = {};
+    const {wPost} = runApp(section('const wDk =', '\nfunction cpKeep') +
+      section('const wAtl =', '\n/* ----- 확인 판') +
+      section('async function wPost()', '\n/* ----- 크게 보기'), {
+      MW, A:{uid:'u1'}, MP:{t3:'준비팀'}, wN:() => '준비팀', LS_MD:'draft',
+      lsSet:(k, v) => { saved[k] = JSON.parse(v); },
+      wCall:async (path, body) => {
+        requests.push(body);
+        return body.op === 'nw' ? {id:'55', half:1} : {id:'77'};
+      },
+      mwQd() {}, wNow:() => '2030-03-02', wIt:() => item, wB:() => board,
+      mwItem() {}, wComp:c => { MW.cp = c; }, mwDraw() {}, toast() {},
+      wI:() => item, wSnSet() {}, RW:{top:() => null}, setTimeout() {}
+    }, '({wPost})');
+    await wPost();
+    sc.eq('⑮ 새 항목의 첫 글 실패: 저장된 초안과 작성창이 새 항목의 글을 보존', [
+      saved.draft['55'], MW.cp.i, MW.cp.t, MW.cp.pk
+    ], [cp.t, '55', cp.t, cp.pk]);
+    sc.eq('⑮ 새 항목의 첫 글 요청에 팀 번호와 이름이 그대로 전달됨', requests[0].at, [{id:'t3', n:'준비팀'}]);
+    MW.q = {k:'up', c:MW.cp, rid:'retry0001'};
+    await wPost();
+    sc.eq('⑮ 첫 글 재시도는 이미 만든 항목에만 쓰고 성공하면 초안을 비움', [
+      requests.map(b => b.op), requests[1].i, requests[1].t, requests[1].at, saved.draft, MW.cp, MW.q
+    ], [['nw', 'up'], '55', cp.t, [{id:'t3', n:'준비팀'}], {}, null, null]);
+  }
+  {
+    let stored = '{}', release;
+    const first = new Promise(resolve => { release = resolve; }), copied = [];
+    const {wKeep, wKeepGo, wKL} = runApp(section('const wKL =', '\n/* ---------- 가벼운 먼데이: 화면'), {
+      LS_MK:'keep', T0:null, MW:{st:'ok'}, A:{uid:'u1'}, MA:{}, navigator:{onLine:true},
+      wJ:() => JSON.parse(stored), lsSet:(k, v) => { stored = v; },
+      wFresh:() => '', wCall:async () => ({type:'application/pdf'}),
+      wFPut:async id => { copied.push(id); if (id === '11') await first; }
+    }, '({wKeep, wKeepGo, wKL})');
+    stored = '{"11":0}';
+    const copying = wKeepGo();
+    await null;
+    wKeep('12');
+    wKeep('13');
+    sc.eq('⑮ 첫 첨부 복사 중 추가한 두 파일도 대기열에 저장됨', Object.keys(wKL()), ['11', '12', '13']);
+    release();
+    await copying;
+    sc.eq('⑮ 복사 중 추가한 파일까지 한 번씩 복사한 뒤 대기열을 비움', [copied, wKL()], [['11', '12', '13'], {}]);
+  }
+  {
+    const {tpDay, tpPrompt} = runApp(section('function tpDay(', '\n// AI 가 준 글'), {
+      MC, TODAY:new Date(2030, 2, 2), fieldsOf:() => [], FIELDS:() => [],
+      TPRULE:[], items:() => [], wd:() => ''
+    }, '({tpDay, tpPrompt})');
+    const rd = {date:'2030-02-28', segs:[]}, m = {date:'2030-03-03'}, form = {rd, date:'2030-03-09'};
+    const promptDate = (r, meeting, day) => /회의한 날은 ([\d-]+)/.exec(tpPrompt(r, meeting, {}, '', day))[1];
+    sc.eq('⑮ 상대 기한의 기준: 고른 기존 회의, 새 회의, 전사문, 오늘 순으로 해당 날짜를 씀', [
+      promptDate(rd, m, tpDay(form, m)), promptDate(rd, m),
+      promptDate(rd, null, tpDay(form, null)), promptDate(rd, null), promptDate({segs:[]}, null)
+    ], ['2030-03-03', '2030-03-03', '2030-03-09', '2030-02-28', '2030-03-02']);
+  }
+  {
+    const disk = new Map(), timers = new Map();
+    let cloud, puts = 0, fail = true, timer = 0;
+    const device = onLine => {
+      const S = {fixes:[], tpMine:''}, navigator = {onLine};
+      const app = runApp(section('const TPR =', '\nfunction tpDb()') +
+        section('const TPF =', '\nfunction tpWipe()') +
+        section('function tpSetMix(', '\n/* ----- 맥에 맡기기'), {
+        T0:null, A:{uid:'u1', ready:true}, S, navigator,
+        IDB:{get:async k => disk.get(k), mix:async (k, f) => { disk.set(k, f(disk.get(k))); }},
+        tpDb:() => ({mix:async (k, f) => { puts++; if (fail) throw new Error('끊김'); cloud = f(cloud); }}),
+        tpUp() {}, document:{addEventListener() {}},
+        setTimeout:f => { timers.set(++timer, f); return timer; }, clearTimeout:k => timers.delete(k)
+      }, '({fixSave, tpLoad, tpSaveNow, tpWake, TPQ})');
+      return {S, navigator, ...app};
+    };
+    const offline = device(false);
+    offline.S.fixes.push({a:'해운데', b:'해운대'});
+    offline.S.tpMine = '할 일은 한 줄씩';
+    offline.fixSave();
+    for (const f of [...timers.values()]) await f();
+    const pending = disk.get('tp|u1').sd;
+    sc.eq('⑮ 오프라인에서 이름과 규칙을 고치면 업로드 대기 표시가 기기에 저장됨', [pending > 0, puts], [true, 0]);
+    const restarted = device(false);
+    await restarted.tpLoad('u1');
+    sc.eq('⑮ 정리 중인 전사문이 없어도 다시 열면 이름, 규칙, 대기 표시를 복원', [
+      restarted.S.fixes, restarted.S.tpMine, restarted.TPQ.sd
+    ], [offline.S.fixes, offline.S.tpMine, pending]);
+    restarted.navigator.onLine = true;
+    restarted.tpWake();
+    await new Promise(setImmediate);
+    sc.eq('⑮ 다시 연결해도 업로드 실패 시 대기 표시가 남음', [puts, restarted.TPQ.sd], [1, pending]);
+    fail = false;
+    restarted.tpWake();
+    await new Promise(setImmediate);
+    await restarted.tpSaveNow();
+    const set = JSON.parse(cloud.j);
+    sc.eq('⑮ 재연결 후 계정에 이름과 규칙이 올라간 뒤에만 대기 표시를 지움', [
+      set.fx['해운데'][0], set.mine[0], disk.get('tp|u1').sd
+    ], ['해운대', '할 일은 한 줄씩', 0]);
+  }
   sc.done();
 })().catch(e => { console.error(e); process.exit(1); });

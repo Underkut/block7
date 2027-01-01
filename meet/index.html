@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-0101-3 -->
+<!-- MEET v. 27-0101-4 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -2281,7 +2281,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-0101-3";
+const APP_VERSION = "v. 27-0101-4";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -7851,10 +7851,11 @@ const TPRULE = [
   ['빼는 말', '인사, 잡담, 되풀이, 하려다 거둔 이야기는 빼요. 뺀 말도 따로 볼 수 있어요.'],
   ['보강할 때', '내가 쓴 글은 고치지 않아요. 이미 적은 내용은 빼고, 날짜가 다르면 둘을 나란히 보여 드려요.']];
 /* ----- AI 에게 묻는 글 ----- 줄마다 어느 말에서 나왔는지(n)를 꼭 받는다 → '나온 말' */
-// at: 회의한 날. 보강은 전사문에 적힌 날 → 그 회의의 날, 새 회의는 고른 날(tpDay)
-function tpDay(T, m) { return [m ? T.rd.date : T.date, m ? m.date : T.rd.date, T.date].find(d => MC.isYmd(d)) || MC.ymd(TODAY); }
+function tpDay(T, m) { return [m ? m.date : T.date, T.rd.date, T.date].find(d => MC.isYmd(d)) || MC.ymd(TODAY); }
 function tpPrompt(rd, m, names, mine = '', at = '') {
-  const nm = w => names[w] || w, F = [...new Set((m ? fieldsOf(m) : []).concat(FIELDS()))], day = at || rd.date || MC.ymd(TODAY);
+  const nm = w => names[w] || w, F = [...new Set((m ? fieldsOf(m) : []).concat(FIELDS()))];
+  // 상대 기한은 보강할 회의의 날짜 또는 새 회의에서 고른 날짜를 기준으로 한다.
+  const day = [m && m.date, at, rd.date].find(d => MC.isYmd(d)) || MC.ymd(TODAY);
   return `너는 이 사람의 회의 메모를 대신 정리한다. 아래 전사문은 말을 그대로 받아 적은 것이라 잘못 들은 이름, 오가는 이야기, 되풀이, 정했다가 바꾼 것이 섞여 있다. 끝까지 읽은 뒤에 정리한다.
 
 정리 규칙
