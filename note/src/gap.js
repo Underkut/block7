@@ -1,0 +1,34 @@
+/* ---------- 간격 단추 ---------- (HB 27-0101 "회의록 앱에 넣은 줄간격, 카드 간격 플로팅 버튼 여기에도 … 카드 간격 대신 제목1~5 사이 간격으로")
+   점 셋 아래의 둥근 단추. 모습과 손짓은 회의록 앱의 #spw 와 같다: 컴퓨터는 올리면, 손가락은 누르면 펼친다
+   · 줄: hdr.js 의 줄 간격과 같은 값(S.lg · n.lg). 어디에 쓸지(모든 노트 · 이 노트만)도 그 창과 같은 lhW 를 쓴다
+   · 제목: 제목 1 ~ 5 의 위쪽 간격. 백분율 S.hg(모든 노트) · n.hg(이 노트만), 없으면 100. 카드로 볼 때는 카드 사이, 회의록 모드에서는 분야와 안건 사이가 같은 비율로 벌어진다(--hg)
+   글자는 바꾸지 않는다: 옛 판은 이 값을 모른 채 지나친다 */
+XK.push('hg'); XR.push(() => { S.hg = 0; }); if (S.hg === undefined) S.hg = 0; ICON.gapv = '<path d="M12 4V20M8.250 7.750L12 4L15.750 7.750M8.250 16.250L12 20L15.750 16.250"/>';
+const hgSet = (v, k) => { if (v === 100) v = 0; if (k === 'n') { if (v || !S.hg) nt().hg = v; else nt().hg = 100; if (!nt().hg) delete nt().hg; } else { S.hg = v; delete nt().hg; } };
+const gpw = document.createElement('div'), GWK = {
+  l:{n:'줄', full:'줄 간격', a:LHM[0] * 100, z:LHM[1] * 100, get:() => Math.round(lhP(nt()) * 100), set:v => lhSet(v / 100, lhS0().k), own:() => lhOwn(lhS0().k), x:() => ACT.lhX(), pos:v => (v - 110) / 150, val:p => Math.round((110 + p * 150) / 5) * 5},
+  h:{n:'제목', full:'제목 사이 간격', a:HGM[0], z:HGM[1], get:() => hgP(nt()), set:v => hgSet(v, lhS0().k), own:() => hgP(nt()) !== 100, x:() => lhPut(() => hgSet(100, lhS0().k)), pos:v => v < 100 ? (v - 10) / 180 : .5 + (v - 100) / 1000, val:p => { const v = Math.round((p < .5 ? 10 + p * 180 : 100 + (p - .5) * 1000) / 10) * 10; return Math.abs(v - 100) <= 20 ? 100 : v; }}};
+let gpD = null, gpT = 0; gpw.id = 'gpw'; pane.append(gpw);
+gpw.innerHTML = `<button class="gpb glass" aria-label="간격 조절" aria-expanded="false">${I('gapv')}</button><div class="gpp" role="group" aria-label="간격 조절"><div class="gpr">${Object.entries(GWK).map(([k, o]) => `<div class="gpc"><b>${o.n}</b><div class="gps" data-k="${k}" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${o.full}" aria-valuemin="${o.a}" aria-valuemax="${o.z}"><i><u></u></i><s></s></div><em></em><button class="gpx" data-r="${k}">처음대로</button></div>`).join('')}</div><div class="gpk"></div></div>`;
+function gpShow() { gpw.querySelectorAll('.gps').forEach(t => { const o = GWK[t.dataset.k], v = o.get(), c = t.parentNode; t.style.setProperty('--p', Math.max(0, Math.min(1, o.pos(v))).toFixed(3)); t.setAttribute('aria-valuenow', v); c.querySelector('em').textContent = v + '%'; c.querySelector('.gpx').disabled = !o.own(); }); }
+function gpOpen(on) { clearTimeout(gpT); if (on && !gpw.classList.contains('open')) { lhGo(); gpw.querySelector('.gpk').innerHTML = segI('lhK', [['a', 'pgs', '모든 노트에'], ['n', 'pg1', '이 노트에만']], lhW.k); } gpw.classList.toggle('open', on); gpw.firstChild.setAttribute('aria-expanded', on); if (on) gpShow(); }
+function gpLive(k, v) { const o = GWK[k]; v = Math.max(o.a, Math.min(o.z, v)); if (v === o.get()) return; lhPut(() => o.set(v)); }
+{ const f = lhShow; lhShow = () => { f(); if (gpw.classList.contains('open')) gpShow(); }; }
+// 위 막대의 점 셋 바로 아래. 쓰는 동안 도구 줄이 내려와 있으면 그 아래로
+// 자리는 offset 으로 잰다: 창이 열리며 커지는 동안(scale)의 화면 자리로 재면 어긋난 채 남는다
+const gpOff = (e, k) => { let v = 0; for (; e && e !== pane; e = e.offsetParent) v += e[k]; return v; };
+function gpPut() { const b = $('bar').querySelector('[data-act="noteMenu"]'), on = !!(b && b.offsetWidth && !S.view); gpw.classList.toggle('on', on); if (!on) { gpOpen(false); return; } const H = pane.offsetHeight, x = Math.round(gpOff(b, 'offsetLeft') + b.offsetWidth / 2) - 20, y = gpOff($('bar'), 'offsetTop') + $('bar').offsetHeight + 8, d = $('doc');
+  gpw.style.left = x + 'px'; gpw.style.top = y + 'px'; gpw.style.setProperty('--gh', Math.max(90, Math.min(150, H - y - 190)) + 'px'); pane.style.setProperty('--mfr', Math.round((H - y - 99) / 8) + 'px'); gpIn(gpOff(d, 'offsetLeft') + d.offsetWidth - x); }
+// 폰과 좁은 창에서는 단추가 노트 머리의 태그와 보내기 위에 앉는다: 그만큼 머리 글을 왼쪽으로 들인다
+let gpI = 0; function gpIn(x) { const v = x > 0 ? Math.round(x) + 9 : 0; if (v === gpI) return; gpI = v; pane.style.setProperty('--gpi', v + 'px'); $('doc').querySelectorAll('textarea').forEach(growT); }
+{ const f = renderBar; renderBar = (...a) => { f(...a); gpPut(); }; } if (window.ResizeObserver) { const r = new ResizeObserver(gpPut); r.observe($('bar')); r.observe(pane); }
+{ const f = openNote; openNote = (...a) => { gpOpen(false); return f(...a); }; }
+const gpAt = e => { const r = gpD.t.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.bottom - 9 - e.clientY) / (r.height - 18))); gpLive(gpD.k, GWK[gpD.k].val(p)); }, gpEnd = e => { if (!gpD || e.pointerId !== gpD.id) return; const k = gpD.k; gpD = null; usAdd('page', k === 'l' ? 'lhS' : 'hgS', USA[k === 'l' ? 'lhS' : 'hgS']); if (e.pointerType === 'mouse' && !gpw.matches(':hover')) gpOpen(false); };
+gpw.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !e.buttons) gpOpen(true); }); gpw.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !gpD) { clearTimeout(gpT); gpT = setTimeout(() => gpOpen(false), 260); } });
+document.addEventListener('pointerdown', e => { if (!gpw.contains(e.target)) gpOpen(false); }, {passive:true, capture:true});
+// 쓰던 자리와 고른 글이 풀리지 않게 누르는 순간의 초점은 옮기지 않는다
+gpw.addEventListener('mousedown', e => e.preventDefault()); gpw.addEventListener('pointerdown', e => { const t = e.target.closest('.gps'); if (!t || e.button > 0) return; e.preventDefault(); gpD = {t, k:t.dataset.k, id:e.pointerId}; try { t.setPointerCapture(e.pointerId); } catch (_) {} gpAt(e); });
+gpw.addEventListener('pointermove', e => { if (gpD && e.pointerId === gpD.id) gpAt(e); }); gpw.addEventListener('pointerup', gpEnd); gpw.addEventListener('pointercancel', gpEnd);
+gpw.addEventListener('click', e => { const x = e.target.closest('.gpx'), b = e.target.closest('.gpb'); if (x) { GWK[x.dataset.r].x(); gpShow(); } else if (b) gpOpen(e.pointerType === 'mouse' || !gpw.classList.contains('open')); });
+gpw.addEventListener('keydown', e => { if (e.key === 'Escape' && gpw.classList.contains('open')) { e.stopPropagation(); gpOpen(false); gpw.firstChild.focus(); return; } const t = e.target.closest('.gps'), d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1}[e.key]; if (!t || !d) return; e.preventDefault(); e.stopPropagation(); const o = GWK[t.dataset.k]; gpLive(t.dataset.k, o.get() + d * (t.dataset.k === 'l' ? 5 : o.get() + d < 100 ? 10 : 20)); });
+Object.assign(USA, {hgS:'제목 사이 간격'});

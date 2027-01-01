@@ -3,10 +3,10 @@
      켜고 끄기(mt · mv · mz) / 회의록 앱의 색 이름 · 도구 · 단축키 · 이름 탭으로 보여 주기 / 줄 안의 기호 '[]' '@' '=' / ON AIR 와 이어올 안건
    회의록 앱(block7.my/meet)은 같은 노트 문서를 직접 읽고 쓴다. 두 앱 사이에 따로 오가는 것은 pray/{uid}/c/meetco 한 장(회의록 앱이 적는 이어올 안건과 아는 이름)뿐이고, 여기서는 읽기만 한다
    ⚠️ 한 앱에서 끄거나 지워도 다른 앱의 글은 지우지 않는다. n.mo(회의록 앱이 노트 목록에서만 뺀 것)는 S.notes 에 넣지 않을 뿐 지운 것이 아니다(acct.js 의 toUi) */
-let mtO = false, mtA = null, mtOO = false, mtDg = {co:{}, nm:[], ti:[], wd:'2', sh:[]}, mtCh = null;
+let mtPv = null, mtO = false, mtA = null, mtOO = false, mtDg = {co:{}, nm:[], ti:[], wd:'2', sh:[]}, mtCh = null;
 const MTK = ['mt', 'mo', 'mv', 'mb', 'mm', 'mk', 'mz', 'mi'], mtBare = n => { MTK.forEach(k => { delete n[k]; }); return n; };   // 베껴 만든 노트는 회의에 이어져 있지 않다
 const MCOL = [['1', '결정 필요'], ['7', '결정·기록'], ['8', '실행함'], ['3', '특이사항'], ['5', '애매'], ['6', '미정']], MCV = {1:'need', 7:'decided', 8:'doing', 3:'etc', 5:'vague', 6:'tbd'};
-const mtV = n => MT.verOf(n) || n.vs[0], mtOn = (n = nt()) => !!(n && n.mt && vr() === mtV(n) && !S.wm), mtHot = n => !!(n && n.mt && ((n.mi || {}).m || {}).phase === 'during'), mtHM = () => new Date().toTimeString().slice(0, 5);
+const mtV = n => MT.verOf(n) || n.vs[0], mtOn = (n = nt()) => !!(n && n.mt && vr() === mtV(n)), mtHot = n => !!(n && n.mt && ((n.mi || {}).m || {}).phase === 'during'), mtHM = () => new Date().toTimeString().slice(0, 5);
 const mtMid = n => n.mb === 'm' && /^[\w-]{1,40}$/.test(n.mm || '') ? n.mm : MT.mid(n.id);
 XR.push(() => { delete S.mtn; delete S.mtz; });   // S.mtn '=' 에서 고른 이름 · S.mtz 담당이 아니라고 한 것. 쓰기 전에는 칸을 만들지 않는다(설정 글이 괜히 바뀌지 않게)
 const mtNames = () => { MS.N.clear(); MS.NO.clear(); mtDg.nm.forEach(x => MS.N.add(MS.bare(x))); (S.mtn || []).forEach(x => MS.N.add(x)); (S.mtz || []).forEach(x => MS.NO.add(x)); };
@@ -15,15 +15,18 @@ const mtPl = l => !atom(l) && l.x !== 'memo' && MS.hasAt(l.t) && !(l.b === 4 && 
 function mtMark(l, h) { return mtO && l.x !== 'memo' ? MS.mark(h) : h; }
 /* 분야 = 이름 탭과 종이 한 장, 제목 = 안건 */
 function mtCls(ls) {
-  const P = MT.parse(ls.map(l => ({...l, hd:isHead(l) && !(l.h > 0) ? 1 : 0})), nt().mi || {}), at = new Map(ls.map((l, i) => [l.i, i])), o = {}, st = [], add = (i, c) => { o[i] = (o[i] || '') + ' ' + c; };
+  const P = MT.parse(ls.map(l => ({...l, hd:isHead(l) && !(l.h > 0) ? 1 : 0})), (mtPv || nt()).mi || {}), at = new Map(ls.map((l, i) => [l.i, i])), o = {}, st = [], add = (i, c) => { o[i] = (o[i] || '') + ' ' + c; };
   P.F.forEach(f => { const a = f.l ? at.get(f.l.i) : f.cards.length ? at.get(f.cards[0].l.i) : -1; if (a >= 0) st.push([a, !!f.l]); if (f.l) add(a, 'mf'); f.cards.forEach((c, k) => { if (atom(ls[at.get(c.l.i)])) return; add(at.get(c.l.i), 'mh' + (k ? ' mc' : '') + (c.up ? ' sb' : '')); }); }); if (!st.length) st.push([0, false]); else if (st[0][0] > 0 && ls.slice(0, st[0][0]).some(l => l.t.trim())) st.unshift([0, false]); else st[0][0] = 0; return {o, st, h:new Set(P.F.filter(f => f.l).map(f => at.get(f.l.i)))};
 }
 { const f = lineInfo; lineInfo = (ls, key, base) => {
-  const r = f(ls, key, base); if (!mtO || key !== S.id + S.v || ls !== L()) return r; const {o, st, h} = mtCls(ls); r.K = true;
+  const r = f(ls, key, base); if (!mtPv && (!mtO || key !== S.id + S.v || ls !== L())) return r; const {o, st, h} = mtCls(ls); r.K = true;
   r.forEach((x, i) => { x.c = x.c.replace(/ k[12]\b/g, '') + (o[i] || ''); const l = ls[i]; if (mtPl(l)) { const s = l.b === 4 && l.q === 's'; x.c += ' mp' + (s ? ' ms' : ''); if (s) x.c = x.c.replace(/\bdon\b/, ''); } });
   st.forEach(([a], k) => { const z = k + 1 < st.length ? st[k + 1][0] : ls.length, b = h.has(a) ? a + 1 : a; let s = -1, e = -1; for (let i = b; i < z; i++) if (!/\bfd\b/.test(r[i].c)) { if (s < 0) s = i; e = i; } if (s < 0) r[a].c += ' k2'; else { r[s].c += ' k1' + (s > b && h.has(a) ? ' mtk' : ''); r[e].c += ' k2'; } }); return r; }; }
 { const f = patch; patch = (...a) => { mtO = mtOn(); f(...a); }; }
 { const f = deco; deco = (...a) => { mtO = mtOn(); f(...a); }; }
+
+// 글 쓰는 칸이 없는 창도 이어진 노트면 같은 모습으로. 창을 옮겨 다닐 때 글이 다시 짜이지 않는다
+{ const f = pvHtml0; pvHtml0 = w => { const n = wNote(w), on = !!(n && n.mt && (n.vs[cur(w).v] || n.vs[0]) === mtV(n)), o = mtO; mtO = on; mtPv = on ? n : null; try { const h = f(w); return on ? h.replace('class="wrap"', 'class="wrap mtp"') : h; } finally { mtO = o; mtPv = null; } }; }
 
 /* ----- 위쪽 단추와 도구 줄 ----- */
 const mtBtn = () => { const n = nt(), on = !!n.mt, h = mtHot(n); return (mtOn() ? `<button class="mto" data-act="mtAir" aria-pressed="${h}" aria-label="ON AIR. 켜 둔 동안 쓴 기록에 표시가 남아요" ${tip('ON AIR  ⌥8')}><b>ON AIR</b></button>` : '') + (n.k === 'dic' || !on && isGhost(n) ? '' : `<button class="ib nlb" data-act="mtT" aria-pressed="${on}" aria-label="${on ? '노트로만 두기' : '회의록으로'}" ${tip(on ? '노트로만 두기' : '회의록으로')}><i class="rg"></i><img src="meet-72.png" alt="" draggable="false"></button>`); };
@@ -86,7 +89,7 @@ function mtSet(on, say = true) {
   if (on) { if (say) toast('회의록 앱에도\n나타나요', ['회의록에서 열기', () => mtOpen(n)]); } else if (say) toast('회의록 앱의 목록에서\n빠졌어요', ['되돌리기', () => { if (nt().id === n.id && !n.mt) mtSet(true, false); }]);
 }
 Object.assign(ACT, {
-  mtT(e) { const n = nt(); if (!n.mt) { mtSet(true); return; } if (!mtOn(n) && !S.wm) { const i = n.vs.indexOf(mtV(n)); if (i >= 0 && goVer(i, i < S.v ? -1 : 1)) { renderNote(); toast('회의록에 이어진 판이에요'); return; } } const m = n.mb === 'm', sh = mtDg.sh.includes(n.id); if (m || sh) { nlAsk(e, {t:'회의록 앱에서 뺄까요?', s:sh ? '이 회의는 다른 분께 보낸 적이 있어요. 이미 보낸 것은 그대로 보이고, 회의록 앱의 목록에서만 빠져요.' : '이 글은 회의록 앱에서 처음 쓴 회의예요. 글은 이 노트에 그대로 남고, 다시 누르면 분야와 안건도 그대로 돌아와요.', y:'빼기', f:() => { if (nt() === n && n.mt) mtSet(false); }}); return; } mtSet(false); },
+  mtT(e) { const n = nt(); if (!n.mt) { mtSet(true); return; } if (!mtOn(n)) { const i = n.vs.indexOf(mtV(n)); if (i >= 0 && goVer(i, i < S.v ? -1 : 1)) { renderNote(); toast('회의록에 이어진 판이에요'); return; } } const m = n.mb === 'm', sh = mtDg.sh.includes(n.id); if (m || sh) { nlAsk(e, {t:'회의록 앱에서 뺄까요?', s:sh ? '이 회의는 다른 분께 보낸 적이 있어요. 이미 보낸 것은 그대로 보이고, 회의록 앱의 목록에서만 빠져요.' : '이 글은 회의록 앱에서 처음 쓴 회의예요. 글은 이 노트에 그대로 남고, 다시 누르면 분야와 안건도 그대로 돌아와요.', y:'빼기', f:() => { if (nt() === n && n.mt) mtSet(false); }}); return; } mtSet(false); },
   mtAa(e) { const o = app.classList.toggle('mtx'); e.setAttribute('aria-pressed', o); const f = $('fmt').querySelector('.f2'); if (o) an(f, [{opacity:0, transform:'translateY(-6px)'}, {opacity:1, transform:'none'}], 360); main.style.setProperty('--fh', $('fmt').offsetHeight + 'px'); },
   mtTk() { if (!S.edit) startEdit(); act((l, s) => opBullet(l, s, 4)); },
   mtAt(e) { if (!S.edit) startEdit(); const s = sel(), put = w => act(l => { const i = s.z[0], c = s.z[1], x = l[i]; if (!x || atom(x)) return l; const q = c && !/\s/.test(x.t[c - 1]) ? ' ' : ''; return {ls:insText(l, [i, c], q + '@' + w + ' ', PL), pos:[i, c + q.length + w.length + 2]}; }), l = [...MS.N].filter(x => x.length < 6).slice(0, 7); if (!l.length) { put(''); return; } menu([...l.map(x => ['user', x, () => put(x)]), '-', ['clock', '받을 분은 나중에', () => put('')]], e.getBoundingClientRect()); },
