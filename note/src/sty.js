@@ -48,7 +48,7 @@ function runSty(k, i) { if (S.view) return; const f = (l, s) => { const o = opSt
 function styMenu(r, i) {
   const n = nt(), l = L()[i === undefined ? (S.edit ? sel() : S.last || {a:[0, 0]}).a[0] : i] || L()[0], on = styK(l); const it = k => [k === on ? 'check' : '<i class="i"></i>', STN[k], () => runSty(k, i), k === 't' ? '' : `⌥⌘${k === 'p' ? 0 : k}`, 'ymk' + (setOf(n).st[k].m || 0), styCss(k, n)], hs = STK.filter(k => k > 0), hn = hs.includes(on);
   // 제목 1 ~ 5 는 한 줄 안에. 지금 줄의 제목이면 그 이름이 보인다
-  menu([it('p'), it('t'), [hn ? 'check' : '<i class="i"></i>', hn ? STN[on] : '제목 1~5', () => menu(hs.map(it), r), '', 'sub', hn ? styCss(on, n) : ''], '-', !atom(l) && l.t.trim() && ['drop', `지금 줄 모양으로 ‘${STN[on]}’ 바꾸기`, () => styFrom(l.i)], ['lnh', `줄 간격 ${lhN()}`, () => lhOpen(r)], ['gear', `서식 세트: ${setOf(n).n}`, () => sheet({k:'sets'})]], r);
+  menu([it('p'), [hn ? 'check' : '<i class="i"></i>', hn ? STN[on] : '제목 1~5', () => menu(hs.map(it), r), '', 'sub', hn ? styCss(on, n) : ''], '-', !atom(l) && l.t.trim() && ['drop', `지금 줄 모양으로 ‘${STN[on]}’ 바꾸기`, () => styFrom(l.i)], ['lnh', `줄 간격 ${lhN()}`, () => lhOpen(r)], ['gear', `서식 세트: ${setOf(n).n}`, () => sheet({k:'sets'})]], r);
 }
 // 구글 독스의 '선택에 맞게 제목 1 업데이트': 줄에 손으로 준 모양을 세트의 서식으로 옮긴다
 function styFrom(id) {

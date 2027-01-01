@@ -24,6 +24,7 @@ const run = s => w.eval(s), wait = ms => new Promise(r => setTimeout(r, ms));
         e.changedTouches=[{clientX:x+d,clientY:y+(type==='start'?0:dy)}];
         e.touches=type===end?[]:e.changedTouches;
         el.dispatchEvent(e);
+        if(type==="move"){ assert.equal(w.document.querySelector(".chv"),null); assert.equal(el.classList.contains("lift"),false); }
       }
     }
     const levels=()=>run("L().map(l=>l.lv).join(',')");
@@ -40,7 +41,7 @@ const run = s => w.eval(s), wait = ms => new Promise(r => setTimeout(r, ms));
     swipe(ed,60,150,80,80,0,'cancel');
     assert.equal(levels(),'1,0,0');
     assert.equal(run("sel().a.join(',')"),'1,0');
-    assert.equal(run("[25,26,175,176,287,288,387,388].map(swN).join(',')"),'0,1,1,2,2,3,3,4');
+    assert.equal(run("[35,36,225,226,385,386,535,536].map(swN).join(',')"),'0,1,1,2,2,3,3,4');
     assert.equal(run("S.sw1=true; swN(400)"),1);
     console.log('✓ 빈 줄과 글자 줄 쓸기, 커서 유지, 세로 이동·취소, 단계 간격');
   } finally { w.close(); }

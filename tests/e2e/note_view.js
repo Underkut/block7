@@ -15,7 +15,7 @@ const run = s => w.eval(s), wait = ms => new Promise(r => setTimeout(r, ms));
 (async () => {
   try {
     await wait(600);
-    run("S.scr='note'; render(); S.lg=1.6; delete S.vlg; delete nt().lg; delete nt().vlg");
+    run("S.scr='note'; nt().title='시험'; render(); S.lg=1.6; delete S.vlg; delete nt().lg; delete nt().vlg");
     assert.equal(run("viewGap(nt())"), 1.6);
     run("lhSet(2,'n')");
     assert.equal(run("viewGap(nt())"), 1.6);
@@ -25,7 +25,7 @@ const run = s => w.eval(s), wait = ms => new Promise(r => setTimeout(r, ms));
     assert.equal(run("viewGap({...nt(),vlg:undefined})"), 1.6);
     assert.equal(run("prefDoc().d.vlg"), 1.6);
     const drag = dy => {
-      const b = run("gpw.firstChild"), h = run("GWK.h.get()");
+      const b = run("gpB()"), h = run("GWK.h.get()");
       for (const [type, clientY] of [['pointerdown',100],['pointermove',100-dy],['pointerup',100-dy]])
         b.dispatchEvent(Object.assign(new w.Event(type,{bubbles:true}), {pointerId:8, pointerType:'touch', clientY}));
       b.dispatchEvent(new w.MouseEvent('click',{bubbles:true, detail:1}));
@@ -66,6 +66,16 @@ const run = s => w.eval(s), wait = ms => new Promise(r => setTimeout(r, ms));
     drag(40); assert.equal(run("GWK.l.get()"), 210);
     run("GWK.h.x()");
     assert.equal(run("GWK.h.get()"), 100);
+    assert.equal(run(`(() => {
+      const item = V.items[0], saved = bigPic, turns = vpTap, cls = item.e.className;
+      let opened = 0, pages = 0;
+      try {
+        bigPic = () => opened++; vpTap = () => ++pages;
+        item.e.classList.add('vximg');
+        for (const clientX of [8, 990]) vClick({target:item.e, detail:1, clientX});
+        return opened === 2 && !pages;
+      } finally { bigPic = saved; vpTap = turns; item.e.className = cls; }
+    })()`), true);
     const pointer = (el,k) => el.dispatchEvent(Object.assign(new w.Event(k,{bubbles:true}), {pointerId:7}));
     pointer(run("$('vun')"), 'pointerdown');
     await wait(1150);
@@ -80,6 +90,15 @@ const run = s => w.eval(s), wait = ms => new Promise(r => setTimeout(r, ms));
     run("endEdit(); openView(); GWK.l.x()");
     assert.equal(run("lhP(nt())"), 1.8);
     assert.equal(run("viewGap(nt())"), 1.6);
+    pointer(run("$('vun')"), 'pointerdown');
+    await wait(800);
+    const meet = w.document.querySelector('[data-act="mtT"]');
+    assert.ok(meet);
+    pointer(meet, 'pointerup');
+    await wait(400);
+    assert.equal(meet.dispatchEvent(new w.MouseEvent('click', {bubbles:true,cancelable:true,detail:1})), false);
+    pointer(meet, 'pointerdown');
+    assert.equal(run("unlockClick"), false);
     console.log('✓ 노트 뷰 잠금 해제, 간격 분리와 저장, 메뉴, 키보드 내리기');
   } finally { w.close(); }
 })();

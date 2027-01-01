@@ -14,7 +14,7 @@ document.addEventListener('keydown', e => {
 });
 
 /* 쓸어서 들여쓰기: 한 단계는 가볍게, 두 단계부터는 한참 더 끌어야 한다. 설정에서 한 단계로 묶을 수 있다 */
-const SWP = [26, 176, 288]; function swN(ax) { if (ax < SWP[0]) return 0; if (S.sw1 || ax < SWP[1]) return 1; return ax < SWP[2] ? 2 : 3 + Math.floor((ax - SWP[2]) / 100); }
+const SWP = [36, 226, 386]; function swN(ax) { if (ax < SWP[0]) return 0; if (S.sw1 || ax < SWP[1]) return 1; return ax < SWP[2] ? 2 : 3 + Math.floor((ax - SWP[2]) / 150); }
 
 /* 접고 펴기: 뒤의 글이 미끄러지는 바로 그 선에서 접히는 글이 나오고 들어간다.
    글 쓰는 칸은 곧바로 새 모양이 되고(커서와 저장이 어긋나지 않게), 움직이는 것은 그 위에 잠깐 얹은 사본이다 */

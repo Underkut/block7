@@ -50,6 +50,12 @@ function lyPutB(id, ox, to) { const ls = L(), k = ls.findIndex(l => l.i === id);
   document.addEventListener('pointercancel', e => { if (d && e.pointerId === d.p) { off(); picBar(); } });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && d && d.on) { e.stopImmediatePropagation(); e.preventDefault(); off(); swEnd = Date.now(); picBar(); } }, true);
 }
+/* 이미지를 놓으면 글이 제자리로 훌쩍 뛰지 않고 부드럽게 비켜 준다(HB 27-0102): 바뀌기 전과 뒤의 줄 자리를 견주어 그 차이만큼 미끄러지게 */
+function edFlip(f) {
+  if (calm() || !ed.animate) { f(); return; } const M = main.getBoundingClientRect(), onV = r => r.bottom > M.top - 60 && r.top < M.bottom + 60, a = new Map([...ed.children].filter(e => !e.classList.contains('fd')).map(e => [e.dataset.i, e.getBoundingClientRect()])); f();
+  [...ed.children].forEach(e => { const o = a.get(e.dataset.i); if (!o || e.classList.contains('fd')) return; const r = e.getBoundingClientRect(), dx = o.left - r.left, dy = o.top - r.top; if ((Math.abs(dy) > .5 || Math.abs(dx) > .5) && (onV(r) || onV(o))) an(e, [{transform:`translate(${dx}px,${dy}px)`}, {transform:'none'}], 320, {easing:'cubic-bezier(.22,.8,.24,1)'}); });
+}
+{ const a = lyPut, b = lyPutB, c = pairUp; lyPut = (...x) => edFlip(() => a(...x)); lyPutB = (...x) => edFlip(() => b(...x)); pairUp = (...x) => edFlip(() => c(...x)); }
 // 뒤와 앞의 이미지가 글보다 아래로 내려가 있으면 그만큼 종이를 늘린다
 function lyFit() { const a = ed.classList.contains('cv') ? [] : [...ed.querySelectorAll(':is(.gxk,.gxf):not(.fd) .im')]; if (!a.length) { if (ed._ly) { ed._ly = 0; ed.style.minHeight = ''; } return; } const E = ed.getBoundingClientRect().top; ed._ly = 1; ed.style.minHeight = Math.ceil(Math.max(30, ...a.map(f => f.getBoundingClientRect().bottom - E + 8))) + 'px'; }
 { const f = deco; deco = (...a) => { f(...a); lyFit(); }; }

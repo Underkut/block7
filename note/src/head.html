@@ -7,7 +7,7 @@
 // 노트의 집은 sweeter.my/note 한 곳이다. block7.my/note 로 열면 뒤에 붙은 것까지 그대로 넘긴다 (두 주소의 기기 사본이 갈라지지 않게)
 if (/(^|\.)block7\.my$/.test(location.hostname)) location.replace('https://sweeter.my/note/' + location.search + location.hash);
 </script>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#17181b" media="(prefers-color-scheme: dark)">
