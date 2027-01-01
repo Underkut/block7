@@ -161,7 +161,7 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .lexs{display:inline-flex;gap:3px;margin-right:8px;vertical-align:1px}.lexs i{width:8px;height:8px;border-radius:50%}
 
 /* ---------- 글: 줄마다 단계 · 글머리 · 낱말 색과 크기 ---------- */
-.ed{--st:calc(22px*var(--ez,1));font-size:calc(var(--ypz,17px)*var(--ez,1));line-height:var(--yph,1.85);font-weight:var(--ypw,400);color:var(--ypc,inherit);white-space:pre-wrap;outline:none;min-height:30px;cursor:text;-webkit-user-select:text;user-select:text}
+.ed{--st:calc(22px*var(--edit-zoom,1));font-size:calc(var(--ypz,17px)*var(--edit-zoom,1));line-height:var(--yph,1.85);font-weight:var(--ypw,400);color:var(--ypc,inherit);white-space:pre-wrap;outline:none;min-height:30px;cursor:text;-webkit-user-select:text;user-select:text}
 .l{position:relative;padding-left:calc(var(--lv,0)*var(--st));min-height:calc(var(--yph,1.85)*1em)}
 .l[data-b]{padding-left:calc(var(--lv,0)*var(--st) + 1.15em)}
 .l[data-b]::before{content:attr(data-g);position:absolute;left:calc(var(--lv,0)*var(--st));color:var(--text3)}
@@ -973,4 +973,11 @@ i.km.ic{width:15px;height:15px;display:inline-flex;align-items:center;justify-co
 .tpk{--c:var(--ink)}.tpk button{background:var(--soft)}.tpk .npa{background:none}.tpk [aria-pressed="true"]{background:var(--ink);color:var(--ink-on)}.tpk [aria-pressed="true"] svg{color:inherit}
 
 .vw #gpw{right:12px;--gh:clamp(90px,calc(100dvh - 260px),150px)}
-.vw #gpw .gpc + .gpc,.vw #gpw .gpk{display:none}
+.vw #gpw .gpk,.gpbold{display:none}
+.gpb{touch-action:none;-webkit-touch-callout:none}
+.vw .gpbold{display:grid;place-items:center;position:absolute;top:calc(100% + 8px);width:100%;height:100%;border-radius:20px;color:var(--text);font-size:20px;font-weight:800}
+.vw .gpbold[aria-pressed=true]{background:var(--text);color:var(--paper)}
+.vw #gpw .gpp{right:48px;top:0;margin:0}
+.vw #gpw .gpp::before{inset:0 -9px 0 auto;width:9px;height:auto}
+.vw .vl:is(.vy1,.vy2,.vy3,.vy4,.vy5){padding-top:calc(.55em * var(--vhgap,1))}
+.vw.vbold :is(.vc,#vm),.vw.vbold :is(.vc,#vm) *{font-weight:700!important}

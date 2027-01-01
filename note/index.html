@@ -202,7 +202,7 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .lexs{display:inline-flex;gap:3px;margin-right:8px;vertical-align:1px}.lexs i{width:8px;height:8px;border-radius:50%}
 
 /* ---------- 글: 줄마다 단계 · 글머리 · 낱말 색과 크기 ---------- */
-.ed{--st:calc(22px*var(--ez,1));font-size:calc(var(--ypz,17px)*var(--ez,1));line-height:var(--yph,1.85);font-weight:var(--ypw,400);color:var(--ypc,inherit);white-space:pre-wrap;outline:none;min-height:30px;cursor:text;-webkit-user-select:text;user-select:text}
+.ed{--st:calc(22px*var(--edit-zoom,1));font-size:calc(var(--ypz,17px)*var(--edit-zoom,1));line-height:var(--yph,1.85);font-weight:var(--ypw,400);color:var(--ypc,inherit);white-space:pre-wrap;outline:none;min-height:30px;cursor:text;-webkit-user-select:text;user-select:text}
 .l{position:relative;padding-left:calc(var(--lv,0)*var(--st));min-height:calc(var(--yph,1.85)*1em)}
 .l[data-b]{padding-left:calc(var(--lv,0)*var(--st) + 1.15em)}
 .l[data-b]::before{content:attr(data-g);position:absolute;left:calc(var(--lv,0)*var(--st));color:var(--text3)}
@@ -1014,7 +1014,14 @@ i.km.ic{width:15px;height:15px;display:inline-flex;align-items:center;justify-co
 .tpk{--c:var(--ink)}.tpk button{background:var(--soft)}.tpk .npa{background:none}.tpk [aria-pressed="true"]{background:var(--ink);color:var(--ink-on)}.tpk [aria-pressed="true"] svg{color:inherit}
 
 .vw #gpw{right:12px;--gh:clamp(90px,calc(100dvh - 260px),150px)}
-.vw #gpw .gpc + .gpc,.vw #gpw .gpk{display:none}
+.vw #gpw .gpk,.gpbold{display:none}
+.gpb{touch-action:none;-webkit-touch-callout:none}
+.vw .gpbold{display:grid;place-items:center;position:absolute;top:calc(100% + 8px);width:100%;height:100%;border-radius:20px;color:var(--text);font-size:20px;font-weight:800}
+.vw .gpbold[aria-pressed=true]{background:var(--text);color:var(--paper)}
+.vw #gpw .gpp{right:48px;top:0;margin:0}
+.vw #gpw .gpp::before{inset:0 -9px 0 auto;width:9px;height:auto}
+.vw .vl:is(.vy1,.vy2,.vy3,.vy4,.vy5){padding-top:calc(.55em * var(--vhgap,1))}
+.vw.vbold :is(.vc,#vm),.vw.vbold :is(.vc,#vm) *{font-weight:700!important}
 /* ---------- 회의록 모드 ---------- 색 · 이름 탭 · ON AIR 는 회의록 앱(meet)의 값 그대로 */
 :root{--s-need:#c9495f;--s-decided:#3f9a79;--s-doing:#4f7dc6;--s-etc:#8a6bbd;--s-vague:#d2722f;--s-tbd:#efcb2f;--b-need:#f9dfe4;--b-decided:#dcefe7;--b-doing:#d9e8f8;--b-etc:#e8dcf8;--b-vague:#fbdcc3;--b-tbd:#fcea94;--air:#C1442F}
 :root[data-theme="dark"]{--s-need:#df7688;--s-decided:#5fb997;--s-doing:#7ea4e2;--s-etc:#ab8fd9;--s-vague:#e08c50;--s-tbd:#ecd052;--b-need:#4a2831;--b-decided:#203c32;--b-doing:#253653;--b-etc:#382d4e;--b-vague:#50311b;--b-tbd:#5a4e12;--air:#CB5440}
@@ -1304,7 +1311,7 @@ const NC = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0101-6', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0101-7', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -2057,7 +2064,7 @@ const PN = ['', '빨강', '청록', '남보라', '자주', '주황', '황토', '
 const MMB = (c, a) => `<button class="rb ${c}" data-act="tpo" data-v="m" aria-label="${a}" aria-expanded="false" data-st=""><span class="mm">${I('chev', 'mu')}</span></button>`, nrH = k => k === 'p' ? 'Aa' : k === 't' ? 'T' : 'H' + k;
 function renderBar() {
   if (!nrk) tpk = '';
-  const n = nt(); $('bar').innerHTML = `<div class="b1">${lay() !== 'one' ? `<button class="ib sdb" data-act="sideT" aria-label="목록 접기, 펴기" ${tip('목록 접기, 펴기  ⌥L')}>${I('sideL')}</button>${TOUCH ? '' : `<button class="ib rcb" data-act="rcT" aria-label="최근 노트" aria-expanded="false">${I('list')}</button>`}` : ''}${lay() === 'one' ? `<button class="ib" data-act="back" aria-label="목록으로">${I('back')}</button>` : ''}<span class="hd" data-act="ttE"><b>${esc(nameOf(n))}</b><small></small></span><button class="ib" data-act="undo" aria-label="되돌리기" ${tip('되돌리기  ⌘Z')}>${I('undo')}</button>${p2('mon') || p2('drv') ? `<button class="ib hub${mTodo() ? ' dot' : ''}" data-act="aiHub" aria-label="옆에 열기: ${hubNm()}" ${tip(hubNm() + '를 옆에 열기')}>${I('side')}<span>옆에 열기</span></button>` : ''}${netBtn()}${lay() !== 'one' ? `<button class="ib winb" data-act="wins" aria-label="창 배열" ${tip('여러 노트 함께 띄우기  ⌥W')}>${I('wins')}</button>` : ''}${lay() === 'three' ? `<button class="ib" data-act="olT" aria-label="목차 열 접기, 펴기" ${tip('목차 열 접기, 펴기  ⌥O')}>${I('sideR')}</button>` : ''}<button class="ib glass" data-act="noteMenu" aria-label="이 노트의 할 일" ${tip('메뉴  ⌥;')}>${I('dots')}</button></div>
+  const n = nt(); $('bar').innerHTML = `<div class="b1">${lay() !== 'one' ? `<button class="ib sdb" data-act="sideT" aria-label="목록 접기, 펴기" ${tip('목록 접기, 펴기  ⌥L')}>${I('sideL')}</button>${TOUCH ? '' : `<button class="ib rcb" data-act="rcT" aria-label="최근 노트" aria-expanded="false">${I('list')}</button>`}` : ''}${lay() === 'one' ? `<button class="ib" data-act="back" aria-label="목록으로">${I(S.edit ? 'back' : 'sideL')}</button>` : ''}<span class="hd" data-act="ttE"><b>${esc(nameOf(n))}</b><small></small></span><button class="ib" data-act="undo" aria-label="되돌리기" ${tip('되돌리기  ⌘Z')}>${I('undo')}</button>${p2('mon') || p2('drv') ? `<button class="ib hub${mTodo() ? ' dot' : ''}" data-act="aiHub" aria-label="옆에 열기: ${hubNm()}" ${tip(hubNm() + '를 옆에 열기')}>${I('side')}<span>옆에 열기</span></button>` : ''}${netBtn()}${lay() !== 'one' ? `<button class="ib winb" data-act="wins" aria-label="창 배열" ${tip('여러 노트 함께 띄우기  ⌥W')}>${I('wins')}</button>` : ''}${lay() === 'three' ? `<button class="ib" data-act="olT" aria-label="목차 열 접기, 펴기" ${tip('목차 열 접기, 펴기  ⌥O')}>${I('sideR')}</button>` : ''}<button class="ib glass" data-act="noteMenu" aria-label="이 노트의 할 일" ${tip('메뉴  ⌥;')}>${I('dots')}</button></div>
   <div class="fmt" id="fmt" role="toolbar" aria-label="글 도구"><div class="ft"><div class="fr c9">${LEX.map((g, i) => `<button class="pc" data-op="c${g.c}" style="--c:${C(g.c)}" aria-pressed="false" aria-label="${PN[g.c]} ${esc(g.n)}" ${tip(`${esc(g.n)}  ⌥${i + 1}`)}><i></i></button>`).join('')}</div></div>
   <div class="fr f2"><button class="rb stb" id="styb" data-act="sty" aria-label="문단 서식" ${tip('제목, 본문 고르기  ⌥⌘1')}><span>Aa</span>${I('chev', 's')}</button><button class="rb ffb wo" id="ffb" data-act="tpo" data-v="f" aria-label="글꼴" aria-expanded="false" ${tip('글꼴')}><span></span>${I('chev', 's')}</button><button class="rb tcb" data-act="tpo" data-v="c" aria-label="글자색" aria-expanded="false"><i></i></button><button class="rb hlb" data-act="tpo" data-v="k" aria-label="형광펜" aria-expanded="false" ${tip('형광펜  ⇧⌥H')}>${I('hlp')}<i></i></button><button class="rb ttf" data-act="tpo" data-v="q" aria-label="셀 채우기" aria-expanded="false" ${tip('셀 채우기')}>${I('fill')}<i></i></button><button class="rb" data-op="bul" aria-label="글머리" ${tip('글머리  ⌥B')}>${I('bul')}</button><button class="rb wo" data-op="in" aria-label="들여쓰기" ${tip('들여쓰기  Tab')}>${I('ind')}</button><button class="rb wo" data-op="out" aria-label="내어쓰기" ${tip('내어쓰기  ⇧Tab')}>${I('outd')}</button><button class="rb wo" id="alb" data-act="alT" aria-label="정렬: 왼쪽, 가운데, 오른쪽" ${tip('정렬 바꾸기  ⌘⇧L  ⌘⇧E  ⌘⇧R')}>${I('alL')}</button><i class="dv"></i><button class="rb szb" data-act="szT" aria-label="글자 크기. 누른 채 위아래로 끌면 커지고 작아져요. 옆으로 먼저 밀면 줄 전체" ${tip('글자 크기. 누른 채 위아래로, 옆으로 먼저 밀면 줄 전체  ⌘⇧&gt;  ⌘⇧&lt;')}><b>17</b>${I('ud', 's')}</button><button class="rb" data-op="bd" aria-label="굵게" ${tip('굵게  ⌘B')} style="font-weight:800">B</button><button class="rb tl wo" data-op="it" aria-label="기울임" ${tip('기울임  ⌘I')}><i class="gi">I</i></button><button class="rb tl wo" data-op="un" aria-label="밑줄" ${tip('밑줄  ⌘U')}><i class="gu">U</i></button><button class="rb tl wo" data-op="st" aria-label="취소선" ${tip('취소선  ⌘⇧X')}><i class="gs">S</i></button><button class="rb wo" data-op="og" aria-label="원어 모양" ${tip('원어 모양  ⌥G')}><b class="nh og">αא</b></button><button class="rb lkk wo" data-act="lkIn" aria-label="링크" ${tip('링크  ⌘K')}>${I('lnk')}</button><i class="dv"></i><button class="rb wo" data-op="nx" aria-label="이어 쓰기" ${tip('이어 쓰기 &gt;&gt;  ⌥.')}>${I('cont')}</button><button class="rb wo" data-act="plus" aria-label="넣기: 구절, 상자, 이미지, 가로줄" ${tip('넣기  /')}>${I('plus')}</button>${MMB('mob', '도구 모두 보기')}</div><div class="strip" id="strip"></div><div class="tpop" id="tpop" hidden></div><button class="fpk" data-act="tbPull" aria-label="글 도구 꺼내기, 넣기"><span>${LEX.map(g => `<i style="--c:${C(g.c)}"></i>`).join('')}</span></button></div><button class="smr" id="smr" data-act="ttE" aria-label="제목 고치기"></button>`; smDraw();
 }
@@ -2187,7 +2194,11 @@ const stamp = () => { const d = new Date(); nt().up = `${TODAY}T${String(d.getHo
 let afT; function after() { stamp(); save(); sync(); if (S.edit) keepCaret(); dkSoon(); clearTimeout(afT); afT = setTimeout(() => { bibFollow(); hint(); renderJb(); renderOl(); glow(); }, 260); }
 
 /* ---------- 쓰는 상태 ---------- */
-function setEd(on) { const was = S.edit, y0 = ed.getBoundingClientRect().top, up0 = on && !S.edit && main.scrollTop < 6; if (!on) { capKeyboard = false; app.classList.remove('cap-ready'); } S.edit = on; ed.setAttribute('contenteditable', on ? 'true' : 'false'); app.classList.toggle('writing', on); app.dataset.tb = S.tb; app.classList.remove('tb-show', 'tb-push'); clearTimeout(tbs.t); tbs.key = ''; if (S.wm && lay() === 'one') dkSoon(); if (on) { const h = $('fmt').offsetHeight; if (h) main.style.setProperty('--fh', h + 'px'); } const y1 = ed.getBoundingClientRect().top; if (y1 !== y0) { if (up0) [$('doc'), $('paper').parentNode].forEach(e => an(e, [{transform:`translateY(${y0 - y1}px)`}, {transform:'none'}], 420)); else main.scrollTop += y1 - y0; } if (on) sync(); else nearX(); edHook(was); }   // 도구 줄 높이만큼 위를 비우되, 보던 글은 제자리에
+function setEd(on) { const was = S.edit, y0 = ed.getBoundingClientRect().top, up0 = on && !S.edit && main.scrollTop < 6; if (!on) { capKeyboard = false; app.classList.remove('cap-ready'); } S.edit = on;
+  // 한 칸 화면에서는 목록이 노트를 대신한다. 편집을 끝낼 때 도구 줄 전체를 다시 만들지 않는다.
+  const back = $('bar').querySelector('[data-act="back"]');
+  if (back && was !== on) back.innerHTML = I(on ? 'back' : 'sideL');
+  ed.setAttribute('contenteditable', on ? 'true' : 'false'); app.classList.toggle('writing', on); app.dataset.tb = S.tb; app.classList.remove('tb-show', 'tb-push'); clearTimeout(tbs.t); tbs.key = ''; if (S.wm && lay() === 'one') dkSoon(); if (on) { const h = $('fmt').offsetHeight; if (h) main.style.setProperty('--fh', h + 'px'); } const y1 = ed.getBoundingClientRect().top; if (y1 !== y0) { if (up0) [$('doc'), $('paper').parentNode].forEach(e => an(e, [{transform:`translateY(${y0 - y1}px)`}, {transform:'none'}], 420)); else main.scrollTop += y1 - y0; } if (on) sync(); else nearX(); edHook(was); }   // 도구 줄 높이만큼 위를 비우되, 보던 글은 제자리에
 function startEdit(x, y, p) {
   if (S.view) return; { const k = S.v === 0 && nt().ap && !nt().ap.gone ? apMine(nt()) : -1; if (k > 0) { goVer(k, 1); toast('‘고친 글’에서 고쳐요'); } } const was = S.edit; setEd(true); let r = null;
   if (!p && x !== undefined) { try { if (document.caretPositionFromPoint) { const q = document.caretPositionFromPoint(x, y); if (q) { r = document.createRange(); r.setStart(q.offsetNode, q.offset); } } else if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y); } catch (_) {} if (r && ed.contains(r.startContainer)) p = pos(r.startContainer, r.startOffset); }
@@ -2537,7 +2548,7 @@ document.addEventListener('click', e => { if (dnAt && e.detail && Date.now()-dnA
     if (L()[i].b === 5 && e.clientX < ck.getBoundingClientRect().left + parseFloat(getComputedStyle(ck).paddingLeft)) return numMenu(i, e);
     push(); vr().ls = L()[i].b === 5 ? opDone(L(), i) : opTodo(L(), i); patch(); after(); renderJb(); return; }
   if (e.target.closest('#paper') && !e.target.closest('a')) {
-    if (S.edit) { if (!e.target.closest('#ed')) startEdit(); return; } const s = window.getSelection(); if (s && !s.isCollapsed && ed.contains(s.anchorNode)) return; const le = e.target.closest('.l');
+    if (S.edit) { if (e.target === $('paper')) endEdit(); else if (!e.target.closest('#ed')) startEdit(); return; } const s = window.getSelection(); if (s && !s.isCollapsed && ed.contains(s.anchorNode)) return; const le = e.target.closest('.l');
     if (le) { const l = L()[[...ed.children].indexOf(le)], w = dicIn(l.t).find(x => x.n.id !== S.id && inR(le, e.clientX, e.clientY, x.s, x.e)), r = linksIn(l.t).find(x => inR(le, e.clientX, e.clientY, x.s, x.e)); if (r && bibW()) { bibSet(bibW(), r); return; } if (r && !r.v) { r.v = 1; r.z = hasCh(r.b, r.c) ? BT[r.b][r.c].length : 1; } if (w) { sheet({k:'word', id:w.n.id}); return; } if (r) { sheet({k:'ref', r}); return; } }
     startEdit(e.clientX, e.clientY);
   }
@@ -6621,8 +6632,10 @@ function bkSide() {
 function bkAt(x, y, T) {
   if (S.view || T && T.closest && T.closest('.dwb,[data-hold],.dwp,.phfab')) return null; if (nrk && T && T.closest && T.closest('#near')) return x - $('near').getBoundingClientRect().left < BKE ? bkTool : null; const X = x - app.getBoundingClientRect().left, b0 = document.querySelector('.bigp'); if (b0) return X < BKE ? () => bkBig(b0) : null; if ($('menuWrap').firstChild) return X < BKE ? bkMenu : null; const inn = r => { const b = r && r.querySelector(IN); return b && (b.offsetParent !== null || !b.getClientRects().length) ? b : null; };
   if (S.sheet) { const s = $('layer').querySelector('.sheet'), b = inn(s); if (X >= BKE && x - s.getBoundingClientRect().left >= BKE) return null; return b ? () => bkInner(b) : () => bkSheet('x'); }
-  if (T && T.closest) { const w = T.closest('.win,.rail'), b = inn(w); if (b && x - w.getBoundingClientRect().left < BKE) return () => bkInner(b); } if (X < 0 || X >= BKE) return null;
-  if (lay() === 'one' ? S.scr === 'note' : !S.side) {
+  if (T && T.closest) { const w = T.closest('.win,.rail'), b = inn(w); if (b && x - w.getBoundingClientRect().left < BKE) return () => bkInner(b); }
+  const hidden = lay() === 'one' ? S.scr === 'note' : !S.side;
+  if (X < 0 || X >= BKE && !(hidden && lrBelow(T, y))) return null;
+  if (hidden) {
     if (T?.closest?.('input,textarea,select,[contenteditable="true"],.cwg,.lrg') || window.getSelection()?.isCollapsed === false || app.classList.contains('peekL')) return null;
     return lay() === 'one' ? bkNote : bkSide;
   }
@@ -6945,14 +6958,14 @@ window.addEventListener('pointerup', e => {
   vw.addEventListener('touchstart', e => { if (e.touches.length === 2) { e.preventDefault(); p = {d:D(e) || 1, f:V.fs, y:Y((e.touches[0].clientY + e.touches[1].clientY) / 2)}; } }, {passive:false}); vw.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); if (p && e.touches.length === 2) { set(p.f * D(e) / p.d, p.y); p.m = 1; } }, {passive:false}); vw.addEventListener('touchend', e => { if (e.touches.length < 2 && p) { if (p.m) e.preventDefault(); p = null; } });
   vw.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); set(V.fs * Math.exp(-e.deltaY * .01), Y(e.clientY)); }, {passive:false}); let g0 = 0; ['gesturestart', 'gesturechange', 'gestureend'].forEach(k => document.addEventListener(k, e => { if (!S.view) { ezGest(k, e); return; } e.preventDefault(); if (p) return; if (k === 'gesturestart') g0 = V.fs; else if (k === 'gesturechange' && g0) set(g0 * e.scale, Y(e.clientY)); else g0 = 0; }, {passive:false}));
 }
-// 편집 모드 벌리기: 뷰 모드와 같은 손짓(두 손가락 · 트랙패드 · ctrl+휠). 글은 그대로이고 이 기기의 보기 배율(--ez)만 바뀐다. 떠 있는 배율을 누르면 100%
+// 편집 모드 벌리기: 뷰 모드와 같은 손짓(두 손가락 · 트랙패드 · ctrl+휠). 글은 그대로이고 이 기기의 보기 배율(--edit-zoom)만 바뀐다. 떠 있는 배율을 누르면 100%
 const EZM = [.5, 3], EZQ = {z:1, p:null, g:0, raf:0, t:0};
 function ezAnchor(y) { let e = null; for (const c of ed.children) { const r = c.getBoundingClientRect(); if (!r.height) continue; if (r.top <= y) e = c; else break; } e = e || ed.firstElementChild; if (!e) return null; const r = e.getBoundingClientRect(); return {e, y, f:(y - r.top) / (r.height || 1)}; }
 function ezSay(z, done) { let b = $('ezl'); if (!b) { b = document.createElement('button'); b.id = 'ezl'; b.className = 'ezl'; b.type = 'button'; b.setAttribute('aria-label', '보기 배율, 누르면 100%'); b.addEventListener('mousedown', e => e.preventDefault()); b.addEventListener('click', e => { e.stopPropagation(); ezSet(1); ezSay(1, 1); }); pane.appendChild(b); } b.textContent = Math.round(z * 100) + '%'; b.classList.add('on'); clearTimeout(EZQ.t); EZQ.t = setTimeout(() => b.classList.remove('on'), done ? 700 : 2400); }
-function ezSet(z, y) { z = Math.max(EZM[0], Math.min(EZM[1], z)); if (Math.abs(z - EZQ.z) < .002) return false; const a = y === undefined ? null : ezAnchor(y); EZQ.z = z; if (z === 1) ed.style.removeProperty('--ez'); else ed.style.setProperty('--ez', z.toFixed(3)); if (a) { const r = a.e.getBoundingClientRect(); main.scrollTop += r.top + a.f * (r.height || 1) - a.y; } store.set('.ez', Math.round(z * 1000) / 1000); return true; }
+function ezSet(z, y) { z = Math.max(EZM[0], Math.min(EZM[1], z)); if (Math.abs(z - EZQ.z) < .002) return false; const a = y === undefined ? null : ezAnchor(y); EZQ.z = z; if (z === 1) ed.style.removeProperty('--edit-zoom'); else ed.style.setProperty('--edit-zoom', z.toFixed(3)); if (a) { const r = a.e.getBoundingClientRect(); main.scrollTop += r.top + a.f * (r.height || 1) - a.y; } store.set('.ez', Math.round(z * 1000) / 1000); return true; }
 const ezGo = (z, y) => { cancelAnimationFrame(EZQ.raf); EZQ.raf = requestAnimationFrame(() => { if (!S.view && ezSet(z, y)) ezSay(EZQ.z); }); };
 function ezGest(k, e) { if (e.cancelable) e.preventDefault(); if (EZQ.p || !main.contains(e.target)) return; if (k === 'gesturestart') EZQ.g = EZQ.z; else if (k === 'gesturechange' && EZQ.g) ezGo(EZQ.g * e.scale, e.clientY); else EZQ.g = 0; }
-{ const v = +store.get('.ez'); if (v >= EZM[0] && v <= EZM[1] && v !== 1) { EZQ.z = v; ed.style.setProperty('--ez', v.toFixed(3)); } }
+{ const v = +store.get('.ez'); if (v >= EZM[0] && v <= EZM[1] && v !== 1) { EZQ.z = v; ed.style.setProperty('--edit-zoom', v.toFixed(3)); } }
 { const D = e => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY) || 1;
   main.addEventListener('touchstart', e => { if (S.view || e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); EZQ.p = {d:D(e), z:EZQ.z}; }, {passive:false});
   main.addEventListener('touchmove', e => { if (!EZQ.p || e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); ezGo(EZQ.p.z * D(e) / EZQ.p.d, (e.touches[0].clientY + e.touches[1].clientY) / 2); EZQ.p.m = 1; }, {passive:false});
@@ -7028,8 +7041,26 @@ XK.push('lg'); XR.push(() => { delete S.vlg; S.lg = 0; }); if (S.lg === undefine
 const lhN = () => Math.round(lhP(nt()) * 100) + '%', lhSc = () => nt().lg || nt().hg ? 'n' : 'a'; let lhW = null;   // lhW: 펼친 동안 고른 쪽과, 펼칠 때의 값
 const lhGo = () => { lhW = {id:S.id, k:lhSc(), a:S.lg, h:S.hg, t:S.sets.map(x => [x.id, x.lg])}; }, lhAll = v => { S.lg = v; S.sets.forEach(x => { delete x.lg; }); }, lhBk = q => { S.lg = q.a; q.t.forEach(([id, v]) => { const x = S.sets.find(x => x.id === id); if (x && v) x.lg = v; }); }, lhS0 = () => { if (!lhW || lhW.id !== S.id) lhGo(); return lhW; };
 const lhRow = () => { const q = lhS0(); return `<div class="lhr"><i>${I('lnh')}</i><div class="stp"><button data-act="lhS" data-v="-1" aria-label="줄 간격 좁게" ${tip('줄 간격 좁게')}>−</button><b>${lhN()}</b><button data-act="lhS" data-v="1" aria-label="줄 간격 넓게" ${tip('줄 간격 넓게')}>+</button></div><button class="lh0" data-act="lhX" aria-label="처음 줄 간격으로" ${tip('처음 줄 간격으로')}${lhOwn(q.k) ? '' : ' disabled'}>${I('undo', 's')}</button></div>`; }, lhOwn = k => !!(k === 'n' ? nt().lg : setOf(nt()).lg || S.lg);
-// 쓰는 줄이나 화면 맨 위의 줄은 그 자리에 두고 나머지가 벌어진다
-function lhPut(f) { const M = main.getBoundingClientRect(), e = S.edit ? ed.children[sel().a[0]] : [...ed.children].find(x => x.offsetHeight && x.getBoundingClientRect().bottom > M.top + 80), y = e ? e.getBoundingClientRect().top : 0; f(); deco(); if (e) main.scrollTop += e.getBoundingClientRect().top - y; styRe(); lhShow(); }
+// 맨 위에 걸친 행을 고정한다. 긴 문단은 화면에 보이는 첫 줄의 글자 위치를 따라간다.
+function gapAnchor(sc, root) {
+  const top = sc.getBoundingClientRect().top;
+  for (const e of root.children) {
+    if (!e.offsetHeight || e.getBoundingClientRect().bottom <= top) continue;
+    let row = e;
+    if (root === ed && !e.querySelector('img,table')) {
+      const r = document.createRange(); r.selectNodeContents(e);
+      const i = [...r.getClientRects()].findIndex(x => x.height && x.bottom > top);
+      if (i >= 0) row = {getBoundingClientRect:() => r.getClientRects()[i] || e.getBoundingClientRect()};
+    } else if (e.firstElementChild?.classList.contains('rw')) {
+      row = [...e.children].find(x => x.getBoundingClientRect().bottom > top);
+      if (!row) continue;
+    }
+    const y = row.getBoundingClientRect().top;
+    return () => { const dy = row.getBoundingClientRect().top - y; sc.scrollTop += dy; };
+  }
+  return () => {};
+}
+function lhPut(f) { const restore = gapAnchor(main, ed); f(); styRe(); restore(); lhShow(); }
 function lhShow() { document.querySelectorAll('.lhr').forEach(r => { r.querySelector('b').textContent = lhN(); r.querySelector('.lh0').disabled = !lhOwn(lhS0().k); }); lhUp(menu.up); }
 // 줄 간격 창을 닫으면 돌아가는 메뉴에도 지금 값
 function lhUp(u) { for (; u; u = u.up) (u.l || []).concat(...(u.g || []).map(g => g[1] || [])).forEach(x => { if (Array.isArray(x) && x[0] === 'lnh') x[1] = (x[1].startsWith('편집') ? '편집 모드 ' : '') + `줄 간격 ${lhN()}`; }); }
@@ -7135,6 +7166,12 @@ Object.assign(ACT, {
   nbOpen(e) { const id = e.dataset.nb, r = e.getBoundingClientRect(); nbY = LR.ty = $('lbody').scrollTop; LR.keep = 1; S.nb = id; drawList(); $('lbody').scrollTop = 0; if (LR.on && !LR.full) lrIn(r.top + r.height / 2); else lIn(1); save(); },
   nbBack() { lrBack(); }
 });
+// 본문 마지막 줄 아래의 바탕만. 빈 줄과 글 옆 여백, 아래쪽 단추는 제외한다.
+function lrBelow(t, y) {
+  if (S.view || S.sheet || !t?.matches?.('#main,#main > .wrap,#main .pg,#paper,#ed,#tail:empty,#under:empty')) return false;
+  const box = ed.getBoundingClientRect();
+  return box.height > 0 && y > box.bottom + 4;
+}
 /* 세로선 잡기: 엄지는 처음에 위아래로 흔들린다. 분명히 위아래일 때만 굴리기로 보고, 손잡이(knob)와 그 둘레를 잡은 것은 언제나 끌기다(HB 12/31) */
 const lrLast = () => { const l = S.lr.nb; return l && (l === '-' ? loose().length : nbX(l.replace('=', '')) && !isArc(nbX(l.replace('=', '')))) ? l : (nbTree().find(([b]) => !b.f) || nbTree()[0] || [{}])[0].id; };
 const lrNear = (x, G, r) => { const s = G.s.filter((v, i, a) => a.indexOf(v) === i), o = s.map(v => [Math.abs(v - x), v]).sort((a, b) => a[0] - b[0])[0]; const m = lrP() ? 44 : 26; return o[0] < Math.min(o[1] === G.W ? m : r, m) ? o[1] : null; };
@@ -7159,8 +7196,13 @@ const lrUnder = x => { const G = lrGe(), X = x - side.getBoundingClientRect().le
   /* 손가락(HB 27-0101 "이름 없는 아래 하단 여백을 쓸면 손잡이를 잡고 하는 것과 같이"): 폴더 두 열 · 노트 목록 · 폴더 목록 전체의 마지막 줄 아래 빈 곳을 옆으로 쓸면 세로선을 잡은 것과 같다.
      위아래는 그대로 굴린다(그 칸들은 pan-y). 폰의 폴더 목록 전체는 위의 sw 가 목록 어디서나 받는다 */
   let bl = null; const lrEmpty = e => { const c = e.target.closest && e.target.closest('#side .lrw .lrA,#side .lrw .lrB,#side .lrw #lbody'); if (!c || e.target.closest('button,a,input,textarea,[data-act],[contenteditable]')) return false; const k = c.id === 'lbody' ? [...c.children] : [c.querySelector('.lrl')], y = Math.max(c.getBoundingClientRect().top, ...k.filter(x => x && x.offsetHeight).map(x => x.getBoundingClientRect().bottom)); return e.clientY > y + 4; };
-  D.addEventListener('pointerdown', e => { bl = e.pointerType === 'touch' && e.isPrimary && LR.on > 0 && !LR.dr && !BKC.on && !(lrP() && LR.full) && lrEmpty(e) ? {id:e.pointerId, x:e.clientX, y:e.clientY} : null; });
-  D.addEventListener('pointermove', e => { if (!bl || bl.id !== e.pointerId) return; const dx = e.clientX - bl.x, dy = Math.abs(e.clientY - bl.y); if (nd || rd || LR.dr || dy > 10 && dy > Math.abs(dx)) { bl = null; return; } if (Math.abs(dx) < 10 || Math.abs(dx) < 1.4 * dy) return; const q = bl; bl = null; if (LR.full && dx > 0) return; gEnd(); swOff(); lrTip(); if (S.edit) endEdit(); if (LR.full && !lrPull()) return; const g = lrE('lrg'); try { g.setPointerCapture(q.id); } catch (_) {} if (!LR.full) { LR.g = LR.x; LR.v = 0; } LR.dr = {id:q.id, m:1, x0:q.x, y0:q.y, o:q.x - (LR.full ? lrGe().W : LR.x), s:[[e.clientX, Date.now()]]}; lrE('lrw').classList.add('gr'); lrMv(e.clientX); });
+  D.addEventListener('pointerdown', e => {
+    bl = null;
+    if (e.pointerType !== 'touch' || !e.isPrimary || LR.on <= 0 || LR.dr || BKC.on || lrP() && LR.full) return;
+    const body = !lrP() && S.side && e.clientX - app.getBoundingClientRect().left >= BKE && lrBelow(e.target, e.clientY);
+    if (body || lrEmpty(e)) bl = {id:e.pointerId, x:e.clientX, y:e.clientY, body, at:Date.now()};
+  });
+  D.addEventListener('pointermove', e => { if (!bl || bl.id !== e.pointerId) return; const dx = e.clientX - bl.x, dy = Math.abs(e.clientY - bl.y); if (nd || rd || LR.dr || dy > 10 && dy > Math.abs(dx)) { bl = null; return; } if (Math.abs(dx) < 10 || Math.abs(dx) < 1.4 * dy) return; const q = bl; bl = null; if (LR.full && dx > 0) return; gEnd(); swOff(); lrTip(); if (S.edit) endEdit(); if (LR.full && !lrPull()) return; const g = lrE('lrg'); try { g.setPointerCapture(q.id); } catch (_) {} if (!LR.full) { LR.g = LR.x; LR.v = 0; } LR.dr = {id:q.id, m:1, x0:q.x, y0:q.y, o:q.x - (LR.full ? lrGe().W : LR.x), s:q.body ? [[q.x, q.at]] : [[e.clientX, Date.now()]]}; lrE('lrw').classList.add('gr'); lrMv(e.clientX); });
   D.addEventListener('pointercancel', e => { if (bl && bl.id === e.pointerId) bl = null; });
   side.addEventListener('wheel', e => { if (e.target.closest('.lrg') && !LR.dr) lrUnder(e.clientX).scrollTop += e.deltaY; }, {passive:true});
   D.addEventListener('pointercancel', e => { if (LR.dr && LR.dr.id === e.pointerId) lrUp(1); }); side.addEventListener('keydown', e => { if (!e.target.classList || !e.target.classList.contains('lrg') || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); lrStep(e.key === 'ArrowRight' ? 1 : -1); }); }
@@ -7965,30 +8007,40 @@ const hgSet = (v, k) => { if (v === 100) v = 0; if (k === 'n') { if (v || !S.hg)
 const gpw = document.createElement('div'), GWK = {
   l:{n:'줄', full:'줄 간격', a:LHM[0] * 100, z:LHM[1] * 100, get:() => Math.round(lhP(nt()) * 100), set:v => lhSet(v / 100, lhS0().k), own:() => lhOwn(lhS0().k), x:() => ACT.lhX(), pos:v => (v - 110) / 150, val:p => Math.round((110 + p * 150) / 5) * 5},
   h:{n:'제목', full:'제목 사이 간격', a:HGM[0], z:HGM[1], get:() => hgP(nt()), set:v => hgSet(v, lhS0().k), own:() => hgP(nt()) !== 100, x:() => lhPut(() => hgSet(100, lhS0().k)), pos:v => v < 100 ? (v - 10) / 180 : .5 + (v - 100) / 1000, val:p => { const v = Math.round((p < .5 ? 10 + p * 180 : 100 + (p - .5) * 1000) / 10) * 10; return Math.abs(v - 100) <= 20 ? 100 : v; }}};
-// 강단은 이 노트의 줄 간격만 조절한다. 잠긴 편집 화면 밖으로 단추를 옮긴다.
-const gpEditLine = GWK.l;
+// 강단 간격은 이 노트에서 편집 간격과 따로 기억한다. 잠긴 편집 화면 밖으로 단추를 옮긴다.
+const gpEditLine = GWK.l, gpEditHead = GWK.h;
+function gpViewStyle() {
+  vw.style.setProperty('--yph', viewGap(nt()));
+  // 강단의 --hg는 내어쓰기 길이로 이미 쓰인다.
+  vw.style.setProperty('--vhgap', GWK.h.get() / 100);
+}
 function gpView(on) {
-  gpD = null; gpOpen(false);
+  gpD = null; gpDragged = false; gpOpen(false);
   GWK.l = on ? {...gpEditLine, get:() => Math.round(viewGap(nt()) * 100),
     own:() => !!lhV(nt().vlg ?? nt().lg), set:v => { nt().vlg = v / 100; },
     x:() => gpViewPut(() => { nt().vlg = 0; })} : gpEditLine;
+  GWK.h = on ? {...gpEditHead, get:() => hgV(nt().vhg) || hgP(nt()),
+    own:() => GWK.h.get() !== 100, set:v => { nt().vhg = v; },
+    x:() => gpViewPut(() => { nt().vhg = 100; })} : gpEditHead;
+  vw.classList.remove('vbold');
+  gpw.querySelector('.gpbold').setAttribute('aria-pressed', 'false');
   (on ? vw : pane).append(gpw);
   if (!on) { gpPut(); return; }
   gpw.classList.add('on');
   gpw.style.left = 'auto';
   gpw.style.top = vw.querySelector('.vt').offsetHeight + 8 + 'px';
-  vw.style.setProperty('--yph', viewGap(nt()));
+  gpViewStyle();
 }
 function gpViewPut(f) {
-  const a = vAnchor();
-  f(); vw.style.setProperty('--yph', viewGap(nt()));
-  V.ph = []; if (V.pm) vpLayout(); vTo(a); vScroll(); gpShow(); save();
+  const restore = gapAnchor($('vs'), $('vc'));
+  f(); gpViewStyle();
+  V.ph = []; if (V.pm) vpLayout(); restore(); vScroll(); gpShow(); save();
 }
-let gpD = null, gpT = 0; gpw.id = 'gpw'; pane.append(gpw);
-gpw.innerHTML = `<button class="gpb glass" aria-label="간격 조절" aria-expanded="false">${I('gapv')}</button><div class="gpp" role="group" aria-label="간격 조절"><div class="gpr">${Object.entries(GWK).map(([k, o]) => `<div class="gpc"><b>${o.n}</b><div class="gps" data-k="${k}" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${o.full}" aria-valuemin="${o.a}" aria-valuemax="${o.z}"><i><u></u></i><s></s></div><em></em><button class="gpx" data-r="${k}">처음대로</button></div>`).join('')}</div><div class="gpk"></div></div>`;
+let gpD = null, gpT = 0, gpDragged = false; gpw.id = 'gpw'; pane.append(gpw);
+gpw.innerHTML = `<button class="gpb glass" aria-label="간격 조절" aria-expanded="false">${I('gapv')}</button><button class="gpbold glass" aria-label="모두 굵게 보기" aria-pressed="false">B</button><div class="gpp" role="group" aria-label="간격 조절"><div class="gpr">${Object.entries(GWK).map(([k, o]) => `<div class="gpc"><b>${o.n}</b><div class="gps" data-k="${k}" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${o.full}" aria-valuemin="${o.a}" aria-valuemax="${o.z}"><i><u></u></i><s></s></div><em></em><button class="gpx" data-r="${k}">처음대로</button></div>`).join('')}</div><div class="gpk"></div></div>`;
 function gpShow() { gpw.querySelectorAll('.gps').forEach(t => { const o = GWK[t.dataset.k], v = o.get(), c = t.parentNode; t.style.setProperty('--p', Math.max(0, Math.min(1, o.pos(v))).toFixed(3)); t.setAttribute('aria-valuenow', v); c.querySelector('em').textContent = v + '%'; c.querySelector('.gpx').disabled = !o.own(); }); }
 function gpOpen(on) { clearTimeout(gpT); if (on && !gpw.classList.contains('open')) { if (!S.view) lhGo(); gpw.querySelector('.gpk').innerHTML = S.view ? '' : segI('lhK', [['a', 'pgs', '모든 노트에'], ['n', 'pg1', '이 노트에만']], lhW.k); } gpw.classList.toggle('open', on); gpw.firstChild.setAttribute('aria-expanded', on); if (on) gpShow(); }
-function gpLive(k, v) { const o = GWK[k]; v = Math.max(o.a, Math.min(o.z, v)); if (v === o.get()) return; if (S.view) { if (k === 'l') gpViewPut(() => o.set(v)); } else lhPut(() => o.set(v)); }
+function gpLive(k, v) { const o = GWK[k]; v = Math.max(o.a, Math.min(o.z, v)); if (v === o.get()) return; if (S.view) { gpViewPut(() => o.set(v)); } else lhPut(() => o.set(v)); }
 { const f = lhShow; lhShow = () => { f(); if (gpw.classList.contains('open')) gpShow(); }; }
 // 위 막대의 점 셋 바로 아래. 쓰는 동안 도구 줄이 내려와 있으면 그 아래로
 // 자리는 offset 으로 잰다: 창이 열리며 커지는 동안(scale)의 화면 자리로 재면 어긋난 채 남는다
@@ -7999,13 +8051,40 @@ function gpPut() { if (S.view) return; const b = $('bar').querySelector('[data-a
 let gpI = 0; function gpIn(x) { const v = x > 0 ? Math.round(x) + 9 : 0; if (v === gpI) return; gpI = v; pane.style.setProperty('--gpi', v + 'px'); $('doc').querySelectorAll('textarea').forEach(growT); }
 { const f = renderBar; renderBar = (...a) => { f(...a); gpPut(); }; } if (window.ResizeObserver) { const r = new ResizeObserver(gpPut); r.observe($('bar')); r.observe(pane); }
 { const f = openNote; openNote = (...a) => { gpOpen(false); return f(...a); }; }
-const gpAt = e => { const r = gpD.t.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.bottom - 9 - e.clientY) / (r.height - 18))); gpLive(gpD.k, GWK[gpD.k].val(p)); }, gpEnd = e => { if (!gpD || e.pointerId !== gpD.id) return; const k = gpD.k; gpD = null; usAdd('page', k === 'l' ? 'lhS' : 'hgS', USA[k === 'l' ? 'lhS' : 'hgS']); if (e.pointerType === 'mouse' && !gpw.matches(':hover')) gpOpen(false); };
-gpw.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !e.buttons) gpOpen(true); }); gpw.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !gpD) { clearTimeout(gpT); gpT = setTimeout(() => gpOpen(false), 260); } });
+const gpAt = e => {
+  if (gpD.direct) {
+    const dy = gpD.y - e.clientY;
+    if (!gpDragged && Math.abs(dy) < 6) return;
+    gpDragged = true;
+    gpLive('l', gpD.start + Math.round(dy / 8) * 5);
+    return;
+  }
+  const r = gpD.t.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.bottom - 9 - e.clientY) / (r.height - 18))); gpLive(gpD.k, GWK[gpD.k].val(p)); }, gpEnd = e => { if (!gpD || e.pointerId !== gpD.id) return; const k = gpD.k, tap = gpD.direct && !gpDragged; gpD = null; if (tap) return; usAdd('page', k === 'l' ? 'lhS' : 'hgS', USA[k === 'l' ? 'lhS' : 'hgS']); if (e.pointerType === 'mouse' && !gpw.matches(':hover')) gpOpen(false); };
+gpw.firstChild.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !e.buttons) gpOpen(true); }); gpw.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !gpD) { clearTimeout(gpT); gpT = setTimeout(() => gpOpen(false), 260); } });
 document.addEventListener('pointerdown', e => { if (!gpw.contains(e.target)) gpOpen(false); }, {passive:true, capture:true});
 // 쓰던 자리와 고른 글이 풀리지 않게 누르는 순간의 초점은 옮기지 않는다
-gpw.addEventListener('mousedown', e => e.preventDefault()); gpw.addEventListener('pointerdown', e => { const t = e.target.closest('.gps'); if (!t || e.button > 0) return; e.preventDefault(); gpD = {t, k:t.dataset.k, id:e.pointerId}; try { t.setPointerCapture(e.pointerId); } catch (_) {} gpAt(e); });
+gpw.addEventListener('mousedown', e => e.preventDefault()); gpw.addEventListener('pointerdown', e => {
+  if (gpD || e.button > 0) return;
+  gpDragged = false;
+  const direct = e.pointerType === 'touch' && e.target.closest('.gpb'), t = direct || e.target.closest('.gps');
+  if (!t) return;
+  if (direct && !S.view && !gpw.classList.contains('open')) lhGo();
+  e.preventDefault();
+  gpD = {t, k:direct ? 'l' : t.dataset.k, id:e.pointerId, direct, y:e.clientY, start:GWK.l.get()};
+  try { t.setPointerCapture(e.pointerId); } catch (_) {}
+  if (!direct) gpAt(e);
+});
 gpw.addEventListener('pointermove', e => { if (gpD && e.pointerId === gpD.id) gpAt(e); }); gpw.addEventListener('pointerup', gpEnd); gpw.addEventListener('pointercancel', gpEnd);
-gpw.addEventListener('click', e => { const x = e.target.closest('.gpx'), b = e.target.closest('.gpb'); if (x) { GWK[x.dataset.r].x(); gpShow(); } else if (b) gpOpen(e.pointerType === 'mouse' || !gpw.classList.contains('open')); });
+gpw.addEventListener('click', e => {
+  if (e.target.closest('.gpbold')) {
+    gpOpen(false);
+    const on = vw.classList.toggle('vbold');
+    gpw.querySelector('.gpbold').setAttribute('aria-pressed', on);
+    V.ph = []; vAgain();
+    return;
+  }
+  if (gpDragged && e.detail) { gpDragged = false; return; }
+  const x = e.target.closest('.gpx'), b = e.target.closest('.gpb'); if (x) { GWK[x.dataset.r].x(); gpShow(); } else if (b) gpOpen(e.pointerType === 'mouse' || !gpw.classList.contains('open')); });
 gpw.addEventListener('keydown', e => { if (e.key === 'Escape' && gpw.classList.contains('open')) { e.stopPropagation(); gpOpen(false); gpw.firstChild.focus(); return; } const t = e.target.closest('.gps'), d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1}[e.key]; if (!t || !d) return; e.preventDefault(); e.stopPropagation(); const o = GWK[t.dataset.k]; gpLive(t.dataset.k, o.get() + d * (t.dataset.k === 'l' ? 5 : o.get() + d < 100 ? 10 : 20)); });
 Object.assign(USA, {hgS:'제목 사이 간격'});
 /* ---------- 이미지와 글의 관계 ---------- (HB 27-0101 "텍스트 앞, 뒤, 줄차지, 텍스트 옆 등 옵션 … 구글 독스에 있는 버전대로 벤치마킹해서")

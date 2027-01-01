@@ -1,4 +1,4 @@
-// node tests/e2e/note_zoom.js (jsdom). 편집 모드 벌리기: 배율 --ez, 떠 있는 배율, 누르면 100%, 뷰 모드에서는 안 움직임.
+// node tests/e2e/note_zoom.js (jsdom). 편집 모드 벌리기: 배율 --edit-zoom, 떠 있는 배율, 누르면 100%, 뷰 모드에서는 안 움직임.
 const {JSDOM} = require('jsdom'), fs = require('fs'), assert = require('node:assert/strict');
 const {window:w} = new JSDOM(fs.readFileSync(__dirname + '/../../note/index.html', 'utf8'), {
   url:'https://localhost/note/?try=1', runScripts:'dangerously', pretendToBeVisual:true,
@@ -16,28 +16,42 @@ const touch = (k, pts) => { const e = new w.Event(k, {bubbles:true, cancelable:t
 (async () => {
   try {
     await wait(600);
+    w.innerWidth = 390;
+    const nav = () => run("$('bar').querySelector('[data-act=back]')");
     run("S.scr='note'; render(); startEdit()");
-    assert.equal(run("EZ.z"), 1);
+    assert.equal(nav().querySelector("path").getAttribute("d"), run("ICON.back").split('"')[1]);
+    run("$('paper').click()");
+    assert.equal(run("S.edit"), false);
+    assert.equal(nav().querySelector("path").getAttribute("d"), run("ICON.sideL").split('"')[1]);
+    nav().click();
+    assert.equal(run("S.scr"), 'list');
+    w.innerWidth = 1024;
+    run("S.scr='note'; render(); startEdit()");
+    assert.ok(run("$('bar').querySelector('[data-act=sideT]')"));
+    const step = () => w.getComputedStyle(run('ed')).getPropertyValue('--st');
+    assert.equal(step(), 'calc(22px*1)');
+    assert.equal(run("EZQ.z"), 1);
     const s = touch('touchstart', [[100, 300], [200, 300]]);
     assert.equal(s.defaultPrevented, true);
     touch('touchmove', [[50, 300], [250, 300]]);
     await wait(60);
-    assert.equal(run("EZ.z"), 2);
-    assert.equal(run("ed.style.getPropertyValue('--ez')"), '2.000');
+    assert.equal(run("EZQ.z"), 2);
+    assert.equal(run("ed.style.getPropertyValue('--edit-zoom')"), '2.000');
+    assert.equal(step(), 'calc(22px*2.000)');
     assert.equal(run("$('ezl').textContent"), '200%');
     assert.equal(run("$('ezl').classList.contains('on')"), true);
     touch('touchend', []);
-    assert.equal(run("EZ.p"), null);
+    assert.equal(run("EZQ.p"), null);
     run("$('ezl').click()");
-    assert.equal(run("EZ.z"), 1);
-    assert.equal(run("ed.style.getPropertyValue('--ez')"), '');
+    assert.equal(run("EZQ.z"), 1);
+    assert.equal(run("ed.style.getPropertyValue('--edit-zoom')"), '');
     assert.equal(run("$('ezl').textContent"), '100%');
-    run("ezSet(9)"); assert.equal(run("EZ.z"), 3);
-    run("ezSet(.1)"); assert.equal(run("EZ.z"), .5);
+    run("ezSet(9)"); assert.equal(run("EZQ.z"), 3);
+    run("ezSet(.1)"); assert.equal(run("EZQ.z"), .5);
     run("ezSet(1); endEdit(); openView()");
     touch('touchstart', [[100, 300], [200, 300]]); touch('touchmove', [[50, 300], [250, 300]]);
     await wait(60);
-    assert.equal(run("EZ.z"), 1);
+    assert.equal(run("EZQ.z"), 1);
     console.log('✓ 노트 편집 모드 벌리기, 떠 있는 배율, 누르면 100%');
   } finally { w.close(); }
 })();

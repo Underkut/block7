@@ -62,8 +62,26 @@ XK.push('lg'); XR.push(() => { delete S.vlg; S.lg = 0; }); if (S.lg === undefine
 const lhN = () => Math.round(lhP(nt()) * 100) + '%', lhSc = () => nt().lg || nt().hg ? 'n' : 'a'; let lhW = null;   // lhW: 펼친 동안 고른 쪽과, 펼칠 때의 값
 const lhGo = () => { lhW = {id:S.id, k:lhSc(), a:S.lg, h:S.hg, t:S.sets.map(x => [x.id, x.lg])}; }, lhAll = v => { S.lg = v; S.sets.forEach(x => { delete x.lg; }); }, lhBk = q => { S.lg = q.a; q.t.forEach(([id, v]) => { const x = S.sets.find(x => x.id === id); if (x && v) x.lg = v; }); }, lhS0 = () => { if (!lhW || lhW.id !== S.id) lhGo(); return lhW; };
 const lhRow = () => { const q = lhS0(); return `<div class="lhr"><i>${I('lnh')}</i><div class="stp"><button data-act="lhS" data-v="-1" aria-label="줄 간격 좁게" ${tip('줄 간격 좁게')}>−</button><b>${lhN()}</b><button data-act="lhS" data-v="1" aria-label="줄 간격 넓게" ${tip('줄 간격 넓게')}>+</button></div><button class="lh0" data-act="lhX" aria-label="처음 줄 간격으로" ${tip('처음 줄 간격으로')}${lhOwn(q.k) ? '' : ' disabled'}>${I('undo', 's')}</button></div>`; }, lhOwn = k => !!(k === 'n' ? nt().lg : setOf(nt()).lg || S.lg);
-// 쓰는 줄이나 화면 맨 위의 줄은 그 자리에 두고 나머지가 벌어진다
-function lhPut(f) { const M = main.getBoundingClientRect(), e = S.edit ? ed.children[sel().a[0]] : [...ed.children].find(x => x.offsetHeight && x.getBoundingClientRect().bottom > M.top + 80), y = e ? e.getBoundingClientRect().top : 0; f(); deco(); if (e) main.scrollTop += e.getBoundingClientRect().top - y; styRe(); lhShow(); }
+// 맨 위에 걸친 행을 고정한다. 긴 문단은 화면에 보이는 첫 줄의 글자 위치를 따라간다.
+function gapAnchor(sc, root) {
+  const top = sc.getBoundingClientRect().top;
+  for (const e of root.children) {
+    if (!e.offsetHeight || e.getBoundingClientRect().bottom <= top) continue;
+    let row = e;
+    if (root === ed && !e.querySelector('img,table')) {
+      const r = document.createRange(); r.selectNodeContents(e);
+      const i = [...r.getClientRects()].findIndex(x => x.height && x.bottom > top);
+      if (i >= 0) row = {getBoundingClientRect:() => r.getClientRects()[i] || e.getBoundingClientRect()};
+    } else if (e.firstElementChild?.classList.contains('rw')) {
+      row = [...e.children].find(x => x.getBoundingClientRect().bottom > top);
+      if (!row) continue;
+    }
+    const y = row.getBoundingClientRect().top;
+    return () => { const dy = row.getBoundingClientRect().top - y; sc.scrollTop += dy; };
+  }
+  return () => {};
+}
+function lhPut(f) { const restore = gapAnchor(main, ed); f(); styRe(); restore(); lhShow(); }
 function lhShow() { document.querySelectorAll('.lhr').forEach(r => { r.querySelector('b').textContent = lhN(); r.querySelector('.lh0').disabled = !lhOwn(lhS0().k); }); lhUp(menu.up); }
 // 줄 간격 창을 닫으면 돌아가는 메뉴에도 지금 값
 function lhUp(u) { for (; u; u = u.up) (u.l || []).concat(...(u.g || []).map(g => g[1] || [])).forEach(x => { if (Array.isArray(x) && x[0] === 'lnh') x[1] = (x[1].startsWith('편집') ? '편집 모드 ' : '') + `줄 간격 ${lhN()}`; }); }
