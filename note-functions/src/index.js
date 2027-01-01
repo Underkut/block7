@@ -8,6 +8,7 @@
  *   /yt    {v}            유튜브 제목 · 채널 · 길이 · 설명란의 챕터 (공식 Data API, yt-core.js)
  *   /page  {u}            보통 사이트의 제목과 대표 그림 한 장 (page-core.js)
  *   /mon   {op, …}        monday: mon.js. 읽기와, HB 가 확인 창에서 누른 쓰기 하나씩
+ *   /mw    {op, …}        회의록 앱의 가벼운 먼데이: mw.js. /pic {a} 는 줄인 그림, /file {a} 는 첨부 그대로(글이 아니라 파일로 답한다)
  *   /apn   {op, …}        애플 메모: apn.js. 맥의 도우미가 놓은 메모를 가져가기, 보낼 글 맡기기
  *   /mac   {op, …}        맥의 도우미가 부르는 곳. ID 토큰 대신 도우미의 열쇠(X-Note-Key). 넣기와 받아 가기만 된다
  *
@@ -19,12 +20,12 @@ const { initializeApp } = require("firebase-admin/app");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
 const dns = require("dns"), http = require("http"), https = require("https"), zlib = require("zlib");
-const Y = require("./yt-core"), P = require("./page-core"), M = require("./mon"), A = require("./apn");
+const Y = require("./yt-core"), P = require("./page-core"), M = require("./mon"), W = require("./mw"), A = require("./apn");
 
 initializeApp();
 const REGION = "asia-northeast3", YT_KEY = defineSecret("NOTE_YT_KEY");
-const ORIGINS = ["https://sweeter.my"];
-const LIMIT = { yt: 400, page: 300, mon: 3000, apn: 3000, mac: 4000 };      // 한 계정이 하루에
+const ORIGINS = ["https://sweeter.my", "https://block7.my"];   // 노트앱 · 회의록 앱
+const LIMIT = { yt: 400, page: 300, mon: 3000, mw: 4000, pic: 3000, apn: 3000, mac: 4000 };      // 한 계정이 하루에
 const ytKey = () => { const k = String(YT_KEY.value() || "").trim(); return k.length > 30 ? k : ""; };   // 아직 못 만들었으면 setup.sh 가 none 을 넣는다
 const day = () => new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
 
@@ -76,9 +77,9 @@ exports.note = onRequest({ region: REGION, cors: ORIGINS, secrets: [YT_KEY], mem
   } catch (e) { if (!/^(code|bad)$/.test(e.code || "")) console.error("note mac", String((e && e.message) || e).slice(0, 160)); return say(e.code === "code" ? 403 : e.code === "bad" ? 400 : 502, { err: e.code === "code" || e.code === "bad" ? e.code : "server" }); }
   const t = await who(req); if (!t) return say(401, { err: "login" });
   try {
-    if (k === "ping") return say(200, { ok: 1, v: 1, yt: !!ytKey(), mon: await M.has(t.uid), apn: 1 });
-    if (!LIMIT[k]) return say(404, { err: "path" });
-    if (await over(t.uid, k)) return say(429, { err: "limit" });
+    if (k === "ping") return say(200, { ok: 1, v: 1, mw: 1, yt: !!ytKey(), mon: await M.has(t.uid), apn: 1 });
+    if (!LIMIT[k === "file" ? "pic" : k]) return say(404, { err: "path" });
+    if (await over(t.uid, k === "file" ? "pic" : k)) return say(429, { err: "limit" });
     if (k === "yt") {
       if (!ytKey()) return say(200, { none: 1 });
       if (!/^[\w-]{11}$/.test(String(b.v || ""))) return say(400, { err: "v" });
@@ -86,7 +87,9 @@ exports.note = onRequest({ region: REGION, cors: ORIGINS, secrets: [YT_KEY], mem
       const o = Y.out(await r.json()); return say(200, o || { none: 1 });
     }
     if (k === "page") { if (!P.ok(b.u)) return say(400, { err: "u" }); try { return say(200, await page(b.u)); } catch (e) { return say(200, { none: 1 }); } }
+    if (k === "mw") return say(200, await W.run(t.uid, b));
+    if (k === "pic" || k === "file") { const r = await W.file(t.uid, b, k === "pic"); res.set("Cache-Control", "private, no-store"); res.set("Content-Type", r.ty); res.set("X-Content-Type-Options", "nosniff"); return res.status(200).send(r.d); }
     if (k === "apn") return say(200, await A.app(t.uid, b));
     return say(200, await M.run(t.uid, b, songPage));
-  } catch (e) { if (!e.code || !/^(key|busy|monday|off|bad|none|deny|unsure)$/.test(e.code)) console.error("note", k, String((e && e.message) || e).slice(0, 160)); return say(e.code === "key" || e.code === "off" || e.code === "deny" ? 403 : e.code === "busy" ? 429 : e.code === "bad" ? 400 : e.code === "none" ? 404 : 502, { err: e.code || "server" }); }
+  } catch (e) { if (!e.code || !/^(key|busy|monday|off|bad|none|deny|unsure|moved|big|old)$/.test(e.code)) console.error("note", k, String((e && e.message) || e).slice(0, 160)); return say(e.code === "key" || e.code === "off" || e.code === "deny" ? 403 : e.code === "busy" ? 429 : e.code === "bad" ? 400 : e.code === "none" ? 404 : e.code === "moved" ? 409 : e.code === "big" ? 413 : 502, { err: e.code || "server" }); }
 });

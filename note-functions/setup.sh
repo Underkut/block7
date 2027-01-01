@@ -2,6 +2,7 @@
 # 노트앱 2단계 서버 준비 — 구글 Cloud Shell 에서 한 번 (docs/note/setup.md). 다시 돌려도 된다: 있는 것은 두고 없는 것만 만든다
 # 하는 일: ① API 켜기 ② 유튜브 열쇠 하나 만들어 서버 비밀 칸에 ③ 파일 칸(저장소) ④ 노트 서버 올리기 ⑤ 구글 로그인 문에 노트앱 더하기
 # 지우는 일은 하지 않는다. 열쇠는 화면에 찍지 않는다
+# 'setup.sh meet' = 서버를 한 번이라도 올린 뒤의 짧은 길(③ ④ 만, 회의록 앱의 먼데이를 켤 때 · 서버를 고쳤을 때). 처음이면 저절로 모두 한다
 set -uo pipefail
 P=block7-8f24e; LOC=us-west1; B="$P.firebasestorage.app"; cd "$(dirname "$0")"
 OK=(); NO=(); good() { OK+=("$1"); echo "  ✓ $1"; }; bad() { NO+=("$1"); echo "  ✗ $1"; }; say() { echo; echo "── $1"; }
@@ -10,6 +11,8 @@ command -v gcloud >/dev/null && command -v firebase >/dev/null || { echo "구글
 gcloud config set project "$P" --quiet >/dev/null 2>&1; T=$(gcloud auth print-access-token 2>/dev/null) || { echo "로그인이 필요해요. 위의 '승인' 을 누르고 다시 붙여 넣어 주세요"; exit 1; }
 api() { curl -sS -H "Authorization: Bearer $T" -H "x-goog-user-project: $P" -H "Content-Type: application/json" "$@"; }
 
+ONLY="${1:-}"; if [ -n "$ONLY" ] && ! gcloud secrets versions list NOTE_YT_KEY --project "$P" --filter="state=enabled" --format="value(name)" 2>/dev/null | grep -q .; then ONLY=""; fi
+if [ -z "$ONLY" ]; then
 say "1. 쓰는 기능 켜기 (1분쯤)"
 if gcloud services enable youtube.googleapis.com apikeys.googleapis.com firebasestorage.googleapis.com storage.googleapis.com firebaserules.googleapis.com secretmanager.googleapis.com drive.googleapis.com docs.googleapis.com picker.googleapis.com --project "$P" --quiet; then good "기능 켜기"; else bad "기능 켜기"; fi
 
@@ -23,13 +26,15 @@ if gcloud secrets versions list NOTE_YT_KEY --project "$P" --filter="state=enabl
   V=""; S=""
 fi
 
+fi
+
 say "3. 파일 칸"
 if gcloud storage buckets describe "gs://$B" --project "$P" --format="value(name)" >/dev/null 2>&1; then good "파일 칸 (이미 있음)"; else
   for v in v1beta v1alpha; do api -X POST "https://firebasestorage.googleapis.com/$v/projects/$P/defaultBucket" -d "{\"location\":\"$LOC\"}" >/dev/null 2>&1; sleep 4; gcloud storage buckets describe "gs://$B" --project "$P" --format="value(name)" >/dev/null 2>&1 && break; done
   if gcloud storage buckets describe "gs://$B" --project "$P" --format="value(name)" >/dev/null 2>&1; then good "파일 칸 만들기"; else bad "파일 칸 만들기"; fi
 fi
 if gcloud storage buckets describe "gs://$B" --project "$P" >/dev/null 2>&1; then
-  gcloud storage buckets update "gs://$B" --cors-file=cors.json --project "$P" --quiet >/dev/null 2>&1 && good "sweeter.my 에서 읽기" || bad "sweeter.my 에서 읽기"
+  gcloud storage buckets update "gs://$B" --cors-file=cors.json --project "$P" --quiet >/dev/null 2>&1 && good "앱에서 파일 읽기" || bad "앱에서 파일 읽기"
   # 이미 다른 앱의 규칙이 있으면 덮어쓰지 않는다
   R=$(api "https://firebaserules.googleapis.com/v1/projects/$P/releases?pageSize=100" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=(JSON.parse(s).releases||[]).find(x=>/\/releases\/firebase\.storage\//.test(x.name));console.log(r?r.rulesetName:"")}catch(e){console.log("")}})')
   OWN=1; if [ -n "$R" ]; then api "https://firebaserules.googleapis.com/v1/$R" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{let t="";try{t=JSON.parse(s).source.files.map(f=>f.content).join("\n")}catch(e){process.exit(1)}const m=t.replace(/\/\/.*$/gm,"").match(/match\s+\/[^\n{]*(\{[^}]*\}[^\n{]*)*/g)||[];process.exit(/노트앱 파일 칸/.test(t)||m.length<=2&&/if\s+false/.test(t)?0:1)})' || OWN=0; fi
@@ -39,11 +44,13 @@ fi
 say "4. 노트 서버 올리기 (2~3분)"
 if (cd src && npm install --silent --no-audit --no-fund) && firebase deploy --only functions:note --project "$P"; then good "노트 서버"; else bad "노트 서버"; fi
 
+if [ -z "$ONLY" ]; then
 gcloud firestore fields ttls update dieAt --collection-group=peek --enable-ttl --async --project "$P" --quiet >/dev/null 2>&1 && good "메모 목록 하루 뒤 지우기" || bad "메모 목록 하루 뒤 지우기"
 
 say "5. 구글 로그인 문에 노트앱 더하기 (2~3분)"
 echo "   지우기(delete)를 묻는 말이 나오면 N 을 누르세요"
 if (cd ../gcal-functions/src && npm install --silent --no-audit --no-fund) && (cd ../gcal-functions && firebase deploy --only functions:gcal --project "$P"); then good "구글 로그인 문"; else bad "구글 로그인 문"; fi
+fi
 
 echo; echo "════════ 끝 ════════"
 for x in "${OK[@]:-}"; do [ -n "$x" ] && echo "✓ $x"; done
