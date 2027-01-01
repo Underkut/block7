@@ -37,6 +37,12 @@ C.collect(); const dj = J(C.E.docs[m.id]); T('회의 글에는 원문이 없음 
 await C.tpSaveNow(); T('일감이 비었음', JSON.parse(S1.get('tp|u1')).job === null);
 // 이름 기억
 c.S.fixes.push({a:'강안리', b:'광안리'}); C.fixSave(); await c.wait(1000); T('기억한 이름이 계정에', /광안리/.test((CL.docs.get('pray/u1/c/meettp_set') || {}).j));
+// 끊긴 채 기억한 이름: 앱을 닫았다 열어도 이어지면 계정으로 (0101 검토)
+const onl = (t, v) => Object.defineProperty(t.W.navigator, 'onLine', {value:v, configurable:true}), SETK = 'pray/u1/c/meettp_set';
+{ onl(c, false); c.S.fixes.push({a:'해운데', b:'해운대'}); C.fixSave(); await c.wait(1000); await C.tpSaveNow(); T('끊긴 동안은 안 올라감', !/해운대/.test(CL.docs.get(SETK).j)); const s = new Map(S1), e = await boot(s); e.W.__tpt.tpWake(); await e.wait(30); T('다시 열어 이어지면 올라감', /해운대/.test(CL.docs.get(SETK).j)); await e.W.__tpt.tpSaveNow(); T('올린 뒤에는 표시가 꺼짐', JSON.parse(s.get('tp|u1')).sd === 0); e.close(); onl(c, true); }
+// 날짜 없는 전사문: AI 에게 알리는 회의한 날은 그 회의의 날 · 내가 고른 날
+{ const rd = {date:''}; T('보강은 그 회의의 날', C.tpDay({rd, date:'2027-01-01'}, {date:'2026-12-08'}) === '2026-12-08'); T('새 회의는 고른 날', C.tpDay({rd, date:'2026-12-20'}, null) === '2026-12-20'); T('전사문에 날이 있으면 보강은 그날', C.tpDay({rd:{date:'2026-12-09'}, date:'2027-01-01'}, {date:'2026-12-08'}) === '2026-12-09');
+  C.tpNew(''); C.tpSet(ex.t.split('\n').filter(x => !/202\d|\d+월/.test(x)).join('\n')); c.S.tp.kind = 'new'; c.S.tp.date = '2026-12-20'; C.tpShow('tin'); mac(true); c.ACT.tpGo1(); await c.wait(30); T('맡긴 글에 고른 날', /회의한 날은 2026-12-20/.test((CL.docs.get(jobs()[0]) || {}).q), [c.S.tp.rd.date, c.S.tp.kind, c.S.tp.st, c.S.tp.err, ((CL.docs.get(jobs()[0]) || {}).q || '').match(/회의한 날.{0,20}/)].join('|')); c.ACT.tpStop(); await c.wait(20); c.S.tp = null; }
 // 기기 2: 회의 글만 받은 새 기기
 const S2 = new Map(), d = await boot(S2), D = d.W.__tpt; D.E.docs[m.id] = JSON.parse(dj); const m2 = D.toUi(D.E.docs[m.id]); d.S.meetings.push(m2); d.S.mid = m2.id; d.S.screen = 'detail'; d.M.render();
 T('다른 기기에서도 모서리', !!d.$('#tpcw .tpc')); T('열어 보기만 해서는 안 바뀜', D.MC.same(D.uiDoc(m2), C.uiDoc(m)), J(D.uiDoc(m2)).slice(0, 300));

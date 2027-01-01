@@ -13,4 +13,4 @@ Object.assign(ACT, {
   dmOwn() { const T = S.tp, x = TPS.find(x => x.j && x.t === T.raw) || TPS[1], m = tpM(), its = m ? items(m) : []; T.own = JSON.stringify(Object.assign({}, x.j, {agenda:x.j.agenda.map(g => Object.assign({}, g, {to:its.some(c => c.id === g.to) ? 'A' + (its.findIndex(c => c.id === g.to) + 1) : ''}))}), null, 1); T.err = ''; tpGot(T, T.own); },
   dmReset() { $('toastWrap').innerHTML = ''; demoSeed(); render(); main.scrollTop = 0; }
 });
-window.__tpt = {DB, MAC, TPS, TPQ, TPR, TPE, macGo, uiDoc, toUi, MC, MT, IDB, A, E, IO:() => tpDb(), openStore, tpLoad, tpSaveNow, tpWake, tpSetIn, fixSave, tpRun, tpGot, tpNew, tpSet, tpShow, render, nlUi:typeof nlUi === 'function' ? nlUi : null, collect, MW:typeof MW === 'undefined' ? null : MW};
+window.__tpt = {DB, MAC, TPS, TPQ, TPR, TPE, macGo, uiDoc, toUi, MC, MT, IDB, A, E, IO:() => tpDb(), openStore, tpDay, tpLoad, tpSaveNow, tpWake, tpSetIn, fixSave, tpRun, tpGot, tpNew, tpSet, tpShow, render, nlUi:typeof nlUi === 'function' ? nlUi : null, collect, MW:typeof MW === 'undefined' ? null : MW};

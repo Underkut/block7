@@ -7851,8 +7851,10 @@ const TPRULE = [
   ['빼는 말', '인사, 잡담, 되풀이, 하려다 거둔 이야기는 빼요. 뺀 말도 따로 볼 수 있어요.'],
   ['보강할 때', '내가 쓴 글은 고치지 않아요. 이미 적은 내용은 빼고, 날짜가 다르면 둘을 나란히 보여 드려요.']];
 /* ----- AI 에게 묻는 글 ----- 줄마다 어느 말에서 나왔는지(n)를 꼭 받는다 → '나온 말' */
-function tpPrompt(rd, m, names, mine = '') {
-  const nm = w => names[w] || w, F = [...new Set((m ? fieldsOf(m) : []).concat(FIELDS()))], day = rd.date || MC.ymd(TODAY);
+// at: 회의한 날. 보강은 전사문에 적힌 날 → 그 회의의 날, 새 회의는 고른 날(tpDay)
+function tpDay(T, m) { return [m ? T.rd.date : T.date, m ? m.date : T.rd.date, T.date].find(d => MC.isYmd(d)) || MC.ymd(TODAY); }
+function tpPrompt(rd, m, names, mine = '', at = '') {
+  const nm = w => names[w] || w, F = [...new Set((m ? fieldsOf(m) : []).concat(FIELDS()))], day = at || rd.date || MC.ymd(TODAY);
   return `너는 이 사람의 회의 메모를 대신 정리한다. 아래 전사문은 말을 그대로 받아 적은 것이라 잘못 들은 이름, 오가는 이야기, 되풀이, 정했다가 바꾼 것이 섞여 있다. 끝까지 읽은 뒤에 정리한다.
 
 정리 규칙
@@ -8232,7 +8234,7 @@ Object.assign(ACT, {
   tpNm(e) { const T = S.tp, {k, v} = e.dataset; if (v) T.names[k] = v; else delete T.names[k]; tpKeep(); },
   tpKind(e) { const T = S.tp; T.kind = e.dataset.v; T.pk = false; if (T.kind === 'add' && !tpM() && T.g && T.g.list[0]) T.mid = T.g.list[0].m.id; tpKeep(); }, tpPk() { S.tp.pk = true; tpKeep(); }, tpMore() { S.tp.more = true; tpKeep(); }, tpTo(e) { const T = S.tp; if (T.mid !== e.dataset.id) T.why = ''; T.mid = e.dataset.id; T.pk = false; tpKeep(); },
   tpGo1() { tpRun(); }, tpBack() { tpBack(); }, tpStop() { const T = S.tp; if (T.job) { T.job.off = true; if (T.job.ab) T.job.ab.abort(); T.job = null; } tpShow('tin'); },
-  async tpCopy(e) { const T = S.tp, ok = await tpCopyText(tpPrompt(T.rd, tpM(), T.names, tpMine())); if (!ok) { toast('복사하지 못했어요. 다시 눌러 주세요'); return; } e.textContent = '복사했어요'; setTimeout(() => { if (e.isConnected) e.textContent = '물을 글 복사'; }, 2600); },
+  async tpCopy(e) { const T = S.tp, ok = await tpCopyText(tpPrompt(T.rd, tpM(), T.names, tpMine(), tpDay(T, tpM()))); if (!ok) { toast('복사하지 못했어요. 다시 눌러 주세요'); return; } e.textContent = '복사했어요'; setTimeout(() => { if (e.isConnected) e.textContent = '물을 글 복사'; }, 2600); },
   tpSel(e) { const T = S.tp, id = e.dataset.id; if (e.closest('.tpu')) { ACT.suSel(e); return; } T.sel = T.sel === id ? '' : id; T.ed = null; T.gr = ''; T.ask = ''; const l = tpFind(id); if (T.su && l && T.sel) { T.su.tab = 'src'; T.su.fix = false; T.su.sel = l.ns || []; } tpKeep(); const q = document.querySelector('#layer .tpp .tplift'); if (q && MO()) an(q, [{transform:'scale(.985)', boxShadow:'0 0 0 rgba(0,0,0,0)'}, {transform:'none'}], TM.s); if (T.su && l && T.sel && l.ns && l.ns[0]) suTo(l.ns[0]); },
   tpAns(e) { const v = e.dataset.v; if (e.closest('.tpu')) suAns(v); else tpSetAns(v); }, tpGrOk() { const T = S.tp; T.gr = ''; T.sel = ''; tpKeep(); },
   tpEdK(e) { const d = tpPre() ? S.tp.ed : S.su.ed; d.k = e.dataset.v; const w = e.closest('.tpcs'); w.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b === e)); }, tpEdX() { if (tpPre()) S.tp.ed = null; else S.su.ed = null; suRe(); },
@@ -8312,13 +8314,13 @@ function tpDb() {
 /* ----- 이 기기 ----- */
 const TPF = ['raw', 'names', 'kind', 'mid', 'fix', 'title', 'date', 'plan', 'own', 'no', 'fx', 'st', 'why'];
 let tpSvT = 0; function tpSave() { if (T0 || !A.uid || !A.ready) return; clearTimeout(tpSvT); tpSvT = setTimeout(tpSaveNow, 400); }
-function tpSaveNow() { clearTimeout(tpSvT); if (T0 || !A.uid || !A.ready) return Promise.resolve(); const T = S.tp, uid = A.uid, job = T && T.raw ? Object.assign(Object.fromEntries(TPF.map(k => [k, T[k]])), {jid:T.job && T.job.id || ''}) : null, v = JSON.parse(JSON.stringify({job, src:TPQ.src, up:TPQ.up, rm:TPQ.rm, set:TPQ.set})); return IDB.mix(tpKey(uid), () => A.uid === uid ? v : undefined).catch(() => {}); }
+function tpSaveNow() { clearTimeout(tpSvT); if (T0 || !A.uid || !A.ready) return Promise.resolve(); const T = S.tp, uid = A.uid, job = T && T.raw ? Object.assign(Object.fromEntries(TPF.map(k => [k, T[k]])), {jid:T.job && T.job.id || ''}) : null, v = JSON.parse(JSON.stringify({job, src:TPQ.src, up:TPQ.up, rm:TPQ.rm, set:TPQ.set, sd:TPQ.sd || 0})); return IDB.mix(tpKey(uid), () => A.uid === uid ? v : undefined).catch(() => {}); }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') tpSaveNow(); });
 async function tpLoad(uid) {
-  let v = null; try { v = await IDB.get(tpKey(uid)); } catch (_) {} if (!v || A.uid !== uid) return; TPQ.src = Array.isArray(v.src) ? v.src : []; TPQ.up = Array.isArray(v.up) ? v.up : []; TPQ.rm = Array.isArray(v.rm) ? v.rm : []; tpSetIn(v.set); const j = v.job; if (!j || !j.raw) return;
+  let v = null; try { v = await IDB.get(tpKey(uid)); } catch (_) {} if (!v || A.uid !== uid) return; TPQ.src = Array.isArray(v.src) ? v.src : []; TPQ.up = Array.isArray(v.up) ? v.up : []; TPQ.rm = Array.isArray(v.rm) ? v.rm : []; tpSetIn(v.set); TPQ.sd = TPQ.sd || v.sd || 0; const j = v.job; if (!j || !j.raw) return;
   const T = tpNew(''), rd = tpRead(j.raw); for (const k of TPF) if (j[k] !== undefined && j[k] !== null) T[k] = j[k]; if (!rd.segs.length) { S.tp = null; return; } T.rd = rd; tpFxRd(rd, T.fx); if (T.st === 'twork') { if (j.jid) T.job = {raw:T.raw, off:false, id:j.jid}; else T.st = 'tin'; } else if (T.st !== 'tview' || !T.plan) T.st = 'tin';
 }
-function tpWipe() { const J = S.tp && S.tp.job; if (J && J.un) J.un(); if (J) J.off = true; clearTimeout(tpSvT); clearTimeout(tpSetT); S.tp = S.su = null; S.fixes = []; S.tpMine = ''; TPR.clear(); TPE.clear(); Object.assign(TPQ, {src:[], up:[], rm:[], set:{fx:{}, mine:['', 0]}, got:'', busy:{}}); }
+function tpWipe() { const J = S.tp && S.tp.job; if (J && J.un) J.un(); if (J) J.off = true; clearTimeout(tpSvT); clearTimeout(tpSetT); S.tp = S.su = null; S.fixes = []; S.tpMine = ''; TPR.clear(); TPE.clear(); Object.assign(TPQ, {src:[], up:[], rm:[], set:{fx:{}, mine:['', 0]}, sd:0, got:'', busy:{}}); }
 async function tpForget(uid) { let v = null; try { v = await IDB.get(tpKey(uid)); } catch (_) {} for (const id of v && v.src || []) await IDB.del(tpSk(uid, id)); await IDB.del(tpKey(uid)); }
 /* ----- 원문 ----- */
 const srcOut = r => JSON.stringify({segs:r.segs.map(s => ({i:s.i, w:s.w, t:s.t, x:s.x0 === undefined ? s.x : s.x0})), ppl:r.ppl, dur:r.dur, chars:r.chars});
@@ -8341,9 +8343,9 @@ function tpSetMix(a, b) { const o = {fx:{}, mine:['', 0]}; for (const s of [a, b
 function tpSetIn(s) { if (!s) return; TPQ.set = tpSetMix(TPQ.set, s); S.fixes = Object.entries(TPQ.set.fx).filter(([, v]) => v[0]).sort((p, q) => p[1][1] - q[1][1]).map(([a, v]) => ({a, b:v[0]})); S.tpMine = TPQ.set.mine[0]; }
 let tpSetT = 0; function fixSave() {
   const s = TPQ.set, n = Date.now(); let ch = false; for (const f of S.fixes) if (!s.fx[f.a] || s.fx[f.a][0] !== f.b) { s.fx[f.a] = [f.b, n]; ch = true; } for (const a in s.fx) if (s.fx[a][0] && !S.fixes.some(f => f.a === a)) { s.fx[a] = ['', n]; ch = true; } if (S.tpMine !== s.mine[0]) { s.mine = [S.tpMine, n]; ch = true; }
-  if (!ch) return; TPQ.sd = true; tpSave(); clearTimeout(tpSetT); tpSetT = setTimeout(tpSetPut, 900);
+  if (!ch) return; TPQ.sd = n; tpSave(); clearTimeout(tpSetT); tpSetT = setTimeout(tpSetPut, 900);
 }
-async function tpSetPut() { const io = tpDb(), uid = A.uid; if (!io || navigator.onLine === false) return; try { await io.mix('meettp_set', x => { let j = null; try { j = x && JSON.parse(x.j); } catch (_) {} return {v:1, j:JSON.stringify(tpSetMix(TPQ.set, j))}; }); if (A.uid === uid) TPQ.sd = false; } catch (_) {} }
+async function tpSetPut() { const io = tpDb(), uid = A.uid, k = TPQ.sd; if (!io || navigator.onLine === false) return; try { await io.mix('meettp_set', x => { let j = null; try { j = x && JSON.parse(x.j); } catch (_) {} return {v:1, j:JSON.stringify(tpSetMix(TPQ.set, j))}; }); if (A.uid === uid && TPQ.sd === k) { TPQ.sd = 0; tpSave(); } } catch (_) {} }
 async function tpSetGet() { const io = tpDb(), uid = A.uid; if (!io || TPQ.got === uid + '|') return; TPQ.got = uid + '|'; try { const x = await io.get('meettp_set'); if (A.uid !== uid) return; if (x) { tpSetIn(JSON.parse(x.j)); tpSave(); } } catch (_) { TPQ.got = ''; } }
 // 다 쓴 맡김은 계정에 남기지 않는다. 끊겨서 못 지운 것은 적어 두었다가 이어지면 지운다
 function tpRm(k) { const io = tpDb(), uid = A.uid; if (k && !TPQ.rm.includes(k)) TPQ.rm.push(k); tpSave(); if (io && navigator.onLine !== false) TPQ.rm.slice().forEach(x => io.del(x).then(() => { if (A.uid === uid) { TPQ.rm = TPQ.rm.filter(y => y !== x); tpSave(); } }).catch(() => {})); }
@@ -8352,11 +8354,11 @@ function tpWake() { if (!tpDb() || navigator.onLine === false) return; if (TPQ.r
 /* ----- 맥에 맡기기 ----- */
 const tpHv = v => { const m = /(\d+)-(\d+)-(\d+)/.exec(v || ''); return m ? +m[1] * 1e7 + +m[2] * 1e3 + +m[3] : 0; };
 async function tpAsk(J, rd, m, names, say) {
-  const io = tpDb(), net = {tp:'인터넷이 이어지면 다시 눌러 주세요. 붙인 글은 그대로 있어요'}; if (!io || navigator.onLine === false) throw net;
+  const io = tpDb(), day = tpDay(S.tp, m), net = {tp:'인터넷이 이어지면 다시 눌러 주세요. 붙인 글은 그대로 있어요'}; if (!io || navigator.onLine === false) throw net;
   if (!J.id) {
     await tpSetGet(); let L; try { L = await io.macs(); } catch (e) { throw /permission/.test(codeOf(e)) ? {tp:'PlaudHub가 아직 이 계정에 이어지지 않았어요', ph:1} : net; } const K = L.filter(x => x.aik); if (!K.length) throw {tp:L.length ? '맥의 PlaudHub에 AI 열쇠가 없어요. 열쇠를 넣은 맥이 있어야 정리할 수 있어요' : 'PlaudHub를 쓰는 맥이 아직 없어요', ph:1};
     const N = K.filter(x => tpHv(x.v) >= tpHv(TPH)); if (!N.length) throw {tp:"맥의 PlaudHub 도우미를 한 번 새로 받아야 해요. PlaudHub를 열고 맥 카드에서 '새로 받기'를 눌러 주세요", ph:1};
-    const q = tpPrompt(rd, m, names, tpMine()); if (MC.bytes(q) > TPMAX) throw {tp:'전사문이 너무 길어요. 반으로 나눠 한 번씩 붙여 주세요'}; J.mac = N.some(x => Date.now() - x.at < 12 * 60e3); const id = MC.newId('a'); await io.put('meetai_' + id, {v:1, ai:'new', q, dev:DEV}); J.id = id; if (J.off) { tpRm('meetai_' + id); throw net; } tpSave();
+    const q = tpPrompt(rd, m, names, tpMine(), day); if (MC.bytes(q) > TPMAX) throw {tp:'전사문이 너무 길어요. 반으로 나눠 한 번씩 붙여 주세요'}; J.mac = N.some(x => Date.now() - x.at < 12 * 60e3); const id = MC.newId('a'); await io.put('meetai_' + id, {v:1, ai:'new', q, dev:DEV}); J.id = id; if (J.off) { tpRm('meetai_' + id); throw net; } tpSave();
   }
   say(0); const K = 'meetai_' + J.id; J.ab = {abort() { if (J.un) J.un(); tpRm(K); }};
   return new Promise((ok, no) => { const end = (f, v) => { if (J.un) J.un(); tpRm(K); f(v); }; let un = null, done = false; J.un = () => { done = true; if (un) un(); };
