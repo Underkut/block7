@@ -1,6 +1,7 @@
 /* 아이콘: 24칸, 선 1.5, 둥근 끝. Neat Icons(neaticons.com)의 Rounded Line 에 있는 것은 그 디자인 그대로, 없는 것은 같은 선과 둥글기로 그렸다.
    그쪽 조건: 앱 안에서 쓰는 것은 되지만 아이콘 묶음으로 다시 나누거나 파는 것은 안 된다. 그래서 쓰는 것만 여기 코드 안에 둔다(원본 묶음이나 낱개 파일은 저장소에 넣지 않는다) */
 const ICON = {
+  books:'<rect x="3.5" y="4" width="4.2" height="16" rx="1.3"/><rect x="9.4" y="4" width="4.2" height="16" rx="1.3"/><rect x="16" y="4" width="4.2" height="16" rx="1.3" transform="rotate(-14 18.1 12)"/>',
   tb:'<path d="M3.75 8.3C3.75 5.12 5.12 3.75 8.3 3.75L15.7 3.75C18.89 3.75 20.25 5.12 20.25 8.3L20.25 15.7C20.25 18.89 18.89 20.25 15.7 20.25L8.3 20.25C5.12 20.25 3.75 18.89 3.75 15.7L3.75 8.3Z"/><path d="M3.75 9.25H20.25" stroke-linecap="butt"/><path d="M3.75 14.75H20.25" stroke-linecap="butt"/><path d="M9.25 9.25V20.25" stroke-linecap="butt"/><path d="M14.75 9.25V20.25" stroke-linecap="butt"/>',
   dotl:'<path d="M3.500 12h4.200M16.300 12h4.200"/><path d="M12 12h.01" stroke-width="3.600"/>',
   tabk:'<path d="M3.500 12h12M11.500 7.500L16 12l-4.500 4.500M20 6v12"/>',
