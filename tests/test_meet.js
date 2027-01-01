@@ -227,5 +227,12 @@ const len = d => Object.values(d.cards).every(c => c.text.length === c.tm.length
       const m = MC.merge3(base, A, B).sp || {}; sc.eq('⑫ 간격: 한 기기는 줄, 다른 기기는 카드를 바꿔도 둘 다 남음', [m.l, m.g], [120, 200]);
       const old = v => Object.assign(JSON.parse(J(base)), { v }), H = v => (MC.heal(old(v), MC.normDoc(old(v)), A).sp || {}).l || 0;
       sc.eq('⑫ 간격: 모르는 옛 판(v 3)이 적은 글은 되살림 · 새 판이 처음대로 돌린 것은 그대로', [H(3), H(4)], [120, 0]); }
+    /* ⑬ 안건에 붙인 것(mo): 먼데이에서 옮겨 온 그림 · 파일 · 링크 · 항목 · 출처 */
+    { const M0 = MC.normDoc({id:'m9', title:'가', date:'2030-03-02', ord:['c1'], cards:{c1:{t:'item', f:'행사', text:'하나', mo:[{k:'link', u:'https://example.com/a', n:'자료'}]}}}), add = (d, x, t) => { const o = JSON.parse(JSON.stringify(d)); o.cards.c1.mo = (o.cards.c1.mo || []).concat(x); if (t) o.cards.c1.text = o.cards.c1.tm = t; if (t) o.cards.c1.tm = '.'.repeat(t.length); return MC.normDoc(o); }, K = d => (d.cards.c1.mo || []).map(a => a.k).sort().join();
+      sc.eq('⑬ 붙인 것은 저장되고 화면으로 돌아옴', [K(M0), MC.cardUi('c1', M0.cards.c1).mo.length, 'mo' in MC.cardUi('c2', {t:'item', text:'둘'})], ['link', 1, false]);
+      const a = add(M0, [{k:'img', a:'11', n:'그림'}]), b = add(M0, [{k:'item', i:'22', n:'일'}], '하나 둘'); sc.eq('⑬ 두 기기가 따로 붙이면 둘 다 남음', K(MC.merge3(M0, a, b)), 'img,item,link');
+      const c = JSON.parse(JSON.stringify(M0)); delete c.cards.c1.mo; const d = MC.normDoc(c); sc.eq('⑬ 한쪽이 뺀 것은 빠지고 다른 쪽이 붙인 것은 남음', K(MC.merge3(M0, d, a)), 'img');
+      const o4 = Object.assign(JSON.parse(JSON.stringify(c)), {v:4}); sc.eq('⑬ 모르는 옛 판(v 4)이 버린 것은 되살리고, 새 판이 뺀 것은 그대로', [K(MC.heal(o4, MC.normDoc(o4), M0)), K(MC.heal(Object.assign({}, o4, {v:5}), d, M0))], ['link', '']);
+      sc.eq('⑬ 공유 복사본에는 나가지 않음', JSON.stringify(MC.snapNorm({title:'가', cards:[Object.assign({id:'c1'}, M0.cards.c1)]})).includes('example.com'), false); }
   sc.done();
 })().catch(e => { console.error(e); process.exit(1); });

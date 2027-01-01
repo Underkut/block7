@@ -6,6 +6,11 @@ service firebase.storage {
       allow get, delete: if request.auth != null && request.auth.uid == uid;
       allow create, update: if request.auth != null && request.auth.uid == uid && request.resource.size <= 200 * 1024 * 1024;
     }
+    // 회의록 앱이 안건에 넣은 먼데이 첨부의 복사본(먼데이의 주소는 한 시간이면 끊긴다). 하나에 30MB 까지, 지우는 일은 앱에 없다
+    match /meet/{uid}/{file} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid && request.resource.size <= 30 * 1024 * 1024;
+    }
     // 목록은 폴더 자리에서 묻는다: 이름 하나짜리 칸({file})만으로는 막힐 수 있어서 따로
     match /note/{uid}/{all=**} {
       allow list: if request.auth != null && request.auth.uid == uid;

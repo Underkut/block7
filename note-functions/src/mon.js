@@ -82,10 +82,14 @@ async function run(uid, b, page) {
   const s = await doc(uid).get(); if (!s.exists || !s.data().t) throw E("off"); const k = s.data();
   if (Object.hasOwn(READ, op)) { if (/^(board|grp)$/.test(op) && !C.id(b.b) || op === "item" && !C.id(b.i)) throw E("bad"); return READ[op](k, b, page); }
   if (!Object.hasOwn(WRITE, op)) throw E("bad"); if (op !== "nw" && !C.id(b.i) || /^(st|who|due|nw)$/.test(op) && !C.id(b.b) || !/^[\w-]{8,40}$/.test(String(b.rid || ""))) throw E("bad");
-  // 누름 하나에 쓰기 하나. ok: 끝났다(같은 rid 가 또 오면 그때의 답을 준다) · go, q: 하는 중이거나 됐는지 모른다(다시 쓰지 않고 unsure 라고 말한다) · 안 된 것이 분명하면 지워서 다시 할 수 있게 한다
-  const db = getFirestore(), mark = (v) => db.runTransaction(async (x) => { const q = await x.get(doc(uid)), l = (q.data() || {}).rid || [], old = l.find((r) => r.r === b.rid); if (v === undefined && old) return old; if (!q.exists) return null; const nx = l.filter((r) => r.r !== b.rid); if (v !== null) nx.push(v || { r: b.rid, s: "go" }); x.update(doc(uid), { rid: nx.slice(-60) }); return null; });
-  const old = await mark(); if (old) { if (old.s === "ok") return { ...old.o, dup: 1 }; throw E("unsure"); }
-  let o; try { o = await WRITE[op](k, b); } catch (e) { const no = /^(key|busy|monday|bad|none|deny)$/.test(e.code || "") || /^(st|who|due)$/.test(op); await mark(no ? null : { r: b.rid, s: "q" }).catch(() => {}); throw no ? e : E("unsure"); }
-  await mark({ r: b.rid, s: "ok", o }).catch(() => {}); return o;
+  return once(uid, b.rid, () => WRITE[op](k, b), /^(st|who|due)$/.test(op));
 }
-module.exports = { has, run, READ, WRITE };
+// 누름 하나에 쓰기 하나(회의록 앱의 mw.js 도 이 길로). ok: 끝났다(같은 rid 가 또 오면 그때의 답을 준다) · go, q: 하는 중이거나 됐는지 모른다(다시 쓰지 않고 unsure 라고 말한다) · 안 된 것이 분명하거나 몇 번 써도 같은 일(same)이면 지워서 다시 할 수 있게 한다
+async function once(uid, rid, go, same) {
+  const db = getFirestore(), mark = (v) => db.runTransaction(async (x) => { const q = await x.get(doc(uid)), l = (q.data() || {}).rid || [], old = l.find((r) => r.r === rid); if (v === undefined && old) return old; if (!q.exists) return null; const nx = l.filter((r) => r.r !== rid); if (v !== null) nx.push(v || { r: rid, s: "go" }); x.update(doc(uid), { rid: nx.slice(-60) }); return null; });
+  const old = await mark(); if (old) { if (old.s === "ok") return { ...old.o, dup: 1 }; throw E("unsure"); }
+  let o; try { o = await go(); } catch (e) { const no = same || /^(key|busy|monday|bad|none|deny|moved)$/.test(e.code || ""); await mark(no ? null : { r: rid, s: "q" }).catch(() => {}); throw no ? e : E("unsure"); }
+  await mark({ r: rid, s: "ok", o }).catch(() => {}); return o;
+}
+const keyOf = async (uid) => { const s = await doc(uid).get(); if (!s.exists || !s.data().t) throw E("off"); return s.data(); };
+module.exports = { has, run, READ, WRITE, ask, upd, once, keyOf, names };

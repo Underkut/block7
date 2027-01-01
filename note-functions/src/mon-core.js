@@ -16,10 +16,10 @@ const cut = (t, n) => { t = String(t == null ? "" : t); return t.length > n ? t.
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 const ent = (t) => String(t).replace(/&(#x?[0-9a-f]+|\w+);/gi, (m, e) => { if (e[0] === "#") { const n = /^#x/i.test(e) ? parseInt(e.slice(2), 16) : +e.slice(1); return n > 0 && n < 0x110000 ? String.fromCodePoint(n) : ""; } return ENT[e.toLowerCase()] === undefined ? m : ENT[e.toLowerCase()]; });
 /* 업데이트의 HTML → 글. 사람 부르기는 '@이름⁠'(뒤에 안 보이는 U+2060), 나를 부른 것은 '@나⁠' — 앱이 이 표시로 굵게 하고 '답을 기다리는 글'을 고른다 */
-function text(html, me) {
+function text(html, me, max = 6000) {
   let t = String(html || "").replace(/\ufeff/g, "").replace(/<a\b([^>]*)>([\s\S]*?)<\/a>/gi, (m, at, inn) => { const w = /data-mention-id=["']?(\d+)/i.exec(at), n = inn.replace(/<[^>]+>/g, "").replace(/^\s*@/, "").trim(); if (/data-mention-type|user_mention/i.test(at) && n) return "@" + (w && w[1] === String(me) && !/type=["']?(?:team|board|project)/i.test(at) ? "나" : n) + "\u2060"; if (/data-asset_id/i.test(at)) return n ? `[파일: ${n}]` : ""; const h = /href=["']([^"']+)/i.exec(at); return h && /^https?:/i.test(h[1]) && !n.includes("://") ? `${n} (${h[1]})` : inn; });
   t = t.replace(/<br\s*\/?>/gi, "\n").replace(/<li\b[^>]*>/gi, "\n- ").replace(/<\/(p|div|h[1-6]|ul|ol|tr|blockquote)>/gi, "\n").replace(/<img\b[^>]*>/gi, "[그림]").replace(/<[^>]+>/g, "");
-  return cut(ent(t).replace(/[ \t\u00a0]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim(), 6000);
+  return cut(ent(t).replace(/[ \t\u00a0]+/g, " ").replace(/ *\n */g, "\n").replace(/\n{3,}/g, "\n\n").trim(), max);
 }
 // 상태의 색 → 앱의 다섯 색. 끝난 상태는 초록
 function tone(l) {
