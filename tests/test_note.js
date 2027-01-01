@@ -333,5 +333,65 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
   ok('옆 창의 번호도 너비를 받음', /--nw:\$\{a\.w/.test(cut(rd('note/src/desk.js'), 'function pvHtml0', 'function emptyHtml')));
 }
 
+{
+  const {ln, opBullet, opRest, opNumFormat, opEnter, toPlain, glyph, numOf} = new Function('BK',
+    rd('note/src/core.js') + '\nreturn {ln, opBullet, opRest, opNumFormat, opEnter, toPlain, glyph, numOf};')([]);
+  const row = (t, lv = 0) => ln(t, undefined, {lv, b:5});
+  const ls = [row('가'), row('나', 1), row('다', 2), row('라'), ln('본문'), row('마')];
+  const marks = a => a.map((l, i) => glyph(l, i, a)).join(' ');
+  ok('연장 번호', marks(ls) === '1. 1-1 1-1-1 2.  1.');
+  const circ = opNumFormat(ls, 2, 'circle');
+  ok('하위 항목에서 목록 전체 원형', marks(circ) === '① ① ① ②  1.');
+  const r = opRest(circ, 0, 20);
+  ok('시작점 하나와 범위 초과 복사', r[0].startAt === 20 && !r[0].r && !r[3].startAt &&
+    toPlain(r) === '⑳ 가\n    ① 나\n        ① 다\n(21) 라\n본문\n1. 마');
+  ok('괄호 교체', marks(opNumFormat(r, 1, 'paren')) === '(20) (1) (1) (21)  1.');
+  ok('오른쪽 괄호 교체', marks(opNumFormat(r, 1, 'right')) === '20) 1) 1) 21)  1.');
+  ok('연장 복귀', marks(opNumFormat(r, 2, '')) === '20. 20-1 20-1-1 21.  1.');
+  ok('이전 번호 잇기', numOf(opRest(opRest(r, 3, 8), 3, 0), 3) === 21);
+  ok('옛 번호 호환', numOf([{...ls[0], r:7}, ln('본문'), {...ls[3], r:-1}], 2) === 8);
+  ok('잘못된 시작점 거름', [-2, 2.5, Infinity].every(n => !opRest(ls, 0, n)));
+  const next = opEnter(r, [0, 1]).ls;
+  ok('엔터는 형식만 이어받음', next[1].numFmt === 'circle' && !next[1].startAt && numOf(next, 1) === 21);
+  const split = [{...row('앞', 1), numFmt:'circle'}, ln('본문', undefined, {lv:1}), row('뒤', 1)];
+  ok('같은 깊이 본문 뒤 번호와 서식은 새 목록', numOf(split, 2) === 1 &&
+    opNumFormat(split, 2, 'off')[0].b === 5 && opNumFormat(split, 0, 'paren')[2].numFmt === undefined);
+  const added = opBullet([...split, ln('추가', undefined, {lv:1})], {a:[3, 0], z:[3, 0]}, 5);
+  ok('목록 연장 때 앞 목록 서식이 넘어오지 않음', !added[2].numFmt && !added[3].numFmt);
+  for (const gap of [ln(''), ln('', undefined, {x:'img'}), ln('', undefined, {x:'tb'}), ln('설명', undefined, {lv:2})]) {
+    const chain = [row('앞', 1), gap, row('뒤', 1)];
+    ok('번호가 이어지는 줄은 서식도 함께 변경', numOf(chain, 2) === 2 && opNumFormat(chain, 2, 'right')[0].numFmt === 'right');
+  }
+  const off = opNumFormat(r, 2, 'off');
+  ok('목록 끄기', off.slice(0, 4).every(l => !l.b && !l.startAt && !l.numFmt) && off[5].b === 5);
+  const s = {a:[0, 0], z:[3, 1]};
+  ok('도구로 켜고 끄기', marks(opBullet(off, s, 5)) === marks(ls) && marks(opBullet(r, s, 5)) === marks(off));
+  ok('목록을 늘릴 때 형식 유지', opBullet([...circ.slice(0, 4), ln('끝')], {a:[4, 0], z:[4, 0]}, 5)[4].numFmt === 'circle');
+}
+
+{
+  const app = rd('note/src/app.js'), tabs = rd('note/src/ntab.js'), hdr = rd('note/src/hdr.js');
+  const init = app.slice(app.indexOf('const S = Object.assign('), app.indexOf('; coreOn = S.core'));
+  const cards = new Function('saved', 'const seed = () => [], NBS = seed, SETS = seed, KSS = seed, store = {get:() => saved};' + init + ';return S.cards;');
+  ok('카드 기본값과 저장한 선택', cards() && !cards({cards:false}) && cards({cards:true}));
+  const S = {tab:'nb', nb:'책'}, up = {'책':'폴더', '폴더':'서랍'};
+  const tab = new Function('S', 'up', `
+    const getNb = () => S.tab === 'nb' && S.nb && {id:S.nb}, fOn = () => false, upOf = b => up[b.id],
+      lrPick = id => S.nb = id, ACT = {nbBack:() => S.nb = null}, segGo = () => {}, drawList = segGo, save = segGo;
+    return ({${app.slice(app.indexOf('tab(e) {'), app.indexOf(', open(e, ev)'))}}).tab;`)(S, up);
+  const tap = () => { tab({dataset:{v:'nb'}}); return S.nb; };
+  ok('노트북 탭 한 단계씩', tap() === '폴더' && tap() === '서랍' && tap() === null && tap() === null);
+  S.tab = 'note'; S.nb = '책';
+  ok('다른 탭에서 돌아오면 제자리', tap() === '책');
+  const t = {value:'가람 27-0101', isConnected:true, focus() { this.setSelectionRange(0, this.value.length); },
+    setSelectionRange(a, b) { this.a = a; this.b = b; }};
+  const focus = new Function('t', 'document', 'S', hdr.match(/const ttEnd = [^;]+;/)[0] +
+    'const setTimeout = f => f(), TOUCH = false;' + tabs.slice(tabs.indexOf('if (t) setTimeout', tabs.indexOf('function ntMake')), tabs.indexOf('\n}', tabs.indexOf('function ntMake'))));
+  focus(t, {}, S);
+  ok('새 제목이 선택되어도 커서는 맨 끝', t.a === t.value.length && t.b === t.a);
+  t.setSelectionRange(2, 2); focus(t, {activeElement:t}, S);
+  ok('직접 잡은 제목 커서는 그대로', t.a === 2 && t.b === 2);
+}
+
 console.log(`\n결과: 통과 ${n - bad} · 실패 ${bad}`); process.exit(bad ? 1 : 0);
 })();
