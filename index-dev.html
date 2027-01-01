@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- BLOCK7  v. 26-1228-1  [DEV — no Firebase]  -->
+<!-- BLOCK7  v. 27-0101-1  [DEV — no Firebase]  -->
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
@@ -1092,6 +1092,14 @@ body.vb-on:not(.lay-multi) .gnb-rp-dots{display:flex;gap:2.5px;position:absolute
    ⚠️ v26-0901-4, HB — 대표 문구가 30자를 넘어 **줄을 가른 명제만** 가운데로 선다.
       그 판정은 _vfPropMid 한 곳에서 하고 여기 클래스로 내려온다. */
 #vfText.prop{text-align:left;}
+/* ── 핀치 겉층 (v27-0101-1) — 벌리는 동안 낱말 조각(.vff-w)이 본문 대신 보인다. 만드는 곳은 _vffBuild.
+   ⚠️ 본문은 display 가 아니라 visibility 로 감춘다 — 놓을 때 진짜 본문을 재야 한다. */
+.vff{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+.vff>div{position:absolute;inset:0;}
+.vff-w{position:absolute;left:0;top:0;line-height:1;white-space:pre;transform-origin:0 0;will-change:transform;}
+#verseFullInner.vff-on>#vfText,#verseFullInner.vff-on>#vfPTitle{visibility:hidden;}
+#verseFullInner.vff-on>.vf-art{transform-origin:50% 0;}
+.vf-ptitle.pt-still .pt-w,.vf-ptitle.pt-still .pt-ch{animation:none!important;opacity:1!important;transform:none!important;}
 #vfText.prop.prop-mid{text-align:center;}
 #vfRef{
   margin-top:18px;font-size:13px;color:var(--vf-tx3,var(--tx3));
@@ -7280,7 +7288,7 @@ if(DEV_MODE){
 // ═══════════════════════════════════════════════════════════
 // Format: v. YY-MMDD-N  (기준년도-기준날짜-그날의 배포번호)
 // Update this one line with every deploy to GitHub Pages.
-const APP_VERSION = "v. 26-1228-1";
+const APP_VERSION = "v. 27-0101-1";
 
 // 제품마다 따로 가져가야 하는 설정. **여기 없는 것은 두 제품이 공유한다.**
 // ⚠️ 공유가 명백히 틀린 것만 넣는다. 목록이 길어질수록 "한쪽에서 바꿨는데
@@ -18962,6 +18970,7 @@ function _vfRestoreCovers(){
   return !!restore;
 }
 function closeVerseFull(){
+  if(typeof _vffStop==='function')_vffStop();
   closeVfKeepSwitch();
   if(typeof _vfpOpen==='function'&&_vfpOpen())_vfpClose(false);   // 설교 영상 도크도 함께 닫는다 (소리가 남지 않게)
   {const gd=document.getElementById('verseGrid');if(gd)gd.classList.remove('under-vf');}   // 겹 화면: 아래 깔아 둔 타일뷰가 다시 위로
@@ -19917,6 +19926,7 @@ function _vfLayoutIfResized(){
   _vfLayoutText();
 }
 function _vfLayoutText(){
+  if(typeof _vffStop==='function')_vffStop();      // 핀치 겉층이 떠 있으면 걷고 앉힌다
   const el=document.getElementById('vfText');
   const inner=document.getElementById('verseFullInner');
   if(!el||!inner)return;
@@ -19986,6 +19996,27 @@ function _vfLayoutText(){
   const ctx=_vfCanvas.getContext('2d');
 
   const words=raw.split(/\s+/);
+  const pick=_vfPickVerse(words,ctx,weight,family,availW,availH,_vfTextScale());
+  el.style.fontSize=pick.size+'px';
+  el.style.lineHeight=String(pick.lh);
+  el.innerHTML=_hiHTML(el,pick.lines);
+  _hiOverlay(el);            // 물결·별은 글자를 넣은 뒤에 그 위로 덮어 그린다
+  el._lines=pick.lines;      // 공유 이미지가 화면과 똑같이 그리려면 이 줄 배열이 필요하다
+  // 태그 그림은 본문 바로 위에 놓이므로 본문 크기가 정해진 **뒤에** 자리를 잡는다.
+  // 여기 두면 회전·글자크기 변경 등 다시 그리는 모든 길에서 함께 따라온다.
+  if(typeof _vfPlaceTagArt==='function')_vfPlaceTagArt();
+  _vfRedrawPropInk();
+}
+// 배율 tScale 일 때 말씀 본문의 크기 · 줄 · 줄간격을 고른다 (화면을 건드리지 않는다).
+// _vfLayoutText 와 핀치(_vffPick)가 **같은 것**을 쓴다 — 벌리는 중의 끝 크기와 놓은 뒤의 크기가 어긋나지 않게.
+// memo 를 주면 같은 크기의 줄을 두 번 셈하지 않는다.
+function _vfPickVerse(words,ctx,weight,family,availW,availH,tScale,memo){
+  const wrap=size=>{
+    if(memo&&memo[size]){ctx.font=`${weight} ${size}px ${family}`;return memo[size];}
+    ctx.font=`${weight} ${size}px ${family}`;
+    const l=_vfWrapFit(words,ctx,availW);if(memo)memo[size]=l;
+    return l;
+  };
   // 한 줄 4단어를 기준으로 줄 수 상한을 정하고, 그 안에 들어오는 가장 큰
   // 글자 크기를 고른다. 크기 편차는 좁게(상한의 68%까지만) 유지한다.
   // ⚠️ v26-0819-10, HB — "HB 줄바꿈 S2"(forced)가 폭과 무관하게 끊다 보니
@@ -19994,7 +20025,6 @@ function _vfLayoutText(){
   const maxLines=Math.max(1,Math.ceil(words.length/_VF_MINW))+1;
   // 설정한 본문 배율(전체화면 전용). 글자가 작아질수록 줄간격을 상대적으로
   // 넓혀, 면적이 배율 그대로 쪼그라들지 않고 여백의 미가 생기게 한다.
-  const tScale=_vfTextScale();
   const LHe=_VF_LH*(1+(1-tScale)*0.72);
   const maxS=Math.max(9,Math.round(Math.max(22,Math.min(36,availW/11))*tScale));
   const minS=Math.max(8,Math.round(maxS*0.68));
@@ -20007,8 +20037,7 @@ function _vfLayoutText(){
   let pick=null,smallest=null,anyFit=null;
   const overflows=(lines)=>lines.some(l=>ctx.measureText(l).width>availW+0.5);
   for(let size=maxS;size>=minS;size-=2){
-    ctx.font=`${weight} ${size}px ${family}`;
-    const lines=_vfWrapFit(words,ctx,availW);
+    const lines=wrap(size);
     if(lines.length*size*LHe>availH)continue;      // 세로로 안 들어감
     anyFit={size,lines};                            // 가로가 넘치더라도 세로는 들어간 것
     if(overflows(lines))continue;                   // 가로로 넘침 — 더 작은 크기로
@@ -20017,18 +20046,9 @@ function _vfLayoutText(){
   }
   if(!pick)pick=smallest||anyFit;                   // 어떤 크기로도 가로가 안 맞으면 예전처럼
   if(!pick){                                        // 어느 크기도 세로로 안 들어갈 때
-    ctx.font=`${weight} ${minS}px ${family}`;
-    pick={size:minS,lines:_vfWrapFit(words,ctx,availW)};
+    pick={size:minS,lines:wrap(minS)};
   }
-  el.style.fontSize=pick.size+'px';
-  el.style.lineHeight=String(LHe);
-  el.innerHTML=_hiHTML(el,pick.lines);
-  _hiOverlay(el);            // 물결·별은 글자를 넣은 뒤에 그 위로 덮어 그린다
-  el._lines=pick.lines;      // 공유 이미지가 화면과 똑같이 그리려면 이 줄 배열이 필요하다
-  // 태그 그림은 본문 바로 위에 놓이므로 본문 크기가 정해진 **뒤에** 자리를 잡는다.
-  // 여기 두면 회전·글자크기 변경 등 다시 그리는 모든 길에서 함께 따라온다.
-  if(typeof _vfPlaceTagArt==='function')_vfPlaceTagArt();
-  _vfRedrawPropInk();
+  return{size:pick.size,lines:pick.lines,lh:LHe};
 }
 // 명제 본문 — 브라우저가 흘리게 두고 세로에 들어오는 가장 큰 크기를 고른다.
 // 실제로 그려 보고 재기 때문에 줄바꿈 규칙을 따로 흉내 낼 필요가 없다.
@@ -22211,14 +22231,16 @@ function _tsPinchArm(){_tsPinchUntil=Date.now()+TS_PINCH_TAIL;window._rpLastTouc
 // el 에 핀치를 붙인다.
 //   get()      지금 배율            steps()  설정에 있는 단계(작은 것부터)
 //   set(v)     그 배율로 바꾸기      onStart() 롱터치 대기·드래그를 끊는 자리
+//   flow       (전체화면만) 칸 없이 이어서 따라가는 길 {begin,to,end}. begin 이 false 면 아래 단계 방식으로 한다
 // ⚠️ onStart 에서 **반드시 롱터치 타이머를 끊어야** 한다. 안 끊으면 크기를
 //    바꾸는 도중에 말씀 메뉴가 떠서 제스처가 통째로 끊긴다.
 function _attachTextPinch(el,opt){
-  let d0=0,v0=1,on=false;
+  let d0=0,v0=1,on=false,fl=false,fresh=false;
+  const flow=opt.flow;
   el.addEventListener('touchstart',e=>{
     if(e.touches.length!==2)return;
     on=true;_tsPinchOn=true;_tsPinchArm();
-    d0=_tsTouchDist(e.touches)||1;
+    d0=_tsTouchDist(e.touches)||1;fresh=true;
     v0=_tsNearest(_tsFine(opt.steps()),opt.get());   // 이 손짓의 기준점
     if(opt.onStart)opt.onStart();
   },{passive:true});
@@ -22227,6 +22249,14 @@ function _attachTextPinch(el,opt){
     _tsPinchArm();
     if(e.touches.length!==2)return;
     e.preventDefault();                      // 브라우저 확대가 끼어들지 않게
+    if(flow){
+      const d=_tsTouchDist(e.touches);
+      if(fresh){                               // 손 떨림 3px 은 넘기고 거기서부터 잰다 — 첫 걸음이 튀지 않는다
+        if(Math.abs(d-d0)<3)return;
+        fresh=false;fl=flow.begin();if(fl)d0=d||1;
+      }
+      if(fl){flow.to(d/d0);return;}
+    }
     const k=_tsTouchDist(e.touches)/d0;
     if(!(k>0)||!isFinite(k))return;
     const t=v0*k,cur=opt.get();
@@ -22238,11 +22268,338 @@ function _attachTextPinch(el,opt){
   const end=e=>{
     if(!on)return;
     _tsPinchArm();
+    if(fl){                                       // 한 손가락만 떨어져도 크기는 그 자리에서 놓는다
+      fl=false;flow.end();
+      if(e&&e.touches&&e.touches.length>=2){fresh=true;d0=_tsTouchDist(e.touches)||1;}   // 셋이었다가 둘 — 거리를 새로 잰다
+    }
     if(e&&e.touches&&e.touches.length>0)return;   // 아직 손가락이 남아 있다 — 계속 막는다
     on=false;_tsPinchOn=false;
   };
   el.addEventListener('touchend',end,{passive:true});
   el.addEventListener('touchcancel',end,{passive:true});
+}
+// ══════ 전체화면 핀치 — 글이 흐르는 확대·축소 (v27-0101-1, HB "노트 앱 뷰 모드에서 핀치 줌 부드럽게 잘 되는 것" · "더 부드럽게 넣기") ══════
+// 예전에는 일곱 단계를 건너뛰며 그때마다 본문을 다시 앉혀서 툭툭 끊겼다. 지금은 —
+//   · 벌리는 동안은 #vfText 를 건드리지 않는다. 낱말마다 조각을 만든 **겉층(.vff)** 이 손가락을 따라 커지고,
+//     손을 놓을 때 한 번만 setVfTextScale → _vfLayoutText 로 진짜 본문을 앉힌다(저장도 그때 한 번).
+//   · 시작과 끝의 자리는 셈하지 않고 **진짜 본문을 재서** 맞춘다(_vffRead) → 겉층과 본문이 바뀌는 순간이 안 보인다.
+//     중간의 자리만 _vffPlace 가 셈한다. 줄바꿈 규칙은 새로 만들지 않고 _vfWrapFit · _ptWrapTitle · _ptCutTitle 을 그대로 부른다.
+//   · 줄은 되도록 그대로 두고, 화면을 벗어날 때 · 많이 작아졌을 때 · 손이 멈췄을 때 · 놓을 때만 바꾼다.
+//     바뀐 만큼의 거리를 r 에 적어 두고 그 거리만 0 으로 줄인다 → 언제 끼어들어도 튀지 않는다.
+//   · 말씀(가운데)은 줄을 옮기는 낱말이 미끄러지고, 명제(왼쪽)는 낱말이 날면 서로 겹쳐 안 읽혀서 줄 덩어리가 밀린다.
+// ⚠️ 못 맡는 화면(낱말이 160개를 넘는 아주 긴 글 등)은 _vffBegin 이 false 를 준다 → _attachTextPinch 가 예전 단계 방식으로 한다.
+// ⚠️ 본문을 다시 앉히는 길은 모두 _vfLayoutText 를 지난다 → 그 첫 줄이 겉층을 걷는다(_vffStop). 다른 데서 따로 걷지 않아도 된다.
+const VF_FLOW={
+  lag:46,          // 손가락에 붙는 세기 (클수록 바짝)
+  land:13,         // 놓은 뒤 자리 잡는 세기
+  glide:[15,10.5], // 말씀: 낱말이 옮겨 가는 세기, 앞 낱말 → 뒤 낱말 (차례로 물결처럼)
+  rows:[13.5,10.5],// 명제: 줄이 밀리는 세기, 윗줄 → 아랫줄
+  slack:1.18,      // 키우다가 줄을 바꿀 때 남겨 두는 여유 (곧바로 또 바뀌지 않게)
+  over:1.03,       // 이만큼까지는 옆 여백으로 넘어가도 줄을 그대로 둔다
+  shrink:.75,      // 이 비율만큼 작아지면 줄을 다시 본다
+  still:130,       // 손이 이만큼(ms) 멈추면 줄을 정돈한다
+  coast:.09,       // 놓을 때 남은 속도로 조금 더 가는 시간(초)
+  edge:.13         // 끝에서 더 벌리면 늘어나는 한계
+};
+const _vff={S:null,raf:0,last:0,own:false};
+const _vffQuiet=()=>!!(window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches);
+// 임계 감쇠 스프링 한 걸음 — 프레임 간격이 달라도 같은 모습이다
+function _vffSpring(o,x,v,to,w,dt){const q=o[x]-to,a=o[v]+w*q,e=Math.exp(-w*dt);o[x]=to+(q+a*dt)*e;o[v]=(o[v]-w*a*dt)*e;}
+// 글 상자 → 낱말들. 강조(.hi-mark)나 타이핑 글자 상자로 쪼개져 있어도 낱말 하나로 모은다
+function _vffWords(el){
+  const out=[];let cur=null;
+  const mark=n=>{const m=n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.hi-mark');return m?m.className:'';};
+  const walk=n=>{
+    if(n.nodeType===3){
+      const re=/\s+|\S+/g;let m;
+      while((m=re.exec(n.data))){
+        if(/\s/.test(m[0])){if(cur&&/hi-p/.test(mark(n)))cur.gap=mark(n);cur=null;continue;}
+        if(!cur){cur={t:'',segs:[],gap:''};out.push(cur);}
+        cur.t+=m[0];cur.segs.push({t:m[0],c:mark(n),n,a:m.index,b:m.index+m[0].length});
+      }
+    }else if(n.nodeType===1){
+      if(n.nodeName==='BR'){cur=null;return;}
+      if(n.nodeName.toLowerCase()==='svg')return;
+      n.childNodes.forEach(walk);
+    }
+  };
+  walk(el);
+  return out;
+}
+// 지금 화면의 진짜 자리. 글자 상자의 가운데를 기준으로 1em 상자의 왼쪽 위를 적는다
+function _vffRead(S){
+  const o=S.root.getBoundingClientRect(),T={};
+  const one=(el,st)=>{
+    const size=parseFloat(getComputedStyle(el).fontSize)||16,rg=document.createRange();let ln=-1,py=null;
+    const ws=_vffWords(el).map(w=>{
+      const a=w.segs[0],z=w.segs[w.segs.length-1];rg.setStart(a.n,a.a);rg.setEnd(z.n,z.b);
+      const r=rg.getBoundingClientRect(),cy=r.top+r.height/2;
+      if(py===null||cy-py>size*.5)ln++;
+      py=cy;
+      return{t:w.t,segs:w.segs,gap:w.gap,x:r.left-o.left,y:cy-o.top-size/2,w:r.width,ln};
+    });
+    const b=el.getBoundingClientRect();
+    return Object.assign(st,{size,ws,n:ln+1,box:{x:b.left-o.left,y:b.top-o.top,w:b.width,h:b.height}});
+  };
+  T.b=one(S.el,{});
+  if(S.pt){const k=S.pt.style.transform;S.pt.style.transform='none';T.t=one(S.pt,{});S.pt.style.transform=k;}   // 기운 채로 재면 자리가 어긋난다
+  if(S.refEl){const k=S.refEl.style.transform;S.refEl.style.transform='';T.ref=S.refEl.getBoundingClientRect().top-o.top;S.refEl.style.transform=k;}
+  return T;
+}
+const _vffStarts=ws=>{const br=[];ws.forEach((w,i)=>{if(!i||w.ln!==ws[i-1].ln)br.push(i);});return br;};
+const _vffCount=lines=>{let n=0;return lines.map(l=>{const s=n;n+=l.split(' ').length;return s;});};
+const _vffSame=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function _vffLine(a,i,j,sp){let w=(j-i-1)*sp;for(let k=i;k<j;k++)w+=a[k].em;return w;}
+function _vffWide(a,br,sp){return br.reduce((m,s,i)=>Math.max(m,_vffLine(a,s,i+1<br.length?br[i+1]:a.length,sp)),0);}
+// 이 크기일 때의 줄 (앱의 줄바꿈 규칙 그대로)
+function _vffBreaks(S,d){
+  if(!S.prop){
+    const em={};S.b.forEach(x=>{em[x.t]=x.em;});
+    const ctx={measureText:t=>{const w=t.split(' ');return{width:(w.reduce((m,x)=>m+(em[x]||x.length*.9),0)+(w.length-1)*S.sp)*d};}};
+    return _vffCount(_vfWrapFit(S.b.map(x=>x.t),ctx,S.G.w));
+  }
+  const flow=(i,j)=>{const o=[i];let s=i;for(let k=i+1;k<j;k++)if(_vffLine(S.b,s,k+1,S.sp)*d>S.G.w+.3){o.push(k);s=k;}return o;};
+  let br=flow(0,S.b.length);S.cut=false;
+  if(_ptLen(S.b.slice(0,br.length>1?br[1]:S.b.length).map(x=>x.t).join(''))>_PT_LINE_MAX){
+    const c=_ptWrapTitle(S.raw);
+    if(c.length>1){const k=_vffCount(c);S.cut=true;br=k.reduce((o,s,i)=>o.concat(flow(s,i+1<k.length?k[i+1]:S.b.length)),[]);}
+  }
+  return br;
+}
+// 대표 문구가 본문 크기의 몇 배인지(f)와 그 줄. hold = 벌리는 중 (한 줄 ↔ 두 줄이 떨리지 않게 문턱을 둔다)
+function _vffTitle(S,d,n,hold){
+  if(!S.t.length)return{f:1,br:[]};
+  const c=S.title.length,k=c<=12?1.62:c<=22?1.42:c<=34?1.26:c<=50?1.14:1.05;
+  let f=k*S.fk*_ptLineK(n)*(S.tb||1),br=[0];
+  const lim=!hold?S.G.w:S.tbr.length>1?S.G.w*.95:S.G.w*VF_FLOW.over;
+  if(_vffWide(S.t,br,S.tsp)*f*d>lim){const c2=_ptCutTitle(S.title);if(c2.length>1){br=_vffCount(c2);f*=.9;}}
+  return{f:Math.min(f,S.G.w/_vffWide(S.t,br,S.tsp)/d),br};
+}
+// 줄 간격 — 잰 값(지금 · 가장 작을 때 · 가장 클 때) 사이를 곧게 잇는다
+function _vffLh(S,d){
+  const a=S.lh;if(d<=a[0][0])return a[0][1];
+  for(let i=1;i<a.length;i++)if(d<=a[i][0])return a[i-1][1]+(a[i][1]-a[i-1][1])*(d-a[i-1][0])/(a[i][0]-a[i-1][0]);
+  return a[a.length-1][1];
+}
+function _vffLhSet(S,pts){const m={};pts.forEach(p=>{m[p[0].toFixed(2)]=p;});S.lh=Object.values(m).sort((a,b)=>a[0]-b[0]);}   // 뒤에 적은 값이 이긴다
+// 지금 크기(S.d)와 줄(S.br)로 모든 낱말의 자리를 셈한다. c = 진짜 본문과의 차이
+function _vffPlace(S){
+  const d=S.d,T=S.tf*d,G=S.G,lh=_vffLh(S,d),n=S.br.length,tn=S.tbr.length,mid=S.prop&&S.mid;
+  const tH=tn?tn*1.34*T+S.mb:0;let y=G.t+(G.h-(tH+n*lh*d+S.refH))/2;S.top=y;
+  const run=(a,br,sp,s,lh,left)=>br.forEach((i,k)=>{
+    const j=k+1<br.length?br[k+1]:a.length;let x=G.l+(left?0:(G.w-_vffLine(a,i,j,sp)*s)/2);
+    for(let q=i;q<j;q++){const o=a[q];o.x=x+o.cx;o.y=y+(lh-1)/2*s+o.cy;o.ln=k;o.end=q===j-1;x+=(o.em+sp)*s;}
+    y+=lh*s;
+  });
+  if(tn){const l=!mid&&S.al==='al-l';S.ox=l?G.l:G.l+G.w/2;S.oy=y+tn*1.34*T/2;run(S.t,S.tbr,S.tsp,T,1.34,l);y+=S.mb;}
+  run(S.b,S.br,S.sp,d,lh,S.prop&&!mid);
+  S.ref.y=y+18+S.ref.cy;
+}
+const _vffAll=S=>S.t.concat(S.b,S.ref);
+// 셈의 바탕(줄 · 간격 · 차이)을 바꾸되, 지금 보이는 자리는 그대로 두고 그 거리를 r 에 적는다
+function _vffShift(S,fn){
+  const A=_vffAll(S),was=S.br;A.forEach(o=>{o.px=o.x;o.py=o.y;o.pl=o.ln;});
+  fn();_vffPlace(S);
+  if(_vffQuiet())return;
+  const rows=S.prop&&!_vffSame(was,S.br);if(rows)_vffRows(S);
+  A.forEach(o=>{
+    if(rows&&o.b)return;
+    const dx=o.px-o.x,dy=o.py-o.y;if(Math.abs(dx)+Math.abs(dy)<.02)return;
+    o.rx+=dx;o.ry+=dy;
+    if(o.pl!==o.ln)o.R=Math.abs(o.rx)>S.G.w*.15?Math.hypot(o.rx,o.ry):0;
+  });
+}
+// 명제: 줄을 한 덩어리로 밀고, 줄을 옮긴 낱말은 옛 줄 끝에서 스러지고 새 줄 끝에서 떠오른다
+function _vffRows(S){
+  const B=S.b,n=S.br.length,hit={},from={},used={};
+  B.forEach(o=>{const k=o.pl+'>'+o.ln;hit[k]=(hit[k]||0)+o.em;});
+  Object.keys(hit).sort((a,b)=>hit[b]-hit[a]).forEach(k=>{const p=k.split('>').map(Number);if(from[p[1]]===undefined&&!used[p[0]]){from[p[1]]=p[0];used[p[0]]=1;}});
+  let ly=0;
+  for(let q=0;q<n;q++){
+    const R=B.filter(o=>o.ln===q),st=R.find(o=>o.pl===from[q]),w=VF_FLOW.rows[0]+(VF_FLOW.rows[1]-VF_FLOW.rows[0])*q/Math.max(1,n-1);
+    const r=st?{rx:st.rx+st.px-st.x,ry:st.ry+st.py-st.y,vx:st.vx,vy:st.vy}:{rx:0,ry:ly,vx:0,vy:0};ly=r.ry;
+    R.forEach(o=>{
+      if(o.pl!==from[q]&&o.op>.05){
+        const k=B.find(x=>x.pl===o.pl&&from[x.ln]===x.pl),e=o.e.cloneNode(true),x=o.px+o.rx,y=o.py+o.ry;S.hb.appendChild(e);
+        S.gh.push({e,op:o.op,em:o.em,k,x,y,dx:k?(x-k.px-k.rx)/S.d:0,dy:k?(y-k.py-k.ry)/S.d:0});o.op=0;
+      }else if(o.pl!==from[q])o.op=0;
+      o.nr=r;o.w=w;o.dl=st?0:.1;                 // 새로 생긴 줄은 한 박자 늦게 떠오른다
+    });
+  }
+  B.forEach(o=>{Object.assign(o,o.nr);o.R=0;});
+}
+function _vffLook(S,d,slack){
+  const br=_vffBreaks(S,d*slack),q=_vffTitle(S,d,br.length,true),mid=S.prop&&(br.length<2||S.cut);S.tfTo=q.f;S.at=d;
+  if(!_vffSame(br,S.br)||!_vffSame(q.br,S.tbr))_vffShift(S,()=>{S.br=br;S.tbr=q.br;S.mid=mid;});
+}
+function _vffDraw(S){
+  const d=S.d,T=S.tf*d,G=S.G;
+  const rim=(x,w)=>{const m=Math.max(G.l-x,x+w-G.l-G.w)-G.p*.2;return m<=0?1:Math.max(0,1-m/(G.p*.8));};   // 옆 여백으로 밀려난 낱말은 화면 끝에 닿기 전에 옅어진다
+  const put=(e,x,y,k,o)=>{e.style.transform=`translate3d(${x.toFixed(2)}px,${y.toFixed(2)}px,0) scale(${k.toFixed(5)})`;const q=o>.995?'':o.toFixed(3);if(e._o!==q)e.style.opacity=e._o=q;};
+  S.b.forEach(o=>{put(o.e,o.x+o.rx,o.y+o.ry,d/S.D,o.op*rim(o.x+o.rx,o.em*d));if(o.g&&o.g._h!==o.end)o.g.style.display=(o.g._h=o.end)?'none':'';});
+  S.t.forEach(o=>put(o.e,o.x+o.rx,o.y+o.ry,T/S.TD,o.op*rim(o.x+o.rx,o.em*T)));
+  S.gh.forEach(g=>{const x=g.k?g.k.x+g.k.rx+g.dx*d:g.x,y=g.k?g.k.y+g.k.ry+g.dy*d:g.y;put(g.e,x,y,d/S.D,g.op*rim(x,g.em*d));});
+  if(S.t.length)S.ht.style.transformOrigin=`${S.ox.toFixed(1)}px ${(S.oy+S.t[0].ry).toFixed(1)}px`;
+  if(S.refEl)S.refEl.style.transform=`translateY(${(S.ref.y+S.ref.ry-S.refAt).toFixed(2)}px)`;
+  if(S.art){                                      // 태그 그림 — _vfPlaceTagArt 와 같은 셈으로 본문을 따라간다
+    const a=S.art,f=S.t[0]||S.b[0],top=S.top+f.ry+f.cy-G.oy,size=Math.min(a.base,top-a.min-a.gap),q=Math.max(0,Math.min(1,(size-26)/5));
+    a.el.style.visibility=q?'':'hidden';
+    if(q){a.el.style.opacity=(a.op*q).toFixed(3);a.el.style.transform=`translateX(-50%) translateY(${(top-a.gap-size-a.top).toFixed(2)}px) scale(${(size/a.size).toFixed(4)})`;}
+  }
+}
+function _vffArt(S){                                // 그림이 지금 놓인 자리 (본문을 앉힐 때마다 새로 읽는다)
+  const el=document.getElementById('vfArt');
+  if(!el||!el.innerHTML||!el.offsetWidth){S.art=null;return;}
+  if(!el.style.top)el.style.top='0px';
+  const rh=S.root.clientHeight,w=el.style.width;el.style.width='';const base=el.offsetWidth;el.style.width=w;
+  const op=S.art?S.art.op:parseFloat(getComputedStyle(el).opacity)||.2;
+  S.art={el,op,base,size:el.offsetWidth,top:parseFloat(el.style.top)||0,gap:Math.max(10,rh*.025),min:Math.max(44,rh*.07)};
+}
+function _vffTick(){
+  const S=_vff.S;_vff.raf=0;if(!S)return;
+  const t=performance.now(),dt=Math.min(.034,Math.max(.001,(t-_vff.last)/1000));_vff.last=t;
+  try{
+    _vffSpring(S,'ld','lv',S.to,S.on?(_vffQuiet()?200:VF_FLOW.lag):VF_FLOW.land,dt);S.d=Math.exp(S.ld);
+    if(S.on){
+      if(Math.abs(S.lv)>.12)S.mv=t;
+      if(_vffWide(S.b,S.br,S.sp)*S.d>S.G.w*VF_FLOW.over&&S.d>S.tried*1.02){S.tried=S.d;_vffLook(S,S.d,VF_FLOW.slack);}
+      else if(S.d<S.at*VF_FLOW.shrink){S.tried=0;_vffLook(S,S.d,1.05);}
+      else if(!S.tidy&&t-S.mv>VF_FLOW.still){S.tidy=true;S.tried=0;_vffLook(S,Math.exp(S.to),1);}
+      if(Math.abs(S.lv)>.2)S.tidy=false;
+      const q=_vffTitle(S,S.d,S.br.length,true);S.tfTo=q.f;if(!_vffSame(q.br,S.tbr))_vffShift(S,()=>{S.tbr=q.br;});
+    }
+    _vffSpring(S,'tf','tv',S.tfTo,12,dt);_vffPlace(S);
+    let busy=S.on||Math.abs(S.ld-S.to)>.0005||Math.abs(S.lv)>.004||Math.abs(S.tf-S.tfTo)>.002;
+    _vffAll(S).forEach(o=>{
+      if(o.rx||o.ry||o.vx||o.vy){
+        _vffSpring(o,'rx','vx',0,o.w,dt);_vffSpring(o,'ry','vy',0,o.w,dt);
+        if(Math.abs(o.rx)+Math.abs(o.ry)<.1&&Math.abs(o.vx)+Math.abs(o.vy)<4)o.rx=o.ry=o.vx=o.vy=o.R=0;else busy=true;
+      }
+      if(o.dl>0){o.dl-=dt;busy=true;return;}
+      // 멀리 건너가는 낱말만, 지나가는 동안 옅게 (다른 글자와 겹쳐 보이지 않게)
+      const g=o.R?Math.min(1,Math.hypot(o.rx,o.ry)/o.R):0,to=1-.86*Math.min(1,5*g*(1-g));
+      o.op+=(to-o.op)*(1-Math.exp(-dt/(S.prop&&o.b?.11:.045)));if(o.op<.99)busy=true;
+    });
+    S.gh=S.gh.filter(g=>{g.op*=Math.exp(-dt/.05);if(g.op>.02)return true;g.e.remove();return false;});
+    if(busy||S.gh.length){_vffDraw(S);_vff.raf=requestAnimationFrame(_vffTick);}else _vffStop();
+  }catch(e){_vffStop();}                            // 무슨 일이 있어도 진짜 본문은 남는다
+}
+function _vffWake(){if(!_vff.raf){_vff.last=performance.now();_vff.raf=requestAnimationFrame(_vffTick);}}
+// 겉층을 걷고 진짜 본문을 보인다
+function _vffStop(){
+  const S=_vff.S;if(!S||_vff.own)return;
+  _vff.S=null;if(_vff.raf)cancelAnimationFrame(_vff.raf);_vff.raf=0;
+  S.lay.remove();S.inner.classList.remove('vff-on');
+  if(S.refEl)S.refEl.style.transform='';
+  const a=document.getElementById('vfArt');if(a){a.style.transform='';a.style.opacity='';if(S.art&&typeof _vfPlaceTagArt==='function')_vfPlaceTagArt();}
+  // 물결 · 별 · 대표 문구 밑줄은 벌리는 동안 걷어 두었다 — 스르륵 돌려놓는다
+  S.inner.querySelectorAll('.hi-ov,.pt-ink').forEach(x=>{if(x.animate&&!_vffQuiet())x.animate([{opacity:0},{opacity:1}],{duration:260,easing:'ease-out'});});
+}
+// 벌리기 시작. 맡을 수 있으면 true
+function _vffBegin(){
+  try{
+    if(_vff.S){const S=_vff.S;S.on=true;S.l0=S.ld;S.to=S.ld;S.acc=undefined;S.k=[];S.mv=performance.now();S.tidy=true;S.tried=0;_vffWake();return true;}   // 자리 잡는 중에 다시 잡았다 — 보이던 그대로 잇는다
+    const $=i=>document.getElementById(i),root=$('verseFull'),inner=$('verseFullInner'),el=$('vfText'),pt=$('vfPTitle'),ref=$('vfRef');
+    if(!root||!inner||!el||!_verseFullIsOpen()||inner._busy||!/^(translate[YZ]\(0(px)?\))?$/.test(inner.style.transform||''))return false;
+    const raw=(el.getAttribute('data-raw')||'').trim();if(!raw)return false;
+    const S={root,inner,el,raw,pt:pt&&pt.classList.contains('on')?pt:null,refEl:ref&&ref.offsetHeight?ref:null,prop:el.classList.contains('prop'),on:true,gh:[],lv:0,tv:0,tried:0,tidy:true,k:[],mv:performance.now()};
+    if(S.pt){S.pt._motion='';S.pt.classList.add('pt-still');}            // 벌린 뒤에 등장 모션이 되감기지 않게 (다음 명제를 그릴 때 저절로 풀린다)
+    const R=_vffRead(S),cs=getComputedStyle(inner),p=k=>parseFloat(cs['padding'+k])||0,o=root.getBoundingClientRect(),ib=inner.getBoundingClientRect();
+    if(!R.b.ws.length||R.b.ws.length>160||R.b.ws.length!==raw.split(/\s+/).length)return false;
+    S.title=S.pt?String(S.pt._raw||'').trim():'';if(S.pt&&R.t.ws.length!==S.title.split(/\s+/).length)return false;
+    const G=S.G={l:ib.left-o.left+p('Left'),t:ib.top-o.top+p('Top'),oy:ib.top-o.top,p:Math.max(8,p('Left')),w:Math.max(40,inner.clientWidth-p('Left')-p('Right')),h:inner.clientHeight-p('Top')-p('Bottom')};
+    const item=(w,size,b)=>({t:w.t,em:w.w/size,x:0,y:0,cx:0,cy:0,rx:0,ry:0,vx:0,vy:0,R:0,op:1,dl:0,w:14,ln:w.ln,b});
+    const gap=ws=>{for(let i=1;i<ws.length;i++)if(ws[i].ln===ws[i-1].ln)return Math.max(0,ws[i].x-ws[i-1].x-ws[i-1].w);return 0;};
+    const d=S.d=R.b.size,ecs=getComputedStyle(el);
+    S.b=R.b.ws.map(w=>item(w,d,1));S.t=S.pt?R.t.ws.map(w=>item(w,R.t.size,0)):[];S.ref=item({t:'',w:0,ln:0},1,0);
+    _vfCanvas=_vfCanvas||document.createElement('canvas');const ctx=_vfCanvas.getContext('2d'),sp=(c,z)=>{ctx.font=`${c.fontWeight||400} ${z}px ${c.fontFamily}`;return ctx.measureText(' ').width;};
+    S.sp=(gap(R.b.ws)||sp(ecs,d))/d;
+    S.br=_vffStarts(R.b.ws);S.tbr=[];S.mid=el.classList.contains('prop-mid');S.al=_vfPropAlign;S.refH=S.refEl?S.refEl.offsetHeight+18:0;S.refAt=R.ref||0;S.mb=0;S.tf=S.tfTo=1;
+    // 크기의 두 끝 — 앱이 100% 와 50% 에서 고르는 크기 그대로
+    const now=_vfTextScale(),b0=S.b0=Math.max(22,Math.min(36,G.w/11));
+    const lh0=(parseFloat(ecs.lineHeight)||d*1.6)/d;
+    if(S.prop)_vffLhSet(S,[[d,lh0]]);
+    else{
+      S.pick={words:raw.split(/\s+/),ctx,family:ecs.fontFamily||'sans-serif',weight:ecs.fontWeight||'300',h:Math.max(60,G.h-S.refH-6),memo:{}};
+      const hi=_vffPick(S,1),lo=_vffPick(S,.5);S.max=now>=1?d:hi.size;S.min=Math.min(lo.size,S.max);
+      _vffLhSet(S,[[S.min,lo.lh],[S.max,hi.lh],[d,lh0]]);
+    }
+    if(S.pt){
+      const tcs=getComputedStyle(S.pt);S.mb=parseFloat(tcs.marginBottom)||0;S.tsp=(gap(R.t.ws)||sp(tcs,R.t.size))/R.t.size;S.fk=parseFloat(tcs.getPropertyValue('--pt-k'))||1;
+      S.tbr=_vffStarts(R.t.ws);S.tf=S.tfTo=R.t.size/d;S.tb=0;const f=_vffTitle(S,d,S.br.length).f;S.tb=f>0?S.tf/f:1;
+    }
+    if(S.prop){
+      S.max=Math.round(b0);
+      if(now>=1)S.max=d;else for(const end=Math.max(11,Math.round(S.max*.62));S.max>end;S.max--){
+        const keep=S.cut,br=_vffBreaks(S,S.max),q=_vffTitle(S,S.max,br.length);S.cut=keep;
+        if(br.length*lh0*S.max+(q.br.length?q.br.length*1.34*q.f*S.max+S.mb:0)+S.refH<=G.h-6)break;
+      }
+      S.max=Math.max(S.max,d);S.min=Math.min(Math.round(b0*.5),S.max,d);
+    }
+    S.max=Math.max(S.max,d);S.min=Math.min(S.min,d);S.at=d;S.ld=S.l0=S.to=Math.log(d);
+    _vffBuild(S,R);_vffArt(S);
+    _vffPlace(S);S.b.forEach((w,i)=>{w.rx=R.b.ws[i].x-w.x;w.ry=R.b.ws[i].y-w.y;w.w=VF_FLOW.glide[0]+(VF_FLOW.glide[1]-VF_FLOW.glide[0])*i/Math.max(1,S.b.length-1);});
+    S.t.forEach((w,i)=>{w.rx=R.t.ws[i].x-w.x;w.ry=R.t.ws[i].y-w.y;});S.ref.ry=S.refAt-S.ref.y;
+    _vff.S=S;_vffDraw(S);root.insertBefore(S.lay,inner.nextSibling);inner.classList.add('vff-on');_vffWake();
+    return true;
+  }catch(e){const l=document.querySelector('#verseFull .vff');if(l)l.remove();_vff.S=null;const i=document.getElementById('verseFullInner');if(i)i.classList.remove('vff-on');return false;}
+}
+// 낱말 조각 만들기. 가장 클 때의 크기로 그려 두고 줄여서 보인다 → 커져도 흐려지지 않는다
+function _vffBuild(S,R){
+  const mk=(c,h)=>{const e=document.createElement(c);if(h)h.appendChild(e);return e;},lay=S.lay=document.createElement('div');lay.className='vff';lay.setAttribute('aria-hidden','true');
+  S.D=S.max;S.TD=S.tf*S.max;
+  const box=(el,D,size)=>{const h=mk('div',lay),c=getComputedStyle(el),l=parseFloat(c.letterSpacing);Object.assign(h.style,{fontFamily:c.fontFamily,fontWeight:c.fontWeight,color:c.color,fontSize:D+'px',letterSpacing:l?(l/size).toFixed(4)+'em':'normal'});return h;};
+  const fill=(host,ws,its)=>ws.forEach((w,i)=>{
+    const e=its[i].e=mk('span',host);e.className='vff-w';
+    w.segs.forEach(s=>{const x=s.c?mk('span',e):null;if(x){x.className=s.c;x.textContent=s.t;}else e.appendChild(document.createTextNode(s.t));});
+    if(w.gap){const g=its[i].g=mk('span',e);g.className=w.gap;g.textContent=' ';}           // 형광펜은 낱말 사이까지 칠해져 있다
+  });
+  const old=(sel,el,host)=>{const v=el.querySelector(sel);if(!v)return;const r=el.getBoundingClientRect(),o=S.root.getBoundingClientRect(),c=v.cloneNode(true);   // 물결 · 별 · 밑줄은 그 자리에서 스러진다
+    Object.assign(c.style,{position:'absolute',left:(el===S.el?r.left-o.left:R.t.box.x)+'px',top:(el===S.el?r.top-o.top:R.t.box.y)+'px',animation:'none'});host.appendChild(c);if(c.animate&&!_vffQuiet()){const a=c.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'});a.onfinish=()=>c.remove();}else c.remove();};
+  if(S.pt){S.ht=box(S.pt,S.TD,R.t.size);S.ht.style.transform=`rotate(${S.pt.style.getPropertyValue('--pt-ang')||'0deg'})`;fill(S.ht,R.t.ws,S.t);old('.pt-ink',S.pt,S.ht);}
+  S.hb=box(S.el,S.D,R.b.size);fill(S.hb,R.b.ws,S.b);old('.hi-ov',S.el,S.hb);
+}
+// 이 배율이면 앱이 말씀을 어떤 크기로 앉히는가 (_vfLayoutText 와 같은 함수)
+function _vffPick(S,t){const q=S.pick,r=_vfPickVerse(q.words,q.ctx,q.weight,q.family,S.G.w,q.h,t,q.memo);return{size:r.size,lh:r.lh,t};}
+const _vffClamp=(S,d)=>Math.max(S.min,Math.min(S.max,d));
+// 끝에서는 점점 뻑뻑하게 늘어난다
+function _vffSoft(S,l){const a=Math.log(S.min),b=Math.log(S.max),c=VF_FLOW.edge,f=x=>c*(1-Math.exp(-x*.5/c));return l>b?b+f(l-b):l<a?a-f(a-l):l;}
+function _vffTo(k){                                  // 시작할 때의 k 배
+  const S=_vff.S;if(!S||!S.on||!(k>0)||!isFinite(k))return;
+  const l=S.l0+Math.log(k);S.to=_vffSoft(S,l);S.k.push([performance.now(),l]);if(S.k.length>12)S.k.shift();_vffWake();
+}
+function _vffBy(f){                                  // 트랙패드처럼 조금씩 곱해 오는 것
+  const S=_vff.S;if(!S||!S.on||!(f>0)||!isFinite(f))return;
+  S.acc=Math.max(Math.log(S.min)-.4,Math.min(Math.log(S.max)+.4,(S.acc===undefined?S.ld:S.acc)+Math.log(f)));S.to=_vffSoft(S,S.acc);_vffWake();
+}
+function _vffEnd(){
+  const S=_vff.S;if(!S||!S.on)return;S.on=false;
+  try{
+    let l=S.to;const t=performance.now(),k=S.k.filter(x=>t-x[0]<90),z=k[k.length-1];
+    if(k.length>1&&t-z[0]<50&&S.acc===undefined)l+=Math.max(-2,Math.min(2,(z[1]-k[0][1])/Math.max(.016,(z[0]-k[0][0])/1000)))*VF_FLOW.coast;
+    const d=_vffClamp(S,Math.exp(l)),b=S.b0;let v=1;
+    if(d<S.max-.35){
+      if(S.prop)v=Math.round(d)/b;
+      else{let best=1e9;for(let m=Math.round(b);m>=Math.round(b*.5);m--){const q=_vffPick(S,Math.max(.5,Math.min(1,m/b))),e=Math.abs(q.size-d);if(e<best-.01){best=e;v=q.t;}}}
+    }
+    v=Math.max(.5,Math.min(1,v));
+    _vff.own=true;if(Math.abs(v-_vfTextScale())>.0005)setVfTextScale(v);_vff.own=false;   // 여기서 한 번만 앉히고 저장한다
+    _vffLand(S);_vffWake();
+  }catch(e){_vff.own=false;_vffStop();}
+}
+// 놓은 뒤: 새로 앉힌 진짜 본문을 재서, 겉층이 꼭 그 자리로 가게 한다
+function _vffLand(S){
+  const R=_vffRead(S),d=R.b.size,tf=S.pt?R.t.size/d:1;
+  if(R.b.ws.length!==S.b.length||S.pt&&R.t.ws.length!==S.t.length){_vffStop();return;}
+  const br=_vffStarts(R.b.ws),tbr=S.pt?_vffStarts(R.t.ws):[],lh=(parseFloat(getComputedStyle(S.el).lineHeight)||d*1.6)/d;
+  _vffShift(S,()=>{
+    S.br=br;S.tbr=tbr;S.mid=S.el.classList.contains('prop-mid');if(!S.prop)_vffLhSet(S,S.lh.concat([[d,lh]]));
+    const keep=[S.d,S.tf];S.d=d;S.tf=tf;_vffAll(S).forEach(o=>{o.cx=o.cy=0;});_vffPlace(S);
+    S.b.forEach((o,i)=>{o.cx=R.b.ws[i].x-o.x;o.cy=R.b.ws[i].y-o.y;});S.t.forEach((o,i)=>{o.cx=R.t.ws[i].x-o.x;o.cy=R.t.ws[i].y-o.y;});
+    S.refAt=R.ref||0;S.ref.cy=S.refAt-S.ref.y;S.d=keep[0];S.tf=keep[1];
+  });
+  S.to=Math.log(d);S.tfTo=tf;S.at=d;_vffArt(S);
+  if(_vffQuiet())_vffStop();else _vffDraw(S);     // 장절 · 그림은 진짜 요소라, 본문을 앉힌 그 자리에서 바로 되돌려 둔다
 }
 function _syncVfTextScaleUI(){
   // 핀치는 사이값에 멈출 수 있다 → 가장 가까운 버튼에 불을 켠다
@@ -24042,6 +24399,7 @@ function _vfBottomEl(){const el=document.getElementById('verseFull');return el?e
 function _vfNavCommit(d){          // d>0 = 위로 밀어 다음, d<0 = 이전
   const inner=document.getElementById('verseFullInner');
   if(!inner||inner._busy)return;
+  if(typeof _vffStop==='function')_vffStop();
   inner._busy=true;
   const bt=_vfBottomEl();
   const H=inner.clientHeight||window.innerHeight||600;
@@ -24312,7 +24670,7 @@ function _initVerseFullGestures(){
       if(lt){clearTimeout(lt);lt=null;}
       if(onAct){dir='h';return;}                      // 반응 단추 위 — 흔들림은 탭이다
       dir=Math.abs(ddy)>=Math.abs(ddx)?'v':'h';       // 세로 우세면 드래그, 가로면 무시
-      if(dir==='v'){const iv=inner0();if(iv)iv.style.transition='none';dragging=true;}
+      if(dir==='v'){_vffStop();const iv=inner0();if(iv)iv.style.transition='none';dragging=true;}
     }
     if(!dragging)return;
     e.preventDefault();
@@ -24337,13 +24695,27 @@ function _initVerseFullGestures(){
     if(e.target&&e.target.closest&&e.target.closest('.vf-tsbtn,.vf-dock'))return;   // 영상 ▶ · 도크 위는 말씀 메뉴 ✗
     openVerseMemMenu(el,null,{x:e.clientX,y:e.clientY},true);
   });
-  // 두 손가락으로 벌리면 글자가 커지고 오므리면 작아진다 (설정의 네 단계 안에서)
+  // 두 손가락으로 벌리면 글자가 커지고 오므리면 작아진다 (설정의 가장 작은 것 ~ 가장 큰 것, 칸 없이)
   _attachTextPinch(el,{
     get:()=>_vfTextScale(),
     steps:()=>[...VF_TEXT_STEPS].sort((a,b)=>a-b),
     set:v=>setVfTextScale(v),
     onStart:dropDrag,
+    flow:{begin:_vffBegin,to:_vffTo,end:_vffEnd},
   });
+  // 맥 트랙패드 벌리기 — 크롬은 Ctrl 붙은 휠, 사파리는 gesture 이벤트로 온다 (노트앱 뷰 모드와 같다)
+  let wOn=false,wT=0;
+  el.addEventListener('wheel',e=>{
+    if(!e.ctrlKey)return;
+    e.preventDefault();
+    if(!wOn&&!(wOn=_vffBegin()))return;
+    _vffBy(Math.exp(-Math.max(-40,Math.min(40,e.deltaY))*.01));
+    clearTimeout(wT);wT=setTimeout(()=>{wOn=false;_vffEnd();},150);
+  },{passive:false});
+  let gOn=false,gS=1;
+  el.addEventListener('gesturestart',e=>{if(_tsPinchBusy())return;e.preventDefault();gS=1;gOn=_vffBegin();},{passive:false});   // 손가락 핀치는 위에서 이미 맡았다
+  el.addEventListener('gesturechange',e=>{if(!gOn)return;e.preventDefault();if(e.scale>0){_vffBy(e.scale/gS);gS=e.scale;}},{passive:false});
+  el.addEventListener('gestureend',e=>{if(!gOn)return;e.preventDefault();gOn=false;_vffEnd();},{passive:false});
   window.addEventListener('resize',_vfLayoutIfResized);
   window.addEventListener('orientationchange',()=>{setTimeout(_vfLayoutIfResized,250);});
   // ── 다른 앱에 갔다 돌아왔을 때 (v26-0904-5, HB '그림이 아래로 내려와 글자와 겹친다') ──
