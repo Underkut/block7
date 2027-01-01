@@ -233,7 +233,7 @@ function act(f) {
   if (S.edit) { const q = n.sel || (n.pos ? {a:n.pos, z:n.pos} : s), v = oneDef(q, n.ls); setSel(v.a, v.z); } after(); typeAt = 0; if (S.tb === 'near' && near.on) nearPut(); return true;
 }
 const stamp = () => { const d = new Date(); nt().up = `${TODAY}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
-let afT; function after() { stamp(); save(); sync(); if (S.edit) keepCaret(); dkSoon(); clearTimeout(afT); afT = setTimeout(() => { bibFollow(); hint(); renderJb(); renderOl(); glow(); }, 260); }
+let afT; function after(follow = true) { stamp(); save(); sync(); if (S.edit && follow) keepCaret(); dkSoon(); clearTimeout(afT); afT = setTimeout(() => { bibFollow(); hint(); renderJb(); renderOl(); glow(); }, 260); }
 
 /* ---------- 쓰는 상태 ---------- */
 function setEd(on) { const was = S.edit, y0 = ed.getBoundingClientRect().top, up0 = on && !S.edit && main.scrollTop < 6; if (!on) { capKeyboard = false; app.classList.remove('cap-ready'); } S.edit = on;
@@ -673,7 +673,7 @@ function lift(e) {
   if (!g) return; const q = g; unhold(); if (nd) { swEnd = Date.now(); gEnd(); ndEnd(true); return; } if (rd) { swEnd = Date.now(); gEnd(); rdEnd(true); return; }
   if (q.on === 'row') { swEnd = Date.now(); swUp(); gEnd(); return; }
   if (q.pd && !q.on && S.edit) { gEnd(); const r = document.caretRangeFromPoint && document.caretRangeFromPoint(...q.pd); if (r && ed.contains(r.startContainer)) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } return; }
-  if (q.on === 'in') { swEnd = Date.now(); const n = q.n || 0; gEnd(); if (n && S.edit && comp) readDom(); const i = L().findIndex(l => l.i === q.id); if (n && i >= 0) { if (S.edit) { const s = sel(), [p, z] = span(s), many = !flat(s) && i >= p && i <= z; push(s); vr().ls = opIndent(L(), many ? s : {a:[i, 0], z:[i, 0]}, n); patch(); if (!comp) setSel(s.a, s.z); after(); } else { push(); vr().ls = opIndent(L(), {a:[i, 0], z:[i, 0]}, n); patch(); after(); toast(`${Math.abs(n) > 1 ? Math.abs(n) + '단계 ' : ''}${n > 0 ? '들여썼어요' : '내어썼어요'}`, ['되돌리기', () => undo()]); } } return; }
+  if (q.on === 'in') { swEnd = Date.now(); const n = q.n || 0, scroll = main.scrollTop; gEnd(); if (n && S.edit && comp) readDom(); const i = L().findIndex(l => l.i === q.id); if (n && i >= 0) { if (S.edit) { const s = sel(), [p, z] = span(s), many = !flat(s) && i >= p && i <= z; push(s); vr().ls = opIndent(L(), many ? s : {a:[i, 0], z:[i, 0]}, n); patch(); if (!comp) setSel(s.a, s.z); after(false); } else { push(); vr().ls = opIndent(L(), {a:[i, 0], z:[i, 0]}, n); patch(); after(false); toast(`${Math.abs(n) > 1 ? Math.abs(n) + '단계 ' : ''}${n > 0 ? '들여썼어요' : '내어썼어요'}`, ['되돌리기', () => undo()]); } main.scrollTop = scroll; } return; }
   if (q.on === 'page') { swEnd = Date.now(); $('paper').style.transform = ''; const d = q.d, ok = Math.abs(d) > 60 && goVer(S.v + (d < 0 ? 1 : -1), d < 0 ? 1 : -1); if (!ok) an($('paper'), [{transform:`translateX(${d * .2}px)`}, {transform:'none'}], 360); gEnd(); return; }
   if (q.mv && q.pr) { const a = q.el.dataset.i, h = q.pr; ipMark(null); gEnd(); swEnd = Date.now(); pairUp(a, h.id, h.side); return; } if (q.mv) ipMark(null);
   if (q.mv && q.to !== undefined && q.to !== q.i && q.to !== q.i + 1) { const i = q.i, to = q.to; gEnd(); push(); const o = cl(L()), [x] = o.splice(i, 1); o.splice(to > i ? to - 1 : to, 0, x); vr().ls = o; patch(); after(); toast('줄을 옮겼어요', ['되돌리기', () => undo()]); return; } gEnd();

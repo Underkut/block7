@@ -27,10 +27,13 @@ const run = s => w.eval(s), wait = ms => new Promise(r => setTimeout(r, ms));
       }
     }
     const levels=()=>run("L().map(l=>l.lv).join(',')");
+    run("main.scrollTop=900; Range.prototype.getClientRects=()=>[{top:-890,bottom:-865}]");
     swipe(ed,16,150,60);
     assert.equal(levels(),'0,1,0','왼쪽 커서에서 시작한 빈 줄');
+    assert.equal(run('main.scrollTop'),900,'들여쓰기 뒤 위치');
     swipe(ed.children[1],160,150,-60,-14);
     assert.equal(levels(),'0,0,0','마지막 움직임 뒤 손을 뗀 위치');
+    assert.equal(run('main.scrollTop'),900,'내어쓰기 뒤 위치');
     swipe(ed.children[0],70,110,65,12);
     assert.equal(levels(),'1,0,0','글자 위 빠른 쓸기');
     swipe(ed,60,150,80,80,100);
