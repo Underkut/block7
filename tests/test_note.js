@@ -409,7 +409,7 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
     handlers.pointermove({...e, clientX:600 + dx, clientY:y + dy});
     return LR.x;
   };
-  ok('본문 아래 좌우 끌기는 손잡이와 같은 거리', swipe(350,-60,2) === 120 && LR.dr.m && swipe(350,45,1) === 225);
+  ok('본문 아래 왼쪽은 1열 닫기에 양보하고 오른쪽은 손잡이 이동', swipe(350,-60,2) === 180 && !LR.dr && swipe(350,45,1) === 225 && LR.dr.m);
   ok('글 줄, 줄 옆, 단추, 세로 스크롤과 마우스는 제외', swipe(280,50,0) === 180 && swipe(350,50,0,'touch',false) === 180 &&
     swipe(350,5,60) === 180 && swipe(350,50,0,'mouse') === 180);
 }

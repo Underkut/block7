@@ -38,6 +38,13 @@ const run = s => w.eval(s), wait = ms => new Promise(r => setTimeout(r, ms));
       assert.equal(run('S.side'),end==='end');
     }
     assert.equal(run("bkAt(5,80,main)===bkSide"),false);
+    run("ed.getBoundingClientRect=()=>({height:200,bottom:300})");
+    touch('start',600,400); touch('move',480,400); touch('cancel');
+    assert.equal(run('S.side'),true);
+    touch('start',600,400); touch('move',480,400); touch('end');
+    assert.equal(run('S.side'),false,'본문 아래 왼쪽 쓸기로 닫기');
+    touch('start',480,400); touch('move',600,400); touch('end');
+    assert.equal(run('S.side'),true,'본문 아래 오른쪽 쓸기로 다시 열기');
     w.innerWidth=390;
     assert.equal(run("bkAt(5,80,main)===bkNote"),true);
     console.log('✓ 왼쪽 끝 1열 열기');

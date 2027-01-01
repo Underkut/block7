@@ -33,7 +33,7 @@ document.documentElement.addEventListener('mouseleave', () => { if (hbM) { hbM =
 document.addEventListener('selectionchange', () => { if (S.edit && TOUCH && hbL) hbOn(); }); if (window.ResizeObserver) new ResizeObserver(() => { if (hbL || $('hbs') && $('hbs').firstChild) hbSoon(); }).observe(ed);
 { const f = setEd; setEd = (...a) => { f(...a); hbSoon(); }; }
 // 고치다가 가로줄이 없어지면 커서가 있는 글이 접힌 블럭에 들 수 있다. 그때는 바로 편다
-{ const f = after; after = () => { f(); if (S.edit && !tcx) { const i = sel().a[0], e = ed.children[i]; if (e && e.classList.contains('fd')) openFor(i, i); } }; }
+{ const f = after; after = follow => { f(follow); if (S.edit && !tcx) { const i = sel().a[0], e = ed.children[i]; if (e && e.classList.contains('fd')) openFor(i, i); } }; }
 function hbFold(id) {
   if (S.edit && comp) readDom(); const k = S.id + S.v, F = S.fold[k] = S.fold[k] || {}, was = F[id], ls = L(), b = hbBlks(ls).find(b => b.h === id); if (!b && !was) return;
   // 커서가 접히는 글에 있으면 가로줄 바로 앞의 보이는 줄로, 없으면 뒤의 줄로
