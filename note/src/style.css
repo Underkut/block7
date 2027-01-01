@@ -959,3 +959,14 @@ i.km.ic{width:15px;height:15px;display:inline-flex;align-items:center;justify-co
 @media (hover:hover){#app:not([data-lay="one"]) :is(.cwg,.dvd) i,#app:not([data-lay="one"]) .lrg:not(:focus-visible) i{opacity:0}#app:not([data-lay="one"]) .lrw.full .lrg{pointer-events:none}}@media (prefers-reduced-motion:reduce){#grip i,.gpt{transition:none}}
 /* 여러 창의 좁은 창에서도 회의록 도구 줄이 넘치지 않게 */
 .win .pane:not(.mid):not(.wide) .mtf .pc{flex:1 1 26px;min-width:0;max-width:36px}.win .pane:not(.mid):not(.wide) .mtf .rb{flex:1 1 28px;min-width:0;width:auto}.win .pane:not(.mid):not(.wide) .mtf .dv{margin:0 2px}
+/* ---------- 이미지와 글의 관계 (imlay.js) · 템플릿 ---------- 챕터 카드(.cv)에서는 보통 이미지로 */
+#ed:has(.gxk),.ed:has(.gxk){isolation:isolate}
+.ed:not(.cv) .l.ximg.gxb .im{margin:0 0 0 calc(var(--ox)*1%)}.ed:not(.cv) .l.ximg.gxb{padding:16px 0 20px}
+.ed:not(.cv) .l.ximg:is(.gxk,.gxf){height:0;min-height:0!important;padding:0!important;margin:0!important;border-width:0;clear:none}
+.ed:not(.cv) .l.ximg:is(.gxk,.gxf) .im{position:absolute;left:calc(var(--ox)*1%);top:calc(var(--oy)*1em);width:var(--w);margin:0}
+.ed:not(.cv) .gxf .im{z-index:2}.ed:not(.cv) .gxk :is(.ph,figcaption){position:relative;z-index:-1}.ed:not(.cv) .gxf:not(.on) .ph{box-shadow:0 2px 12px rgba(0,0,0,.1)}
+.mvh{display:none}.ed:not(.cv) .l.ximg.on .mvh{display:block;position:absolute;inset:0;z-index:2;cursor:move;touch-action:none}.ed:not(.cv) .l.ximg.on:is(.gxb,.gxk,.gxf) .im{touch-action:none}.ed:not(.cv) .l.ximg.on:is(.gxb,.gxk,.gxf) .rz{z-index:3}.ed:not(.cv) .l.ximg.on:is(.gxb,.gxk,.gxf) .rz.w{display:none}
+.ed:not(.cv) .l.ximg.on.gxk .im::after{content:"";position:absolute;left:0;right:0;top:0;bottom:0;border-radius:12px;box-shadow:0 0 0 2.5px var(--ink);pointer-events:none}.ed:not(.cv) .l.ximg.on.gxk:has(figcaption) .im::after{display:none}.im.lym{opacity:.86}
+#imb .rb.lyb0{width:auto;padding:0 5px 0 9px;gap:2px;display:inline-flex;align-items:center}#imb .lyb0 svg.s{width:13px;height:13px;color:var(--text3)}
+.menu .lyon > svg:last-child{margin-left:auto}.menu .lyon{background:var(--fill)}
+.tpk{--c:var(--ink)}.tpk button{background:var(--soft)}.tpk .npa{background:none}.tpk [aria-pressed="true"]{background:var(--ink);color:var(--ink-on)}.tpk [aria-pressed="true"] svg{color:inherit}
