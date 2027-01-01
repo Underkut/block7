@@ -92,7 +92,7 @@ const OP = {
 };
 const WR = {
   up(b) { const id = nid(), u = U('me', K.now, b.t.replace(/@(\S+)/g, (m, n) => (b.at || []).some(a => a.n === n) ? m + '\u2060' : m)); u.id = id; MI[b.i].ups.unshift(u); return {id}; }, re(b) { const id = nid(), u = U('me', K.now, b.t); u.id = id; MI[b.i].ups.find(x => x.id === b.u).re.push(u); return {id}; },
-  nw(b) { const it = mIt(b.b, b.g, b.n, {who:['me']}, {up:K.now}); if (b.t) it.ups.unshift(U('me', K.now, b.t)); return {id:it.id}; },
+  nw(b) { const it = mIt(b.b, b.g, b.n, {who:['me']}, {up:K.now}); if (b.t && /실패/.test(b.t)) return {id:it.id, half:1}; if (b.t) it.ups.unshift(U('me', K.now, b.t)); return {id:it.id}; },
   col(b) { const x = MI[b.i], c = MB[b.b].cols.find(c => c.id === b.c), now = VAL(MB[b.b], x)[b.c], J = v => JSON.stringify(v === undefined ? null : v); if (J(now) !== J(b.w)) throw E('moved'); x.v[b.c] = b.v === null ? undefined : c.ty === 'status' ? +b.v : b.v; return {ok:1}; }
 };
 const RID = {}; K.now = '2027-01-01 11:40';

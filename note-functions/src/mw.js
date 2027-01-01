@@ -59,7 +59,8 @@ const T = (b) => { const t = String(b.t || "").trim(); if (!t || t.length > 2000
 const WRITE = {
   up: (k, b) => M.upd(k, { i: b.i, t: C.bodyOf(T(b), AT(b)), m: ML(b) }),
   re: (k, b) => { if (!C.id(b.u)) throw E("bad"); return M.upd(k, { p: C.id(b.u), t: C.bodyOf(T(b), AT(b)), m: ML(b) }); },
-  nw: (k, b) => M.WRITE.nw(k, b),
+  // 새 항목의 첫 글은 여기서 올린다: 팀도 부를 수 있게. 항목만 되고 글이 안 됐으면 half(2 = 올라갔는지 모름), 앱이 글을 그 항목의 쓰던 글로 남긴다
+  async nw(k, b) { const t = b.t && T(b), r = await M.WRITE.nw(k, { ...b, t: "" }); if (t) try { await M.upd(k, { i: r.id, t: C.bodyOf(t, AT(b)), m: ML(b) }); } catch (e) { r.half = e.code && !/^(unsure|net)$/.test(e.code) ? 1 : 2; } return r; },
   // 열 하나 바꾸기. 앱이 보고 있던 값(w)과 지금 값이 다르면 쓰지 않는다: 그 사이에 다른 분이 고친 것을 덮어쓰지 않게
   async col(k, b) {
     const c = String(b.c || "").slice(0, 80), d = await ask(k.t, `query ($b: [ID!], $i: [ID!], $c: [String!]) { boards(ids: $b) { ${COL} } items(ids: $i) { board { id } ${CV.replace("type text", "type text value").replace("column_values {", "column_values(ids: $c) {")} } }`, { b: [b.b], i: [b.i], c: [c] }), it = (d.items || [])[0], co = (((d.boards || [])[0] || {}).columns || []).find((x) => x.id === c); if (!it || !co || String((it.board || {}).id) !== b.b) throw E("none");
