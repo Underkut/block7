@@ -89,6 +89,12 @@ Object.assign(ACT, {
   nbOpen(e) { const id = e.dataset.nb, r = e.getBoundingClientRect(); nbY = LR.ty = $('lbody').scrollTop; LR.keep = 1; S.nb = id; drawList(); $('lbody').scrollTop = 0; if (LR.on && !LR.full) lrIn(r.top + r.height / 2); else lIn(1); save(); },
   nbBack() { lrBack(); }
 });
+// 본문 마지막 줄 아래의 바탕만. 빈 줄과 글 옆 여백, 아래쪽 단추는 제외한다.
+function lrBelow(t, y) {
+  if (S.view || S.sheet || !t?.matches?.('#main,#main > .wrap,#main .pg,#paper,#ed,#tail:empty,#under:empty')) return false;
+  const box = ed.getBoundingClientRect();
+  return box.height > 0 && y > box.bottom + 4;
+}
 /* 세로선 잡기: 엄지는 처음에 위아래로 흔들린다. 분명히 위아래일 때만 굴리기로 보고, 손잡이(knob)와 그 둘레를 잡은 것은 언제나 끌기다(HB 12/31) */
 const lrLast = () => { const l = S.lr.nb; return l && (l === '-' ? loose().length : nbX(l.replace('=', '')) && !isArc(nbX(l.replace('=', '')))) ? l : (nbTree().find(([b]) => !b.f) || nbTree()[0] || [{}])[0].id; };
 const lrNear = (x, G, r) => { const s = G.s.filter((v, i, a) => a.indexOf(v) === i), o = s.map(v => [Math.abs(v - x), v]).sort((a, b) => a[0] - b[0])[0]; const m = lrP() ? 44 : 26; return o[0] < Math.min(o[1] === G.W ? m : r, m) ? o[1] : null; };
@@ -113,8 +119,13 @@ const lrUnder = x => { const G = lrGe(), X = x - side.getBoundingClientRect().le
   /* 손가락(HB 27-0101 "이름 없는 아래 하단 여백을 쓸면 손잡이를 잡고 하는 것과 같이"): 폴더 두 열 · 노트 목록 · 폴더 목록 전체의 마지막 줄 아래 빈 곳을 옆으로 쓸면 세로선을 잡은 것과 같다.
      위아래는 그대로 굴린다(그 칸들은 pan-y). 폰의 폴더 목록 전체는 위의 sw 가 목록 어디서나 받는다 */
   let bl = null; const lrEmpty = e => { const c = e.target.closest && e.target.closest('#side .lrw .lrA,#side .lrw .lrB,#side .lrw #lbody'); if (!c || e.target.closest('button,a,input,textarea,[data-act],[contenteditable]')) return false; const k = c.id === 'lbody' ? [...c.children] : [c.querySelector('.lrl')], y = Math.max(c.getBoundingClientRect().top, ...k.filter(x => x && x.offsetHeight).map(x => x.getBoundingClientRect().bottom)); return e.clientY > y + 4; };
-  D.addEventListener('pointerdown', e => { bl = e.pointerType === 'touch' && e.isPrimary && LR.on > 0 && !LR.dr && !BKC.on && !(lrP() && LR.full) && lrEmpty(e) ? {id:e.pointerId, x:e.clientX, y:e.clientY} : null; });
-  D.addEventListener('pointermove', e => { if (!bl || bl.id !== e.pointerId) return; const dx = e.clientX - bl.x, dy = Math.abs(e.clientY - bl.y); if (nd || rd || LR.dr || dy > 10 && dy > Math.abs(dx)) { bl = null; return; } if (Math.abs(dx) < 10 || Math.abs(dx) < 1.4 * dy) return; const q = bl; bl = null; if (LR.full && dx > 0) return; gEnd(); swOff(); lrTip(); if (S.edit) endEdit(); if (LR.full && !lrPull()) return; const g = lrE('lrg'); try { g.setPointerCapture(q.id); } catch (_) {} if (!LR.full) { LR.g = LR.x; LR.v = 0; } LR.dr = {id:q.id, m:1, x0:q.x, y0:q.y, o:q.x - (LR.full ? lrGe().W : LR.x), s:[[e.clientX, Date.now()]]}; lrE('lrw').classList.add('gr'); lrMv(e.clientX); });
+  D.addEventListener('pointerdown', e => {
+    bl = null;
+    if (e.pointerType !== 'touch' || !e.isPrimary || LR.on <= 0 || LR.dr || BKC.on || lrP() && LR.full) return;
+    const body = !lrP() && S.side && e.clientX - app.getBoundingClientRect().left >= BKE && lrBelow(e.target, e.clientY);
+    if (body || lrEmpty(e)) bl = {id:e.pointerId, x:e.clientX, y:e.clientY, body, at:Date.now()};
+  });
+  D.addEventListener('pointermove', e => { if (!bl || bl.id !== e.pointerId) return; const dx = e.clientX - bl.x, dy = Math.abs(e.clientY - bl.y); if (nd || rd || LR.dr || dy > 10 && dy > Math.abs(dx)) { bl = null; return; } if (Math.abs(dx) < 10 || Math.abs(dx) < 1.4 * dy) return; const q = bl; bl = null; if (LR.full && dx > 0) return; gEnd(); swOff(); lrTip(); if (S.edit) endEdit(); if (LR.full && !lrPull()) return; const g = lrE('lrg'); try { g.setPointerCapture(q.id); } catch (_) {} if (!LR.full) { LR.g = LR.x; LR.v = 0; } LR.dr = {id:q.id, m:1, x0:q.x, y0:q.y, o:q.x - (LR.full ? lrGe().W : LR.x), s:q.body ? [[q.x, q.at]] : [[e.clientX, Date.now()]]}; lrE('lrw').classList.add('gr'); lrMv(e.clientX); });
   D.addEventListener('pointercancel', e => { if (bl && bl.id === e.pointerId) bl = null; });
   side.addEventListener('wheel', e => { if (e.target.closest('.lrg') && !LR.dr) lrUnder(e.clientX).scrollTop += e.deltaY; }, {passive:true});
   D.addEventListener('pointercancel', e => { if (LR.dr && LR.dr.id === e.pointerId) lrUp(1); }); side.addEventListener('keydown', e => { if (!e.target.classList || !e.target.classList.contains('lrg') || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); e.stopPropagation(); lrStep(e.key === 'ArrowRight' ? 1 : -1); }); }

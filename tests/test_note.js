@@ -393,5 +393,26 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
   ok('직접 잡은 제목 커서는 그대로', t.a === 2 && t.b === 2);
 }
 
+// 본문 아래에서 시작한 터치가 목록 손잡이의 끌기로 이어지는지 확인한다.
+{
+  const src = rd('note/src/lane.js'), handlers = {}, LR = {on:1, x:180}, S = {side:1};
+  const env = {LR, S, BKC:{}, BKE:24, D:{addEventListener:(k, f) => handlers[k] = f},
+    ed:{getBoundingClientRect:() => ({height:100, bottom:300})}, app:{getBoundingClientRect:() => ({left:0})},
+    lrP:() => false, nd:null, rd:null, gEnd(){}, swOff(){}, lrTip(){},
+    lrE:() => ({classList:{add(){}}, setPointerCapture(){}}), lrMv:x => LR.x = x - LR.dr.o};
+  Function(...Object.keys(env), src.slice(src.indexOf('function lrBelow'), src.indexOf('/* 세로선 잡기')) +
+    src.slice(src.indexOf('let bl = null;'), src.indexOf("side.addEventListener('wheel'")))(...Object.values(env));
+  const swipe = (y, dx, dy, type = 'touch', bg = true) => {
+    LR.x = 180; LR.dr = null;
+    const e = {pointerType:type, isPrimary:true, pointerId:7, clientX:600, clientY:y, target:{matches:() => bg, closest:() => null}};
+    handlers.pointerdown(e);
+    handlers.pointermove({...e, clientX:600 + dx, clientY:y + dy});
+    return LR.x;
+  };
+  ok('본문 아래 좌우 끌기는 손잡이와 같은 거리', swipe(350,-60,2) === 120 && LR.dr.m && swipe(350,45,1) === 225);
+  ok('글 줄, 줄 옆, 단추, 세로 스크롤과 마우스는 제외', swipe(280,50,0) === 180 && swipe(350,50,0,'touch',false) === 180 &&
+    swipe(350,5,60) === 180 && swipe(350,50,0,'mouse') === 180);
+}
+
 console.log(`\n결과: 통과 ${n - bad} · 실패 ${bad}`); process.exit(bad ? 1 : 0);
 })();

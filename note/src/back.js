@@ -43,8 +43,10 @@ function bkSide() {
 function bkAt(x, y, T) {
   if (S.view || T && T.closest && T.closest('.dwb,[data-hold],.dwp,.phfab')) return null; if (nrk && T && T.closest && T.closest('#near')) return x - $('near').getBoundingClientRect().left < BKE ? bkTool : null; const X = x - app.getBoundingClientRect().left, b0 = document.querySelector('.bigp'); if (b0) return X < BKE ? () => bkBig(b0) : null; if ($('menuWrap').firstChild) return X < BKE ? bkMenu : null; const inn = r => { const b = r && r.querySelector(IN); return b && (b.offsetParent !== null || !b.getClientRects().length) ? b : null; };
   if (S.sheet) { const s = $('layer').querySelector('.sheet'), b = inn(s); if (X >= BKE && x - s.getBoundingClientRect().left >= BKE) return null; return b ? () => bkInner(b) : () => bkSheet('x'); }
-  if (T && T.closest) { const w = T.closest('.win,.rail'), b = inn(w); if (b && x - w.getBoundingClientRect().left < BKE) return () => bkInner(b); } if (X < 0 || X >= BKE) return null;
-  if (lay() === 'one' ? S.scr === 'note' : !S.side) {
+  if (T && T.closest) { const w = T.closest('.win,.rail'), b = inn(w); if (b && x - w.getBoundingClientRect().left < BKE) return () => bkInner(b); }
+  const hidden = lay() === 'one' ? S.scr === 'note' : !S.side;
+  if (X < 0 || X >= BKE && !(hidden && lrBelow(T, y))) return null;
+  if (hidden) {
     if (T?.closest?.('input,textarea,select,[contenteditable="true"],.cwg,.lrg') || window.getSelection()?.isCollapsed === false || app.classList.contains('peekL')) return null;
     return lay() === 'one' ? bkNote : bkSide;
   }
