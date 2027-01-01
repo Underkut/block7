@@ -10,3 +10,4 @@ const usG = (k, n) => usAdd('ges', k, n);
 { const f = lrStep; lrStep = d => { usG('lrStep', '폴더 줄 한 칸'); return f(d); }; }
 // 열의 가장자리와 창 사이: 끄는 동안 붙는 표시로 알아본다
 window.addEventListener('pointerup', () => { if (shell.classList.contains('rzing')) usG('cwDrag', '열 너비 끌기'); else if (desk.classList.contains('drag')) usG('dkDrag', '창 끌기'); }, true);
+const usSideOpen = () => usG('sideOpen', '왼쪽 끝에서 목록 열기');

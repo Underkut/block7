@@ -8,16 +8,35 @@ const hgSet = (v, k) => { if (v === 100) v = 0; if (k === 'n') { if (v || !S.hg)
 const gpw = document.createElement('div'), GWK = {
   l:{n:'줄', full:'줄 간격', a:LHM[0] * 100, z:LHM[1] * 100, get:() => Math.round(lhP(nt()) * 100), set:v => lhSet(v / 100, lhS0().k), own:() => lhOwn(lhS0().k), x:() => ACT.lhX(), pos:v => (v - 110) / 150, val:p => Math.round((110 + p * 150) / 5) * 5},
   h:{n:'제목', full:'제목 사이 간격', a:HGM[0], z:HGM[1], get:() => hgP(nt()), set:v => hgSet(v, lhS0().k), own:() => hgP(nt()) !== 100, x:() => lhPut(() => hgSet(100, lhS0().k)), pos:v => v < 100 ? (v - 10) / 180 : .5 + (v - 100) / 1000, val:p => { const v = Math.round((p < .5 ? 10 + p * 180 : 100 + (p - .5) * 1000) / 10) * 10; return Math.abs(v - 100) <= 20 ? 100 : v; }}};
+// 강단은 이 노트의 줄 간격만 조절한다. 잠긴 편집 화면 밖으로 단추를 옮긴다.
+const gpEditLine = GWK.l;
+function gpView(on) {
+  gpD = null; gpOpen(false);
+  GWK.l = on ? {...gpEditLine, get:() => Math.round(viewGap(nt()) * 100),
+    own:() => !!lhV(nt().vlg ?? nt().lg), set:v => { nt().vlg = v / 100; },
+    x:() => gpViewPut(() => { nt().vlg = 0; })} : gpEditLine;
+  (on ? vw : pane).append(gpw);
+  if (!on) { gpPut(); return; }
+  gpw.classList.add('on');
+  gpw.style.left = 'auto';
+  gpw.style.top = vw.querySelector('.vt').offsetHeight + 8 + 'px';
+  vw.style.setProperty('--yph', viewGap(nt()));
+}
+function gpViewPut(f) {
+  const a = vAnchor();
+  f(); vw.style.setProperty('--yph', viewGap(nt()));
+  V.ph = []; if (V.pm) vpLayout(); vTo(a); vScroll(); gpShow(); save();
+}
 let gpD = null, gpT = 0; gpw.id = 'gpw'; pane.append(gpw);
 gpw.innerHTML = `<button class="gpb glass" aria-label="간격 조절" aria-expanded="false">${I('gapv')}</button><div class="gpp" role="group" aria-label="간격 조절"><div class="gpr">${Object.entries(GWK).map(([k, o]) => `<div class="gpc"><b>${o.n}</b><div class="gps" data-k="${k}" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${o.full}" aria-valuemin="${o.a}" aria-valuemax="${o.z}"><i><u></u></i><s></s></div><em></em><button class="gpx" data-r="${k}">처음대로</button></div>`).join('')}</div><div class="gpk"></div></div>`;
 function gpShow() { gpw.querySelectorAll('.gps').forEach(t => { const o = GWK[t.dataset.k], v = o.get(), c = t.parentNode; t.style.setProperty('--p', Math.max(0, Math.min(1, o.pos(v))).toFixed(3)); t.setAttribute('aria-valuenow', v); c.querySelector('em').textContent = v + '%'; c.querySelector('.gpx').disabled = !o.own(); }); }
-function gpOpen(on) { clearTimeout(gpT); if (on && !gpw.classList.contains('open')) { lhGo(); gpw.querySelector('.gpk').innerHTML = segI('lhK', [['a', 'pgs', '모든 노트에'], ['n', 'pg1', '이 노트에만']], lhW.k); } gpw.classList.toggle('open', on); gpw.firstChild.setAttribute('aria-expanded', on); if (on) gpShow(); }
-function gpLive(k, v) { const o = GWK[k]; v = Math.max(o.a, Math.min(o.z, v)); if (v === o.get()) return; lhPut(() => o.set(v)); }
+function gpOpen(on) { clearTimeout(gpT); if (on && !gpw.classList.contains('open')) { if (!S.view) lhGo(); gpw.querySelector('.gpk').innerHTML = S.view ? '' : segI('lhK', [['a', 'pgs', '모든 노트에'], ['n', 'pg1', '이 노트에만']], lhW.k); } gpw.classList.toggle('open', on); gpw.firstChild.setAttribute('aria-expanded', on); if (on) gpShow(); }
+function gpLive(k, v) { const o = GWK[k]; v = Math.max(o.a, Math.min(o.z, v)); if (v === o.get()) return; if (S.view) { if (k === 'l') gpViewPut(() => o.set(v)); } else lhPut(() => o.set(v)); }
 { const f = lhShow; lhShow = () => { f(); if (gpw.classList.contains('open')) gpShow(); }; }
 // 위 막대의 점 셋 바로 아래. 쓰는 동안 도구 줄이 내려와 있으면 그 아래로
 // 자리는 offset 으로 잰다: 창이 열리며 커지는 동안(scale)의 화면 자리로 재면 어긋난 채 남는다
 const gpOff = (e, k) => { let v = 0; for (; e && e !== pane; e = e.offsetParent) v += e[k]; return v; };
-function gpPut() { const b = $('bar').querySelector('[data-act="noteMenu"]'), on = !!(b && b.offsetWidth && !S.view); gpw.classList.toggle('on', on); if (!on) { gpOpen(false); return; } const H = pane.offsetHeight, x = Math.round(gpOff(b, 'offsetLeft') + b.offsetWidth / 2) - 20, y = gpOff($('bar'), 'offsetTop') + $('bar').offsetHeight + 8, d = $('doc');
+function gpPut() { if (S.view) return; const b = $('bar').querySelector('[data-act="noteMenu"]'), on = !!(b && b.offsetWidth && !S.view); gpw.classList.toggle('on', on); if (!on) { gpOpen(false); return; } const H = pane.offsetHeight, x = Math.round(gpOff(b, 'offsetLeft') + b.offsetWidth / 2) - 20, y = gpOff($('bar'), 'offsetTop') + $('bar').offsetHeight + 8, d = $('doc');
   gpw.style.left = x + 'px'; gpw.style.top = y + 'px'; gpw.style.setProperty('--gh', Math.max(90, Math.min(150, H - y - 190)) + 'px'); pane.style.setProperty('--mfr', Math.round((H - y - 99) / 8) + 'px'); gpIn(gpOff(d, 'offsetLeft') + d.offsetWidth - x); }
 // 폰과 좁은 창에서는 단추가 노트 머리의 태그와 보내기 위에 앉는다: 그만큼 머리 글을 왼쪽으로 들인다
 let gpI = 0; function gpIn(x) { const v = x > 0 ? Math.round(x) + 9 : 0; if (v === gpI) return; gpI = v; pane.style.setProperty('--gpi', v + 'px'); $('doc').querySelectorAll('textarea').forEach(growT); }

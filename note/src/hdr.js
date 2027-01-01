@@ -45,7 +45,20 @@ Object.assign(ACT, {
    HB 12/30 18:08 "줄간격 조절할 수 있게 해줘"
    본문의 줄 간격 하나만 정하면 제목들도 같은 비율로 따라간다. S.lg = 모든 노트, n.lg = 이 노트만(앞선다), 세트의 lg = 서식 세트 화면에서 그 세트만 따로 고친 것(가운데). 0 이나 없음 = 서식 세트의 것. 셈은 sty.js 의 lhP · lhK
    글자는 바꾸지 않는다: 옛 버전은 이 값을 모른 채 지나치고, 글도 값도 그대로 남는다. 미리보기 창과 뷰 모드도 같은 값을 따른다 */
-XK.push('lg'); XR.push(() => { S.lg = 0; }); if (S.lg === undefined) S.lg = 0; Object.assign(ICON, {lnh:'<path d="M11.250 6.250H20.250M11.250 12H20.250M11.250 17.750H20.250"/><path d="M5.750 5V19M3.500 7.250L5.750 5L8 7.250M3.500 16.750L5.750 19L8 16.750"/>', pgs:'<rect x="3.750" y="6.750" width="11.500" height="14" rx="3"/><path d="M8.750 3.250H16.250C18.460 3.250 20.250 5.040 20.250 7.250V16.500"/>'});
+// 예전 공유 값은 편집 간격을 처음 바꾸기 직전에 각 범위에 보존한다. 0은 서식 기본값.
+XK.push('vlg');
+const viewGap = n => {
+  const t = setOf(n);
+  return lhV(n.vlg ?? n.lg) || lhV(t.vlg ?? t.lg) || lhV(S.vlg ?? S.lg) || t.st.p.h;
+};
+function keepViewGap() {
+  const n = nt();
+  if (n.vlg == null) n.vlg = lhV(n.lg);
+  if (S.vlg == null) S.vlg = lhV(S.lg);
+  S.sets.forEach(t => { if (t.vlg == null && lhV(t.lg)) t.vlg = t.lg; });
+}
+const viewGapLabel = () => '뷰 모드 줄 간격 ' + Math.round(viewGap(nt()) * 100) + '%';
+XK.push('lg'); XR.push(() => { delete S.vlg; S.lg = 0; }); if (S.lg === undefined) S.lg = 0; Object.assign(ICON, {lnh:'<path d="M11.250 6.250H20.250M11.250 12H20.250M11.250 17.750H20.250"/><path d="M5.750 5V19M3.500 7.250L5.750 5L8 7.250M3.500 16.750L5.750 19L8 16.750"/>', pgs:'<rect x="3.750" y="6.750" width="11.500" height="14" rx="3"/><path d="M8.750 3.250H16.250C18.460 3.250 20.250 5.040 20.250 7.250V16.500"/>'});
 const lhN = () => Math.round(lhP(nt()) * 100) + '%', lhSc = () => nt().lg || nt().hg ? 'n' : 'a'; let lhW = null;   // lhW: 펼친 동안 고른 쪽과, 펼칠 때의 값
 const lhGo = () => { lhW = {id:S.id, k:lhSc(), a:S.lg, h:S.hg, t:S.sets.map(x => [x.id, x.lg])}; }, lhAll = v => { S.lg = v; S.sets.forEach(x => { delete x.lg; }); }, lhBk = q => { S.lg = q.a; q.t.forEach(([id, v]) => { const x = S.sets.find(x => x.id === id); if (x && v) x.lg = v; }); }, lhS0 = () => { if (!lhW || lhW.id !== S.id) lhGo(); return lhW; };
 const lhRow = () => { const q = lhS0(); return `<div class="lhr"><i>${I('lnh')}</i><div class="stp"><button data-act="lhS" data-v="-1" aria-label="줄 간격 좁게" ${tip('줄 간격 좁게')}>−</button><b>${lhN()}</b><button data-act="lhS" data-v="1" aria-label="줄 간격 넓게" ${tip('줄 간격 넓게')}>+</button></div><button class="lh0" data-act="lhX" aria-label="처음 줄 간격으로" ${tip('처음 줄 간격으로')}${lhOwn(q.k) ? '' : ' disabled'}>${I('undo', 's')}</button></div>`; }, lhOwn = k => !!(k === 'n' ? nt().lg : setOf(nt()).lg || S.lg);
@@ -53,15 +66,15 @@ const lhRow = () => { const q = lhS0(); return `<div class="lhr"><i>${I('lnh')}<
 function lhPut(f) { const M = main.getBoundingClientRect(), e = S.edit ? ed.children[sel().a[0]] : [...ed.children].find(x => x.offsetHeight && x.getBoundingClientRect().bottom > M.top + 80), y = e ? e.getBoundingClientRect().top : 0; f(); deco(); if (e) main.scrollTop += e.getBoundingClientRect().top - y; styRe(); lhShow(); }
 function lhShow() { document.querySelectorAll('.lhr').forEach(r => { r.querySelector('b').textContent = lhN(); r.querySelector('.lh0').disabled = !lhOwn(lhS0().k); }); lhUp(menu.up); }
 // 줄 간격 창을 닫으면 돌아가는 메뉴에도 지금 값
-function lhUp(u) { for (; u; u = u.up) (u.l || []).concat(...(u.g || []).map(g => g[1] || [])).forEach(x => { if (Array.isArray(x) && x[0] === 'lnh') x[1] = `줄 간격 ${lhN()}`; }); }
-const lhSet = (v, k) => { if (k === 'n') nt().lg = v; else { lhAll(v); delete nt().lg; } };
+function lhUp(u) { for (; u; u = u.up) (u.l || []).concat(...(u.g || []).map(g => g[1] || [])).forEach(x => { if (Array.isArray(x) && x[0] === 'lnh') x[1] = (x[1].startsWith('편집') ? '편집 모드 ' : '') + `줄 간격 ${lhN()}`; }); }
+const lhSet = (v, k) => { keepViewGap(); if (k === 'n') nt().lg = v; else { lhAll(v); delete nt().lg; } };
 function lhOpen(r) { lhGo(); menu.up = menu.from || null; menu.r = r; menu.l = []; menu.g = null; $('menuWrap').innerHTML = `<div class="mscrim" data-act="menuX"></div><div class="menu lhm" role="dialog" aria-label="줄 간격"><h4>줄 간격</h4>${lhRow()}${seg('lhK', [['a', '모든 노트'], ['n', '이 노트만']], lhW.k)}</div>`; menuAt(r); }
 { const f = tpGo; tpGo = k => { if (k === 's') lhW = null; return f(k); }; }   // 펼칠 때마다 지금 값에서 시작
 Object.assign(ACT, {
   lhS(e) { const q = lhS0(), d = +e.dataset.v, p = Math.round(lhP(nt()) * 100), v = d > 0 ? Math.floor(p / 10) * 10 + 10 : Math.ceil(p / 10) * 10 - 10; if (v / 100 < LHM[0] || v / 100 > LHM[1]) { toast(d > 0 ? '가장 넓은 줄 간격이에요' : '가장 좁은 줄 간격이에요'); return; } lhPut(() => lhSet(v / 100, q.k)); },
   // 어디에 쓸지: 지금 보이는 값이 그쪽으로 옮겨 간다. '이 노트만' 으로 바꾸면 모든 노트의 값은 펼치기 전으로
-  lhK(e) { const q = lhS0(), k = e.dataset.v, v = lhP(nt()), own = lhOwn(q.k), g = hgP(nt()), go = !!(q.k === 'n' ? nt().hg : S.hg); if (k === q.k) return; segGo(e); q.k = k; lhPut(() => { if (k === 'n') { lhBk(q); if (own && Math.abs(v - lhP(nt())) > .001) nt().lg = v; S.hg = q.h; if (go && g !== hgP(nt())) nt().hg = g; } else { if (own) lhSet(v, 'a'); if (go) hgSet(g, 'a'); } }); },
-  lhX() { const q = lhS0(); lhPut(() => { if (q.k === 'a') { lhAll(0); q.a = 0; q.t = []; } delete nt().lg; }); }
+  lhK(e) { const q = lhS0(), k = e.dataset.v, v = lhP(nt()), own = lhOwn(q.k), g = hgP(nt()), go = !!(q.k === 'n' ? nt().hg : S.hg); if (k === q.k) return; segGo(e); q.k = k; lhPut(() => { if (k === 'n') { lhBk(q); if (own && Math.abs(v - lhP(nt())) > .001) lhSet(v, 'n'); S.hg = q.h; if (go && g !== hgP(nt())) nt().hg = g; } else { if (own) lhSet(v, 'a'); if (go) hgSet(g, 'a'); } }); },
+  lhX() { keepViewGap(); const q = lhS0(); lhPut(() => { if (q.k === 'a') { lhAll(0); q.a = 0; q.t = []; } delete nt().lg; }); }
 });
 // 목록이 미끄러져 나오는 동안에는 글의 너비가 아직 넓다. 너비가 자리 잡은 뒤에도 제목의 높이를 다시 잰다(기기를 돌리면 긴 제목의 끝 줄이 잘리던 것)
 if (window.ResizeObserver) { let w = 0; new ResizeObserver(q => { const x = Math.round(q[0].contentRect.width); if (x === w) return; w = x; requestAnimationFrame(() => document.querySelectorAll('#doc textarea').forEach(growT)); }).observe($('doc')); }
