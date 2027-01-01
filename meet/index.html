@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MEET v. 26-0101-1 -->
+<!-- MEET v. 26-0101-2 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -1213,7 +1213,7 @@ main[data-flt] #bd .rz{display:none!important}main[data-flt] #bd .tabr > .fch{vi
 .infh{display:flex;align-items:center;margin:0 0 6px 2px;font-size:14px;color:var(--text2)}.infh b{flex:1;font-weight:600}.infh .ib{margin-right:-8px}.infob{max-width:480px;margin-bottom:14px}.infob .linkbtn{color:var(--text2);margin:-4px 0 6px 2px}
 .doc{padding-bottom:6px}
 .crow{cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:pan-y;transition:opacity .2s}.crow .ckn{flex:none;font-style:normal;font-size:12.5px;color:var(--text3)}.crow.away,.pg.carry.away{opacity:.32}#st-carry .tab{cursor:grab}.dchip > svg{width:16px;height:16px;flex:none}
-/* ---------- 할 일 네모 · 전달 비행기 · 담당 이름표 ---------- 색은 그대로 두고 모양으로만 가른다 */
+/* ---------- 할 일 네모 · 전달 수화기 · 담당 이름표 ---------- 색은 그대로 두고 모양으로만 가른다 */
 .ck.sq span{border-radius:5.5px}.ln > :is(.ck,.tdp){flex:none;align-self:flex-start;margin:.28em 8px 0 0}.ck.ro.dn1 span{background:var(--s-doing);box-shadow:none;color:#fff}.ck.sq[aria-checked="false"] span{box-shadow:inset 0 0 0 1.5px var(--text3)}
 .tdp{position:relative;display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:50%;color:var(--text2);vertical-align:-5px;transition:background .2s,color .2s}.tdp svg{width:16px;height:16px;stroke-width:1.9}.tdp:not(.ro)::after{content:"";position:absolute;inset:-11px -8px}.tdp[data-st="no"]{box-shadow:inset 0 0 0 1.3px color-mix(in srgb,var(--text) 32%,transparent)}.tdp[data-st="no"] svg{width:12px;height:12px}
 .tdp[data-st="sent"]{background:color-mix(in srgb,var(--s-doing) 20%,var(--paper));color:var(--i-doing,var(--s-doing))}.tdp[data-st="sent"] svg{width:12px;height:12px}.tdp[data-st="fin"]{background:var(--s-doing);color:#fff}.tdp[data-st="fin"] svg{width:13px;height:13px;stroke-width:2.3}.tdp.ro{color:var(--faint)}
@@ -2203,7 +2203,7 @@ var MC = (function () {
 <script>
 'use strict';
 {
-const APP_VERSION = "v. 26-0101-1";
+const APP_VERSION = "v. 26-0101-2";
 const T0 = window.__MEET_TEST || null;   // 시험할 때만: 지어낸 자료로 화면만 띄운다 (tests/meet)
 // 공유(링크 뷰어 · 교역자 화면)와 다른 앱으로 보내기는 다음 단계. 켜기 전에는 단추도 보이지 않는다
 const ON = Object.assign({share:true, send:true}, T0 && T0.on);
@@ -2233,7 +2233,8 @@ const ICON = {
   check:'<path d="M5 12.5l4.5 4.5L19 7"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   up:'<path d="M12 19V5M6 11l6-6 6 6"/>',
-  send:'<path d="M20.5 3.5L10 14"/><path d="M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/>',
+  send:'<path d="M20.5 3.5L10 14"/><path d="M20.5 3.5l-6.5 17-4-6.5-6.5-4z"/>',   // 내 앱으로 보내기에만
+  tel:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2" transform="translate(.5 -.5)"/>',   // 전달할 일(사람에게). 기도노트의 수화기
   sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/>',
   moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
   auto:'<circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/>',
@@ -2638,7 +2639,7 @@ function atOf(x) {
   if (!any) return null; let due = '', y = t; const d = /(\d{1,2})\/(\d{1,2})(까지)?\s*$/.exec(y); if (d) { due = pad(d[1]) + '/' + pad(d[2]); y = y.slice(0, d.index); } return {ws, wn, due, text:y.replace(/^[\s,·]+|[\s,·]+$/g, '').replace(/\s{2,}/g, ' ')};
 }
 const dueIn = x => { const d = /(\d{1,2})\/(\d{1,2})(까지)?\s*$/.exec(x); return d ? [pad(d[1]) + '/' + pad(d[2]), x.slice(0, d.index).trim()] : ['', x.trim()]; };
-/* 안건 하나의 할 일들. me 내가 할 일(네모) · to 전달할 일(비행기). done 끝남 · sent 전달함 · open 아직 내 손에 있음.
+/* 안건 하나의 할 일들. me 내가 할 일(네모) · to 전달할 일(수화기). done 끝남 · sent 전달함 · open 아직 내 손에 있음.
    네모와 '@이름' 이 함께 있으면 네모가 이긴다(내가 하는 일에 사람 이름이 든 것) */
 function todos(c) {
   if (c.t !== 'item') return []; if (c.td && c.tv !== 2) return todos0(c); const l = [], own = S.view !== 'recv';
@@ -2666,7 +2667,7 @@ function lineMark(c, f, l, k) {
   fxSync(c); const t = c[f], m = (c[MF[f]] || '').padEnd(t.length, '.'), b = l.k ? l.s + pre0(t.slice(l.s, l.s + l.n)) : l.s + l.n, e = l.s + l.n, h = k ? k + ' ' : ''; put(c, f, t.slice(0, b) + h + t.slice(e), m.slice(0, b) + '.'.repeat(h.length) + m.slice(e)); fxSync(c);
 }
 const pre0 = h => { const i = h.search(/[☐☑➤✔]/); return i < 0 ? h.length : i; }, atKey = (l, k) => l.x.slice(0, 300) + k;
-/* 누르면: 네모는 끝냄 ↔ 아직. 비행기는 전달함 → 끝남 → 아직 */
+/* 누르면: 네모는 끝냄 ↔ 아직. 수화기는 전달함 → 끝남 → 아직 */
 function toggleTodo(id) {
   const [, c, a] = findTodo(id); if (!a) return null; if (a.dn && !a.old) { dnOff(a.td.i); return 'open'; } c.at = c.at || {};
   if (a.late0 && !a.line.k) {   // 예전 방식으로 끝낸 것('>> 완료'를 이어 붙임): 그 조각만 뗀다
@@ -2704,9 +2705,9 @@ const asAll = c => c.t !== 'item' ? [] : ['text', 'note'].flatMap(f => (c[f] || 
 /* 줄 맨 앞 단추. o.t 이 안건의 할 일들(한 번만 셈) */
 function tdFront(c, f, l, o) {
   const T = o.t || (o.t = todos(c)), L = T.filter(a => a.f === f && a.line.s === l.s); if (!L.length) return ''; const a = L.find(x => !x.done) || L[0], vw = o.ro, me = vw && o.mode === 'staff' ? L.find(x => tdMine(x.td, meIn(curT()))) : null;
-  if (vw) { const b = me || a, done = b.done; return me && !me.late0 ? `<button class="ck" role="checkbox" aria-checked="${done}" data-act="tdT" data-id="${me.td.i}" data-x aria-label="${esc(me.text)} ${done ? '끝냄' : '끝냄으로 표시'}"><span>${I('check','s')}</span></button>` : done ? `<span class="ck ro dn1" data-x><span>${I('check','s')}</span></span>` : `<span class="tdp ro" data-x>${I(b.me ? 'box' : 'send','s')}</span>`; }
+  if (vw) { const b = me || a, done = b.done; return me && !me.late0 ? `<button class="ck" role="checkbox" aria-checked="${done}" data-act="tdT" data-id="${me.td.i}" data-x aria-label="${esc(me.text)} ${done ? '끝냄' : '끝냄으로 표시'}"><span>${I('check','s')}</span></button>` : done ? `<span class="ck ro dn1" data-x><span>${I('check','s')}</span></span>` : `<span class="tdp ro" data-x>${I(b.me ? 'box' : 'tel','s')}</span>`; }
   const all = L.every(x => x.done), st = a.me ? all : all ? 'fin' : a.sent ? 'sent' : 'no';
-  return a.me ? `<button class="ck sq" role="checkbox" aria-checked="${all}" data-act="tog" data-id="${a.id}" data-x aria-label="${esc(a.text)} ${all ? '끝냄' : '끝냄으로 표시'}"><span>${I('check','s')}</span></button>` : `<button class="tdp" data-st="${st}" data-act="tog" data-id="${a.id}" data-x aria-label="${esc(a.text)} ${{no:'전달함으로 표시', sent:'전달함, 누르면 끝남', fin:'끝남, 누르면 아직으로'}[st]}" title="${{no:'전달했으면 누르기', sent:'전달함 · 끝났으면 누르기', fin:'끝남'}[st]}">${I(st === 'fin' ? 'check' : 'send','s')}</button>`;
+  return a.me ? `<button class="ck sq" role="checkbox" aria-checked="${all}" data-act="tog" data-id="${a.id}" data-x aria-label="${esc(a.text)} ${all ? '끝냄' : '끝냄으로 표시'}"><span>${I('check','s')}</span></button>` : `<button class="tdp" data-st="${st}" data-act="tog" data-id="${a.id}" data-x aria-label="${esc(a.text)} ${{no:'전달함으로 표시', sent:'전달함, 누르면 끝남', fin:'끝남, 누르면 아직으로'}[st]}" title="${{no:'전달했으면 누르기', sent:'전달함 · 끝났으면 누르기', fin:'끝남'}[st]}">${I(st === 'fin' ? 'check' : 'tel','s')}</button>`;
 }
 // 줄 끝의 작은 글자: 끝낸 날 · 전달한 날 · 지남
 function tdBack(c, f, l, o) {
@@ -2719,7 +2720,7 @@ const tdMeets = () => { const L = S.meetings.slice().sort((a, b) => dkey(b.date)
 const tdList = k => { const q = S.q.trim().toLowerCase(), hit = (a, m, c) => !q || [a.text || a.job, a.nm, ...(a.wn || []), c.f, firstLine(c.text), m.title].join(' ').toLowerCase().includes(q); return tdMeets().flatMap(([m, cs]) => cs.flatMap(c => (k === 'as' ? asAll(c) : todos(c).filter(a => k === 'me' ? a.me : a.to)).filter(a => hit(a, m, c)).map(a => Object.assign(a, {m, c})))); };
 const tdN = () => tdMeets().reduce((n, [, cs]) => n + cs.reduce((a, c) => a + todos(c).filter(x => x.open).length, 0), 0);
 const tdSub = a => `${esc(firstLine(a.c.text))}<i></i>${dshow(a.m.date)}`;
-const tdRow = a => { const all = a.done, day = a.dn ? mmdd(new Date(a.dn.at)) : a.line.k && a.c.at && a.c.at[atKey(a.line, a.line.k)] || '', late = !a.done && a.due && MC.nearYmd(a.due, a.m.date) < MC.ymd(TODAY), st = all ? 'fin' : a.sent ? 'sent' : 'no'; return `<div class="tdr${all ? ' dn' : ''}">${a.me ? `<button class="ck sq" role="checkbox" aria-checked="${all}" data-act="tog" data-id="${a.id}" aria-label="${esc(a.text)} ${all ? '끝냄' : '끝냄으로 표시'}"><span>${I('check','s')}</span></button>` : `<button class="tdp" data-st="${st}" data-act="tog" data-id="${a.id}" aria-label="${esc(a.text)} ${{no:'전달함으로 표시', sent:'끝남으로 표시', fin:'아직으로'}[st]}">${I(all ? 'check' : 'send','s')}</button>`}<button class="tdx" data-act="goCard" data-mid="${a.m.id}" data-id="${a.c.id}"><span class="t">${esc(a.text)}${a.due ? ` <em class="${late ? 'l' : ''}">${a.due}</em>` : ''}</span><span class="s">${tdSub(a)}${day ? `<i></i>${day}${!all && a.sent ? ' 전달' : ''}` : ''}</span></button></div>`; };
+const tdRow = a => { const all = a.done, day = a.dn ? mmdd(new Date(a.dn.at)) : a.line.k && a.c.at && a.c.at[atKey(a.line, a.line.k)] || '', late = !a.done && a.due && MC.nearYmd(a.due, a.m.date) < MC.ymd(TODAY), st = all ? 'fin' : a.sent ? 'sent' : 'no'; return `<div class="tdr${all ? ' dn' : ''}">${a.me ? `<button class="ck sq" role="checkbox" aria-checked="${all}" data-act="tog" data-id="${a.id}" aria-label="${esc(a.text)} ${all ? '끝냄' : '끝냄으로 표시'}"><span>${I('check','s')}</span></button>` : `<button class="tdp" data-st="${st}" data-act="tog" data-id="${a.id}" aria-label="${esc(a.text)} ${{no:'전달함으로 표시', sent:'끝남으로 표시', fin:'아직으로'}[st]}">${I(all ? 'check' : 'tel','s')}</button>`}<button class="tdx" data-act="goCard" data-mid="${a.m.id}" data-id="${a.c.id}"><span class="t">${esc(a.text)}${a.due ? ` <em class="${late ? 'l' : ''}">${a.due}</em>` : ''}</span><span class="s">${tdSub(a)}${day ? `<i></i>${day}${!all && a.sent ? ' 전달' : ''}` : ''}</span></button></div>`; };
 const tdFold = (k, n, l) => l.length ? `<button class="more tdm" data-act="tdF" data-k="${k}" aria-expanded="${!!S.tdo[k]}">${n} ${l.length}${I('chev','s chev')}</button>${S.tdo[k] ? l.map(tdRow).join('') : ''}` : '';
 function vTodo() {
   const k = S.tdk, L = tdList(k), hd = `<div class="tdh">${seg('tdk', [['me','내가 할 일'], ['to','전달할 일'], ['as','담당']], k, 'tdk', 'sm')}</div>`, none = (a, b) => `<div class="empty">${S.q.trim() ? `"${esc(S.q)}" 결과 없음` : a + (b ? `<br><small>${b}</small>` : '')}</div>`;
@@ -3004,7 +3005,7 @@ function backdrop(ta) {
 }
 // 글 도구: 위 머리 줄 자리에 하나만 있다. 글 위에 떠다니지 않아서 무엇도 가리지 않는다
 const fmtHtml = (right='', cls='') => `<div class="fmt ${cls}"><div class="names" hidden></div><div class="pal" role="group" aria-label="색으로 표시">${PAINT.map(([k, n], i) => `<button class="pc k-${k}" data-op="c${k}" aria-pressed="false" aria-label="${n}"${TOUCH ? '' : ` data-kb="  ⌥${i + 1}"`}><i></i></button>`).join('')}</div><i class="dv"></i>
-  <div class="rtb"><button class="rb" data-op="bul" aria-pressed="false" aria-label="글머리" title="글머리">${I('bul')}</button><button class="rb no1" data-op="out" aria-label="한 단계 내어쓰기" title="내어쓰기 (Shift+Tab)">${I('outd')}</button><button class="rb no1" data-op="in" aria-label="한 단계 들여쓰기" title="들여쓰기 (Tab)">${I('ind')}</button><button class="rb" data-op="nx" aria-label="한 일 이어 쓰기" title="한 일 이어 쓰기 (>>)">${I('cont')}</button><button class="rb" data-op="tk" aria-pressed="false" aria-label="내가 할 일" title="내가 할 일 ([])">${I('box')}</button><button class="rb" data-op="at" aria-label="전달할 일" title="전달할 일 (@이름)">${I('send')}</button><button class="rb" data-act="fxT" aria-expanded="${fxOn}" aria-label="글자 서식" title="글자 서식"><b>Aa</b></button></div>${right}</div>`;
+  <div class="rtb"><button class="rb" data-op="bul" aria-pressed="false" aria-label="글머리" title="글머리">${I('bul')}</button><button class="rb no1" data-op="out" aria-label="한 단계 내어쓰기" title="내어쓰기 (Shift+Tab)">${I('outd')}</button><button class="rb no1" data-op="in" aria-label="한 단계 들여쓰기" title="들여쓰기 (Tab)">${I('ind')}</button><button class="rb" data-op="nx" aria-label="한 일 이어 쓰기" title="한 일 이어 쓰기 (>>)">${I('cont')}</button><button class="rb" data-op="tk" aria-pressed="false" aria-label="내가 할 일" title="내가 할 일 ([])">${I('box')}</button><button class="rb" data-op="at" aria-label="전달할 일" title="전달할 일 (@이름)">${I('tel')}</button><button class="rb" data-act="fxT" aria-expanded="${fxOn}" aria-label="글자 서식" title="글자 서식"><b>Aa</b></button></div>${right}</div>`;
 // 회의 전: 안건 목록의 맨 끝에서 이어 쓴다
 // 이름 탭은 다른 종이와 똑같이 분야. 여기서는 들어갈 분야를 고르는 자리라 화살표가 있다. 첫 줄은 언제나 크고 굵은 안건 제목
 const compField = m => { const fs = fieldsOf(m); return S.field[m.id] || fs[0] || defF(m); };
@@ -4009,7 +4010,7 @@ const fxBase = ta => ta && isTitle(ta) ? 20 : 17, zRow = ta => FXZ.map(p => `<bu
 const szBt = () => szB.replace('</button>', I('ud', 's') + '</button>');
 let fxOn = false, fxZr = false;
 function fxPanel() { let e = $('fxp'); if (!e) { e = document.createElement('div'); e.id = 'fxp'; e.className = 'glass'; e.setAttribute('role', 'toolbar'); e.setAttribute('aria-label', '글자 서식'); $('pane').append(e); }
-  const ta = activeTa() || lastTa(); e.innerHTML = `<div class="fxr">${['bd', 'it', 'un', 'st'].map(fxB).join('')}<i class="dv"></i>${szBt()}<i class="dv"></i><button class="rb" data-op="num" aria-label="번호" title="번호">${I('num')}</button><button class="rb only1" data-op="out" aria-label="한 단계 내어쓰기">${I('outd')}</button><button class="rb only1" data-op="in" aria-label="한 단계 들여쓰기">${I('ind')}</button><button class="rb only1" data-op="at" aria-label="전달할 일">${I('send')}</button><button class="rb jsb" data-act="coreT" aria-pressed="${S.core !== false}" aria-label="조사 빼기" title="조사 빼고 칠하기: 커서만 두고 누르면 ‘성가대는’에서 ‘성가대’만"><b>조사<br>빼기</b></button><button class="rb" data-op="x0" aria-label="서식 지우기" title="서식 지우기">${I('fxno')}</button><button class="rb" data-act="redo" aria-label="다시 하기" title="다시 하기  ⇧⌘Z">${I('redo')}</button></div><div class="zrow"${fxZr ? '' : ' hidden'}>${zRow(ta)}</div>`; if (ta) fxTools(ta); }
+  const ta = activeTa() || lastTa(); e.innerHTML = `<div class="fxr">${['bd', 'it', 'un', 'st'].map(fxB).join('')}<i class="dv"></i>${szBt()}<i class="dv"></i><button class="rb" data-op="num" aria-label="번호" title="번호">${I('num')}</button><button class="rb only1" data-op="out" aria-label="한 단계 내어쓰기">${I('outd')}</button><button class="rb only1" data-op="in" aria-label="한 단계 들여쓰기">${I('ind')}</button><button class="rb only1" data-op="at" aria-label="전달할 일">${I('tel')}</button><button class="rb jsb" data-act="coreT" aria-pressed="${S.core !== false}" aria-label="조사 빼기" title="조사 빼고 칠하기: 커서만 두고 누르면 ‘성가대는’에서 ‘성가대’만"><b>조사<br>빼기</b></button><button class="rb" data-op="x0" aria-label="서식 지우기" title="서식 지우기">${I('fxno')}</button><button class="rb" data-act="redo" aria-label="다시 하기" title="다시 하기  ⇧⌘Z">${I('redo')}</button></div><div class="zrow"${fxZr ? '' : ' hidden'}>${zRow(ta)}</div>`; if (ta) fxTools(ta); }
 function fxShow(on) { fxOn = on; if (on) { fxPanel(); nearAt(null); } const e = $('fxp'); if (e) e.classList.toggle('on', on && app.classList.contains('writing')); document.querySelectorAll('.fmt [data-act="fxT"]').forEach(b => b.setAttribute('aria-expanded', on)); }
 // 지금 자리의 서식을 단추에 보인다
 function fxTools(ta, pn) {
@@ -5664,7 +5665,7 @@ const FIG = {
   hold:() => `<div class="gf hold"><div class="ro"><div class="rc">${bars(54, 38)}</div></div><div class="mn"><u></u><u></u><u></u></div>${TOUCH ? finger : arrow(1)}</div>`,
   drag:() => `<div class="gf drag"><div class="d d2"><em class="s-doing"></em><u style="width:44%"></u></div><div class="d d3"><em class="s-need"></em><u style="width:52%"></u></div><div class="d d1"><em class="s-decided"></em><u style="width:60%"></u></div>${TOUCH ? finger : arrow()}</div>`,
   lay:() => `<div class="gf lay"><div class="w w1">${bars(0, 70)}</div><div class="w w2">${bars(0, 60)}</div><div class="w w3">${bars(0, 76)}</div>${TOUCH ? finger : arrow()}</div>`,
-  mk:() => `<div class="gf mk"><div><s>[]</s><i class="q"></i><u style="width:50%"></u></div><div><i class="p">${I('send')}</i><u style="width:34%"></u><b>@</b></div><div><u style="width:26%;margin-left:0"></u><s class="eq">=</s><b class="nm"></b></div></div>`,
+  mk:() => `<div class="gf mk"><div><s>[]</s><i class="q"></i><u style="width:50%"></u></div><div><i class="p">${I('tel')}</i><u style="width:34%"></u><b>@</b></div><div><u style="width:26%;margin-left:0"></u><s class="eq">=</s><b class="nm"></b></div></div>`,
   zone:() => `<div class="gf zone"><i class="zg"></i><i class="zy"></i><i class="zx"></i><div class="b"><em class="s-doing"></em><u style="width:46%"></u></div>${TOUCH ? finger : arrow()}</div>`,
   nest:() => `<div class="gf nest"><div class="a"><em class="s-decided"></em><u style="width:52%"></u></div><s></s><div class="b"><em class="s-doing"></em><u style="width:40%"></u></div>${TOUCH ? finger : arrow()}</div>`,
   dots:() => `<div class="gf dots"><div class="dp"><p class="s-need"><u style="width:40%"></u><em></em></p><p class="s-doing"><u style="width:52%"></u><em></em></p><p class="s-decided"><u style="width:34%"></u><em></em></p><p class="s-tbd"><u style="width:46%"></u><em></em></p></div>${TOUCH ? finger : arrow()}</div>`,
@@ -5822,6 +5823,7 @@ const FX = {
   later:s => { const p = s.querySelector('path'); if (p) { p.style.transformOrigin = '12px 12px'; an(p, [{transform:'none'}, {transform:'rotate(360deg)'}], TM.f); } },
   search:s => an(s, [{transform:'none'}, {transform:'translate(1px,-1px) scale(1.16)', offset:.4}, {transform:'none'}], TM.m),
   send:s => an(s, [{transform:'none'}, {transform:'translate(4px,-4px)', offset:.4}, {transform:'none'}], TM.m),
+  tel:s => an(s, [{transform:'none'}, {transform:'rotate(-14deg)', offset:.25}, {transform:'rotate(10deg)', offset:.55}, {transform:'none'}], TM.m),
   pen:s => an(s, [{transform:'none'}, {transform:'rotate(-14deg)', offset:.25}, {transform:'rotate(8deg)', offset:.55}, {transform:'none'}], TM.m)
 };
 function arrowGo(s, d) { const p = s.querySelector('path:last-child'); if (p) an(p, [{transform:'none'}, {transform:`translateX(${d * 5}px)`, offset:.4}, {transform:'none'}], TM.m); }
