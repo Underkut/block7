@@ -27,6 +27,7 @@ function gpView(on) {
   gpw.querySelector('.gpbold').setAttribute('aria-pressed', 'false');
   (on ? vw : pane).append(gpw);
   if (!on) { gpPut(); return; }
+  gpState();
   gpw.classList.add('on');
   gpw.style.left = 'auto';
   gpw.style.top = vw.querySelector('.vt').offsetHeight + 8 + 'px';
@@ -38,19 +39,27 @@ function gpViewPut(f) {
   V.ph = []; if (V.pm) vpLayout(); restore(); vScroll(); gpShow(); save();
 }
 let gpD = null, gpT = 0, gpDragged = false; gpw.id = 'gpw'; pane.append(gpw);
-gpw.innerHTML = `<button class="gpb glass" aria-label="간격 조절" aria-expanded="false">${I('gapv')}</button><button class="gpbold glass" aria-label="모두 굵게 보기" aria-pressed="false">B</button><div class="gpp" role="group" aria-label="간격 조절"><div class="gpr">${Object.entries(GWK).map(([k, o]) => `<div class="gpc"><b>${o.n}</b><div class="gps" data-k="${k}" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${o.full}" aria-valuemin="${o.a}" aria-valuemax="${o.z}"><i><u></u></i><s></s></div><em></em><button class="gpx" data-r="${k}">처음대로</button></div>`).join('')}</div><div class="gpk"></div></div>`;
+// 위에서 아래로 카드로 보기 · 접기와 펼치기 · B(뷰 모드만) · 줄 간격 (HB 27-0102)
+gpw.innerHTML = `<button class="gpcd flo" aria-label="카드로 보기" aria-pressed="false" hidden>${I('cards')}</button><button class="gpfd flo" aria-label="모두 접기" hidden>${I('foldc')}</button><button class="gpbold flo" aria-label="모두 굵게 보기" aria-pressed="false">B</button><div class="gpg"><button class="gpb flo" aria-label="간격 조절" aria-expanded="false">${I('gapv')}</button><div class="gpp" role="group" aria-label="간격 조절"><div class="gpr">${Object.entries(GWK).map(([k, o]) => `<div class="gpc"><b>${o.n}</b><div class="gps" data-k="${k}" role="slider" tabindex="0" aria-orientation="vertical" aria-label="${o.full}" aria-valuemin="${o.a}" aria-valuemax="${o.z}"><i><u></u></i><s></s></div><em></em><button class="gpx" data-r="${k}">처음대로</button></div>`).join('')}</div><div class="gpk"></div></div></div>`;
+const gpB = () => gpw.querySelector('.gpb');
+// 카드 · 접기 단추의 모습: 편집은 노트의 S.cards · 접힌 제목, 뷰 모드는 그 화면의 것(view.js 의 S.vcv · V.fd)
+function gpState() {
+  const cd = gpw.querySelector('.gpcd'), fd = gpw.querySelector('.gpfd'), hs = S.view && V ? V.secs : heads(L()), many = hs.length > 1, on = S.view ? !!S.vcv : !!S.cards, shut = S.view ? !!(V && V.fd && V.fd.size) : foldedAll();
+  cd.hidden = !many || !hs.some(h => h.d === 1); fd.hidden = !many; cd.setAttribute('aria-pressed', on); cd.setAttribute('aria-label', on ? '한 장으로 보기' : '카드로 보기');
+  const k = shut ? 'foldo' : 'foldc'; if (fd._k !== k) { fd._k = k; fd.innerHTML = I(k); } fd.setAttribute('aria-label', shut ? '모두 펼치기' : '모두 접기');
+}
 function gpShow() { gpw.querySelectorAll('.gps').forEach(t => { const o = GWK[t.dataset.k], v = o.get(), c = t.parentNode; t.style.setProperty('--p', Math.max(0, Math.min(1, o.pos(v))).toFixed(3)); t.setAttribute('aria-valuenow', v); c.querySelector('em').textContent = v + '%'; c.querySelector('.gpx').disabled = !o.own(); }); }
-function gpOpen(on) { clearTimeout(gpT); if (on && !gpw.classList.contains('open')) { if (!S.view) lhGo(); gpw.querySelector('.gpk').innerHTML = S.view ? '' : segI('lhK', [['a', 'pgs', '모든 노트에'], ['n', 'pg1', '이 노트에만']], lhW.k); } gpw.classList.toggle('open', on); gpw.firstChild.setAttribute('aria-expanded', on); if (on) gpShow(); }
+function gpOpen(on) { clearTimeout(gpT); if (on && !gpw.classList.contains('open')) { if (!S.view) lhGo(); gpw.querySelector('.gpk').innerHTML = S.view ? '' : segI('lhK', [['a', 'pgs', '모든 노트에'], ['n', 'pg1', '이 노트에만']], lhW.k); } gpw.classList.toggle('open', on); gpB().setAttribute('aria-expanded', on); if (on) gpShow(); }
 function gpLive(k, v) { const o = GWK[k]; v = Math.max(o.a, Math.min(o.z, v)); if (v === o.get()) return; if (S.view) { gpViewPut(() => o.set(v)); } else lhPut(() => o.set(v)); }
 { const f = lhShow; lhShow = () => { f(); if (gpw.classList.contains('open')) gpShow(); }; }
 // 위 막대의 점 셋 바로 아래. 쓰는 동안 도구 줄이 내려와 있으면 그 아래로
 // 자리는 offset 으로 잰다: 창이 열리며 커지는 동안(scale)의 화면 자리로 재면 어긋난 채 남는다
 const gpOff = (e, k) => { let v = 0; for (; e && e !== pane; e = e.offsetParent) v += e[k]; return v; };
-function gpPut() { if (S.view) return; const b = $('bar').querySelector('[data-act="noteMenu"]'), on = !!(b && b.offsetWidth && !S.view); gpw.classList.toggle('on', on); if (!on) { gpOpen(false); return; } const H = pane.offsetHeight, x = Math.round(gpOff(b, 'offsetLeft') + b.offsetWidth / 2) - 20, y = gpOff($('bar'), 'offsetTop') + $('bar').offsetHeight + 8, d = $('doc');
+function gpPut() { if (S.view) return; gpState(); const b = $('bar').querySelector('[data-act="noteMenu"]'), on = !!(b && b.offsetWidth && !S.view); gpw.classList.toggle('on', on); if (!on) { gpOpen(false); return; } const H = pane.offsetHeight, x = Math.round(gpOff(b, 'offsetLeft') + b.offsetWidth / 2) - 20, y = gpOff($('bar'), 'offsetTop') + $('bar').offsetHeight + 8, d = $('doc');
   gpw.style.left = x + 'px'; gpw.style.top = y + 'px'; gpw.style.setProperty('--gh', Math.max(90, Math.min(150, H - y - 190)) + 'px'); pane.style.setProperty('--mfr', Math.round((H - y - 99) / 8) + 'px'); gpIn(gpOff(d, 'offsetLeft') + d.offsetWidth - x); }
 // 폰과 좁은 창에서는 단추가 노트 머리의 태그와 보내기 위에 앉는다: 그만큼 머리 글을 왼쪽으로 들인다
 let gpI = 0; function gpIn(x) { const v = x > 0 ? Math.round(x) + 9 : 0; if (v === gpI) return; gpI = v; pane.style.setProperty('--gpi', v + 'px'); $('doc').querySelectorAll('textarea').forEach(growT); }
-{ const f = renderBar; renderBar = (...a) => { f(...a); gpPut(); }; } if (window.ResizeObserver) { const r = new ResizeObserver(gpPut); r.observe($('bar')); r.observe(pane); }
+{ const f = renderBar; renderBar = (...a) => { f(...a); gpPut(); }; } { const f = renderOl; renderOl = (...a) => { const r = f(...a); gpState(); return r; }; } if (window.ResizeObserver) { const r = new ResizeObserver(gpPut); r.observe($('bar')); r.observe(pane); }
 { const f = openNote; openNote = (...a) => { gpOpen(false); return f(...a); }; }
 const gpAt = e => {
   if (gpD.direct) {
@@ -61,7 +70,7 @@ const gpAt = e => {
     return;
   }
   const r = gpD.t.getBoundingClientRect(), p = Math.max(0, Math.min(1, (r.bottom - 9 - e.clientY) / (r.height - 18))); gpLive(gpD.k, GWK[gpD.k].val(p)); }, gpEnd = e => { if (!gpD || e.pointerId !== gpD.id) return; const k = gpD.k, tap = gpD.direct && !gpDragged; gpD = null; if (tap) return; usAdd('page', k === 'l' ? 'lhS' : 'hgS', USA[k === 'l' ? 'lhS' : 'hgS']); if (e.pointerType === 'mouse' && !gpw.matches(':hover')) gpOpen(false); };
-gpw.firstChild.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !e.buttons) gpOpen(true); }); gpw.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !gpD) { clearTimeout(gpT); gpT = setTimeout(() => gpOpen(false), 260); } });
+gpB().addEventListener('pointerenter', e => { if (e.pointerType === 'mouse' && !e.buttons) gpOpen(true); }); gpw.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse' && !gpD) { clearTimeout(gpT); gpT = setTimeout(() => gpOpen(false), 260); } });
 document.addEventListener('pointerdown', e => { if (!gpw.contains(e.target)) gpOpen(false); }, {passive:true, capture:true});
 // 쓰던 자리와 고른 글이 풀리지 않게 누르는 순간의 초점은 옮기지 않는다
 gpw.addEventListener('mousedown', e => e.preventDefault()); gpw.addEventListener('pointerdown', e => {
@@ -77,6 +86,8 @@ gpw.addEventListener('mousedown', e => e.preventDefault()); gpw.addEventListener
 });
 gpw.addEventListener('pointermove', e => { if (gpD && e.pointerId === gpD.id) gpAt(e); }); gpw.addEventListener('pointerup', gpEnd); gpw.addEventListener('pointercancel', gpEnd);
 gpw.addEventListener('click', e => {
+  if (e.target.closest('.gpcd')) { gpOpen(false); if (S.view) vCardT(); else ACT.cardsT(); gpState(); return; }
+  if (e.target.closest('.gpfd')) { gpOpen(false); if (S.view) vFoldAll(); else ACT.foldAll(); gpState(); return; }
   if (e.target.closest('.gpbold')) {
     gpOpen(false);
     const on = vw.classList.toggle('vbold');
@@ -86,5 +97,5 @@ gpw.addEventListener('click', e => {
   }
   if (gpDragged && e.detail) { gpDragged = false; return; }
   const x = e.target.closest('.gpx'), b = e.target.closest('.gpb'); if (x) { GWK[x.dataset.r].x(); gpShow(); } else if (b) gpOpen(e.pointerType === 'mouse' || !gpw.classList.contains('open')); });
-gpw.addEventListener('keydown', e => { if (e.key === 'Escape' && gpw.classList.contains('open')) { e.stopPropagation(); gpOpen(false); gpw.firstChild.focus(); return; } const t = e.target.closest('.gps'), d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1}[e.key]; if (!t || !d) return; e.preventDefault(); e.stopPropagation(); const o = GWK[t.dataset.k]; gpLive(t.dataset.k, o.get() + d * (t.dataset.k === 'l' ? 5 : o.get() + d < 100 ? 10 : 20)); });
+gpw.addEventListener('keydown', e => { if (e.key === 'Escape' && gpw.classList.contains('open')) { e.stopPropagation(); gpOpen(false); gpB().focus(); return; } const t = e.target.closest('.gps'), d = {ArrowUp:1, ArrowRight:1, ArrowDown:-1, ArrowLeft:-1}[e.key]; if (!t || !d) return; e.preventDefault(); e.stopPropagation(); const o = GWK[t.dataset.k]; gpLive(t.dataset.k, o.get() + d * (t.dataset.k === 'l' ? 5 : o.get() + d < 100 ? 10 : 20)); });
 Object.assign(USA, {hgS:'제목 사이 간격'});

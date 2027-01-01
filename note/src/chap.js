@@ -5,7 +5,7 @@
    4 목차는 글을 쓰기 시작하거나 글 쪽을 한 번 누르면 스르르 들어가고, 머리는 늘 도구 줄 아래에 온다
    5 카드로 볼 때 카드마다 오른쪽 위에 복사 단추. 마우스가 올라온 카드, 손가락은 스크롤하는 동안과 쓰는 카드. 제목 1까지 함께 담고 나만 보는 줄은 뺀다
    여기 이름들은 app.js 가 먼저 부를 수 있어 모두 var 와 function 이다 */
-var CM = null, cpR = 0, cpL = null, cpM = null, scnT = null, scnI = 0;
+var CM = null, cpR = 0, cpL = null, cpM = null, scnT = null, scnI = 0, chTake = null;
 
 /* 1. 손으로 스크롤하는 동안만. 노트를 열거나 글을 쓰다 화면이 저절로 움직인 것은 세지 않는다 */
 function scnOn(e) { scnT = scnT || new Map(); if (!e.classList.contains('scn')) e.classList.add('scn'); clearTimeout(scnT.get(e)); scnT.set(e, setTimeout(() => e.classList.remove('scn'), 2000)); }
@@ -59,12 +59,15 @@ function chMove(id, to) {   // to: 그 앞에 놓을 제목의 이름표, 맨 �
     if (!q.ol) { app.classList.remove('chdr'); [...ed.children].forEach(e => e.classList.remove('chmv')); q.mk.remove(); const G = q.gh; an(G, [{opacity:1}, {opacity:0}], 200, {fill:'forwards'}).onfinish = () => G.remove(); if (ok) chMove(q.id, to); return; }
     const k = r => r.dataset.h || r.querySelector('.oln').dataset.l, was = new Map(q.r.map(x => [k(x.r), x.r.getBoundingClientRect().top])); if (!ok || !chMove(q.id, to)) renderOl(); $('ol').querySelectorAll('.olr').forEach(r => { const o = was.get(k(r)), d = o === undefined ? 0 : o - r.getBoundingClientRect().top; if (Math.abs(d) > .5) an(r, [{transform:`translateY(${d}px)`}, {transform:'none'}], 260); });
   }
-  document.addEventListener('pointerdown', e => { if (CM) { if (CM.id0 !== e.pointerId) end(1); return; } if (e.button > 0 || S.view || S.sheet || $('menuWrap').firstChild || !e.target.closest) return; const r = row(e), h = r ? !e.target.closest('.ib') && r : chHit(e); if (!h || heads(L()).length < 2) return; CM = {id:r ? r.dataset.h : h.dataset.i, ol:!!r, id0:e.pointerId, x:e.clientX, y:e.clientY, cx:e.clientX, cy:e.clientY, tc:e.pointerType !== 'mouse', sid:S.id + S.v}; if (CM.tc) CM.t = setTimeout(go, 280); });
+  // 손짓을 이어받는 길(app.js): 읽는 화면에서 제목 줄을 꾹 눌러(0.43초) 메뉴가 뜬 뒤 위아래로 끌면 여기로 넘어온다. 어느 단계의 제목이든, 접지 않아도 하위까지 한 묶음(HB 27-0102)
+  chTake = (id, x, y) => { if (CM || !chBlk(L(), id)) return false; CM = {id, ol:false, id0:'*', x, y, cx:x, cy:y, tc:true, sid:S.id + S.v}; go(); return !!(CM && CM.on); };
+  const mine = e => CM && (CM.id0 === '*' || e.pointerId === CM.id0);
+  document.addEventListener('pointerdown', e => { if (CM) { if (CM.id0 !== e.pointerId && CM.id0 !== '*') end(1); return; } if (e.button > 0 || S.view || S.sheet || $('menuWrap').firstChild || !e.target.closest) return; const r = row(e), h0 = r ? !e.target.closest('.ib') && r : chHit(e), hm = !h0 && !S.edit && e.pointerType === 'mouse' && e.target.closest('#ed .l.ch:not([data-b])'), h = h0 || hm; if (!h || heads(L()).length < 2) return; CM = {id:r ? r.dataset.h : h.dataset.i, ol:!!r, id0:e.pointerId, x:e.clientX, y:e.clientY, cx:e.clientX, cy:e.clientY, tc:e.pointerType !== 'mouse', hm:!!hm, sid:S.id + S.v}; if (CM.tc || CM.hm) CM.t = setTimeout(go, 280); });
   document.addEventListener('pointermove', e => {
-    if (!CM || e.pointerId !== CM.id0) return; CM.cx = e.clientX; CM.cy = e.clientY; if (!CM.on) { const m = Math.hypot(e.clientX - CM.x, e.clientY - CM.y); if (m < (CM.tc ? 9 : 5)) return; if (CM.tc || !e.buttons) { end(); return; } go(); if (!CM) return; }
-    if (S.id + S.v !== CM.sid) { end(1); return; } if (CM.ol) { olPut(); edge(scr(), e.clientY, () => CM && CM.on && olPut()); } else edPut();
+    if (!mine(e)) return; CM.cx = e.clientX; CM.cy = e.clientY; if (!CM.on) { const m = Math.hypot(e.clientX - CM.x, e.clientY - CM.y); if (m < (CM.tc ? 9 : 5)) return; if (CM.tc || CM.hm || !e.buttons) { end(); return; } go(); if (!CM) return; }
+    if (S.id + S.v !== CM.sid) { end(1); return; } if (!CM.tc) { const s = window.getSelection(); if (s && s.rangeCount && !s.isCollapsed) s.removeAllRanges(); } if (CM.ol) { olPut(); edge(scr(), e.clientY, () => CM && CM.on && olPut()); } else edPut();
   });
-  document.addEventListener('pointerup', e => { if (!CM || e.pointerId !== CM.id0) return; const tap = CM.pd && !CM.on && CM.id; end(); if (tap) { swEnd = Date.now(); foldT(tap); } }); document.addEventListener('pointercancel', e => { if (CM && e.pointerId === CM.id0) end(1); }); window.addEventListener('blur', () => end(1)); document.addEventListener('keydown', e => { if (CM && CM.on && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); end(1); } }, true);
+  document.addEventListener('pointerup', e => { if (!mine(e)) return; const tap = CM.pd && !CM.on && CM.id; end(); if (tap) { swEnd = Date.now(); foldT(tap); } }); document.addEventListener('pointercancel', e => { if (mine(e)) end(1); }); window.addEventListener('blur', () => end(1)); document.addEventListener('keydown', e => { if (CM && CM.on && e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); end(1); } }, true);
   window.addEventListener('touchmove', e => { if (CM && CM.on) { if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); } }, {passive:false, capture:true}); document.addEventListener('contextmenu', e => { if (CM && CM.tc) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
   // 쓰는 중에 꺾쇠 자리를 누르면 아이폰의 돋보기가 먼저 나온다. 그 자리만 막고, 톡도 여기서 처리한다
   pane.addEventListener('touchstart', e => { if (!S.edit || e.touches.length !== 1 || !e.cancelable) return; const t = e.touches[0]; if (CM && !CM.ol && chHit({target:e.target, clientX:t.clientX, clientY:t.clientY})) { e.preventDefault(); CM.pd = 1; } }, {passive:false});
