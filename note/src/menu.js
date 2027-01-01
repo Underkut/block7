@@ -17,6 +17,33 @@ function tpSync(k) { const a = document.querySelector('.fmt .tcb'), h = document
 { const f = runOp; runOp = (k, w) => { const was = tpk, r = f(k, w); if (was && /^[ck]$/.test(was)) tpB(); else if (was === 'm' && tpk) tpDraw('m'); if (k[0] === 'k') save(); if ($('fmt') && S.edit) sync(); return r; }; }
 // 번호: 여기서 1 부터, 아니면 앞 번호에 이어서. 단추 하나가 지금 할 수 있는 쪽을 말한다
 const numLb = i => { const l = L()[i]; if (!l || l.b !== 5) return ''; const p = nBefore(L(), i) >= 0; return numOf(L(), i) !== 1 ? '1부터 다시' : p ? '앞 번호에 잇기' : ''; };
+function numMenu(i, e) {
+  const l = L()[i];
+  if (S.view || !l || l.b !== 5) return;
+  const apply = f => {
+    const j = L().findIndex(x => x.i === l.i);
+    if (S.view || j < 0 || L()[j].b !== 5) return;
+    const o = f(L(), j);
+    if (!o) return;
+    if (S.edit) act(() => o);
+    else { push(); vr().ls = o; patch(); after(); }
+    renderJb();
+  };
+  const formats = [['', '연장  1 · 1-1 · 1-1-1'], ['circle', '원형  ① ② ③'], ['paren', '괄호  (1) (2) (3)'], ['right', '오른쪽 괄호  1) 2) 3)']];
+  menu([
+    ['num', '여기서 다시 시작…', () => {
+      const v = window.prompt('시작 번호를 입력하세요', '1');
+      if (v === null) return;
+      if (!/^\d+$/.test(v.trim()) || !Number.isSafeInteger(+v) || +v < 1) return toast('1 이상의 정수를 입력하세요');
+      apply((ls, j) => opRest(ls, j, +v));
+    }],
+    nBefore(L(), i) >= 0 && ['num', '앞 번호에 이어서', () => apply((ls, j) => opRest(ls, j, 0))],
+    '-',
+    ...formats.map(([fmt, label]) => [(l.numFmt || '') === fmt ? 'check' : 'num', label, () => apply((ls, j) => opNumFormat(ls, j, fmt))]),
+    ['num', '목록 번호 끄기', () => apply((ls, j) => opNumFormat(ls, j, 'off'))],
+    '-', ['check', l.q === '1' ? '완료 취소' : '완료', () => apply(opDone)]
+  ], new DOMRect(e.clientX, e.clientY, 1, 1));
+}
 function numRe(i0) {
   if (i0 === undefined && !S.edit && !S.last) { toast('번호가 있는 줄에\n커서를 두세요'); return; } const i = i0 === undefined ? itemAt(L(), (S.edit ? sel() : S.last).a[0]) : i0; if (i < 0 || !L()[i] || L()[i].b !== 5) { toast('번호가 있는 줄에\n커서를 두세요'); return; }
   const one = numOf(L(), i) === 1, o = opRest(L(), i, one ? 0 : 1); if (!o) { toast('이어 갈 앞 번호가 없어요'); return; } if (S.edit) act(() => o); else { push(); vr().ls = o; patch(); after(); } renderJb(); toast(one ? `${numPath(L(), i)}번으로 이었어요` : '여기서 1부터 다시 세요', ['되돌리기', () => undo()]);

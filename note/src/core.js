@@ -32,14 +32,60 @@ const atom = l => !!l && (l.x === 'hr' || l.x === 'img' || l.x === 'ai' || l.x =
 const skipN = l => l.x === 'img' || l.x === 'ai' || l.x === 'tb' || !l.t.trim() && l.x !== 'hr' && l.b !== 5;
 // r: 번호를 손으로 정한 줄. 1 이상 = 그 수부터 다시 · -1 = 사이에 무엇이 있든 앞의 같은 깊이 번호에 이어서
 const nSame = (l, k) => l.b === 5 && l.lv === k.lv && l.x === k.x, nBefore = (ls, i) => { const k = ls[i]; for (let j = i - 1; j >= 0; j--) if (nSame(ls[j], k)) return j; else if (ls[j].b === 5 && ls[j].lv < k.lv && !ls[j].x === !k.x) return -1; return -1; };
-const numOf = (ls, i) => { let n = 1; const k = ls[i]; if (k.r > 0) return k.r; if (k.r === -1) { const j = nBefore(ls, i); if (j >= 0) return numOf(ls, j) + 1; } for (let j = i - 1; j >= 0; j--) { const l = ls[j]; if (skipN(l)) continue; if (isHead(l)) break; if (l.lv > k.lv) continue; if (nSame(l, k)) { if (l.r > 0) return l.r + n; if (l.r === -1) return numOf(ls, j) + n; n++; } else break; } return n; };
+// 옛 r 양수도 읽는다. 새 시작점은 startAt, 건너뛰어 잇기는 종전대로 r = -1.
+const numStart = l => Number.isSafeInteger(l.startAt) && l.startAt > 0 ? l.startAt : l.r > 0 ? l.r : 0;
+function clearNum(l) { delete l.r; delete l.startAt; delete l.numFmt; }
+const numOf = (ls, i) => { let n = 1; const k = ls[i]; if (numStart(k)) return numStart(k); if (k.r === -1) { const j = nBefore(ls, i); if (j >= 0) return numOf(ls, j) + 1; } for (let j = i - 1; j >= 0; j--) { const l = ls[j]; if (skipN(l)) continue; if (isHead(l)) break; if (l.lv > k.lv) continue; if (nSame(l, k)) { if (numStart(l)) return numStart(l) + n; if (l.r === -1) return numOf(ls, j) + n; n++; } else break; } return n; };
 // 번호 자리의 너비(em): 잇달아 선 같은 깊이의 번호끼리 가장 긴 것에 맞춘다. 3-3-1 도 글자와 겹치지 않는다
 const nEm = s => Math.max(1.6, [...s].reduce((a, c) => a + (c === '-' ? .46 : c === '.' ? .3 : .64), .46)), numW = ls => { const o = [], g = []; ls.forEach((l, i) => { if (l.b === 5) { g.length = Math.min(g.length, l.lv + 1); const q = g[l.lv] || (g[l.lv] = {w:0, l:[]}); q.l.push(i); q.w = Math.max(q.w, nEm(glyph(l, i, ls))); q.l.forEach(k => { o[k] = q.w; }); } else if (l.x === 'hr' || isHead(l) || !skipN(l) && !l.lv) g.length = 0; }); return o; };
 // 여기서 1 부터(v = 1) · 앞 번호에 이어서(v = 0): 저절로 이어지면 표시를 걷고, 아니면 -1 을 적는다
-function opRest(ls, i, v) { const o = cl(ls), l = o[i]; if (!l || l.b !== 5) return null; delete l.r; if (v) { if (numOf(o, i) !== v) l.r = v; } else { const j = nBefore(o, i); if (j < 0) return null; if (numOf(o, i) !== numOf(o, j) + 1) l.r = -1; } return o; }
+function opRest(ls, i, v) { const o = cl(ls), l = o[i]; if (!l || l.b !== 5) return null; delete l.r; delete l.startAt; if (v !== 0) { if (!Number.isSafeInteger(v) || v < 1) return null; l.startAt = v; } else { const j = nBefore(o, i); if (j < 0) return null; if (numOf(o, i) !== numOf(o, j) + 1) l.r = -1; } return o; }
 const numPath = (ls, i) => { const k = ls[i]; let p = ''; if (k.lv) for (let j = i - 1; j >= 0; j--) { const l = ls[j]; if (skipN(l) || l.lv >= k.lv) { if (l.x === 'hr') break; continue; } if (isHead(l)) break; if (l.b === 5 && l.x === k.x) { p = numPath(ls, j) + '-'; break; } if (!l.lv) break; } return p + numOf(ls, i); };
 // 글머리 모양: 처음에는 깊이마다 셋이 돌아간다. 서식 세트에서 깊이마다 바꿀 수 있다(T.bl = {깊이: 모양}, sty.js 의 bulSet 이 그리기 전에 넣어 준다)
-let BUL = null; const GL = ['•', '◦', '▪'], glAt = lv => (BUL && BUL[lv]) || GL[lv % 3], glyph = (l, i, ls) => l.b === 1 ? glAt(l.lv) : l.b === 2 ? '–' : l.b === 3 ? l.q : l.b === 4 ? l.q ? '☑' : '☐' : l.b === 5 ? (p => p + (p.includes('-') ? '' : '.'))(ls ? numPath(ls, i) : '1') : '';
+// 번호 흐름과 같은 경계. 빈 줄과 그림, 항목 안의 이어 쓰기는 건너뛴다.
+function numBlock(ls, i) {
+  const k = ls[i], ids = [i];
+  for (const d of [-1, 1]) {
+    let prev = k, gap = Infinity;
+    for (let j = i + d; ls[j]; j += d) {
+      const l = ls[j];
+      if (skipN(l)) continue;
+      if (isHead(l) || l.x === 'hr') break;
+      if (l.b !== 5) {
+        if (!l.lv) break;
+        gap = Math.min(gap, l.lv);
+        continue;
+      }
+      // 양쪽 번호 중 얕은 쪽보다 깊은 본문만 항목 안의 설명이다.
+      if (l.x !== k.x || gap <= Math.min(prev.lv, l.lv)) break;
+      ids.push(j);
+      prev = l;
+      gap = Infinity;
+    }
+  }
+  return ids;
+}
+function opNumFormat(ls, i, fmt) {
+  const o = cl(ls);
+  for (const j of numBlock(ls, i)) {
+    if (fmt === 'off') { clearNum(o[j]); o[j].b = 0; o[j].q = ''; }
+    else if (fmt) o[j].numFmt = fmt;
+    else delete o[j].numFmt;
+  }
+  return o;
+}
+function numGlyph(l, i, ls) {
+  if (!ls) return '1.';
+  if (l.numFmt) {
+    const n = numOf(ls, i);
+    if (l.numFmt === 'circle' && n <= 20) return String.fromCodePoint(0x245f + n);
+    if (l.numFmt === 'right') return n + ')';
+    if (l.numFmt === 'paren' || l.numFmt === 'circle') return '(' + n + ')';
+  }
+  const p = numPath(ls, i);
+  return p + (p.includes('-') ? '' : '.');
+}
+let BUL = null; const GL = ['•', '◦', '▪'], glAt = lv => (BUL && BUL[lv]) || GL[lv % 3], glyph = (l, i, ls) => l.b === 1 ? glAt(l.lv) : l.b === 2 ? '–' : l.b === 3 ? l.q : l.b === 4 ? l.q ? '☑' : '☐' : l.b === 5 ? numGlyph(l, i, ls) : '';
 
 // AI 카드는 뷰 모드에 보이게 한 것만 글로 풀어 나온다. 나만 보는 메모와 감춘 카드는 밖으로 나가지 않는다
 const vwLs = ls => ls.flatMap(l => l.x === 'ai' ? l.g && l.g.vw ? l.g.k === 'drv' ? dvVw(l) : l.g.ls : [] : [l]);
@@ -67,7 +113,35 @@ const span = s => [s.a[0], s.z[0] > s.a[0] && s.z[1] === 0 ? s.z[0] - 1 : s.z[0]
 
 // 들여쓰기 · 내어쓰기: 고른 줄을 함께, 한 번에 여러 단계도
 function opIndent(ls, s, d) { const o = cl(ls), [p, q] = span(s); for (let i = p; i <= q; i++) if (p === q || o[i].t.trim()) o[i].lv = Math.max(0, Math.min(MAXD, o[i].lv + d)); return o; }
-function opBullet(ls, s, kind = 1) { const o = cl(ls), [p, q] = span(s), g = []; for (let i = p; i <= q; i++) if (p === q || o[i].t.trim()) g.push(o[i]); const on = g.every(l => l.b === kind); g.forEach(l => { l.b = on ? 0 : kind; l.q = ''; delete l.r; }); return o; }
+function inheritNumFormat(o, i, old = o, seen = new Set()) {
+  const ids = numBlock(o, i);
+  let source = Infinity;
+  for (const j of ids) {
+    seen.add(j);
+    if (old[j].b === 5 && (old !== o || j !== i)) source = Math.min(source, j);
+  }
+  if (source === Infinity) return;
+  const fmt = old[source].numFmt;
+  for (const j of ids) {
+    if (fmt) o[j].numFmt = fmt;
+    else delete o[j].numFmt;
+  }
+}
+function opBullet(ls, s, kind = 1) {
+  const o = cl(ls), [p, q] = span(s), seen = new Set();
+  const on = o.slice(p, q + 1).every(l => p !== q && !l.t.trim() || l.b === kind);
+  for (let i = p; i <= q; i++) {
+    const l = o[i];
+    if (p !== q && !l.t.trim()) continue;
+    if (!on && l.b === kind) continue;
+    clearNum(l); l.b = on ? 0 : kind; l.q = '';
+  }
+  // 기존 목록을 늘리거나 두 목록을 이으면 앞쪽의 형식을 따른다.
+  if (!on && kind === 5) for (let i = p; i <= q; i++) {
+    if (o[i].b !== 5 || seen.has(i)) continue;
+    inheritNumFormat(o, i, ls, seen);
+  }
+  return o; }
 function delRange(ls, s) {
   const o = cl(ls), [p, a] = s.a; let [q, z] = s.z; if (q > p && !z && atom(o[q])) { q--; z = o[q].t.length; } if (atom(o[p])) { const n = ln('', '', {lv:0}); if (p === q) { o.splice(p, 1, n); return o; } o[p] = n; } const x = o[p], y = o[q]; x.m = x.m.slice(0, a) + y.m.slice(z); x.t = x.t.slice(0, a) + y.t.slice(z); if (!a && q > p && !x.t) x.b = x.b; o.splice(p + 1, q - p); return o;
 }
@@ -77,19 +151,19 @@ function opEnter(ls, pos) {
   const o = cl(ls), [i, a] = pos, l = o[i]; if (atom(l)) { o.splice(i + 1, 0, ln('')); return {ls:o, pos:[i + 1, 0]}; }
   if (a === l.t.length && numTyped(o, i)) return {ls:o, pos:[i, 0]};
   if (!l.t.trim() && !l.b && l.lv && !l.x && itemAt(o, i) >= 0) { const p = o[itemAt(o, i)]; l.b = 5; l.lv = p.lv; l.q = ''; l.t = l.m = ''; return {ls:o, pos:[i, 0]}; }   // 항목 안의 이어 쓴 줄이 비었으면 다음 번호로
-  if (!l.t && l.h) { delete l.h; return {ls:o, pos:[i, 0]}; } if (!l.t.trim() && l.x) { delete l.x; l.b = 0; l.q = ''; l.lv = 0; return {ls:o, pos:[i, 0]}; }   // 상자 안의 빈 줄에서 Enter 를 치면 상자가 끝난다
-  if (!l.t.trim() && (l.b || l.lv)) { if (l.lv) l.lv--; else { l.b = 0; l.q = ''; } l.t = l.m = ''; return {ls:o, pos:[i, 0]}; }
-  if (!a && l.t) { const r = l.r; delete l.r; o.splice(i, 0, ln('', '', {lv:l.lv, b:l.b === 3 ? 0 : l.b, ...(r ? {r} : {}), ...(l.x ? {x:l.x} : {}), ...(l.al ? {al:l.al} : {})})); return {ls:o, pos:[i + 1, 0]}; }
-  const n = ln(l.t.slice(a), l.m.slice(a), {lv:l.lv, b:l.b === 3 ? 0 : l.b, ...(l.x ? {x:l.x} : {}), ...(l.al ? {al:l.al} : {})}); l.t = l.t.slice(0, a); l.m = l.m.slice(0, a); const sp = n.t.match(/^ +/); if (sp) { n.t = n.t.slice(sp[0].length); n.m = n.m.slice(sp[0].length); }
+  if (!l.t && l.h) { delete l.h; return {ls:o, pos:[i, 0]}; } if (!l.t.trim() && l.x) { delete l.x; clearNum(l); l.b = 0; l.q = ''; l.lv = 0; return {ls:o, pos:[i, 0]}; }   // 상자 안의 빈 줄에서 Enter 를 치면 상자가 끝난다
+  if (!l.t.trim() && (l.b || l.lv)) { if (l.lv) l.lv--; else { clearNum(l); l.b = 0; l.q = ''; } l.t = l.m = ''; return {ls:o, pos:[i, 0]}; }
+  if (!a && l.t) { const r = l.r, startAt = l.startAt; delete l.r; delete l.startAt; o.splice(i, 0, ln('', '', {lv:l.lv, b:l.b === 3 ? 0 : l.b, ...(l.numFmt ? {numFmt:l.numFmt} : {}), ...(r ? {r} : {}), ...(startAt ? {startAt} : {}), ...(l.x ? {x:l.x} : {}), ...(l.al ? {al:l.al} : {})})); return {ls:o, pos:[i + 1, 0]}; }
+  const n = ln(l.t.slice(a), l.m.slice(a), {lv:l.lv, b:l.b === 3 ? 0 : l.b, ...(l.numFmt ? {numFmt:l.numFmt} : {}), ...(l.x ? {x:l.x} : {}), ...(l.al ? {al:l.al} : {})}); l.t = l.t.slice(0, a); l.m = l.m.slice(0, a); const sp = n.t.match(/^ +/); if (sp) { n.t = n.t.slice(sp[0].length); n.m = n.m.slice(sp[0].length); }
   o.splice(i + 1, 0, n); return {ls:o, pos:[i + 1, 0]};
 }
 // 애플 메모에서 쓰시던 대로 '1' 만 쓰고 Enter 를 치면 번호가 된다. 차례에 맞을 때만(1, 다음 번호, 1-1)
-function numTyped(o, i) { const l = o[i], m = !l.b && !l.x && !l.h && l.t.match(/^\s*(\d{1,2}(?:-\d{1,2}){0,3})\s*$/); if (!m) return false; const was = {b:l.b, lv:l.lv, q:l.q}; l.b = 5; l.lv = Math.min(MAXD, m[1].split('-').length - 1); if (numPath(o, i) !== m[1] && !(m[1] === '1' && (l.r = 1))) { Object.assign(l, was); return false; } l.t = l.m = l.q = ''; return true; }
+function numTyped(o, i) { const l = o[i], m = !l.b && !l.x && !l.h && l.t.match(/^\s*(\d{1,2}(?:-\d{1,2}){0,3})\s*$/); if (!m) return false; const was = {b:l.b, lv:l.lv, q:l.q}; l.b = 5; l.lv = Math.min(MAXD, m[1].split('-').length - 1); if (numPath(o, i) !== m[1] && !(m[1] === '1' && (l.startAt = 1))) { Object.assign(l, was); return false; } inheritNumFormat(o, i); l.t = l.m = l.q = ''; return true; }
 // 번호 줄에서 ⇧Enter: 같은 항목 안에 이어 쓰는 줄
 // 줄의 정렬: al = c 가운데 · r 오른쪽 · 없음 왼쪽. 글머리 · 번호 · 성경 절은 늘 왼쪽이다(뜻이 자리에 있으므로)
 const alOf = l => !l.b && !atom(l) && l.al || '';
 function opAlign(ls, s, v) { const o = cl(ls), [p, q] = span(s), g = o.slice(p, q + 1).filter(l => !l.b && !atom(l) && (p === q || l.t.trim())); if (!g.length) return null; g.forEach(l => { if (v === 'c' || v === 'r') l.al = v; else delete l.al; }); return o; }
-function opSoft(ls, pos) { const r = opEnter(ls, pos), l = r.ls[r.pos[0]]; if (ls[pos[0]].b === 5 && r.pos[0] > pos[0] && pos[1]) { l.b = 0; l.q = ''; l.lv = Math.min(MAXD, l.lv + 1); } return r; }
+function opSoft(ls, pos) { const r = opEnter(ls, pos), l = r.ls[r.pos[0]]; if (ls[pos[0]].b === 5 && r.pos[0] > pos[0] && pos[1]) { clearNum(l); l.b = 0; l.q = ''; l.lv = Math.min(MAXD, l.lv + 1); } return r; }
 // 이 줄이 딸린 번호 줄(없으면 -1)과, 번호 항목이 끝나는 자리
 function itemAt(ls, i) { const k = ls[i]; if (!k) return -1; if (k.b === 5) return i; const in0 = skipN(k); if (k.x === 'hr' || isHead(k) || !in0 && !k.lv) return -1; for (let j = i - 1; j >= 0; j--) { const l = ls[j]; if (l.b === 5) { if (in0 || l.lv < k.lv) return j; continue; } if (l.x === 'hr' || isHead(l) || !skipN(l) && !l.lv) return -1; } return -1; }
 function itemEnd(ls, i) { let e = i + 1; for (let j = i + 1; j < ls.length; j++) { const l = ls[j]; if (l.x === 'hr' || isHead(l)) break; if (skipN(l)) { if (l.x) e = j + 1; continue; } if (l.lv > ls[i].lv) e = j + 1; else break; } return e; }
@@ -97,7 +171,7 @@ const items = ls => { const o = []; ls.forEach((l, i) => { if (l.b === 5 && (l.t
 const opDone = (ls, i) => { const o = cl(ls); o[i].q = o[i].q === '1' ? '' : '1'; return o; };
 // 줄 맨 앞에서 지우기: 글머리 → 단계 → 앞줄에 붙이기
 function opBack(ls, i) {
-  const o = cl(ls), l = o[i]; if (atom(l)) { o.splice(i, 1, ln('')); return {ls:o, pos:[i, 0]}; } if (l.h && !l.t) { delete l.h; return {ls:o, pos:[i, 0]}; } if (l.b) { l.b = 0; l.q = ''; delete l.r; return {ls:o, pos:[i, 0]}; } if (l.lv) { l.lv--; return {ls:o, pos:[i, 0]}; } if (l.x && !(i && o[i - 1].x === l.x)) { delete l.x; return {ls:o, pos:[i, 0]}; } if (!i) return null; if (atom(o[i - 1])) { o.splice(i - 1, 1); return {ls:o, pos:[i - 1, 0]}; }
+  const o = cl(ls), l = o[i]; if (atom(l)) { o.splice(i, 1, ln('')); return {ls:o, pos:[i, 0]}; } if (l.h && !l.t) { delete l.h; return {ls:o, pos:[i, 0]}; } if (l.b) { clearNum(l); l.b = 0; l.q = ''; return {ls:o, pos:[i, 0]}; } if (l.lv) { l.lv--; return {ls:o, pos:[i, 0]}; } if (l.x && !(i && o[i - 1].x === l.x)) { delete l.x; return {ls:o, pos:[i, 0]}; } if (!i) return null; if (atom(o[i - 1])) { o.splice(i - 1, 1); return {ls:o, pos:[i - 1, 0]}; }
   const p = o[i - 1], n = p.t.length; if (!n) { o.splice(i - 1, 1); return {ls:o, pos:[i - 1, 0]}; } p.t += l.t; p.m += l.m; o.splice(i, 1); return {ls:o, pos:[i - 1, n]};
 }
 // 상자: 고른 줄들을 그 상자에 넣는다. 이미 그 상자면 뺀다. 빈 줄이면 빈 상자부터
@@ -290,7 +364,7 @@ const secH = l => !l.lv && !l.b && !l.x && /^\s*(<[^<>]{1,40}>|\[[^[\]]{1,30}\])
 const hrEnd = (ls, k) => { for (let j = k + 1; j < ls.length; j++) if (ls[j].x === 'hr') return j; return ls.length; };   // 가로줄 k 의 블럭이 끝나는 자리
 const heads = ls => ls.map((l, i) => ({l, i, d:l.h > 0 ? l.h : 1})).filter(x => isHead(x.l));
 const chEnd = (hs, k, n) => { for (let j = k + 1; j < hs.length; j++) if (hs[j].d <= hs[k].d) return hs[j].i; return n; };   // 이 챕터가 끝나는 줄 번호
-function opHead(ls, s) { const o = cl(ls), [p, q] = span(s), g = o.slice(p, q + 1).filter(l => l.t.trim() && l.b !== 3); if (!g.length) return null; const on = g.every(isHead); g.forEach(l => { delete l.h; if (!on) delete l.x; if (on ? autoH(l) : !autoH(l)) l.h = on ? -1 : 1; if (!on) l.b = 0; }); return o; }
+function opHead(ls, s) { const o = cl(ls), [p, q] = span(s), g = o.slice(p, q + 1).filter(l => l.t.trim() && l.b !== 3); if (!g.length) return null; const on = g.every(isHead); g.forEach(l => { delete l.h; if (!on) delete l.x; if (on ? autoH(l) : !autoH(l)) l.h = on ? -1 : 1; if (!on) { clearNum(l); l.b = 0; } }); return o; }
 // 챕터로 보이는 줄: 번호나 '첫째 · 서론 · 결론' 같은 말로 시작하는 짧은 줄. 글은 건드리지 않고 권하기만 한다. 번호가 잇달아 붙은 줄은 목록이라 뺀다
 const NUM = /^(\d{1,2}[.)]\s|[①-⑳]|[IVX]{1,4}\.\s)/, CAND = /^(첫째|둘째|셋째|넷째|다섯째|여섯째|일곱째|첫 번째|두 번째|세 번째|네 번째|마지막으로)([,.:\s]|$)|^(서론|본론|결론|도입|들어가며|나가며|맺음말|마무리|적용|요약|기도|닫는 기도|여는 이야기|여는 말|닫는 말)([,.:]|$)|^<[^<>]{1,20}>$/;
 const cands = ls => ls.map((l, i) => ({l, i})).filter(({l, i}) => { if (l.lv || l.b || l.h || l.x || !l.t.trim() || l.t.length > 42 || isHead(l)) return false; if (CAND.test(l.t.trim())) return true; const near = x => x && x.t.trim() && NUM.test(x.t.trim()); return NUM.test(l.t.trim()) && !near(ls[i - 1]) && !near(ls[i + 1]); });
@@ -300,7 +374,7 @@ function moveChap(ls, i, d) { const hs = heads(ls), k = hs.findIndex(h => h.i ==
 // 줄 전체에 고르게 준 크기와 굵게는 걷는다: 서식이 그 일을 대신한다. 일부 낱말에만 준 것과 색은 남긴다
 function unZ(l) { const ks = [...l.m].filter((_, i) => l.t[i].trim()).map(un); if (!ks.length) return l; const z = ks.every(x => x.z === ks[0].z), b = ks.every(x => x.b); l.m = [...l.m].map(ch => { const x = un(ch); return mx({...x, z:z ? 0 : x.z, b:b ? 0 : x.b}); }).join(''); return l; }
 // 문단 서식 주기: k = 't' · 1 ~ 5 · 'p'(본문). 같은 서식을 다시 줘도 풀리지 않는다(구글 독스와 같다)
-function opStyle(ls, s, k) { const o = cl(ls), [p, q] = span(s), g = o.slice(p, q + 1).filter(l => !atom(l) && l.b !== 3 && (p === q || l.t.trim())); if (!g.length) return null; g.forEach(l => { const was = l.h > 0 || l.h === 't' || autoH(l); delete l.h; if (k === 'p') { if (was && autoH(l)) unZ(l); return; } unZ(l); l.h = k === 't' ? 't' : +k; l.b = 0; l.q = ''; delete l.x; }); return o; }
+function opStyle(ls, s, k) { const o = cl(ls), [p, q] = span(s), g = o.slice(p, q + 1).filter(l => !atom(l) && l.b !== 3 && (p === q || l.t.trim())); if (!g.length) return null; g.forEach(l => { const was = l.h > 0 || l.h === 't' || autoH(l); delete l.h; if (k === 'p') { if (was && autoH(l)) unZ(l); return; } unZ(l); l.h = k === 't' ? 't' : +k; clearNum(l); l.b = 0; l.q = ''; delete l.x; }); return o; }
 const headC = l => { for (const ch of l.m) { const c = un(ch).c; if (c) return c; } return 0; };
 
 /* ---------- 찾기: 초성 · 장절 · 날짜 ---------- */
