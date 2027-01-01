@@ -25,11 +25,30 @@ function bkSheet(ax) {
 function bkMenu() { const m = $('menuWrap').querySelector('.menu'), r = m.getBoundingClientRect(); return {top:m, W:r.right - app.getBoundingClientRect().left + 20 || 300, under:[], fade:m, ok() {}, no() {}, end(ok) { if (!ok) { m.style.transform = m.style.opacity = ''; return; } ACT.menuX(); }}; }
 function bkTool() { const c = $('nrx').firstChild; return {top:c, W:c.offsetWidth || 340, under:[], ok() {}, no() {}, end(ok) { c.style.transform = ''; if (ok) tpB(); }}; }   // 도구 줄에서 펼친 칸
 function bkBig(o) { return {top:o.firstChild, W:app.clientWidth || 390, under:[], fade:o, ok() { o._no = 1; }, no() {}, end(ok) { if (ok) o.remove(); else o.firstChild.style.transform = o.style.opacity = ''; }}; }
+// 접힌 1열만 본문 위로 끌어낸다. 놓고 열기가 확정된 뒤에만 본문 폭을 바꾼다.
+function bkSide() {
+  const W = side.offsetWidth;
+  shell.classList.add('nt');
+  return {W,
+    set(d) { side.style.transform = `translateX(${Math.min(W, d) - W}px)`; },
+    fin(ok) {
+      void side.offsetWidth;
+      shell.classList.remove('nt');
+      if (ok && !S.side && lay() !== 'one') { ACT.sideT(); usSideOpen(); }
+      side.style.transform = '';
+    }
+  };
+}
 // 이 자리에서 왼쪽 끝을 밀면 무엇이 돌아가는가. 떠 있는 것이 있으면 그것만
 function bkAt(x, y, T) {
   if (S.view || T && T.closest && T.closest('.dwb,[data-hold],.dwp,.phfab')) return null; if (nrk && T && T.closest && T.closest('#near')) return x - $('near').getBoundingClientRect().left < BKE ? bkTool : null; const X = x - app.getBoundingClientRect().left, b0 = document.querySelector('.bigp'); if (b0) return X < BKE ? () => bkBig(b0) : null; if ($('menuWrap').firstChild) return X < BKE ? bkMenu : null; const inn = r => { const b = r && r.querySelector(IN); return b && (b.offsetParent !== null || !b.getClientRects().length) ? b : null; };
   if (S.sheet) { const s = $('layer').querySelector('.sheet'), b = inn(s); if (X >= BKE && x - s.getBoundingClientRect().left >= BKE) return null; return b ? () => bkInner(b) : () => bkSheet('x'); }
-  if (T && T.closest) { const w = T.closest('.win,.rail'), b = inn(w); if (b && x - w.getBoundingClientRect().left < BKE) return () => bkInner(b); } if (X >= BKE) return null; if (lay() === 'one' && S.scr === 'note') return bkNote; if (getNb() && S.tab === 'nb' && !S.q && (lay() === 'one' || S.side) && LR.on > 0 && !LR.full) return lrDrv; if (lay() === 'one' && S.tab !== 'nb' && !S.q && !S.qf && !fOn()) return bkTab; return null;
+  if (T && T.closest) { const w = T.closest('.win,.rail'), b = inn(w); if (b && x - w.getBoundingClientRect().left < BKE) return () => bkInner(b); } if (X < 0 || X >= BKE) return null;
+  if (lay() === 'one' ? S.scr === 'note' : !S.side) {
+    if (T?.closest?.('input,textarea,select,[contenteditable="true"],.cwg,.lrg') || window.getSelection()?.isCollapsed === false || app.classList.contains('peekL')) return null;
+    return lay() === 'one' ? bkNote : bkSide;
+  }
+  if (getNb() && S.tab === 'nb' && !S.q && (lay() === 'one' || S.side) && LR.on > 0 && !LR.full) return lrDrv; if (lay() === 'one' && S.tab !== 'nb' && !S.q && !S.qf && !fOn()) return bkTab; return null;
 }
 const bkSet = (c, d, ax) => { if (c.set) { c.set(d); return; } const p = Math.max(0, Math.min(1, d / c.W)); bkTop(c.top, d, ax); c.under.forEach(e => { e.style.transform = `translateX(${-BKU * (1 - p)}%)`; }); if (c.dim) c.dim.style.opacity = 1 - p; if (c.fade) c.fade.style.opacity = 1 - p; };
 function bkEnd(c, d, ok, ax, ms, ez) {
@@ -47,8 +66,8 @@ Object.assign(ACT, { shBack() { sheetBack(); } });
 { let d = null; const sp = (q, x, t) => { q.s.push([x, t]); while (q.s.length > 2 && t - q.s[0][1] > 100) q.s.shift(); }, vel = q => { const a = q.s[0], z = q.s[q.s.length - 1]; return z[1] > a[1] ? (z[0] - a[0]) / (z[1] - a[1]) : 0; };
   // 밀기 시작하면 앞 화면을 다시 그려서, 손가락이 처음 닿은 줄이 화면에서 빠질 수 있다. 그 뒤의 손짓은 그 줄에만 오므로 거기서도 듣는다
   const far = T => { if (!T || !T.addEventListener) return; const a = v => { if (!T.isConnected) mv(v); }, z = v => { ['touchmove', 'touchend', 'touchcancel'].forEach((k, i) => T.removeEventListener(k, i ? z : a)); if (!T.isConnected) up(v.type === 'touchcancel')(v); }; T.addEventListener('touchmove', a, {passive:false}); T.addEventListener('touchend', z); T.addEventListener('touchcancel', z); };
-  document.addEventListener('touchstart', e => { if (BKC.on || e.touches.length !== 1) { return; } const t = e.touches[0], f = bkAt(t.clientX, t.clientY, e.target); d = f ? {f, x:t.clientX, y:t.clientY, s:[[t.clientX, Date.now()]]} : null; if (f) far(e.target); }, {passive:true, capture:true});
-  const mv = e => { if (!d) return; const t = e.touches[0], dx = t.clientX - d.x, dy = t.clientY - d.y; if (!d.c) { if (g && (g.ok || g.hold) || nd || rd) { d = null; return; } if (e.touches.length > 1 || Math.abs(dy) > 10 && Math.abs(dy) * 1.4 > dx || dx < -8) { d = null; return; } if (dx < 10 || dx < 1.4 * Math.abs(dy)) return; gEnd(); if (document.activeElement && document.activeElement.blur && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) document.activeElement.blur(); BKC.on = 1; d.c = d.f(); d.x0 = 10; } if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); sp(d, t.clientX, Date.now()); d.v = Math.max(0, dx - d.x0 * Math.max(0, 1 - dx / 60)); bkSet(d.c, d.v, 'x'); }; document.addEventListener('touchmove', mv, {passive:false, capture:true});
+  document.addEventListener('touchstart', e => { if (e.touches.length !== 1) { if (d) up(true)(e); return; } if (BKC.on) return; const t = e.touches[0], f = bkAt(t.clientX, t.clientY, e.target); d = f ? {f, x:t.clientX, y:t.clientY, s:[[t.clientX, Date.now()]]} : null; if (f) far(e.target); }, {passive:true, capture:true});
+  const mv = e => { if (!d) return; const t = e.touches[0], dx = t.clientX - d.x, dy = t.clientY - d.y; if (!d.c) { if ((d.f === bkSide || d.f === bkNote) && (Date.now() - d.s[0][1] > 400 || window.getSelection()?.isCollapsed === false)) { d = null; return; } if (g && (g.ok || g.hold) || nd || rd) { d = null; return; } if (e.touches.length > 1 || Math.abs(dy) > 10 && Math.abs(dy) * 1.4 > dx || dx < -8) { d = null; return; } if (dx < 10 || dx < 1.4 * Math.abs(dy)) return; gEnd(); if (document.activeElement && document.activeElement.blur && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) document.activeElement.blur(); BKC.on = 1; d.c = d.f(); d.x0 = 10; } if (e.cancelable) e.preventDefault(); e.stopImmediatePropagation(); sp(d, t.clientX, Date.now()); d.v = Math.max(0, dx - d.x0 * Math.max(0, 1 - dx / 60)); bkSet(d.c, d.v, 'x'); }; document.addEventListener('touchmove', mv, {passive:false, capture:true});
   const up = no => e => { if (!d) return; const q = d; d = null; if (!q.c) return; e.stopImmediatePropagation(); swEnd = Date.now(); const ok = !no && (q.v > q.c.W * BKP || vel(q) > BKV && q.v > BKM); bkEnd(q.c, q.v, ok, 'x', ok ? 260 : 300); }; document.addEventListener('touchend', up(false), true); document.addEventListener('touchcancel', up(true), true); }
 /* 창의 머리를 잡고 끌어내리기 */
 { let d = null; $('layer').addEventListener('pointerdown', e => { const h = e.target.closest('.sh'); if (!h || e.button > 0 || BKC.on || h.closest('.bkp') || !h.parentNode.classList.contains('sheet') || e.target.closest('button,input,a')) return; d = {h, x:e.clientX, y:e.clientY, s:[[e.clientY, Date.now()]], id:e.pointerId}; });

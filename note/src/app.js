@@ -236,7 +236,7 @@ const stamp = () => { const d = new Date(); nt().up = `${TODAY}T${String(d.getHo
 let afT; function after() { stamp(); save(); sync(); if (S.edit) keepCaret(); dkSoon(); clearTimeout(afT); afT = setTimeout(() => { bibFollow(); hint(); renderJb(); renderOl(); glow(); }, 260); }
 
 /* ---------- 쓰는 상태 ---------- */
-function setEd(on) { const was = S.edit, y0 = ed.getBoundingClientRect().top, up0 = on && !S.edit && main.scrollTop < 6; S.edit = on; ed.setAttribute('contenteditable', on ? 'true' : 'false'); app.classList.toggle('writing', on); app.dataset.tb = S.tb; app.classList.remove('tb-show', 'tb-push'); clearTimeout(tbs.t); tbs.key = ''; if (S.wm && lay() === 'one') dkSoon(); if (on) { const h = $('fmt').offsetHeight; if (h) main.style.setProperty('--fh', h + 'px'); } const y1 = ed.getBoundingClientRect().top; if (y1 !== y0) { if (up0) [$('doc'), $('paper').parentNode].forEach(e => an(e, [{transform:`translateY(${y0 - y1}px)`}, {transform:'none'}], 420)); else main.scrollTop += y1 - y0; } if (on) sync(); else nearX(); edHook(was); }   // 도구 줄 높이만큼 위를 비우되, 보던 글은 제자리에
+function setEd(on) { const was = S.edit, y0 = ed.getBoundingClientRect().top, up0 = on && !S.edit && main.scrollTop < 6; if (!on) { capKeyboard = false; app.classList.remove('cap-ready'); } S.edit = on; ed.setAttribute('contenteditable', on ? 'true' : 'false'); app.classList.toggle('writing', on); app.dataset.tb = S.tb; app.classList.remove('tb-show', 'tb-push'); clearTimeout(tbs.t); tbs.key = ''; if (S.wm && lay() === 'one') dkSoon(); if (on) { const h = $('fmt').offsetHeight; if (h) main.style.setProperty('--fh', h + 'px'); } const y1 = ed.getBoundingClientRect().top; if (y1 !== y0) { if (up0) [$('doc'), $('paper').parentNode].forEach(e => an(e, [{transform:`translateY(${y0 - y1}px)`}, {transform:'none'}], 420)); else main.scrollTop += y1 - y0; } if (on) sync(); else nearX(); edHook(was); }   // 도구 줄 높이만큼 위를 비우되, 보던 글은 제자리에
 function startEdit(x, y, p) {
   if (S.view) return; { const k = S.v === 0 && nt().ap && !nt().ap.gone ? apMine(nt()) : -1; if (k > 0) { goVer(k, 1); toast('‘고친 글’에서 고쳐요'); } } const was = S.edit; setEd(true); let r = null;
   if (!p && x !== undefined) { try { if (document.caretPositionFromPoint) { const q = document.caretPositionFromPoint(x, y); if (q) { r = document.createRange(); r.setStart(q.offsetNode, q.offset); } } else if (document.caretRangeFromPoint) r = document.caretRangeFromPoint(x, y); } catch (_) {} if (r && ed.contains(r.startContainer)) p = pos(r.startContainer, r.startOffset); }
@@ -346,8 +346,16 @@ function keepCaret() {
 /* 앱의 높이: 평소에는 화면이 정하고(100%), 키보드가 올라와 있을 때만 남은 높이를 px 로 적는다.
    전에는 늘 px 로 적어 두었다. 아이패드를 돌리면 돌리기 전의 높이가 한 번 더 오고 그 뒤로는 알림이 없을 때가 있어서, 세워도 눕힌 높이(위쪽만)로 남았다(12/27 HB) */
 const kbIn = () => { const e = document.activeElement; return !!e && ((e === ed || tcIs(e)) && S.edit || /^(INPUT|TEXTAREA)$/.test(e.tagName) && !/^(range|checkbox|radio|button)$/.test(e.type)); };
-let vvK = '|', vvT = []; function fitVV() {
+let vvK = '|', vvT = [], capKeyboard = false; function fitVV() {
   const v = window.visualViewport; if (!v) return; if (window.scrollY && v.scale < 1.02) window.scrollTo(0, 0); const f = kbIn(), full = document.documentElement.clientHeight || window.innerHeight, gap = full - v.height, z = v.scale > 1.02; if (z && f) return;
+  // 모바일에서 키보드만 내리면 편집 초점이 남아 blur가 오지 않는 경우가 있다.
+  if (TOUCH && !z) {
+    if (S.edit && f && gap >= 120) capKeyboard = true;
+    if (!S.edit || gap < 80) {
+      app.classList.toggle('cap-ready', !!(S.edit && capKeyboard));
+      if (!S.edit) capKeyboard = false;
+    } else app.classList.remove('cap-ready');
+  }
   // 쓰는 칸이 없는데 크게 모자라면 키보드가 아니라 옛 높이다. 조금 모자라는 것은 브라우저의 막대일 수 있어 따른다
   const pin = !z && gap > 1 && (f || gap < 120), h = pin ? Math.round(v.height) + 'px' : '', y = pin && Math.round(v.offsetTop) || 0, k = h + '|' + (y || ''); if (k === vvK) return; if (f && scBusy()) { clearTimeout(scS.vv); scS.vv = setTimeout(fitVV, 190); return; }
   vvK = k; app.style.height = h; app.style.transform = y ? `translateY(${y}px)` : ''; keepCaret(); dkSoon();
@@ -633,7 +641,7 @@ function press(x, y, T, touch) {
   if (nb) { g = {row:nb, x, y}; g.t = setTimeout(() => { hold(); if (g) g.ok = 1; app.classList.add('rowhold'); nbMenu(nb.dataset.nb, {x, y, bottom:y, top:y}); }, 430); return; } if (row) { g = {row, x, y}; g.t = setTimeout(() => { hold(); if (g) g.ok = 1; app.classList.add('rowhold'); rowMenu(row.dataset.id, {x, y, bottom:y, top:y}); }, 430); return; }
   // 글이 있는 줄은 어디를 쓸어도 들여쓰기다: 빈 줄도, 글 오른쪽의 빈 곳도, 링크와 네모 칸 위도. 글 밖을 쓸어 판을 넘기는 것은 판이 둘 이상이고 쓰는 중이 아닐 때만
   const i = le ? [...ed.children].indexOf(le) : -1, l = L()[i], tl = !!l && !atom(l), ctl = T.closest('textarea,button,a'); if (!le && !T.closest('main') || ctl && !(tl && !T.closest('textarea') && le.contains(ctl))) return; if (S.edit && nearGrip(x, y)) return;
-  g = {el:le, x, y, pg, at:Date.now(), i, id:l && l.i, ink:tl && (S.edit || nt().vs.length < 2 || !!l.t.trim() && onInk(le, x, y)), edge:x < 18};
+  g = {el:le, x, y, pg, at:Date.now(), i, id:l && l.i, ink:tl && (S.edit || nt().vs.length < 2 || !!l.t.trim() && onInk(le, x, y)), edge:x < 18 && !(S.edit && tl)};
   if (le && !S.edit && !ctl) g.t = setTimeout(() => { if (!g || g.on) return; hold(); g.hold = 1; le.classList.add('lift'); const r = le.getBoundingClientRect(); gMenu(lineMenu(g.i), {x:Math.max(20, g.x - 100), y:r.bottom, bottom:r.bottom, top:r.top}); }, 430);
 }
 function swLift() { const l = L()[g.i], r = g.el.getBoundingClientRect(), A = app.getBoundingClientRect(), c = document.createElement('div'); c.className = 'chv'; c.innerHTML = CH.repeat(4); app.appendChild(c); g.c = c; { const b = document.createElement('div'), lh = parseFloat(getComputedStyle(g.el).lineHeight) || 30, top = ($('bar').getBoundingClientRect().bottom || A.top) - A.top + 6; b.className = 'szp swb'; b.hidden = true; b.innerHTML = '<small></small><b></b>'; app.appendChild(b); g.sb = b; b.style.top = Math.max(top, g.y - A.top - lh * .62 - 46) + 'px'; b.style.left = Math.max(82, Math.min((A.width || 390) - 82, g.x - A.left)) + 'px'; } g.el.classList.add('lift'); c.style.top = r.top - A.top + 4 + 'px'; c.style.left = Math.max(4, r.left - A.left - 14) + 'px'; g.lv = l.lv; }
@@ -654,7 +662,10 @@ function drag(x, y, e) {
   if (g.on === 'page') { $('paper').style.transform = `translateX(${Math.sign(dx) * 90 * (1 - Math.exp(-ax / 160))}px)`; return; }
   const n = swN(ax), room = dx > 0 ? MAXD - g.lv : g.lv; { const was = g.n || 0; g.n = Math.min(n, room) * Math.sign(dx); if (Math.abs(g.n) > Math.abs(was)) buzz(); } g.c.className = `chv${dx < 0 ? ' out' : ''}${g.n ? ' go' : ''}${room ? '' : ' no'}`; if (g.sb) { g.sb.hidden = !g.n; g.sb.innerHTML = `<small>${dx < 0 ? '내어쓰기' : '들여쓰기'}</small><b>${Math.abs(g.n)}단계</b>`; } g.el.style.transform = `translateX(${room ? Math.sign(dx) * 70 * (1 - Math.exp(-ax / 90)) : Math.sign(dx) * 8 * (1 - Math.exp(-ax / 60))}px)`;
 }
-function lift() {
+function lift(e) {
+  // 빠른 쓸기는 마지막 touchmove와 손을 뗀 자리가 다르다. 끊긴 줄도 같은 기준으로 마친다.
+  const t = e && e.changedTouches && e.changedTouches[0];
+  if (t && g && g.ink && !g.hold && !g.pg && (g.on === 'in' || Math.abs(t.clientX - g.x) >= SWP[0])) drag(t.clientX, t.clientY, e);
   if (!g) return; const q = g; unhold(); if (nd) { swEnd = Date.now(); gEnd(); ndEnd(true); return; } if (rd) { swEnd = Date.now(); gEnd(); rdEnd(true); return; }
   if (q.on === 'row') { swEnd = Date.now(); swUp(); gEnd(); return; }
   if (q.pd && !q.on && S.edit) { gEnd(); const r = document.caretRangeFromPoint && document.caretRangeFromPoint(...q.pd); if (r && ed.contains(r.startContainer)) { const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); } return; }
@@ -667,8 +678,8 @@ document.addEventListener('touchstart', e => { if (e.touches.length > 1) { gEnd(
 const tNo = () => { if (g && g.on === 'row') swUp(1); rdEnd(); ndEnd(); $('paper').style.transform = ''; gEnd(); };   // 손짓이 끊김(전화, 시스템): 놓은 것이 아니니 아무것도 옮기지 않는다
 const tMv = e => { if (S.view) return; if (g && e.touches.length === 1) drag(e.touches[0].clientX, e.touches[0].clientY, e); }; document.addEventListener('touchmove', tMv, {passive:false});
 // 끄는 동안 폴더가 열려 목록을 다시 그리면 손가락이 닿은 줄이 화면에서 빠진다. 그 뒤의 손짓은 그 줄에만 오므로 거기서 이어 받는다
-document.addEventListener('touchstart', e => { const T = e.target; if (!T.closest || !T.closest('#lbody,.lrr,#ed')) return; const mv = v => { if (!T.isConnected) tMv(v); }, up = v => { ['touchmove', 'touchend', 'touchcancel'].forEach((k, i) => T.removeEventListener(k, i ? up : mv)); if (!T.isConnected) (v.type === 'touchcancel' ? tNo : lift)(); }; T.addEventListener('touchmove', mv, {passive:false}); T.addEventListener('touchend', up); T.addEventListener('touchcancel', up); }, {passive:true});
-document.addEventListener('touchend', e => { if (g && (g.on || g.mv || g.hold || rd || nd) && e.cancelable) e.preventDefault(); lift(); }); document.addEventListener('touchcancel', tNo);
+document.addEventListener('touchstart', e => { const T = e.target; if (!T.closest || !T.closest('#lbody,.lrr,#ed')) return; const mv = v => { if (!T.isConnected) tMv(v); }, up = v => { ['touchmove', 'touchend', 'touchcancel'].forEach((k, i) => T.removeEventListener(k, i ? up : mv)); if (!T.isConnected) (v.type === 'touchcancel' ? tNo : lift)(v); }; T.addEventListener('touchmove', mv, {passive:false}); T.addEventListener('touchend', up); T.addEventListener('touchcancel', up); }, {passive:true});
+document.addEventListener('touchend', e => { if (g && (g.on || g.mv || g.hold || rd || nd) && e.cancelable) e.preventDefault(); lift(e); }); document.addEventListener('touchcancel', tNo);
 document.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && e.button === 0) press(e.clientX, e.clientY, e.target, false); }); document.addEventListener('pointerup', e => { if (e.pointerType === 'mouse' && g && g.ms) { if (rd || nd) lift(); else gEnd(); } else if (e.pointerType === 'mouse' && g && g.op) { unhold(); gEnd(); } });
 document.addEventListener('pointermove', e => { if (e.pointerType === 'mouse' && g && g.ms) { if (!e.buttons) { gEnd(); rdEnd(); ndEnd(); return; } drag(e.clientX, e.clientY, e); } });
 document.addEventListener('contextmenu', e => {

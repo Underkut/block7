@@ -1,10 +1,10 @@
 /* ---------- 노트 템플릿 ---------- (HB 27-0101 "어떤 노트를 쭉 써놓고 '템플릿으로 저장' … 다음에 새 노트 만들 때 그 템플릿 사용 체크하고 열면, 그 구조가 바로 깔려있게")
    '쓰는 방식' 과 '서식 세트' 는 그대로 두고 얹은 기능이다. 어떻게 합칠지는 HB 가 써 본 뒤에 정한다
-   · S.tpl = [{id, n 이름, k 종류, kd 내가 만든 종류, ss 서식, ff 글꼴, lg hg 간격, ls 담은 줄(packLs), at}]. 설정 글(note_x_prefs)에 함께 적히므로 크기에 금을 둔다(TPM)
+   · S.tpl = [{id, n 이름, k 종류, kd 내가 만든 종류, ss 서식, ff 글꼴, lg vlg hg 간격, ls 담은 줄(packLs), at}]. 설정 글(note_x_prefs)에 함께 적히므로 크기에 금을 둔다(TPM)
    · 담는 것은 지금 보는 판의 줄 모두. 끝낸 표시는 비우고, 이미지와 파일은 이름표만 담는다. 노트의 제목 · 날짜 · 태그 · 회의록 이음은 담지 않는다
    · 같은 이름으로 저장하면 그 템플릿이 새 모습으로 바뀐다(되돌리기) */
 ICON.tpl = '<path d="M20 7V5a2.5 2.5 0 0 0-2.5-2.5h-11A2.5 2.5 0 0 0 4 5v14a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 19v-8"/><rect x="7.5" y="6.5" width="9" height="4" rx=".8"/><path d="M8 14.5h8M8 17.5h5"/>';
-if (!Array.isArray(S.tpl)) S.tpl = []; XK.push('tpl'); XR.push(() => { S.tpl = []; }); const TPM = [100e3, 240e3], TPK = ['kd', 'ss', 'ff', 'lg', 'hg'], tpX0 = id => S.tpl.find(t => t.id === id);
+if (!Array.isArray(S.tpl)) S.tpl = []; XK.push('tpl'); XR.push(() => { S.tpl = []; }); const TPM = [100e3, 240e3], TPK = ['kd', 'ss', 'ff', 'lg', 'vlg', 'hg'], tpX0 = id => S.tpl.find(t => t.id === id);
 // 새 이름표를 붙인 줄. 끝낸 표시(네모 칸 · 번호)는 비운다
 const tpFresh = ls => JSON.parse(JSON.stringify(ls)).map(l => ({...l, i:newId(), ...(l.b === 4 || l.b === 5 ? {q:''} : {})})), tpLines = t => { const l = tpFresh(unpackLs(t.ls || [])); return l.length ? l : [ln('')]; };
 const tpKind = t => t.kd && S.kinds.some(x => x.k === t.kd) ? t.kd : t.k === 'ser' ? t.w3 ? 'ser3' : 'ser0' : t.k === 'ment' ? 'ment' : 'etc';
