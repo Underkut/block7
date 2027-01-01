@@ -1300,7 +1300,7 @@ const NC = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0101-3', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0101-4', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -6530,35 +6530,57 @@ let rtF = null; { const f = ACT.nrIn; ACT.nrIn = e => { rtF = {k:tpk, f:tpF, t:D
    HB 12/29 01:48 "앱에 내가 어느 버튼을 많이 썼는지 로그를 기록해서, 향후 버튼과 기능들 레이아웃 재배치 근거 자료로"
    · 세는 것은 횟수뿐이다. 노트의 글, 제목, 노트북 이름, 고른 낱말, 누른 시각은 적지 않는다. 이름은 앱이 처음부터 갖고 있던 말일 때만(usOwn) 적는다
    · S.us = {기기:{달:{자리|단추:횟수}}} · S.usn = {단추:이름}. 기기마다 칸이 달라 두 기기가 함께 써도 서로 덮지 않는다(engine.js 의 mergeVal 이 칸마다 합친다). 여섯 달치만
+   · 단축키는 조합과 하는 일로(HB 12/31 '단축키도 모아줘'). 글쇠 하나만 친 글자는 세지 않는다(그림판의 도구 글쇠만). 끌기 손짓은 usg.js 가 센다
    · 누를 때는 기억에만 더하고(UB), 30분에 한 번이나 화면을 내릴 때 한꺼번에 적는다: 누르는 속도에 아무 영향이 없다
-   자리: near 따라다니는 줄 · bar 위 도구 줄 · menu 메뉴 · sheet 창 · list 목록 · page 노트 · key 단축키 */
+   자리: near 따라다니는 줄 · bar 위 도구 줄 · menu 메뉴 · sheet 창 · list 목록 · page 노트 · key 단축키 · ges 손짓 */
 XK.push('us', 'usn', 'usx'); XR.push(() => { S.us = {}; S.usn = {}; S.usx = 0; }); if (!S.us) S.us = {}; if (!S.usn) S.usn = {};
-let UB = {}, usT = 0, usK = 0, usZ = 'page'; const usDev = () => (lay() === 'one' ? 'p' : TOUCH ? 't' : 'c') + (typeof DEV0 === 'string' ? DEV0 : ''), USW = {near:'따라다니기', bar:'위 도구 줄', menu:'메뉴', sheet:'창', list:'목록', page:'노트', key:'단축키'};
+let UB = {}, usT = 0, usK = 0, usZ = 'page'; const usDev = () => (lay() === 'one' ? 'p' : TOUCH ? 't' : 'c') + (typeof DEV0 === 'string' ? DEV0 : ''), USW = {near:'따라다니기', bar:'위 도구 줄', menu:'메뉴', sheet:'창', list:'목록', page:'노트', key:'단축키', ges:'손짓'};
 let usSrc = null; const usOwn = t => { t = (t || '').trim(); if (!t || t.length > 22) return ''; if (usSrc === null) { usSrc = [...document.scripts].map(s => s.textContent).filter(x => x.length > 2e5).join('\n'); } return usSrc.includes(`'${t}'`) || usSrc.includes(`"${t}"`) || usSrc.includes(`>${t}<`) ? t : ''; };
 const usZone = T => T.closest('#near,#ttb,#imb') ? 'near' : T.closest('.fmt') ? 'bar' : T.closest('#menuWrap') ? 'menu' : T.closest('#layer') ? 'sheet' : T.closest('.side') ? 'list' : 'page';
 // 이름을 적어도 되는 단추: 노트나 노트북을 가리키는 것은 하는 일의 이름만
-const USA = {ttE:'제목 고치기', rcT:'최근 노트', rcO:'최근 노트 열기', lhS:'줄 간격', lhK:'줄 간격 쓸 곳', lhX:'처음 줄 간격', 'tpo:m':'도구 펼치기와 접기', 'tpo:c':'글자색 칸', 'tpo:k':'형광펜 칸', 'tpo:f':'글꼴 칸', 'tpG:f':'글꼴 칸', 'tpG:s':'문단 서식 칸', ffPv:'예시 문장', aiHub:'옆에 열기', szT:'글자 크기 칸', coreT:'조사 빼기', plus:'넣기 칸', open:'노트 열기', chipV:'구절 넣기', chipOwn:'전에 쓴 본문 넣기', chipK:'개역개정 보기', tpG:'칸 열기', ffGo:'글꼴 고르기', szGo:'크기 고르기', szDrag:'크기 끌기', nrSt:'문단 서식 고르기', nrBu:'글머리 모양 고르기', word:'원어 노트 열기', fold:'접기, 펴기', close:'닫기', menuX:'메뉴 닫기', back:'목록으로', shBack:'앞 화면으로', done:'완료', tab:'목록 탭', look:'보기 바꾸기', bV:'성경 절 고르기', bB:'성경 책 고르기', bC:'성경 장 고르기', nb:'노트북 열기'};
+const USA = {ttE:'제목 고치기', rcT:'최근 노트', rcO:'최근 노트 열기', lhS:'줄 간격', lhK:'줄 간격 쓸 곳', lhX:'처음 줄 간격', 'tpo:m':'도구 펼치기와 접기', 'tpo:c':'글자색 칸', 'tpo:k':'형광펜 칸', 'tpo:f':'글꼴 칸', 'tpG:f':'글꼴 칸', 'tpG:s':'문단 서식 칸', ffPv:'예시 문장', aiHub:'옆에 열기', szT:'글자 크기 칸', coreT:'조사 빼기', plus:'넣기 칸', open:'노트 열기', chipV:'구절 넣기', chipOwn:'전에 쓴 본문 넣기', chipK:'개역개정 보기', tpG:'칸 열기', ffGo:'글꼴 고르기', szGo:'크기 고르기', szDrag:'크기 끌기', nrSt:'문단 서식 고르기', nrBu:'글머리 모양 고르기', word:'원어 노트 열기', fold:'접기, 펴기', close:'닫기', menuX:'메뉴 닫기', back:'목록으로', shBack:'앞 화면으로', done:'완료', tab:'목록 탭', look:'보기 바꾸기', 'tab:meet':'회의록 탭', 'phGoT:note':'폰 단추: 최근', 'phGoT:day':'폰 단추: 예배', 'phGoT:tag':'폰 단추: 태그', 'phGoT:meet':'폰 단추: 회의록', phFab:'폰 떠 있는 단추 열기', phBack:'폰: 노트북 목록으로', sqT:'폰 돋보기', 'picAl:l':'이미지 왼쪽 정렬', 'picAl:c':'이미지 가운데 정렬', 'picAl:r':'이미지 오른쪽 정렬', 'dwT:p':'손그림: 펜', 'dwT:h':'손그림: 형광펜', 'dwT:e':'손그림: 지우개', 'dwT:n':'손그림: 번호', 'dwT:i':'손그림: 이미지', lyM:'이미지와 글의 관계', mfO:'색으로 모아 보기', 'mfC:1':'색 모아 보기: 긴급', 'mfL':'회의 중만 보기', mfX:'색 모아 보기 끄기', bV:'성경 절 고르기', bB:'성경 책 고르기', bC:'성경 장 고르기', nb:'노트북 열기'};
 function usAdd(z, k, n) { if (S.usx || S.view && z === 'page') return; const q = z + '|' + k; UB[q] = (UB[q] || 0) + 1; if (n && !S.usn[k]) S.usn[k] = n; if (!usT) usT = setTimeout(usPut, 18e5); }
 function usPut() { clearTimeout(usT); usT = 0; const l = Object.keys(UB); if (!l.length) return; const d = usDev(), m = TODAY.slice(0, 7), D = S.us = {...S.us}, M = D[d] = {...D[d]}, o = M[m] = {...M[m]}; l.forEach(k => { o[k] = (o[k] || 0) + UB[k]; }); UB = {}; Object.keys(M).sort().reverse().slice(6).forEach(k => delete M[k]); save(); }
 document.addEventListener('visibilitychange', () => { if (document.hidden) usPut(); }); window.addEventListener('pagehide', usPut);
 document.addEventListener('keydown', () => { usK = Date.now(); }, true); document.addEventListener('pointerdown', e => { usK = 0; if (e.target.closest) usZ = usZone(e.target); }, true);
-{ const f = runOp; runOp = (k, w) => { usAdd(usK && Date.now() - usK < 300 ? 'key' : usZ, 'op:' + k, ''); return f(k, w); }; }
+// 단축키: 창 맨 앞에서 들어(다른 곳이 멈춰 세워도 센다) 이름을 아는 것과 앱이 받아 간 것만 적는다
+let usSc = 0; const USN = {'m|Enter':'쓰기 마침', 'm|KeyC':'복사', 'm|KeyX':'잘라내기', 'm|KeyV':'붙여넣기', 'sm|KeyV':'서식 없이 붙여넣기', 'm|KeyA':'모두 고르기'};
+function usKeyOf(e) {
+  const c = kEv(e), mod = e.ctrlKey || e.altKey || e.metaKey, w = c.replace(/^c(s?)\|/, '$1m|');
+  if (e.code === 'Tab' && !mod) return e.target === ed ? [c, e.shiftKey ? '내어쓰기' : '들여쓰기'] : null;
+  if (e.key === 'Escape' && !mod) return [c, '닫기'];
+  if (!mod) return S.sheet && S.sheet.k === 'draw' && /^(Key|Digit)|^(Delete|Backspace)$/.test(e.code) ? [c, '손그림 글쇠', 1] : null;
+  if (mtOn() && /^a\|Digit[1-9]$/.test(c)) return [c + ':mt', '회의록 색과 ON AIR'];
+  const k = keyOf(e); if (k) { const n = k[5] || (KEYS.find(x => x[5] && x[0].slice(0, 5) === k[0].slice(0, 5) && x[2] === k[2]) || [])[5] || ''; return [c + ':' + kId(k), n.split('. ')[0]]; }
+  const i = Object.keys(S.ik || {}).find(x => S.ik[x] === c); if (i) return [c + ':' + i, ((insAll().find(x => x[0] === i) || [])[2] || '넣기')];
+  if (/^c\|Digit[1-9]$/.test(c)) return ['c|Digit', '번호 노트북', 0, '⌃1 ~ 9'];
+  const n = FIX[w] || USN[w]; return n ? [c, n] : [c, '', 1];
+}
+window.addEventListener('keydown', e => {
+  if (e.repeat || /^(Alt|Shift|Control|Meta|CapsLock)/.test(e.code) || !e.code || S.sheet && (S.sheet.cap || S.sheet.icap)) return; const q = usKeyOf(e); if (!q) return; const [c, n, only, lab] = q, put = () => { usSc = Date.now(); usAdd('key', 'k:' + c, `${lab || kStr(c.split(':')[0]).replace('Escape', 'Esc')}${n ? ' ' + n : ''}`); };
+  if (only) setTimeout(() => { if (e.defaultPrevented) put(); }, 0); else put();
+}, true);
+{ const f = runOp; runOp = (k, w) => { if (!usK || Date.now() - usSc > 300) usAdd(usK && Date.now() - usK < 300 ? 'key' : usZ, 'op:' + k, ''); return f(k, w); }; }
 { const f = szEnd; szEnd = tap => { const m = szd && szd.m; f(tap); if (m) usAdd(usZ, 'szDrag', USA.szDrag); }; }
 document.addEventListener('click', e => {
   const T = e.target; if (!T.closest || S.usx || holdOn || Date.now() - held < 250) return; const m = T.closest('[data-m]'), z = usZone(T); if (m) { const x = menu.l[+m.dataset.m], n = x && usOwn(x[1]); usAdd('menu', n ? 'm:' + n : 'm:그 밖', n || '메뉴의 그 밖의 줄'); return; }
-  const b = T.closest('[data-act],[data-op]'); if (!b || b.dataset.op) return; const a = b.dataset.act, D = b.dataset, own = D.id || D.nb || D.u || D.w; let v = !own && D.v && /^[a-z0-9]{1,5}$/i.test(D.v) && /^(tpo|tpG|nrIn|tab|look|tb|ffSc|szSc|nk|theme|nrSt)$/.test(a) ? ':' + D.v : ''; usAdd(z, a + v, USA[a + v] ? USA[a + v] : own ? '' : usOwn(b.getAttribute('aria-label') || b.textContent) || USA[a] || '');
+  const b = T.closest('[data-act],[data-op]');
+  // 하는 일의 표(data-act)가 없는 단추: 앱의 말이면 그 이름, 아니면 단추의 갈래 이름으로
+  if (!b) { const o = T.closest('button,[role=button],[role=switch],[role=checkbox]'); if (!o || o.closest('#grip,.gps')) return; const n = usOwn(o.getAttribute('aria-label') || o.getAttribute('data-tip') || o.textContent), q = o.classList[0] || o.id; if (n || q) usAdd(z, 'b:' + (q || '') + (n ? ':' + n : ''), n || '그 밖의 단추'); return; }
+  if (b.dataset.op) return; const a = b.dataset.act, D = b.dataset, own = D.id || D.nb || D.u || D.w; let v = !own && D.v && /^[a-z0-9]{1,5}$/i.test(D.v) && /^(tpo|tpG|nrIn|tab|look|tb|ffSc|szSc|nk|theme|nrSt|phGoT|mfC|picAl|dwT|dvT|ytTab|ntGo|winTab|ppK)$/.test(a) ? ':' + D.v : ''; usAdd(z, a + v, USA[a + v] ? USA[a + v] : own ? '' : usOwn(b.getAttribute('aria-label') || b.textContent) || USA[a] || '');
 }, true);
 /* 보기 */
 const USD = [['', '모두'], ['p', '폰'], ['t', '패드'], ['c', '컴퓨터']], usOp = k => { const o = k.slice(3), c = +o.slice(1); return /^c\d$/.test(o) ? c ? '글자색 ' + PN[c] : '색 지우기' : /^k\d$/.test(o) ? c ? '형광펜 ' + PN[c] : '형광펜 지우기' : {bd:'굵게', it:'기울임', un:'밑줄', st:'취소선', og:'원어 모양', num:'번호', bul:'글머리', in:'들여쓰기', out:'내어쓰기', nx:'이어 쓰기', hd:'제목', sm:'작게', lg:'크게'}[o] || o; };
 const usName = k => k.startsWith('op:') ? usOp(k) : S.usn[k] || USA[k] || k;
-function usSum(d) { const o = {}; Object.entries(S.us).forEach(([k, M]) => { if (!d || k[0] === d) Object.values(M).forEach(m => Object.entries(m).forEach(([q, n]) => { o[q] = (o[q] || 0) + n; })); }); return Object.entries(o).sort((a, b) => b[1] - a[1]); }
-SH.use = o => { usPut(); const l = usSum(o.d), t = l.reduce((a, x) => a + x[1], 0), mx = l.length ? l[0][1] : 1; return ['버튼 기록', `<button class="opt" data-act="usT" role="switch" aria-checked="${!S.usx}"><span>기록하기<small>누른 횟수만 세어요. 노트의 글과 제목은 적지 않아요</small></span><i class="sw"></i></button>${seg('usD', USD, o.d || '')}<div class="usl">${l.slice(0, 60).map(([k, n], i) => { const [z, q] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; return `<div class="usr"><i>${i + 1}</i><span><b>${esc(usName(q))}</b><small>${USW[z] || z}</small><u style="width:${Math.max(2, n / mx * 100).toFixed(1)}%"></u></span><em>${n}</em></div>`; }).join('') || '<div class="addr">아직 기록이 없어요.<br>쓰시는 동안 저절로 쌓여요</div>'}</div>`, l.length ? `<div style="display:flex;gap:8px"><button class="btn sec" data-act="usX">지우기</button><button class="btn pri" style="flex:1" data-act="usC">표로 복사 <small style="opacity:.7">${t}번</small></button></div>` : '']; };
+const USK = [['', '모두'], ['b', '단추'], ['t', '도구'], ['k', '단축키'], ['g', '손짓']], usKind = q => { const z = q.slice(0, q.indexOf('|')); return z === 'key' ? 'k' : z === 'ges' ? 'g' : z === 'bar' || z === 'near' || q.includes('|op:') ? 't' : 'b'; };
+function usSum(d, kd) { const o = {}; Object.entries(S.us).forEach(([k, M]) => { if (!d || k[0] === d) Object.values(M).forEach(m => Object.entries(m).forEach(([q, n]) => { o[q] = (o[q] || 0) + n; })); }); return Object.entries(o).filter(x => !kd || usKind(x[0]) === kd).sort((a, b) => b[1] - a[1]); }
+SH.use = o => { usPut(); const l = usSum(o.d, o.g), t = l.reduce((a, x) => a + x[1], 0), mx = l.length ? l[0][1] : 1; return ['버튼 기록', `<button class="opt" data-act="usT" role="switch" aria-checked="${!S.usx}"><span>기록하기<small>누른 횟수만 세어요. 노트의 글과 제목은 적지 않아요</small></span><i class="sw"></i></button>${seg('usD', USD, o.d || '')}<div style="margin-top:8px">${seg('usG', USK, o.g || '')}</div><div class="usl">${l.slice(0, 200).map(([k, n], i) => { const [z, q] = [k.slice(0, k.indexOf('|')), k.slice(k.indexOf('|') + 1)]; return `<div class="usr"><i>${i + 1}</i><span><b>${esc(usName(q))}</b><small>${USW[z] || z}</small><u style="width:${Math.max(2, n / mx * 100).toFixed(1)}%"></u></span><em>${n}</em></div>`; }).join('') || '<div class="addr">아직 기록이 없어요.<br>쓰시는 동안 저절로 쌓여요</div>'}</div>`, l.length ? `<div style="display:flex;gap:8px"><button class="btn sec" data-act="usX">지우기</button><button class="btn pri" style="flex:1" data-act="usC">표로 복사 <small style="opacity:.7">${t}번</small></button></div>` : '']; };
 Object.assign(ACT, {
-  useO() { sheet({k:'use', d:''}); }, usD(e) { segGo(e); const o = S.sheet; o.d = e.dataset.v; setTimeout(() => S.sheet === o && drawSheet(), calm() ? 0 : 240); }, usT() { usPut(); S.usx = S.usx ? 0 : 1; drawSheet(); save(); },
-  usC() { const rows = usSum(S.sheet.d).map(([k, n]) => [usName(k.slice(k.indexOf('|') + 1)), USW[k.slice(0, k.indexOf('|'))] || '', n]), h = ['버튼', '자리', '횟수']; copyRaw([h, ...rows].map(r => r.join('\t')).join('\n'), `<table>${[h, ...rows].map(r => `<tr>${r.map(c => `<td>${esc(String(c))}</td>`).join('')}</tr>`).join('')}</table>`, '버튼 기록을 복사했어요'); },
+  useO() { sheet({k:'use', d:'', g:''}); }, usD(e) { segGo(e); const o = S.sheet; o.d = e.dataset.v; setTimeout(() => S.sheet === o && drawSheet(), calm() ? 0 : 240); }, usG(e) { segGo(e); const o = S.sheet; o.g = e.dataset.v; setTimeout(() => S.sheet === o && drawSheet(), calm() ? 0 : 240); }, usT() { usPut(); S.usx = S.usx ? 0 : 1; drawSheet(); save(); },
+  usC() { const rows = usSum(S.sheet.d, S.sheet.g).map(([k, n]) => [usName(k.slice(k.indexOf('|') + 1)), USW[k.slice(0, k.indexOf('|'))] || '', n]), h = ['버튼', '자리', '횟수']; copyRaw([h, ...rows].map(r => r.join('\t')).join('\n'), `<table>${[h, ...rows].map(r => `<tr>${r.map(c => `<td>${esc(String(c))}</td>`).join('')}</tr>`).join('')}</table>`, '버튼 기록을 복사했어요'); },
   usX() { const w = S.us; S.us = {}; UB = {}; drawSheet(); save(); toast('버튼 기록을 지웠어요', ['되돌리기', () => { S.us = w; if (S.sheet && S.sheet.k === 'use') drawSheet(); save(); }]); }
 });
-{ const f = SH.set; SH.set = o => { const r = f(o); r[1] = r[1].replace(/<button class="opt" data-act="guide"/, `<button class="opt" data-act="useO"><span>버튼 기록<small>어느 버튼을 얼마나 쓰는지. 배치를 고칠 때 근거로</small></span>${I('right', 's')}</button>$&`); return r; }; }
+{ const f = SH.set; SH.set = o => { const r = f(o); r[1] = r[1].replace(/<button class="opt" data-act="guide"/, `<button class="opt" data-act="useO"><span>버튼 기록<small>어느 단추와 도구, 단축키를 얼마나 쓰는지. 배치를 고칠 때 근거로</small></span>${I('right', 's')}</button>$&`); return r; }; }
 /* ---------- 제목을 비운 노트의 이름 ----------
    HB 12/29 04:17 "노트 제목을 공란으로 비워두었을 때, 새 노트, 새 메모 말고 '노트북 이름 + YY-MMDD-n'을 기본형식으로 하고, 이런식으로 커스터마이즈 할 수 있도록 설정창에"
    · 제목 칸(n.title)은 비운 채로 두고, 보여 줄 때만 이 이름을 만든다: 형식을 바꾸면 모두 함께 바뀌고, 전에 쓴 제목은 건드리지 않는다
@@ -7972,6 +7994,18 @@ Object.assign(ACT, {
   mfO() { mf.o = !mf.o; mfDraw(); }, mfC(e) { const c = e.dataset.v; mfSet({c:mf.c.includes(c) ? mf.c.replace(c, '') : mf.c + c}); const i = mff.querySelector(`.cfc[data-v="${c}"] i`); an(i, [{transform:'scale(.6)'}, {transform:'scale(1.5)', offset:.45}, {transform:mf.c.includes(c) ? 'scale(1.3)' : 'none'}], 520); },
   mfL() { mfSet({live:!mf.live}); }, mfX() { mfOff(); } });
 Object.assign(USA, {mfO:'색으로 모아 보기', mfC:'색 골라 모아 보기', mfL:'회의 중만 모아 보기', mfX:'모아 보기 끄기'});
+/* ---------- 버튼 기록: 끌기 손짓 ---------- (HB 12/31 "이런 것 다 들어가는 거야")
+   누름이 없는 일(끌어 옮기기, 끌어 너비 바꾸기)은 일을 마치는 곳에서 센다. 모든 조각이 만들어진 뒤에 감싸야 해서 맨 끝 가까이에 둔다 */
+const usG = (k, n) => usAdd('ges', k, n);
+{ const f = chMove; chMove = (...a) => { usG('chMove', '챕터 끌어 옮기기'); return f(...a); }; }
+{ const f = ndEnd; ndEnd = ok => { if (ok && nd) usG('ndDrag', '폴더와 노트북 끌기'); return f(ok); }; }
+{ const f = rdEnd; rdEnd = ok => { if (ok && rd) usG('rdDrag', '노트 끌어 옮기기'); return f(ok); }; }
+{ const f = lyPut; lyPut = (...a) => { usG('lyDrag', '이미지 끌어 놓기'); return f(...a); }; }
+{ const f = lyPutB; lyPutB = (...a) => { usG('lyDrag', '이미지 끌어 놓기'); return f(...a); }; }
+{ const f = lrUp; lrUp = no => { if (!no && LR.dr && LR.dr.m) usG('lrDrag', '폴더 줄 끌기'); return f(no); }; }
+{ const f = lrStep; lrStep = d => { usG('lrStep', '폴더 줄 한 칸'); return f(d); }; }
+// 열의 가장자리와 창 사이: 끄는 동안 붙는 표시로 알아본다
+window.addEventListener('pointerup', () => { if (shell.classList.contains('rzing')) usG('cwDrag', '열 너비 끌기'); else if (desk.classList.contains('drag')) usG('dkDrag', '창 끌기'); }, true);
 /* ---------- 노트 한 장 ↔ 회의 한 건 ---------- (HB 12/31 "회의록 1건 = 노트 1개")
    두 앱이 같은 파일을 쓴다: 노트앱은 note/src 에서 이어 붙이고, 회의록 앱은 tools/build-meet-nl.sh 가 meet/index.html 의 <script id="note-core"> 에 넣는다(tests/test_link.js 가 어긋남을 잡는다)
    글은 노트의 줄(ls) 한 벌뿐이다. 회의록은 그 줄을 분야와 안건으로 나눠 보여 주는 모습이고, 회의에만 있는 것은 노트의 mi 에 줄의 이름표로 묶어 둔다
