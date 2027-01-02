@@ -203,7 +203,8 @@ async function noteInTake(uid) {
   try { const tree = (S.nbs || []).map(b => ({id:b.id, n:b.n, up:b.up || '', f:b.f ? 1 : 0}));
     AC.fb.db.collection('notein').doc(uid).collection('in').doc('__tree').set({v:'hb-note.v1', j:JSON.stringify({tree}), at:firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {}); } catch (_) {}
   const ep = AC.ep;
-  const snap = await AC.fb.db.collection('notein').doc(uid).collection('in').get();
+  let snap; try { snap = await AC.fb.db.collection('notein').doc(uid).collection('in').get(); }
+  catch (e) { toast('PlaudHub 초안을 읽지 못했어요\n' + codeOf(e)); return; }
   if (snap.empty || AC.ep !== ep || AC.uid !== uid) return;
   const done = [];
   for (const doc of snap.docs) {
