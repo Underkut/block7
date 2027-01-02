@@ -5569,6 +5569,12 @@ sc.eq('(1229-1) 확인 판 z-index 가 사진 보기(60) 위 · 날짜 칸 값 �
   sc.eq('(27-0102-1) 때: 7일 전부터 · 머무는 날만 on · 끝나면 다음 일정으로 · 나를 모르거나 사진이 없으면 없음',
     [f('pa', '2027-01-01'), f('pa', '2027-01-02')[1], f('pa', '2027-01-10')[1], f('pa', '2027-01-11'), f('pa', '2027-01-17')[0], f('', '2027-01-09'), f('pz', '2027-01-09'), A.myTripPics(mk({ trvi: [], visits: [{ id: 'v|2027-01-10', who: ['pa'], days: '토일' }] }), 'pa', '2027-01-09')],
     [null, false, true, null, 'v|2027-01-24', null, null, null]);
+  // 27-0102-2 — 금 · 토만 머무는 일정의 대표 날(주일)은 머무는 날이 아니다
+  const ft = (days, evs) => mk({ trva: [], trvi: [], visits: [{ id: 'v|2027-01-10', who: ['pa'], days, evs, stay: [{ kind: 'hotel', name: '호텔', imgs: [im(1)] }] }, { id: 'v|2027-01-17', who: ['pa'], days: '토일', stay: [{ kind: 'hotel', name: '다음 호텔', imgs: [im(8)] }] }] });
+  const on = (b, d) => { const T = A.myTripPics(b, 'pa', d); return T && [T.id.slice(2), T.to.slice(5), T.on]; };
+  sc.eq('(27-0102-2) 금 · 토만 머물면 토요일까지만 — 주일엔 내리고 다음 일정으로 · 주일까지면 그대로 · 주일에 더한 예배가 있으면 주일까지',
+    [on(ft('금토'), '2027-01-09'), on(ft('금토'), '2027-01-10'), on(ft('금토일'), '2027-01-10'), on(ft('금토', [{ d: '2027-01-10', n: '특별예배' }]), '2027-01-10')],
+    [['2027-01-10', '01-09', true], ['2027-01-17', '01-17', false], ['2027-01-10', '01-10', true], ['2027-01-10', '01-10', true]]);
   sc.eq('(27-0102-1) 화면: 부산 탭 맨 위 = 사진 · 다른 탭 = 띠(한 화면에 하나) · 교역자도 누름 · 성도 ✗ · 여기서 연 사진은 빼기 단추 없음',
     [/<div id="bstop">\$\{mytpCard\(\)\}/.test(HTML), /function mytpBand\(\) \{ if \(PREF\.tab === 'busan'\) return '';/.test(HTML), /const STAFF_ACTS = new Set\([^\n]*'mytp', 'pvg',/.test(HTML), /function mytpOf\(\)[^\n]*isServe\(\) \? null/.test(HTML), /findIndex\(p => p\.g === g\)\), false, '', ps\)/.test(HTML)], [true, true, true, true, true]); }
 sc.done();
