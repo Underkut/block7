@@ -165,7 +165,7 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
       cloud.off = mode === 'offline';
       const take = require('vm').runInNewContext(inbox + '\nnoteInTake', {
         AC:{uid:'u', ep:1, fb:{db}}, S, NC, NE, jc:J, packNt:J, TODAY:'오늘', jNow:() => '지금',
-        tidyPaste:t => ({ls:[L('c',t)]}), render() {}, toast() {}, save() { events.push('save'); },
+        phLines:t => [L('c',t)], phMake() {}, render() {}, toast() {}, save() { events.push('save'); },
         async histWrite(id, ep, j) {
           await 0;
           ok('덮기 전 제목과 모든 판 백업', id === old.id && NC.same(old,before) && NC.same(JSON.parse(j),before));
