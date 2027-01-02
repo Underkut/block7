@@ -77,13 +77,53 @@ Object.assign(ACT, {vimT() { S.vim = S.vim ? 0 : 1; drawSheet(); save(); }});
 /* ---------- 열의 너비 ----------
    목록과 글, 글과 목차 사이의 경계를 끌어 너비를 바꾼다. 아주 좁히면 접히고, 두 번 누르면 처음 너비. 기기마다 따로 기억한다(S.cw 는 이 기기에만 저장)
    잡는 자리는 화면의 왼쪽 끝이 아니라 열의 경계라서 '왼쪽 끝 밀기'와 겹치지 않는다 */
-S.cw = S.cw || {}; S.lb = S.lb || {}; const CWM = {l:[204, 460], r:[196, 420]}, cwK = k => k + (lay() === 'three' ? '3' : '2');
-const cwMax = k => Math.min(CWM[k][1], app.clientWidth - 390 - (k === 'l' ? lay() === 'three' && S.rail ? rail.offsetWidth : 0 : S.side ? side.offsetWidth : 0));
-function cwPut() { ['l', 'r'].forEach(k => { const v = S.cw[cwK(k)], p = k === 'l' ? '--w1' : '--w3'; if (lay() !== 'one' && v && (k === 'l' || lay() === 'three')) shell.style.setProperty(p, v + 'px'); else shell.style.removeProperty(p); }); }
+S.cw = S.cw || {}; S.lb = S.lb || {}; const CWM = {l:[204, Infinity], r:[196, 420]}, cwK = k => k + (lay() === 'three' ? '3' : '2');
+// 생략된 글자까지 재되 미리보기와 날짜의 글자 수는 이름에 더하지 않는다.
+let cwRail = 0, cwNames = 0, cwOuter = 0, cwInner = 0, cwFrame = 0;
+function cwMeasure() {
+  cwFrame = 0;
+  if (lay() === 'one' || shell.classList.contains('rzing')) return;
+  const range = document.createRange(), body = $('lbody');
+  if (!body || !side.offsetWidth || !range.getBoundingClientRect) return;
+  cwNames = cwOuter = cwInner = 0;
+  for (const t of side.querySelectorAll('#lbody .row .mid .t, .lrw.on:not(.full) .lri:not(.gone) .mid .t')) {
+    if (!t.offsetWidth && !t.offsetHeight) continue;
+    range.selectNodeContents(t);
+    // 이름 끝 22px는 CSS에서 투명해진다.
+    const width = 22 + Math.ceil(range.getBoundingClientRect().width), row = t.closest('.row');
+    if (row.closest('.lrA')) cwOuter = Math.max(cwOuter, width + 58);
+    else if (row.closest('.lrB')) cwInner = Math.max(cwInner, width + 58 + 9 * (+row.style.getPropertyValue('--d') || 0));
+    else cwNames = Math.max(cwNames, width + body.offsetWidth - t.offsetWidth + 2);
+  }
+  // 접어 둔 폴더 열은 표시 중인 아이콘 폭만 차지한다.
+  cwRail = 0;
+  if (cwOuter) {
+    const u = lrU(), icon = 50, inner = cwInner || 0;
+    const stops = [icon, icon + (inner ? icon : 0), icon + inner, cwOuter + inner];
+    const i = Math.min(2, Math.floor(u));
+    cwRail = Math.ceil(stops[i] + (stops[i+1] - stops[i]) * (u-i));
+  }
+  cwPut();
+}
+function cwQueue() { if (!cwFrame) cwFrame = requestAnimationFrame(cwMeasure); }
+new MutationObserver(cwQueue).observe(side, {childList:true, characterData:true, subtree:true});
+window.addEventListener('resize', cwQueue);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(cwQueue);
+function cwLimit(names, railWidth, space) {
+  return Math.max(204, Math.min(space, (names || 204) + railWidth));
+}
+const cwMax = k => k === 'l' ? cwLimit(cwNames, cwRail, app.clientWidth - 390 - (lay() === 'three' && S.rail ? rail.offsetWidth : 0)) :
+  Math.min(CWM.r[1], app.clientWidth - 390 - (S.side ? side.offsetWidth : 0));
+function cwPut() {
+  const k = lay(), base = k === 'three' ? (window.innerWidth < 1280 ? 252 : 288) : Math.min(292, Math.max(236, app.clientWidth * .32));
+  const v = S.cw[cwK('l')] || base, r = S.cw[cwK('r')];
+  if (k === 'three' && r) shell.style.setProperty('--w3', r + 'px'); else shell.style.removeProperty('--w3');
+  if (k !== 'one') shell.style.setProperty('--w1', Math.min(v, cwMax('l')) + 'px'); else shell.style.removeProperty('--w1');
+}
 { const mkG = k => { const g = document.createElement('div'); g.className = 'cwg ' + k; g.dataset.k = k; g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); g.setAttribute('aria-label', k === 'l' ? '목록의 너비' : '목차 열의 너비'); g.innerHTML = '<i></i>'; shell.appendChild(g); return g; }; mkG('l'); mkG('r'); let d = null;
   const endR = () => { shell.classList.remove('rzing'); app.classList.remove('cwing'); window.dispatchEvent(new Event('resize')); deco(); renderOl(); };
   shell.addEventListener('pointerdown', e => { const g = e.target.closest('.cwg'); if (!g || e.button > 0) return; const k = g.dataset.k, el = k === 'l' ? side : rail; d = {k, x:e.clientX, w:el.getBoundingClientRect().width || 260, g}; try { g.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   document.addEventListener('pointermove', e => { if (!d) return; const dx = (e.clientX - d.x) * (d.k === 'l' ? 1 : -1); if (!d.m && Math.abs(dx) < 4) return; if (!d.m) { d.m = 1; shell.classList.add('rzing'); app.classList.add('cwing'); d.max = cwMax(d.k); } const raw = d.w + dx, [mn] = CWM[d.k]; d.f = raw < mn - 70; d.v = Math.round(Math.max(mn, Math.min(Math.max(mn, d.max), raw))); d.g.classList.toggle('fold', d.f); (d.k === 'l' ? side : rail).style.opacity = d.f ? .4 : ''; shell.style.setProperty(d.k === 'l' ? '--w1' : '--w3', d.v + 'px'); if (S.wm) dk(); });
   const up = no => () => { if (!d) return; const q = d; d = null; if (!q.m) return; swEnd = Date.now(); (q.k === 'l' ? side : rail).style.opacity = ''; q.g.classList.remove('fold'); if (q.f || no) { cwPut(); endR(); if (q.f && !no) { if (q.k !== 'l') ACT.olT(); else if (S.side) ACT.sideT(); else app.classList.remove('peekL'); } return; } S.cw[cwK(q.k)] = q.v; save(); endR(); }; document.addEventListener('pointerup', up(0)); document.addEventListener('pointercancel', up(1));
   shell.addEventListener('dblclick', e => { const g = e.target.closest('.cwg'); if (!g) return; delete S.cw[cwK(g.dataset.k)]; cwPut(); save(); endR(); toast('처음 너비로 돌렸어요'); });
-  const f = fit; fit = (...a) => { f(...a); cwPut(); }; cwPut(); }
+  const f = fit; fit = (...a) => { f(...a); cwPut(); cwQueue(); }; cwPut(); }

@@ -7,7 +7,14 @@
 const pxBase = l => setOf(nt()).st[styK(l)].z * ({p:1.14, memo:.94}[l.x] || 1), pxAt = (ls, r) => { const [i, a, z] = r[0], l = ls[i]; let k = a; while (k < z - 1 && !l.t[k].trim()) k++; return Math.round(pxBase(l) * (un(l.m[k]).z || 100) / 100); };
 const pendX = i => { const e = ed.children[i], sp = e && e.querySelector('span'), x = {c:0, z:0, b:0, i:0, n:0}; if (sp) sp.className.split(' ').forEach(c => { if (/^c\d/.test(c)) x.c = +c[1]; else if (/^z\d/.test(c)) x.z = +c.slice(1); else if (c === 'fb') x.b = 1; else if (c === 'fi') x.i = 1; else if (c === 'du') x.n |= 1; else if (c === 'ds') x.n |= 2; }); return x; };
 const szNum = n => document.querySelectorAll('.szb b').forEach(b => { if (b.textContent !== String(n)) b.textContent = n; });
-let szT0; function szSay(n, x, y, stay) { const w = !!(szd && szd.w), e = $('szp'); e.innerHTML = `<small>${w ? '줄 전체' : '글자'}</small><b>${n}</b>`; e.classList.toggle('w', w); e.hidden = false; clearTimeout(szT0); if (!stay) szT0 = setTimeout(() => { e.hidden = true; }, 700); }   // 늘 화면 위 가운데: 쓰는 글을 가리지 않는다
+let szT0;
+function szFade(e) {
+  if (e.hidden) return;
+  clearTimeout(szT0);
+  e.classList.add('swo');
+  szT0 = setTimeout(() => { e.hidden = true; e.classList.remove('swo'); }, 800);
+}
+function szSay(n, x, y, stay) { const w = !!(szd && szd.w), e = $('szp'); e.innerHTML = `<small>${w ? '줄 전체' : '글자'}</small><b>${n}</b>`; e.classList.toggle('w', w); e.hidden = false; clearTimeout(szT0); if (e.classList.contains('swo')) { e.classList.remove('swo'); void e.offsetWidth; } if (!stay) szFade(e); }   // 늘 화면 위 가운데: 쓰는 글을 가리지 않는다
 // 지금 크기를 바꿀 자리와, 거기에 f(px) 를 적용하는 일. keep: 앞의 것에 이어 한 번에 되돌릴 수 있게
 let szAt = 0, szK = ''; const szSpots = whole => { const s = sel(), l = L()[s.a[0]]; if (!l || flat(s) && atom(l)) return null; return {s, i:s.a[0], r:zSpots(L(), s, whole), empty:flat(s) && !l.t}; };
 function szDo(f, whole, keep) {
@@ -29,7 +36,7 @@ function szTo(k) {
   const d = szd; if (k === d.k) return; d.k = k; let n; if (d.q.empty) { const x = {...d.x0}; x.z = pct(d.B * (x.z || 100) / 100 + k, d.B); pend(d.q.i, mx(x)); n = Math.round(d.B * (x.z || 100) / 100); }
   else { if (!d.p) { push(d.q.s, d.ls); d.p = 1; } vr().ls = opPx(d.ls, d.q.r, p => Math.round(p) + k, pxBase); patch(); setSel(d.q.s.a, d.q.s.z); n = pxAt(L(), d.q.r); } if (d.w) szMark(true); szNum(n); szSay(n, d.x, d.ly === undefined ? d.y : d.ly, 1);
 }
-function szEnd(tap) { const d = szd; if (!d) return; if (d.w) szMark(false); szd = null; clearInterval(d.t); d.b.classList.remove('on'); $('szp').hidden = true; if (d.m) { swEnd = Date.now(); if (d.p && !d.k) { ustk().un.pop(); vr().ls = d.ls; patch(); setSel(d.q.s.a, d.q.s.z); } szAt = 0; if (!d.q.empty) after(); } else if (tap && d.tc) ACT.szT(d.b); }
+function szEnd(tap) { const d = szd; if (!d) return; if (d.w) szMark(false); szd = null; clearInterval(d.t); d.b.classList.remove('on'); if (d.m) { szFade($('szp')); swEnd = Date.now(); if (d.p && !d.k) { ustk().un.pop(); vr().ls = d.ls; patch(); setSel(d.q.s.a, d.q.s.z); } szAt = 0; if (!d.q.empty) after(); } else if (tap && d.tc) ACT.szT(d.b); }
 pane.addEventListener('pointerdown', e => { const b = e.target.closest('.szb'); if (!b || e.button > 0 || !S.edit) return; szd = {b, x:e.clientX, y:e.clientY, ex:0, k:0, ed:0, tc:e.pointerType !== 'mouse'}; try { b.setPointerCapture(e.pointerId); } catch (_) {} if (!szd.tc) e.preventDefault(); });
 document.addEventListener('pointermove', e => { if (szd) szMove(e.clientY, e.clientX); }); document.addEventListener('pointerup', () => szEnd(true)); document.addEventListener('pointercancel', () => szEnd());
 // 손가락이 단추에 닿을 때 스크롤 · 글 고르기 · 초점 옮기기가 시작되지 않게: 키보드가 그대로 있고 커서도 그대로다

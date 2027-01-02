@@ -10,7 +10,7 @@ let lkT = null, lkNo = '';
 function lkX() { if (lkT) { lkT = null; $('lkb').hidden = true; } lkGap(null); }
 function lkShow(k) { if (!ed.children[k.i]) return; lkT = k; nearHide(); lkDraw(); }   // 그리기와 자리는 lkc.js
 // 쓰는 중에 커서가 링크에 들어가면 띠가 뜨고 나가면 사라진다. 띠가 떠 있는 동안 따라다니는 도구는 나오지 않는다(nearp.js)
-function lkSync() { if (!S.edit) return; const s = sel(), k = flat(s) && !S.sheet && !comp ? lkAt(s.a) : null, id = k ? k.id + k.a : ''; if (!k) { lkNo = ''; lkX(); return; } if (id === lkNo) return; if (lkT && !lkT.c && lkT.id + lkT.a === id && lkT.z === k.z) { lkPos(); return; } if (!lkT || lkT.id + lkT.a !== id || lkT.z !== k.z) lkShow(k); }
+function lkSync() { if (!S.edit) return; const s = sel(), k = flat(s) && !S.sheet && !comp ? lkAt(s.a) || contactAt(s.a[0], q => q.a <= s.a[1] && s.a[1] <= q.z) : null, id = k ? k.id + k.a : ''; if (!k) { lkNo = ''; lkX(); return; } if (id === lkNo) return; if (lkT && !lkT.c && lkT.id + lkT.a === id && lkT.z === k.z && lkT.u === k.u) { lkPos(); return; } if (!lkT || lkT.id + lkT.a !== id || lkT.z !== k.z || lkT.u !== k.u) lkShow(k); }
 function lkOpen(u) { lkX(); if (ytLink(u) || ytHere(u)) return; if (u.startsWith('note:')) { const n = noteOf(u); if (!n) { toast('지워진 노트예요'); return; } openNote(n.id); return; } if (/^(mailto|tel):/i.test(u)) { location.href = u; return; } window.open(u, '_blank', 'noopener,noreferrer'); }
 let lkCp = '';   // 이 앱에서 마지막으로 복사한 노트 링크
 const lkPut = (r, u) => { push(S.last || undefined); vr().ls = opMark(L(), r, x => { x.u = u; }); patch(); };
@@ -41,4 +41,34 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && lkT) { lkNo = lkT.id + lkT.a; lkX(); }
 });
 // 링크를 누름: 쓰는 중이 아니면 편집을 시작하지 않고 띠를 띄운다. 쓰는 중이면 커서가 들어가며 띠가 뜬다(lkSync)
-function lkHit(e) { const x = e.target.closest && e.target.closest('#ed .lk'); if (!x) { if (!e.target.closest('#lkb') && lkT && (!S.edit || lkT.c)) lkX(); return false; } const le = x.closest('.l'), i = [...ed.children].indexOf(le); let p = 0; const w = document.createTreeWalker(le, 4); for (let n; (n = w.nextNode());) { if (x.contains(n)) break; p += n.data.length; } const k = lkAt([i, p]); if (!k) return false; if (e.metaKey || e.ctrlKey) { lkOpen(k.u); return true; } if (S.edit) return false; if (L()[i].t.slice(k.a, k.z) === LGC) { lkOpen(k.u); return true; } if (ytLink(k.u)) return true; lkShow(k); return true; }
+function lkHit(e) { const x = e.target.closest && e.target.closest('#ed .lk'); if (!x) {
+    const row = e.target.closest('#ed .l');
+    if (row && (!S.edit || e.metaKey || e.ctrlKey) && !comp && window.getSelection().isCollapsed) {
+      const k = contactAt([...ed.children].indexOf(row), q => inR(row, e.clientX, e.clientY, q.a, q.z));
+      if (k) { if (e.metaKey || e.ctrlKey) lkOpen(k.u); else lkShow(k); return true; }
+    }
+    if (!e.target.closest('#lkb') && lkT && (!S.edit || lkT.c)) lkX(); return false; } const le = x.closest('.l'), i = [...ed.children].indexOf(le); let p = 0; const w = document.createTreeWalker(le, 4); for (let n; (n = w.nextNode());) { if (x.contains(n)) break; p += n.data.length; } const k = lkAt([i, p]); if (!k) return false; if (e.metaKey || e.ctrlKey) { lkOpen(k.u); return true; } if (S.edit) return false; if (L()[i].t.slice(k.a, k.z) === LGC) { lkOpen(k.u); return true; } if (ytLink(k.u)) return true; lkShow(k); return true; }
+
+// 자동 링크는 본문 표식에 쓰지 않는다. 지도 검색은 열기를 누를 때만 한다.
+function contactLinks(t, provider) {
+  const out = [], map = provider === 'google' ? 'https://www.google.com/maps/search/?api=1&query=' :
+    provider === 'kakao' ? 'https://map.kakao.com/link/search/' : 'https://map.naver.com/p/search/';
+  const scan = (re, url) => {
+    for (const m of t.matchAll(re)) {
+      const label = m[1], a = m.index + m[0].length - label.length, z = a + label.length;
+      if (!out.some(k => k.a < z && a < k.z)) out.push({a,z,label,u:url(label),auto:true});
+    }
+  };
+  scan(/(?:^|[^\w.+-])([\w%+.-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(?![\w-])/gi, x => 'mailto:' + x);
+  scan(/(?:^|[^\d+.-])((?:0|\+82[ -]?)(?:10[ -]?\d{4}|(?:1[16789]|2|3[1-3]|4[1-4]|5[1-5]|6[1-4]|70)[ -]?\d{3,4})[ -]?\d{4})(?!\d|[-.,:]\d|\s*(?:원|만원|억원|절|장))/g, x => 'tel:' + x.replace(/[ -]/g, ''));
+  scan(/(?:^|[^가-힣\w])((?:(?:서울|부산|대구|대전|광주|인천|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|[가-힣]{1,8}[도시군구읍면])\s+){0,4}(?:[가-힣][가-힣\d·.]{1,24}(?:로|길)\s+\d{1,5}|[가-힣]{1,10}[동리]\s+\d{1,5}(?=-\d|번지|$|[ ,]))(?:-\d{1,5})?(?:번지)?)(?!\d|[.:,]\d|\s*(?:원|장|절|년|월|일|시|분|명|개))/g, x => map + encodeURIComponent(x));
+  return out.sort((a,b) => a.a - b.a);
+}
+function contactAt(i, hit) {
+  const l = L()[i];
+  if (!l || atom(l)) return null;
+  const k = contactLinks(l.t, S.mapApp).find(q => hit(q) && ![...l.m.slice(q.a,q.z)].some(ch => un(ch).u));
+  return k && {...k, i, id:l.i};
+}
+XK.push('mapApp');
+ACT.mapSelect = e => { S.mapApp = e.dataset.v; segGo(e); save(); };

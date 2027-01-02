@@ -2,9 +2,9 @@
    이미지를 누르면 고른 것(S.im)이 된다. ⌘C ⌘X ⌘V 와 따라붙는 도구가 같은 일을 한다.
    밖으로는 자르고 돌리고 밝힌 모습 그대로의 그림이 나가고, 이 앱 안에 다시 붙이면 크기와 다듬기 설정까지 그대로 돌아온다 */
 let clipI = null, p2k = '', p2w = '';
-function imCv(l) {
+function imCv(l, source, pic) {
   try {
-    const g = l.g, p = PIC[g.p], D = p && p.st ? dwCv(p.st, 2) : null, e = lineEl(l.i), im = D || e && e.querySelector('.pi img'); if (!p || !im || !D && (!im.complete || !im.naturalWidth)) return null; const [W, H] = pAsp(g), [x, y, w, h] = g.cr, k = D ? D.width / p.w : 1; if (D && !g.rt && w === 1 && h === 1 && g.br === 100 && g.ct === 100) return D; const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * w * k)); c.height = Math.max(1, Math.round(H * h * k)); const q = c.getContext('2d'); if (!q) return null; q.scale(k, k);
+    const g = l.g, p = pic || PIC[g.p], D = p && p.st ? dwCv(p.st, 2) : null, e = lineEl(l.i), im = D || source || e && e.querySelector('.pi img'); if (!p || !im || !D && (!im.complete || !im.naturalWidth)) return null; const [W, H] = pic ? (g.rt % 2 ? [pic.h,pic.w] : [pic.w,pic.h]) : pAsp(g), [x, y, w, h] = g.cr, k = D ? D.width / p.w : 1; if (D && !g.rt && w === 1 && h === 1 && g.br === 100 && g.ct === 100) return D; const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * w * k)); c.height = Math.max(1, Math.round(H * h * k)); const q = c.getContext('2d'); if (!q) return null; q.scale(k, k);
     q.translate(W / 2 - W * x, H / 2 - H * y); q.rotate(g.rt * Math.PI / 2); if (g.br !== 100 || g.ct !== 100) q.filter = `brightness(${g.br}%) contrast(${g.ct}%)`; q.drawImage(im, -p.w / 2, -p.h / 2, p.w, p.h); return c;
   } catch (_) { return null; }
 }

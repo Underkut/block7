@@ -11,7 +11,9 @@ const LR = {x:0, g:0, v:0, bp:1, on:0, full:1, ty:0, pk:'', h:{}}, EZS = 'cubic-
 const PKW = 48, lrP = () => lay() === 'one';
 const lrOk = () => S.tab === 'nb' && !S.q && !fOn() && !S.qf && S.nbs.some(b => !b.arc), lrE = c => side.querySelector('.' + c), lrU = () => lrC(S.lr.u === undefined ? .5 : S.lr.u, 0, 3), lrW = () => { const e = lrE('lrw'); return e && e.clientWidth || 288; };
 // 자리 재기: 좁은 열에서도 목록이 조금은 남게 이름 자리를 줄인다
-function lrGe(bp = LR.bp) { const full = lrW(), W = full - (lrP() ? PKW : 0), I = full < 280 ? 44 : full < 340 ? 46 : 50, a = Math.min(236, W - I - (lrP() ? 16 : 40)), B = Math.round(a * .6), A = a - B; return {W, I, A, B, s:[I, I + I * bp, I + B * bp, I + B * bp + A, W]}; }
+function lrGe(bp = LR.bp) { const full = lrW(), W = full - (lrP() ? PKW : 0), I = full < 280 ? 44 : full < 340 ? 46 : 50, room = W - I - (lrP() ? 16 : 40);
+  const measured = !lrP() && cwOuter, a = Math.min(measured ? cwOuter - I + Math.max(I, cwInner) : 236, room),
+    B = measured ? Math.max(I, Math.round(a * Math.max(I, cwInner) / (cwOuter - I + Math.max(I, cwInner)))) : Math.round(a * .6), A = a - B; return {W, I, A, B, s:[I, I + I * bp, I + B * bp, I + B * bp + A, W]}; }
 const lrX = (u, G) => { const s = G.s, i = Math.min(3, Math.floor(u)); return s[i] + (s[i + 1] - s[i]) * (u - i); };
 const lrInv = (x, G) => { const s = G.s, o = lrU(); if (x <= s[0] + .5 && s[2] - s[0] < 1) return Math.min(o, 2); for (let i = 0; i < 3; i++) if (x <= s[i + 1] && s[i + 1] > s[i]) return i + lrC((x - s[i]) / (s[i + 1] - s[i])); return 3; };
 /* 무엇이 보이는가 */
@@ -32,7 +34,7 @@ function lrPill(c, id, now) {
 /* 자리 → 모습 */
 function lrLay() {
   const w = lrE('lrw'); if (!w) return; const G = lrGe(), s = G.s, x = LR.x, r = lrE('lrr'), at = lrC((x - s[2]) / Math.max(1, s[3] - s[2])), nm = LR.bp < .5 ? 0 : lrC((x - s[1]) / Math.max(1, s[2] - s[1])), t = LR.full ? 1 : lrC((x - s[3]) / Math.max(1, s[4] - s[3])), aw = G.I + G.A * at, q = s.findIndex(v => Math.abs(v - x) < 1.2);
-  if (r) { const z = r.style; [w, r, lrE('lrA'), lrE('lrB'), lrE('lrs')].forEach(e => { if (e.scrollLeft) e.scrollLeft = 0; }); z.setProperty('--nm', nm.toFixed(3)); z.setProperty('--at', at.toFixed(3)); z.setProperty('--ip', (G.I - 32) / 2 + 'px'); const A = r.querySelector('.lrA'), B = r.querySelector('.lrB'); A.style.width = aw + 'px'; A.style.setProperty('--lw', G.I + G.A + 'px'); B.style.left = aw - 9 * (1 - lrC((x - aw) / G.I)) + 'px'; B.style.width = G.B + 'px'; r.classList.toggle('cut', x < aw + G.B - 2); B.classList.toggle('nt', G.B - G.I < 56); r.querySelector('.lrb').style.opacity = 1 - lrSm(t); }
+  if (r) { const z = r.style; [w, r, lrE('lrA'), lrE('lrB'), lrE('lrs')].forEach(e => { if (e.scrollLeft) e.scrollLeft = 0; }); z.setProperty('--nm', nm.toFixed(3)); z.setProperty('--at', at.toFixed(3)); z.setProperty('--ip', (G.I - 32) / 2 + 'px'); const A = r.querySelector('.lrA'), B = r.querySelector('.lrB'); A.style.width = aw + 'px'; A.style.setProperty('--lw', G.I + G.A + 'px'); B.style.left = aw - 9 * (1 - lrC((x - aw) / G.I)) + 'px'; B.style.width = G.B + 'px'; r.classList.toggle('cut', x < aw + G.B - 2); B.classList.toggle('nt', G.B - G.I < (lrP() ? 56 : 24)); r.querySelector('.lrb').style.opacity = 1 - lrSm(t); }
   if (t > 0 && !LR.fl && !LR.full && LR.on > 0) lrFly(); else if (t <= 0 && LR.fl) lrLand();
   lrE('lrs').style.left = (LR.full ? 0 : Math.max(0, x)) + 'px'; const g = lrE('lrg'); g.style.transform = `translateX(${LR.full ? G.W - (lrP() ? 0 : 30) : x}px)`; g.classList.toggle('sn', q >= 0 && !LR.full); g.setAttribute('aria-valuenow', Math.round(LR.full ? 100 : x / G.W * 100)); if (LR.fl) lrFlyAt(t);
 }
@@ -58,7 +60,7 @@ function lrPeek() {
   if (!k) { k = document.createElement('div'); k.className = 'lrk'; k.inert = true; k.setAttribute('aria-hidden', 'true'); g.append(k); }
   S.nb = id; const h = `<div class="nbw">${nbHead()}</div><div class="sbody">${listHtml()}</div>`; S.nb = null; k.innerHTML = h.replace(/ (id|data-act|data-id|data-nb)="[^"]*"/g, '');
 }
-function lrRest() { const G = lrGe(); if (LR.on < 0) { lrOff(); return; } if (!LR.full && LR.g >= G.W - .5) lrFull(); }
+function lrRest() { if (!lrP()) cwQueue(); const G = lrGe(); if (LR.on < 0) { lrOff(); return; } if (!LR.full && LR.g >= G.W - .5) lrFull(); }
 function lrGo(x, v) { LR.g = x; LR.ride = 0; if (v !== undefined) LR.v = v; if (calm()) { LR.x = x; LR.v = 0; LR.bp = LR.bg === undefined ? 1 : LR.bg; lrLay(); if (!LR.dr) lrRest(); return; } lrRun(); }
 // 목록 전체로: 다 간 다음에 진짜 목록으로 바꾼다
 function lrFull() { const y = LR.fl ? LR.ty : nbY; LR.full = 1; S.nb = null; LR.pk = ''; drawList(); lrLand(); nbY = LR.ty = y; $('lbody').scrollTop = y; save(); if (LN) lnDraw(false); }

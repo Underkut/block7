@@ -150,8 +150,18 @@ const texts = () => run("L().map(l => l.t).join('|')"), vtexts = () => run("V.sr
     run("swTint(g.sb, 1)"); assert.equal(run("g.sb.style.background"), 'var(--n7)'); run("swTint(g.sb, 8)"); assert.equal(run("g.sb.style.background"), 'var(--n2)');
     run("g.sb.hidden = false; window._sb = g.sb; gEnd()"); assert.equal(run("document.querySelector('.chv')"), null);
     assert.ok(run("_sb.isConnected && _sb.classList.contains('swo')"), '손을 뗀 뒤에도 알약이 잠깐 남는다');
-    await wait(1700); assert.equal(run("_sb.isConnected"), false); run("endEdit()");
+    run("szSay(24)");
+    await wait(300); assert.ok(run("_sb.isConnected && !$('szp').hidden"));
+    await wait(650); assert.ok(run("!_sb.isConnected && $('szp').hidden")); run("endEdit()");
     assert.equal(run("typeof chTake"), 'function');
+    run("vr().ls=[ln('demo@example.invalid')]; renderNote(); startEdit(undefined,undefined,[0,3]); setSel([0,3]); lkSync()");
+    assert.equal(run("lkT && lkT.u"), 'mailto:demo@example.invalid');
+    assert.equal(run("sel().a[1]"), 3);
+    run("setSel([0,1],[0,5]); lkSync()");
+    assert.equal(run("lkT"), null);
+    assert.equal(run("sel().z[1]"), 5);
+    run("endEdit()");
+    assert.ok(run("nMenuG().find(g=>g[0]==='내보내기')[1].length===2"));
     console.log('✓ 단계 알약 가운데 고정, 제목 묶음 끌기 이어받기');
   } finally { w.close(); }
 })().catch(e => { console.error(e); process.exit(1); });
