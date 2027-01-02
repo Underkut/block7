@@ -592,9 +592,9 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .near .hq i{width:25px;height:19px;border-radius:6px}.near .hq[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--pop),0 0 0 3.5px var(--text)}
 /* 쓸어서 들여쓰기의 단계 표시: 손가락이 처음 닿은 곳에서 한 줄 위 */
 .swb{animation:swb .24s var(--ez);transform:translateX(-50%)}@keyframes swb{from{opacity:0;transform:translateX(-50%) scale(.94)}}
-/* 손을 떼면 0.8초쯤 또렷이 남았다가 스르륵 사라진다(HB 27-0102 "정보가 약간 남아 있게") */
-.swb.swo{animation:swo 1.5s linear forwards}@keyframes swo{0%,52%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(.97)}}
-@media (prefers-reduced-motion:reduce){.swb{animation:none}.swb.swo{animation:swo .7s linear forwards}}
+/* 손을 떼면 0.4초쯤 또렷이 남았다가 스르륵 사라진다(HB 27-0102 "정보가 약간 남아 있게") */
+.szp.swo{animation:swo .8s linear forwards}@keyframes swo{0%,50%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.swb{animation:none}.szp.swo{animation:swo .8s linear forwards}}
 .szp.swb{left:50%;height:116px;min-width:276px;gap:22px;padding:0 48px;border-radius:58px;white-space:nowrap;word-break:keep-all;flex-wrap:nowrap}.szp.swb small{flex:none;font-size:32px;font-weight:600;opacity:.72;white-space:nowrap}.szp.swb b{flex:none;font-size:64px;font-weight:700;line-height:1;white-space:nowrap}
 @media (max-width:420px){.szp.swb{height:96px;min-width:0;gap:16px;padding:0 34px;border-radius:48px}.szp.swb small{font-size:26px}.szp.swb b{font-size:52px}}
 /* ---------- 갈래가 있는 메뉴 ---------- */

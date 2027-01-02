@@ -56,7 +56,7 @@ Object.assign(ACT, {
 /* ---------- 갈래가 있는 메뉴 ----------
    맨 위에는 자주 쓰는 넷을 큰 단추로, 그 아래는 갈래마다 제목과 판 하나. 갈래의 색은 설정과 단축키 화면(GIC)과 같다
    groups = [['=', [단추 넷]], ['제목', [항목 …]], …]. 항목의 모양은 menu() 와 같다: [그림, 이름, 하는 일, 단축키, 클래스] */
-Object.assign(GIC, {'글 돕기':['pen', 8], '이 노트':['drop', 1], '이어 쓰는 앱':['lnk', 3], '복사와 도움말':['copy', 9], 자리:['fold', 2], '넣어 두기와 지우기':['box', 9], 번호:['check', 6], '이 줄의 모양':['drop', 1], '이 노트북':['nb', 2], '이 폴더':['fold', 2], '이 영상':['play', 1], 모양:['img2', 2], '복사와 지우기':['copy', 9]});
+Object.assign(GIC, {'내보내기':['memo', 3], '글 돕기':['pen', 8], '이 노트':['drop', 1], '이어 쓰는 앱':['lnk', 3], '복사와 도움말':['copy', 9], 자리:['fold', 2], '넣어 두기와 지우기':['box', 9], 번호:['check', 6], '이 줄의 모양':['drop', 1], '이 노트북':['nb', 2], '이 폴더':['fold', 2], '이 영상':['play', 1], 모양:['img2', 2], '복사와 지우기':['copy', 9]});
 function gMenu(G, r) {
   menu.up = menu.from || null; menu.r = r; const l = [], w = $('menuWrap'), it = (x, c) => { l.push(x); return `<button role="menuitem" data-m="${l.length - 1}" class="${x[4] || ''}${c ? ' ' + c : ''}"${x[6] === undefined ? '' : ` aria-pressed="${!!x[6]}"`}>${x[0][0] === '<' ? x[0] : I(x[0])}<span>${esc(x[1])}</span>${x[3] ? `<kbd>${x[3]}</kbd>` : ''}</button>`; };
   const h = G.map(([t, a]) => { a = a.filter(Boolean); if (!a.length) return ''; if (t === '=') return `<div class="mtl" style="--n:${a.length}">${a.map(x => it(x)).join('')}</div>`; const c = GIC[t] ? C(GIC[t][1]) : 'var(--text3)'; return `<section class="mgr" style="--c:${c}"><h4>${gIc(t)}<span>${t}</span></h4><div>${a.map(x => it(x)).join('')}</div></section>`; }).join('');
@@ -94,7 +94,157 @@ function nMenuG() {
     ['이 노트', [['books', '이동', () => ACT.nbPick(document.querySelector('.nbp'))], !D && !S.view && ['tpl', '템플릿으로 저장', () => ACT.tpl()], !D && ['memo', `종류: ${kindOf(n).n}`, () => ACT.kindSet()], ['gear', `서식: ${setOf(n).n}`, () => sheet({k:'sets'})], !S.view && ['hist', '버전 기록', () => histOpen(), '⌥H'],vsOn() && ['dup', '판 만들기', () => ACT.mkVer(), '⌥D'], n.vs.length > 1 && S.v > 0 && ['diff', S.diff ? '다른 곳 그만 보기' : '원본과 다른 곳', () => ACT.diff()], n.vs.length > 1 && S.v > 0 && ['trash', '이 판 지우기', () => ACT.delVer(), '', 'dng']]],
     ['보기', [H.length > 0 && ['list', olOpen() ? '목차 접어 두기' : '목차 보기', () => ACT.olT(), '⌥O'], H.length > 1 && ['cards', S.cards ? '한 장으로 보기' : '챕터 카드', () => ACT.cardsT(), '⌥K'], H.length > 1 && ['foldc', foldedAll() ? '모두 펼치기' : '모두 접기', () => ACT.foldAll(), '⇧⌥-'], ['lect', viewGapLabel(), () => { openView(); gpOpen(true); }], ['lnh', `편집 모드 줄 간격 ${lhN()}`, () => lhOpen(menu.from ? menu.from.r : menu.r)], ['wins', '창 배열', () => ACT.wins(), '⌥W']]],
     ...(['mon', 'drv', 'apn', 'gn'].some(p2) ? [['이어 쓰는 앱', [p2('mon') && [lgo('mon', 'inbox'), 'monday 열기', () => mOpen({}), '⇧⌥M'], p2('mon') && [lgo('mon', 'up'), 'monday로 보내기', () => mSendN(true)], p2('drv') && [lgo('drv', 'cloud'), 'Google 드라이브', () => sideOpen('drv'), '⇧⌥D'], p2('apn') && ['memo', '애플 메모로 보내기', () => ACT.apTo()], p2('gn') && ['up', '구글 노트북으로', () => gnOpen([S.id]), '⇧⌥G']].filter(Boolean)]] : []),
+    ['내보내기', [['memo', '마크다운 (.md)', () => noteDownload('md')], ['memo', 'Docs (.docx)', () => noteDownload('docx')]]],
     ['복사와 도움말', [['lnk', '링크 복사', () => ACT.lkCopy()], ['hand', '손짓과 단축키', () => sheet({k:'guide'}), '⌥/']]]
   ];
 }
 ACT.noteMenu = e => gMenu(nMenuG(), e.getBoundingClientRect());
+
+// 내보내기 전용 사본. 접힌 줄도 포함하고, 앱의 내부 식별자와 편집 이력은 싣지 않는다.
+function exportRows(title, ls) {
+  const parts = l => runs(l.t || '', l.m || '').map(([text, ch]) => {
+    const y = un(ch), url = /^(https?:\/\/|mailto:|tel:|note:)/i.test(y.u || '') ? noteHref(y.u) : '';
+    const color = y.c && RGB[y.c] ? RGB[y.c].map(v => v.toString(16).padStart(2,'0')).join('') : '';
+    return {text:text === LGC && url ? url : text, bold:y.b, italic:y.i, color, url};
+  });
+  const out = [{h:1, parts:[{text:title}]}];
+  function add(lines) {
+    lines.forEach((l,i) => {
+      const row = {lv:l.lv || 0, h:l.h === 't' ? 1 : l.h ? Math.min(6, +l.h + 1) : 0, parts:[]};
+      if (l.x === 'tb') row.table = l.g.r.map(r => r.map(parts));
+      else if (l.x === 'img') { row.image = l; row.caption = l.g.cap || '그림'; }
+      else if (l.x === 'hr') row.parts = [{text:'────────'}];
+      else if (l.x === 'ai') {
+        const g = l.g;
+        if (g.k === 'lk') row.parts = [{text:g.tx || g.u, url:/^(https?:\/\/|mailto:|tel:|note:)/i.test(g.u) ? noteHref(g.u) : ''}];
+        else { out.push({parts:[{text:g.q || '',bold:true}]}); add(g.ls || []); return; }
+      } else {
+        row.prefix = l.b ? glyph(l,i,lines) + ' ' : '';
+        row.dot = l.b === 1 || l.b === 2;
+        row.parts = parts(l);
+      }
+      out.push(row);
+    });
+  }
+  add(ls);
+  return out;
+}
+function exportMarkdown(rows) {
+  const safe = x => x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/[\\*_`[\]~|>]/g,'\\$&');
+  const inline = parts => parts.map(p => {
+    let x = safe(p.text);
+    if (p.bold) x = '**' + x + '**';
+    if (p.italic) x = '*' + x + '*';
+    if (p.color) x = '<span style="color:#' + p.color + '">' + x + '</span>';
+    return p.url ? '[' + x + '](<' + p.url.replace(/>/g,'%3E') + '>)' : x;
+  }).join('');
+  return rows.map(r => {
+    if (r.table) {
+      const lines = r.table.map(cells => '| ' + cells.map(c => inline(c).replace(/\n/g,'<br>')).join(' | ') + ' |');
+      lines.splice(1,0,'|' + r.table[0].map(() => ' --- |').join(''));
+      return '\n' + lines.join('\n') + '\n';
+    }
+    if (r.image) return r.src ? '![' + safe(r.caption) + '](' + r.src + ')' : safe('[' + r.caption + ']');
+    const mark = r.dot ? '- ' : r.prefix || '', pad = (mark ? '  ' : '&nbsp;&nbsp;&nbsp;&nbsp;').repeat(r.lv || 0);
+    return (r.h ? '#'.repeat(r.h) + ' ' : '') + pad + mark + inline(r.parts) + (r.h ? '\n' : '  ');
+  }).join('\n') + '\n';
+}
+
+// DOCX 패키지의 ZIP 저장 방식. 사진은 이미 압축되어 있다.
+function exportZip(files) {
+  const enc = new TextEncoder(), chunks = [], directory = [];
+  let offset = 0, size = 0;
+  const crcTable = Array.from({length:256}, (_,v) => {
+    for (let j=0;j<8;j++) v = (v >>> 1) ^ ((v & 1) ? 0xedb88320 : 0);
+    return v;
+  });
+  const short = v => [v & 255, (v >>> 8) & 255], long = v => [...short(v), ...short(v >>> 16)];
+  for (const [path, data] of Object.entries(files)) {
+    const name = enc.encode(path), bytes = typeof data === 'string' ? enc.encode(data) : data;
+    let crc = -1;
+    for (const b of bytes) crc = crcTable[(crc ^ b) & 255] ^ (crc >>> 8);
+    const header = [...short(20),0,0,0,0,0,0,33,0,...long(~crc),...long(bytes.length),...long(bytes.length),...short(name.length),0,0];
+    const local = new Uint8Array([...long(0x04034b50),...header,...name]);
+    const central = new Uint8Array([...long(0x02014b50),20,0,...header,...Array(10).fill(0),...long(offset),...name]);
+    chunks.push(local,bytes); directory.push(central);
+    offset += local.length + bytes.length; size += central.length;
+  }
+  const count = short(directory.length);
+  const end = new Uint8Array([...long(0x06054b50),0,0,0,0,...count,...count,...long(size),...long(offset),0,0]);
+  return new Blob([...chunks,...directory,end], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function exportDocs(rows) {
+  const files = {}, rels = [], ns = 'http://schemas.openxmlformats.org/', office = ns + 'officeDocument/2006/relationships';
+  const xml = x => esc(String(x).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,''));
+  function rel(kind,target,ext) {
+    const id = 'rId' + (rels.length + 1);
+    rels.push('<Relationship Id="'+id+'" Type="'+office+'/'+kind+'" Target="'+xml(target)+'"'+(ext ? ' TargetMode="External"' : '')+'/>');
+    return id;
+  }
+  function run(p,h) {
+    const props = (p.bold || h ? '<w:b/>' : '') + (p.italic ? '<w:i/>' : '') +
+      (p.color || p.url ? '<w:color w:val="'+(p.color || '1668BC')+'"/>' : '') +
+      (h ? '<w:sz w:val="'+(44-3*h)+'"/>' : '') + (p.url ? '<w:u w:val="single"/>' : '');
+    const body = '<w:r><w:rPr>'+props+'</w:rPr><w:t xml:space="preserve">'+xml(p.text).replace(/\n/g,'</w:t><w:br/><w:t xml:space="preserve">')+'</w:t></w:r>';
+    return p.url ? '<w:hyperlink r:id="'+rel('hyperlink',p.url,true)+'">'+body+'</w:hyperlink>' : body;
+  }
+  function picture(row) {
+    if (!row.src) return run({text:'['+row.caption+']'});
+    const n = rels.length+1, path = 'media/image'+n+'.png', id = rel('image',path);
+    files['word/'+path] = Uint8Array.from(atob(row.src.split(',')[1]), ch => ch.charCodeAt(0));
+    const scale = Math.min(9525, 5400000/row.w, 8000000/row.height);
+    const dims = 'cx="'+Math.round(row.w*scale)+'" cy="'+Math.round(row.height*scale)+'"';
+    return `<w:r><w:drawing><wp:inline><wp:extent ${dims}/><wp:docPr id="${n}" name="Image ${n}" descr="${xml(row.caption)}"/>
+      <a:graphic><a:graphicData uri="${ns}drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="Image ${n}"/><pic:cNvPicPr/></pic:nvPicPr>
+      <pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+      <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${dims}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
+      </pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+  }
+  const body = rows.map(r => {
+    if (r.table) {
+      const borders = ['top','left','bottom','right','insideH','insideV'].map(k => '<w:'+k+' w:val="single" w:sz="4" w:color="AAAAAA"/>').join('');
+      return '<w:tbl><w:tblPr><w:tblBorders>'+borders+'</w:tblBorders></w:tblPr><w:tblGrid>'+r.table[0].map(() => '<w:gridCol/>').join('')+'</w:tblGrid>'+
+        r.table.map(cells => '<w:tr>'+cells.map(c => '<w:tc><w:p>'+c.map(p => run(p)).join('')+'</w:p></w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>';
+    }
+    const prop = '<w:ind w:left="'+((r.lv || 0)*360)+'"/>'+(r.h ? '<w:outlineLvl w:val="'+(r.h-1)+'"/>' : '');
+    return '<w:p><w:pPr>'+prop+'</w:pPr>'+(r.image ? picture(r) : (r.prefix ? run({text:r.prefix}) : '') + r.parts.map(p => run(p,r.h)).join(''))+'</w:p>';
+  }).join('');
+  const relationships = s => '<Relationships xmlns="'+ns+'package/2006/relationships">'+s+'</Relationships>';
+  files['_rels/.rels'] = relationships('<Relationship Id="rId1" Type="'+office+'/officeDocument" Target="word/document.xml"/>');
+  files['word/_rels/document.xml.rels'] = relationships(rels.join(''));
+  files['[Content_Types].xml'] = `<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+  files['word/document.xml'] = `<w:document xmlns:w="${ns}wordprocessingml/2006/main" xmlns:r="${office}" xmlns:wp="${ns}drawingml/2006/wordprocessingDrawing" xmlns:a="${ns}drawingml/2006/main" xmlns:pic="${ns}drawingml/2006/picture"><w:body>${body}<w:sectPr/></w:body></w:document>`;
+  return exportZip(files);
+}
+async function noteDownload(ext) {
+  try {
+    const title = nameOf(nt()) || '노트', rows = exportRows(title,L()), uid = AC.uid;
+    let missing = 0;
+    for (const row of rows) if (row.image) {
+      try {
+        if (uid !== AC.uid) return;
+        let canvas = imCv(row.image);
+        if (!canvas) {
+          const p = row.image.g.p, pic = PIC[p] || await picGet(p);
+          if (pic.st) canvas = dwCv(pic.st,2);
+          else {
+            const img = new Image(), url = pic.u || URL.createObjectURL(pic.b);
+            try { img.src = url; await img.decode(); canvas = imCv(row.image, img, pic); }
+            finally { if (!pic.u) URL.revokeObjectURL(url); }
+          }
+        }
+        row.w = canvas.width; row.height = canvas.height;
+        row.src = canvas.toDataURL('image/png');
+        if (!row.src.startsWith('data:image/png')) throw Error();
+      } catch (_) { row.src = ''; missing++; }
+    }
+    if (uid !== AC.uid) return;
+    const blob = ext === 'md' ? new Blob([exportMarkdown(rows)],{type:'text/markdown;charset=utf-8'}) : exportDocs(rows);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = title.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,75)+'.'+ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href),60000);
+    if (missing) toast('그림 '+missing+'개를 불러오지 못해 설명만 넣었어요');
+  } catch (_) { toast('파일을 만들지 못했어요'); }
+}

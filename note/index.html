@@ -633,9 +633,9 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .near .hq i{width:25px;height:19px;border-radius:6px}.near .hq[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--pop),0 0 0 3.5px var(--text)}
 /* 쓸어서 들여쓰기의 단계 표시: 손가락이 처음 닿은 곳에서 한 줄 위 */
 .swb{animation:swb .24s var(--ez);transform:translateX(-50%)}@keyframes swb{from{opacity:0;transform:translateX(-50%) scale(.94)}}
-/* 손을 떼면 0.8초쯤 또렷이 남았다가 스르륵 사라진다(HB 27-0102 "정보가 약간 남아 있게") */
-.swb.swo{animation:swo 1.5s linear forwards}@keyframes swo{0%,52%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(.97)}}
-@media (prefers-reduced-motion:reduce){.swb{animation:none}.swb.swo{animation:swo .7s linear forwards}}
+/* 손을 떼면 0.4초쯤 또렷이 남았다가 스르륵 사라진다(HB 27-0102 "정보가 약간 남아 있게") */
+.szp.swo{animation:swo .8s linear forwards}@keyframes swo{0%,50%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.swb{animation:none}.szp.swo{animation:swo .8s linear forwards}}
 .szp.swb{left:50%;height:116px;min-width:276px;gap:22px;padding:0 48px;border-radius:58px;white-space:nowrap;word-break:keep-all;flex-wrap:nowrap}.szp.swb small{flex:none;font-size:32px;font-weight:600;opacity:.72;white-space:nowrap}.szp.swb b{flex:none;font-size:64px;font-weight:700;line-height:1;white-space:nowrap}
 @media (max-width:420px){.szp.swb{height:96px;min-width:0;gap:16px;padding:0 34px;border-radius:48px}.szp.swb small{font-size:26px}.szp.swb b{font-size:52px}}
 /* ---------- 갈래가 있는 메뉴 ---------- */
@@ -1471,7 +1471,7 @@ const NC = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0102-12', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0102-13', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -2795,7 +2795,7 @@ function press(x, y, T, touch) {
 }
 // 단계 알약: 그 줄보다 한참(약 120px) 위, 화면 가운데에 크게 붙박인다. 손가락을 따라 옆으로 움직이지 않는다(HB 27-0102)
 // 단계 알약은 손을 뗀 뒤에도 잠깐 또렷이 남았다가 스르륵 사라진다(HB 27-0102). 색은 단계마다 글자색 팔레트에서, 글자는 바탕에 맞춰 흰색이나 검정
-let swOld = null; function swFade(b) { if (b.hidden) { b.remove(); return; } if (swOld && swOld !== b) swOld.remove(); swOld = b; b.classList.add('swo'); setTimeout(() => { b.remove(); if (swOld === b) swOld = null; }, calm() ? 700 : 1500); }
+let swOld = null; function swFade(b) { if (b.hidden) { b.remove(); return; } if (swOld && swOld !== b) swOld.remove(); swOld = b; b.classList.add('swo'); setTimeout(() => { b.remove(); if (swOld === b) swOld = null; }, 800); }
 const SWC = ['', 7, 6, 5, 1, 4, 3, 8, 2];   // 1 초록 · 2 노랑(황토) · 3 주황 · 4 빨강 · 5 분홍(자주) · 6 보라 · 7 파랑 · 8 하늘(청록)
 function swTint(b, k) { b.style.background = `var(--n${SWC[Math.max(1, Math.min(8, k))]})`; const m = getComputedStyle(b).backgroundColor.match(/[\d.]+/g); if (!m || m.length < 3) return; const [R, G, B] = m.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); b.style.color = .2126 * R + .7152 * G + .0722 * B < .3 ? '#fff' : '#16171a'; }
 // 꺾쇠는 줄 왼쪽에서 가는 쪽으로 흐른다(27-0102-1 에서 빠졌던 것을 되살림). 줄 자체는 들지도 옮기지도 않는다: 꺾쇠와 줄이 함께 움직이면 블럭 가장자리가 깨져 보였다
@@ -3008,9 +3008,9 @@ Object.assign(ACT, { async lyPaste(e) { const i = +e.dataset.v; let t = ''; try 
    이미지를 누르면 고른 것(S.im)이 된다. ⌘C ⌘X ⌘V 와 따라붙는 도구가 같은 일을 한다.
    밖으로는 자르고 돌리고 밝힌 모습 그대로의 그림이 나가고, 이 앱 안에 다시 붙이면 크기와 다듬기 설정까지 그대로 돌아온다 */
 let clipI = null, p2k = '', p2w = '';
-function imCv(l) {
+function imCv(l, source, pic) {
   try {
-    const g = l.g, p = PIC[g.p], D = p && p.st ? dwCv(p.st, 2) : null, e = lineEl(l.i), im = D || e && e.querySelector('.pi img'); if (!p || !im || !D && (!im.complete || !im.naturalWidth)) return null; const [W, H] = pAsp(g), [x, y, w, h] = g.cr, k = D ? D.width / p.w : 1; if (D && !g.rt && w === 1 && h === 1 && g.br === 100 && g.ct === 100) return D; const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * w * k)); c.height = Math.max(1, Math.round(H * h * k)); const q = c.getContext('2d'); if (!q) return null; q.scale(k, k);
+    const g = l.g, p = pic || PIC[g.p], D = p && p.st ? dwCv(p.st, 2) : null, e = lineEl(l.i), im = D || source || e && e.querySelector('.pi img'); if (!p || !im || !D && (!im.complete || !im.naturalWidth)) return null; const [W, H] = pic ? (g.rt % 2 ? [pic.h,pic.w] : [pic.w,pic.h]) : pAsp(g), [x, y, w, h] = g.cr, k = D ? D.width / p.w : 1; if (D && !g.rt && w === 1 && h === 1 && g.br === 100 && g.ct === 100) return D; const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(W * w * k)); c.height = Math.max(1, Math.round(H * h * k)); const q = c.getContext('2d'); if (!q) return null; q.scale(k, k);
     q.translate(W / 2 - W * x, H / 2 - H * y); q.rotate(g.rt * Math.PI / 2); if (g.br !== 100 || g.ct !== 100) q.filter = `brightness(${g.br}%) contrast(${g.ct}%)`; q.drawImage(im, -p.w / 2, -p.h / 2, p.w, p.h); return c;
   } catch (_) { return null; }
 }
@@ -3431,7 +3431,14 @@ function bulMenu(r) {
 const pxBase = l => setOf(nt()).st[styK(l)].z * ({p:1.14, memo:.94}[l.x] || 1), pxAt = (ls, r) => { const [i, a, z] = r[0], l = ls[i]; let k = a; while (k < z - 1 && !l.t[k].trim()) k++; return Math.round(pxBase(l) * (un(l.m[k]).z || 100) / 100); };
 const pendX = i => { const e = ed.children[i], sp = e && e.querySelector('span'), x = {c:0, z:0, b:0, i:0, n:0}; if (sp) sp.className.split(' ').forEach(c => { if (/^c\d/.test(c)) x.c = +c[1]; else if (/^z\d/.test(c)) x.z = +c.slice(1); else if (c === 'fb') x.b = 1; else if (c === 'fi') x.i = 1; else if (c === 'du') x.n |= 1; else if (c === 'ds') x.n |= 2; }); return x; };
 const szNum = n => document.querySelectorAll('.szb b').forEach(b => { if (b.textContent !== String(n)) b.textContent = n; });
-let szT0; function szSay(n, x, y, stay) { const w = !!(szd && szd.w), e = $('szp'); e.innerHTML = `<small>${w ? '줄 전체' : '글자'}</small><b>${n}</b>`; e.classList.toggle('w', w); e.hidden = false; clearTimeout(szT0); if (!stay) szT0 = setTimeout(() => { e.hidden = true; }, 700); }   // 늘 화면 위 가운데: 쓰는 글을 가리지 않는다
+let szT0;
+function szFade(e) {
+  if (e.hidden) return;
+  clearTimeout(szT0);
+  e.classList.add('swo');
+  szT0 = setTimeout(() => { e.hidden = true; e.classList.remove('swo'); }, 800);
+}
+function szSay(n, x, y, stay) { const w = !!(szd && szd.w), e = $('szp'); e.innerHTML = `<small>${w ? '줄 전체' : '글자'}</small><b>${n}</b>`; e.classList.toggle('w', w); e.hidden = false; clearTimeout(szT0); if (e.classList.contains('swo')) { e.classList.remove('swo'); void e.offsetWidth; } if (!stay) szFade(e); }   // 늘 화면 위 가운데: 쓰는 글을 가리지 않는다
 // 지금 크기를 바꿀 자리와, 거기에 f(px) 를 적용하는 일. keep: 앞의 것에 이어 한 번에 되돌릴 수 있게
 let szAt = 0, szK = ''; const szSpots = whole => { const s = sel(), l = L()[s.a[0]]; if (!l || flat(s) && atom(l)) return null; return {s, i:s.a[0], r:zSpots(L(), s, whole), empty:flat(s) && !l.t}; };
 function szDo(f, whole, keep) {
@@ -3453,7 +3460,7 @@ function szTo(k) {
   const d = szd; if (k === d.k) return; d.k = k; let n; if (d.q.empty) { const x = {...d.x0}; x.z = pct(d.B * (x.z || 100) / 100 + k, d.B); pend(d.q.i, mx(x)); n = Math.round(d.B * (x.z || 100) / 100); }
   else { if (!d.p) { push(d.q.s, d.ls); d.p = 1; } vr().ls = opPx(d.ls, d.q.r, p => Math.round(p) + k, pxBase); patch(); setSel(d.q.s.a, d.q.s.z); n = pxAt(L(), d.q.r); } if (d.w) szMark(true); szNum(n); szSay(n, d.x, d.ly === undefined ? d.y : d.ly, 1);
 }
-function szEnd(tap) { const d = szd; if (!d) return; if (d.w) szMark(false); szd = null; clearInterval(d.t); d.b.classList.remove('on'); $('szp').hidden = true; if (d.m) { swEnd = Date.now(); if (d.p && !d.k) { ustk().un.pop(); vr().ls = d.ls; patch(); setSel(d.q.s.a, d.q.s.z); } szAt = 0; if (!d.q.empty) after(); } else if (tap && d.tc) ACT.szT(d.b); }
+function szEnd(tap) { const d = szd; if (!d) return; if (d.w) szMark(false); szd = null; clearInterval(d.t); d.b.classList.remove('on'); if (d.m) { szFade($('szp')); swEnd = Date.now(); if (d.p && !d.k) { ustk().un.pop(); vr().ls = d.ls; patch(); setSel(d.q.s.a, d.q.s.z); } szAt = 0; if (!d.q.empty) after(); } else if (tap && d.tc) ACT.szT(d.b); }
 pane.addEventListener('pointerdown', e => { const b = e.target.closest('.szb'); if (!b || e.button > 0 || !S.edit) return; szd = {b, x:e.clientX, y:e.clientY, ex:0, k:0, ed:0, tc:e.pointerType !== 'mouse'}; try { b.setPointerCapture(e.pointerId); } catch (_) {} if (!szd.tc) e.preventDefault(); });
 document.addEventListener('pointermove', e => { if (szd) szMove(e.clientY, e.clientX); }); document.addEventListener('pointerup', () => szEnd(true)); document.addEventListener('pointercancel', () => szEnd());
 // 손가락이 단추에 닿을 때 스크롤 · 글 고르기 · 초점 옮기기가 시작되지 않게: 키보드가 그대로 있고 커서도 그대로다
@@ -3486,7 +3493,7 @@ let lkT = null, lkNo = '';
 function lkX() { if (lkT) { lkT = null; $('lkb').hidden = true; } lkGap(null); }
 function lkShow(k) { if (!ed.children[k.i]) return; lkT = k; nearHide(); lkDraw(); }   // 그리기와 자리는 lkc.js
 // 쓰는 중에 커서가 링크에 들어가면 띠가 뜨고 나가면 사라진다. 띠가 떠 있는 동안 따라다니는 도구는 나오지 않는다(nearp.js)
-function lkSync() { if (!S.edit) return; const s = sel(), k = flat(s) && !S.sheet && !comp ? lkAt(s.a) : null, id = k ? k.id + k.a : ''; if (!k) { lkNo = ''; lkX(); return; } if (id === lkNo) return; if (lkT && !lkT.c && lkT.id + lkT.a === id && lkT.z === k.z) { lkPos(); return; } if (!lkT || lkT.id + lkT.a !== id || lkT.z !== k.z) lkShow(k); }
+function lkSync() { if (!S.edit) return; const s = sel(), k = flat(s) && !S.sheet && !comp ? lkAt(s.a) || contactAt(s.a[0], q => q.a <= s.a[1] && s.a[1] <= q.z) : null, id = k ? k.id + k.a : ''; if (!k) { lkNo = ''; lkX(); return; } if (id === lkNo) return; if (lkT && !lkT.c && lkT.id + lkT.a === id && lkT.z === k.z && lkT.u === k.u) { lkPos(); return; } if (!lkT || lkT.id + lkT.a !== id || lkT.z !== k.z || lkT.u !== k.u) lkShow(k); }
 function lkOpen(u) { lkX(); if (ytLink(u) || ytHere(u)) return; if (u.startsWith('note:')) { const n = noteOf(u); if (!n) { toast('지워진 노트예요'); return; } openNote(n.id); return; } if (/^(mailto|tel):/i.test(u)) { location.href = u; return; } window.open(u, '_blank', 'noopener,noreferrer'); }
 let lkCp = '';   // 이 앱에서 마지막으로 복사한 노트 링크
 const lkPut = (r, u) => { push(S.last || undefined); vr().ls = opMark(L(), r, x => { x.u = u; }); patch(); };
@@ -3517,7 +3524,37 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && lkT) { lkNo = lkT.id + lkT.a; lkX(); }
 });
 // 링크를 누름: 쓰는 중이 아니면 편집을 시작하지 않고 띠를 띄운다. 쓰는 중이면 커서가 들어가며 띠가 뜬다(lkSync)
-function lkHit(e) { const x = e.target.closest && e.target.closest('#ed .lk'); if (!x) { if (!e.target.closest('#lkb') && lkT && (!S.edit || lkT.c)) lkX(); return false; } const le = x.closest('.l'), i = [...ed.children].indexOf(le); let p = 0; const w = document.createTreeWalker(le, 4); for (let n; (n = w.nextNode());) { if (x.contains(n)) break; p += n.data.length; } const k = lkAt([i, p]); if (!k) return false; if (e.metaKey || e.ctrlKey) { lkOpen(k.u); return true; } if (S.edit) return false; if (L()[i].t.slice(k.a, k.z) === LGC) { lkOpen(k.u); return true; } if (ytLink(k.u)) return true; lkShow(k); return true; }
+function lkHit(e) { const x = e.target.closest && e.target.closest('#ed .lk'); if (!x) {
+    const row = e.target.closest('#ed .l');
+    if (row && (!S.edit || e.metaKey || e.ctrlKey) && !comp && window.getSelection().isCollapsed) {
+      const k = contactAt([...ed.children].indexOf(row), q => inR(row, e.clientX, e.clientY, q.a, q.z));
+      if (k) { if (e.metaKey || e.ctrlKey) lkOpen(k.u); else lkShow(k); return true; }
+    }
+    if (!e.target.closest('#lkb') && lkT && (!S.edit || lkT.c)) lkX(); return false; } const le = x.closest('.l'), i = [...ed.children].indexOf(le); let p = 0; const w = document.createTreeWalker(le, 4); for (let n; (n = w.nextNode());) { if (x.contains(n)) break; p += n.data.length; } const k = lkAt([i, p]); if (!k) return false; if (e.metaKey || e.ctrlKey) { lkOpen(k.u); return true; } if (S.edit) return false; if (L()[i].t.slice(k.a, k.z) === LGC) { lkOpen(k.u); return true; } if (ytLink(k.u)) return true; lkShow(k); return true; }
+
+// 자동 링크는 본문 표식에 쓰지 않는다. 지도 검색은 열기를 누를 때만 한다.
+function contactLinks(t, provider) {
+  const out = [], map = provider === 'google' ? 'https://www.google.com/maps/search/?api=1&query=' :
+    provider === 'kakao' ? 'https://map.kakao.com/link/search/' : 'https://map.naver.com/p/search/';
+  const scan = (re, url) => {
+    for (const m of t.matchAll(re)) {
+      const label = m[1], a = m.index + m[0].length - label.length, z = a + label.length;
+      if (!out.some(k => k.a < z && a < k.z)) out.push({a,z,label,u:url(label),auto:true});
+    }
+  };
+  scan(/(?:^|[^\w.+-])([\w%+.-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})(?![\w-])/gi, x => 'mailto:' + x);
+  scan(/(?:^|[^\d+.-])((?:0|\+82[ -]?)(?:10[ -]?\d{4}|(?:1[16789]|2|3[1-3]|4[1-4]|5[1-5]|6[1-4]|70)[ -]?\d{3,4})[ -]?\d{4})(?!\d|[-.,:]\d|\s*(?:원|만원|억원|절|장))/g, x => 'tel:' + x.replace(/[ -]/g, ''));
+  scan(/(?:^|[^가-힣\w])((?:(?:서울|부산|대구|대전|광주|인천|울산|세종|경기|강원|충북|충남|전북|전남|경북|경남|제주|[가-힣]{1,8}[도시군구읍면])\s+){0,4}(?:[가-힣][가-힣\d·.]{1,24}(?:로|길)\s+\d{1,5}|[가-힣]{1,10}[동리]\s+\d{1,5}(?=-\d|번지|$|[ ,]))(?:-\d{1,5})?(?:번지)?)(?!\d|[.:,]\d|\s*(?:원|장|절|년|월|일|시|분|명|개))/g, x => map + encodeURIComponent(x));
+  return out.sort((a,b) => a.a - b.a);
+}
+function contactAt(i, hit) {
+  const l = L()[i];
+  if (!l || atom(l)) return null;
+  const k = contactLinks(l.t, S.mapApp).find(q => hit(q) && ![...l.m.slice(q.a,q.z)].some(ch => un(ch).u));
+  return k && {...k, i, id:l.i};
+}
+XK.push('mapApp');
+ACT.mapSelect = e => { S.mapApp = e.dataset.v; segGo(e); save(); };
 /* ---------- AI 대화 ----------
    HB 09:20 "구독만 쓸래": API 도 서버도 쓰지 않는다. 묻는 글을 복사하고 고른 AI 를 옆에 연다 → HB 가 거기서 묻고 답을 복사한다 → '답 넣기' 가 카드로 만든다
    앱은 그쪽 대화를 읽을 수 없다. 여기 있는 대화는 HB 가 가져온 답과 대화 링크뿐이다
@@ -4142,16 +4179,16 @@ function lkMenu(l, r) {
 
 /* 띠 */
 function lkDraw(keep) {
-  const e = $('lkb'), k = lkT; if (!k) return; const n = k.u.startsWith('note:'), dead = n && !noteOf(k.u), s = lkSite(k.u), w = lkWh(k), nar = (pane.clientWidth || pane.getBoundingClientRect().width || 400) < 440, th = s && s.p ? `<i class="lkt">${s.p}</i>` : '', c = [dead ? '' : `<button data-act="lkGo">${s && s.y ? '재생' : '열기'}</button>`, '<button data-act="lkIn">고치기</button><button data-act="lkOff">풀기</button>'].join('');
+  const e = $('lkb'), k = lkT; if (!k) return; const n = k.u.startsWith('note:'), dead = n && !noteOf(k.u), s = !k.auto && lkSite(k.u), w = k.auto ? {} : lkWh(k), nar = (pane.clientWidth || pane.getBoundingClientRect().width || 400) < 440, th = s && s.p ? `<i class="lkt">${s.p}</i>` : '', c = [dead ? '' : `<button data-act="lkGo">${s && s.y ? '재생' : '열기'}</button>`, k.auto ? '' : '<button data-act="lkIn">고치기</button><button data-act="lkOff">풀기</button>'].join('');
   const old = keep && e.querySelector('.seg'), O = !s || lkStamp(k) ? null : s.y ? [['', '텍스트 링크'], ['g', '<i class="ylg"></i>유튜브 로고'], ['yt', '영상']] : s.p ? [['', '링크만'], ['t', '썸네일']] : null, sg = O ? seg('lkcV', O, w.v) : '';
   if (old && O && old.children.length === O.length + 1) { segGo(old.querySelector(`[data-v="${w.v}"]`)); return lkPos(); }
-  e.classList.toggle('two', !!s); e.classList.toggle('n3', !!O && O.length === 3); e.classList.toggle('nar', nar); e.innerHTML = `<button class="lkn${dead ? ' dead' : ''}" data-act="lkGo">${th || I(n ? 'memo' : 'lnk', 's')}<span>${s ? `<b>${esc(s.p ? s.n : lkName(k.u))}</b><small>${esc(s.p ? lkName(k.u) : s.w ? '페이지를 읽고 있어요' : s.n !== s.h ? s.n : s.h)}</small>` : esc(lkName(k.u))}</span></button>${s ? '' : '<i class="dv"></i>'}<span class="lka">${c}</span>${sg}`; e.hidden = false; lkPos(1);
+  e.classList.toggle('two', !!s); e.classList.toggle('n3', !!O && O.length === 3); e.classList.toggle('nar', nar); e.innerHTML = `<button class="lkn${dead ? ' dead' : ''}" data-act="lkGo">${th || I(n ? 'memo' : 'lnk', 's')}<span>${s ? `<b>${esc(s.p ? s.n : lkName(k.u))}</b><small>${esc(s.p ? lkName(k.u) : s.w ? '페이지를 읽고 있어요' : s.n !== s.h ? s.n : s.h)}</small>` : esc(k.label || lkName(k.u))}</span></button>${s ? '' : '<i class="dv"></i>'}<span class="lka">${c}</span>${sg}`; e.hidden = false; lkPos(1);
 }
 let lkG = null; const lkGap = (e, h) => { if (lkG && lkG !== e) { lkG.style.marginBottom = ''; lkG.classList.remove('lkg'); } lkG = e; if (e) { e.classList.add('lkg'); e.style.marginBottom = h + 'px'; } };
 // 줄 아래를 벌리고 그 자리에 띠를 둔다. 화면 아래로 넘치면 넘친 만큼만 민다
 function lkPos(room) {
   const e = $('lkb'), k = lkT, le = k && lineEl(k.id); if (!le) { lkX(); return; } const P = pane.getBoundingClientRect(), h = e.offsetHeight || (e.classList.contains('two') ? 112 : 48), w = e.offsetWidth || 280, i = [...ed.children].indexOf(le); let q = null;
-  if (!k.c) try { const l = L()[i], g = j => (l.m[j] && un(l.m[j]).u) || ''; if (g(k.a) === k.u) { const R = document.createRange(); R.setStart(...at(le, k.a)); R.setEnd(...at(le, Math.min(k.z, l.t.length))); const a = R.getClientRects ? R.getClientRects() : []; q = a[0]; } } catch (_) {}
+  if (!k.c) try { const l = L()[i], g = j => (l.m[j] && un(l.m[j]).u) || ''; if (k.auto || g(k.a) === k.u) { const R = document.createRange(); R.setStart(...at(le, k.a)); R.setEnd(...at(le, Math.min(k.z, l.t.length))); const a = R.getClientRects ? R.getClientRects() : []; q = a[0]; } } catch (_) {}
   lkGap(le, h + 18); const f = le.getBoundingClientRect(), [top, low] = barLim(P); q = q || (k.c && le.firstChild && le.firstChild.getBoundingClientRect ? le.firstChild.getBoundingClientRect() : f); let y = f.bottom + 8; if (room) { const lo = blLow(low), d = Math.min(y + h - lo, f.top - top); if (y + h > lo && d > 0) { main.scrollTop += d; y = le.getBoundingClientRect().bottom + 8; } }
   e.style.left = Math.max(8, Math.min((P.width || 400) - w - 8, q.left - P.left)) + 'px'; e.style.top = y - P.top + 'px'; e.style.visibility = y < top - 4 || y > low ? 'hidden' : '';
 }
@@ -5982,16 +6019,56 @@ Object.assign(ACT, {vimT() { S.vim = S.vim ? 0 : 1; drawSheet(); save(); }});
 /* ---------- 열의 너비 ----------
    목록과 글, 글과 목차 사이의 경계를 끌어 너비를 바꾼다. 아주 좁히면 접히고, 두 번 누르면 처음 너비. 기기마다 따로 기억한다(S.cw 는 이 기기에만 저장)
    잡는 자리는 화면의 왼쪽 끝이 아니라 열의 경계라서 '왼쪽 끝 밀기'와 겹치지 않는다 */
-S.cw = S.cw || {}; S.lb = S.lb || {}; const CWM = {l:[204, 460], r:[196, 420]}, cwK = k => k + (lay() === 'three' ? '3' : '2');
-const cwMax = k => Math.min(CWM[k][1], app.clientWidth - 390 - (k === 'l' ? lay() === 'three' && S.rail ? rail.offsetWidth : 0 : S.side ? side.offsetWidth : 0));
-function cwPut() { ['l', 'r'].forEach(k => { const v = S.cw[cwK(k)], p = k === 'l' ? '--w1' : '--w3'; if (lay() !== 'one' && v && (k === 'l' || lay() === 'three')) shell.style.setProperty(p, v + 'px'); else shell.style.removeProperty(p); }); }
+S.cw = S.cw || {}; S.lb = S.lb || {}; const CWM = {l:[204, Infinity], r:[196, 420]}, cwK = k => k + (lay() === 'three' ? '3' : '2');
+// 생략된 글자까지 재되 미리보기와 날짜의 글자 수는 이름에 더하지 않는다.
+let cwRail = 0, cwNames = 0, cwOuter = 0, cwInner = 0, cwFrame = 0;
+function cwMeasure() {
+  cwFrame = 0;
+  if (lay() === 'one' || shell.classList.contains('rzing')) return;
+  const range = document.createRange(), body = $('lbody');
+  if (!body || !side.offsetWidth || !range.getBoundingClientRect) return;
+  cwNames = cwOuter = cwInner = 0;
+  for (const t of side.querySelectorAll('#lbody .row .mid .t, .lrw.on:not(.full) .lri:not(.gone) .mid .t')) {
+    if (!t.offsetWidth && !t.offsetHeight) continue;
+    range.selectNodeContents(t);
+    // 이름 끝 22px는 CSS에서 투명해진다.
+    const width = 22 + Math.ceil(range.getBoundingClientRect().width), row = t.closest('.row');
+    if (row.closest('.lrA')) cwOuter = Math.max(cwOuter, width + 58);
+    else if (row.closest('.lrB')) cwInner = Math.max(cwInner, width + 58 + 9 * (+row.style.getPropertyValue('--d') || 0));
+    else cwNames = Math.max(cwNames, width + body.offsetWidth - t.offsetWidth + 2);
+  }
+  // 접어 둔 폴더 열은 표시 중인 아이콘 폭만 차지한다.
+  cwRail = 0;
+  if (cwOuter) {
+    const u = lrU(), icon = 50, inner = cwInner || 0;
+    const stops = [icon, icon + (inner ? icon : 0), icon + inner, cwOuter + inner];
+    const i = Math.min(2, Math.floor(u));
+    cwRail = Math.ceil(stops[i] + (stops[i+1] - stops[i]) * (u-i));
+  }
+  cwPut();
+}
+function cwQueue() { if (!cwFrame) cwFrame = requestAnimationFrame(cwMeasure); }
+new MutationObserver(cwQueue).observe(side, {childList:true, characterData:true, subtree:true});
+window.addEventListener('resize', cwQueue);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(cwQueue);
+function cwLimit(names, railWidth, space) {
+  return Math.max(204, Math.min(space, (names || 204) + railWidth));
+}
+const cwMax = k => k === 'l' ? cwLimit(cwNames, cwRail, app.clientWidth - 390 - (lay() === 'three' && S.rail ? rail.offsetWidth : 0)) :
+  Math.min(CWM.r[1], app.clientWidth - 390 - (S.side ? side.offsetWidth : 0));
+function cwPut() {
+  const k = lay(), base = k === 'three' ? (window.innerWidth < 1280 ? 252 : 288) : Math.min(292, Math.max(236, app.clientWidth * .32));
+  const v = S.cw[cwK('l')] || base, r = S.cw[cwK('r')];
+  if (k === 'three' && r) shell.style.setProperty('--w3', r + 'px'); else shell.style.removeProperty('--w3');
+  if (k !== 'one') shell.style.setProperty('--w1', Math.min(v, cwMax('l')) + 'px'); else shell.style.removeProperty('--w1');
+}
 { const mkG = k => { const g = document.createElement('div'); g.className = 'cwg ' + k; g.dataset.k = k; g.setAttribute('role', 'separator'); g.setAttribute('aria-orientation', 'vertical'); g.setAttribute('aria-label', k === 'l' ? '목록의 너비' : '목차 열의 너비'); g.innerHTML = '<i></i>'; shell.appendChild(g); return g; }; mkG('l'); mkG('r'); let d = null;
   const endR = () => { shell.classList.remove('rzing'); app.classList.remove('cwing'); window.dispatchEvent(new Event('resize')); deco(); renderOl(); };
   shell.addEventListener('pointerdown', e => { const g = e.target.closest('.cwg'); if (!g || e.button > 0) return; const k = g.dataset.k, el = k === 'l' ? side : rail; d = {k, x:e.clientX, w:el.getBoundingClientRect().width || 260, g}; try { g.setPointerCapture(e.pointerId); } catch (_) {} e.preventDefault(); });
   document.addEventListener('pointermove', e => { if (!d) return; const dx = (e.clientX - d.x) * (d.k === 'l' ? 1 : -1); if (!d.m && Math.abs(dx) < 4) return; if (!d.m) { d.m = 1; shell.classList.add('rzing'); app.classList.add('cwing'); d.max = cwMax(d.k); } const raw = d.w + dx, [mn] = CWM[d.k]; d.f = raw < mn - 70; d.v = Math.round(Math.max(mn, Math.min(Math.max(mn, d.max), raw))); d.g.classList.toggle('fold', d.f); (d.k === 'l' ? side : rail).style.opacity = d.f ? .4 : ''; shell.style.setProperty(d.k === 'l' ? '--w1' : '--w3', d.v + 'px'); if (S.wm) dk(); });
   const up = no => () => { if (!d) return; const q = d; d = null; if (!q.m) return; swEnd = Date.now(); (q.k === 'l' ? side : rail).style.opacity = ''; q.g.classList.remove('fold'); if (q.f || no) { cwPut(); endR(); if (q.f && !no) { if (q.k !== 'l') ACT.olT(); else if (S.side) ACT.sideT(); else app.classList.remove('peekL'); } return; } S.cw[cwK(q.k)] = q.v; save(); endR(); }; document.addEventListener('pointerup', up(0)); document.addEventListener('pointercancel', up(1));
   shell.addEventListener('dblclick', e => { const g = e.target.closest('.cwg'); if (!g) return; delete S.cw[cwK(g.dataset.k)]; cwPut(); save(); endR(); toast('처음 너비로 돌렸어요'); });
-  const f = fit; fit = (...a) => { f(...a); cwPut(); }; cwPut(); }
+  const f = fit; fit = (...a) => { f(...a); cwPut(); cwQueue(); }; cwPut(); }
 /* ---------- 새 노트의 노트북 고르기 · 노트북 작은 목록 ----------
    HB 12/28 13:45 "새 노트 눌렀을 때 소속될 노트북도 고를 수 있게 … 최근 사용순으로 3~5개 … 어떤 버튼 누르면 전체 폴더 구조를 미니목록으로 팝업 … 상위 폴더가 접힌 상태로 먼저 … 각 폴더 색상, 폰트 적용된 상태로 작고 귀엽게"
    · 고르지 않아도 된다: 노트북 안에서 누르면 그 노트북이, 아니면 종류에 맞는 노트북이 먼저 골라져 있다(nbAuto). 고른 것을 한 번 더 누르면 노트북 없이
@@ -6806,7 +6883,7 @@ function tabUp(b) { const s = b.firstElementChild; if (!s || !s.matches('.seg:no
 /* 설정: 하는 일이 같은 것끼리 여덟 갈래로 */
 const sgr = (h, x, c = '') => x ? `<section class="grp ${c}"><h3>${gIc(h)}<span>${h}</span></h3><div class="gcd">${x}</div></section>` : '', gl = t => `<div class="gl">${t}</div>`;
 { const f = SH.set; SH.set = o => { const r = f(o), t = document.createElement('template'); t.innerHTML = r[1]; const op = (...a) => a.map(k => [...t.content.querySelectorAll(`.opt[data-act="${k}"]`)].map(e => e.outerHTML).join('')).join(''), sg = a => { const b = t.content.querySelector(`.seg [data-act="${a}"]`); return b ? b.closest('.seg').outerHTML : ''; }, nt1 = (s, c = '') => `<div class="lbl gnt"${c}>${s}</div>`, used = new Set();
-  const say = t.content.querySelector('#tbsay'); r[1] = sgr('계정', op('acctO')) + sgr('화면', gl('밝기') + sg('theme') + gl('노트 제목 앞 표시') + sg('tmkT') + gl('노트 안에서 새 노트를 열 때') + sg('ntmT') + nt1('단독탭은 지금 노트를 닫고 새 노트만, 멀티탭은 지금 노트도 탭으로 함께 둬요') + op('qoT')) + sgr('글 도구', gl('도구 줄') + sg('tb') + (say ? say.outerHTML.replace('class="lbl"', 'class="lbl gnt"') : '') + op('coreT', 'sw1T')) + sgr('뷰 모드', gl('말하는 빠르기') + sg('cpm') + nt1('목차에 나오는 시간이 이 빠르기로 어림돼요. 뷰 모드로 끝까지 보고 나오면 실제 빠르기에 맞출 수 있어요') + gl('옆으로 넘길 때 겹치는 정도') + sg('vovT') + nt1('앞쪽의 끝이 다음 쪽 맨 위에 이만큼 다시 보여요') + op('vimT')) + sgr('내 글의 모양', op('lex', 'kinds')) + sgr('자료와 휴지통', op('lib', 'files', 'trOpen') + gl('휴지통에 두는 기간') + sg('trSet')) + sgr('이어 둔 앱', op('apSet')) + sgr('도움말', op('guide', 'infos', 'useO')) + sgr('시안에서만', op('pasteX', 'reset'));
+  const say = t.content.querySelector('#tbsay'); r[1] = sgr('계정', op('acctO')) + sgr('화면', gl('밝기') + sg('theme') + gl('노트 제목 앞 표시') + sg('tmkT') + gl('노트 안에서 새 노트를 열 때') + sg('ntmT') + nt1('단독탭은 지금 노트를 닫고 새 노트만, 멀티탭은 지금 노트도 탭으로 함께 둬요') + op('qoT')) + sgr('글 도구', gl('도구 줄') + sg('tb') + (say ? say.outerHTML.replace('class="lbl"', 'class="lbl gnt"') : '') + op('coreT', 'sw1T')) + sgr('뷰 모드', gl('말하는 빠르기') + sg('cpm') + nt1('목차에 나오는 시간이 이 빠르기로 어림돼요. 뷰 모드로 끝까지 보고 나오면 실제 빠르기에 맞출 수 있어요') + gl('옆으로 넘길 때 겹치는 정도') + sg('vovT') + nt1('앞쪽의 끝이 다음 쪽 맨 위에 이만큼 다시 보여요') + op('vimT')) + sgr('내 글의 모양', op('lex', 'kinds')) + sgr('자료와 휴지통', op('lib', 'files', 'trOpen') + gl('휴지통에 두는 기간') + sg('trSet')) + sgr('이어 둔 앱', gl('주소를 열 지도 앱') + seg('mapSelect', [['naver','네이버지도'], ['kakao','카카오맵'], ['google','구글지도']], S.mapApp || 'naver') + op('apSet')) + sgr('도움말', op('guide', 'infos', 'useO')) + sgr('시안에서만', op('pasteX', 'reset'));
   return r; }; }
 /* 단축키 화면: 하는 일은 왼쪽, 키는 오른쪽. 손짓과 줄 앞 글자는 이름 아래에 하는 일 */
 const keyBtn = (o, k) => kCan(k) ? `<button class="kx${o.cap === kId(k) ? ' on' : ''}" data-act="keyCh" data-v="${kId(k)}" aria-label="${esc(k[5])} 단축키 바꾸기"><kbd>${o.cap === kId(k) ? '새 키' : esc(kLab(k))}</kbd></button>` : `<kbd>${k[4]}</kbd>`;
@@ -6868,7 +6945,7 @@ Object.assign(ACT, {
 /* ---------- 갈래가 있는 메뉴 ----------
    맨 위에는 자주 쓰는 넷을 큰 단추로, 그 아래는 갈래마다 제목과 판 하나. 갈래의 색은 설정과 단축키 화면(GIC)과 같다
    groups = [['=', [단추 넷]], ['제목', [항목 …]], …]. 항목의 모양은 menu() 와 같다: [그림, 이름, 하는 일, 단축키, 클래스] */
-Object.assign(GIC, {'글 돕기':['pen', 8], '이 노트':['drop', 1], '이어 쓰는 앱':['lnk', 3], '복사와 도움말':['copy', 9], 자리:['fold', 2], '넣어 두기와 지우기':['box', 9], 번호:['check', 6], '이 줄의 모양':['drop', 1], '이 노트북':['nb', 2], '이 폴더':['fold', 2], '이 영상':['play', 1], 모양:['img2', 2], '복사와 지우기':['copy', 9]});
+Object.assign(GIC, {'내보내기':['memo', 3], '글 돕기':['pen', 8], '이 노트':['drop', 1], '이어 쓰는 앱':['lnk', 3], '복사와 도움말':['copy', 9], 자리:['fold', 2], '넣어 두기와 지우기':['box', 9], 번호:['check', 6], '이 줄의 모양':['drop', 1], '이 노트북':['nb', 2], '이 폴더':['fold', 2], '이 영상':['play', 1], 모양:['img2', 2], '복사와 지우기':['copy', 9]});
 function gMenu(G, r) {
   menu.up = menu.from || null; menu.r = r; const l = [], w = $('menuWrap'), it = (x, c) => { l.push(x); return `<button role="menuitem" data-m="${l.length - 1}" class="${x[4] || ''}${c ? ' ' + c : ''}"${x[6] === undefined ? '' : ` aria-pressed="${!!x[6]}"`}>${x[0][0] === '<' ? x[0] : I(x[0])}<span>${esc(x[1])}</span>${x[3] ? `<kbd>${x[3]}</kbd>` : ''}</button>`; };
   const h = G.map(([t, a]) => { a = a.filter(Boolean); if (!a.length) return ''; if (t === '=') return `<div class="mtl" style="--n:${a.length}">${a.map(x => it(x)).join('')}</div>`; const c = GIC[t] ? C(GIC[t][1]) : 'var(--text3)'; return `<section class="mgr" style="--c:${c}"><h4>${gIc(t)}<span>${t}</span></h4><div>${a.map(x => it(x)).join('')}</div></section>`; }).join('');
@@ -6906,10 +6983,160 @@ function nMenuG() {
     ['이 노트', [['books', '이동', () => ACT.nbPick(document.querySelector('.nbp'))], !D && !S.view && ['tpl', '템플릿으로 저장', () => ACT.tpl()], !D && ['memo', `종류: ${kindOf(n).n}`, () => ACT.kindSet()], ['gear', `서식: ${setOf(n).n}`, () => sheet({k:'sets'})], !S.view && ['hist', '버전 기록', () => histOpen(), '⌥H'],vsOn() && ['dup', '판 만들기', () => ACT.mkVer(), '⌥D'], n.vs.length > 1 && S.v > 0 && ['diff', S.diff ? '다른 곳 그만 보기' : '원본과 다른 곳', () => ACT.diff()], n.vs.length > 1 && S.v > 0 && ['trash', '이 판 지우기', () => ACT.delVer(), '', 'dng']]],
     ['보기', [H.length > 0 && ['list', olOpen() ? '목차 접어 두기' : '목차 보기', () => ACT.olT(), '⌥O'], H.length > 1 && ['cards', S.cards ? '한 장으로 보기' : '챕터 카드', () => ACT.cardsT(), '⌥K'], H.length > 1 && ['foldc', foldedAll() ? '모두 펼치기' : '모두 접기', () => ACT.foldAll(), '⇧⌥-'], ['lect', viewGapLabel(), () => { openView(); gpOpen(true); }], ['lnh', `편집 모드 줄 간격 ${lhN()}`, () => lhOpen(menu.from ? menu.from.r : menu.r)], ['wins', '창 배열', () => ACT.wins(), '⌥W']]],
     ...(['mon', 'drv', 'apn', 'gn'].some(p2) ? [['이어 쓰는 앱', [p2('mon') && [lgo('mon', 'inbox'), 'monday 열기', () => mOpen({}), '⇧⌥M'], p2('mon') && [lgo('mon', 'up'), 'monday로 보내기', () => mSendN(true)], p2('drv') && [lgo('drv', 'cloud'), 'Google 드라이브', () => sideOpen('drv'), '⇧⌥D'], p2('apn') && ['memo', '애플 메모로 보내기', () => ACT.apTo()], p2('gn') && ['up', '구글 노트북으로', () => gnOpen([S.id]), '⇧⌥G']].filter(Boolean)]] : []),
+    ['내보내기', [['memo', '마크다운 (.md)', () => noteDownload('md')], ['memo', 'Docs (.docx)', () => noteDownload('docx')]]],
     ['복사와 도움말', [['lnk', '링크 복사', () => ACT.lkCopy()], ['hand', '손짓과 단축키', () => sheet({k:'guide'}), '⌥/']]]
   ];
 }
 ACT.noteMenu = e => gMenu(nMenuG(), e.getBoundingClientRect());
+
+// 내보내기 전용 사본. 접힌 줄도 포함하고, 앱의 내부 식별자와 편집 이력은 싣지 않는다.
+function exportRows(title, ls) {
+  const parts = l => runs(l.t || '', l.m || '').map(([text, ch]) => {
+    const y = un(ch), url = /^(https?:\/\/|mailto:|tel:|note:)/i.test(y.u || '') ? noteHref(y.u) : '';
+    const color = y.c && RGB[y.c] ? RGB[y.c].map(v => v.toString(16).padStart(2,'0')).join('') : '';
+    return {text:text === LGC && url ? url : text, bold:y.b, italic:y.i, color, url};
+  });
+  const out = [{h:1, parts:[{text:title}]}];
+  function add(lines) {
+    lines.forEach((l,i) => {
+      const row = {lv:l.lv || 0, h:l.h === 't' ? 1 : l.h ? Math.min(6, +l.h + 1) : 0, parts:[]};
+      if (l.x === 'tb') row.table = l.g.r.map(r => r.map(parts));
+      else if (l.x === 'img') { row.image = l; row.caption = l.g.cap || '그림'; }
+      else if (l.x === 'hr') row.parts = [{text:'────────'}];
+      else if (l.x === 'ai') {
+        const g = l.g;
+        if (g.k === 'lk') row.parts = [{text:g.tx || g.u, url:/^(https?:\/\/|mailto:|tel:|note:)/i.test(g.u) ? noteHref(g.u) : ''}];
+        else { out.push({parts:[{text:g.q || '',bold:true}]}); add(g.ls || []); return; }
+      } else {
+        row.prefix = l.b ? glyph(l,i,lines) + ' ' : '';
+        row.dot = l.b === 1 || l.b === 2;
+        row.parts = parts(l);
+      }
+      out.push(row);
+    });
+  }
+  add(ls);
+  return out;
+}
+function exportMarkdown(rows) {
+  const safe = x => x.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/[\\*_`[\]~|>]/g,'\\$&');
+  const inline = parts => parts.map(p => {
+    let x = safe(p.text);
+    if (p.bold) x = '**' + x + '**';
+    if (p.italic) x = '*' + x + '*';
+    if (p.color) x = '<span style="color:#' + p.color + '">' + x + '</span>';
+    return p.url ? '[' + x + '](<' + p.url.replace(/>/g,'%3E') + '>)' : x;
+  }).join('');
+  return rows.map(r => {
+    if (r.table) {
+      const lines = r.table.map(cells => '| ' + cells.map(c => inline(c).replace(/\n/g,'<br>')).join(' | ') + ' |');
+      lines.splice(1,0,'|' + r.table[0].map(() => ' --- |').join(''));
+      return '\n' + lines.join('\n') + '\n';
+    }
+    if (r.image) return r.src ? '![' + safe(r.caption) + '](' + r.src + ')' : safe('[' + r.caption + ']');
+    const mark = r.dot ? '- ' : r.prefix || '', pad = (mark ? '  ' : '&nbsp;&nbsp;&nbsp;&nbsp;').repeat(r.lv || 0);
+    return (r.h ? '#'.repeat(r.h) + ' ' : '') + pad + mark + inline(r.parts) + (r.h ? '\n' : '  ');
+  }).join('\n') + '\n';
+}
+
+// DOCX 패키지의 ZIP 저장 방식. 사진은 이미 압축되어 있다.
+function exportZip(files) {
+  const enc = new TextEncoder(), chunks = [], directory = [];
+  let offset = 0, size = 0;
+  const crcTable = Array.from({length:256}, (_,v) => {
+    for (let j=0;j<8;j++) v = (v >>> 1) ^ ((v & 1) ? 0xedb88320 : 0);
+    return v;
+  });
+  const short = v => [v & 255, (v >>> 8) & 255], long = v => [...short(v), ...short(v >>> 16)];
+  for (const [path, data] of Object.entries(files)) {
+    const name = enc.encode(path), bytes = typeof data === 'string' ? enc.encode(data) : data;
+    let crc = -1;
+    for (const b of bytes) crc = crcTable[(crc ^ b) & 255] ^ (crc >>> 8);
+    const header = [...short(20),0,0,0,0,0,0,33,0,...long(~crc),...long(bytes.length),...long(bytes.length),...short(name.length),0,0];
+    const local = new Uint8Array([...long(0x04034b50),...header,...name]);
+    const central = new Uint8Array([...long(0x02014b50),20,0,...header,...Array(10).fill(0),...long(offset),...name]);
+    chunks.push(local,bytes); directory.push(central);
+    offset += local.length + bytes.length; size += central.length;
+  }
+  const count = short(directory.length);
+  const end = new Uint8Array([...long(0x06054b50),0,0,0,0,...count,...count,...long(size),...long(offset),0,0]);
+  return new Blob([...chunks,...directory,end], {type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+function exportDocs(rows) {
+  const files = {}, rels = [], ns = 'http://schemas.openxmlformats.org/', office = ns + 'officeDocument/2006/relationships';
+  const xml = x => esc(String(x).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\ufffe\uffff]/g,''));
+  function rel(kind,target,ext) {
+    const id = 'rId' + (rels.length + 1);
+    rels.push('<Relationship Id="'+id+'" Type="'+office+'/'+kind+'" Target="'+xml(target)+'"'+(ext ? ' TargetMode="External"' : '')+'/>');
+    return id;
+  }
+  function run(p,h) {
+    const props = (p.bold || h ? '<w:b/>' : '') + (p.italic ? '<w:i/>' : '') +
+      (p.color || p.url ? '<w:color w:val="'+(p.color || '1668BC')+'"/>' : '') +
+      (h ? '<w:sz w:val="'+(44-3*h)+'"/>' : '') + (p.url ? '<w:u w:val="single"/>' : '');
+    const body = '<w:r><w:rPr>'+props+'</w:rPr><w:t xml:space="preserve">'+xml(p.text).replace(/\n/g,'</w:t><w:br/><w:t xml:space="preserve">')+'</w:t></w:r>';
+    return p.url ? '<w:hyperlink r:id="'+rel('hyperlink',p.url,true)+'">'+body+'</w:hyperlink>' : body;
+  }
+  function picture(row) {
+    if (!row.src) return run({text:'['+row.caption+']'});
+    const n = rels.length+1, path = 'media/image'+n+'.png', id = rel('image',path);
+    files['word/'+path] = Uint8Array.from(atob(row.src.split(',')[1]), ch => ch.charCodeAt(0));
+    const scale = Math.min(9525, 5400000/row.w, 8000000/row.height);
+    const dims = 'cx="'+Math.round(row.w*scale)+'" cy="'+Math.round(row.height*scale)+'"';
+    return `<w:r><w:drawing><wp:inline><wp:extent ${dims}/><wp:docPr id="${n}" name="Image ${n}" descr="${xml(row.caption)}"/>
+      <a:graphic><a:graphicData uri="${ns}drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${n}" name="Image ${n}"/><pic:cNvPicPr/></pic:nvPicPr>
+      <pic:blipFill><a:blip r:embed="${id}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill>
+      <pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext ${dims}/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr>
+      </pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+  }
+  const body = rows.map(r => {
+    if (r.table) {
+      const borders = ['top','left','bottom','right','insideH','insideV'].map(k => '<w:'+k+' w:val="single" w:sz="4" w:color="AAAAAA"/>').join('');
+      return '<w:tbl><w:tblPr><w:tblBorders>'+borders+'</w:tblBorders></w:tblPr><w:tblGrid>'+r.table[0].map(() => '<w:gridCol/>').join('')+'</w:tblGrid>'+
+        r.table.map(cells => '<w:tr>'+cells.map(c => '<w:tc><w:p>'+c.map(p => run(p)).join('')+'</w:p></w:tc>').join('')+'</w:tr>').join('')+'</w:tbl>';
+    }
+    const prop = '<w:ind w:left="'+((r.lv || 0)*360)+'"/>'+(r.h ? '<w:outlineLvl w:val="'+(r.h-1)+'"/>' : '');
+    return '<w:p><w:pPr>'+prop+'</w:pPr>'+(r.image ? picture(r) : (r.prefix ? run({text:r.prefix}) : '') + r.parts.map(p => run(p,r.h)).join(''))+'</w:p>';
+  }).join('');
+  const relationships = s => '<Relationships xmlns="'+ns+'package/2006/relationships">'+s+'</Relationships>';
+  files['_rels/.rels'] = relationships('<Relationship Id="rId1" Type="'+office+'/officeDocument" Target="word/document.xml"/>');
+  files['word/_rels/document.xml.rels'] = relationships(rels.join(''));
+  files['[Content_Types].xml'] = `<Types xmlns="${ns}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>`;
+  files['word/document.xml'] = `<w:document xmlns:w="${ns}wordprocessingml/2006/main" xmlns:r="${office}" xmlns:wp="${ns}drawingml/2006/wordprocessingDrawing" xmlns:a="${ns}drawingml/2006/main" xmlns:pic="${ns}drawingml/2006/picture"><w:body>${body}<w:sectPr/></w:body></w:document>`;
+  return exportZip(files);
+}
+async function noteDownload(ext) {
+  try {
+    const title = nameOf(nt()) || '노트', rows = exportRows(title,L()), uid = AC.uid;
+    let missing = 0;
+    for (const row of rows) if (row.image) {
+      try {
+        if (uid !== AC.uid) return;
+        let canvas = imCv(row.image);
+        if (!canvas) {
+          const p = row.image.g.p, pic = PIC[p] || await picGet(p);
+          if (pic.st) canvas = dwCv(pic.st,2);
+          else {
+            const img = new Image(), url = pic.u || URL.createObjectURL(pic.b);
+            try { img.src = url; await img.decode(); canvas = imCv(row.image, img, pic); }
+            finally { if (!pic.u) URL.revokeObjectURL(url); }
+          }
+        }
+        row.w = canvas.width; row.height = canvas.height;
+        row.src = canvas.toDataURL('image/png');
+        if (!row.src.startsWith('data:image/png')) throw Error();
+      } catch (_) { row.src = ''; missing++; }
+    }
+    if (uid !== AC.uid) return;
+    const blob = ext === 'md' ? new Blob([exportMarkdown(rows)],{type:'text/markdown;charset=utf-8'}) : exportDocs(rows);
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = title.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,75)+'.'+ext;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href),60000);
+    if (missing) toast('그림 '+missing+'개를 불러오지 못해 설명만 넣었어요');
+  } catch (_) { toast('파일을 만들지 못했어요'); }
+}
 /* ---------- 글꼴 고르기와 차례 ----------
    고르는 곳: 도구 틀의 글꼴 단추(고른 글 · 줄 전체 · 노트 전체) · 서식 세트의 본문과 제목마다. 목록은 어디서나 고딕, 명조, 손글씨 세 묶음이고 줄마다 제 글씨로 보인다
    차례: 묶음 안에서만. 마우스는 끌면 바로, 손가락은 꾹 누른 뒤(설정에서는 손잡이를 잡으면 바로). 어디서 바꾸든 같은 S.ffo */
@@ -8041,7 +8268,9 @@ const LR = {x:0, g:0, v:0, bp:1, on:0, full:1, ty:0, pk:'', h:{}}, EZS = 'cubic-
 const PKW = 48, lrP = () => lay() === 'one';
 const lrOk = () => S.tab === 'nb' && !S.q && !fOn() && !S.qf && S.nbs.some(b => !b.arc), lrE = c => side.querySelector('.' + c), lrU = () => lrC(S.lr.u === undefined ? .5 : S.lr.u, 0, 3), lrW = () => { const e = lrE('lrw'); return e && e.clientWidth || 288; };
 // 자리 재기: 좁은 열에서도 목록이 조금은 남게 이름 자리를 줄인다
-function lrGe(bp = LR.bp) { const full = lrW(), W = full - (lrP() ? PKW : 0), I = full < 280 ? 44 : full < 340 ? 46 : 50, a = Math.min(236, W - I - (lrP() ? 16 : 40)), B = Math.round(a * .6), A = a - B; return {W, I, A, B, s:[I, I + I * bp, I + B * bp, I + B * bp + A, W]}; }
+function lrGe(bp = LR.bp) { const full = lrW(), W = full - (lrP() ? PKW : 0), I = full < 280 ? 44 : full < 340 ? 46 : 50, room = W - I - (lrP() ? 16 : 40);
+  const measured = !lrP() && cwOuter, a = Math.min(measured ? cwOuter - I + Math.max(I, cwInner) : 236, room),
+    B = measured ? Math.max(I, Math.round(a * Math.max(I, cwInner) / (cwOuter - I + Math.max(I, cwInner)))) : Math.round(a * .6), A = a - B; return {W, I, A, B, s:[I, I + I * bp, I + B * bp, I + B * bp + A, W]}; }
 const lrX = (u, G) => { const s = G.s, i = Math.min(3, Math.floor(u)); return s[i] + (s[i + 1] - s[i]) * (u - i); };
 const lrInv = (x, G) => { const s = G.s, o = lrU(); if (x <= s[0] + .5 && s[2] - s[0] < 1) return Math.min(o, 2); for (let i = 0; i < 3; i++) if (x <= s[i + 1] && s[i + 1] > s[i]) return i + lrC((x - s[i]) / (s[i + 1] - s[i])); return 3; };
 /* 무엇이 보이는가 */
@@ -8062,7 +8291,7 @@ function lrPill(c, id, now) {
 /* 자리 → 모습 */
 function lrLay() {
   const w = lrE('lrw'); if (!w) return; const G = lrGe(), s = G.s, x = LR.x, r = lrE('lrr'), at = lrC((x - s[2]) / Math.max(1, s[3] - s[2])), nm = LR.bp < .5 ? 0 : lrC((x - s[1]) / Math.max(1, s[2] - s[1])), t = LR.full ? 1 : lrC((x - s[3]) / Math.max(1, s[4] - s[3])), aw = G.I + G.A * at, q = s.findIndex(v => Math.abs(v - x) < 1.2);
-  if (r) { const z = r.style; [w, r, lrE('lrA'), lrE('lrB'), lrE('lrs')].forEach(e => { if (e.scrollLeft) e.scrollLeft = 0; }); z.setProperty('--nm', nm.toFixed(3)); z.setProperty('--at', at.toFixed(3)); z.setProperty('--ip', (G.I - 32) / 2 + 'px'); const A = r.querySelector('.lrA'), B = r.querySelector('.lrB'); A.style.width = aw + 'px'; A.style.setProperty('--lw', G.I + G.A + 'px'); B.style.left = aw - 9 * (1 - lrC((x - aw) / G.I)) + 'px'; B.style.width = G.B + 'px'; r.classList.toggle('cut', x < aw + G.B - 2); B.classList.toggle('nt', G.B - G.I < 56); r.querySelector('.lrb').style.opacity = 1 - lrSm(t); }
+  if (r) { const z = r.style; [w, r, lrE('lrA'), lrE('lrB'), lrE('lrs')].forEach(e => { if (e.scrollLeft) e.scrollLeft = 0; }); z.setProperty('--nm', nm.toFixed(3)); z.setProperty('--at', at.toFixed(3)); z.setProperty('--ip', (G.I - 32) / 2 + 'px'); const A = r.querySelector('.lrA'), B = r.querySelector('.lrB'); A.style.width = aw + 'px'; A.style.setProperty('--lw', G.I + G.A + 'px'); B.style.left = aw - 9 * (1 - lrC((x - aw) / G.I)) + 'px'; B.style.width = G.B + 'px'; r.classList.toggle('cut', x < aw + G.B - 2); B.classList.toggle('nt', G.B - G.I < (lrP() ? 56 : 24)); r.querySelector('.lrb').style.opacity = 1 - lrSm(t); }
   if (t > 0 && !LR.fl && !LR.full && LR.on > 0) lrFly(); else if (t <= 0 && LR.fl) lrLand();
   lrE('lrs').style.left = (LR.full ? 0 : Math.max(0, x)) + 'px'; const g = lrE('lrg'); g.style.transform = `translateX(${LR.full ? G.W - (lrP() ? 0 : 30) : x}px)`; g.classList.toggle('sn', q >= 0 && !LR.full); g.setAttribute('aria-valuenow', Math.round(LR.full ? 100 : x / G.W * 100)); if (LR.fl) lrFlyAt(t);
 }
@@ -8088,7 +8317,7 @@ function lrPeek() {
   if (!k) { k = document.createElement('div'); k.className = 'lrk'; k.inert = true; k.setAttribute('aria-hidden', 'true'); g.append(k); }
   S.nb = id; const h = `<div class="nbw">${nbHead()}</div><div class="sbody">${listHtml()}</div>`; S.nb = null; k.innerHTML = h.replace(/ (id|data-act|data-id|data-nb)="[^"]*"/g, '');
 }
-function lrRest() { const G = lrGe(); if (LR.on < 0) { lrOff(); return; } if (!LR.full && LR.g >= G.W - .5) lrFull(); }
+function lrRest() { if (!lrP()) cwQueue(); const G = lrGe(); if (LR.on < 0) { lrOff(); return; } if (!LR.full && LR.g >= G.W - .5) lrFull(); }
 function lrGo(x, v) { LR.g = x; LR.ride = 0; if (v !== undefined) LR.v = v; if (calm()) { LR.x = x; LR.v = 0; LR.bp = LR.bg === undefined ? 1 : LR.bg; lrLay(); if (!LR.dr) lrRest(); return; } lrRun(); }
 // 목록 전체로: 다 간 다음에 진짜 목록으로 바꾼다
 function lrFull() { const y = LR.fl ? LR.ty : nbY; LR.full = 1; S.nb = null; LR.pk = ''; drawList(); lrLand(); nbY = LR.ty = y; $('lbody').scrollTop = y; save(); if (LN) lnDraw(false); }
@@ -8355,7 +8584,7 @@ function acEm(now) {
 }
 
 /* ----- 화면 ↔ 저장 모습 ----- */
-const PREF = 'nbs sets kss kinds kn bent core auto cpm lays km tags fsv pl vn vx ffo ffp hl zp tdays aio aik aiq sort nbu ntm vov lkp fcap mnp tmk gdm gnd gnq us usn usx sdt vlg nnf lg hg mtn mtz io ik tpl sg'.split(' '), DEVK = 'nb id v tab theme fold ol tb look wm side rail rf cards aiw aiu yo fre tgf qo sw1 vim cw lb off hide fl fsc qf tgs fso ypos side0 ot tk dw lr vcv rlk tbl nbl'.split(' ');
+const PREF = 'nbs sets kss kinds kn bent core auto cpm lays km tags fsv pl vn vx ffo ffp hl zp tdays aio aik aiq sort nbu ntm vov lkp fcap mnp tmk gdm gnd gnq us usn usx sdt vlg nnf lg hg mtn mtz io ik tpl sg'.split(' '), DEVK = 'nb id v tab theme fold ol tb look wm side rail rf cards aiw aiu yo fre tgf qo sw1 vim cw lb off hide fl fsc qf tgs fso ypos side0 ot tk dw lr vcv rlk tbl nbl mapApp'.split(' ');
 const jc = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x)), oneId = vs => { const h = new Set(); vs.forEach((v, k) => { if (!v.i || h.has(v.i)) v.i = k || h.has('v0') ? NC.newId('v') : 'v0'; h.add(v.i); }); };
 const packNt = n => { oneId(n.vs); const {gh, tr, ...o} = n; return {...o, vs:n.vs.map(v => ({...v, ls:packLs(v.ls)}))}; }, openNt = d => { const {tr, ...o} = d; return {...o, vs:(o.vs && o.vs.length ? o.vs : [{i:'v0', n:'원본', ls:[ln('')]}]).map(v => ({...v, ls:v.ls && v.ls.length ? unpackLs(v.ls) : [ln('')]}))}; };
 const prefDoc = () => { const d = {}; PREF.forEach(k => { if (S[k] !== undefined && (k !== 'sg' || S.sg)) d[k] = jc(S[k]); }); d.lex = jc(LEX); return {id:'x_prefs', d}; }, chatDoc = c => ({id:'a_' + c.id, d:{...c, m:c.m.map(m => ({...m, ls:packLs(m.ls)}))}});
@@ -9234,7 +9463,7 @@ const grNear = (x, y) => grLs().map(q => ({q, d:Math.abs((q.v ? x : y) - q.x), i
 const GRF = [.25, 1 / 3, .5, 2 / 3, .75];
 function grTo(k, d) {
   if (k === 'lane' || k === 'l' && grLane() && LR.full) return k === 'l' && d > 0 || lrNext(d) === undefined ? null : {say:d < 0 ? '폴더 쪽을 좁게' : '폴더 쪽을 넓게', lane:1, go() { lrStep(d); }};
-  if (k === 'l' || k === 'r') { if (app.classList.contains('peekL')) return null; const w = (k === 'l' ? side : rail).offsetWidth, s = d * (k === 'l' ? 1 : -1), m = Math.max(CWM[k][0], cwMax(k)), L0 = [...new Set(GPW[k].map(v => Math.min(v, m)))], to = s > 0 ? L0.find(v => v > w + 4) : L0.reverse().find(v => v < w - 4); return to ? {say:s > 0 ? '넓게' : '좁게', go() { S.cw[cwK(k)] = to; cwPut(); save(); setTimeout(() => { window.dispatchEvent(new Event('resize')); deco(); renderOl(); }, calm() ? 0 : 420); }} : null; }
+  if (k === 'l' || k === 'r') { if (app.classList.contains('peekL')) return null; const w = (k === 'l' ? side : rail).offsetWidth, s = d * (k === 'l' ? 1 : -1), m = Math.max(CWM[k][0], cwMax(k)), L0 = [...new Set(GPW[k].concat(m).map(v => Math.min(v, m)))], to = s > 0 ? L0.find(v => v > w + 4) : L0.reverse().find(v => v < w - 4); return to ? {say:s > 0 ? '넓게' : '좁게', go() { S.cw[cwK(k)] = to; cwPut(); save(); setTimeout(() => { window.dispatchEvent(new Event('resize')); deco(); renderOl(); }, calm() ? 0 : 420); }} : null; }
   const q = (dk.dv || [])[+k.slice(1)]; if (!q || !S.wm) return null; const b = dvB(q), now = b.base + b.a, ok = v => v >= b.base + b.lo - .001 && v <= b.base + b.hi + .001, to = (d > 0 ? GRF : [...GRF].reverse()).find(v => d * (v - now) > .012 && ok(v)); return to ? {say:`${to === .5 ? '가운데' : to < .5 ? to < .3 ? '4분의 1' : '3분의 1' : to > .7 ? '4분의 3' : '3분의 2'} 자리로`, go() { grRun(+k.slice(1), to); }} : null;
 }
 // 창 사이: 끌 때와 같은 길로 조금씩

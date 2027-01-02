@@ -675,7 +675,7 @@ function press(x, y, T, touch) {
 }
 // 단계 알약: 그 줄보다 한참(약 120px) 위, 화면 가운데에 크게 붙박인다. 손가락을 따라 옆으로 움직이지 않는다(HB 27-0102)
 // 단계 알약은 손을 뗀 뒤에도 잠깐 또렷이 남았다가 스르륵 사라진다(HB 27-0102). 색은 단계마다 글자색 팔레트에서, 글자는 바탕에 맞춰 흰색이나 검정
-let swOld = null; function swFade(b) { if (b.hidden) { b.remove(); return; } if (swOld && swOld !== b) swOld.remove(); swOld = b; b.classList.add('swo'); setTimeout(() => { b.remove(); if (swOld === b) swOld = null; }, calm() ? 700 : 1500); }
+let swOld = null; function swFade(b) { if (b.hidden) { b.remove(); return; } if (swOld && swOld !== b) swOld.remove(); swOld = b; b.classList.add('swo'); setTimeout(() => { b.remove(); if (swOld === b) swOld = null; }, 800); }
 const SWC = ['', 7, 6, 5, 1, 4, 3, 8, 2];   // 1 초록 · 2 노랑(황토) · 3 주황 · 4 빨강 · 5 분홍(자주) · 6 보라 · 7 파랑 · 8 하늘(청록)
 function swTint(b, k) { b.style.background = `var(--n${SWC[Math.max(1, Math.min(8, k))]})`; const m = getComputedStyle(b).backgroundColor.match(/[\d.]+/g); if (!m || m.length < 3) return; const [R, G, B] = m.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); b.style.color = .2126 * R + .7152 * G + .0722 * B < .3 ? '#fff' : '#16171a'; }
 // 꺾쇠는 줄 왼쪽에서 가는 쪽으로 흐른다(27-0102-1 에서 빠졌던 것을 되살림). 줄 자체는 들지도 옮기지도 않는다: 꺾쇠와 줄이 함께 움직이면 블럭 가장자리가 깨져 보였다
