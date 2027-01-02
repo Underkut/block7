@@ -14,10 +14,85 @@ function quick(still) {
 }
 // 아무것도 안 쓴 빠른 메모는 남기지 않는다
 const jClean = keep => { const on = openIds(), k = S.notes.length; S.notes = S.notes.filter(n => { const y = n.id === keep || on.includes(n.id) || !jEmpty(n) && (!isGhost(n) || S.notes.length < 2); if (!y) GONE.push('n_' + n.id); return y; }); return k !== S.notes.length; };
-// 날짜로 시작하는 제목에서 자주 쓰는 이름: 누르면 이름과 노트북이 한 번에
-// 노트북 제안: 같은 이름을 쓰던 노트의 노트북이 먼저, 그다음은 요즘 노트를 넣은 노트북
-const jBooks = n => { const x = jT(n.title), o = [], add = id => { const b = id && S.nbs.find(b => b.id === id); if (b && !b.f && !isArc(b) && !o.includes(b)) o.push(b); }; if (x && x.n) S.notes.forEach(m => { if (m.id === n.id) return; const y = jT(m.title); if (y && y.n === x.n) add(m.nb); }); [...S.notes].sort((a, b) => a.up < b.up ? 1 : -1).forEach(m => m.id !== n.id && add(m.nb)); return o.slice(0, 4); };
-const jNames = () => { const o = []; [...S.notes].sort((a, b) => a.up < b.up ? 1 : -1).forEach(n => { const x = jT(n.title); if (x && x.n && !o.some(y => y.n === x.n)) o.push({n:x.n, nb:n.nb, kd:n.kd}); }); return o.slice(0, 5); };
+// 빠른 메모 제안은 기기 안에서만 계산한다. 비공개 메모와 AI 블록은 제목에도 분류에도 쓰지 않는다.
+const jBody = ls => ls.filter(l => l.x !== 'memo' && l.x !== 'ai' && l.t).map(l => l.t.trim()).filter(Boolean).join('\n');
+const jKinds = [
+  ['연락처', /연락처|전화번호|주소록|이메일|명함|(?:0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4})(?!\d)|\S+@\S+\.\S+/],
+  ['회의', /회의|미팅|안건|의결|결정사항|결정 사항/],
+  ['설교', /설교|강해|말씀 묵상|성경공부|[가-힣]{1,8}\s*\d+장\s*\d+절/],
+  ['일정', /일정|약속|예약|\d+월\s*\d+일|(?:오전|오후)\s*\d+시/]
+];
+const jStop = new Set('오늘 내일 이번 다음 지난 관련 내용 정리 준비 확인 예정 진행 필요 메모 기록 노트 제목 본문 주제 날짜 시간 장소 참석 참석자 담당 담당자 이름 안건 결정 사항 오전 오후 그리고 다시 우리 함께 대한 위해 하는 합니다 입니다 할일'.split(' '));
+function jTerms(t) {
+  const words = new Set(jKinds.filter(([, re]) => re.test(t)).map(([k]) => k));
+  if (/\d\s*[:장]\s*\d/.test(t) && refsIn(t).length) words.add('설교');
+  for (const raw of t.toLowerCase().match(/[a-z가-힣]{2,}/g) || []) {
+    const w = raw.replace(/^([가-힣]{2,}?)(?:에서|으로|에게|에는|은|는|이|가|을|를|의|에|와|과)$/, '$1');
+    if (!jStop.has(w) && !jKinds.some(([k, re]) => k !== w && re.test(w) && w.length <= 4)) words.add(w);
+  }
+  return words;
+}
+function jNames(t) {
+  const out = [], add = s => {
+    if (s && s.length <= 32 && !/[\d][-. ]?\d{3}[-. ]?\d{4}|@|https?:/i.test(s) && !out.some(x => x.n === s)) out.push({n:s});
+  };
+  const lines = t.split('\n').map(s => s.replace(/^[#•*\-\s]+/, '')).filter(Boolean);
+  if (!lines.length) return out;
+  const field = re => { for (const s of lines) { const m = s.match(re); if (m) return m[1]; } };
+  const topic = field(/^(?:설교 제목|제목|주제|안건)\s*[:：]\s*(.+)/);
+  const verse = refsIn(t)[0], ref = verse && refName(verse);
+  const meeting = jKinds[1][1].test(t), sermon = ref || jKinds[2][1].test(t);
+  if (topic) add(topic + (meeting && !/회의|미팅/.test(topic) ? ' 회의' : ''));
+  if (ref) add(ref + (topic ? ' · ' + topic : /설교|강해/.test(t) ? ' 설교' : ''));
+  if (jKinds[0][1].test(t)) {
+    const who = field(/^(?:이름|담당자|성명)\s*[:：]\s*([가-힣]{2,4})(?=\s|$)/) || field(/^([가-힣]{2,4}(?:\s*(?:팀장|과장|선생님|집사님|목사님))?)(?=\s*(?:$|0\d|연락처|전화|\S+@))/);
+    if (who && !jStop.has(who) && !jKinds.some(([, re]) => re.test(who))) add(who + ' 연락처');
+    else if (!meeting && !sermon) add('연락처');
+  }
+  const heading = lines.find(s => /회의|미팅|설교|강해/.test(s) && !/[:：]/.test(s));
+  if (heading && jTerms(heading).size >= 2) add(heading);
+  const when = field(/((?:\d+월\s*\d+일|[월화수목금토일]요일)\s*(?:(?:오전|오후)\s*\d+시(?:\s*\d+분)?)?)/)?.trim();
+  const event = lines.find(s => /예약|약속|상담|방문|모임|면담/.test(s));
+  if (when && event) add(event.includes(when) ? event : when + ' ' + event);
+  if (!out.length) {
+    const first = lines[0], terms = jTerms(first);
+    if (terms.size >= 2 && !/[.:：!?]|[다요]$/.test(first)) add(first);
+    const counts = new Map();
+    for (const line of lines) for (const w of jTerms(line)) counts.set(w, (counts.get(w) || 0) + 1);
+    const repeated = [...counts].filter(([, count]) => count >= 2).sort((a, b) => b[1] - a[1]);
+    if (repeated.length >= 2) add(repeated.slice(0, 3).map(([w]) => w).join(' '));
+  }
+  return out.slice(0, 3);
+}
+// 같은 노트가 많다고 유리해지지 않도록 노트북마다 가장 가까운 글 하나만 반영한다.
+const jTermCache = new WeakMap();
+function jBooks(n, t) {
+  const title = jT(n.title)?.n || '', query = jTerms(title + '\n' + t);
+  if (!query.size) return [];
+  const books = new Map(S.nbs.filter(b => !b.f && !isArc(b)).map(b => [b.id, {b, name:0, body:0}]));
+  const hits = words => {
+    let count = 0;
+    for (const w of query) if (words.has(w)) count++;
+    return count;
+  };
+  for (const row of books.values()) row.name = hits(jTerms(row.b.n));
+  for (const m of S.notes) {
+    const row = books.get(m.nb);
+    if (!row || m.id === n.id) continue;
+    const ls = m.vs?.[0]?.ls;
+    let words = ls && jTermCache.get(ls);
+    if (!words) {
+      words = jTerms(ls ? jBody(ls.slice(0, 80)).slice(0, 4000) : '');
+      if (ls) jTermCache.set(ls, words);
+    }
+    const label = jT(m.title)?.n || m.title || '';
+    const overlap = hits(words), same = title && title === label;
+    const titleOnly = [...jTerms(label)].some(w => query.has(w) && !words.has(w));
+    row.body = Math.max(row.body, same ? 5 : Math.min(4, overlap) + (titleOnly ? 1 : 0));
+  }
+  return [...books.values()].map(r => ({b:r.b, score:3 * r.name + r.body}))
+    .filter(r => r.score >= 2).sort((a, b) => b.score - a.score).slice(0, 3).map(r => r.b);
+}
 /* ---------- 번호 묶음 ---------- */
 const jSt = (x, all) => { if (x.l.q) return x.l.q; const c = all.filter(y => !y.top && y.i > x.i && y.i < x.e); return c.length && c.every(y => y.l.q === '1') ? '1' : ''; };
 function jSum(ls = L()) { const it = items(ls), t = it.filter(x => x.top).map(x => ({...x, st:jSt(x, it)})), g = f => t.filter(f); return {it, t, left:g(x => !/[1ml]/.test(x.st)), fresh:g(x => !x.st), sent:g(x => x.st === 's'), done:g(x => x.st === '1'), later:g(x => x.st === 'l'), moved:g(x => x.st === 'm')}; }
@@ -95,8 +170,9 @@ function jFrom(id) {
 const jWhen = at => mAt(at);
 function renderJb() {
   const e = $('jb'), n = nt(); if (!e) return; if (n.k === 'dic') { e.innerHTML = ''; return; } const s = jSum(), h = []; let top = '';
-  if (jAuto(n)) { const N = jNames(); if (N.length) top += `<div class="jq"><small>노트 제목 제안</small>${N.map((x, i) => `<button data-act="jNm" data-v="${i}">${esc(x.n)}</button>`).join('')}</div>`; }
-  if (n.qk && !nbOf(n) && !n.nbx) { const B = jBooks(n); if (B.length) top += `<div class="jq"><small>노트북 제안</small>${B.map(b => `<button data-act="jNb" data-v="${b.id}">${nbG(b)}${esc(b.n)}</button>`).join('')}<button class="jqx" data-act="jNbX" aria-label="노트북 제안 닫기">${I('x', 's')}</button></div>`; }
+  const body = n.qk && (jAuto(n) || !nbOf(n) && !n.nbx) ? jBody(L()) : '';
+  if (jAuto(n)) { const N = jNames(body); if (N.length) top += `<div class="jq"><small>노트 제목 제안</small>${N.map((x, i) => `<button data-act="jNm" data-v="${i}">${esc(x.n)}</button>`).join('')}</div>`; }
+  if (n.qk && !nbOf(n) && !n.nbx) { const B = jBooks(n, body); if (B.length) top += `<div class="jq"><small>노트북 제안</small>${B.map(b => `<button data-act="jNb" data-v="${b.id}">${nbG(b)}${esc(b.n)}</button>`).join('')}<button class="jqx" data-act="jNbX" aria-label="노트북 제안 닫기">${I('x', 's')}</button></div>`; }
   if (jOn(n, s)) { const T = s.t.length, p = x => (x.length / T * 100).toFixed(1) + '%', m = jMain(s); top += `<div class="jb"><button class="jst" data-act="jMenu" aria-label="번호 ${T}개 가운데 남은 것 ${s.left.length}, 끝난 것 ${s.done.length}"><span><b>남은 ${s.left.length}</b>${s.sent.length ? `<em class="s">보냄 ${s.sent.length}</em>` : ''}${s.done.length ? `<em class="d">끝 ${s.done.length}</em>` : ''}${s.later.length ? `<em>나중에 ${s.later.length}</em>` : ''}${s.moved.length ? `<em>옮김 ${s.moved.length}</em>` : ''}</span><i class="jp"><i class="d" style="width:${p(s.done)}"></i><i class="s" style="width:${p(s.sent)}"></i></i></button>${s.left.length ? `<button class="btn sec" data-act="jCp">${m[0]} ${m[1].length}개${m[2] || ''} 복사</button>` : `<span class="jok">${I('check', 's')}모두 끝났어요</span>`}${infB('num')}<button class="ib" data-act="jMenu" aria-label="번호 묶음 메뉴">${I('dots')}</button></div>`; }
   const u = n.k === 'etc' || jUd(L()).length ? jUd(L()).length : 0, d = jLeft(n), z = (n.sent || []).slice(-1)[0]; if (d.length) h.push(`<button class="dt" data-act="jDn"><b>지난번 날짜 ${d.length}</b>${esc(d[0].w)}${I('right', 's')}</button>`); if (u) h.push(`<button class="ud" data-act="jUds"><b>미정 ${u}</b></button>`); if (z) h.push(`<button data-act="jLogM">${I('send', 's')}${esc(z.to)}, ${jWhen(z.at)}${jSame(n) ? '' : '<em>그 뒤로 고침</em>'}</button>`);
   const H = top + (h.length ? `<div class="jch">${h.join('')}</div>` : ''); if (e._h !== H) { e._h = H; e.innerHTML = H; }
@@ -106,7 +182,7 @@ function jMenu(e) {
 }
 const jHere = () => { if (!S.edit && !S.last) { toast('끝낸 번호에\n커서를 두세요'); return; } const i = itemAt(L(), (S.edit ? sel() : S.last).a[0]); if (i < 0) { toast('끝낸 번호에\n커서를 두세요'); return; } act(l => opDone(l, i)); renderJb(); };
 Object.assign(ACT, {
-  quick() { quick(); }, qoT() { S.qo = S.qo ? 0 : 1; drawSheet(); save(); }, jNb(e) { const n = nt(), b = S.nbs.find(x => x.id === e.dataset.v), k = S.notes.find(m => m.nb === b.id && m.id !== n.id && m.kd); n.nb = b.id; if (k && !n.kd && k.k === n.k) n.kd = k.kd; renderDoc(); renderTabs(); renderJb(); drawList(); save(); toast(`‘${b.n}’에 넣었어요`, ['되돌리기', () => { delete n.nb; renderDoc(); renderTabs(); renderJb(); drawList(); save(); }]); }, jNbX() { nt().nbx = 1; renderJb(); save(); }, jNm(e) { const x = jNames()[+e.dataset.v], n = nt(); n.title = jName(x.n, n.id); renderDoc(); renderTabs(); renderJb(); drawList(); save(); startEdit(undefined, undefined, [L().length - 1, L()[L().length - 1].t.length]); },
+  quick() { quick(); }, qoT() { S.qo = S.qo ? 0 : 1; drawSheet(); save(); }, jNb(e) { const n = nt(), b = S.nbs.find(x => x.id === e.dataset.v), k = S.notes.find(m => m.nb === b.id && m.id !== n.id && m.kd); n.nb = b.id; if (k && !n.kd && k.k === n.k) n.kd = k.kd; renderDoc(); renderTabs(); renderJb(); drawList(); save(); toast(`‘${b.n}’에 넣었어요`, ['되돌리기', () => { delete n.nb; renderDoc(); renderTabs(); renderJb(); drawList(); save(); }]); }, jNbX() { nt().nbx = 1; renderJb(); save(); }, jNm(e) { const n = nt(); n.title = jName(e.textContent, n.id); renderDoc(); renderTabs(); renderJb(); drawList(); save(); startEdit(undefined, undefined, [L().length - 1, L()[L().length - 1].t.length]); },
   jMenu(e) { jMenu(e); }, jCp() { jCopy(jMain(jSum())[1]); }, jUds() { sheet({k:'jud', v:{}}); }, judA(e) { S.sheet.all = +e.dataset.v; segGo(e); drawSheet(); }, jUg(e) { jUg(e.dataset.k); }, goNoteL(e) { const {id, l} = e.dataset; closeSheet(); openNote(id, l); },
   jDn() { const n = nt(), d = jLeft(n)[0]; if (!d) return; (n.from.ok = n.from.ok || []).push(d.l.i + '|' + d.w); jump(d.l.i); startEdit(undefined, undefined, [d.i, d.s]); setSel([d.i, d.s], [d.i, d.e]); S.last = {a:[d.i, d.s], z:[d.i, d.e]}; renderJb(); save(); },
   jLogM(e) { const n = nt(), z = n.sent || []; menu([...z.slice(-5).reverse().map(x => ['send', `${x.to}, ${jWhen(x.at)}`, () => jSend()]), '-', ['copy', '다시 보내기', () => jSend(), '⇧⌥S'], ['x', '보낸 기록 지우기', () => { n.sent = []; renderJb(); save(); toast('보낸 기록을 지웠어요', ['되돌리기', () => { n.sent = z; renderJb(); save(); }]); }]], e.getBoundingClientRect()); },

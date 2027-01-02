@@ -69,10 +69,10 @@ main{height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-
 .btn.pri{background:var(--ink);color:var(--ink-on)}.btn.sec{background:var(--fill)}.btn.w{width:100%}
 .ib{min-width:44px;height:44px;display:inline-flex;align-items:center;justify-content:center;color:var(--text2);border-radius:12px;flex:none}
 .tb{min-height:calc(44px*var(--mh,1));padding:0 8px;font-size:calc(14px*var(--ms,1));font-weight:600;display:inline-flex;align-items:center;gap:5px;white-space:nowrap;color:var(--text2)}
-.glass{background:var(--glass);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 0 0 .5px var(--gl),var(--gsh)}
+.glass{background:var(--glass);-webkit-backdrop-filter:blur(13px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:inset 0 0 0 .5px var(--gl),var(--gsh)}
 .ib.glass{border-radius:22px;width:44px;color:var(--text)}
 /* 떠 있는 단추는 모두 같은 결: 반투명 바탕에 뒤를 살짝 흐린다(HB 27-0102, TLC Pray 방식) */
-.flo{background:var(--flo);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--flosh)}
+.flo{background:var(--flo);-webkit-backdrop-filter:blur(13px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);box-shadow:var(--flosh)}
 .seg{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--soft);border-radius:11px;padding:3px;isolation:isolate}
 .seg .pill{position:absolute;z-index:0;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/var(--n));border-radius:8.5px;background:var(--pill);box-shadow:0 1px 2px rgba(20,22,30,.08);transform:translateX(calc(var(--i)*100%));transition:transform var(--tm) var(--ez)}
 .seg button{position:relative;z-index:1;min-height:calc(38px*var(--ml,1));font-size:calc(14px*var(--ms,1));font-weight:500;color:var(--text3);text-align:center;white-space:nowrap}
