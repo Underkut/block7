@@ -93,7 +93,7 @@ this.A = { friPray, friWord, roleWord, APP_VERSION, SVC, GRID, sunOf, busanFri, 
   gsWhoMap, gsPid, gsDiff, gsFix, gsSkipNorm, GS_SKIP_MAX, gsWeekPeople, gsPartsText, gsBrief, gsWeekBrief, gsInWeek, gsBand, gsMyWeeks, GS_BRIEF, gsBriefParts, gsWeekTable, phSpans, phParseVcf, phKey, phNames, phMatch, phFromCell, phDoc, phMerge, phOf, phFmt, PH_MAX, phCands, phSearch, phPrepAll, phPlan,
   KT_BASE, KT_MAX, ktTokens, ktSvc, ktNames, ktDay, ktFill, ktItem, ktDoc, ktList, ktPut, ktNextOrd, ktStaff,
   BV_BOOKS, BV_KO_MORE, verseKo, ktMonVerse, ktVerses, ktVerseNote,
-  trviId, normTrvi, trvSlots, trvPicRows, trvPics, visitPicsAll, trviSet, TRV_IMG_MAX, trvK, chRetryDelay, CH_EK_WHY, CH_SOFT, CH_RETRY_MS, chCpMark,
+  trviId, normTrvi, trvSlots, trvPicRows, trvPics, visitPicsAll, myTripPics, trviSet, TRV_IMG_MAX, trvK, chRetryDelay, CH_EK_WHY, CH_SOFT, CH_RETRY_MS, chCpMark,
   trvaId, normTrva, trvAlts, trvRows, trvaSet, trvSplit, ARRIVE_H, ARRIVE_BY, arriveMin, arriveBuf, arriveBasis, arriveHText, TRV_SAFE_DEF, TRV_SAFE_KEYS, normTrvs, trvSafe, trvSafeTotal, trvSafePut, trvSafeKey, trvKtMsg, trvKtTpl, trvKtTpls, trvKtTplPut, trvKtTplErr, TRV_KT_DEF, TRV_KT_MODES, MODE_BUS_ID, gsRoleChunk, gsChunkRows, SAT_PAD, SAT_FIX, SAT_DEFAULTS, satmId, satsId, normSatm, normSat, satList, satEnsure, satAdd, satEdit, arriveOf, satDayOf, satRec, satDone, satText, satMain, satAsk, satCheck, satNotes,
   CHG_QUIET, CHG_MAX, CHG_SHOW, chgSig, chgKey, chgNorm, chgOf, chgPut, chgLines, chgMsg, rpLinkRead, CHG_ASP, CHG_LISTS, chgBase, chgBaseAbsorb, chgAspSig, chgSpan,
   wsLeadSvc, wsLead, wsLeadCell, leadsFor, leadEff, leadShadow, slotImp, SLOT_IMP_AT, wsLeadSlots, slotsFor, leadOfferClash, busanWhoList, trvTimeSet, normGend, gendId, sexOf, setSex, sexStayMiss, SEX_STAY, sexBadSet,
@@ -4933,7 +4933,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   const vb = HTML.slice(HTML.indexOf('function bsTopHtml('), HTML.indexOf('function busanList('));
   const sp = HTML.slice(HTML.indexOf('(function swipe()'), HTML.indexOf('/* ---------- 사역 자료 화면'));
   sc.eq('(1212-18) 구조: 위 영역 #bstop(챙길 것 · 띠 · #bscol · 세그먼티드) + 아래 #bsbody — 두 판이 위 영역 한 곳을 나눠 씀 · 일정에만 있는 칸은 자료에서 빔',
-    [/<div id="bstop">\$\{topBanner\(gsBandNextHtml\(\)\)\}<div class="bscol" id="bscol">\$\{bsColHtml\(\)\}<\/div>\$\{bswHtml\(\)\}/.test(vb),
+    [/<div id="bstop">\$\{mytpCard\(\)\}\$\{topBanner\(gsBandNextHtml\(\)\)\}<div class="bscol" id="bscol">\$\{bsColHtml\(\)\}<\/div>\$\{bswHtml\(\)\}/.test(vb),
      /<div id="bsbody">\$\{bsBodyHtml\(\)\}/.test(vb), /function bsColHtml\(\) \{ return PREF\.bview === 'mat' \? '' : nobBandHtml\(\)/.test(vb), /function viewMat\(\)[^]*?return mtBoardHtml\(\); \}/.test(HTML)], [true, true, true, true]);
   sc.eq('(1212-18) 버튼: 알약 하나(.bspill)가 CSS 전환으로 미끄러짐 · 모션 줄이기면 전환 없음',
     [/<i class="bspill"/.test(HTML), /\.bsw\.mat \.bspill\{transform:translateX/.test(HTML), /\.bspill\{[^}]*transition:transform/.test(HTML), /prefers-reduced-motion:reduce\)\{\.bspill\{transition:none\}/.test(HTML)], [true, true, true, true]);
@@ -5002,7 +5002,7 @@ console.log('\n(1204 ⑤) 출석부 입력 알림 — 시각표 · 가장 늦은
   // 이번 주 내 부산 띠 붙박이
   const gf = HTML.slice(HTML.indexOf('function gsFixSun()'), HTML.indexOf("setInterval(() => { if (document.visibilityState === 'visible') nowFixPaint()"));
   sc.eq('(1212-20) 이번 주 내 부산 띠 붙박이: 머무는 날(nowOf)이고 표가 올 때만 · 기다리는 중엔 없음 · 같은 #nowfix 안 부산 지금 띠 아래 · 누르면 기존 섬기는 분 판(data-band="1" → gsweek) · 새 저장 칸 없음',
-    [/function gsFixSun\(\) \{ if \(gsBandWaiting\(\) \|\| !nowOf\(\)\) return '';/.test(gf), /visitSun\(nowClock\(\)\.today\)/.test(gf), /data-act="gsweek" data-sun="\$\{sun\}" data-band="1"/.test(gf), /h = nowBandHtml\(\) \+ gsFixHtml\(\)/.test(gf), /saveUi|saveBook|cloudSave|FB\.db|savePref|localStorage/.test(gf)], [true, true, true, true, false]);
+    [/function gsFixSun\(\) \{ if \(gsBandWaiting\(\) \|\| !nowOf\(\)\) return '';/.test(gf), /visitSun\(nowClock\(\)\.today\)/.test(gf), /data-act="gsweek" data-sun="\$\{sun\}" data-band="1"/.test(gf), /h = nowBandHtml\(\) \+ mytpBand\(\) \+ gsFixHtml\(\)/.test(gf), /saveUi|saveBook|cloudSave|FB\.db|savePref|localStorage/.test(gf)], [true, true, true, true, false]);
   sc.eq('(1212-20) 띠 중복 정리: 주간 맨 위의 같은 주 띠는 붙박이 띠가 대신하므로 뺌(다른 주 · 붙박이가 없을 때는 그대로) · 판 안내 규칙(예배별만 · 알약 숨김 · 1212-Y)은 gsWeekOpen band 그대로',
     [/gsFixSun\(\) === n\.sun\) return ''; return gsBandHtml\(n\.sun, n\.started\)/.test(HTML), /band \? \{ band: 1 \} : \{\}/.test(HTML), /const vw = band \? ''/.test(HTML)], [true, true, true]);
   sc.eq('(1212-20) 띠 모양: 붙박이 안 gsband 는 좁은 여백 · 한 줄 높이(부산 지금 띠 아래 6px) · 미리보기는 nowOf(selfPid = 그분) 기준 그대로',
@@ -5555,4 +5555,20 @@ sc.eq('(1226-2) 물감 판은 다시 그려진 같은 줄(일정 id)을 매 장�
 sc.eq('(1229-1) 확인 판 z-index 가 사진 보기(60) 위 · 날짜 칸 값 보존 · 챙길 것 열린 채 단추 클릭 진행 · 마우스 기기 왼쪽 달력 그림 없음',
   [/\.askbg\{[^}]*z-index:61\}/.test(HTML), /\.ask\{[^}]*z-index:62;/.test(HTML), /value="\$\{S\.nvDate \|\| nextFreeSunday\(\)\}"/.test(HTML), /e\.target\.id === 'nv-date'\) S\.nvDate = e\.target\.value/.test(HTML), /t\.closest\('button,input,select,textarea,a,\[data-act\]'\)\) \{ alSet\(false\); return; \}/.test(HTML), /@media \(hover:hover\) and \(pointer:fine\)\{\.inp\[type=date\]\{background-image:none/.test(HTML)],
   [true, true, true, true, true, true]);
+// 27-0102-1 (HB 1/2) 내 부산 예약 사진 — 부산 탭은 맨 위 사진, 다른 탭은 띠
+{ const im = n => 'img' + String(n).padStart(4, '0');
+  const mk = (o) => A.normBook(Object.assign({ people: [{ id: 'pa', name: '가온', roles: ['busan'] }, { id: 'pb', name: '나래', roles: ['busan'] }],
+    visits: [{ id: 'v|2027-01-10', who: ['pa', 'pb'], days: '토일', travel: [{ dir: 'down', mode: 'KTX', time: '토 10:00' }, { dir: 'down', mode: '버스', time: '토 08:00', who: '나래' }, { dir: 'up', mode: 'KTX', time: '일 19:10' }],
+      stay: [{ kind: 'hotel', name: '취소 호텔', status: 'cancel', imgs: [im(9)] }, { kind: 'hotel', name: '호텔 남', for: '남', imgs: [im(1)] }, { kind: 'hotel', name: '호텔 여', for: '여', imgs: [im(2)] }] },
+      { id: 'v|2027-01-24', who: ['pa'], days: '토일', stay: [{ kind: 'hotel', name: '다음 호텔', imgs: [im(8)] }] }],
+    gend: [{ id: 'g|pb', s: 'f' }], trva: [{ id: 'ta|2027-01-10', a: [{ dir: 'down', mode: '자차', time: '토 12:00' }] }],
+    trvi: [{ id: 'ti|2027-01-10', p: [{ d: 'down', s: '1', k: '자차|토 12:00', imgs: [im(5)] }, { d: 'down', s: '0', k: 'KTX|토 10:00', imgs: [im(3)] }, { d: 'down', s: 'w1', k: '버스|토 08:00', imgs: [im(4)] }] }] }, o || {}));
+  const bk = mk(), f = (p, d) => { const T = A.myTripPics(bk, p, d); return T && [T.id, T.on, T.slots.map(x => x.g + ':' + x.name + ':' + x.pics.map(q => +q.id.slice(3)).join('')).join(' ')]; };
+  sc.eq('(27-0102-1) 내려가는 편 → 숙소(취소 뺌) → 올라오는 편 · 사진 있는 칸만 · 내 것 먼저(따로 가는 줄 · 여자 숙소) · 예비는 맨 뒤',
+    [f('pa', '2027-01-09'), f('pb', '2027-01-09')], [['v|2027-01-10', true, 'down:KTX 10:00:345 stay:호텔 남:12'], ['v|2027-01-10', true, 'down:버스 08:00:435 stay:호텔 여:21']]);
+  sc.eq('(27-0102-1) 때: 7일 전부터 · 머무는 날만 on · 끝나면 다음 일정으로 · 나를 모르거나 사진이 없으면 없음',
+    [f('pa', '2027-01-01'), f('pa', '2027-01-02')[1], f('pa', '2027-01-10')[1], f('pa', '2027-01-11'), f('pa', '2027-01-17')[0], f('', '2027-01-09'), f('pz', '2027-01-09'), A.myTripPics(mk({ trvi: [], visits: [{ id: 'v|2027-01-10', who: ['pa'], days: '토일' }] }), 'pa', '2027-01-09')],
+    [null, false, true, null, 'v|2027-01-24', null, null, null]);
+  sc.eq('(27-0102-1) 화면: 부산 탭 맨 위 = 사진 · 다른 탭 = 띠(한 화면에 하나) · 교역자도 누름 · 성도 ✗ · 여기서 연 사진은 빼기 단추 없음',
+    [/<div id="bstop">\$\{mytpCard\(\)\}/.test(HTML), /function mytpBand\(\) \{ if \(PREF\.tab === 'busan'\) return '';/.test(HTML), /const STAFF_ACTS = new Set\([^\n]*'mytp', 'pvg',/.test(HTML), /function mytpOf\(\)[^\n]*isServe\(\) \? null/.test(HTML), /findIndex\(p => p\.g === g\)\), false, '', ps\)/.test(HTML)], [true, true, true, true, true]); }
 sc.done();

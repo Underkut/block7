@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1229-1';
+const APP_VERSION = 'v. 27-0102-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -324,6 +324,26 @@ function trvPicRows(book, v) {
 function trvPics(book, v) { const o = []; for (const r of trvPicRows(book, v)) for (const id of r.imgs) if (!o.includes(id)) o.push(id); return o; }
 // 부산 일정의 사진 전부 — 숙소 다음 교통(카드 사진 아이콘 · 사진 빼기 · 사진 칸 치우기가 함께 본다)
 function visitPicsAll(book, v) { const o = visitPics(v); for (const id of trvPics(book, v)) if (!o.includes(id)) o.push(id); return o; }
+/* ---- 내 부산 예약 사진 (27-0102-1, HB 1/2 '호텔 · 교통 사진을 찾기 어려워 하네' → 시안 A + B '탭에 따라 하나씩') ----
+   그분이 든 부산 일정 중 아직 안 끝난 가장 이른 것(떠나기 MYTP_AHEAD 일 전부터 · 마지막 날까지). 사진이 있는 칸만: 내려가는 편 → 숙소 → 올라오는 편.
+   칸 안 차례 = 내 것(따로 움직이는 분 줄 · 남녀 숙소) → 나머지 → 예비. on = 오늘 머무는 중(다른 탭 띠는 이때만). 읽기만 · 새 저장 칸 없음. 사진이 하나도 없으면 null. */
+const MYTP_AHEAD = 7;
+function myTripPics(book, pid, today) {
+  if (!pid) return null;
+  const end = v => { const ds = stayDates(v).concat(v.date, (v.evs || []).map(e => e.d)).sort(); return [ds[0], ds[ds.length - 1]]; };
+  const v = live(book && book.visits).filter(x => (x.who || []).includes(pid) && end(x)[1] >= today).sort((a, b) => (a.date < b.date ? -1 : 1))[0]; if (!v) return null;
+  const [from, to] = end(v); if (addDays(today, MYTP_AHEAD) < from) return null;
+  const nm = (live(book.people).find(p => p.id === pid) || {}).name || '', gd = (live(book.gend).find(g => g.id === 'g|' + pid) || {}).s || '';
+  const mine = w => !!w && ((!!nm && w.includes(nm)) || (gd === 'm' && w === '남') || (gd === 'f' && w === '여')), rank = (w, alt) => (alt ? 9 : 0) + (mine(w) ? 0 : w ? 2 : 1);
+  const slot = (g, label, rows) => { const o = { g, label, name: '', pics: [] };
+    rows.filter(x => x.imgs.length).map((x, i) => ({ x, i })).sort((a, b) => rank(a.x.who, a.x.alt) - rank(b.x.who, b.x.alt) || a.i - b.i).forEach(({ x }) => { if (!o.pics.length) o.name = x.name;
+      for (const id of x.imgs) if (!o.pics.some(p => p.id === id)) o.pics.push({ id, t: [x.alt ? '예비' : '', x.who, x.name].filter(Boolean).join(' ') }); }); return o; };
+  const tr = trvPicRows(book, v), way = d => tr.filter(r => r.d === d).map(r => ({ imgs: r.imgs, who: r.t.who || '', alt: r.alt, name: [r.t.mode, String(r.t.time || '').replace(/^[일월화수목금토]\s*/, '')].filter(Boolean).join(' ') }));
+  const slots = [slot('down', '내려가는 편', way('down')),
+    slot('stay', '숙소', (v.stay || []).filter(x => x.status !== 'cancel').map(x => ({ imgs: x.imgs || [], who: x.for || '', alt: false, name: x.name || (x.kind === 'home' ? '성도님 댁' : '호텔') }))),
+    slot('up', '올라오는 편', way('up'))].filter(x => x.pics.length);
+  return slots.length ? { id: v.id, from, to, on: from <= today && today <= to, slots } : null;
+}
 function trviSet(book, v, pics, by, now) {
   if (!v || !isYmd(v.date)) return false; if (!book.trvi) book.trvi = [];
   const p = (pics || []).map(x => ({ d: x.d === 'up' ? 'up' : 'down', s: String(x.s), k: str(x.k, 60), imgs: trvImgs(x.imgs) })).filter(x => x.imgs.length && TRV_SLOT.test(x.s)).slice(0, 20);
