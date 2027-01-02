@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-0101-1 -->
+<!-- PLAUDHUB v. 26-0102-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -271,7 +271,7 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-0101-1";
+const APP_VERSION = "v. 26-0102-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
 const HELPER_LATEST = 'h. 27-0101-1';
 const PROJECT = 'block7-8f24e';
@@ -2963,7 +2963,7 @@ function macHtml(v) {
   const last = Object.values(S.cmds).filter(c => c.mac === v.name && c.st === 'fail').sort((a, b) => (b.at || 0) - (a.at || 0)).find(f => !Object.values(S.cmds).some(o => o.mac === v.name && o.what === f.what && o.st === 'ok' && (o.at || 0) > (f.at || 0)));   // 같은 Mac · 같은 요청이 그 뒤에 성공했으면 빨간 실패 줄은 감춤
   const head = '<div class="row1"><span class="dot' + (v.alive ? ' on' : '') + '"></span><span class="name">' + esc(v.name) + '</span>'
     + '<span class="state">' + (v.alive ? '켜짐' : '꺼짐') + ' · ' + esc(v.ago) + '</span></div>';
-  if (!v.alive) return '<div class="card mac off">' + head + '</div>';   // 꺼진 Mac 은 한 줄(A)
+  if (!v.alive) return '<div class="card mac off">' + head + autoHtml(v) + '</div>';   // 꺼진 Mac 도 자동 전사 스위치는 보임(0102 HB) — 설정은 계정에 저장돼 켜질 때 그대로 적용
   // A: 설치 · 공간 · 시험은 '준비 n/8' 한 줄로 접는다 — ✕ 가 있으면 저절로 펼침, 펼친 것은 이 기기에 기억
   const okN = v.ready.filter(r => r.ok === true).length, bad = v.ready.some(r => r.ok === false), open = bad || S.open.has(v.name);
   const d = (S.macs[v.name] || {}).disk || {};
@@ -2977,9 +2977,9 @@ function macHtml(v) {
 }
 // Mac 마다 자동 전사 켜기 · 끄기(HB 11/23)
 function autoHtml(v) {
-  const on = autoOn(S.settings, v.name);
+  const on = autoOn(S.settings, v.name), off = v.alive === false;
   return '<div class="autorow"><span>자동 전사</span><button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="' + esc(v.name) + ' Mac 자동 전사" data-act="auto" data-mac="' + esc(v.name) + '" data-on="' + (on ? 1 : 0) + '"><i></i></button>'
-    + '<span class="msg">' + (on ? '켜짐 — 고른 녹음을 저절로' : '꺼짐 — 새 녹음을 맡지 않음') + '</span></div>';
+    + '<span class="msg">' + (off ? (on ? '켜짐 — Mac 이 켜지면 저절로' : '꺼짐 — Mac 이 켜져도 맡지 않음') : on ? '켜짐 — 고른 녹음을 저절로' : '꺼짐 — 새 녹음을 맡지 않음') + '</span></div>';
 }
 // (1128 ④) 전사 힘 — Mac 마다 세 단계(세그먼트). 기본 Power = 지금까지와 같음
 function resHtml(v) {
