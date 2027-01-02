@@ -46,7 +46,7 @@ const gpB = () => gpw.querySelector('.gpb');
 function gpState() {
   const cd = gpw.querySelector('.gpcd'), fd = gpw.querySelector('.gpfd'), hs = S.view && V ? V.secs : heads(L()), many = hs.length > 1, on = S.view ? !!S.vcv : !!S.cards, shut = S.view ? !!(V && V.fd && V.fd.size) : foldedAll();
   cd.hidden = !many || !hs.some(h => h.d === 1); fd.hidden = !many; cd.setAttribute('aria-pressed', on); cd.setAttribute('aria-label', on ? '한 장으로 보기' : '카드로 보기');
-  const k = shut ? 'foldo' : 'foldc'; if (fd._k !== k) { fd._k = k; fd.innerHTML = I(k); } fd.setAttribute('aria-label', shut ? '모두 펼치기' : '모두 접기');
+  const k = shut ? 'foldo' : 'foldc'; if (fd._k !== k) { fd._k = k; fd.innerHTML = I(k); } fd.setAttribute('aria-label', shut ? '모두 펼치기' : '모두 접기'); fd.setAttribute('aria-pressed', shut);   // 접혀 있으면 카드 보기처럼 켜진 색(HB 27-0102)
 }
 function gpShow() { gpw.querySelectorAll('.gps').forEach(t => { const o = GWK[t.dataset.k], v = o.get(), c = t.parentNode; t.style.setProperty('--p', Math.max(0, Math.min(1, o.pos(v))).toFixed(3)); t.setAttribute('aria-valuenow', v); c.querySelector('em').textContent = v + '%'; c.querySelector('.gpx').disabled = !o.own(); }); }
 function gpOpen(on) { clearTimeout(gpT); if (on && !gpw.classList.contains('open')) { if (!S.view) lhGo(); gpw.querySelector('.gpk').innerHTML = S.view ? '' : segI('lhK', [['a', 'pgs', '모든 노트에'], ['n', 'pg1', '이 노트에만']], lhW.k); } gpw.classList.toggle('open', on); gpB().setAttribute('aria-expanded', on); if (on) gpShow(); }
@@ -54,9 +54,13 @@ function gpLive(k, v) { const o = GWK[k]; v = Math.max(o.a, Math.min(o.z, v)); i
 { const f = lhShow; lhShow = () => { f(); if (gpw.classList.contains('open')) gpShow(); }; }
 // 위 막대의 점 셋 바로 아래. 쓰는 동안 도구 줄이 내려와 있으면 그 아래로
 // 자리는 offset 으로 잰다: 창이 열리며 커지는 동안(scale)의 화면 자리로 재면 어긋난 채 남는다
+let gpCy = null; const gpCp = () => { const e = $('cps'), ys = e ? [...e.querySelectorAll('.cpb')].map(b => b._y).filter(v => typeof v === 'number') : []; return ys.length ? Math.min(...ys) : null; };
 const gpOff = (e, k) => { let v = 0; for (; e && e !== pane; e = e.offsetParent) v += e[k]; return v; };
-function gpPut() { if (S.view) return; gpState(); const b = $('bar').querySelector('[data-act="noteMenu"]'), on = !!(b && b.offsetWidth && !S.view); gpw.classList.toggle('on', on); if (!on) { gpOpen(false); return; } const H = pane.offsetHeight, x = Math.round(gpOff(b, 'offsetLeft') + b.offsetWidth / 2) - 20, y = gpOff($('bar'), 'offsetTop') + $('bar').offsetHeight + 8, d = $('doc');
-  gpw.style.left = x + 'px'; gpw.style.top = y + 'px'; gpw.style.setProperty('--gh', Math.max(90, Math.min(150, H - y - 190)) + 'px'); pane.style.setProperty('--mfr', Math.round((H - y - 99) / 8) + 'px'); gpIn(gpOff(d, 'offsetLeft') + d.offsetWidth - x); }
+// 첫 카드의 복사 단추(chap.js 의 #cps)와 겹치면 그 아래로 내린다(HB 27-0102 "첫 번째 카드 상단 복사 버튼을 가려"). 내려서 노트 머리 아래에 앉으면 머리 글은 들이지 않는다
+function gpPut() { if (S.view) return; gpState(); const b = $('bar').querySelector('[data-act="noteMenu"]'), on = !!(b && b.offsetWidth && !S.view); gpw.classList.toggle('on', on); if (!on) { gpOpen(false); return; } const H = pane.offsetHeight, x = Math.round(gpOff(b, 'offsetLeft') + b.offsetWidth / 2) - 20, d = $('doc'), h = gpw.offsetHeight || 160; let y = gpOff($('bar'), 'offsetTop') + $('bar').offsetHeight + 8;
+  const pp = $('paper'); gpCy = gpCp(); if (gpCy !== null) { const cl = gpOff(pp, 'offsetLeft') + pp.offsetWidth - 43, ct = gpOff(pp, 'offsetTop') + gpCy; if (cl < x + 46 && cl + 34 > x - 6 && ct < y + h + 6 && ct + 40 > y) y = Math.max(y, Math.min(ct + 44, H - h - 100)); }
+  gpw.style.left = x + 'px'; gpw.style.top = y + 'px'; gpw.style.setProperty('--gh', Math.max(90, Math.min(150, H - y - 190)) + 'px'); pane.style.setProperty('--mfr', Math.round((H - y - 99) / 8) + 'px'); gpIn(y >= gpOff(d, 'offsetTop') + d.offsetHeight ? 0 : gpOff(d, 'offsetLeft') + d.offsetWidth - x); }
+{ const f = cpPut; cpPut = (...a) => { const r = f(...a); if (gpCp() !== gpCy) gpPut(); return r; }; }   // 카드 복사 단추가 생기거나 자리가 바뀌면 다시 잰다
 // 폰과 좁은 창에서는 단추가 노트 머리의 태그와 보내기 위에 앉는다: 그만큼 머리 글을 왼쪽으로 들인다
 let gpI = 0; function gpIn(x) { const v = x > 0 ? Math.round(x) + 9 : 0; if (v === gpI) return; gpI = v; pane.style.setProperty('--gpi', v + 'px'); $('doc').querySelectorAll('textarea').forEach(growT); }
 { const f = renderBar; renderBar = (...a) => { f(...a); gpPut(); }; } { const f = renderOl; renderOl = (...a) => { const r = f(...a); gpState(); return r; }; } if (window.ResizeObserver) { const r = new ResizeObserver(gpPut); r.observe($('bar')); r.observe(pane); }

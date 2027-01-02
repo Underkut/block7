@@ -653,9 +653,9 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- 손짓: 꾹 누르기 · 쓸기 · 끌기 ---------- */
-let g = null;
+let g = null; const CH = '<svg viewBox="0 0 11 24"><path d="M2.2 2.2L8.8 12l-6.6 9.8"/></svg>';
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (_) {} };
-function gEnd() { app.classList.remove('rowhold'); if (!g) return; clearTimeout(g.t); if (g.sb) g.sb.remove(); if (g.mk) g.mk.remove(); if (g.el) { g.el.style.transform = ''; g.el.classList.remove('lift'); } if (g.op) g.op.classList.remove('held'); g = null; }
+function gEnd() { app.classList.remove('rowhold'); if (!g) return; clearTimeout(g.t); if (g.c) g.c.remove(); if (g.sb) swFade(g.sb); if (g.mk) g.mk.remove(); if (g.el) { g.el.style.transform = ''; g.el.classList.remove('lift'); } if (g.op) g.op.classList.remove('held'); g = null; }
 const onInk = (e, x, y) => { const r = document.createRange(); r.selectNodeContents(e); return [...(r.getClientRects ? r.getClientRects() : [])].some(q => q.width > 1 && x >= q.left - 14 && x <= q.right + 14 && y >= q.top - 6 && y <= q.bottom + 6); };
 // 고른 글의 양 끝 손잡이. 거기서 시작한 손짓은 고르는 범위를 바꾸는 것이라 건드리지 않는다
 function nearGrip(x, y) { if (flat(sel())) return false; const s = window.getSelection(), q = s && s.rangeCount && s.getRangeAt(0).getClientRects ? [...s.getRangeAt(0).getClientRects()].filter(r => r.height) : []; if (!q.length) return false; const a = q[0], z = q[q.length - 1], near = (X, r) => Math.abs(x - X) < 26 && y > r.top - 26 && y < r.bottom + 26; return near(a.left, a) || near(z.right, z); }
@@ -668,7 +668,12 @@ function press(x, y, T, touch) {
   if (le && !S.edit && !ctl) g.t = setTimeout(() => { if (!g || g.on) return; hold(); g.hold = 1; le.classList.add('lift'); const r = le.getBoundingClientRect(); gMenu(lineMenu(g.i), {x:Math.max(20, g.x - 100), y:r.bottom, bottom:r.bottom, top:r.top}); }, 430);
 }
 // 단계 알약: 그 줄보다 한참(약 120px) 위, 화면 가운데에 크게 붙박인다. 손가락을 따라 옆으로 움직이지 않는다(HB 27-0102)
-function swLift() { const l = L()[g.i], A = app.getBoundingClientRect(); { const b = document.createElement('div'), r = g.el.getBoundingClientRect(), top = ($('bar').getBoundingClientRect().bottom || A.top) - A.top + 6; b.className = 'szp swb'; b.hidden = true; b.innerHTML = '<small></small><b></b>'; app.appendChild(b); g.sb = b; const up = r.top - A.top - 120 - 116; b.style.top = (up >= top ? up : r.bottom - A.top + 100) + 'px'; } g.lv = l.lv; }   // 위에 자리가 없으면 줄 아래로: 줄을 가리지 않게
+// 단계 알약은 손을 뗀 뒤에도 잠깐 또렷이 남았다가 스르륵 사라진다(HB 27-0102). 색은 단계마다 글자색 팔레트에서, 글자는 바탕에 맞춰 흰색이나 검정
+let swOld = null; function swFade(b) { if (b.hidden) { b.remove(); return; } if (swOld && swOld !== b) swOld.remove(); swOld = b; b.classList.add('swo'); setTimeout(() => { b.remove(); if (swOld === b) swOld = null; }, calm() ? 700 : 1500); }
+const SWC = ['', 7, 6, 5, 1, 4, 3, 8, 2];   // 1 초록 · 2 노랑(황토) · 3 주황 · 4 빨강 · 5 분홍(자주) · 6 보라 · 7 파랑 · 8 하늘(청록)
+function swTint(b, k) { b.style.background = `var(--n${SWC[Math.max(1, Math.min(8, k))]})`; const m = getComputedStyle(b).backgroundColor.match(/[\d.]+/g); if (!m || m.length < 3) return; const [R, G, B] = m.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); b.style.color = .2126 * R + .7152 * G + .0722 * B < .3 ? '#fff' : '#16171a'; }
+// 꺾쇠는 줄 왼쪽에서 가는 쪽으로 흐른다(27-0102-1 에서 빠졌던 것을 되살림). 줄 자체는 들지도 옮기지도 않는다: 꺾쇠와 줄이 함께 움직이면 블럭 가장자리가 깨져 보였다
+function swLift() { const l = L()[g.i], A = app.getBoundingClientRect(); if (swOld) { swOld.remove(); swOld = null; } { const r = g.el.getBoundingClientRect(), c = document.createElement('div'); c.className = 'chv'; c.innerHTML = CH.repeat(4); app.appendChild(c); g.c = c; c.style.top = r.top - A.top + Math.max(0, ((parseFloat(getComputedStyle(g.el).lineHeight) || 30) - 30) / 2) + 'px'; c.style.left = Math.max(4, r.left - A.left - 14) + 'px'; } { const b = document.createElement('div'), r = g.el.getBoundingClientRect(), top = ($('bar').getBoundingClientRect().bottom || A.top) - A.top + 6; b.className = 'szp swb'; b.hidden = true; b.innerHTML = '<small></small><b></b>'; app.appendChild(b); g.sb = b; const up = r.top - A.top - 120 - 116; b.style.top = (up >= top ? up : r.bottom - A.top + 100) + 'px'; } g.lv = l.lv; }   // 위에 자리가 없으면 줄 아래로: 줄을 가리지 않게
 function drag(x, y, e) {
   // 꾹 눌러 잡은 다음에는 첫 움직임부터 목록의 스크롤을 막는다. 몇 px 라도 그냥 두면 아이폰이 스크롤을 시작하고, 시작한 스크롤은 중간에 못 막는다
   if (!g) return; if (g.row && g.ok && e && e.cancelable) e.preventDefault(); const dx = x - g.x, dy = y - g.y, ax = Math.abs(dx), ay = Math.abs(dy);
@@ -687,7 +692,7 @@ function drag(x, y, e) {
     if (ax < 8 || ax < ay * (S.edit ? 1.2 : 1.4)) return; clearTimeout(g.t); g.on = g.ink ? 'in' : 'page'; if (g.on === 'page' && nt().vs.length < 2) { gEnd(); return; } if (g.on === 'in') swLift(); }
   if (e && e.cancelable) e.preventDefault(); g.d = dx;
   if (g.on === 'page') { $('paper').style.transform = `translateX(${Math.sign(dx) * 90 * (1 - Math.exp(-ax / 160))}px)`; return; }
-  const n = swN(ax), room = dx > 0 ? MAXD - g.lv : g.lv; { const was = g.n || 0; g.n = Math.min(n, room) * Math.sign(dx); if (Math.abs(g.n) > Math.abs(was)) buzz(); } if (g.sb) { g.sb.hidden = !g.n; g.sb.innerHTML = `<small>${dx < 0 ? '내어쓰기' : '들여쓰기'}</small><b>${Math.abs(g.n)}단계</b>`; }
+  const n = swN(ax), room = dx > 0 ? MAXD - g.lv : g.lv; { const was = g.n || 0; g.n = Math.min(n, room) * Math.sign(dx); if (Math.abs(g.n) > Math.abs(was)) buzz(); } if (g.c) g.c.className = `chv${dx < 0 ? ' out' : ''}${g.n ? ' go' : ''}${room ? '' : ' no'}`; if (g.sb) { g.sb.hidden = !g.n; g.sb.innerHTML = `<small>${dx < 0 ? '내어쓰기' : '들여쓰기'}</small><b>${Math.abs(g.n)}단계</b>`; if (g.n) swTint(g.sb, Math.abs(g.n)); }
 }
 function lift(e) {
   // 빠른 쓸기는 마지막 touchmove와 손을 뗀 자리가 다르다. 끊긴 줄도 같은 기준으로 마친다.

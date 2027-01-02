@@ -24,7 +24,8 @@ const run = s => w.eval(s), wait = ms => new Promise(r => setTimeout(r, ms));
         e.changedTouches=[{clientX:x+d,clientY:y+(type==='start'?0:dy)}];
         e.touches=type===end?[]:e.changedTouches;
         el.dispatchEvent(e);
-        if(type==="move"){ assert.equal(w.document.querySelector(".chv"),null); assert.equal(el.classList.contains("lift"),false); }
+        if(type==="move"){ const on=run("!!(g&&g.on==='in')"); assert.equal(!!w.document.querySelector(".chv"),on,'꺾쇠는 들여쓰기 쓸기 중에만'); assert.equal(el.classList.contains("lift"),false); assert.equal(el.style.transform||'','','줄은 옮기지 않는다'); }
+        if(type!=="start"&&type!=="move") assert.equal(w.document.querySelector(".chv"),null,'손을 떼면 꺾쇠가 사라진다');
       }
     }
     const levels=()=>run("L().map(l=>l.lv).join(',')");

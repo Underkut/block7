@@ -26,6 +26,9 @@ const texts = () => run("L().map(l => l.t).join('|')"), vtexts = () => run("V.sr
     assert.ok(run("[...gpw.querySelectorAll('button')].every(b => b.classList.contains('flo'))"));
     run("gpw.querySelector('.gpcd').click()"); assert.equal(run("S.cards"), true);
     run("gpw.querySelector('.gpcd').click()"); assert.equal(run("S.cards"), false);
+    assert.equal(run("gpw.querySelector('.gpfd').getAttribute('aria-pressed')"), 'false', '펼친 상태의 접기 단추는 원래 색');
+    run("gpw.querySelector('.gpfd').click()"); assert.equal(run("gpw.querySelector('.gpfd').getAttribute('aria-pressed')"), 'true', '접으면 카드 보기처럼 켜진 색');
+    run("gpw.querySelector('.gpfd').click()"); assert.equal(run("gpw.querySelector('.gpfd').getAttribute('aria-pressed')"), 'false');
     console.log('✓ 편집 화면의 떠 있는 단추 차례와 카드 켜고 끄기');
 
     // 뷰 모드: 같은 단추 줄이 뷰로 옮겨 가고, 카드 · 접기는 보기만 바꾼다
@@ -112,7 +115,13 @@ const texts = () => run("L().map(l => l.t).join('|')"), vtexts = () => run("V.sr
 
     // 6 단계 알약은 손가락을 따라가지 않는다
     run("startEdit(undefined, undefined, [1, 0]); g = {el:ed.children[1], i:1, x:300, y:400}; swLift()");
-    assert.equal(run("g.sb.style.left"), ''); assert.ok(run("g.sb.classList.contains('swb')")); run("gEnd(); endEdit()");
+    assert.equal(run("g.sb.style.left"), ''); assert.ok(run("g.sb.classList.contains('swb')"));
+    // 꺾쇠가 되살아났고 줄은 들지 않는다 · 알약 색은 단계마다 · 손을 떼도 잠깐 남는다(27-0102 피드백 1 ~ 3)
+    assert.ok(run("!!document.querySelector('.chv')")); assert.equal(run("g.el.classList.contains('lift')"), false);
+    run("swTint(g.sb, 1)"); assert.equal(run("g.sb.style.background"), 'var(--n7)'); run("swTint(g.sb, 8)"); assert.equal(run("g.sb.style.background"), 'var(--n2)');
+    run("g.sb.hidden = false; window._sb = g.sb; gEnd()"); assert.equal(run("document.querySelector('.chv')"), null);
+    assert.ok(run("_sb.isConnected && _sb.classList.contains('swo')"), '손을 뗀 뒤에도 알약이 잠깐 남는다');
+    await wait(1700); assert.equal(run("_sb.isConnected"), false); run("endEdit()");
     assert.equal(run("typeof chTake"), 'function');
     console.log('✓ 단계 알약 가운데 고정, 제목 묶음 끌기 이어받기');
   } finally { w.close(); }
