@@ -1873,9 +1873,9 @@ function npFont(o) {
   return face.length || css.length ? { f: o.f, z: Number.isFinite(+o.z) && +o.z > 50 && +o.z < 200 ? +o.z : 0, face, css } : null;
 }
 function npRead(list) {
-  const seen = new Set(), out = []; out.art = {}; out.font = {}; out.at = 0;
+  const seen = new Set(), out = []; out.art = {}; out.font = {}; out.at = 0; out.mk = [];
   for (const b of list.slice(0, 1000)) {
-    if (!b || typeof b !== 'object') continue; if (b.m === 1 && b.id === undefined && Number.isFinite(b.at)) { out.at = b.at; continue; }
+    if (!b || typeof b !== 'object') continue; if (b.m === 1 && b.id === undefined && Number.isFinite(b.at)) { out.at = b.at; if (Array.isArray(b.mk)) out.mk = b.mk.filter(x => typeof x === 'string').slice(-80); continue; }
     if (typeof b.id !== 'string' || !b.id || b.id.length > 80 || seen.has(b.id)) continue; seen.add(b.id);
     const ic = typeof b.ic === 'string' && /^[a-z_0-9]{1,20}$/i.test(b.ic) ? b.ic : '', ff = typeof b.ff === 'string' && /^[a-z]{1,12}$/.test(b.ff) ? b.ff : ''; let x;
     if (ic && !out.art[ic] && (x = npArt(b.p))) out.art[ic] = x; if (ff && !out.font[ff] && (x = npFont(b.fo))) out.font[ff] = x;
@@ -2826,13 +2826,14 @@ async function drMeet(id) {
 // 노트앱의 폴더 · 노트북을 먼저 읽어 고르기 판(#np)을 초안 판 위에 얹는다 — 못 읽거나 비었으면 예전처럼 받은함으로 바로
 const NB_LAST = 'plaudhub_nb_v1';   // 이 기기에서 마지막으로 고른 노트북 id 만(이름 ✗)
 /* 고르기 판에서 새로 만든 폴더 · 노트북 [{ id, n, up, f, c, s }] — 보낼 때 j.mk 에 함께 실어 보내면 노트앱이 받을 때 만든다. s = 처음 실어 보낸 때(0 = 아직).
-   노트앱이 다음 목록을 적을 때까지는 여기서 고르기 판에 보태 준다(안 그러면 방금 만든 노트북이 판에서 사라진다). 노트앱이 그 뒤에 적은 목록에 없으면 노트앱에서 지운 것 → 버린다 */
+   노트앱이 받아 만들 때까지는 여기서 고르기 판에 보태 준다(안 그러면 방금 만든 노트북이 판에서 사라진다). 목록이 새것이라고 받았다는 뜻은 아니다(다른 노트를 고쳐도 적는다):
+   노트앱이 받은 이름표(tree.mk)에 있는데 목록에 없으면 노트앱에서 지운 것 → 버린다. 보낸 지 7일이 지난 뒤에 적은 목록에도 없으면 버린다 */
 const NB_NEW = 'plaudhub_nbnew_v1';
 const NP_MEM = [];   // 미리보기에서는 저장하지 않고 이 창에서만
 function npNew(uid) { if (DEMO) return NP_MEM.slice(); try { const o = JSON.parse(localStorage.getItem(NB_NEW) || '{}'); return o.uid === uid && Array.isArray(o.l) ? o.l.filter(b => b && /^b[a-z0-9]{6,24}$/.test(b.id) && b.n) : []; } catch (_) { return []; } }
 function npKeep(uid, l) { if (DEMO) { NP_MEM.splice(0, NP_MEM.length, ...l); return; } try { if (l.length) localStorage.setItem(NB_NEW, JSON.stringify({ uid, l: l.slice(-40) })); else localStorage.removeItem(NB_NEW); } catch (_) { } }
 function npMerge(tree, uid) {
-  const l = npNew(uid).filter(b => !tree.some(x => x.id === b.id) && !(b.s && tree.at > b.s)); npKeep(uid, l);
+  const l = npNew(uid).filter(b => !tree.some(x => x.id === b.id) && !(b.s && ((tree.mk || []).includes(b.id) || tree.at > b.s + 7 * 864e5))); npKeep(uid, l);
   for (const b of l) tree.push({ id: b.id, n: b.n, up: tree.some(x => x.id === b.up && x.f) ? b.up : '', f: b.f ? 1 : 0, c: b.c || 8, ic: '', ff: '', m: 0, nw: 1 });
   // 받은함이 아직 없으면 노트앱이 만들 모습 그대로 맨 위에
   if (!tree.some(b => b.id === 'inbox')) tree.unshift({ id: 'inbox', n: '받은함', up: '', f: 0, c: 9, ic: '', ff: '', m: 0 });

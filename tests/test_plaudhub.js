@@ -1162,7 +1162,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('녹음 초안과 카톡 캡처가 모두 접근할 수 있는 곳에 노트 전송을 둔다', sharedUi.includes('async function sendNote('), true);
   const treeReqs = [], opened = [], store = {};
   let treeReply = null, closed = 0;
-  const {doSend, drNote, drNoteSend, npRead, npMerge, npNew, npKids, drNoteJ} = vm.runInNewContext(
+  const {doSend, drNote, drNoteSend, npRead, npMerge, npNew, npKeep, npKids, drNoteJ} = vm.runInNewContext(
     /^const NOTE_SEND_URL = .*;$/m.exec(sharedUi)[0] + '\n' +
     /async function sendNote\(uid, id, j\) \{[\s\S]*?\n\}/.exec(sharedUi)[0] + '\n' +
     /^const NOTE_TREE_URL = .*;$/m.exec(sharedUi)[0] + '\n' +
@@ -1172,7 +1172,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
     /async function drNote\(id\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
     /async function drNoteSend\(id, nb, P\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
     /^function npUpOf\(.*$/m.exec(HTML)[0] + '\n' + /^function npKids\(.*$/m.exec(HTML)[0] +
-    '\nlet latestMeet;\n({doSend, drNote, drNoteSend, npRead, npMerge, npNew, npKids, drNoteJ});',
+    '\nlet latestMeet;\n({doSend, drNote, drNoteSend, npRead, npMerge, npNew, npKeep, npKids, drNoteJ});',
     { FB, S, DEMO:false, target:{note:{collection:'notein'}, meet:{collection:'meet'}},
       SEND:{note:{name:'노트앱'}, meet:{name:'회의록'}},
       DRAFT:{[id]:{md:'## 초안'}}, Blob, app:{}, endEdit(){}, renderSendbar(){}, renderPane(){}, render(){},
@@ -1253,9 +1253,10 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   await drNoteSend(P3.id, 'bnew0002', P3);
   sc.eq('새 폴더와 새 노트북을 j.mk 에 바깥 것부터', [last().nb, last().mk], ['bnew0002', [{id:'bnew0001', n:'새 사역', up:'', f:1, c:5}, {id:'bnew0002', n:'첫 모임', up:'bnew0001', f:0, c:7}]]);
   const when = npNew('uid-a')[0].s;
-  sc.eq('노트앱이 아직 못 받았으면 다음에도 판에 있고 다시 실림', [when > 0, npMerge(npRead([{id:'f1', n:'교회', f:1}, {m:1, at:when - 1}]), 'uid-a').map(b => b.id), npNew('uid-a').length], [true, ['inbox', 'f1', 'bnew0001', 'bnew0002'], 2]);
+  sc.eq('노트앱이 아직 못 받았으면 다음에도 판에 있고 다시 실림', [when > 0, npMerge(npRead([{id:'f1', n:'교회', f:1}, {m:1, at:when + 9}]), 'uid-a').map(b => b.id), npNew('uid-a').length], [true, ['inbox', 'f1', 'bnew0001', 'bnew0002'], 2]);
   sc.eq('다른 계정에는 보이지 않음', npNew('uid-b'), []);
-  sc.eq('노트앱이 만들었으면 여기 것은 지우고, 그 뒤 노트앱에서 지운 것은 되살리지 않음', [npMerge(npRead([{id:'bnew0001', n:'새 사역', f:1}, {m:1, at:when + 9}]), 'uid-a').map(b => b.id), npNew('uid-a').length], [['inbox', 'bnew0001'], 0]);
+  sc.eq('보낸 지 7일이 지난 뒤의 목록에도 없으면 버림', (() => { const was = npNew('uid-a'), r = npMerge(npRead([{m:1, at:when + 8 * 864e5}]), 'uid-a').map(b => b.id); npKeep('uid-a', was); return r; })(), ['inbox']);
+  sc.eq('노트앱이 만들었으면 여기 것은 지우고, 그 뒤 노트앱에서 지운 것은 되살리지 않음', [npMerge(npRead([{id:'bnew0001', n:'새 사역', f:1}, {m:1, at:when + 9, mk:['bnew0001', 'bnew0002']}]), 'uid-a').map(b => b.id), npNew('uid-a').length], [['inbox', 'bnew0001'], 0]);
   treeReply = [{m:1, at:1}];
   await drNote(id);
   sc.eq('노트북이 하나도 없어도 판을 열어 새로 만들 수 있음', opened.at(-1).tree.map(b => b.id), ['inbox']);

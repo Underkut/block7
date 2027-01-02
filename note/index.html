@@ -8838,15 +8838,16 @@ function phTree() {
     if (!ic.has(k)) { ic.add(k); o.p = ICON[k]; } if (f && f.f) { o.ff = b.ff; if (!fo.has(b.ff)) { fo.add(b.ff); o.fo = {f:f.f, z:f.z || 0, face:f.face || [], css:f.css || []}; } } return o;
   });
 }
-// 바뀐 때만 적는다. 끝의 이름 없는 줄 {m:1, at} 은 언제 적은 목록인지(PlaudHub 가 방금 만든 것과 견준다)
+// 바뀐 때만 적는다. 끝의 이름 없는 줄 {m:1, at, mk}: at = 적은 때 · mk = 여기서 받아 만든 폴더와 노트북의 이름표. 나중에 지워도 남아서 PlaudHub 가 '아직 못 받은 것' 과 '받았는데 지운 것' 을 가른다
+const LS_MK = 'noteapp_phmk', phGot = uid => { try { const o = JSON.parse(lsGet(LS_MK) || '{}'); return o.uid === uid && Array.isArray(o.l) ? o.l : []; } catch (_) { return []; } };
 function phPut() {
-  clearTimeout(phPT); phPT = 0; if (TRY || !AC.fb || !AC.fb.db || !AC.uid || !phRdy()) return; const uid = AC.uid; let t; try { t = phTree(); } catch (_) { return; } const k = uid + JSON.stringify(t); if (k === phWas) return; phWas = k;
-  AC.fb.db.collection('notein').doc(uid).collection('in').doc('__tree').set({v:'hb-note.v1', j:JSON.stringify({tree:[...t, {m:1, at:Date.now()}]}), at:firebase.firestore.FieldValue.serverTimestamp()}).catch(() => { if (phWas === k) phWas = ''; });
+  clearTimeout(phPT); phPT = 0; if (TRY || !AC.fb || !AC.fb.db || !AC.uid || !phRdy()) return; const uid = AC.uid; let t; try { t = phTree(); } catch (_) { return; } const mk = phGot(uid), k = uid + JSON.stringify([t, mk]); if (k === phWas) return; phWas = k;
+  AC.fb.db.collection('notein').doc(uid).collection('in').doc('__tree').set({v:'hb-note.v1', j:JSON.stringify({tree:[...t, {m:1, at:Date.now(), mk}]}), at:firebase.firestore.FieldValue.serverTimestamp()}).catch(() => { if (phWas === k) phWas = ''; });
 }
 const phPutSoon = () => { if (!phPT) phPT = setTimeout(phPut, 2500); };
 function phMake(mk) {
   if (!Array.isArray(mk)) return; for (const b of mk.slice(0, 40)) {
-    const n = b && typeof b.n === 'string' ? b.n.trim().slice(0, 24) : ''; if (!n || !/^b[a-z0-9]{6,24}$/.test(b.id) || S.nbs.some(x => x.id === b.id)) continue;
+    const n = b && typeof b.n === 'string' ? b.n.trim().slice(0, 24) : ''; if (!n || !/^b[a-z0-9]{6,24}$/.test(b.id)) continue; lsSet(LS_MK, JSON.stringify({uid:AC.uid, l:[...phGot(AC.uid).filter(x => x !== b.id), b.id].slice(-80)})); if (S.nbs.some(x => x.id === b.id)) continue;
     const x = {id:b.id, n, c:Number.isInteger(b.c) && b.c > 0 && b.c < 13 ? b.c : 8, ic:'', ff:'', up:S.nbs.some(y => y.id === b.up && y.f) ? b.up : '', k:'', v:'date'}; if (b.f) Object.assign(x, {f:1, o:1}); S.nbs.push(x); opUp(x);
   }
 }
@@ -8863,10 +8864,12 @@ async function noteInTake(uid) {
       if (doc.id === '__tree') continue; const d = doc.data(); if (d.v !== 'hb-note.v1') continue;
       const j = JSON.parse(d.j); if (!j || !j.md) continue;
       const id = 'ph_' + doc.id, vs = [{n:'원본', ls:phLines(j.md)}];
-      S.nbs = S.nbs || []; phMake(j.mk); const nb = S.nbs.some(b => b.id === j.nb) ? j.nb : '';
+      S.nbs = S.nbs || []; phMake(j.mk); const nb = j.nb === 'inbox' || S.nbs.some(b => b.id === j.nb) ? j.nb : '';
       // 휴지통에 있던 것을 다시 보냈으면 꺼내서 바꾼다: 그대로 두면 같은 이름표가 둘이 되어 새 글이 휴지통으로 딸려 간다
       const tr = (S.trash || []).find(x => x.n.id === id); if (tr) trBack(tr, 1);
       const old = S.notes.find(x => x.id === id);
+      // (0102 HB) 고르지 않은 새 초안과 받은함을 고른 초안은 받은함 노트북으로. 아직 없으면 만든다
+      if ((j.nb === 'inbox' || !old && !nb) && !S.nbs.some(b => b.id === 'inbox')) S.nbs.unshift({id:'inbox', n:'받은함', c:9, ic:'', ff:'', k:'', v:'date'});
       if (old) {
         // histSave는 열린 노트 전용이라 같은 기록 쓰기 경로에 직접 보낸다.
         if (S.id === id && S.edit) endEdit();
@@ -8876,8 +8879,7 @@ async function noteInTake(uid) {
         if (!S.notes.includes(old) || (S.id === id && S.edit) || JSON.stringify(packNt(old)) !== before) continue;
         old.title = j.title || old.title; old.up = jNow(); old.vs = vs; if (nb) old.nb = nb; if (S.id === id) S.v = 0;
       }
-      else { if (!nb && !S.nbs.some(b => b.id === 'inbox')) S.nbs.unshift({id:'inbox', n:'받은함', c:9, ic:'', ff:'', k:'', v:'date'});   // (0102 HB) 고르지 않은 초안은 받은함 노트북으로
-        S.notes.unshift({id, k:'etc', nb:nb || 'inbox', day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs}); }
+      else { S.notes.unshift({id, k:'etc', nb:nb || 'inbox', day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs}); }
       done.push({doc, key:'n_' + id, expected:jc(packNt(old || S.notes[0]))});
     } catch (_) {}
   }
