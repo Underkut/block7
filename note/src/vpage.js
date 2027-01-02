@@ -63,7 +63,7 @@ function vpNo() {
 // 넘기기의 마무리. x 는 지금 밀린 거리
 function vpEnd(q, x, ok) {
   const s = $('vs'), W = s.offsetWidth || 390, from = s.scrollTop, t = v => `translateX(${v}px)`, o = {fill:'forwards', easing:'cubic-bezier(.25,.7,.2,1)'}, ms = ok ? Math.max(200, 340 * (1 - Math.abs(x) / W)) : 260, z = ok ? -q.d * W : 0; let dn = 0; const as = [];
-  const fin = () => { if (dn) return; dn = 1; if (V) { V.pt = null; if (ok) { if (q.d > 0) V.ph.push({from, to:q.top}); else V.ph.pop(); s.scrollTop = q.top; } s.style.transform = ''; vScroll(); } as.forEach(a => a.cancel && a.cancel()); if (q.g) q.g.remove(); }; if (V) V.pt = fin;
+  const fin = () => { if (dn) return; dn = 1; if (V) { V.pt = null; if (ok) { if (q.j) V.ph = []; else if (q.d > 0) V.ph.push({from, to:q.top}); else V.ph.pop(); s.scrollTop = q.top; } s.style.transform = ''; vScroll(); } as.forEach(a => a.cancel && a.cancel()); if (q.g) q.g.remove(); }; if (V) V.pt = fin;
   if (q.g) as.push(an(q.g, [{transform:t(x + q.d * W)}, {transform:t(z + q.d * W)}], ms, o)); const a = an(s, [{transform:t(x)}, {transform:t(z)}], ms, o); as.push(a); a.onfinish = fin;
 }
 function vpTurn(d) { if (V.pt) V.pt(); const top = vpAim(d); if (top === null) { const s = $('vs'); an(s, [{transform:'none'}, {transform:`translateX(${-d * 16}px)`}, {transform:'none'}], 300); return; } vpEnd({d, top, g:calm() ? null : vpGhost(top)}, 0, true); }

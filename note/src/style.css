@@ -1039,6 +1039,11 @@ i.km.ic{width:15px;height:15px;display:inline-flex;align-items:center;justify-co
 .vl[hidden]{display:none}.vl.vfh{cursor:pointer}.vl.vfh .rw:last-child::after{content:"";display:inline-block;width:.34em;height:.34em;margin-left:.45em;border-right:.1em solid var(--text3);border-bottom:.1em solid var(--text3);transform:rotate(-45deg);vertical-align:.14em}
 .vfb{position:absolute;z-index:4;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));display:flex;gap:10px}.vfb button{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--text)}.vfb svg{width:21px;height:21px}.vfb .vgb[aria-pressed="true"]{background:var(--text);color:var(--paper)}
 .vw.vbold :is(.vc,#vm),.vw.vbold :is(.vc,#vm) *{font-weight:700!important}
+/* 맨 위 · 맨 아래 단추(view.js vEdge): 왼쪽 위 · 왼쪽 아래. 오른쪽 위 묶음(#gpw) · 오른쪽 레일 · 오른쪽 아래 둥근 단추와 겹치지 않게. 이미 그 끝이면 옅게 사라진다 */
+.vedg{position:absolute;z-index:4;left:14px;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--text);transition:opacity .2s,visibility 0s}.vedg svg{width:21px;height:21px}
+.vedt{top:calc(27px*var(--mh,1) - 22px)}.vedb{bottom:calc(14px + env(safe-area-inset-bottom))}
+.vedg.off,.vw:has(.vst:not([hidden])) .vedb{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s,visibility 0s .2s}
+@media (prefers-reduced-motion:reduce){.vedg,.vedg.off{transition:none}}
 
 /* 작은 입력칸에 초점을 둘 때 모바일 브라우저가 화면 전체를 확대하지 않게 한다. */
 @media (any-pointer:coarse){
