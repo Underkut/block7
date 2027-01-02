@@ -34,7 +34,11 @@ function acKeep(ms = 260) { if (TRY || !AC.uid || !AC.ready) return; if (!kpT) k
 // 밀린 것을 한 번에 적는다. 같은 기기의 다른 창이 그 사이에 적었으면 합쳐서
 function acKeepNow() {
   clearTimeout(kpT); kpT = 0; if (TRY || !AC.uid || !AC.ready) return Promise.resolve(); if (kpP) { kpAgain = true; return kpP; } const ids = [...PDS].filter(id => NE.docs[id]), uid = AC.uid, sn = SVS.n, at = AC.at, put = {}; PDS.clear(); if (!ids.length && AC.atKept === at && !AC.dbN && !SVS.db) { acEm(); if (SVS.loc) { SVS.here(SVS.n); acPaint(); } return Promise.resolve(); }
-  return kpP = NDB.run(['doc', 'meta'], 'readwrite', t => { const s = t.objectStore('doc'); ids.forEach(id => { const q = s.get(uid + '|' + id); q.onsuccess = () => { if (AC.uid !== uid) return; const old = q.result; if (old && (!LASTR[id] || old.s !== LASTR[id].s) && !MINE.has(old.s)) { NE.join(old, LASTR[id]); PDS.delete(id); } const r = NE.rec(id); r.s = NC.newId('s'); MINE.add(r.s); put[id] = r; s.put(r, uid + '|' + id); }; }); t.objectStore('meta').put({at, seen:AC.seen}, uid); }).then(() => { if (AC.uid !== uid) return; Object.assign(LASTR, put); MINE.clear(); return picMem(); }).then(() => {
+  return kpP = NDB.run(['doc', 'meta'], 'readwrite', t => { const s = t.objectStore('doc'); ids.forEach(id => { const q = s.get(uid + '|' + id); q.onsuccess = () => { if (AC.uid !== uid) return; const old = q.result; if (old && (!LASTR[id] || old.s !== LASTR[id].s) && !MINE.has(old.s)) { NE.join(old, LASTR[id]); PDS.delete(id); } const r = NE.rec(id); r.s = NC.newId('s'); MINE.add(r.s); put[id] = r; s.put(r, uid + '|' + id); }; }); t.objectStore('meta').put({at, seen:AC.seen}, uid); }).then(() => { if (AC.uid !== uid) return; if (sgLegacy?.owner===uid && put.x_prefs?.doc.d?.sg) {
+      sgLegacy=null;
+      acDevKeep();
+    }
+    Object.assign(LASTR, put); MINE.clear(); return picMem(); }).then(() => {
     if (AC.uid !== uid) return; AC.dbN = 0; AC.dbW = null; AC.atKept = at; const f = SVS.db; SVS.here(sn); acEm(); if (acChan && ids.length) acChan.postMessage({uid, from:WIN0, ids}); acPaint(); if (f) acKeep();
   }, e => {
     // 처음 한 번은 조용히 1초 뒤 다시 한다. 공간이 없거나, 따로 적어 두기까지 안 되거나, 두 번째면 알린다
@@ -49,10 +53,10 @@ function acEm(now) {
 }
 
 /* ----- 화면 ↔ 저장 모습 ----- */
-const PREF = 'nbs sets kss kinds kn bent core auto cpm lays km tags fsv pl vn vx ffo ffp hl zp tdays aio aik aiq sort nbu ntm vov lkp fcap mnp tmk gdm gnd gnq us usn usx sdt vlg nnf lg hg mtn mtz io ik tpl'.split(' '), DEVK = 'nb id v tab theme fold ol tb look wm side rail rf cards aiw aiu yo fre tgf qo sw1 vim cw lb off hide fl fsc qf tgs fso ypos side0 ot tk dw lr vcv rlk tbl nbl sg'.split(' ');
+const PREF = 'nbs sets kss kinds kn bent core auto cpm lays km tags fsv pl vn vx ffo ffp hl zp tdays aio aik aiq sort nbu ntm vov lkp fcap mnp tmk gdm gnd gnq us usn usx sdt vlg nnf lg hg mtn mtz io ik tpl sg'.split(' '), DEVK = 'nb id v tab theme fold ol tb look wm side rail rf cards aiw aiu yo fre tgf qo sw1 vim cw lb off hide fl fsc qf tgs fso ypos side0 ot tk dw lr vcv rlk tbl nbl'.split(' ');
 const jc = x => x === undefined ? undefined : JSON.parse(JSON.stringify(x)), oneId = vs => { const h = new Set(); vs.forEach((v, k) => { if (!v.i || h.has(v.i)) v.i = k || h.has('v0') ? NC.newId('v') : 'v0'; h.add(v.i); }); };
 const packNt = n => { oneId(n.vs); const {gh, tr, ...o} = n; return {...o, vs:n.vs.map(v => ({...v, ls:packLs(v.ls)}))}; }, openNt = d => { const {tr, ...o} = d; return {...o, vs:(o.vs && o.vs.length ? o.vs : [{i:'v0', n:'원본', ls:[ln('')]}]).map(v => ({...v, ls:v.ls && v.ls.length ? unpackLs(v.ls) : [ln('')]}))}; };
-const prefDoc = () => { const d = {}; PREF.forEach(k => { if (S[k] !== undefined) d[k] = jc(S[k]); }); d.lex = jc(LEX); return {id:'x_prefs', d}; }, chatDoc = c => ({id:'a_' + c.id, d:{...c, m:c.m.map(m => ({...m, ls:packLs(m.ls)}))}});
+const prefDoc = () => { const d = {}; PREF.forEach(k => { if (S[k] !== undefined && (k !== 'sg' || S.sg)) d[k] = jc(S[k]); }); d.lex = jc(LEX); return {id:'x_prefs', d}; }, chatDoc = c => ({id:'a_' + c.id, d:{...c, m:c.m.map(m => ({...m, ls:packLs(m.ls)}))}});
 const skipNt = n => isGhost(n) || jEmpty(n) && !UIX['n_' + n.id], sigOf = n => { const {vs, ...o} = n; return JSON.stringify(o) + '|' + vs.map(v => v.n).join('|'); }, sigSame = (s, n) => s && s.a && s.a.length === n.vs.length && s.a.every((x, i) => x === n.vs[i].ls) && s.f === sigOf(n), sigPut = n => { SIG[n.id] = {f:sigOf(n), a:n.vs.map(v => v.ls)}; };
 /* 달라진 것을 찾아 적는다. 열린 노트는 늘 통째로, 나머지는 겉과 줄 묶음만 견주고, 손이 멈추면 통째로 한 번 더(full)
    그 사이에 다른 기기에서 온 것은 되돌리지 않는다(UIX = 화면이 마지막으로 받아 간 모습과 견줌)
@@ -67,7 +71,7 @@ function acCollect(full) {
   if (n) { SVS.edit(); acPaint(); acKeep(); acPushSoon(); } return n;
 }
 let coT = 0, coF = 0; function noteSave() { if (!acOn) return; if (!TRY) { clearTimeout(saveT); saveT = setTimeout(acDevKeep, 500); } if (!AC.ready) return; if (!coT) coT = setTimeout(() => { coT = 0; acCollect(); }, 200); clearTimeout(coF); coF = setTimeout(() => acCollect(true), 15e3); }
-const acDevKeep = () => { clearTimeout(saveT); const o = {}; DEVK.forEach(k => { o[k] = S[k]; }); if (AC.wm0 && !S.wm) o.wm = AC.wm0; store.set('', o); };
+const acDevKeep = () => { clearTimeout(saveT); const o = {}; DEVK.forEach(k => { o[k] = S[k]; }); if (sgLegacy) o.sg = sgLegacy.value; if (AC.wm0 && !S.wm) o.wm = AC.wm0; store.set('', o); };
 const isTr = d => !!(d && d.tr), clr = (o, n) => { Object.keys(o).forEach(k => { if (!(k in n)) delete o[k]; }); return Object.assign(o, n); };
 function prefUi(d) { PREF.forEach(k => { if (d[k] !== undefined) S[k] = jc(d[k]); }); if (Array.isArray(d.lex) && d.lex.length) { LEX = jc(d.lex); lexSort(); lexV++; } coreOn = S.core; bent = S.bent; CPM = S.cpm; }
 // 저장된 모습 하나를 화면의 물건으로. 있던 노트는 같은 물건을 고쳐 쓴다(열린 창과 되돌리기가 쥐고 있다)
@@ -164,12 +168,30 @@ async function acUser(u) {
   if (AC.uid && AC.uid !== u.uid) { acCollect(true); await acKeepNow(); acWipe(); } AC.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:AC.email})); if (AC.uid !== u.uid) await openStore(u.uid); hideGate(); acListen(); acPushSoon(0); noteInTake(u.uid).catch(() => {});
 }
 // ep: 계정을 비울 때마다 하나씩 는다. 물어 둔 것(링크 그림, 챕터)이나 줄이던 그림이 늦게 와도 다음 계정에 들어가지 않게, 물은 때의 값과 견준다
-function acWipe() { jResetSuggestions(); AC.ep++; [LKA, YTF, YTI].forEach(s => s.clear()); LKG.length = 0; lkgNo = false; acStop(); clearTimeout(kpT); kpT = 0; clearTimeout(puT); puT = 0; SVS.reset(); NE.clear(); [UIX, APX, SIG, LASTR].forEach(o => Object.keys(o).forEach(k => { delete o[k]; })); PDS.clear(); MINE.clear(); GONE.length = 0; Object.assign(AC, {uid:'', email:'', ready:false, heard:false, at:0, seen:0, picN:0, em:0, atKept:undefined, dbN:0, dbW:null, emNo:0, dbLate:0}); if (S.edit) endEdit(); S.sheet = null; $('layer').innerHTML = ''; S.wm = null; S.notes = [ghost()]; S.trash = []; S.ais = []; S.yt = {}; S.ypos = {}; S.off = {n:{}, f:{}}; Object.keys(U).forEach(k => { delete U[k]; }); prefUi(jc(PREF0.d)); acFix(); render(); }
+function acWipe() { sgLegacy=null; jResetSuggestions(); AC.ep++; [LKA, YTF, YTI].forEach(s => s.clear()); LKG.length = 0; lkgNo = false; acStop(); clearTimeout(kpT); kpT = 0; clearTimeout(puT); puT = 0; SVS.reset(); NE.clear(); [UIX, APX, SIG, LASTR].forEach(o => Object.keys(o).forEach(k => { delete o[k]; })); PDS.clear(); MINE.clear(); GONE.length = 0; Object.assign(AC, {uid:'', email:'', ready:false, heard:false, at:0, seen:0, picN:0, em:0, atKept:undefined, dbN:0, dbW:null, emNo:0, dbLate:0}); if (S.edit) endEdit(); S.sheet = null; $('layer').innerHTML = ''; S.wm = null; S.notes = [ghost()]; S.trash = []; S.ais = []; S.yt = {}; S.ypos = {}; S.off = {n:{}, f:{}}; Object.keys(U).forEach(k => { delete U[k]; }); prefUi(jc(PREF0.d)); acFix(); render(); }
+// 옛 기기 기록은 처음 설정에 섞지 않는다. 저장이 끝나기 전 닫혀도 다시 옮길 수 있게 둔다.
+let sgLegacy = null;
+if (!P2 && S.sg) {
+  try {
+    const owner=JSON.parse(lsGet(LS_U)||'null')?.uid;
+    if (!TRY && owner) sgLegacy={owner,value:S.sg};
+  } catch (_) {}
+  delete S.sg;
+}
+function acImportSg(uid) {
+  const doc=NE.docs.x_prefs;
+  if (sgLegacy?.owner!==uid || !doc?.d) return;
+  const sg=NC.importSg(doc.d.sg,sgLegacy.value,DEV0,jDay(TODAY));
+  if (!sg) return;
+  if (sg!==doc.d.sg) NE.put({...doc,d:{...doc.d,sg}},doc);
+  PDS.add(doc.id);
+}
 const PREF0 = jc(prefDoc());   // 아무것도 고치지 않은 처음 설정. 새 기기의 처음 설정이 계정의 것을 덮지 않게 밑그림(rev 0)으로만 쓴다
 async function openStore(uid) {
   let l = [], m = null; try { [l, m] = await Promise.all([NDB.all(uid), NDB.get('meta', uid)]); } catch (e) { AC.dbW = e; AC.dbN = 2; SVS.fail(); } AC.uid = uid; NE.docs.x_prefs = PREF0; NE.base.x_prefs = {rev:0, doc:PREF0}; (l || []).forEach(r => { if (NE.load(r)) LASTR[r.id] = r; }); AC.at = (m && +m.at) || 0; AC.seen = (m && +m.seen) || 0; AC.atKept = AC.at;
   // 지난번에 창이 갑자기 닫혀 IndexedDB 까지 못 간 글
   try { const e = JSON.parse(lsGet(LS_E) || 'null'); if (e && e.uid === uid) { AC.em = 1; Object.values(e.r).forEach(x => { if (x && x.rec && NC.isDoc(x.rec.doc)) { if (NE.docs[x.rec.id]) NE.join(x.rec, x.last); else NE.load(x.rec); PDS.add(x.rec.id); } }); } } catch (_) {}
+  acImportSg(uid);
   if (SVS.db && l.length === 0) { AC.dbLate = 1; } const want = S.id, wv = S.v; Object.keys(NE.docs).forEach(id => { const d = NE.docs[id]; if (id === 'x_prefs' || !d.del) toUi(id, d); APX[id] = d; }); UIX.x_prefs = prefDoc(); S.notes.sort((a, b) => a.up < b.up ? 1 : -1); S.wm = AC.wm0 || S.wm; AC.wm0 = null; S.id = want; S.v = wv; acFix(); if (S.v >= nt().vs.length) S.v = 0; AC.ready = true; AC.pendingNote = noteHash(location.hash); await picCount(); if (NE.dirty().length || AC.picN) SVS.pend = true;
   const linked = acHash(); render();
   if (!linked && (location.hash === '#q' || S.qo && TOUCH)) quick(1);

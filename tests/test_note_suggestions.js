@@ -3,9 +3,10 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const read = name => fs.readFileSync(path.join(__dirname, '../note/src', name + '.js'), 'utf8');
+const NC = require('../note/src/engine.js');
 const core = read('core'), work = read('work');
 const S = {notes:[], nbs:[]};
-const {jNames, jBooks, jBody, jSuggest, jLearn, jDay, jBookScore, jIdx, jSignals, jStable} = new Function('S', 'isArc', [
+const {jNames, jBooks, jBody, jSuggest, jLearn, jDay, jBookScore, jIdx, jSignals, jStable} = new Function('S', 'isArc', 'NC', [
   read('bible'), read('nouns'), read('stem'),
   "const TODAY='2027-01-02', pathOf=b=>S.nbs.find(x=>x.id===b.parent)?.n||'';",
   work.match(/^const jHash = .*$/m)[0],
@@ -14,7 +15,7 @@ const {jNames, jBooks, jBody, jSuggest, jLearn, jDay, jBookScore, jIdx, jSignals
   work.slice(work.indexOf('const jMD ='), work.indexOf('// \'1226 이름')),
   work.slice(work.indexOf('const jBody ='), work.indexOf('/* ---------- 번호 묶음')),
   'return {jNames, jBooks, jBody, jSuggest, jLearn, jDay, jBookScore, jIdx, jSignals, jStable};'
-].join('\n'))(S, b => b.arc);
+].join('\n'))(S, b => b.arc, NC);
 const lines = t => t.split('\n').map(t => ({t}));
 const current = {id:'here', title:'0102'};
 const names = t => jNames(t).map(x => x.n);
@@ -118,7 +119,7 @@ const twice=JSON.stringify(S.sg.w), undo=assign();
 assert.equal(books('성탄 준비 간식')[0],'lamp');
 undo();
 assert.equal(JSON.stringify(S.sg.w),twice);
-assert.equal(S.sg.w['성탄'].lamp[0],3);
+assert.equal(S.sg.w[NC.sgKey('성탄')].lamp[0],3);
 
 const privateBody=jBody([...lines(contact+'\n메일 a@b.kr'),{x:'memo',t:'비공개별자리'},{x:'ai',t:'인공지능별자리'}]);
 const choice=jSuggest(current,privateBody);
@@ -126,8 +127,85 @@ jLearn({kind:'book',id:'phone',shown:choice});
 jLearn({kind:'title',shown:choice,g:choice.titles[0].g});
 assert.deepEqual(S.sg.g['contact.name'],[1,1]);
 assert.doesNotMatch(JSON.stringify(S.sg),/010-|@|별가온|한빛솔|sample-|here|별자리/);
+const pendingChecks=[];
 const acct=read('acct').match(/const PREF = '([^']+)'.*DEVK = '([^']+)'/);
-assert.ok(!acct[1].split(' ').includes('sg') && acct[2].split(' ').includes('sg'));
+assert.ok(acct[1].split(' ').includes('sg') && !acct[2].split(' ').includes('sg'));
+
+{
+  const src=read('acct'), state={sg:{v:1,g:{a:[2,1]},w:{tokenXYZ:{b1:[2,40]}},r:[[40,'b1','h']],t:{}}};
+  const legacyOnly=NC.importSg(null,state.sg,'d1',100);
+  const NE=NC.makeEngine({changed(){}}), PDS=new Set(), id='x_prefs';
+  const key=NC.sgKey('tokenXYZ'), prefs=sg=>({id,d:{sg}});
+  const old=prefs({v:2,g:{a:[3,2]},w:{[key]:{b1:[2,100]}},r:[],t:{b1:{sep:' ',end:''}}});
+  NE.load({id,doc:old,base:1,rev:1});
+  const api=new Function('S','NC','NE','PDS',[
+    "const P2=false,TRY=false,LS_U='u',lsGet=()=>JSON.stringify({uid:'u1'}),DEV0='d1',TODAY=100,jDay=x=>x,LEX=[];",
+    "let jIndex,jPanel,jTimer,coreOn,bent,CPM;",
+    src.match(/^const PREF = .*$/m)[0],src.match(/^const jc = .*$/m)[0],
+    src.match(/^const prefDoc = .*$/m)[0],src.match(/^function prefUi.*$/m)[0],
+    src.slice(src.indexOf('let sgLegacy ='),src.indexOf('async function openStore')),
+    work.match(/^function jResetSuggestions.*$/m)[0],
+    'return {acImportSg,prefDoc,prefUi,jResetSuggestions,PREF0};'
+  ].join('\n'))(state,NC,NE,PDS);
+  assert.ok(!('sg' in api.PREF0.d));
+  api.acImportSg('u2');
+  assert.equal(NE.docs[id],old);
+  api.acImportSg('u1');
+  const migrated=NE.docs[id];
+  assert.ok(PDS.has(id) && NE.dirty().includes(id));
+  assert.deepEqual(migrated.d.sg.g.a,[5,3]);
+  assert.deepEqual(migrated.d.sg.w[key].b1,[3,100]);
+  assert.doesNotMatch(JSON.stringify(migrated),/tokenXYZ/);
+  api.acImportSg('u1');
+  assert.equal(NE.docs[id],migrated);
+  assert.deepEqual(NC.merge3(null,prefs(legacyOnly),migrated),migrated);
+
+  // 같은 선택을 두 기기에서 한 번씩. 공통 가중치 3은 60일 뒤 1.5.
+  const branch=stamp=>prefs({...migrated.d.sg,stamp,g:{a:[6,4]},
+    w:{[key]:{b1:[2.5,160]}},r:[[160,'b1','h']]});
+  const left=branch('j1'), right=branch('j2');
+  const merged=NC.merge3(migrated,left,right);
+  assert.deepEqual(merged.d.sg.g.a,[7,5]);
+  assert.deepEqual(merged.d.sg.w[key].b1,[3.5,160]);
+  assert.equal(merged.d.sg.r.length,2);
+  assert.deepEqual(merged.d.sg.t,old.d.sg.t);
+  assert.deepEqual(NC.merge3(right,merged,right),merged);
+  assert.deepEqual(NC.merge3(migrated,left,left),left);
+
+  // 트랜잭션 답보다 내 저장 알림이 먼저 도착. 상대의 알림도 먼저 받은 경우와 비교한다.
+  for (const early of [false,true]) {
+    const other={rev:3,doc:right};
+    const sync=NC.makeEngine({changed(){},now:()=>1,tx(k,write){
+      if (early) sync.pull(k,other);
+      const result=write(other);
+      assert.deepEqual(result.doc,merged);
+      sync.pull(k,result);
+      return result;
+    }});
+    sync.load({id,doc:left,base:migrated,rev:2});
+    pendingChecks.push(sync.push(id).then(()=>{
+      assert.deepEqual(sync.docs[id],merged);
+      assert.deepEqual(sync.dirty(),[]);
+    }));
+  }
+
+  // 로그아웃은 화면만 비우고 다시 로그인하면 계정에서 그대로 읽는다.
+  NE.load({id,doc:left,base:migrated,rev:2});
+  NE.pull(id,{rev:3,doc:right});
+  assert.deepEqual(NE.docs[id],merged);
+  NE.pull(id,{rev:4,doc:merged});
+  assert.deepEqual(NE.dirty(),[]);
+  const saved=NE.rec(id);
+  api.prefUi(saved.doc.d);
+  api.jResetSuggestions();
+  api.prefUi(api.PREF0.d);
+  assert.ok(!('sg' in api.prefDoc().d));
+  NE.clear();
+  NE.load(saved);
+  api.prefUi(NE.docs[id].d);
+  assert.deepEqual(state.sg,saved.doc.d.sg);
+  assert.match(src,/function acWipe\(\) [^\n]*jResetSuggestions\(/);
+}
 
 let last, changes=0;
 for (let i=1;i<=20;i++) {
@@ -144,4 +222,4 @@ jSuggest(current,meeting);
 const elapsed=performance.now()-indexed;
 assert.ok(indexed-start<300,'색인 '+(indexed-start)+'ms');
 assert.ok(elapsed<15,'제안 '+elapsed+'ms');
-console.log('결과: 통과');
+Promise.all(pendingChecks).then(()=>console.log('결과: 통과')).catch(e=>{console.error(e); process.exitCode=1;});
