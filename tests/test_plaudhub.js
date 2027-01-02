@@ -1102,12 +1102,13 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
      /case 'tab': S\.tab = d\.k; uiSave\(\)/.test(ix) && !/case 'tab':[^\n]*tagF/.test(ix)], [true, true, true, true, true, true, true]);
   sc.eq('㊺ 창 닫기 세 가지(우상단 × · 헤더 끌어내리기 · 왼쪽 가장자리 밀기)는 기존 openPane/paneGest 를 그대로 씀 · 태그 창도 같은 판', [/function paneGest/.test(ix), /openPane\(\{ kind: 'tags'/.test(ix), /data-act="closepane" aria-label="닫기"/.test(ix)], [true, true, true]);
   sc.eq('㊺ 탭 줄: 일곱 칸 격자 · 가로 스크롤 없음(overflow-x 없음) · 칩 줄만 가로 스크롤', [/\.seg\.tabs\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/.test(ix), /\.seg\.tabs\{[^}]*overflow-x/.test(ix), /\.tagbar\{[^}]*overflow-x:auto/.test(ix)], [true, false, true]);
-  sc.eq('㊺ 버전 두 곳 같음 v. 26-0102-2', [/<!-- PLAUDHUB v\. 26-0102-2 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-0102-2']);
+  sc.eq('㊺ 버전 두 곳 같음 v. 26-0102-3', [/<!-- PLAUDHUB v\. 26-0102-3 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-0102-3']);
   // 0102-P (HB 1/2): 녹음 줄의 초안 기다림 · 만드는 중은 '초안…' 으로 줄이지 않고 core drLabel 글 그대로 · 좁은 폰에서 줄을 넘겨도 겹치지 않음
   sc.eq('0102-P 초안 상태 글 그대로(drLabel) · \'초안…\' 없음 · 좁은 화면 줄 넘김 · 폰은 길이 칸을 당김',
-    [[A.drLabel('wait'), A.drLabel('run')], /'초안…'|>초안…</.test(ix), /drg \? '<span class="lnk dim dr drs">' \+ esc\(drLabel\(r\.dr\)\) \+ '<\/span>'/.test(ix),
+    [[A.drLabel('wait'), A.drLabel('run')], /'초안…'|>초안…</.test(ix), /drg \? '<span class="lnk dim dr drs">' \+ esc\(drLabel\(r\.dr\) \+ drProg\(r\.dr, r\.dra, now\(\)\)\) \+ '<\/span>'/.test(ix),
      /@media \(max-width:640px\)\{ \.rec\.wr\{flex-wrap:wrap[^}]*\}[^\n]*\.rec\.wr \.right\{[^}]*flex-wrap:wrap/.test(ix), /\.rec\.wr\.drg \.right \.lw\{padding-left:0/.test(ix)],
     [['초안 기다림', '초안 만드는 중'], false, true, true, true]);
+  sc.eq('0102-P 초안 진행 — 기다림은 분째 · 만드는 중은 어림 %(95% 상한)', [A.drProg('wait', 0, 30e3), A.drProg('wait', 0, 185e3), A.drProg('run', 0, 60e3), A.drProg('run', 0, 600e3), A.drProg('ok', 0, 60e3)], [' · 방금', ' · 3분째', ' · 50%쯤', ' · 95%쯤', '']);
 }
 
 // 1229-K: 고친 정리본을 실제 회의록 읽기와 노트앱 받는함 형식으로 확인한다.
