@@ -8,6 +8,7 @@ const usG = (k, n) => usAdd('ges', k, n);
 { const f = lyPutB; lyPutB = (...a) => { usG('lyDrag', '이미지 끌어 놓기'); return f(...a); }; }
 { const f = lrUp; lrUp = no => { if (!no && LR.dr && LR.dr.m) usG('lrDrag', '폴더 줄 끌기'); return f(no); }; }
 { const f = lrStep; lrStep = d => { usG('lrStep', '폴더 줄 한 칸'); return f(d); }; }
+{ const f = arDrop; arDrop = (...a) => { usG('arDrag', '도구 배치 끌기'); return f(...a); }; }
 // 열의 가장자리와 창 사이: 끄는 동안 붙는 표시로 알아본다
 window.addEventListener('pointerup', () => { if (shell.classList.contains('rzing')) usG('cwDrag', '열 너비 끌기'); else if (desk.classList.contains('drag')) usG('dkDrag', '창 끌기'); }, true);
 const usSideOpen = () => usG('sideOpen', '왼쪽 끝에서 목록 열기');

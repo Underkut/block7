@@ -7,6 +7,26 @@
 const vorKey = () => String(S.v), vorSig = ls => heads(ls).map(h => h.l.i + ':' + h.d).sort().join('|');
 const vorOf = (n = nt()) => { const o = n.vor && n.vor[vorKey()]; return o && Array.isArray(o.o) && o.o.length ? o : null; };
 const vorOk = (o, ls) => { if (!o || o.s !== vorSig(ls)) return false; const ids = heads(ls).map(h => h.l.i); return o.o.length === ids.length && new Set(o.o).size === ids.length && ids.every(i => o.o.includes(i)); };
+// 판 위치를 쓰는 두 기록도 판과 함께 이동한다. 삭제 뒤 다른 판에서 고친 값까지 그대로 돌려놓는다.
+function spliceVer(n, i) {
+  const key = j => n.id + '|' + j;
+  const put = (obj, k, x) => { if (x === undefined) delete obj[k]; else obj[k] = x; };
+  const move = (to, from) => {
+    if (n.vor) put(n.vor, to, n.vor[from]);
+    put(U, key(to), U[key(from)]);
+  };
+  const order = n.vor && n.vor[i], history = U[key(i)], [v] = n.vs.splice(i, 1);
+  for (let j = i; j < n.vs.length; j++) move(j, j + 1);
+  delete U[key(n.vs.length)];
+  if (n.vor) { delete n.vor[n.vs.length]; if (!Object.keys(n.vor).length) delete n.vor; }
+  return () => {
+    for (let j = n.vs.length; j > i; j--) move(j, j - 1);
+    if (order) (n.vor ||= {})[i] = order;
+    else if (n.vor) delete n.vor[i];
+    put(U, key(i), history);
+    n.vs.splice(i, 0, v);
+  };
+}
 // 제목 하나의 몫 = 그 제목부터 다음 제목(단계와 상관없이) 앞까지. 첫 제목 앞의 글은 늘 맨 앞
 function vorApply(ls) {
   const o = vorOf(); if (!o || !vorOk(o, ls)) return ls; const hs = heads(ls); if (!hs.length) return ls; const seg = {}; hs.forEach((h, k) => { seg[h.l.i] = ls.slice(h.i, k + 1 < hs.length ? hs[k + 1].i : ls.length); });
@@ -31,7 +51,33 @@ function vorCommit(o) { push(); vr().ls = cl(o); vorDrop(); patch(); after(false
 let vorQ = '';
 function vorGuard() {
   const n = nt(), k = vorKey(), o = n && n.vor && n.vor[k], q = S.id + '|' + k; if (!o || vorQ === q || vorOk(o, L())) return; vorQ = q;
-  toast2('이번 편집으로 뷰모드만 순서는\n초기화 됩니다', [['취소', () => { vorQ = ''; if (S.id + '|' + vorKey() === q) undo(); }], ['진행', () => { vorQ = ''; vorDrop(n, k); }]], () => { vorQ = ''; vorDrop(n, k); });
+  const u = ustk(), point = u.un.at(-1), changed = L();
+  const proceed = () => { vorQ = ''; if (n.vor?.[k] === o && n.vs[k] && !vorOk(o, n.vs[k].ls)) vorDrop(n, k); };
+  const cancel = () => {
+    vorQ = '';
+    if (nt() !== n || ustk() !== u || n.vor?.[k] !== o || vorOk(o, L()) || !point || !vorOk(o, point.ls)) return;
+    // 최초 편집에서 건드리지 않은 줄은 뒤에 고친 글을 유지한다.
+    // 같은 줄의 단계만 바뀌었다면 단계만 복원한다. 겹친 변경도 다시 하기로 복구할 수 있게 둔다.
+    const before = new Map(point.ls.map(l => [l.i, l])), first = new Map(changed.map(l => [l.i, l]));
+    const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+    let ls = L().flatMap(l => {
+      const a = before.get(l.i), b = first.get(l.i);
+      if (!b || same(a, b)) return [l];
+      if (same(l, b)) return a ? [a] : [];
+      if (!a && isHead(b)) return [{...l, h:0}];
+      if (a && same({...a, h:b.h}, b)) return [{...l, h:a.h}];
+      return [l];
+    });
+    const conflict = !vorOk(o, ls) || point.ls.some(l => !first.has(l.i));
+    if (conflict || L() === changed) ls = point.ls;
+    const latest = L(), recover = conflict && latest !== changed;
+    const idx = u.un.indexOf(point);
+    if (idx >= 0) u.un.splice(idx);
+    u.un.push({ls, s:point.s});
+    undo();
+    if (recover) toast('편집 전으로 돌아갔어요. 이어 쓴 글도 다시 할 수 있어요', ['다시 하기', () => { if (nt() === n && ustk() === u && u.re.at(-1)?.ls === latest) undo(1); }]);
+  };
+  toast2('이번 편집으로 뷰모드만 순서는\n초기화 됩니다', [['취소', cancel], ['진행', proceed]], proceed);
 }
 { const f = after; after = (...a) => { const r = f(...a); vorGuard(); return r; }; }
 

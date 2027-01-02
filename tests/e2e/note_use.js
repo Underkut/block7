@@ -12,6 +12,23 @@ const {chromium} = require('playwright'), fs = require('fs'), path = require('pa
     const got = () => p.evaluate(() => { usPut(); return usSum('').map(([q, n]) => [q, usName(q.slice(q.indexOf('|') + 1)), n]); }), has = (l, name) => l.some(x => x[1] === name), cnt = (l, q) => (l.find(x => x[0] === q) || [0, 0, 0])[2];
     if (!touch) {
       await p.evaluate(() => startEdit(undefined, undefined, [1, 0])); await wait();
+      // 실제 두 배치 줄에서 단추를 맨 뒤로 끈다. 누르기와 끌기 취소는 세지 않는다.
+      const drag = (near, end, move) => p.evaluate(({near, end, move}) => {
+        const arr = near ? nbArr : tbArr;
+        arr(true);
+        const bar = near ? $('nbl') : tbF2(), b = bar.querySelector(':scope > [data-k]:not(.tbo)');
+        const r = b.getBoundingClientRect(), send = (type, x, y) => b.dispatchEvent(new PointerEvent(type, {bubbles:true, pointerId:91, clientX:x, clientY:y, pointerType:'mouse'}));
+        send('pointerdown', r.left + r.width / 2, r.top + r.height / 2);
+        if (move) send('pointermove', 3000, 3000);
+        send(end, 3000, 3000);
+        arr(false);
+      }, {near, end, move});
+      await drag(false, 'pointerup', false); await drag(true, 'pointercancel', true);
+      eq('누르기와 취소는 배치 끌기에서 제외', cnt(await got(), 'ges|arDrag'), 0);
+      await drag(false, 'pointerup', true);
+      eq('위 도구 줄 배치 한 번', cnt(await got(), 'ges|arDrag'), 1);
+      await drag(true, 'pointerup', true);
+      eq('따라다니는 도구 배치 한 번 더', cnt(await got(), 'ges|arDrag'), 2);
       await p.keyboard.press('Control+b'); await p.keyboard.press('Tab'); await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Alt+t'); await wait(); await p.keyboard.press('Escape'); await wait(); await p.keyboard.type('abc');
       const l = await got();
       eq('단축키가 이름과 함께', [has(l, '⌃B 굵게'), has(l, 'Tab 들여쓰기') || has(l, '⇥ 들여쓰기'), has(l, '⌥T 태그 달기')], [true, true, true]);
@@ -23,7 +40,7 @@ const {chromium} = require('playwright'), fs = require('fs'), path = require('pa
     else { await p.evaluate(() => { S.scr = 'list'; fit(); render(); }); await wait(); await act(p.locator('.phfab .fm')); await wait(); await act(p.locator('.phfab [data-v="meet"]')); await wait(); const l = await got(); eq('폰 떠 있는 단추의 항목마다', [has(l, '폰 떠 있는 단추 열기'), has(l, '폰 단추: 회의록')], [true, true]); }
     await p.evaluate(() => { chMove('h', ''); }); eq('끌기 손짓', cnt(await got(), 'ges|chMove'), 1);
     await p.evaluate(() => ACT.useO()); await wait(); if (OUT) await p.screenshot({path:path.join(OUT, (touch ? 'p' : 'c') + '-use.png')});
-    await act(p.locator('[data-act="usG"][data-v="g"]')); await wait(600); eq('손짓만 보기', await p.evaluate(() => [...document.querySelectorAll('.usr b')].map(b => b.textContent)), ['챕터 끌어 옮기기']);
+    await act(p.locator('[data-act="usG"][data-v="g"]')); await wait(600); eq('손짓만 보기', await p.evaluate(() => [...document.querySelectorAll('.usr b')].map(b => b.textContent)), touch ? ['챕터 끌어 옮기기'] : ['도구 배치 끌기', '챕터 끌어 옮기기']);
     eq('오류 없음', errs, []); await c.close();
   }
   await B.close(); srv.close(); console.log(`\n결과: 통과 ${ok} · 실패 ${bad}`); process.exit(bad ? 1 : 0);
