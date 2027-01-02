@@ -8522,7 +8522,8 @@ async function noteInTake(uid) {
         if (!S.notes.includes(old) || (S.id === id && S.edit) || JSON.stringify(packNt(old)) !== before) continue;
         old.title = j.title || old.title; old.up = jNow(); old.vs = vs;
       }
-      else S.notes.unshift({id, k:'etc', nb:null, day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs});
+      else { if (!(S.nbs = S.nbs || []).some(b => b.id === 'inbox')) S.nbs.unshift({id:'inbox', n:'받은함', c:9, ic:'', ff:'', k:'', v:'date'});   // (0102 HB) 들어온 초안은 받은함 노트북으로
+        S.notes.unshift({id, k:'etc', nb:'inbox', day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs}); }
       done.push({doc, key:'n_' + id, expected:jc(packNt(old || S.notes[0]))});
     } catch (_) {}
   }
