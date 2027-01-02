@@ -1374,7 +1374,7 @@ const NC = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0102-3', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0102-4', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -2588,7 +2588,7 @@ const ACT = {
   },
   rsT(e) { S.rf[e.dataset.k] = !S.rf[e.dataset.k]; renderRl(); save(); }, rlRef(e) { sheet({k:'ref', r:refsIn(e.dataset.r)[0]}); }, rlW(e) { sheet({k:'find', q:e.dataset.w}); },
   olT() { if (lay() === 'three') { slide(() => { S.rail = !S.rail; }); return; } if (!heads(L()).length && !cands(L()).length) return; if (olOpen()) { olShut(); return; } tpX(); olSet({o:true}); if (olOpen()) an($('ol'), [{opacity:0, transform:'scale(.94)'}, {opacity:1, transform:'none'}], 300); }, olX() { lay() === 'three' ? ACT.olT() : olShut(); }, candOne(e) { ACT.cand([e.dataset.l]); }, candAll() { ACT.cand(cands(L()).map(c => c.l.i)); }, cand(ids) { const n = ids.length; push(); vr().ls = opCands(L(), ids); patch(); after(); renderOl(); toast(n > 1 ? `${n}줄을 챕터로 만들었어요` : '챕터로 만들었어요', ['되돌리기', () => { undo(); renderOl(); }]); }, candX() { S.hide['c' + S.id] = 1; renderOl(); }, nk(e) { const o = S.sheet; o.kind = e.dataset.v; o.date = o.kind === 'ser3' ? free('ser', 3) : free(likeOf(o.kind) === 'ment' ? 'ment' : 'ser', 0); drawSheet(); }, nCopy() { S.sheet.copy = !S.sheet.copy; drawSheet(); }, nGo() { const o = S.sheet; makeNote(o.kind, o.date, o.copy, o.nbp, o.tp && tpX0(o.tp)); }, mkDay(e) { makeNote(e.dataset.k, e.dataset.d); },
-  delVer() { const n = nt(), i = S.v, x = n.vs[i]; if (!i) return; if (n.mt && mtV(n) === x) { toast('회의록에 이어진 판이에요.\n위의 회의록 로고를 눌러 뺀 뒤에 지워 주세요'); return; } goVer(i - 1, -1); n.vs.splice(i, 1); renderTabs(); drawList(); save(); toast(`${x.n} 판을 지웠어요`, ['되돌리기', () => { n.vs.splice(i, 0, x); goVer(i, 1); renderTabs(); }]); }, diff() { S.diff = !S.diff; deco(); hint(); },
+  delVer() { const n = nt(), i = S.v, x = n.vs[i]; if (!i) return; if (n.mt && mtV(n) === x) { toast('회의록에 이어진 판이에요.\n위의 회의록 로고를 눌러 뺀 뒤에 지워 주세요'); return; } toastLate(); goVer(i - 1, -1); const restore = spliceVer(n, i); renderTabs(); drawList(); save(); toast(`${x.n} 판을 지웠어요`, ['되돌리기', () => { restore(); goVer(i, 1); renderTabs(); }]); }, diff() { S.diff = !S.diff; deco(); hint(); },
   undo() { undo(); }, done() { endEdit(); }, when() { const n = nt(); sheet({k:'when', date:n.date}); }, whenGo() { const n = nt(); n.date = S.sheet.date; if (n.day) n.day = dayN(n.date); closeSheet(); renderDoc(); drawList(); save(); }, view() { openView(); },
   paintAll(e) { const all = !!(e && e.closest && e.closest('.hint')); if (S.edit && !flat(sel()) && !all) { const r = sugAt(L(), sel()); if (!r.length) { toast('고른 글에는\n칠할 낱말이 없어요'); return; } act(l => opSugAt(l, r)); hint(); glow(); sync(); toast(`고른 곳의 ${r.length}곳을 칠했어요`, ['되돌리기', () => undo()]); return; } const k = suggest(L()).length; if (!k) { toast('칠할 낱말이 없어요'); return; } if (S.edit) act(l => opSuggest(l)); else { push(); vr().ls = opSuggest(L()); patch(); after(); } hint(); glow(); toast(`${k}곳을 칠했어요`, ['되돌리기', () => undo()]); }, hideSg() { S.hide[S.id + S.v] = 1; hint(); glow(); }, autoT() { S.auto = !S.auto; drawSheet(); save(); }, lxDel(e) { LEX[+e.dataset.g].w.splice(+e.dataset.w, 1); lexV++; drawSheet(); hint(); glow(); save(); },
   jump(e) { if (lay() === 'one' && olOpen()) olShut(); jump(e.dataset.l); }, jumpX(e) { const l = e.dataset.l; closeSheet(); setTimeout(() => jump(l), 30); }, goLine(e) { openNote(e.dataset.id, e.dataset.l); }, goNote(e) { const id = e.dataset.id; closeSheet(); openNote(id); }, word(e) { sheet({k:'word', id:e.dataset.id}); },
@@ -6774,13 +6774,14 @@ function nbDone() { if (!NBA.on) return; nbArr(false); toast('따라다니는 �
 }
 // 배치 모드의 손짓: 단추 끌기(줄 안에서, 줄과 서랍 사이) · 빈틈 누르기(선 만들기) · 선 누르기(지우기) · 완료 · 바깥 누르기(마치기)
 // o: on 켜졌나 · area 온 자리 · bar 줄 · tail 줄 끝의 기준(그 앞에 넣음) · dr 서랍 · X 서랍에 갈 수 있는 키 · done · save
+function arDrop(o) { o.save(); }
 function arKit(o) {
   let d = null; const its = () => [...o.bar().children].filter(e => e.matches('[data-k],i.dv') && !e.classList.contains('tbo')), kids = () => its().filter(e => e.matches('[data-k]')), dv0 = () => { const i = document.createElement('i'); i.className = 'dv'; return i; };
   const gapAt = (x, y) => { const ks = its(); for (let i = 0; i + 1 < ks.length; i++) { const a = ks[i].getBoundingClientRect(), b = ks[i + 1].getBoundingClientRect(); if (Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) > 8) continue; if (x >= a.right - 4 && x <= b.left + 4 && y >= Math.min(a.top, b.top) - 6 && y <= Math.max(a.bottom, b.bottom) + 6) return [ks[i], ks[i + 1]]; } return null; };
   const inR = (el, x, y, m) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m; };
   document.addEventListener('pointerdown', e => {
     if (!o.on()) return; const A = o.area(), T = e.target; if (T.closest && T.closest('.tbdn')) { e.preventDefault(); e.stopPropagation(); o.done(); return; } if (!A || !A.contains(T)) { o.done(); return; } e.preventDefault(); e.stopPropagation();
-    const B = o.bar(), D = o.dr(), b = T.closest('[data-k]'); if (b && (b.parentNode === B || D && b.parentNode === D)) { d = {b, id:e.pointerId, x:e.clientX, y:e.clientY}; try { b.setPointerCapture(e.pointerId); } catch (_) {} return; }
+    const B = o.bar(), D = o.dr(), b = T.closest('[data-k]'); if (b && (b.parentNode === B || D && b.parentNode === D)) { d = {b, parent:b.parentNode, next:b.nextElementSibling, id:e.pointerId, x:e.clientX, y:e.clientY}; try { b.setPointerCapture(e.pointerId); } catch (_) {} return; }
     const dv = T.closest('i.dv'); if (dv && dv.parentNode === B) { dv.remove(); buzz(); o.save(); return; }
     const g = gapAt(e.clientX, e.clientY); if (g && !g[0].matches('i.dv') && !g[1].matches('i.dv')) { const i = dv0(); B.insertBefore(i, g[1]); buzz(); o.save(); an(i, [{transform:'scaleY(0)'}, {transform:'none'}], 200); }
   }, true);
@@ -6794,7 +6795,10 @@ function arKit(o) {
   }, true);
   // 움직이지 않고 뗀 단추: 가장자리(9px 안)를 누른 것이면 그쪽 빈틈에 선을 만든다. 손가락으로는 빈틈이 좁아서
   const edge = q => { const r = q.b.getBoundingClientRect(), x = q.x; if (x - r.left < 9) return [q.b.previousElementSibling, q.b]; if (r.right - x < 9) return [q.b, q.b.nextElementSibling]; return null; };
-  const up = e => { if (!d || e.pointerId !== d.id) return; const q = d; d = null; q.b.classList.remove('tbmv'); if (!q.on) { if (q.b.parentNode !== o.bar()) return; const g = edge(q); if (g && g[0] && g[1] && g[0].matches('[data-k]') && g[1].matches('[data-k]')) { o.bar().insertBefore(dv0(), g[1]); buzz(); o.save(); } return; } const r = q.b.style.transform; q.b.style.transform = ''; an(q.b, [{transform:r || 'none'}, {transform:'none'}], 200); swEnd = Date.now(); o.save(); };
+  const up = e => { if (!d || e.pointerId !== d.id) return; const q = d; d = null; q.b.classList.remove('tbmv'); if (!q.on) { if (q.b.parentNode !== o.bar()) return; const g = edge(q); if (g && g[0] && g[1] && g[0].matches('[data-k]') && g[1].matches('[data-k]')) { o.bar().insertBefore(dv0(), g[1]); buzz(); o.save(); } return; } const r = q.b.style.transform; q.b.style.transform = ''; an(q.b, [{transform:r || 'none'}, {transform:'none'}], 200); swEnd = Date.now();
+    if (e.type === 'pointerup' && (q.parent !== q.b.parentNode || q.next !== q.b.nextElementSibling)) arDrop(o);
+    else o.save();
+  };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   // 배치 모드에서는 줄의 어떤 단추도 일을 하지 않는다(글자 크기 끌기 · 문단 서식 끌기 · 색 고르기도)
   document.addEventListener('click', e => { const A = o.on() && o.area(); if (A && e.target.closest && A.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
@@ -7258,6 +7262,26 @@ theme(); render(); aiBar(''); lk = layoutKey(); lastHeight = app.clientHeight; i
 const vorKey = () => String(S.v), vorSig = ls => heads(ls).map(h => h.l.i + ':' + h.d).sort().join('|');
 const vorOf = (n = nt()) => { const o = n.vor && n.vor[vorKey()]; return o && Array.isArray(o.o) && o.o.length ? o : null; };
 const vorOk = (o, ls) => { if (!o || o.s !== vorSig(ls)) return false; const ids = heads(ls).map(h => h.l.i); return o.o.length === ids.length && new Set(o.o).size === ids.length && ids.every(i => o.o.includes(i)); };
+// 판 위치를 쓰는 두 기록도 판과 함께 이동한다. 삭제 뒤 다른 판에서 고친 값까지 그대로 돌려놓는다.
+function spliceVer(n, i) {
+  const key = j => n.id + '|' + j;
+  const put = (obj, k, x) => { if (x === undefined) delete obj[k]; else obj[k] = x; };
+  const move = (to, from) => {
+    if (n.vor) put(n.vor, to, n.vor[from]);
+    put(U, key(to), U[key(from)]);
+  };
+  const order = n.vor && n.vor[i], history = U[key(i)], [v] = n.vs.splice(i, 1);
+  for (let j = i; j < n.vs.length; j++) move(j, j + 1);
+  delete U[key(n.vs.length)];
+  if (n.vor) { delete n.vor[n.vs.length]; if (!Object.keys(n.vor).length) delete n.vor; }
+  return () => {
+    for (let j = n.vs.length; j > i; j--) move(j, j - 1);
+    if (order) (n.vor ||= {})[i] = order;
+    else if (n.vor) delete n.vor[i];
+    put(U, key(i), history);
+    n.vs.splice(i, 0, v);
+  };
+}
 // 제목 하나의 몫 = 그 제목부터 다음 제목(단계와 상관없이) 앞까지. 첫 제목 앞의 글은 늘 맨 앞
 function vorApply(ls) {
   const o = vorOf(); if (!o || !vorOk(o, ls)) return ls; const hs = heads(ls); if (!hs.length) return ls; const seg = {}; hs.forEach((h, k) => { seg[h.l.i] = ls.slice(h.i, k + 1 < hs.length ? hs[k + 1].i : ls.length); });
@@ -7282,7 +7306,33 @@ function vorCommit(o) { push(); vr().ls = cl(o); vorDrop(); patch(); after(false
 let vorQ = '';
 function vorGuard() {
   const n = nt(), k = vorKey(), o = n && n.vor && n.vor[k], q = S.id + '|' + k; if (!o || vorQ === q || vorOk(o, L())) return; vorQ = q;
-  toast2('이번 편집으로 뷰모드만 순서는\n초기화 됩니다', [['취소', () => { vorQ = ''; if (S.id + '|' + vorKey() === q) undo(); }], ['진행', () => { vorQ = ''; vorDrop(n, k); }]], () => { vorQ = ''; vorDrop(n, k); });
+  const u = ustk(), point = u.un.at(-1), changed = L();
+  const proceed = () => { vorQ = ''; if (n.vor?.[k] === o && n.vs[k] && !vorOk(o, n.vs[k].ls)) vorDrop(n, k); };
+  const cancel = () => {
+    vorQ = '';
+    if (nt() !== n || ustk() !== u || n.vor?.[k] !== o || vorOk(o, L()) || !point || !vorOk(o, point.ls)) return;
+    // 최초 편집에서 건드리지 않은 줄은 뒤에 고친 글을 유지한다.
+    // 같은 줄의 단계만 바뀌었다면 단계만 복원한다. 겹친 변경도 다시 하기로 복구할 수 있게 둔다.
+    const before = new Map(point.ls.map(l => [l.i, l])), first = new Map(changed.map(l => [l.i, l]));
+    const same = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+    let ls = L().flatMap(l => {
+      const a = before.get(l.i), b = first.get(l.i);
+      if (!b || same(a, b)) return [l];
+      if (same(l, b)) return a ? [a] : [];
+      if (!a && isHead(b)) return [{...l, h:0}];
+      if (a && same({...a, h:b.h}, b)) return [{...l, h:a.h}];
+      return [l];
+    });
+    const conflict = !vorOk(o, ls) || point.ls.some(l => !first.has(l.i));
+    if (conflict || L() === changed) ls = point.ls;
+    const latest = L(), recover = conflict && latest !== changed;
+    const idx = u.un.indexOf(point);
+    if (idx >= 0) u.un.splice(idx);
+    u.un.push({ls, s:point.s});
+    undo();
+    if (recover) toast('편집 전으로 돌아갔어요. 이어 쓴 글도 다시 할 수 있어요', ['다시 하기', () => { if (nt() === n && ustk() === u && u.re.at(-1)?.ls === latest) undo(1); }]);
+  };
+  toast2('이번 편집으로 뷰모드만 순서는\n초기화 됩니다', [['취소', cancel], ['진행', proceed]], proceed);
 }
 { const f = after; after = (...a) => { const r = f(...a); vorGuard(); return r; }; }
 
@@ -8718,6 +8768,7 @@ const usG = (k, n) => usAdd('ges', k, n);
 { const f = lyPutB; lyPutB = (...a) => { usG('lyDrag', '이미지 끌어 놓기'); return f(...a); }; }
 { const f = lrUp; lrUp = no => { if (!no && LR.dr && LR.dr.m) usG('lrDrag', '폴더 줄 끌기'); return f(no); }; }
 { const f = lrStep; lrStep = d => { usG('lrStep', '폴더 줄 한 칸'); return f(d); }; }
+{ const f = arDrop; arDrop = (...a) => { usG('arDrag', '도구 배치 끌기'); return f(...a); }; }
 // 열의 가장자리와 창 사이: 끄는 동안 붙는 표시로 알아본다
 window.addEventListener('pointerup', () => { if (shell.classList.contains('rzing')) usG('cwDrag', '열 너비 끌기'); else if (desk.classList.contains('drag')) usG('dkDrag', '창 끌기'); }, true);
 const usSideOpen = () => usG('sideOpen', '왼쪽 끝에서 목록 열기');

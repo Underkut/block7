@@ -64,6 +64,22 @@ const texts = () => run("L().map(l => l.t).join('|')"), vtexts = () => run("V.sr
     run("closeView()");
     console.log('✓ 뷰 모드만의 차례, 하위 제목까지 한 묶음');
 
+    // 위치 키로 저장한 옛 판들. 같은 줄 이름표를 복사해도 각 판의 차례는 따로 남는다.
+    run(`(() => {
+      const n = nt(), order = cl(vorOf());
+      n.vs.push({n:'가안', ls:cl(L())}, {n:'나안', ls:cl(L())}, {n:'다안', ls:cl(L())});
+      n.vor[1] = {...order, o:order.o.slice().reverse()};
+      n.vor[2] = order;
+      goVer(1); ACT.delVer();
+    })()`);
+    assert.ok(run("JSON.stringify(nt().vor[1]) === JSON.stringify(nt().vor[0]) && !nt().vor[2]"));
+    run("$('toastWrap').querySelector('button').click()");
+    assert.ok(run("S.v === 1 && vorOf().o[0] !== nt().vor[2].o[0]"));
+    run("goVer(2)");
+    assert.equal(run("vorApply(L())[1].t"), '둘째 장');
+    run("goVer(3); ACT.delVer(); ACT.delVer(); ACT.delVer()");
+    assert.equal(run("Object.keys(nt().vor).join()"), '0');
+
     // 잔손질은 말없이 차례를 지킨다
     run("$('toastWrap').innerHTML=''; toast.late=null; vorQ=''");
     run(`vr().ls = L().map(l => l.t === '작은 본문' ? {...l, t:'작은 본문 더', m:rep(PL, 7)} : l); patch(); after();`);
@@ -73,6 +89,19 @@ const texts = () => run("L().map(l => l.t).join('|')"), vtexts = () => run("V.sr
     assert.match(run("$('toastWrap').textContent"), /초기화/);
     run("$('toastWrap').querySelectorAll('button')[0].click()");
     assert.ok(!texts().includes('셋째 장')); assert.ok(run("!!vorOf()"));
+    // 답을 기다리며 더 쓴 본문은 두고 최초 제목 추가만 취소
+    run(`push(); vr().ls = [...L(), ln('새 장',undefined,{h:1})]; patch(); after();
+      push(); vr().ls = [...L().slice(0, 2), ln('이어 쓴 글'), ...L().slice(2)]; patch(); after();
+      $('toastWrap').querySelector('button').click()`);
+    assert.ok(!texts().includes('새 장') && texts().includes('이어 쓴 글'));
+    assert.ok(run('vorOk(vorOf(), L())'));
+    // 같은 제목의 글자도 보존
+    run(`push(); vr().ls = L().map(l => l.t === '작은 장' ? {...l,h:3} : l); patch(); after();
+      push(); vr().ls = L().map(l => l.t === '작은 장' ? {...l,t:'다른 장'} : l); patch(); after();
+      $('toastWrap').querySelector('button').click()`);
+    assert.equal(run("L().find(l => l.t === '다른 장').h"), 2);
+    assert.ok(run('vorOk(vorOf(), L())'));
+    run("vr().ls = L().slice(1); patch(); after()");
     // 진행 → 차례를 비움
     run("push(); vr().ls = [...L(), ln('셋째 장',undefined,{h:1})]; patch(); after();");
     run("$('toastWrap').querySelectorAll('button')[1].click()");

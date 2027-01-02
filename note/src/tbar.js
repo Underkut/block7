@@ -74,13 +74,14 @@ function nbDone() { if (!NBA.on) return; nbArr(false); toast('따라다니는 �
 }
 // 배치 모드의 손짓: 단추 끌기(줄 안에서, 줄과 서랍 사이) · 빈틈 누르기(선 만들기) · 선 누르기(지우기) · 완료 · 바깥 누르기(마치기)
 // o: on 켜졌나 · area 온 자리 · bar 줄 · tail 줄 끝의 기준(그 앞에 넣음) · dr 서랍 · X 서랍에 갈 수 있는 키 · done · save
+function arDrop(o) { o.save(); }
 function arKit(o) {
   let d = null; const its = () => [...o.bar().children].filter(e => e.matches('[data-k],i.dv') && !e.classList.contains('tbo')), kids = () => its().filter(e => e.matches('[data-k]')), dv0 = () => { const i = document.createElement('i'); i.className = 'dv'; return i; };
   const gapAt = (x, y) => { const ks = its(); for (let i = 0; i + 1 < ks.length; i++) { const a = ks[i].getBoundingClientRect(), b = ks[i + 1].getBoundingClientRect(); if (Math.abs((a.top + a.bottom) / 2 - (b.top + b.bottom) / 2) > 8) continue; if (x >= a.right - 4 && x <= b.left + 4 && y >= Math.min(a.top, b.top) - 6 && y <= Math.max(a.bottom, b.bottom) + 6) return [ks[i], ks[i + 1]]; } return null; };
   const inR = (el, x, y, m) => { if (!el) return false; const r = el.getBoundingClientRect(); return r.width > 0 && x >= r.left - m && x <= r.right + m && y >= r.top - m && y <= r.bottom + m; };
   document.addEventListener('pointerdown', e => {
     if (!o.on()) return; const A = o.area(), T = e.target; if (T.closest && T.closest('.tbdn')) { e.preventDefault(); e.stopPropagation(); o.done(); return; } if (!A || !A.contains(T)) { o.done(); return; } e.preventDefault(); e.stopPropagation();
-    const B = o.bar(), D = o.dr(), b = T.closest('[data-k]'); if (b && (b.parentNode === B || D && b.parentNode === D)) { d = {b, id:e.pointerId, x:e.clientX, y:e.clientY}; try { b.setPointerCapture(e.pointerId); } catch (_) {} return; }
+    const B = o.bar(), D = o.dr(), b = T.closest('[data-k]'); if (b && (b.parentNode === B || D && b.parentNode === D)) { d = {b, parent:b.parentNode, next:b.nextElementSibling, id:e.pointerId, x:e.clientX, y:e.clientY}; try { b.setPointerCapture(e.pointerId); } catch (_) {} return; }
     const dv = T.closest('i.dv'); if (dv && dv.parentNode === B) { dv.remove(); buzz(); o.save(); return; }
     const g = gapAt(e.clientX, e.clientY); if (g && !g[0].matches('i.dv') && !g[1].matches('i.dv')) { const i = dv0(); B.insertBefore(i, g[1]); buzz(); o.save(); an(i, [{transform:'scaleY(0)'}, {transform:'none'}], 200); }
   }, true);
@@ -94,7 +95,10 @@ function arKit(o) {
   }, true);
   // 움직이지 않고 뗀 단추: 가장자리(9px 안)를 누른 것이면 그쪽 빈틈에 선을 만든다. 손가락으로는 빈틈이 좁아서
   const edge = q => { const r = q.b.getBoundingClientRect(), x = q.x; if (x - r.left < 9) return [q.b.previousElementSibling, q.b]; if (r.right - x < 9) return [q.b, q.b.nextElementSibling]; return null; };
-  const up = e => { if (!d || e.pointerId !== d.id) return; const q = d; d = null; q.b.classList.remove('tbmv'); if (!q.on) { if (q.b.parentNode !== o.bar()) return; const g = edge(q); if (g && g[0] && g[1] && g[0].matches('[data-k]') && g[1].matches('[data-k]')) { o.bar().insertBefore(dv0(), g[1]); buzz(); o.save(); } return; } const r = q.b.style.transform; q.b.style.transform = ''; an(q.b, [{transform:r || 'none'}, {transform:'none'}], 200); swEnd = Date.now(); o.save(); };
+  const up = e => { if (!d || e.pointerId !== d.id) return; const q = d; d = null; q.b.classList.remove('tbmv'); if (!q.on) { if (q.b.parentNode !== o.bar()) return; const g = edge(q); if (g && g[0] && g[1] && g[0].matches('[data-k]') && g[1].matches('[data-k]')) { o.bar().insertBefore(dv0(), g[1]); buzz(); o.save(); } return; } const r = q.b.style.transform; q.b.style.transform = ''; an(q.b, [{transform:r || 'none'}, {transform:'none'}], 200); swEnd = Date.now();
+    if (e.type === 'pointerup' && (q.parent !== q.b.parentNode || q.next !== q.b.nextElementSibling)) arDrop(o);
+    else o.save();
+  };
   document.addEventListener('pointerup', up, true); document.addEventListener('pointercancel', up, true);
   // 배치 모드에서는 줄의 어떤 단추도 일을 하지 않는다(글자 크기 끌기 · 문단 서식 끌기 · 색 고르기도)
   document.addEventListener('click', e => { const A = o.on() && o.area(); if (A && e.target.closest && A.contains(e.target)) { e.preventDefault(); e.stopImmediatePropagation(); } }, true);
