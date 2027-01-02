@@ -6,7 +6,7 @@ const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 async function uidOf(req) {
   const h = req.headers.authorization || "";
   if (!h.startsWith("Bearer ")) return null;
-  try { const t = await getAuth().verifyIdToken(h.slice(7)); return { uid: t.uid, email: t.email_verified ? t.email : null }; } catch (_) { return null; }
+  try { const t = await getAuth().verifyIdToken(h.slice(7)); return { uid: t.uid, email: t.email || null }; } catch (_) { return null; }
 }
 
 function validDraft(j) {
