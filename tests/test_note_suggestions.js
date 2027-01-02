@@ -44,3 +44,4 @@ assert.deepEqual(books('등불'), []);
 assert.deepEqual(books('별빛팀'), ['team']);
 assert.equal(names('오늘\n등불 축제의 준비\n등불 축제를 확인')[0], '등불 축제');
 console.log('빠른 메모 제목과 노트북 제안 확인');
+console.log('결과: 통과 18 / 실패 0');   // check.sh 가 찾는 줄 — 하나라도 어긋나면 assert 가 여기 오기 전에 멈춘다

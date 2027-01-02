@@ -20,7 +20,7 @@ module.exports = (function () {
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 27-0102-1';
+const APP_VERSION = 'v. 27-0102-2';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -330,7 +330,7 @@ function visitPicsAll(book, v) { const o = visitPics(v); for (const id of trvPic
 const MYTP_AHEAD = 7;
 function myTripPics(book, pid, today) {
   if (!pid) return null;
-  const end = v => { const ds = stayDates(v).concat(v.date, (v.evs || []).map(e => e.d)).sort(); return [ds[0], ds[ds.length - 1]]; };
+  const end = v => { const ds = stayDates(v).concat((v.evs || []).map(e => e.d)).sort(); return [ds[0] || v.date, ds[ds.length - 1] || v.date]; };   // v.date(대표 날 = 주일)는 머무는 날이 아닐 수 있다 — 금 · 토만 머물면 주일엔 이미 돌아왔다(27-0102-2)
   const v = live(book && book.visits).filter(x => (x.who || []).includes(pid) && end(x)[1] >= today).sort((a, b) => (a.date < b.date ? -1 : 1))[0]; if (!v) return null;
   const [from, to] = end(v); if (addDays(today, MYTP_AHEAD) < from) return null;
   const nm = (live(book.people).find(p => p.id === pid) || {}).name || '', gd = (live(book.gend).find(g => g.id === 'g|' + pid) || {}).s || '';
