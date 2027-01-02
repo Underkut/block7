@@ -182,8 +182,8 @@ const Dev = (C, now = () => 1e12) => { const E = NC.makeEngine({tx:C.tx, now, ch
       } else if (mode === 'offline') ok('계정 저장 실패 시 원본 유지', events.join() === 'backup,save');
       else ok('계정 저장 뒤에만 비움 ' + mode, events.join() === (mode === 'new' ? '' : 'backup,') + 'save,sent,delete' && cloud.m.n_ph_a.doc.d.title === '후', events);
     }
-    const own = ac.replace('return root.doc(key);', '').replace("collection('notein').doc(uid).collection('in')", '');
-    ok('⭐ note_ 문서만 쓴다', [...own.matchAll(/\.doc\(([^)]*)/g)].every(m => /^AC\.uid$|note_/.test(m[1])));
+    const own = ac.replace('return root.doc(key);', '').replaceAll("collection('notein').doc(uid).collection('in')", '');
+    ok('⭐ note_ 문서만 쓴다', [...own.matchAll(/\.doc\(([^)]*)/g)].every(m => /^AC\.uid$|note_|'__tree'/.test(m[1])));
     const remote = ac.replace(/t\.objectStore\([^)]+\)\.delete\(|PDS\.delete\(id\)|histChecked\.delete\(stamp\)/g, '');
     ok('⭐ 삭제는 받은 초안과 정리 대상 기록만', !/\.delete\(/.test(remote.replace('await doc.ref.delete()', '').replace("if (x && x.name === '' && keys.includes(x.key)) t.delete(doc.ref)", '')));
     ok('남의 앱의 칸을 말하지 않는다', !/doc\('(state|care|simple|conflicts|backup_)/.test(ac)); ok('듣기는 nAt 로', /where\('nAt', '>'/.test(ac)); ok('⭐ 사전 설정이 계정을 덮지 않게 밑그림으로', /NE\.base\.x_prefs = \{rev:0, doc:PREF0\}/.test(ac));

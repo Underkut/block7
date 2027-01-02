@@ -35,9 +35,25 @@ exports.noteSend = onRequest({ region: "asia-northeast3", cors: true }, async (r
     const uids = new Set([uid]);
     if (who.email) { try { (await getAuth().getUsers([{ email: who.email }])).users.forEach(u => uids.add(u.uid)); } catch (_) {} }
     await Promise.all([...uids].map(u => db.doc(`notein/${u}/in/${id}`).set({ v: "hb-note.v1", j, at: FieldValue.serverTimestamp() })));
-    return res.json({ ok: true });
+    return res.json({ ok: true, boxes: uids.size });
   } catch (_) {
     console.warn("noteSend request failed");
     return res.status(500).json({ error: "노트앱 받는함에 저장하지 못했습니다" });
   }
+});
+
+// 노트앱이 적어 둔 폴더·노트북 이름 목록을 PlaudHub 에 건넨다 (같은 이메일 계정들에서 찾음)
+exports.noteTree = onRequest({ region: "asia-northeast3", cors: true }, async (req, res) => {
+  if (req.method !== "POST") return res.status(405).json({ error: "POST" });
+  const who = await uidOf(req);
+  if (!who) return res.status(401).json({ error: "로그인이 필요합니다" });
+  try {
+    const db = getFirestore(), uids = new Set([who.uid]);
+    if (who.email) { try { (await getAuth().getUsers([{ email: who.email }])).users.forEach(u => uids.add(u.uid)); } catch (_) {} }
+    for (const u of uids) {
+      const d = await db.doc(`notein/${u}/in/__tree`).get();
+      if (d.exists) { try { const j = JSON.parse(d.data().j || "{}"); if (Array.isArray(j.tree) && j.tree.length) return res.json({ tree: j.tree }); } catch (_) {} }
+    }
+    return res.json({ tree: [] });
+  } catch (_) { return res.status(500).json({ error: "목록을 읽지 못했습니다" }); }
 });

@@ -1102,7 +1102,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
      /case 'tab': S\.tab = d\.k; uiSave\(\)/.test(ix) && !/case 'tab':[^\n]*tagF/.test(ix)], [true, true, true, true, true, true, true]);
   sc.eq('㊺ 창 닫기 세 가지(우상단 × · 헤더 끌어내리기 · 왼쪽 가장자리 밀기)는 기존 openPane/paneGest 를 그대로 씀 · 태그 창도 같은 판', [/function paneGest/.test(ix), /openPane\(\{ kind: 'tags'/.test(ix), /data-act="closepane" aria-label="닫기"/.test(ix)], [true, true, true]);
   sc.eq('㊺ 탭 줄: 일곱 칸 격자 · 가로 스크롤 없음(overflow-x 없음) · 칩 줄만 가로 스크롤', [/\.seg\.tabs\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/.test(ix), /\.seg\.tabs\{[^}]*overflow-x/.test(ix), /\.tagbar\{[^}]*overflow-x:auto/.test(ix)], [true, false, true]);
-  sc.eq('㊺ 버전 두 곳 같음 v. 26-0102-4', [/<!-- PLAUDHUB v\. 26-0102-4 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-0102-4']);
+  sc.eq('㊺ 버전 두 곳 같음 v. 26-0102-5', [/<!-- PLAUDHUB v\. 26-0102-5 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-0102-5']);
   // 0102-P (HB 1/2): 녹음 줄의 초안 기다림 · 만드는 중은 '초안…' 으로 줄이지 않고 core drLabel 글 그대로 · 좁은 폰에서 줄을 넘겨도 겹치지 않음
   sc.eq('0102-P 초안 상태 글 그대로(drLabel) · \'초안…\' 없음 · 좁은 화면 줄 넘김 · 폰은 길이 칸을 당김',
     [[A.drLabel('wait'), A.drLabel('run')], /'초안…'|>초안…</.test(ix), /drg \? '<span class="lnk dim dr drs">' \+ esc\(drLabel\(r\.dr\) \+ drProg\(r\.dr, r\.dra, now\(\)\)\) \+ '<\/span>'/.test(ix),
@@ -1160,17 +1160,29 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   const serverTimestamp = Symbol('serverTimestamp');
   const sharedUi = HTML.slice(HTML.indexOf('const FB ='), HTML.indexOf('const kakao = (() => {'));
   sc.eq('녹음 초안과 카톡 캡처가 모두 접근할 수 있는 곳에 노트 전송을 둔다', sharedUi.includes('async function sendNote('), true);
-  const {doSend, drNote} = vm.runInNewContext(
+  const treeReqs = [], opened = [], store = {};
+  let treeReply = null, closed = 0;
+  const {doSend, drNote, drNoteSend} = vm.runInNewContext(
     /^const NOTE_SEND_URL = .*;$/m.exec(sharedUi)[0] + '\n' +
     /async function sendNote\(uid, id, j\) \{[\s\S]*?\n\}/.exec(sharedUi)[0] + '\n' +
+    /^const NOTE_TREE_URL = .*;$/m.exec(sharedUi)[0] + '\n' +
+    /async function noteTree\(uid\) \{[\s\S]*?\n\}/.exec(sharedUi)[0] + '\n' +
     /async function doSend\(k\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
-    /async function drNote\(id\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\nlet latestMeet;\n({doSend, drNote});',
+    /^const NB_LAST = .*$/m.exec(HTML)[0] + '\n' +
+    /function drNoteJ\(id, nb\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
+    /async function drNote\(id\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
+    /async function drNoteSend\(id, nb, P\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
+    /^function npUpOf\(.*$/m.exec(HTML)[0] + '\n' + /^function npUps\(.*$/m.exec(HTML)[0] +
+    '\nlet latestMeet;\n({doSend, drNote, drNoteSend});',
     { FB, S, DEMO:false, target:{note:{collection:'notein'}, meet:{collection:'meet'}},
       SEND:{note:{name:'노트앱'}, meet:{name:'회의록'}},
       DRAFT:{[id]:{md:'## 초안'}}, Blob, app:{}, endEdit(){}, renderSendbar(){}, renderPane(){}, render(){},
+      openPane(p) { opened.push(p); S.pane = p; }, closePane() { closed++; S.pane = null; }, npBusyPaint() {},
+      localStorage:{getItem:k => store[k] ?? null, setItem:(k, v) => { store[k] = String(v); }, removeItem:k => { delete store[k]; }},
       nowStr:() => '', toast(msg, action) { messages.push(msg); undo = action?.run; },
       kakaoDate:A.kakaoDate, kakaoPacket:A.kakaoPacket,
       async fetch(url, init) {
+        if (/\/noteTree$/.test(url)) { treeReqs.push([init.method, init.headers.Authorization]); return {ok:!!treeReply, json:async () => treeReply ? {tree:treeReply} : {}}; }
         requests.push([url, init.method, init.headers.Authorization, JSON.parse(init.body)]);
         return {ok:!serverError, json:async () => serverError ? {error:serverError} : {ok:true}};
       },
@@ -1204,6 +1216,32 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('카톡 캡처 회의록은 기존 받는함에 서버 시각으로 보낸다',
     [requests.length, writes.map(([path, value]) => [path, value.v, value.at === serverTimestamp])],
     [4, [['meet/uid-a/in/' + id, 'hb-meet.v1', true]]]);
+  sc.eq('노트 트리를 못 읽으면(서버 없음 · 빈 답) 예전처럼 받은함으로 바로 보냈다 — 트리는 토큰으로만 물음',
+    [treeReqs.length > 0, treeReqs.every(([m, a]) => m === 'POST' && a === 'Bearer token-a')], [true, true]);
+
+  // 노트북 고르기 판 — 트리가 있으면 바로 보내지 않고 판을 열고, 고른 노트북 id 를 j.nb 로
+  user.getIdToken = async () => 'token-a'; serverError = '';
+  treeReply = [{id:'f1', n:'교회', up:'', f:1}, {id:'b1', n:'설교', up:'f1', f:0}, {id:'b2', n:'메모', up:'nope', f:0}, {id:'b1', n:'겹침', up:'', f:0}, {n:'id 없음'}];
+  const sent0 = requests.length;
+  await drNote(id);
+  const P = opened.at(-1);
+  sc.eq('트리가 있으면 바로 보내지 않고 고르기 판 — 겹친 id · id 없는 줄은 버리고, 적으면 폴더를 펼쳐 둠',
+    [requests.length - sent0, P && P.kind, P && P.tree.map(b => b.id), P && [...P.open], P && P.last], [0, 'notepick', ['f1', 'b1', 'b2'], ['f1'], '']);
+  await drNoteSend(P.id, 'b1', P);
+  sc.eq('고른 노트북 id 를 j.nb 로 보내고 판을 닫고 이 기기에 그 id 만 기억',
+    [JSON.parse(requests.at(-1)[3].j).nb, requests.at(-1)[3].id, closed, store.plaudhub_nb_v1, messages.at(-1).includes("'설교' 노트북")], ['b1', id, 1, 'b1', true]);
+  await drNote(id);
+  const P2 = opened.at(-1);
+  sc.eq('다시 열면 지난번 노트북이 표시되고 그 폴더 길이 펼쳐짐', [P2 !== P, P2.last, P2.open.has('f1')], [true, 'b1', true]);
+  await drNoteSend(P2.id, '', P2);
+  sc.eq('받은함을 고르면 nb 없이 보내고 기억을 지움',
+    ['nb' in JSON.parse(requests.at(-1)[3].j), closed, 'plaudhub_nb_v1' in store, messages.at(-1).includes('받은함')], [false, 2, false, true]);
+  serverError = '저장하지 못했습니다';
+  await drNote(id);
+  const P3 = opened.at(-1);
+  await drNoteSend(P3.id, 'b2', P3);
+  sc.eq('보내기가 실패하면 판은 남고 다시 누를 수 있음(중복 막기 풀림)', [closed, S.pane === P3, P3.busy, S.apBusy, 'plaudhub_nb_v1' in store], [2, true, '', false, false]);
+  serverError = '';
 }
 
 sc.done();

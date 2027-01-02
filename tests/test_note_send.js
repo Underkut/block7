@@ -61,7 +61,7 @@ async function call(body, authorization = 'Bearer token-a', method = 'POST') {
   const sent = await call({ ...draft, uid: 'uid-b', v: 'other', at: 0 });
   sc.eq('토큰의 계정으로, 서버가 정한 형식과 시각으로만 저장',
     [sent.code, sent.body, writes.map(([ref, data]) => [ref, data.v, data.j, data.at === stamp, Object.keys(data)])],
-    [200, { ok: true }, [['notein/uid-a/in/' + id, 'hb-note.v1', j, true, ['v', 'j', 'at']]]]);
+    [200, { ok: true, boxes: 1 }, [['notein/uid-a/in/' + id, 'hb-note.v1', j, true, ['v', 'j', 'at']]]]);
   const edited = JSON.stringify({ title: '다시 보낸 소풍', md: '## 새 준비' });
   await call({ id, j: edited });
   sc.eq('같은 ID를 다시 보내면 같은 문서에 고친 초안을 씀', [writes[1][0], writes[1][1].j], [writes[0][0], edited]);
