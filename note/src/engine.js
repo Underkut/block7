@@ -80,9 +80,79 @@ const NC = (() => {
     if (str(x.up) && str(y.up)) o.up = x.up > y.up ? x.up : y.up; return o;
   }
   const kindD = id => id[0], isDoc = x => obj(x) && /^[nxay]_[\w-]{1,60}$/.test(str(x.id)) && (x.del ? true : !!obj(x.d));
+  // 낱말 원문은 설정에 싣지 않는다. 숫자 모양 키도 일반 필드와 구분한다.
+  const sgKey = word => 'k' + hash(word);
+  const sgWeight = (cell,day) => Array.isArray(cell)?cell[0]*Math.pow(.5,Math.max(0,day-cell[1])/60):0;
+  function sgLimit(sg,day) {
+    sg.r=sg.r.filter(([d])=>day-d<=30).slice(-200);
+    const rank=Object.entries(sg.w).map(([w,m])=>[w,Math.max(...Object.values(m).map(c=>Math.abs(sgWeight(c,day))))]).sort((a,b)=>b[1]-a[1]);
+    while (rank.length>1500) delete sg.w[rank.pop()[0]];
+    while (bytes(JSON.stringify(sg))>65536) {
+      if (rank.length) { for(let i=0;i<20&&rank.length;i++) delete sg.w[rank.pop()[0]]; }
+      else if (sg.r.length) sg.r.splice(0,20);
+      else if (Object.keys(sg.t).length) delete sg.t[Object.keys(sg.t)[0]];
+      else break;
+    }
+  }
+
+  // 공통 기록을 한 번만 센다. 거절은 같은 날 같은 선택도 여러 번 생길 수 있다.
+  function mergeSg(b,x,y) {
+    if (!x || same(x,b)) return y || x;
+    if (!y || same(y,b) || same(x,y)) return x;
+    // 기기 캐시가 비어도 계정이 이미 받아 둔 이전분은 다시 더하지 않는다.
+    if (x.stamp?.startsWith('i') && y.migrated?.includes(x.stamp.slice(1))) return y;
+    if (y.stamp?.startsWith('i') && x.migrated?.includes(y.stamp.slice(1))) return x;
+    const keys=(a,c)=>new Set([...Object.keys(a),...Object.keys(c)]);
+    const out={v:2,g:{},w:{},r:[],t:mergeVal(b?.t,x.t,y.t),
+      stamp:'m'+hash(canon([x.stamp,y.stamp])), migrated:[...new Set([...(x.migrated||[]),...(y.migrated||[])])]};
+    for (const k of keys(x.g,y.g)) {
+      out.g[k]=[0,1].map(i=>(x.g[k]?.[i]||0)+(y.g[k]?.[i]||0)-(b?.g[k]?.[i]||0));
+    }
+    let day=0;
+    for (const k of keys(x.w,y.w)) {
+      const a=x.w[k]||{}, c=y.w[k]||{}, m=out.w[k]={};
+      for (const id of keys(a,c)) {
+        const u=a[id], v=c[id], z=b?.w[k]?.[id];
+        // 용량 제한으로 한쪽에서 빠진 낱말은 감점으로 세지 않는다.
+        const d=Math.max(u?.[1]||0,v?.[1]||0,z?.[1]||0);
+        day=Math.max(day,d);
+        const n=sgWeight(u,d)+sgWeight(v,d)-(u&&v?sgWeight(z,d):0);
+        m[id]=[Math.max(-3,Math.min(6,n)),d];
+      }
+    }
+    const common=new Map();
+    for (const row of b?.r||[]) {
+      const k=canon(row);
+      common.set(k,(common.get(k)||0)+1);
+    }
+    out.r=x.r.slice();
+    for (const row of y.r) {
+      const k=canon(row);
+      if (common.get(k)) common.set(k,common.get(k)-1);
+      else out.r.push(row);
+    }
+    out.r.sort((a,c)=>a[0]-c[0]);
+    sgLimit(out,Math.max(day,out.r.at(-1)?.[0]||0));
+    return out;
+  }
+  function importSg(current,old,dev,day) {
+    if (!old || old.v!==1 || !obj(old.w) || !obj(old.g) || !obj(old.t) || !Array.isArray(old.r)) return current;
+    const mark=hash(dev+'|'+canon(old));
+    if (current?.migrated?.includes(mark)) return current;
+    const fresh={v:2,g:old.g,w:Object.fromEntries(Object.entries(old.w).map(([k,v])=>[sgKey(k),v])),
+      r:old.r.slice(),t:{...old.t},stamp:'i'+mark,migrated:[mark]};
+    const result=mergeSg(null,current,fresh);
+    sgLimit(result,day);
+    return result;
+  }
   function merge3(b, x, y) {
     if (!x) return y || null; if (!y) return x; if (same(x, y) || b && same(b, y)) return x; if (b && same(b, x)) return y;
     if (x.del || y.del) { if (x.del && y.del) return x; const live = x.del ? y : x; return b && !b.del && !same(b.d, live.d) || b && b.del ? live : {id:x.id, del:1}; }
+    if (x.id==='x_prefs' && (x.d.sg || y.d.sg)) {
+      const {sg:a,...left}=x.d, {sg:c,...right}=y.d;
+      const d=mergeVal(b?.d,left,right);
+      return {id:x.id,d:{...d,sg:mergeSg(b?.d?.sg,a,c)}};
+    }
     const f = kindD(x.id) === 'n' ? mergeNote : (p, q, r) => mergeVal(p || undefined, q, r); return {id:x.id, d:f(b && !b.del ? b.d : null, x.d, y.d)};
   }
   /* ----- 고친 이력 ----- 노트 하나에 30분에 한 번, 고치기 앞의 모습 그대로. 글이 많이 줄어들 때는 바로 */
@@ -152,19 +222,41 @@ const NC = (() => {
     // was = 화면이 마지막으로 받아 간 모습: 그 사이에 들어온 다른 기기의 변경을 되돌리지 않게
     E.put = (doc, was) => { const c = E.docs[doc.id], n = c ? merge3(was || c, doc, c) : doc; if (c && same(c, n)) return c; delete E.bad[doc.id]; return E.docs[doc.id] = n; };
     const landed = (id, cur) => { const t = E.tries[id]; if (t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w))) { E.base[id] = {rev:cur.rev, doc:t.doc}; return t.s || t.doc; } return null; };
+    // 저장 답보다 실시간 알림이 먼저 올 수 있다. 전송 중인 학습 기준에도
+    // 같은 변화를 반영해야 재시도와 저장 답에서 증가분을 두 번 더하지 않는다.
+    let sendingSg;
     // 계정에서 온 모습 {rev, doc, w, ws}
-    E.pull = (id, cur) => { const x = cur && cur.doc, b = E.base[id]; if (!isDoc(x) || x.id !== id || b && b.rev >= cur.rev) return false; const own = landed(id, cur), had = E.docs[id], n = merge3(own || (b ? b.doc : null), had, x); E.base[id] = {rev:cur.rev, doc:x}; delete E.tries[id]; E.docs[id] = n; if (had && same(had, n)) return false; io.changed([id], 'remote'); return true; };
+    E.pull = (id, cur) => { const x = cur && cur.doc, b = E.base[id]; if (!isDoc(x) || x.id !== id || b && b.rev >= cur.rev) return false; const own = landed(id, cur), had = E.docs[id];
+      let base=own || b?.doc || null;
+      if (id==='x_prefs' && sendingSg?.gen===E.gen && x.d?.sg) {
+        const p=sendingSg;
+        if (!p.seen && (cur.w===p.w || cur.ws?.includes(p.w))) {
+          base={id,d:{...base?.d,sg:p.sg}};
+          p.seen=true;
+        }
+        p.sg=mergeSg(base?.d?.sg,p.sg,x.d.sg);
+      }
+      const n=merge3(base,had,x);
+      E.base[id] = {rev:cur.rev, doc:x}; delete E.tries[id]; E.docs[id] = n; if (had && same(had, n)) return false; io.changed([id], 'remote'); return true; };
     E.push = async id => {
-      const sent = E.docs[id], gen = E.gen; if (!sent) return; const w = wid(), seen = {}; let tried = null;
+      let sent = E.docs[id]; const gen = E.gen; if (!sent) return; const w = wid(), seen = {}; let tried = null;
+      const pending=id==='x_prefs' && sent.d?.sg ? (sendingSg={gen,w,sg:sent.d.sg}) : null;
       let r; try {
         r = await io.tx(id, cur => {   // 여러 번 불릴 수 있다
+          if (pending && sent.d.sg!==pending.sg) sent={id,d:{...sent.d,sg:pending.sg}};
           const x = cur && isDoc(cur.doc) ? cur.doc : null, t = E.tries[id], own = t && cur && (cur.w === t.w || (cur.ws || []).includes(t.w)), b = own ? t.s || t.doc : E.base[id] ? E.base[id].doc : null, m = x ? merge3(b, sent, x) : sent, rev = cur ? cur.rev : 0; if (cur && !x) throw {code:'note/unreadable'};
           if (x && same(m, x)) return {rev, doc:x}; const j = JSON.stringify(m); if (bytes(j) > J_MAX) throw {code:'note/too-big'};
           Object.keys(seen).forEach(k => delete seen[k]); Object.assign(seen, E.seen); tried = m === sent ? {w, doc:m} : {w, doc:m, s:sent}; return {rev:rev + 1, doc:m, j, w, ws:[...((cur && cur.ws) || []), ...(cur && cur.w ? [cur.w] : [])].slice(-6), write:true, hist:histOf(x, m, seen, io.now())};
         });
-      } catch (e) { if (E.gen === gen && tried && !/permission|too-big/.test(String(e && e.code))) E.tries[id] = tried; throw e; }
+      } catch (e) { if (E.gen === gen && tried && !pending?.seen && !/permission|too-big/.test(String(e && e.code))) {
+          if (pending) tried.s={id,d:{...sent.d,sg:pending.sg}};
+          E.tries[id] = tried;
+        }
+        throw e;
+      } finally { if (pending && sendingSg===pending) sendingSg=null; }
+      if (pending && sent.d.sg!==pending.sg) sent={id,d:{...sent.d,sg:pending.sg}};
       if (E.gen !== gen) return; Object.assign(E.seen, seen); delete E.tries[id]; const now = E.docs[id], b1 = E.base[id];
-      if (b1 && b1.rev > r.rev) { const n = merge3(r.doc, now, b1.doc); if (!same(now, n)) { E.docs[id] = n; io.changed([id], 'remote'); } return; }   // 그 사이에 더 새것을 받았다
+      if (b1 && b1.rev > r.rev) { const n = merge3(pending ? {...r.doc,d:{...r.doc.d,sg:b1.doc.d?.sg}} : r.doc, now, b1.doc); if (!same(now, n)) { E.docs[id] = n; io.changed([id], 'remote'); } return; }   // 그 사이에 더 새것을 받았다
       const n = merge3(sent, now, r.doc); E.base[id] = {rev:r.rev, doc:r.doc}; E.docs[id] = n; if (!same(now, n)) io.changed([id], 'remote'); else io.changed([id], 'sent');
     };
     E.pushAll = async () => {
@@ -188,6 +280,6 @@ const NC = (() => {
   const newOnly = j => j.includes('"x":"tb"'), wrap = j => newOnly(j) ? {j:'', jn:j} : {j}, unwrap = x => (x && (x.jn || x.j)) || '';
   // 회의록 앱에도 있는 노트는 문서 겉에 mt 를 단다: 회의록 앱이 그것만 골라 듣는다(노트를 모두 읽지 않게)
   const link = doc => doc && !doc.del && doc.d && (doc.d.mt || doc.d.mo) ? {mt:1} : {};
-  return {V, wrap, unwrap, link, J_MAX, HIST_MS, HIST_LIMIT, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, histRead, histRestore, histDrops, lenOf, isDoc, makeEngine, makeSave};
+  return {sgKey, sgLimit, sgWeight, importSg, V, wrap, unwrap, link, J_MAX, HIST_MS, HIST_LIMIT, canon, same, bytes, newId, pick3, mergeVal, mergeLines, mergeLine, mergeNote, merge3, histOf, histRead, histRestore, histDrops, lenOf, isDoc, makeEngine, makeSave};
 })();
 if (typeof module !== 'undefined') module.exports = NC;

@@ -311,7 +311,7 @@ function jGate(a,kind) {
   const strong=top.c>=.7 && top.c-(a[1]?.c||0)>=.25;
   return a.filter(x=>book?x.c>=.15||x.s>=top.s-1:x.c>=.45).slice(0,strong?(book?1:2):3);
 }
-const jWeight=(cell,day)=>Array.isArray(cell)?cell[0]*Math.pow(.5,Math.max(0,day-cell[1])/60):0;
+const jWeight=NC.sgWeight;
 function jSignals(t,idx) {
   const p=jPrep(t), e=jEnt(p,idx), ts=jTok(p.lines.join('\n')), types=jType(p,e);
   const people=new Set(e.ppl.map(x=>x.v)), tf=new Map();
@@ -343,11 +343,11 @@ function jBookScore(q,idx,learn=S.sg,day=jDay(TODAY)) {
     const ent=Math.min(1,[...entities].filter(w=>r.ent.has(w)).length*.5);
     const type=prob<.5?0:Math.max(0,Math.min(1,(prior(r.type,r.docs.length)/prior(idx.type,idx.N)-1)/3));
     const rec=Math.exp(-Math.max(0,day-r.last)/14);
-    const learned=Math.tanh(words.reduce((v,w)=>v+jWeight(learn?.w?.[w]?.[id],day),0)/3);
+    const learned=Math.tanh(words.reduce((v,w)=>v+jWeight(learn?.w?.[NC.sgKey(w)]?.[id],day),0)/3);
     const rej=Math.min(1,(reject.get(id)||0)/2);
     if (name<.5 && text<.20 && !ent && learned<.3) continue;
     /* 직접 세 번 이상 지정한 낱말은 짧은 글에서도 최근성 없이 문턱을 넘게 한다. */
-    const manual=words.some(w=>jWeight(learn?.w?.[w]?.[id],day)>=4.5);
+    const manual=words.some(w=>jWeight(learn?.w?.[NC.sgKey(w)]?.[id],day)>=4.5);
     const s=3*name+2.5*text+1.5*ent+type+.6*rec+1.5*learned-2*rej+(manual ? 0.8 : 0);
     rows.push({b,s,rej});
   }
@@ -372,20 +372,8 @@ function jSuggest(n,t) {
 }
 function jNames(t) { return jSuggest(null,t).titles.map(({n})=>({n})); }
 function jBooks(n,t) { return jSuggest(n,t).books.map(x=>x.b); }
-function jLimit(sg,day) {
-  sg.r=sg.r.filter(([d])=>day-d<=30).slice(-200);
-  const rank=Object.entries(sg.w).map(([w,m])=>[w,Math.max(...Object.values(m).map(c=>Math.abs(jWeight(c,day))))]).sort((a,b)=>b[1]-a[1]);
-  while (rank.length>1500) delete sg.w[rank.pop()[0]];
-  const enc=new TextEncoder();
-  while (enc.encode(JSON.stringify(sg)).length>65536) {
-    if (rank.length) { for(let i=0;i<20&&rank.length;i++) delete sg.w[rank.pop()[0]]; }
-    else if (sg.r.length) sg.r.splice(0,20);
-    else if (Object.keys(sg.t).length) delete sg.t[Object.keys(sg.t)[0]];
-    else break;
-  }
-}
 function jLearn({kind,id,shown,g,title,day=jDay(TODAY)}) {
-  const prev=S.sg, sg=prev?JSON.parse(JSON.stringify(prev)):{v:1,g:{},w:{},r:[],t:{}};
+  const prev=S.sg, sg=prev?JSON.parse(JSON.stringify(prev)):{v:2,g:{},w:{},r:[],t:{}};
   if (kind==='title'||kind==='edit') {
     for (const key of new Set(shown.titles.map(x=>x.g))) {
       const stats=sg.g[key] ||= [0,0];
@@ -396,7 +384,7 @@ function jLearn({kind,id,shown,g,title,day=jDay(TODAY)}) {
     const adjust=(book,amount,reject)=>{
       if (!book || Object.hasOwn(Object.prototype,book)) return;
       for (const w of shown.why.words) {
-        const m=sg.w[w] ||= {};
+        const m=sg.w[NC.sgKey(w)] ||= {};
         m[book]=[Math.max(-3,Math.min(6,jWeight(m[book],day)+amount)),day];
       }
       if (reject) sg.r.push([day,book,shown.why.hash]);
@@ -404,7 +392,9 @@ function jLearn({kind,id,shown,g,title,day=jDay(TODAY)}) {
     if (id) adjust(id,kind==='manual'?1.5:1,false);
     for (const {b} of shown.books) if (b.id!==id) adjust(b.id,kind==='book'?-.3:-.7,kind!=='book');
   }
-  jLimit(sg,day);
+  // 서로 다른 기기에서 같은 선택을 한 경우와 내 저장의 재수신을 구별한다.
+  sg.stamp=NC.newId('j');
+  NC.sgLimit(sg,day);
   S.sg=sg;
   return ()=>{ if (S.sg===sg) S.sg=prev; };
 }
@@ -527,7 +517,7 @@ function jTitleInput(n,t) {
     if (nt()===n) renderJb();
   },{once:true});
 }
-function jResetSuggestions() { S.sg=null; jIndex=jPanel=null; clearTimeout(jTimer); }
+function jResetSuggestions() { delete S.sg; jIndex=jPanel=null; clearTimeout(jTimer); }
 XR.push(jResetSuggestions);
 if (typeof requestIdleCallback==='function') requestIdleCallback(()=>jIdx());
 else setTimeout(()=>jIdx(),0);
