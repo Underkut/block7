@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-0102-1 -->
+<!-- PLAUDHUB v. 26-0102-2 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -101,7 +101,9 @@ h2 small{font-weight:400;color:var(--dim)}
 .pill.w{color:var(--teal-ink);background:color-mix(in srgb,var(--teal) 22%,transparent)}
 .pill.w.odd{color:var(--bad);background:transparent;box-shadow:inset 0 0 0 1.5px var(--bad)}
 /* 폰 폭: 끝난 줄의 알약 · 단추를 제목 아래 줄로(제목이 눌려 잘리지 않게) */
-@media (max-width:480px){ .rec.wr{flex-wrap:wrap;row-gap:0} .rec.wr .body{flex:1 1 calc(100% - 100px)} .rec.wr .right{width:100%;justify-content:flex-end;margin-top:-2px} .rec.wr .right .lw{margin-right:auto;padding-left:62px} }
+@media (max-width:640px){ .rec.wr{flex-wrap:wrap;row-gap:0} .rec.wr .body{flex:1 1 calc(100% - 100px)} .rec.wr .right{width:100%;justify-content:flex-end;flex-wrap:wrap;row-gap:4px;margin-top:-2px} .rec.wr .right .lw{margin-right:auto;padding-left:62px} }
+/* (0102-P) 초안 기다림 · 만드는 중은 글 그대로 — 좁은 폰은 길이 칸을 왼쪽 끝으로 당겨 한 줄에(그래도 모자라면 줄을 넘겨 아래로, 겹치지 않음) */
+@media (max-width:440px){ .rec.wr.drg .right .lw{padding-left:0;margin-right:0} .rec.wr.drg .right .drs{margin-right:auto;margin-left:2px} }
 .ib[data-act="more"] svg{fill:currentColor}
 .s{font-size:11.5px;padding:1px 8px;border-radius:9px;white-space:nowrap}
 .s.work{color:var(--warn);background:color-mix(in srgb,var(--warn) 14%,transparent)}
@@ -109,7 +111,7 @@ h2 small{font-weight:400;color:var(--dim)}
 .s.out{color:var(--dim)}
 .lnk{color:var(--sub);font-size:13px;white-space:nowrap}
 .lnk.dim{color:var(--dim)}.lnk.bad{color:var(--bad)}.lnk.dr{font-weight:600;margin-right:2px;color:var(--ok)}
-.lnk.dr.dim{color:var(--dim)}.lnk.dr.bad{color:var(--bad)}.lnk.dr.sent{color:var(--ac)}
+.lnk.dr.dim{color:var(--dim)}.lnk.drs{word-break:keep-all}.lnk.dr.bad{color:var(--bad)}.lnk.dr.sent{color:var(--ac)}
 .ta{height:auto;min-height:84px;padding:10px 12px;line-height:1.6;resize:vertical;font:inherit}
 .ta.big{min-height:300px;font-size:13.5px}
 details.pk{margin:12px 0 4px}details.pk summary{font-size:13px;color:var(--sub);cursor:pointer}details.pk .code{max-height:320px;overflow:auto;white-space:pre-wrap;margin-top:6px}
@@ -271,7 +273,7 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-0102-1";
+const APP_VERSION = "v. 26-0102-2";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
 const HELPER_LATEST = 'h. 27-0101-1';
 const PROJECT = 'block7-8f24e';
@@ -3041,8 +3043,9 @@ function recHtml(r) {
   // P = PLAUD 전사문 가져옴 · W = whisper 전사(빨강 = 같은 말 되풀이 — 전사 의심) — 보기 단추 앞(HB 11/24)
   const pill = r.src === 'p' ? '<span class="pill p" title="PLAUD 전사문을 가져옴">P</span>'
     : '<span class="pill w' + (r.odd ? ' odd' : '') + '" title="' + (r.odd ? '전사 의심 — 같은 말이 되풀이됐습니다. ⋯ 에서 다시 전사를 권합니다' : 'Mac 의 whisper 로 전사') + '">W</span>';
-  // (P4) AI 초안 — 초안 · 보냄(대기함에 넣음) · 빨강 = 실패 · 만드는 중
-  const drb = !r.dr ? '' : r.dr === 'wait' || r.dr === 'run' ? '<span class="lnk dim dr" title="' + drLabel(r.dr) + '">초안…</span>'
+  // (P4) AI 초안 — 초안 · 보냄(대기함에 넣음) · 빨강 = 실패 · 기다림 · 만드는 중은 줄이지 않고 글 그대로(0102-P, HB 1/2 — 예전 줄임 글은 뒤를 짐작해야 했다)
+  const drg = r.dr === 'wait' || r.dr === 'run';
+  const drb = !r.dr ? '' : drg ? '<span class="lnk dim dr drs">' + esc(drLabel(r.dr)) + '</span>'
     : '<button class="lnk dr' + (r.dr === 'sent' ? ' sent' : r.dr === 'fail' ? ' bad' : '') + '" data-act="draft" data-id="' + esc(r.id) + '" title="' + esc(drLabel(r.dr) + (r.dre ? ' — ' + r.dre : '')) + '">' + (r.dr === 'sent' ? '보냄' : '초안') + '</button>';
   if (done) right = len + drb + pill + '<span class="ibs">' + ib('view', r.id) + ib('copy', r.id) + ib('save', r.id) + ib('more', r.id) + '</span>';
   else if (r.gone) { right = len + '<span class="s fail">드라이브에 없음</span><button class="lnk" data-act="redo" data-id="' + esc(r.id) + '">다시 전사</button>' + ib('more', r.id); sub = '드라이브에서 지운 것 같습니다 · 저절로 다시 하지 않습니다'; }
@@ -3057,7 +3060,7 @@ function recHtml(r) {
   if (!/data-act="more"/.test(right)) right += ib('more', r.id);   // (1228-P) 태그는 어느 녹음에나 — ⋯ 는 모든 줄에
   const tgs = r.tg && r.tg.length ? '<div class="tgs">' + r.tg.map(t => '<button class="tg' + (S.tagF && tagHas(r, S.tagF) && tagName(S.tagF).toLowerCase() === t.toLowerCase() ? ' on' : '') + '" data-act="tagf" data-t="' + esc(t) + '" title="이 태그로 거르기">' + esc(t) + '</button>').join('') + '</div>' : '';
   // 끝난 것(드라이브에 없음 포함)은 왼쪽 동그라미가 빈 채 · 눌러도 고름이 안 바뀜(HB 11/24)
-  return '<div class="rec' + (r.picked && !fin ? ' pick' : '') + (r.full ? ' full' : '') + (S.sel.has(r.id) ? ' sel' : '') + (S.tsel.has(r.id) ? ' tsel' : '') + (fin ? ' done' : '') + (fin || r.job === 'work' ? ' wr' : '') + '"' + (fin ? '' : ' data-act="pick" data-st="' + r.st + '"') + ' data-id="' + esc(r.id) + '">'
+  return '<div class="rec' + (r.picked && !fin ? ' pick' : '') + (r.full ? ' full' : '') + (S.sel.has(r.id) ? ' sel' : '') + (S.tsel.has(r.id) ? ' tsel' : '') + (fin ? ' done' : '') + (fin || r.job === 'work' ? ' wr' : '') + (done && drg ? ' drg' : '') + '"' + (fin ? '' : ' data-act="pick" data-st="' + r.st + '"') + ' data-id="' + esc(r.id) + '">'
     + '<span class="nw' + (isNew ? '' : ' off') + '"' + (isNew ? ' title="새로 들어온 녹음"' : '') + '></span><span class="chk" data-act="tsel" data-id="' + esc(r.id) + '" title="태그 붙일 녹음 고르기"></span><span class="tm">' + esc(r.tm) + '</span>'
     + '<div class="body"><div class="ttl' + (r.rest ? '' : ' none') + '">' + esc(r.rest || '제목 없음') + '</div>' + (sub ? '<div class="meta' + (r.job === 'fail' || r.gone ? ' bad' : '') + '">' + sub + '</div>' : '') + tgs + '</div>'
     + '<div class="right">' + right + '</div></div>';
