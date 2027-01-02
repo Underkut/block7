@@ -233,6 +233,10 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .l.lift{z-index:3;border-radius:10px;background:var(--fill);box-shadow:0 8px 26px rgba(20,22,30,.16)}
 .mark{position:absolute;left:0;right:0;height:3px;border-radius:2px;background:var(--ink);z-index:4;pointer-events:none}
 #paper{position:relative}
+/* 쓸어서 들여쓰기: 왼쪽 자리에서 꺾쇠가 가는 쪽으로 흐른다. 길게 쓸면 단계만큼 진해진다. 줄은 그대로 둔다(줄까지 움직이면 블럭 가장자리가 깨져 보였다, 27-0102) */
+.chv{position:absolute;z-index:5;display:flex;align-items:center;gap:0;height:30px;pointer-events:none;color:var(--faint);animation:chvin .18s ease-out}.chv svg{width:10px;height:21px;fill:none;stroke:currentColor;stroke-width:2.7;stroke-linecap:round;stroke-linejoin:round;animation:chv .72s linear infinite}.chv svg:nth-child(1){animation-delay:-.0s}.chv svg:nth-child(2){animation-delay:-.54s}.chv svg:nth-child(3){animation-delay:-.36s}.chv svg:nth-child(4){animation-delay:-.18s}.chv.go{color:var(--text)}.chv.out svg{transform:scaleX(-1)}.chv.out{flex-direction:row-reverse}.chv b{font-size:calc(13px*var(--mt,1));margin:0 6px;color:var(--text);order:9}
+.chv.no svg{animation:none;opacity:.15}.chv.no svg:first-child{opacity:.8}@keyframes chv{0%{opacity:.15}50%{opacity:1}100%{opacity:.15}}@keyframes chvin{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.chv,.chv svg{animation:none}}
 .uses{margin-top:34px;padding-top:4px}.uses h3{margin:0 0 6px;font-size:calc(14px*var(--ms,1));font-weight:600;color:var(--text2)}.uses button{display:block;width:100%;text-align:left;padding:9px 0;min-height:calc(48px*var(--mh,1))}.uses b{display:block;font-size:calc(15.5px*var(--ms,1));font-weight:500;line-height:1.5}.uses small{font-size:calc(13px*var(--mt,1));color:var(--text3)}
 
 /* 상자 · 가로줄 · 할 일 · 그림 */
@@ -267,7 +271,7 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .cap2 button{height:50px;padding:0 24px 0 19px;border-radius:25px;display:inline-flex;align-items:center;gap:9px;font-size:calc(16px*var(--ms,1));font-weight:650;background:var(--ink);color:var(--ink-on);box-shadow:0 8px 26px rgba(20,22,30,.22)}
 .writing:not(.cap-ready):has(#ed:focus-within) .cap2{transform:translate(-50%,110px);opacity:0;pointer-events:none}
 .dots{position:absolute;z-index:4;right:0;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;touch-action:none}.dots button{width:26px;height:26px;display:flex;align-items:center;justify-content:center}.dots i{width:7px;height:7px;border-radius:4px;background:var(--c,var(--faint));transition:height var(--ts) var(--ez)}.dots button[aria-current="true"] i{height:18px}
-.three:not(.norail) .dots,.writing .dots{display:none}.dots .dl{color:var(--faint);height:34px}.dlab{position:absolute;right:30px;padding:5px 12px;border-radius:10px;background:var(--ink);color:var(--ink-on);font-size:calc(14px*var(--ms,1));font-weight:500;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
+.three:not(.norail) .dots{display:none}.dots .dl{color:var(--faint);height:34px}.dlab{position:absolute;right:30px;padding:5px 12px;border-radius:10px;background:var(--ink);color:var(--ink-on);font-size:calc(14px*var(--ms,1));font-weight:500;white-space:nowrap;max-width:240px;overflow:hidden;text-overflow:ellipsis}
 /* 목차: 필요한 만큼만. 세 열에서는 셋째 열 맨 위, 두 열 · 한 열에서는 떠 있는 카드 */
 .olc{position:absolute;z-index:5;top:72px;right:34px;width:250px;max-width:calc(100% - 48px);max-height:62%;display:flex;flex-direction:column;border-radius:18px;background:var(--pop);box-shadow:var(--pshadow);overflow:hidden;transform-origin:100% 0}.olc.mv{opacity:.94}
 .olh{flex:none;display:flex;align-items:center;min-height:calc(46px*var(--mh,1));padding:0 4px 0 16px;touch-action:none;cursor:grab}.olh b{flex:1;font-size:calc(14px*var(--ms,1));font-weight:650}.olh .ib{min-width:38px;color:var(--text3)}.olh .ib[aria-pressed="true"]{color:var(--text)}.one .olh{cursor:default}
@@ -627,7 +631,10 @@ mark{background:rgba(255,214,64,.42);color:inherit;border-radius:4px;padding:1px
 .tpr{display:flex;flex-wrap:wrap;gap:6px}.tpr button{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:calc(42px*var(--ml,1));padding:0 12px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--line);font-size:calc(14px*var(--ms,1));white-space:nowrap}.tpr small{color:var(--text3)}
 .near .hq i{width:25px;height:19px;border-radius:6px}.near .hq[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--pop),0 0 0 3.5px var(--text)}
 /* 쓸어서 들여쓰기의 단계 표시: 손가락이 처음 닿은 곳에서 한 줄 위 */
-.swb{animation:tpi .16s var(--ez);transform:translateX(-50%)}@keyframes swb{from{opacity:0}}.swb{animation-name:swb}
+.swb{animation:swb .24s var(--ez);transform:translateX(-50%)}@keyframes swb{from{opacity:0;transform:translateX(-50%) scale(.94)}}
+/* 손을 떼면 0.8초쯤 또렷이 남았다가 스르륵 사라진다(HB 27-0102 "정보가 약간 남아 있게") */
+.swb.swo{animation:swo 1.5s linear forwards}@keyframes swo{0%,52%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(.97)}}
+@media (prefers-reduced-motion:reduce){.swb{animation:none}.swb.swo{animation:swo .7s linear forwards}}
 .szp.swb{left:50%;height:116px;min-width:276px;gap:22px;padding:0 48px;border-radius:58px;white-space:nowrap;word-break:keep-all;flex-wrap:nowrap}.szp.swb small{flex:none;font-size:32px;font-weight:600;opacity:.72;white-space:nowrap}.szp.swb b{flex:none;font-size:64px;font-weight:700;line-height:1;white-space:nowrap}
 @media (max-width:420px){.szp.swb{height:96px;min-width:0;gap:16px;padding:0 34px;border-radius:48px}.szp.swb small{font-size:26px}.szp.swb b{font-size:52px}}
 /* ---------- 갈래가 있는 메뉴 ---------- */
@@ -1022,12 +1029,12 @@ i.km.ic{width:15px;height:15px;display:inline-flex;align-items:center;justify-co
 @container (max-width:266px){.shead .seg button{font-size:calc(12.5px*var(--ms,1));letter-spacing:-.05em}}
 @media (prefers-reduced-motion:reduce){.qb span{transition:none}}
 /* ---------- 간격 단추(gap.js): 회의록 앱의 #spw 와 같은 값 ---------- */
-#doc{padding-right:var(--gpi,0)}#gpw{position:absolute;z-index:6;display:none;flex-direction:column;gap:8px;width:40px;transition:opacity .3s,transform .3s var(--ez)}#gpw.on{display:flex}#gpw [hidden]{display:none!important}.gpg{position:relative;width:40px;height:44px}.gpb,.gpcd,.gpfd{width:40px;height:44px;display:grid;place-items:center;border-radius:20px;color:var(--text)}.gpb svg,.gpcd svg,.gpfd svg{width:20px;height:20px}.gpb:active,#gpw.open .gpb,.gpcd:active,.gpfd:active{background:var(--glass2)}.gpcd[aria-pressed=true]{background:var(--text);color:var(--paper)}
+#doc{padding-right:var(--gpi,0)}#gpw{position:absolute;z-index:6;display:none;flex-direction:column;gap:8px;width:40px;transition:opacity .3s,transform .3s var(--ez)}#gpw.on{display:flex}#gpw [hidden]{display:none!important}.gpg{position:relative;width:40px;height:44px}.gpb,.gpcd,.gpfd{width:40px;height:44px;display:grid;place-items:center;border-radius:20px;color:var(--text)}.gpb svg,.gpcd svg,.gpfd svg{width:20px;height:20px}.gpb:active,#gpw.open .gpb,.gpcd:active,.gpfd:active{background:var(--glass2)}.gpcd[aria-pressed=true],.gpfd[aria-pressed=true]{background:var(--text);color:var(--paper)}
 .gpp{position:absolute;right:0;top:100%;margin-top:8px;padding:12px 8px 8px;border-radius:22px;background:var(--pop);box-shadow:var(--pshadow);opacity:0;visibility:hidden;transform:translateY(-8px) scale(.94);transform-origin:100% 0;transition:opacity .22s,transform .32s var(--ez),visibility 0s .32s}.gpp::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:10px}#gpw.open .gpp{opacity:1;visibility:visible;transform:none;transition:opacity .22s,transform .32s var(--ez),visibility 0s}
 .gpr{display:flex;gap:4px}.gpc{display:flex;flex-direction:column;align-items:center;gap:6px;width:56px;font-size:12px;color:var(--text2);white-space:nowrap}.gpc b{font-weight:600;color:var(--text)}.gpc em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--text3)}
 .gps{position:relative;width:44px;height:var(--gh,150px);touch-action:none;cursor:ns-resize;outline:none;border-radius:12px}.gps:focus-visible{box-shadow:0 0 0 2px var(--text2)}.gps i{position:absolute;left:20px;width:4px;top:9px;bottom:9px;border-radius:2px;background:var(--soft2)}.gps i u{position:absolute;left:0;right:0;bottom:0;height:calc(var(--p)*100%);border-radius:2px;background:var(--text2)}.gps s{position:absolute;left:13px;width:18px;height:18px;border-radius:9px;background:var(--paper);box-shadow:0 0 0 1.5px var(--text2),0 2px 8px rgba(0,0,0,.25);bottom:calc(var(--p)*(100% - 18px))}
 .gpx{min-height:32px;padding:0 4px;font-size:12px;color:var(--text3)}.gpx:disabled{opacity:0;pointer-events:none}.gpk .seg{margin:2px 0 0}
-.scrolled #gpw:not(.open):not(:hover){opacity:.62;transform:scale(.9)}[data-lay="one"].writing #gpw{opacity:0;visibility:hidden;pointer-events:none}@media (prefers-reduced-motion:reduce){#gpw,.gpp{transition:none!important}}
+.scrolled #gpw:not(.open):not(:hover){opacity:.62;transform:scale(.9)}[data-lay="one"].writing #gpw{opacity:0;visibility:hidden;pointer-events:none}.ol-on .shell:not(.three) #gpw{opacity:0;visibility:hidden;pointer-events:none}@media (prefers-reduced-motion:reduce){#gpw,.gpp{transition:none!important}}
 /* ---------- 손잡이 하나(grip.js) ---------- */
 #grip{position:absolute;left:0;top:0;z-index:12;width:0;height:0;pointer-events:none}#grip i{position:absolute;left:-2.5px;top:-23px;width:5px;height:46px;border-radius:3px;background:var(--text3);box-shadow:0 0 0 2px color-mix(in srgb,var(--side) 60%,transparent);opacity:0;transition:opacity .2s,height .28s var(--ez),top .28s var(--ez),background-color .2s}#grip.on i{opacity:1}#grip.held i{height:78px;top:-39px;background:var(--text2)}#grip.hz i{width:46px;height:5px;left:-23px;top:-2.5px}#grip.hz.held i{width:78px;left:-39px}
 .gpt{position:absolute;top:-48px;width:52px;height:96px;display:grid;place-items:center;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--text);opacity:0;visibility:hidden;cursor:pointer;transition:opacity .2s,transform .28s var(--ez),visibility 0s .2s}.gpt span{display:block;width:24px;height:32px;background:color-mix(in srgb,currentColor 22%,transparent);-webkit-backdrop-filter:blur(8px) saturate(1.5);backdrop-filter:blur(8px) saturate(1.5);transition:background-color .2s,transform .2s var(--ez)}.gpt[data-d="-1"] span{clip-path:path("M21 6L21 26Q21 29 18.2 27L4.6 17.2Q3 16 4.6 14.8L18.2 5Q21 3 21 6Z")}.gpt[data-d="1"] span{clip-path:path("M3 6L3 26Q3 29 5.8 27L19.4 17.2Q21 16 19.4 14.8L5.8 5Q3 3 3 6Z")}.gpt[data-d="-1"]{right:4px;transform:translateX(8px)}.gpt[data-d="1"]{left:4px;transform:translateX(-8px)}
@@ -1366,7 +1373,7 @@ const NC = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0102-1', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0102-2', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -2668,9 +2675,9 @@ document.addEventListener('keydown', e => {
 });
 
 /* ---------- 손짓: 꾹 누르기 · 쓸기 · 끌기 ---------- */
-let g = null;
+let g = null; const CH = '<svg viewBox="0 0 11 24"><path d="M2.2 2.2L8.8 12l-6.6 9.8"/></svg>';
 const buzz = () => { try { navigator.vibrate && navigator.vibrate(8); } catch (_) {} };
-function gEnd() { app.classList.remove('rowhold'); if (!g) return; clearTimeout(g.t); if (g.sb) g.sb.remove(); if (g.mk) g.mk.remove(); if (g.el) { g.el.style.transform = ''; g.el.classList.remove('lift'); } if (g.op) g.op.classList.remove('held'); g = null; }
+function gEnd() { app.classList.remove('rowhold'); if (!g) return; clearTimeout(g.t); if (g.c) g.c.remove(); if (g.sb) swFade(g.sb); if (g.mk) g.mk.remove(); if (g.el) { g.el.style.transform = ''; g.el.classList.remove('lift'); } if (g.op) g.op.classList.remove('held'); g = null; }
 const onInk = (e, x, y) => { const r = document.createRange(); r.selectNodeContents(e); return [...(r.getClientRects ? r.getClientRects() : [])].some(q => q.width > 1 && x >= q.left - 14 && x <= q.right + 14 && y >= q.top - 6 && y <= q.bottom + 6); };
 // 고른 글의 양 끝 손잡이. 거기서 시작한 손짓은 고르는 범위를 바꾸는 것이라 건드리지 않는다
 function nearGrip(x, y) { if (flat(sel())) return false; const s = window.getSelection(), q = s && s.rangeCount && s.getRangeAt(0).getClientRects ? [...s.getRangeAt(0).getClientRects()].filter(r => r.height) : []; if (!q.length) return false; const a = q[0], z = q[q.length - 1], near = (X, r) => Math.abs(x - X) < 26 && y > r.top - 26 && y < r.bottom + 26; return near(a.left, a) || near(z.right, z); }
@@ -2683,7 +2690,12 @@ function press(x, y, T, touch) {
   if (le && !S.edit && !ctl) g.t = setTimeout(() => { if (!g || g.on) return; hold(); g.hold = 1; le.classList.add('lift'); const r = le.getBoundingClientRect(); gMenu(lineMenu(g.i), {x:Math.max(20, g.x - 100), y:r.bottom, bottom:r.bottom, top:r.top}); }, 430);
 }
 // 단계 알약: 그 줄보다 한참(약 120px) 위, 화면 가운데에 크게 붙박인다. 손가락을 따라 옆으로 움직이지 않는다(HB 27-0102)
-function swLift() { const l = L()[g.i], A = app.getBoundingClientRect(); { const b = document.createElement('div'), r = g.el.getBoundingClientRect(), top = ($('bar').getBoundingClientRect().bottom || A.top) - A.top + 6; b.className = 'szp swb'; b.hidden = true; b.innerHTML = '<small></small><b></b>'; app.appendChild(b); g.sb = b; const up = r.top - A.top - 120 - 116; b.style.top = (up >= top ? up : r.bottom - A.top + 100) + 'px'; } g.lv = l.lv; }   // 위에 자리가 없으면 줄 아래로: 줄을 가리지 않게
+// 단계 알약은 손을 뗀 뒤에도 잠깐 또렷이 남았다가 스르륵 사라진다(HB 27-0102). 색은 단계마다 글자색 팔레트에서, 글자는 바탕에 맞춰 흰색이나 검정
+let swOld = null; function swFade(b) { if (b.hidden) { b.remove(); return; } if (swOld && swOld !== b) swOld.remove(); swOld = b; b.classList.add('swo'); setTimeout(() => { b.remove(); if (swOld === b) swOld = null; }, calm() ? 700 : 1500); }
+const SWC = ['', 7, 6, 5, 1, 4, 3, 8, 2];   // 1 초록 · 2 노랑(황토) · 3 주황 · 4 빨강 · 5 분홍(자주) · 6 보라 · 7 파랑 · 8 하늘(청록)
+function swTint(b, k) { b.style.background = `var(--n${SWC[Math.max(1, Math.min(8, k))]})`; const m = getComputedStyle(b).backgroundColor.match(/[\d.]+/g); if (!m || m.length < 3) return; const [R, G, B] = m.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); b.style.color = .2126 * R + .7152 * G + .0722 * B < .3 ? '#fff' : '#16171a'; }
+// 꺾쇠는 줄 왼쪽에서 가는 쪽으로 흐른다(27-0102-1 에서 빠졌던 것을 되살림). 줄 자체는 들지도 옮기지도 않는다: 꺾쇠와 줄이 함께 움직이면 블럭 가장자리가 깨져 보였다
+function swLift() { const l = L()[g.i], A = app.getBoundingClientRect(); if (swOld) { swOld.remove(); swOld = null; } { const r = g.el.getBoundingClientRect(), c = document.createElement('div'); c.className = 'chv'; c.innerHTML = CH.repeat(4); app.appendChild(c); g.c = c; c.style.top = r.top - A.top + Math.max(0, ((parseFloat(getComputedStyle(g.el).lineHeight) || 30) - 30) / 2) + 'px'; c.style.left = Math.max(4, r.left - A.left - 14) + 'px'; } { const b = document.createElement('div'), r = g.el.getBoundingClientRect(), top = ($('bar').getBoundingClientRect().bottom || A.top) - A.top + 6; b.className = 'szp swb'; b.hidden = true; b.innerHTML = '<small></small><b></b>'; app.appendChild(b); g.sb = b; const up = r.top - A.top - 120 - 116; b.style.top = (up >= top ? up : r.bottom - A.top + 100) + 'px'; } g.lv = l.lv; }   // 위에 자리가 없으면 줄 아래로: 줄을 가리지 않게
 function drag(x, y, e) {
   // 꾹 눌러 잡은 다음에는 첫 움직임부터 목록의 스크롤을 막는다. 몇 px 라도 그냥 두면 아이폰이 스크롤을 시작하고, 시작한 스크롤은 중간에 못 막는다
   if (!g) return; if (g.row && g.ok && e && e.cancelable) e.preventDefault(); const dx = x - g.x, dy = y - g.y, ax = Math.abs(dx), ay = Math.abs(dy);
@@ -2702,7 +2714,7 @@ function drag(x, y, e) {
     if (ax < 8 || ax < ay * (S.edit ? 1.2 : 1.4)) return; clearTimeout(g.t); g.on = g.ink ? 'in' : 'page'; if (g.on === 'page' && nt().vs.length < 2) { gEnd(); return; } if (g.on === 'in') swLift(); }
   if (e && e.cancelable) e.preventDefault(); g.d = dx;
   if (g.on === 'page') { $('paper').style.transform = `translateX(${Math.sign(dx) * 90 * (1 - Math.exp(-ax / 160))}px)`; return; }
-  const n = swN(ax), room = dx > 0 ? MAXD - g.lv : g.lv; { const was = g.n || 0; g.n = Math.min(n, room) * Math.sign(dx); if (Math.abs(g.n) > Math.abs(was)) buzz(); } if (g.sb) { g.sb.hidden = !g.n; g.sb.innerHTML = `<small>${dx < 0 ? '내어쓰기' : '들여쓰기'}</small><b>${Math.abs(g.n)}단계</b>`; }
+  const n = swN(ax), room = dx > 0 ? MAXD - g.lv : g.lv; { const was = g.n || 0; g.n = Math.min(n, room) * Math.sign(dx); if (Math.abs(g.n) > Math.abs(was)) buzz(); } if (g.c) g.c.className = `chv${dx < 0 ? ' out' : ''}${g.n ? ' go' : ''}${room ? '' : ' no'}`; if (g.sb) { g.sb.hidden = !g.n; g.sb.innerHTML = `<small>${dx < 0 ? '내어쓰기' : '들여쓰기'}</small><b>${Math.abs(g.n)}단계</b>`; if (g.n) swTint(g.sb, Math.abs(g.n)); }
 }
 function lift(e) {
   // 빠른 쓸기는 마지막 touchmove와 손을 뗀 자리가 다르다. 끊긴 줄도 같은 기준으로 마친다.
@@ -8397,7 +8409,7 @@ const gpB = () => gpw.querySelector('.gpb');
 function gpState() {
   const cd = gpw.querySelector('.gpcd'), fd = gpw.querySelector('.gpfd'), hs = S.view && V ? V.secs : heads(L()), many = hs.length > 1, on = S.view ? !!S.vcv : !!S.cards, shut = S.view ? !!(V && V.fd && V.fd.size) : foldedAll();
   cd.hidden = !many || !hs.some(h => h.d === 1); fd.hidden = !many; cd.setAttribute('aria-pressed', on); cd.setAttribute('aria-label', on ? '한 장으로 보기' : '카드로 보기');
-  const k = shut ? 'foldo' : 'foldc'; if (fd._k !== k) { fd._k = k; fd.innerHTML = I(k); } fd.setAttribute('aria-label', shut ? '모두 펼치기' : '모두 접기');
+  const k = shut ? 'foldo' : 'foldc'; if (fd._k !== k) { fd._k = k; fd.innerHTML = I(k); } fd.setAttribute('aria-label', shut ? '모두 펼치기' : '모두 접기'); fd.setAttribute('aria-pressed', shut);   // 접혀 있으면 카드 보기처럼 켜진 색(HB 27-0102)
 }
 function gpShow() { gpw.querySelectorAll('.gps').forEach(t => { const o = GWK[t.dataset.k], v = o.get(), c = t.parentNode; t.style.setProperty('--p', Math.max(0, Math.min(1, o.pos(v))).toFixed(3)); t.setAttribute('aria-valuenow', v); c.querySelector('em').textContent = v + '%'; c.querySelector('.gpx').disabled = !o.own(); }); }
 function gpOpen(on) { clearTimeout(gpT); if (on && !gpw.classList.contains('open')) { if (!S.view) lhGo(); gpw.querySelector('.gpk').innerHTML = S.view ? '' : segI('lhK', [['a', 'pgs', '모든 노트에'], ['n', 'pg1', '이 노트에만']], lhW.k); } gpw.classList.toggle('open', on); gpB().setAttribute('aria-expanded', on); if (on) gpShow(); }
@@ -8405,9 +8417,13 @@ function gpLive(k, v) { const o = GWK[k]; v = Math.max(o.a, Math.min(o.z, v)); i
 { const f = lhShow; lhShow = () => { f(); if (gpw.classList.contains('open')) gpShow(); }; }
 // 위 막대의 점 셋 바로 아래. 쓰는 동안 도구 줄이 내려와 있으면 그 아래로
 // 자리는 offset 으로 잰다: 창이 열리며 커지는 동안(scale)의 화면 자리로 재면 어긋난 채 남는다
+let gpCy = null; const gpCp = () => { const e = $('cps'), ys = e ? [...e.querySelectorAll('.cpb')].map(b => b._y).filter(v => typeof v === 'number') : []; return ys.length ? Math.min(...ys) : null; };
 const gpOff = (e, k) => { let v = 0; for (; e && e !== pane; e = e.offsetParent) v += e[k]; return v; };
-function gpPut() { if (S.view) return; gpState(); const b = $('bar').querySelector('[data-act="noteMenu"]'), on = !!(b && b.offsetWidth && !S.view); gpw.classList.toggle('on', on); if (!on) { gpOpen(false); return; } const H = pane.offsetHeight, x = Math.round(gpOff(b, 'offsetLeft') + b.offsetWidth / 2) - 20, y = gpOff($('bar'), 'offsetTop') + $('bar').offsetHeight + 8, d = $('doc');
-  gpw.style.left = x + 'px'; gpw.style.top = y + 'px'; gpw.style.setProperty('--gh', Math.max(90, Math.min(150, H - y - 190)) + 'px'); pane.style.setProperty('--mfr', Math.round((H - y - 99) / 8) + 'px'); gpIn(gpOff(d, 'offsetLeft') + d.offsetWidth - x); }
+// 첫 카드의 복사 단추(chap.js 의 #cps)와 겹치면 그 아래로 내린다(HB 27-0102 "첫 번째 카드 상단 복사 버튼을 가려"). 내려서 노트 머리 아래에 앉으면 머리 글은 들이지 않는다
+function gpPut() { if (S.view) return; gpState(); const b = $('bar').querySelector('[data-act="noteMenu"]'), on = !!(b && b.offsetWidth && !S.view); gpw.classList.toggle('on', on); if (!on) { gpOpen(false); return; } const H = pane.offsetHeight, x = Math.round(gpOff(b, 'offsetLeft') + b.offsetWidth / 2) - 20, d = $('doc'), h = gpw.offsetHeight || 160; let y = gpOff($('bar'), 'offsetTop') + $('bar').offsetHeight + 8;
+  const pp = $('paper'); gpCy = gpCp(); if (gpCy !== null) { const cl = gpOff(pp, 'offsetLeft') + pp.offsetWidth - 43, ct = gpOff(pp, 'offsetTop') + gpCy; if (cl < x + 46 && cl + 34 > x - 6 && ct < y + h + 6 && ct + 40 > y) y = Math.max(y, Math.min(ct + 44, H - h - 100)); }
+  gpw.style.left = x + 'px'; gpw.style.top = y + 'px'; gpw.style.setProperty('--gh', Math.max(90, Math.min(150, H - y - 190)) + 'px'); pane.style.setProperty('--mfr', Math.round((H - y - 99) / 8) + 'px'); gpIn(y >= gpOff(d, 'offsetTop') + d.offsetHeight ? 0 : gpOff(d, 'offsetLeft') + d.offsetWidth - x); }
+{ const f = cpPut; cpPut = (...a) => { const r = f(...a); if (gpCp() !== gpCy) gpPut(); return r; }; }   // 카드 복사 단추가 생기거나 자리가 바뀌면 다시 잰다
 // 폰과 좁은 창에서는 단추가 노트 머리의 태그와 보내기 위에 앉는다: 그만큼 머리 글을 왼쪽으로 들인다
 let gpI = 0; function gpIn(x) { const v = x > 0 ? Math.round(x) + 9 : 0; if (v === gpI) return; gpI = v; pane.style.setProperty('--gpi', v + 'px'); $('doc').querySelectorAll('textarea').forEach(growT); }
 { const f = renderBar; renderBar = (...a) => { f(...a); gpPut(); }; } { const f = renderOl; renderOl = (...a) => { const r = f(...a); gpState(); return r; }; } if (window.ResizeObserver) { const r = new ResizeObserver(gpPut); r.observe($('bar')); r.observe(pane); }
