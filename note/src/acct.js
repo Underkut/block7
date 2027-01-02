@@ -200,6 +200,8 @@ async function openStore(uid) {
 // PlaudHub 초안 받기(hb-note.v1) — notein/{uid}/in 문서를 새 노트로, 같은 녹음은 같은 노트 교체 후 받는 칸 비움
 async function noteInTake(uid) {
   if (!AC.fb || !AC.fb.db) return;
+  try { const tree = (S.nbs || []).map(b => ({id:b.id, n:b.n, up:b.up || '', f:b.f ? 1 : 0}));
+    AC.fb.db.collection('notein').doc(uid).collection('in').doc('__tree').set({v:'hb-note.v1', j:JSON.stringify({tree}), at:firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {}); } catch (_) {}
   const ep = AC.ep;
   const snap = await AC.fb.db.collection('notein').doc(uid).collection('in').get();
   if (snap.empty || AC.ep !== ep || AC.uid !== uid) return;
@@ -207,7 +209,7 @@ async function noteInTake(uid) {
   for (const doc of snap.docs) {
     if (AC.ep !== ep || AC.uid !== uid || AC.leaving) return;
     try {
-      const d = doc.data(); if (d.v !== 'hb-note.v1') continue;
+      if (doc.id === '__tree') continue; const d = doc.data(); if (d.v !== 'hb-note.v1') continue;
       const j = JSON.parse(d.j); if (!j || !j.md) continue;
       const id = 'ph_' + doc.id, old = S.notes.find(x => x.id === id);
       const vs = [{n:'원본', ls:tidyPaste(j.md).ls}];
@@ -221,7 +223,7 @@ async function noteInTake(uid) {
         old.title = j.title || old.title; old.up = jNow(); old.vs = vs;
       }
       else { if (!(S.nbs = S.nbs || []).some(b => b.id === 'inbox')) S.nbs.unshift({id:'inbox', n:'받은함', c:9, ic:'', ff:'', k:'', v:'date'});   // (0102 HB) 들어온 초안은 받은함 노트북으로
-        S.notes.unshift({id, k:'etc', nb:'inbox', day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs}); }
+        S.notes.unshift({id, k:'etc', nb:(S.nbs.some(b => b.id === j.nb && !b.f) ? j.nb : 'inbox'), day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs}); }
       done.push({doc, key:'n_' + id, expected:jc(packNt(old || S.notes[0]))});
     } catch (_) {}
   }
