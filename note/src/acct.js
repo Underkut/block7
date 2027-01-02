@@ -141,7 +141,7 @@ let puT = 0, puAt = 0, puBack = 0;
 function acPushSoon(ms) { if (TRY || !AC.uid) return; const n = Date.now(); if (!puT) puAt = n; clearTimeout(puT); puT = setTimeout(acPush, ms === undefined ? Math.max(0, Math.min(1500, 6000 - (n - puAt))) : ms); }
 async function acPush() {
   clearTimeout(puT); puT = 0; if (TRY || !AC.ready || !AC.fb || !AC.uid) return; const uid = AC.uid, left = () => NE.dirty().filter(id => !NE.bad[id]).length; acCollect(); if (!left() && !AC.picN) { AC.bad = Object.keys(NE.bad).length; if (AC.heard && SVS.st !== 'ok' && SVS.st !== 'rules') acSt('ok'); else if (AC.heard && SVS.st === 'ok') { SVS.set('ok'); acPaint(); } return; } if (navigator.onLine === false) { acSt('off'); return; }
-  if (SVS.st === 'ok') acSt('wait'); try { await acKeepNow(); await NE.pushAll(); if (AC.uid !== uid) return; await picUp(); if (AC.uid !== uid) return; puBack = 0; AC.bad = Object.keys(NE.bad).length; AC.seen = Date.now(); acKeep(); if (left() || AC.picN) { acSt('wait'); acPushSoon(); } else acSt(AC.heard ? 'ok' : 'wait'); }
+  if (SVS.st === 'ok') acSt('wait'); try { await acKeepNow(); await NE.pushAll(); if (AC.uid !== uid) return; await picUp(); if (AC.uid !== uid) return; phPutSoon(); puBack = 0; AC.bad = Object.keys(NE.bad).length; AC.seen = Date.now(); acKeep(); if (left() || AC.picN) { acSt('wait'); acPushSoon(); } else acSt(AC.heard ? 'ok' : 'wait'); }
   catch (e) { if (AC.uid !== uid) return; acKeep(); acSt(stOf(e), codeOf(e)); puBack = Math.min(120e3, puBack ? puBack * 2 : 4000); acPushSoon(SVS.st === 'rules' ? 120e3 : puBack); }
 }
 function acStop() { clearTimeout(acListen.t); AC.un.splice(0).forEach(f => { try { f(); } catch (_) {} }); }
@@ -165,7 +165,7 @@ function fbLoad() {
 let fbT = 0; function fbTry() { clearTimeout(fbT); if (TRY || AC.fb) return; fbLoad().catch(e => { acSt(stOf(e), codeOf(e)); gateSay(loginMsg(e)); fbT = setTimeout(fbTry, 15e3); }); }
 async function acUser(u) {
   if (!u) { acStop(); if (AC.uid && !AC.leaving) AC.gate = '다시 로그인해 주세요. 이 기기에 쓴 글은 그대로 있어요'; if (!AC.leaving) showGate(); return; }
-  if (AC.uid && AC.uid !== u.uid) { acCollect(true); await acKeepNow(); acWipe(); } AC.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:AC.email})); if (AC.uid !== u.uid) await openStore(u.uid); hideGate(); acListen(); acPushSoon(0); noteInTake(u.uid).catch(() => {});
+  if (AC.uid && AC.uid !== u.uid) { acCollect(true); await acKeepNow(); acWipe(); } AC.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:AC.email})); if (AC.uid !== u.uid) await openStore(u.uid); hideGate(); acListen(); acPushSoon(0); phTake();
 }
 // ep: 계정을 비울 때마다 하나씩 는다. 물어 둔 것(링크 그림, 챕터)이나 줄이던 그림이 늦게 와도 다음 계정에 들어가지 않게, 물은 때의 값과 견준다
 function acWipe() { sgLegacy=null; jResetSuggestions(); AC.ep++; [LKA, YTF, YTI].forEach(s => s.clear()); LKG.length = 0; lkgNo = false; acStop(); clearTimeout(kpT); kpT = 0; clearTimeout(puT); puT = 0; SVS.reset(); NE.clear(); [UIX, APX, SIG, LASTR].forEach(o => Object.keys(o).forEach(k => { delete o[k]; })); PDS.clear(); MINE.clear(); GONE.length = 0; Object.assign(AC, {uid:'', email:'', ready:false, heard:false, at:0, seen:0, picN:0, em:0, atKept:undefined, dbN:0, dbW:null, emNo:0, dbLate:0}); if (S.edit) endEdit(); S.sheet = null; $('layer').innerHTML = ''; S.wm = null; S.notes = [ghost()]; S.trash = []; S.ais = []; S.yt = {}; S.ypos = {}; S.off = {n:{}, f:{}}; Object.keys(U).forEach(k => { delete U[k]; }); prefUi(jc(PREF0.d)); acFix(); render(); }
@@ -197,11 +197,37 @@ async function openStore(uid) {
   if (!linked && (location.hash === '#q' || S.qo && TOUCH)) quick(1);
   acPaint(); acKeep(); if (S.off) offKeep();
 }
-// PlaudHub 초안 받기(hb-note.v1) — notein/{uid}/in 문서를 새 노트로, 같은 녹음은 같은 노트 교체 후 받는 칸 비움
+/* ---------- PlaudHub 에서 보낸 초안 받기(hb-note.v1) ----------
+   notein/{uid}/in 의 문서 하나 = 노트 하나(같은 녹음은 같은 노트를 바꾼다). 받아서 계정에 닿은 뒤에만 그 칸을 비운다.
+   · 이 기기가 계정의 설정(노트북 목록)을 들은 뒤에 받는다: 먼저 받으면 다른 기기에서 만든 노트북을 몰라 받은함으로 잘못 간다. 쓰는 중과 뷰 모드에서는 기다린다(acFree)
+   · j.nb = 넣을 노트북이나 폴더, j.mk = 고르기 판에서 새로 만든 폴더 · 노트북. 이름표(id)는 PlaudHub 가 지어 보내므로 두 기기가 함께 받아도 하나다
+   · __tree = 고르기 판에 그릴 목록. 노트북 탭의 것(이름 · 색 · 그림 · 이름 글꼴 · 노트 수)을 그대로. 그림과 글꼴은 처음 나온 줄에 한 번만 싣는다 */
+let phT = 0, phOn = 0, phPT = 0, phWas = ''; const phRdy = () => AC.ready && AC.heard && !acStale().includes('x_prefs');   // 계정의 설정까지 화면에 들어왔나
+function phTake(n = 0) {
+  clearTimeout(phT); if (TRY || !AC.uid || phOn) return; if (!phRdy() || !acFree()) { if (n < 600) phT = setTimeout(() => phTake(n + 1), 1000); return; }
+  phOn = 1; const uid = AC.uid; noteInTake(uid).catch(() => {}).then(() => { phOn = 0; phPut(); });
+}
+function phTree() {
+  const ic = new Set(), fo = new Set(); return (S.nbs || []).map(b => {
+    const k = icOf(b), f = b.ff && FF[b.ff], o = {id:b.id, n:b.n, up:upOf(b), f:b.f ? 1 : 0, c:b.c || 0, ic:k, m:nbIn(b).length}; if (b.f && inNb(b.id).length) o.w = 1; if (isArc(b)) o.a = 1;
+    if (!ic.has(k)) { ic.add(k); o.p = ICON[k]; } if (f && f.f) { o.ff = b.ff; if (!fo.has(b.ff)) { fo.add(b.ff); o.fo = {f:f.f, z:f.z || 0, face:f.face || [], css:f.css || []}; } } return o;
+  });
+}
+// 바뀐 때만 적는다. 끝의 이름 없는 줄 {m:1, at, mk}: at = 적은 때 · mk = 여기서 받아 만든 폴더와 노트북의 이름표. 나중에 지워도 남아서 PlaudHub 가 '아직 못 받은 것' 과 '받았는데 지운 것' 을 가른다
+const LS_MK = 'noteapp_phmk', phGot = uid => { try { const o = JSON.parse(lsGet(LS_MK) || '{}'); return o.uid === uid && Array.isArray(o.l) ? o.l : []; } catch (_) { return []; } };
+function phPut() {
+  clearTimeout(phPT); phPT = 0; if (TRY || !AC.fb || !AC.fb.db || !AC.uid || !phRdy()) return; const uid = AC.uid; let t; try { t = phTree(); } catch (_) { return; } const mk = phGot(uid), k = uid + JSON.stringify([t, mk]); if (k === phWas) return; phWas = k;
+  AC.fb.db.collection('notein').doc(uid).collection('in').doc('__tree').set({v:'hb-note.v1', j:JSON.stringify({tree:[...t, {m:1, at:Date.now(), mk}]}), at:firebase.firestore.FieldValue.serverTimestamp()}).catch(() => { if (phWas === k) phWas = ''; });
+}
+const phPutSoon = () => { if (!phPT) phPT = setTimeout(phPut, 2500); };
+function phMake(mk) {
+  if (!Array.isArray(mk)) return; for (const b of mk.slice(0, 40)) {
+    const n = b && typeof b.n === 'string' ? b.n.trim().slice(0, 24) : ''; if (!n || !/^b[a-z0-9]{6,24}$/.test(b.id)) continue; lsSet(LS_MK, JSON.stringify({uid:AC.uid, l:[...phGot(AC.uid).filter(x => x !== b.id), b.id].slice(-80)})); if (S.nbs.some(x => x.id === b.id)) continue;
+    const x = {id:b.id, n, c:Number.isInteger(b.c) && b.c > 0 && b.c < 13 ? b.c : 8, ic:'', ff:'', up:S.nbs.some(y => y.id === b.up && y.f) ? b.up : '', k:'', v:'date'}; if (b.f) Object.assign(x, {f:1, o:1}); S.nbs.push(x); opUp(x);
+  }
+}
 async function noteInTake(uid) {
   if (!AC.fb || !AC.fb.db) return;
-  try { const tree = (S.nbs || []).map(b => ({id:b.id, n:b.n, up:b.up || '', f:b.f ? 1 : 0}));
-    AC.fb.db.collection('notein').doc(uid).collection('in').doc('__tree').set({v:'hb-note.v1', j:JSON.stringify({tree}), at:firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {}); } catch (_) {}
   const ep = AC.ep;
   let snap; try { snap = await AC.fb.db.collection('notein').doc(uid).collection('in').get(); }
   catch (e) { toast2('PlaudHub 초안을 읽지 못했어요\n' + codeOf(e), [['확인', () => {}]]); return; }
@@ -212,8 +238,13 @@ async function noteInTake(uid) {
     try {
       if (doc.id === '__tree') continue; const d = doc.data(); if (d.v !== 'hb-note.v1') continue;
       const j = JSON.parse(d.j); if (!j || !j.md) continue;
-      const id = 'ph_' + doc.id, old = S.notes.find(x => x.id === id);
-      const vs = [{n:'원본', ls:tidyPaste(j.md).ls}];
+      const id = 'ph_' + doc.id, vs = [{n:'원본', ls:phLines(j.md)}];
+      S.nbs = S.nbs || []; phMake(j.mk); const nb = j.nb === 'inbox' || S.nbs.some(b => b.id === j.nb) ? j.nb : '';
+      // 휴지통에 있던 것을 다시 보냈으면 꺼내서 바꾼다: 그대로 두면 같은 이름표가 둘이 되어 새 글이 휴지통으로 딸려 간다
+      const tr = (S.trash || []).find(x => x.n.id === id); if (tr) trBack(tr, 1);
+      const old = S.notes.find(x => x.id === id);
+      // (0102 HB) 고르지 않은 새 초안과 받은함을 고른 초안은 받은함 노트북으로. 아직 없으면 만든다
+      if ((j.nb === 'inbox' || !old && !nb) && !S.nbs.some(b => b.id === 'inbox')) S.nbs.unshift({id:'inbox', n:'받은함', c:9, ic:'', ff:'', k:'', v:'date'});
       if (old) {
         // histSave는 열린 노트 전용이라 같은 기록 쓰기 경로에 직접 보낸다.
         if (S.id === id && S.edit) endEdit();
@@ -221,10 +252,9 @@ async function noteInTake(uid) {
         await histWrite(id, ep, before, 'PlaudHub 초안 받기 전');
         if (AC.ep !== ep || AC.uid !== uid || AC.leaving) return;
         if (!S.notes.includes(old) || (S.id === id && S.edit) || JSON.stringify(packNt(old)) !== before) continue;
-        old.title = j.title || old.title; old.up = jNow(); old.vs = vs;
+        old.title = j.title || old.title; old.up = jNow(); old.vs = vs; if (nb) old.nb = nb; if (S.id === id) S.v = 0;
       }
-      else { if (!(S.nbs = S.nbs || []).some(b => b.id === 'inbox')) S.nbs.unshift({id:'inbox', n:'받은함', c:9, ic:'', ff:'', k:'', v:'date'});   // (0102 HB) 들어온 초안은 받은함 노트북으로
-        S.notes.unshift({id, k:'etc', nb:(S.nbs.some(b => b.id === j.nb && !b.f) ? j.nb : 'inbox'), day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs}); }
+      else { S.notes.unshift({id, k:'etc', nb:nb || 'inbox', day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs}); }
       done.push({doc, key:'n_' + id, expected:jc(packNt(old || S.notes[0]))});
     } catch (_) {}
   }
@@ -429,7 +459,7 @@ const copyT = async t => { try { await navigator.clipboard.writeText(t); return 
 /* ----- 자정 · 다시 볼 때 · 닫을 때 ----- */
 function dayTick() { const d = dayNow(); if (d === TODAY) return; TODAY = d; if (!S.edit && !S.view && !S.sheet) render(); else drawList(); }
 function acFlush() { if (!AC.ready) return; acCollect(true); acDevKeep(); if (PDS.size) { acEm(1); acKeepNow(); } }
-window.addEventListener('pagehide', acFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) { acFlush(); acPushSoon(0); } else { dayTick(); if (AC.dbN) acKeep(0); if (AC.fb && AC.uid && !AC.un.length) acListen(); fbTry(); acPushSoon(0); if (AC.uid) noteInTake(AC.uid).catch(() => {}); } });
+window.addEventListener('pagehide', acFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) { acFlush(); acPushSoon(0); } else { dayTick(); if (AC.dbN) acKeep(0); if (AC.fb && AC.uid && !AC.un.length) acListen(); fbTry(); acPushSoon(0); phTake(); } });
 window.addEventListener('online', () => { fbTry(); if (AC.fb && AC.uid) { acListen(); acPushSoon(0); picMiss(); } }); window.addEventListener('offline', () => { if (AC.uid) acSt('off'); }); setInterval(() => { if (AC.fb && !document.hidden && Object.values(PQ).some(v => v > 1) && document.querySelector('[data-pw]')) picMiss(); }, 20e3); setInterval(() => { dayTick(); if (!document.hidden) acCollect(true); }, 60e3);
 // 노트를 가리키는 주소: sweeter.my/note#n/이름표
 function noteUrl(id) {

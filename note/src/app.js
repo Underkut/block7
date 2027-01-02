@@ -50,6 +50,8 @@ const rowSay = n => [n.day ? `${n.day} ${code(n.date)}` : md(n.date), n.ref || k
 const kName = k => k === '' ? '아무 노트나' : k === 'bible' ? '성경' : k === 'yt' ? '영상' : k === 'ai' ? 'AI 대화' : k === 'drv' ? '드라이브' : k === 'mon' ? 'monday' : S.kn[k] || (S.kinds.find(x => x.k === k) || {n:KD[k] || '지운 종류'}).n, kindOf = n => (n.kd && S.kinds.find(x => x.k === n.kd)) || {k:n.k, n:kName(n.k), ss:S.kss[n.k]}, likeOf = k => (S.kinds.find(x => x.k === k) || {like:k}).like;
 const kdOf = n => (nbOf(n) || kindOf(n)).n, firstT = n => { const l = n.vs[0].ls.find(l => l.t.trim() && l.x !== 'memo'); return l ? l.t.trim().slice(0, 40) : ''; };
 const nameOf = n => n.k === 'dic' ? n.tr || n.title || '새 낱말' : jAuto(n) && firstT(n) ? n.title + ' ' + firstT(n) : n.title || (n.day ? `${n.day} ${n.kd ? kindOf(n).n : n.k === 'ment' ? '멘트' : '설교'}` : autoName(n));   // 제목을 아직 안 쓴 노트는 예배와 종류로 부른다
+// PlaudHub 가 보낸 초안(HB 27-0102): 칠할 낱말 · 점선 · '미정' 을 저절로 붙이지 않는다. 메뉴의 '미정 모아 보기' 와 손으로 칠하기는 그대로
+const isPh = n => !!n && /^ph_/.test(n.id);
 let km = n => `<i class="km ${n.k}" style="--c:${C((nbOf(n) || {}).c)}"></i>`, dot2 = s => `${+s.slice(5, 7)}.${+s.slice(8)}`, rs = n => { const r = refsIn(n.ref || '')[0]; return r ? refName(r, 1) : ''; };
 const rowAt = n => `data-act="${S.pick ? 'pickT' : 'open'}" data-id="${n.id}" aria-current="${n.id === S.id}"${S.pick ? ` data-pk="${S.pick.has(n.id) ? 1 : 0}"` : ''}${openIds().includes(n.id) ? ' data-op1="1"' : ''} aria-label="${esc(nameOf(n))}, ${esc(kdOf(n))}, ${dot2(n.date)}"`, tEl = (n, t) => `<span class="t${n.title || n.k === 'dic' ? '' : ' t0'}">${t || esc(nameOf(n))}</span>`;
 const PIN = `<span class="pn">${I('pin', 's')}</span>`, rMk = n => (n.mt ? '<span class="pn"><i class="nlk" title="회의록 앱에도 있음"></i></span>' : '') + (n.pin ? PIN : '') + (offOf(n) ? `<span class="pn of" title="오프라인에 저장됨">${I('offl', 's')}</span>` : ''), gh = (b, s = '') => `<div class="gh"><span>${b}</span>${s}</div>`;
@@ -124,7 +126,7 @@ function renderTabs() {
 function hint() {
   const e = $('note0'), n = nt(), ls = L(); let h = S.diff ? '' : apHint(n); if (h) { e.innerHTML = h; return; }
   if (S.diff && S.v) { const b = n.vs[0].ls, m = new Map(b.map(l => [l.i, l])), k = ls.filter(l => l.t.trim() && (!m.has(l.i) || m.get(l.i).t !== l.t)).length, z = b.filter(l => l.t.trim() && !ls.some(x => x.i === l.i)).length; h = `<div class="hint"><span>원본과 다른 줄 ${k}${z ? ` · 뺀 줄 ${z}` : ''}</span><button class="btn sec" data-act="diff">그만 보기</button></div>`; }
-  else { const k = suggest(ls); if (k.length && !S.hide[S.id + S.v] && n.k !== 'dic') { const cs = [...new Set(k.map(x => x[3]))].sort(byPO); h = `<div class="hint"><span><span class="lexs">${cs.map(c => `<i style="background:${C(c)}"></i>`).join('')}</span>늘 쓰시는 색으로 칠할 낱말 ${k.length}곳</span><button class="btn sec" data-act="paintAll">모두 칠하기</button><button class="ib" data-act="hideSg" aria-label="이 권함 닫기">${I('x', 's')}</button></div>`; } }
+  else { const k = suggest(ls); if (k.length && !S.hide[S.id + S.v] && n.k !== 'dic' && !isPh(n)) { const cs = [...new Set(k.map(x => x[3]))].sort(byPO); h = `<div class="hint"><span><span class="lexs">${cs.map(c => `<i style="background:${C(c)}"></i>`).join('')}</span>늘 쓰시는 색으로 칠할 낱말 ${k.length}곳</span><button class="btn sec" data-act="paintAll">모두 칠하기</button><button class="ib" data-act="hideSg" aria-label="이 권함 닫기">${I('x', 's')}</button></div>`; } }
   e.innerHTML = h;
 }
 // 색을 권하는 낱말과 사전에 있는 낱말은 글을 건드리지 않고 밑줄로만 비친다
@@ -133,7 +135,7 @@ function hint() {
 const HLK = ['sg', 'wd', 'ud'], HLO = TOUCH && /AppleWebKit/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent), HLN = !HLO && !!(window.CSS && CSS.highlights && window.Highlight); let glR = null;
 function glowOff() { glR = null; if (HLN) HLK.forEach(k => CSS.highlights.delete(k)); const e = $('glw'); if (e) e.innerHTML = ''; }
 function glow() {
-  if (!HLN && !HLO) return; const a = [], b = [], el = [...ed.children], ls = L(), rg = (e, s, z) => { const p = at(e, s), q = at(e, z); const r = document.createRange(); r.setStart(...p); r.setEnd(...q); return r; };
+  if (!HLN && !HLO) return; if (isPh(nt())) { glowOff(); return; } const a = [], b = [], el = [...ed.children], ls = L(), rg = (e, s, z) => { const p = at(e, s), q = at(e, z); const r = document.createRange(); r.setStart(...p); r.setEnd(...q); return r; };
   try { if (!S.hide[S.id + S.v] && nt().k !== 'dic') suggest(ls).forEach(([i, s, z]) => el[i] && a.push(rg(el[i], s, z))); ls.forEach((l, i) => l.t && el[i] && dicIn(l.t).forEach(x => x.n.id !== S.id && b.push(rg(el[i], x.s, x.e)))); const u = (nt().k === 'dic' ? [] : jUd(ls)).filter(x => el[x.i]).map(x => rg(el[x.i], x.s, x.e)); if (HLO) { glR = [a, b, u]; glowPut(); } else [a, b, u].forEach((r, k) => r.length ? CSS.highlights.set(HLK[k], new Highlight(...r)) : CSS.highlights.delete(HLK[k])); } catch (_) { glowOff(); }
 }
 function glowPut() {

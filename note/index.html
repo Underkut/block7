@@ -1471,7 +1471,7 @@ const NC = (() => {
 })();
 if (typeof module !== 'undefined') module.exports = NC;
 // 2단계(파일 · 드라이브 · monday · 애플 메모 · 구글 노트북)의 단추와 설명은 이 값으로 숨겨 둔다
-const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0102-13', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
+const P2 = false, TRYQ = typeof location !== 'undefined' && /[?&]try=1\b/.test(location.search), APPV = 'v. 27-0102-14', GONE = [];   // GONE: 화면에서 아주 지운 것의 이름표. 목록에 없다는 것만으로는 지우지 않는다(acct.js)
 /* 2단계의 묶음마다 하나씩 켠다: 다 만든 것은 1. 단추는 다 만들었고(PT) 서버도 켜졌을 때(F2)만 보인다. 켜지고 꺼질 때마다 p2Fix 가 목록들을 맞춘다 */
 const PT = {file:1, mon:1, drv:1, gn:1, apn:1}, p2 = k => P2 || !!PT[k] && !!(k === 'file' ? F2.file : k === 'mon' ? F2.srv : k === 'apn' ? F2.apn : F2.gd), P2R = [], p2Fix = () => P2R.forEach(f => f());
 const p2Put = (A, x, on, i) => { const k = A.indexOf(x); if (on && k < 0) A.splice(i === undefined ? A.length : i, 0, x); else if (!on && k >= 0) A.splice(k, 1); };
@@ -2170,6 +2170,8 @@ const rowSay = n => [n.day ? `${n.day} ${code(n.date)}` : md(n.date), n.ref || k
 const kName = k => k === '' ? '아무 노트나' : k === 'bible' ? '성경' : k === 'yt' ? '영상' : k === 'ai' ? 'AI 대화' : k === 'drv' ? '드라이브' : k === 'mon' ? 'monday' : S.kn[k] || (S.kinds.find(x => x.k === k) || {n:KD[k] || '지운 종류'}).n, kindOf = n => (n.kd && S.kinds.find(x => x.k === n.kd)) || {k:n.k, n:kName(n.k), ss:S.kss[n.k]}, likeOf = k => (S.kinds.find(x => x.k === k) || {like:k}).like;
 const kdOf = n => (nbOf(n) || kindOf(n)).n, firstT = n => { const l = n.vs[0].ls.find(l => l.t.trim() && l.x !== 'memo'); return l ? l.t.trim().slice(0, 40) : ''; };
 const nameOf = n => n.k === 'dic' ? n.tr || n.title || '새 낱말' : jAuto(n) && firstT(n) ? n.title + ' ' + firstT(n) : n.title || (n.day ? `${n.day} ${n.kd ? kindOf(n).n : n.k === 'ment' ? '멘트' : '설교'}` : autoName(n));   // 제목을 아직 안 쓴 노트는 예배와 종류로 부른다
+// PlaudHub 가 보낸 초안(HB 27-0102): 칠할 낱말 · 점선 · '미정' 을 저절로 붙이지 않는다. 메뉴의 '미정 모아 보기' 와 손으로 칠하기는 그대로
+const isPh = n => !!n && /^ph_/.test(n.id);
 let km = n => `<i class="km ${n.k}" style="--c:${C((nbOf(n) || {}).c)}"></i>`, dot2 = s => `${+s.slice(5, 7)}.${+s.slice(8)}`, rs = n => { const r = refsIn(n.ref || '')[0]; return r ? refName(r, 1) : ''; };
 const rowAt = n => `data-act="${S.pick ? 'pickT' : 'open'}" data-id="${n.id}" aria-current="${n.id === S.id}"${S.pick ? ` data-pk="${S.pick.has(n.id) ? 1 : 0}"` : ''}${openIds().includes(n.id) ? ' data-op1="1"' : ''} aria-label="${esc(nameOf(n))}, ${esc(kdOf(n))}, ${dot2(n.date)}"`, tEl = (n, t) => `<span class="t${n.title || n.k === 'dic' ? '' : ' t0'}">${t || esc(nameOf(n))}</span>`;
 const PIN = `<span class="pn">${I('pin', 's')}</span>`, rMk = n => (n.mt ? '<span class="pn"><i class="nlk" title="회의록 앱에도 있음"></i></span>' : '') + (n.pin ? PIN : '') + (offOf(n) ? `<span class="pn of" title="오프라인에 저장됨">${I('offl', 's')}</span>` : ''), gh = (b, s = '') => `<div class="gh"><span>${b}</span>${s}</div>`;
@@ -2244,7 +2246,7 @@ function renderTabs() {
 function hint() {
   const e = $('note0'), n = nt(), ls = L(); let h = S.diff ? '' : apHint(n); if (h) { e.innerHTML = h; return; }
   if (S.diff && S.v) { const b = n.vs[0].ls, m = new Map(b.map(l => [l.i, l])), k = ls.filter(l => l.t.trim() && (!m.has(l.i) || m.get(l.i).t !== l.t)).length, z = b.filter(l => l.t.trim() && !ls.some(x => x.i === l.i)).length; h = `<div class="hint"><span>원본과 다른 줄 ${k}${z ? ` · 뺀 줄 ${z}` : ''}</span><button class="btn sec" data-act="diff">그만 보기</button></div>`; }
-  else { const k = suggest(ls); if (k.length && !S.hide[S.id + S.v] && n.k !== 'dic') { const cs = [...new Set(k.map(x => x[3]))].sort(byPO); h = `<div class="hint"><span><span class="lexs">${cs.map(c => `<i style="background:${C(c)}"></i>`).join('')}</span>늘 쓰시는 색으로 칠할 낱말 ${k.length}곳</span><button class="btn sec" data-act="paintAll">모두 칠하기</button><button class="ib" data-act="hideSg" aria-label="이 권함 닫기">${I('x', 's')}</button></div>`; } }
+  else { const k = suggest(ls); if (k.length && !S.hide[S.id + S.v] && n.k !== 'dic' && !isPh(n)) { const cs = [...new Set(k.map(x => x[3]))].sort(byPO); h = `<div class="hint"><span><span class="lexs">${cs.map(c => `<i style="background:${C(c)}"></i>`).join('')}</span>늘 쓰시는 색으로 칠할 낱말 ${k.length}곳</span><button class="btn sec" data-act="paintAll">모두 칠하기</button><button class="ib" data-act="hideSg" aria-label="이 권함 닫기">${I('x', 's')}</button></div>`; } }
   e.innerHTML = h;
 }
 // 색을 권하는 낱말과 사전에 있는 낱말은 글을 건드리지 않고 밑줄로만 비친다
@@ -2253,7 +2255,7 @@ function hint() {
 const HLK = ['sg', 'wd', 'ud'], HLO = TOUCH && /AppleWebKit/.test(navigator.userAgent) && !/Android/.test(navigator.userAgent), HLN = !HLO && !!(window.CSS && CSS.highlights && window.Highlight); let glR = null;
 function glowOff() { glR = null; if (HLN) HLK.forEach(k => CSS.highlights.delete(k)); const e = $('glw'); if (e) e.innerHTML = ''; }
 function glow() {
-  if (!HLN && !HLO) return; const a = [], b = [], el = [...ed.children], ls = L(), rg = (e, s, z) => { const p = at(e, s), q = at(e, z); const r = document.createRange(); r.setStart(...p); r.setEnd(...q); return r; };
+  if (!HLN && !HLO) return; if (isPh(nt())) { glowOff(); return; } const a = [], b = [], el = [...ed.children], ls = L(), rg = (e, s, z) => { const p = at(e, s), q = at(e, z); const r = document.createRange(); r.setStart(...p); r.setEnd(...q); return r; };
   try { if (!S.hide[S.id + S.v] && nt().k !== 'dic') suggest(ls).forEach(([i, s, z]) => el[i] && a.push(rg(el[i], s, z))); ls.forEach((l, i) => l.t && el[i] && dicIn(l.t).forEach(x => x.n.id !== S.id && b.push(rg(el[i], x.s, x.e)))); const u = (nt().k === 'dic' ? [] : jUd(ls)).filter(x => el[x.i]).map(x => rg(el[x.i], x.s, x.e)); if (HLO) { glR = [a, b, u]; glowPut(); } else [a, b, u].forEach((r, k) => r.length ? CSS.highlights.set(HLK[k], new Highlight(...r)) : CSS.highlights.delete(HLK[k])); } catch (_) { glowOff(); }
 }
 function glowPut() {
@@ -5556,7 +5558,7 @@ function renderJb() {
   if (jAuto(n)) { const N = shown?.titles || []; if (N.length) top += `<div class="jq"><small>노트 제목 제안</small>${N.map((x, i) => `<button data-act="jNm" data-v="${i}">${esc(x.n)}</button>`).join('')}</div>`; }
   if (n.qk && !nbOf(n) && !n.nbx) { const B = shown?.books || []; if (B.length) top += `<div class="jq"><small>노트북 제안</small>${B.map(({b,c}) => `<button ${B.length===1 && c>=.7 ? 'style="font-weight:750"' : ''} data-act="jNb" data-v="${b.id}">${nbG(b)}${esc(b.n)}</button>`).join('')}<button class="jqx" data-act="jNbX" aria-label="노트북 제안 닫기">${I('x', 's')}</button></div>`; }
   if (jOn(n, s)) { const T = s.t.length, p = x => (x.length / T * 100).toFixed(1) + '%', m = jMain(s); top += `<div class="jb"><button class="jst" data-act="jMenu" aria-label="번호 ${T}개 가운데 남은 것 ${s.left.length}, 끝난 것 ${s.done.length}"><span><b>남은 ${s.left.length}</b>${s.sent.length ? `<em class="s">보냄 ${s.sent.length}</em>` : ''}${s.done.length ? `<em class="d">끝 ${s.done.length}</em>` : ''}${s.later.length ? `<em>나중에 ${s.later.length}</em>` : ''}${s.moved.length ? `<em>옮김 ${s.moved.length}</em>` : ''}</span><i class="jp"><i class="d" style="width:${p(s.done)}"></i><i class="s" style="width:${p(s.sent)}"></i></i></button>${s.left.length ? `<button class="btn sec" data-act="jCp">${m[0]} ${m[1].length}개${m[2] || ''} 복사</button>` : `<span class="jok">${I('check', 's')}모두 끝났어요</span>`}${infB('num')}<button class="ib" data-act="jMenu" aria-label="번호 묶음 메뉴">${I('dots')}</button></div>`; }
-  const u = n.k === 'etc' || jUd(L()).length ? jUd(L()).length : 0, d = jLeft(n), z = (n.sent || []).slice(-1)[0]; if (d.length) h.push(`<button class="dt" data-act="jDn"><b>지난번 날짜 ${d.length}</b>${esc(d[0].w)}${I('right', 's')}</button>`); if (u) h.push(`<button class="ud" data-act="jUds"><b>미정 ${u}</b></button>`); if (z) h.push(`<button data-act="jLogM">${I('send', 's')}${esc(z.to)}, ${jWhen(z.at)}${jSame(n) ? '' : '<em>그 뒤로 고침</em>'}</button>`);
+  const u = isPh(n) ? 0 : jUd(L()).length, d = jLeft(n), z = (n.sent || []).slice(-1)[0]; if (d.length) h.push(`<button class="dt" data-act="jDn"><b>지난번 날짜 ${d.length}</b>${esc(d[0].w)}${I('right', 's')}</button>`); if (u) h.push(`<button class="ud" data-act="jUds"><b>미정 ${u}</b></button>`); if (z) h.push(`<button data-act="jLogM">${I('send', 's')}${esc(z.to)}, ${jWhen(z.at)}${jSame(n) ? '' : '<em>그 뒤로 고침</em>'}</button>`);
   const H = top + (h.length ? `<div class="jch">${h.join('')}</div>` : ''); if (e._h !== H) { e._h = H; e.innerHTML = H; }
 }
 function jMenu(e) {
@@ -8529,6 +8531,98 @@ document.addEventListener('focusin', e => { if (e.target.id === 'q') sqOn(true);
 document.addEventListener('focusout', e => { if (e.target.id === 'q') setTimeout(() => { if (!S.q && !fOn() && document.activeElement !== $('q')) sqOn(false); }, 240); });
 // 폰은 열 때마다 노트북에서 시작한다
 if (lay() === 'one') { S.tab = 'nb'; render(); }
+/* ---------- PlaudHub 초안을 읽기 좋게 나누기 (HB 27-0102 "보기 편하게 잘 나눠주면 좋겠어. 제목 1~5라던지") ----------
+   초안의 짜임(지침의 번호 항목 · ①~⑧ · 소제목 · 글머리)을 보고 제목 1 ~ 5 와 글머리로 바꾼다. 받을 때만 쓴다(acct.js 의 noteInTake). 붙여 넣기와 쓰는 글은 tidyPaste 그대로.
+   · 낱말은 하나도 보태거나 빼거나 차례를 바꾸지 않는다. 사라지는 것은 기호뿐: # ** - [ ] 와, 제목과 글을 가르던 ' - ' ' — ' ':' (그 자리에서 줄이 나뉜다)
+   · 단계는 겹친 깊이대로: 가장 큰 # 제목이나 맨 바깥 번호 = 제목 1, 그 안의 번호와 소제목 = 한 단계씩 아래
+   · 번호가 붙었다고 다 제목은 아니다: 차례로 이어지고, 이름처럼 짧고, 딸린 글이 있을 때만. 아니면 번호 달린 글 그대로 */
+const PHNO = [                                             // [모양, 줄 앞의 번호와 나머지, 번호의 값]
+  ['o', /^([①-⑳])(\s*)(.*)$/, m => m.charCodeAt(0) - 0x245f],
+  ['(', /^(\(\d{1,2}\))(\s*)(.*)$/, m => parseInt(m.slice(1), 10)],
+  ['.', /^(\d{1,2}\.)(\s*)(?!\d)(.*)$/, m => parseInt(m, 10)],
+  [')', /^(\d{1,2}\))(\s*)(.*)$/, m => parseInt(m, 10)],
+  ['k', /^([가나다라마바사아자차카타파하][.)])(\s+)(.*)$/, m => '가나다라마바사아자차카타파하'.indexOf(m[0]) + 1],
+  [' ', /^(\d{1,2})(\s+)(.*)$/, m => +m]];
+const PHLB = /^(기본 정보|정보 성격)\s*[:：]/, PHFL = /확인|대조|제안|언급 없음/;   // PHFL: [확인 필요] 같은 표시는 소제목이 아니다
+// 제목과 글을 가르는 자리: 이름이 34자 안이고 뒤에 글이 있을 때만. 시각(10:30)과 장절(3:16)은 콜론 뒤에 빈칸이 없어 걸리지 않는다
+function phSep(t) { const m = t.match(/^(.{1,34}?)(?:\s*[:：](?=\s)|\s+[-–—](?=\s))\s*(\S.*)$/); return m ? [m[1].trim(), m[2]] : [t.trim(), '']; }
+const phNm = t => { const [a, b] = phSep(t); return !!b || a.length < 41 && !/[.!?。]$/.test(a); };   // 이름처럼 생겼나
+// 줄마다 무엇인지: '' 빈 줄 · hr · tb 표 · # 제목 · - 글머리 · t 글(번호가 있으면 st · no · mark · rest). d = 들여쓴 칸
+function phRows(src) {
+  const T = /^\s*\|.*\|\s*$/, o = [];
+  for (let i = 0; i < src.length; i++) {
+    if (T.test(src[i]) && T.test(src[i + 1] || '')) {
+      let j = i; while (j < src.length && T.test(src[j])) j++;
+      const g = ttSegs(src.slice(i, j).join('\n'), ''); if (g && g.length === 1 && g[0].tb) { o.push({k:'tb', g:g[0].tb}); i = j - 1; continue; }
+    }
+    const raw = src[i].replace(/\u00a0/g, ' ').replace(/\t/g, '    '), s = raw.trim(), d = raw.length - raw.trimStart().length; let m;
+    if (!s) o.push({k:''});
+    else if (/^([-*_]\s*){3,}$/.test(s)) o.push({k:'hr'});
+    else if ((m = s.match(/^(#{1,6})\s+(.*?)\s*#*$/))) o.push({k:'#', h:m[1].length, s:m[2]});
+    else if ((m = s.match(/^(?:[-*+◦▪·](?=\s)|•)\s*(.*)$/))) { const c = m[1].match(/^\[([ xX])\]\s+(.*)$/); o.push({k:'-', s:c ? c[2] : m[1], c:c ? c[1] === ' ' ? 1 : 2 : 0, d}); }
+    else {
+      const r = {k:'t', s:s.replace(/^>\s?/, ''), d, bold:/^\*\*[^*]+\*\*\s*[:：]?$/.test(s)}, p = s.replace(/^\*\*(.+?)\*\*/, '$1');
+      for (const [st, re, no] of PHNO) if ((m = p.match(re)) && m[3].trim()) { Object.assign(r, {st, no:no(m[1]), mark:m[1] + (m[2] ? ' ' : ''), rest:m[3].trim()}); break; }
+      o.push(r);
+    }
+  }
+  // # 제목의 단계: 가장 큰 것을 제목 1 로 당긴다('## 1. …' 으로 시작하는 초안도 제목 1 부터). 맨 앞에 홀로 선 가장 큰 제목은 글 전체의 이름이라 '제목'(목차에 안 들어감)
+  const H = o.filter(r => r.k === '#'), top = Math.min(...H.map(r => r.h)), f = o.find(r => r.k), one = f && f.k === '#' && f.h === top && H.filter(r => r.h === top).length === 1 && (H.length > 1 || o.some(r => r.st)) ? f : null, lo = Math.min(...H.filter(r => r !== one).map(r => r.h));
+  H.forEach(r => { r.h = r === one ? 't' : Math.min(5, r.h - lo + 1); });
+  return o;
+}
+// 번호의 줄을 목록으로 묶고(r.L), 제목으로 삼을 목록을 고른다(L.ok). 같은 모양 · 같은 들여쓰기에서 차례가 이어지면 한 목록, 1 이 새로 나오면 앞 항목에 딸린 목록
+function phLists(rows) {
+  const all = []; let open = [];
+  rows.forEach((r, i) => {
+    if (r.k === '#' || r.k === 'hr') { open = []; return; } if (!r.st) return;
+    const gap = i > 0 && !rows[i - 1].k, like = open.filter(L => L.st === r.st && Math.abs(L.d - r.d) < 2), next = like.filter(L => r.no === L.no + 1);
+    let L = next.length > 1 && gap && !next[next.length - 1].gap ? next[0] : next[next.length - 1];   // 안팎이 모두 다음 번호를 기다리면: 빈 줄 뒤는 바깥, 아니면 안쪽
+    if (!L) L = like.find(L => r.no > L.no && r.no - L.no < 10);                                       // 해당 없는 항목을 뺀 초안은 번호를 건너뛴다
+    if (L) { open.length = open.indexOf(L) + 1; if (gap) L.gap = 1; }
+    else if (r.no === 1 || r.st === 'o' && !like.length) { const up = open[open.length - 1]; L = {st:r.st, d:r.d, it:[], up:up || null, at:up ? up.it.length - 1 : 0}; open.push(L); all.push(L); }
+    else return;
+    L.no = r.no; L.it.push(i); r.L = L;
+  });
+  const stop = (L, k) => { let e = k + 1 < L.it.length ? L.it[k + 1] : rows.length; for (let U = L; U.up; U = U.up) { const n = U.up.it[U.at + 1]; if (n !== undefined) e = Math.min(e, n); } for (let j = L.it[k] + 1; j < e; j++) if (rows[j].k === '#' || rows[j].k === 'hr') return j; return e; };
+  all.forEach(L => {
+    const n = L.it.length, nm = L.it.filter(i => phNm(rows[i].rest)).length, side = L.it.map(i => !!phSep(rows[i].rest)[1]), own = L.it.map((i, k) => rows.slice(i + 1, stop(L, k)).some(x => x.k));
+    const fed = L.up ? own.filter(Boolean).length : own.filter((x, k) => x || side[k]).length;   // 안쪽 목록은 아래에 글이 따로 딸려 있어야 제목. '1) 예배: 10시' 같은 한 줄짜리는 글로 둔다
+    L.ok = n > 1 && nm >= n * .6 && fed >= n * .5 && (!L.up || L.up.ok);
+    L.h = L.up && L.up.ok ? L.up.h + 1 : 1; if (L.st === ' ') L.it.forEach((i, k) => { if (!own[k] && !side[k]) rows[i].L = null; });   // 점 없는 번호('3 명이 온다')는 글이 딸린 것만
+  });
+  return all;
+}
+function phLines(md) {
+  const rows = phRows(String(md || '').replace(/\r/g, '').split('\n')), any = phLists(rows).some(L => L.ok), o = [], last = () => o[o.length - 1];
+  let hash = 0, sec = 0, seg = null, gap = false;   // hash: 지금 # 제목의 단계 · sec: 지금 번호 제목까지의 단계 · seg: 이 제목 아래 글의 들여쓰기 {d, u}
+  const isH = r => r.k === '#' || r.k === 'hr' || !!(r.L && r.L.ok), after = i => rows.slice(i + 1).find(r => r.k);
+  const head = (t, h) => { o.push(ln(inl(t)[0].trim(), undefined, {h:h === 't' ? h : Math.min(5, h)})); seg = null; gap = false; };
+  const line = (t, i, d, x = {}) => {
+    if (!seg) { const ds = []; for (let j = i; j < rows.length && (j === i || !isH(rows[j])); j++) if (rows[j].d !== undefined && !(j === i && isH(rows[j]))) ds.push(rows[j].d); const a = ds.length ? Math.min(...ds) : 0, u = ds.map(y => y - a).filter(y => y > 1); seg = {d:a, u:u.length ? Math.min(4, ...u) : 2}; }
+    const p = last(); if (gap && p && !p.h && !(p.b && x.b)) o.push(ln('')); gap = false;
+    const [s, m] = inl(t); o.push(ln(s, m, {lv:Math.max(0, Math.min(MAXD, Math.round((d - seg.d) / seg.u))), ...x, ...(!x.b && /^\s*(<[^<>]{1,40}>|\[[^[\]]{1,30}\])\s*$/.test(s) ? {h:-1} : {})}));
+  };
+  rows.forEach((r, i) => {
+    if (!r.k) { gap = true; return; }
+    if (r.k === 'hr') { if (o.length && !atom(last())) o.push(hrLn()); sec = hash; seg = null; gap = false; return; }
+    if (r.k === 'tb') { o.push(ln('', '', {x:'tb', g:r.g})); gap = false; return; }
+    if (r.k === '#') { hash = sec = r.h === 't' ? 0 : r.h; head(r.s, r.h); return; }
+    if (r.k === '-') { line(r.s, i, r.d, {b:r.c ? 4 : 1, ...(r.c === 2 ? {q:'1'} : {})}); return; }
+    const [a, b] = phSep(r.rest || '');
+    if (r.L && r.L.ok && (b || a.length < 61)) { sec = hash + r.L.h; head(r.mark + a, sec); if (b) line(b, i, 0); return; }
+    const t = r.s.replace(/\*\*/g, ''), flat = !r.d || seg && r.d <= seg.d, n = after(i); let m;
+    if (any && flat && PHLB.test(t)) { const [x, y] = phSep(t); sec = hash + 1; head(x, sec); if (y) line(y, i, 0); return; }
+    // 소제목: 줄 전체가 굵거나 · [묶음] 이거나 · '이름:' 만 선 줄. 아래에 글이 딸려 있어야 한다
+    if (flat && !r.st && n && !isH(n)) {
+      if (r.bold && t.length < 46) { head(t.replace(/\s*[:：]$/, ''), sec + 1); return; }
+      if ((m = t.match(/^\[([^[\]]{1,24})\]$/)) && !PHFL.test(m[1])) { head(t, sec + 1); return; }
+      if ((m = t.match(/^([^:：.!?]{1,24})[:：]$/)) && !(n.k === 't' && /[:：]$/.test(n.s))) { head(m[1], sec + 1); return; }
+    }
+    line(r.s, i, r.d);
+  });
+  return o.length ? o : plainLines(String(md || ''));
+}
 /* ---------- 계정 · 저장 · 맞추기 ----------
    이 기기(IndexedDB 'sweeter-note')에 먼저 적고, 계정(파이어베이스 users/{uid}/data/note_*)과 뒤에서 맞춘다. 판단은 모두 engine.js(NC)
      note_n_* 노트 · note_x_prefs 설정과 노트북 · note_a_* AI 대화 · note_y_* 유튜브 영상 {v, rev, del, j, w, ws, dev, nAt} · note_p_* 그림 {b, w, h} · note_h_* 고친 이력 {nH, j, dev, hAt, name?, why?}
@@ -8672,7 +8766,7 @@ let puT = 0, puAt = 0, puBack = 0;
 function acPushSoon(ms) { if (TRY || !AC.uid) return; const n = Date.now(); if (!puT) puAt = n; clearTimeout(puT); puT = setTimeout(acPush, ms === undefined ? Math.max(0, Math.min(1500, 6000 - (n - puAt))) : ms); }
 async function acPush() {
   clearTimeout(puT); puT = 0; if (TRY || !AC.ready || !AC.fb || !AC.uid) return; const uid = AC.uid, left = () => NE.dirty().filter(id => !NE.bad[id]).length; acCollect(); if (!left() && !AC.picN) { AC.bad = Object.keys(NE.bad).length; if (AC.heard && SVS.st !== 'ok' && SVS.st !== 'rules') acSt('ok'); else if (AC.heard && SVS.st === 'ok') { SVS.set('ok'); acPaint(); } return; } if (navigator.onLine === false) { acSt('off'); return; }
-  if (SVS.st === 'ok') acSt('wait'); try { await acKeepNow(); await NE.pushAll(); if (AC.uid !== uid) return; await picUp(); if (AC.uid !== uid) return; puBack = 0; AC.bad = Object.keys(NE.bad).length; AC.seen = Date.now(); acKeep(); if (left() || AC.picN) { acSt('wait'); acPushSoon(); } else acSt(AC.heard ? 'ok' : 'wait'); }
+  if (SVS.st === 'ok') acSt('wait'); try { await acKeepNow(); await NE.pushAll(); if (AC.uid !== uid) return; await picUp(); if (AC.uid !== uid) return; phPutSoon(); puBack = 0; AC.bad = Object.keys(NE.bad).length; AC.seen = Date.now(); acKeep(); if (left() || AC.picN) { acSt('wait'); acPushSoon(); } else acSt(AC.heard ? 'ok' : 'wait'); }
   catch (e) { if (AC.uid !== uid) return; acKeep(); acSt(stOf(e), codeOf(e)); puBack = Math.min(120e3, puBack ? puBack * 2 : 4000); acPushSoon(SVS.st === 'rules' ? 120e3 : puBack); }
 }
 function acStop() { clearTimeout(acListen.t); AC.un.splice(0).forEach(f => { try { f(); } catch (_) {} }); }
@@ -8696,7 +8790,7 @@ function fbLoad() {
 let fbT = 0; function fbTry() { clearTimeout(fbT); if (TRY || AC.fb) return; fbLoad().catch(e => { acSt(stOf(e), codeOf(e)); gateSay(loginMsg(e)); fbT = setTimeout(fbTry, 15e3); }); }
 async function acUser(u) {
   if (!u) { acStop(); if (AC.uid && !AC.leaving) AC.gate = '다시 로그인해 주세요. 이 기기에 쓴 글은 그대로 있어요'; if (!AC.leaving) showGate(); return; }
-  if (AC.uid && AC.uid !== u.uid) { acCollect(true); await acKeepNow(); acWipe(); } AC.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:AC.email})); if (AC.uid !== u.uid) await openStore(u.uid); hideGate(); acListen(); acPushSoon(0); noteInTake(u.uid).catch(() => {});
+  if (AC.uid && AC.uid !== u.uid) { acCollect(true); await acKeepNow(); acWipe(); } AC.email = u.email || ''; lsSet(LS_U, JSON.stringify({uid:u.uid, email:AC.email})); if (AC.uid !== u.uid) await openStore(u.uid); hideGate(); acListen(); acPushSoon(0); phTake();
 }
 // ep: 계정을 비울 때마다 하나씩 는다. 물어 둔 것(링크 그림, 챕터)이나 줄이던 그림이 늦게 와도 다음 계정에 들어가지 않게, 물은 때의 값과 견준다
 function acWipe() { sgLegacy=null; jResetSuggestions(); AC.ep++; [LKA, YTF, YTI].forEach(s => s.clear()); LKG.length = 0; lkgNo = false; acStop(); clearTimeout(kpT); kpT = 0; clearTimeout(puT); puT = 0; SVS.reset(); NE.clear(); [UIX, APX, SIG, LASTR].forEach(o => Object.keys(o).forEach(k => { delete o[k]; })); PDS.clear(); MINE.clear(); GONE.length = 0; Object.assign(AC, {uid:'', email:'', ready:false, heard:false, at:0, seen:0, picN:0, em:0, atKept:undefined, dbN:0, dbW:null, emNo:0, dbLate:0}); if (S.edit) endEdit(); S.sheet = null; $('layer').innerHTML = ''; S.wm = null; S.notes = [ghost()]; S.trash = []; S.ais = []; S.yt = {}; S.ypos = {}; S.off = {n:{}, f:{}}; Object.keys(U).forEach(k => { delete U[k]; }); prefUi(jc(PREF0.d)); acFix(); render(); }
@@ -8728,11 +8822,37 @@ async function openStore(uid) {
   if (!linked && (location.hash === '#q' || S.qo && TOUCH)) quick(1);
   acPaint(); acKeep(); if (S.off) offKeep();
 }
-// PlaudHub 초안 받기(hb-note.v1) — notein/{uid}/in 문서를 새 노트로, 같은 녹음은 같은 노트 교체 후 받는 칸 비움
+/* ---------- PlaudHub 에서 보낸 초안 받기(hb-note.v1) ----------
+   notein/{uid}/in 의 문서 하나 = 노트 하나(같은 녹음은 같은 노트를 바꾼다). 받아서 계정에 닿은 뒤에만 그 칸을 비운다.
+   · 이 기기가 계정의 설정(노트북 목록)을 들은 뒤에 받는다: 먼저 받으면 다른 기기에서 만든 노트북을 몰라 받은함으로 잘못 간다. 쓰는 중과 뷰 모드에서는 기다린다(acFree)
+   · j.nb = 넣을 노트북이나 폴더, j.mk = 고르기 판에서 새로 만든 폴더 · 노트북. 이름표(id)는 PlaudHub 가 지어 보내므로 두 기기가 함께 받아도 하나다
+   · __tree = 고르기 판에 그릴 목록. 노트북 탭의 것(이름 · 색 · 그림 · 이름 글꼴 · 노트 수)을 그대로. 그림과 글꼴은 처음 나온 줄에 한 번만 싣는다 */
+let phT = 0, phOn = 0, phPT = 0, phWas = ''; const phRdy = () => AC.ready && AC.heard && !acStale().includes('x_prefs');   // 계정의 설정까지 화면에 들어왔나
+function phTake(n = 0) {
+  clearTimeout(phT); if (TRY || !AC.uid || phOn) return; if (!phRdy() || !acFree()) { if (n < 600) phT = setTimeout(() => phTake(n + 1), 1000); return; }
+  phOn = 1; const uid = AC.uid; noteInTake(uid).catch(() => {}).then(() => { phOn = 0; phPut(); });
+}
+function phTree() {
+  const ic = new Set(), fo = new Set(); return (S.nbs || []).map(b => {
+    const k = icOf(b), f = b.ff && FF[b.ff], o = {id:b.id, n:b.n, up:upOf(b), f:b.f ? 1 : 0, c:b.c || 0, ic:k, m:nbIn(b).length}; if (b.f && inNb(b.id).length) o.w = 1; if (isArc(b)) o.a = 1;
+    if (!ic.has(k)) { ic.add(k); o.p = ICON[k]; } if (f && f.f) { o.ff = b.ff; if (!fo.has(b.ff)) { fo.add(b.ff); o.fo = {f:f.f, z:f.z || 0, face:f.face || [], css:f.css || []}; } } return o;
+  });
+}
+// 바뀐 때만 적는다. 끝의 이름 없는 줄 {m:1, at, mk}: at = 적은 때 · mk = 여기서 받아 만든 폴더와 노트북의 이름표. 나중에 지워도 남아서 PlaudHub 가 '아직 못 받은 것' 과 '받았는데 지운 것' 을 가른다
+const LS_MK = 'noteapp_phmk', phGot = uid => { try { const o = JSON.parse(lsGet(LS_MK) || '{}'); return o.uid === uid && Array.isArray(o.l) ? o.l : []; } catch (_) { return []; } };
+function phPut() {
+  clearTimeout(phPT); phPT = 0; if (TRY || !AC.fb || !AC.fb.db || !AC.uid || !phRdy()) return; const uid = AC.uid; let t; try { t = phTree(); } catch (_) { return; } const mk = phGot(uid), k = uid + JSON.stringify([t, mk]); if (k === phWas) return; phWas = k;
+  AC.fb.db.collection('notein').doc(uid).collection('in').doc('__tree').set({v:'hb-note.v1', j:JSON.stringify({tree:[...t, {m:1, at:Date.now(), mk}]}), at:firebase.firestore.FieldValue.serverTimestamp()}).catch(() => { if (phWas === k) phWas = ''; });
+}
+const phPutSoon = () => { if (!phPT) phPT = setTimeout(phPut, 2500); };
+function phMake(mk) {
+  if (!Array.isArray(mk)) return; for (const b of mk.slice(0, 40)) {
+    const n = b && typeof b.n === 'string' ? b.n.trim().slice(0, 24) : ''; if (!n || !/^b[a-z0-9]{6,24}$/.test(b.id)) continue; lsSet(LS_MK, JSON.stringify({uid:AC.uid, l:[...phGot(AC.uid).filter(x => x !== b.id), b.id].slice(-80)})); if (S.nbs.some(x => x.id === b.id)) continue;
+    const x = {id:b.id, n, c:Number.isInteger(b.c) && b.c > 0 && b.c < 13 ? b.c : 8, ic:'', ff:'', up:S.nbs.some(y => y.id === b.up && y.f) ? b.up : '', k:'', v:'date'}; if (b.f) Object.assign(x, {f:1, o:1}); S.nbs.push(x); opUp(x);
+  }
+}
 async function noteInTake(uid) {
   if (!AC.fb || !AC.fb.db) return;
-  try { const tree = (S.nbs || []).map(b => ({id:b.id, n:b.n, up:b.up || '', f:b.f ? 1 : 0}));
-    AC.fb.db.collection('notein').doc(uid).collection('in').doc('__tree').set({v:'hb-note.v1', j:JSON.stringify({tree}), at:firebase.firestore.FieldValue.serverTimestamp()}).catch(() => {}); } catch (_) {}
   const ep = AC.ep;
   let snap; try { snap = await AC.fb.db.collection('notein').doc(uid).collection('in').get(); }
   catch (e) { toast2('PlaudHub 초안을 읽지 못했어요\n' + codeOf(e), [['확인', () => {}]]); return; }
@@ -8743,8 +8863,13 @@ async function noteInTake(uid) {
     try {
       if (doc.id === '__tree') continue; const d = doc.data(); if (d.v !== 'hb-note.v1') continue;
       const j = JSON.parse(d.j); if (!j || !j.md) continue;
-      const id = 'ph_' + doc.id, old = S.notes.find(x => x.id === id);
-      const vs = [{n:'원본', ls:tidyPaste(j.md).ls}];
+      const id = 'ph_' + doc.id, vs = [{n:'원본', ls:phLines(j.md)}];
+      S.nbs = S.nbs || []; phMake(j.mk); const nb = j.nb === 'inbox' || S.nbs.some(b => b.id === j.nb) ? j.nb : '';
+      // 휴지통에 있던 것을 다시 보냈으면 꺼내서 바꾼다: 그대로 두면 같은 이름표가 둘이 되어 새 글이 휴지통으로 딸려 간다
+      const tr = (S.trash || []).find(x => x.n.id === id); if (tr) trBack(tr, 1);
+      const old = S.notes.find(x => x.id === id);
+      // (0102 HB) 고르지 않은 새 초안과 받은함을 고른 초안은 받은함 노트북으로. 아직 없으면 만든다
+      if ((j.nb === 'inbox' || !old && !nb) && !S.nbs.some(b => b.id === 'inbox')) S.nbs.unshift({id:'inbox', n:'받은함', c:9, ic:'', ff:'', k:'', v:'date'});
       if (old) {
         // histSave는 열린 노트 전용이라 같은 기록 쓰기 경로에 직접 보낸다.
         if (S.id === id && S.edit) endEdit();
@@ -8752,10 +8877,9 @@ async function noteInTake(uid) {
         await histWrite(id, ep, before, 'PlaudHub 초안 받기 전');
         if (AC.ep !== ep || AC.uid !== uid || AC.leaving) return;
         if (!S.notes.includes(old) || (S.id === id && S.edit) || JSON.stringify(packNt(old)) !== before) continue;
-        old.title = j.title || old.title; old.up = jNow(); old.vs = vs;
+        old.title = j.title || old.title; old.up = jNow(); old.vs = vs; if (nb) old.nb = nb; if (S.id === id) S.v = 0;
       }
-      else { if (!(S.nbs = S.nbs || []).some(b => b.id === 'inbox')) S.nbs.unshift({id:'inbox', n:'받은함', c:9, ic:'', ff:'', k:'', v:'date'});   // (0102 HB) 들어온 초안은 받은함 노트북으로
-        S.notes.unshift({id, k:'etc', nb:(S.nbs.some(b => b.id === j.nb && !b.f) ? j.nb : 'inbox'), day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs}); }
+      else { S.notes.unshift({id, k:'etc', nb:nb || 'inbox', day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs}); }
       done.push({doc, key:'n_' + id, expected:jc(packNt(old || S.notes[0]))});
     } catch (_) {}
   }
@@ -8960,7 +9084,7 @@ const copyT = async t => { try { await navigator.clipboard.writeText(t); return 
 /* ----- 자정 · 다시 볼 때 · 닫을 때 ----- */
 function dayTick() { const d = dayNow(); if (d === TODAY) return; TODAY = d; if (!S.edit && !S.view && !S.sheet) render(); else drawList(); }
 function acFlush() { if (!AC.ready) return; acCollect(true); acDevKeep(); if (PDS.size) { acEm(1); acKeepNow(); } }
-window.addEventListener('pagehide', acFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) { acFlush(); acPushSoon(0); } else { dayTick(); if (AC.dbN) acKeep(0); if (AC.fb && AC.uid && !AC.un.length) acListen(); fbTry(); acPushSoon(0); if (AC.uid) noteInTake(AC.uid).catch(() => {}); } });
+window.addEventListener('pagehide', acFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) { acFlush(); acPushSoon(0); } else { dayTick(); if (AC.dbN) acKeep(0); if (AC.fb && AC.uid && !AC.un.length) acListen(); fbTry(); acPushSoon(0); phTake(); } });
 window.addEventListener('online', () => { fbTry(); if (AC.fb && AC.uid) { acListen(); acPushSoon(0); picMiss(); } }); window.addEventListener('offline', () => { if (AC.uid) acSt('off'); }); setInterval(() => { if (AC.fb && !document.hidden && Object.values(PQ).some(v => v > 1) && document.querySelector('[data-pw]')) picMiss(); }, 20e3); setInterval(() => { dayTick(); if (!document.hidden) acCollect(true); }, 60e3);
 // 노트를 가리키는 주소: sweeter.my/note#n/이름표
 function noteUrl(id) {

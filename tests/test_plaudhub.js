@@ -1102,7 +1102,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
      /case 'tab': S\.tab = d\.k; uiSave\(\)/.test(ix) && !/case 'tab':[^\n]*tagF/.test(ix)], [true, true, true, true, true, true, true]);
   sc.eq('㊺ 창 닫기 세 가지(우상단 × · 헤더 끌어내리기 · 왼쪽 가장자리 밀기)는 기존 openPane/paneGest 를 그대로 씀 · 태그 창도 같은 판', [/function paneGest/.test(ix), /openPane\(\{ kind: 'tags'/.test(ix), /data-act="closepane" aria-label="닫기"/.test(ix)], [true, true, true]);
   sc.eq('㊺ 탭 줄: 일곱 칸 격자 · 가로 스크롤 없음(overflow-x 없음) · 칩 줄만 가로 스크롤', [/\.seg\.tabs\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/.test(ix), /\.seg\.tabs\{[^}]*overflow-x/.test(ix), /\.tagbar\{[^}]*overflow-x:auto/.test(ix)], [true, false, true]);
-  sc.eq('㊺ 버전 두 곳 같음 v. 26-0102-5', [/<!-- PLAUDHUB v\. 26-0102-5 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-0102-5']);
+  sc.eq('㊺ 버전 두 곳 같음 v. 27-0102-1', [/<!-- PLAUDHUB v\. 27-0102-1 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 27-0102-1']);
   // 0102-P (HB 1/2): 녹음 줄의 초안 기다림 · 만드는 중은 '초안…' 으로 줄이지 않고 core drLabel 글 그대로 · 좁은 폰에서 줄을 넘겨도 겹치지 않음
   sc.eq('0102-P 초안 상태 글 그대로(drLabel) · \'초안…\' 없음 · 좁은 화면 줄 넘김 · 폰은 길이 칸을 당김',
     [[A.drLabel('wait'), A.drLabel('run')], /'초안…'|>초안…</.test(ix), /drg \? '<span class="lnk dim dr drs">' \+ esc\(drLabel\(r\.dr\) \+ drProg\(r\.dr, r\.dra, now\(\)\)\) \+ '<\/span>'/.test(ix),
@@ -1162,22 +1162,21 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('녹음 초안과 카톡 캡처가 모두 접근할 수 있는 곳에 노트 전송을 둔다', sharedUi.includes('async function sendNote('), true);
   const treeReqs = [], opened = [], store = {};
   let treeReply = null, closed = 0;
-  const {doSend, drNote, drNoteSend} = vm.runInNewContext(
+  const {doSend, drNote, drNoteSend, npRead, npMerge, npNew, npKeep, npKids, drNoteJ} = vm.runInNewContext(
     /^const NOTE_SEND_URL = .*;$/m.exec(sharedUi)[0] + '\n' +
     /async function sendNote\(uid, id, j\) \{[\s\S]*?\n\}/.exec(sharedUi)[0] + '\n' +
     /^const NOTE_TREE_URL = .*;$/m.exec(sharedUi)[0] + '\n' +
-    /async function noteTree\(uid\) \{[\s\S]*?\n\}/.exec(sharedUi)[0] + '\n' +
+    sharedUi.slice(sharedUi.indexOf('function npArt(')) + '\n' +
     /async function doSend\(k\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
-    /^const NB_LAST = .*$/m.exec(HTML)[0] + '\n' +
-    /function drNoteJ\(id, nb\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
+    HTML.slice(HTML.indexOf('const NB_LAST ='), HTML.indexOf('async function drNote(id) {')) +
     /async function drNote\(id\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
     /async function drNoteSend\(id, nb, P\) \{[\s\S]*?\n\}/.exec(HTML)[0] + '\n' +
-    /^function npUpOf\(.*$/m.exec(HTML)[0] + '\n' + /^function npUps\(.*$/m.exec(HTML)[0] +
-    '\nlet latestMeet;\n({doSend, drNote, drNoteSend});',
+    /^function npUpOf\(.*$/m.exec(HTML)[0] + '\n' + /^function npKids\(.*$/m.exec(HTML)[0] +
+    '\nlet latestMeet;\n({doSend, drNote, drNoteSend, npRead, npMerge, npNew, npKeep, npKids, drNoteJ});',
     { FB, S, DEMO:false, target:{note:{collection:'notein'}, meet:{collection:'meet'}},
       SEND:{note:{name:'노트앱'}, meet:{name:'회의록'}},
       DRAFT:{[id]:{md:'## 초안'}}, Blob, app:{}, endEdit(){}, renderSendbar(){}, renderPane(){}, render(){},
-      openPane(p) { opened.push(p); S.pane = p; }, closePane() { closed++; S.pane = null; }, npBusyPaint() {},
+      titleRest:A.titleRest, npOpen(rid, uid, tree) { S.np = {id:rid, uid, tree, busy:''}; opened.push(S.np); }, npClose() { closed++; S.np = null; }, npBusyPaint() {},
       localStorage:{getItem:k => store[k] ?? null, setItem:(k, v) => { store[k] = String(v); }, removeItem:k => { delete store[k]; }},
       nowStr:() => '', toast(msg, action) { messages.push(msg); undo = action?.run; },
       kakaoDate:A.kakaoDate, kakaoPacket:A.kakaoPacket,
@@ -1219,28 +1218,48 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('노트 트리를 못 읽으면(서버 없음 · 빈 답) 예전처럼 받은함으로 바로 보냈다 — 트리는 토큰으로만 물음',
     [treeReqs.length > 0, treeReqs.every(([m, a]) => m === 'POST' && a === 'Bearer token-a')], [true, true]);
 
-  // 노트북 고르기 판 — 트리가 있으면 바로 보내지 않고 판을 열고, 고른 노트북 id 를 j.nb 로
-  user.getIdToken = async () => 'token-a'; serverError = '';
-  treeReply = [{id:'f1', n:'교회', up:'', f:1}, {id:'b1', n:'설교', up:'f1', f:0}, {id:'b2', n:'메모', up:'nope', f:0}, {id:'b1', n:'겹침', up:'', f:0}, {n:'id 없음'}];
+  // 노트북 고르기 판 — 목록이 있으면 바로 보내지 않고 판을 열고, 고른 노트북 id 를 j.nb 로
+  user.getIdToken = async () => 'token-a'; serverError = ''; S.recs = {[id]:{n:'2027-01-02 09:30:00 01-02 나무위원 모임'}};
+  const last = () => JSON.parse(requests.at(-1)[3].j);
+  await drNote(id);
+  sc.eq('제목은 화면의 초안 제목 그대로(날짜 머리는 떼고) — 빈 제목으로 보내던 것', last().title, '나무위원 모임');
+  const CROSS = '<path d="M12 3.500v17M6.500 9h11"/>', NMJ = {f:'"Nanum Myeongjo"', z:0, css:['https://cdn.jsdelivr.net/npm/@fontsource/nanum-myeongjo@6.0.0/400.css', 'https://evil.test/x.css']};
+  treeReply = [{id:'f1', n:'교회', up:'', f:1, c:2, ic:'k_cross', p:CROSS, m:7, w:1}, {id:'b1', n:'설교', up:'f1', f:0, c:5, ic:'nb', p:'<path d="M0 0" onload="x()"/>', ff:'nmj', fo:NMJ, m:4}, {id:'b2', n:'메모', up:'nope', f:0, c:99}, {id:'b9', n:'넣어 둔 것', a:1}, {id:'b1', n:'겹침', up:'', f:0}, {n:'id 없음'}, {m:1, at:5000}];
   const sent0 = requests.length;
   await drNote(id);
-  const P = opened.at(-1);
-  sc.eq('트리가 있으면 바로 보내지 않고 고르기 판 — 겹친 id · id 없는 줄은 버리고, 적으면 폴더를 펼쳐 둠',
-    [requests.length - sent0, P && P.kind, P && P.tree.map(b => b.id), P && [...P.open], P && P.last], [0, 'notepick', ['f1', 'b1', 'b2'], ['f1'], '']);
+  const P = opened.at(-1), T = P.tree, of = k => T.find(b => b.id === k);
+  sc.eq('목록이 있으면 바로 보내지 않고 고르기 판 — 겹친 id · id 없는 줄은 버리고, 받은함이 없으면 맨 위에', [requests.length - sent0, T.map(b => b.id)], [0, ['inbox', 'f1', 'b1', 'b2', 'b9']]);
+  sc.eq('색 · 그림 · 글꼴 · 노트 수를 그대로 받음', [of('f1').c, T.art.k_cross === CROSS, of('f1').w, of('b1').m, of('b1').ff, T.font.nmj.css.length, of('b2').c], [2, true, 1, 4, 'nmj', 1, 0]);
+  sc.eq('도형이 아닌 그림은 쓰지 않음', [T.art.nb, npRead([{id:'a', ic:'x', p:'<script>1</script>'}]).art.x, npRead([{id:'a', ic:'x', p:'<path d="M0 0" fill="url(#a)"/>'}]).art.x], [undefined, undefined, undefined]);
+  {
+    const g = f => fs.readFileSync(path.join(__dirname, '../note/src', f), 'utf8'), t = g('tree.js'), c = g('icon.js');
+    const [ICON, ICN] = new Function(c.slice(c.indexOf('const ICON = {')) + '\n;' + t.slice(t.indexOf('const NIC = ['), t.indexOf('const NCN =')) + 'return [ICON, ICN];')();
+    sc.eq('노트앱이 고르게 하는 그림 ' + Object.keys(ICN).length + '개가 모두 판에 그려짐', Object.keys(ICN).filter(k => !npRead([{id:'a', ic:k, p:ICON[k]}]).art[k]), []);
+  }
+  sc.eq('넣어 둔 노트북은 판에 없음', npKids(T, '').map(b => b.id), ['inbox', 'f1', 'b2']);
   await drNoteSend(P.id, 'b1', P);
-  sc.eq('고른 노트북 id 를 j.nb 로 보내고 판을 닫고 이 기기에 그 id 만 기억',
-    [JSON.parse(requests.at(-1)[3].j).nb, requests.at(-1)[3].id, closed, store.plaudhub_nb_v1, messages.at(-1).includes("'설교' 노트북")], ['b1', id, 1, 'b1', true]);
+  sc.eq('고른 노트북 id 를 j.nb 로 보내고 판을 닫고 이 기기에 그 id 만 기억', [last().nb, 'mk' in last(), requests.at(-1)[3].id, closed, store.plaudhub_nb_v1, messages.at(-1).includes("'설교' 노트북")], ['b1', false, id, 1, 'b1', true]);
   await drNote(id);
-  const P2 = opened.at(-1);
-  sc.eq('다시 열면 지난번 노트북이 표시되고 그 폴더 길이 펼쳐짐', [P2 !== P, P2.last, P2.open.has('f1')], [true, 'b1', true]);
-  await drNoteSend(P2.id, '', P2);
-  sc.eq('받은함을 고르면 nb 없이 보내고 기억을 지움',
-    ['nb' in JSON.parse(requests.at(-1)[3].j), closed, 'plaudhub_nb_v1' in store, messages.at(-1).includes('받은함')], [false, 2, false, true]);
+  await drNoteSend(id, 'inbox', opened.at(-1));
+  sc.eq('받은함도 고른 대로 보냄(다시 보낼 때 자리를 옮길 수 있게)', [last().nb, closed, store.plaudhub_nb_v1, messages.at(-1).includes('받은함')], ['inbox', 2, 'inbox', true]);
+  // 새로 만든 폴더 · 노트북: 보낼 때 함께 실리고, 노트앱이 목록에 적을 때까지 판에 남는다
+  store.plaudhub_nbnew_v1 = JSON.stringify({uid:'uid-a', l:[{id:'bnew0001', n:'새 사역', up:'', f:1, c:5, s:0}, {id:'bnew0002', n:'첫 모임', up:'bnew0001', f:0, c:7, s:0}, {id:'나쁜 것', n:'x'}]});
   serverError = '저장하지 못했습니다';
   await drNote(id);
   const P3 = opened.at(-1);
-  await drNoteSend(P3.id, 'b2', P3);
-  sc.eq('보내기가 실패하면 판은 남고 다시 누를 수 있음(중복 막기 풀림)', [closed, S.pane === P3, P3.busy, S.apBusy, 'plaudhub_nb_v1' in store], [2, true, '', false, false]);
+  await drNoteSend(P3.id, 'bnew0002', P3);
+  sc.eq('보내기가 실패하면 판은 남고 다시 누를 수 있음(중복 막기 풀림) · 새로 만든 것도 남음', [closed, S.np === P3, P3.busy, S.apBusy, npNew('uid-a').map(b => b.s)], [2, true, '', false, [0, 0]]);
+  serverError = '';
+  await drNoteSend(P3.id, 'bnew0002', P3);
+  sc.eq('새 폴더와 새 노트북을 j.mk 에 바깥 것부터', [last().nb, last().mk], ['bnew0002', [{id:'bnew0001', n:'새 사역', up:'', f:1, c:5}, {id:'bnew0002', n:'첫 모임', up:'bnew0001', f:0, c:7}]]);
+  const when = npNew('uid-a')[0].s;
+  sc.eq('노트앱이 아직 못 받았으면 다음에도 판에 있고 다시 실림', [when > 0, npMerge(npRead([{id:'f1', n:'교회', f:1}, {m:1, at:when + 9}]), 'uid-a').map(b => b.id), npNew('uid-a').length], [true, ['inbox', 'f1', 'bnew0001', 'bnew0002'], 2]);
+  sc.eq('다른 계정에는 보이지 않음', npNew('uid-b'), []);
+  sc.eq('보낸 지 7일이 지난 뒤의 목록에도 없으면 버림', (() => { const was = npNew('uid-a'), r = npMerge(npRead([{m:1, at:when + 8 * 864e5}]), 'uid-a').map(b => b.id); npKeep('uid-a', was); return r; })(), ['inbox']);
+  sc.eq('노트앱이 만들었으면 여기 것은 지우고, 그 뒤 노트앱에서 지운 것은 되살리지 않음', [npMerge(npRead([{id:'bnew0001', n:'새 사역', f:1}, {m:1, at:when + 9, mk:['bnew0001', 'bnew0002']}]), 'uid-a').map(b => b.id), npNew('uid-a').length], [['inbox', 'bnew0001'], 0]);
+  treeReply = [{m:1, at:1}];
+  await drNote(id);
+  sc.eq('노트북이 하나도 없어도 판을 열어 새로 만들 수 있음', opened.at(-1).tree.map(b => b.id), ['inbox']);
   serverError = '';
 }
 

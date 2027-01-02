@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- PLAUDHUB v. 26-0102-5 -->
+<!-- PLAUDHUB v. 27-0102-1 -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -251,34 +251,61 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 .opt .r{width:18px;height:18px;border-radius:50%;border:1.6px solid var(--dim);flex:none}
 .opt.sel .r{border:5px solid var(--ac)}
 .opt small{display:block;color:var(--dim);font-size:12px}
-/* 노트북 고르기 판 — 노트앱 노트북 탭의 줄(.row.nbr · .fdr · .nbk)을 그대로: 50px 줄 · 32px 그림 칸 · 18px 들여쓰기 · 펼친 폴더 옆 옅은 세로줄 */
-.npsub{margin:0 0 8px;text-align:center;word-break:keep-all}
-.npw{margin:0 -8px}
-.nprow{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:7px 16px 7px calc(8px + var(--tin,0px));border-radius:14px;text-align:left;color:var(--ink);transition:background-color .2s ease,opacity .2s ease;-webkit-tap-highlight-color:transparent}
-.nprow .nbi{flex:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:10px;color:var(--sub);transition:transform .34s cubic-bezier(.3,1.5,.5,1)}
+/* 노트북 고르기 판 — 노트앱 노트북 탭(note/src/style.css 의 .row.nbr · .fdr · .nbk)의 색 · 글씨 · 간격을 그대로. 쓰던 초안 판 위에 얹히고(z 23 · 25), 높이를 못 박아 폴더가 아래로만 펼쳐진다 */
+.upbg{z-index:23}.upbg.up2{z-index:25}
+.pane.up{z-index:24;--ez:cubic-bezier(.33,.62,.08,1);font-family:'Pretendard Variable',Pretendard,var(--f);background:var(--side);color:var(--text);
+  --side:#e6e8ec;--paper:#fff;--fill:#f1f2f4;--cardbg:rgba(255,255,255,.5);--line:rgba(28,30,36,.09);--hover:rgba(28,30,36,.045);--text:#1c1d21;--text2:#565961;--text3:#767982;--faint:#a6a9b1;--ink:#1c1d21;--ink-on:#fff;--sub:#565961;
+  --n0:#a6a9b1;--n1:rgb(252,18,51);--n2:rgb(18,144,170);--n3:rgb(87,36,194);--n4:rgb(204,40,190);--n5:rgb(240,84,32);--n6:rgb(201,130,14);--n7:rgb(20,148,57);--n8:rgb(24,120,214);--n9:rgb(132,132,136);--n10:rgb(226,68,134);--n11:rgb(28,152,214);--n12:rgb(140,92,58)}
+.pane.up.up2{z-index:26;background:var(--paper)}
+@media (prefers-color-scheme:dark){.pane.up{
+  --side:#0c0d0f;--paper:#222428;--fill:#2e3035;--cardbg:rgba(255,255,255,.07);--line:rgba(255,255,255,.085);--hover:rgba(255,255,255,.045);--text:#e9eaed;--text2:#aeb1b8;--text3:#8b8e97;--faint:#62656d;--ink:#e9eaed;--ink-on:#191a1d;--sub:#aeb1b8;
+  --n0:#62656d;--n1:#ff5c6e;--n2:#40c2de;--n3:#a78bff;--n4:#ee78e0;--n5:#ff8752;--n6:#f0b440;--n7:#4fcb78;--n8:#66aef5;--n9:#9a9ca3;--n10:#ff86b5;--n11:#5cc4f5;--n12:#cf9d76}}
+#np{height:88dvh;height:min(88dvh,820px);max-height:none}
+#np .phead small{display:block;font-size:13px;font-weight:500;color:var(--text3);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#np .pbody{flex:1;padding:4px 8px 16px;overscroll-behavior:contain}
+.nprow{position:relative;display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:7px 16px 7px calc(8px + var(--tin,0px));border-radius:14px;text-align:left;color:var(--text);transition:background-color .2s ease,opacity .2s ease;-webkit-tap-highlight-color:transparent}
+.nprow .nbi{flex:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:10px;color:var(--c);transition:transform .34s cubic-bezier(.3,1.5,.5,1)}
 .npic{width:21px;height:21px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5px;stroke-linecap:round;stroke-linejoin:round}
 .nprow .mid{flex:1;min-width:0}
-.nprow .t{display:block;font-size:16px;line-height:1.4;font-weight:550;letter-spacing:-.018em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;word-break:keep-all}
-.nprow .n{flex:none;font-size:13.5px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
-.nprow:not(.npf) .n{margin-right:26px}
-.nprow.npf .nbi{color:var(--ac);background:color-mix(in srgb,var(--ac) 13%,transparent)}
+.nprow .t{display:block;font-size:16px;line-height:1.4;font-weight:550;letter-spacing:-.018em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nprow .n{flex:none;font-size:13.5px;color:var(--text3);font-variant-numeric:tabular-nums;white-space:nowrap}
+.nprow:not(.npf){padding-right:42px}.nprow .n:empty{display:none}
+.nprow.npf .nbi{background:color-mix(in srgb,var(--c) 15%,transparent)}
 .nprow.npf .t{font-weight:680}
-.nprow .cv{width:16px;height:16px;color:var(--dim);transform:rotate(-90deg);transition:transform .28s cubic-bezier(.33,.62,.08,1)}
+.nprow.nphr .t{font-weight:500;color:var(--text2)}
+.nprow .cv{width:17px;height:17px;color:var(--text3);transform:rotate(-90deg);transition:transform .3s var(--ez)}
 .nprow.npf[aria-expanded="true"] .cv{transform:none}
-.nprow.npin .nbi{color:var(--ac)}
-.nprow.last{background:color-mix(in srgb,var(--ac) 8%,transparent)}
-.nprow.last .n{color:var(--ac)}
-.nptr{position:relative;margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.nprow .tg{flex:none;font-size:12px;font-weight:600;line-height:20px;padding:0 8px;border-radius:10px;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent)}
+.nprow.last{background:var(--cardbg)}
 .npk{position:relative}
-.npk::before{content:'';position:absolute;left:calc(23px + var(--tin,0px));top:2px;bottom:8px;width:2px;border-radius:1px;background:color-mix(in srgb,var(--ac) 22%,transparent)}
-.npe{padding:8px 14px 12px calc(18px + var(--tin,0px) + 16px);font-size:14px;color:var(--dim);word-break:keep-all}
+.npk::before{content:'';position:absolute;left:calc(23px + var(--tin,0px));top:2px;bottom:8px;width:2px;border-radius:1px;background:color-mix(in srgb,var(--c) 24%,transparent)}
 .npw.busy .nprow{pointer-events:none}
 .npw.busy .nprow:not(.going){opacity:.42}
-.nprow.going{background:color-mix(in srgb,var(--ac) 12%,transparent)}
-.nprow.going .n{color:var(--ac);font-weight:600}
-@media (hover:hover){.nprow:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}.nprow.last:hover{background:color-mix(in srgb,var(--ac) 12%,transparent)}}
+.nprow.going{background:color-mix(in srgb,var(--c) 14%,transparent)}
+.nprow.going .n{color:var(--c);font-weight:600}
+.npadd{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 16px 14px;flex:none;border-top:1px solid var(--line)}
+.npadd button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;border-radius:15px;background:var(--cardbg);font-size:15px;font-weight:600;color:var(--text2);white-space:nowrap}
+.npadd svg{width:19px;height:19px;color:var(--text3)}
+.npadd button:disabled{opacity:.42}
+/* 새 노트북 · 새 폴더 — 노트앱의 같은 판(SH.nb)과 같은 모양 */
+.nmv{display:flex;align-items:center;gap:12px;margin:6px 0 8px}
+.nmi{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:17px;color:var(--c);background:var(--fill);transition:color .3s var(--ez),background-color .3s var(--ez)}
+.nmi.f{background:color-mix(in srgb,var(--c) 15%,var(--paper))}.nmi svg{width:30px;height:30px}
+.nmv input,.nmu select{flex:1;min-width:0;height:56px;border:0;border-radius:16px;padding:0 16px;background:var(--fill);color:var(--text);font-size:17px;font-weight:600;outline:none;-webkit-appearance:none;appearance:none}
+.nmv input::placeholder{color:var(--text3);font-weight:500}
+.nmv input:focus-visible,.nmu select:focus-visible{box-shadow:inset 0 0 0 2px var(--c)}
+.nmu{display:flex;align-items:center;gap:12px;min-height:52px;padding:0 16px;border-radius:16px;background:var(--fill);font-size:15px;color:var(--text2)}
+.nmu span{flex:none}.nmu select{height:52px;padding:0;background:none;font-size:15px;text-align:right;text-align-last:right}.nmu svg{width:17px;height:17px;color:var(--text3)}
+.nml{font-size:13px;color:var(--text3);font-weight:600;margin:14px 2px 2px}
+.nmc{display:grid;grid-template-columns:repeat(6,1fr);justify-items:center;gap:2px 0}
+.nmc button{width:48px;height:46px;display:flex;align-items:center;justify-content:center}
+.nmc i{width:27px;height:27px;border-radius:50%;background:var(--c);transition:box-shadow .3s var(--ez)}
+.nmc button[aria-pressed="true"] i{box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--c)}
+.nmgo{flex:1;height:50px;border-radius:16px;background:var(--ink);color:var(--ink-on);font-size:16px;font-weight:650}
+.nmgo:disabled{opacity:.45}
+@media (hover:hover){.nprow:hover{background:var(--hover)}.nprow.last:hover{background:var(--cardbg)}}
 .nprow:active .nbi{transform:scale(.92)}
-@media (prefers-reduced-motion:reduce){.nprow,.nprow .nbi,.nprow .cv{transition:none}}
+@media (prefers-reduced-motion:reduce){.nprow,.nprow .nbi,.nprow .cv,.nmi,.nmc i{transition:none}}
 .kv{display:grid;grid-template-columns:76px 1fr;gap:4px 10px;font-size:14px;margin:6px 0}
 .kv b{font-weight:500;color:var(--sub)}
 .toast{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:40;max-width:min(86vw,420px);background:rgba(28,28,30,.92);
@@ -301,7 +328,7 @@ h2 .h2chev{font-size:12px;font-weight:400;color:var(--dim)}
 <!-- 판단은 모두 이 덩어리 한 곳 — 화면 없이 돈다. 계기판과 Mac 도우미(helper.mjs)가 함께 쓴다(도우미는 이 파일을 받아 이 덩어리만 떼어 씀).
      tests/test_plaudhub.js 가 이것만 떼어 시험한다 — 고치면 시험부터 고친다. -->
 <script id="plaudhub-core">
-const APP_VERSION = "v. 26-0102-5";
+const APP_VERSION = "v. 27-0102-1";
 // 도우미의 지금 판 — plaudhub/helper.mjs 의 HELPER_VERSION 과 같아야 한다(test_plaudhub ⑫). 다르면 계기판이 '새로 받기' 를 권한다
 const HELPER_LATEST = 'h. 27-0102-1';
 const PROJECT = 'block7-8f24e';
@@ -1830,8 +1857,33 @@ async function sendNote(uid, id, j) {
   const result = await response.json().catch(() => ({}));
   if (!response.ok || !result?.ok) throw new Error(result?.error || '노트 전송 서버에 연결하지 못했어요.');
 }
-// 노트앱이 적어 둔 폴더 · 노트북 차례 — [{ id, n, up, f }] (f = 1 폴더 · up = 담긴 폴더). 못 읽으면 null → 예전처럼 받은함으로 바로 보냄
+// 노트앱이 적어 둔 폴더 · 노트북(note/src/acct.js 의 phTree) — [{ id, n, up, f, c 색, ic 그림 이름, p 그림, ff · fo 이름 글꼴, m 노트 수, w 폴더에 바로 둔 노트 있음, a 넣어 둠 }] + 끝의 {m:1, at}.
+// 못 읽으면 null → 예전처럼 받은함으로 바로 보냄. 그림과 글꼴은 처음 나온 줄에만 실려 온다 → 목록의 art · font 에 모은다. at = 노트앱이 이 목록을 적은 때
 const NOTE_TREE_URL = 'https://asia-northeast3-block7-8f24e.cloudfunctions.net/noteTree';
+// 계정에서 온 그림은 도형 꼬리표와 숫자뿐일 때만 쓴다(그대로 화면에 들어가므로)
+function npArt(s) {
+  if (typeof s !== 'string' || !s || s.length > 4000) return '';
+  const left = s.replace(/<(path|circle|rect|ellipse|line)((?: [a-z][a-z0-9-]*="[\w .,+-]*(?:\([\w .,+-]*\)[\w .,+-]*)*")+)\s*\/>/g, (all, t, a) => a.trim().split(/="[^"]*"\s*/).filter(Boolean).every(k => /^(d|transform|fill|stroke|stroke-(linecap|linejoin|width)|c[xy]|r[xy]?|[xy][12]?|width|height|opacity)$/.test(k)) ? '' : all);
+  return left.trim() ? '' : s;
+}
+// 이름 글꼴도 노트앱이 쓰는 배포 자리(jsdelivr 의 npm)만
+function npFont(o) {
+  const U = /^https:\/\/cdn\.jsdelivr\.net\/npm\/[\w@./-]+$/, F = /^"[\w -]{1,40}"$/; if (!o || typeof o !== 'object' || !F.test(o.f)) return null;
+  const face = (Array.isArray(o.face) ? o.face : []).filter(x => Array.isArray(x) && U.test(x[0]) && /^\d{3}( \d{3})?$/.test(x[1]) && (x[2] === undefined || x[2] === 'woff')).slice(0, 4), css = (Array.isArray(o.css) ? o.css : []).filter(u => typeof u === 'string' && U.test(u)).slice(0, 4);
+  return face.length || css.length ? { f: o.f, z: Number.isFinite(+o.z) && +o.z > 50 && +o.z < 200 ? +o.z : 0, face, css } : null;
+}
+function npRead(list) {
+  const seen = new Set(), out = []; out.art = {}; out.font = {}; out.at = 0; out.mk = [];
+  for (const b of list.slice(0, 1000)) {
+    if (!b || typeof b !== 'object') continue; if (b.m === 1 && b.id === undefined && Number.isFinite(b.at)) { out.at = b.at; if (Array.isArray(b.mk)) out.mk = b.mk.filter(x => typeof x === 'string').slice(-80); continue; }
+    if (typeof b.id !== 'string' || !b.id || b.id.length > 80 || seen.has(b.id)) continue; seen.add(b.id);
+    const ic = typeof b.ic === 'string' && /^[a-z_0-9]{1,20}$/i.test(b.ic) ? b.ic : '', ff = typeof b.ff === 'string' && /^[a-z]{1,12}$/.test(b.ff) ? b.ff : ''; let x;
+    if (ic && !out.art[ic] && (x = npArt(b.p))) out.art[ic] = x; if (ff && !out.font[ff] && (x = npFont(b.fo))) out.font[ff] = x;
+    const num = v => Number.isInteger(v) && v >= 0 ? v : 0, o = { id: b.id, n: String(b.n == null ? '' : b.n).slice(0, 80) || '이름 없음', up: typeof b.up === 'string' ? b.up : '', f: b.f ? 1 : 0, c: num(b.c) <= 12 ? num(b.c) : 0, ic, ff, m: num(b.m) };
+    if (b.w) o.w = 1; if (b.a) o.a = 1; out.push(o);
+  }
+  return out;
+}
 async function noteTree(uid) {
   const user = FB.auth?.currentUser;
   if (user?.uid !== uid || FB.user?.uid !== uid) return null;
@@ -1840,13 +1892,7 @@ async function noteTree(uid) {
     const token = await user.getIdToken();
     const response = await fetch(NOTE_TREE_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }, body: '{}', signal: ctl ? ctl.signal : undefined });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok || !Array.isArray(result?.tree)) return null;
-    const seen = new Set(), out = [];
-    for (const b of result.tree.slice(0, 1000)) {
-      if (!b || typeof b.id !== 'string' || !b.id || b.id.length > 80 || seen.has(b.id)) continue;
-      seen.add(b.id); out.push({ id: b.id, n: String(b.n == null ? '' : b.n).slice(0, 80) || '이름 없음', up: typeof b.up === 'string' ? b.up : '', f: b.f ? 1 : 0 });
-    }
-    return out;
+    return response.ok && Array.isArray(result?.tree) ? npRead(result.tree) : null;
   } catch (_) { return null; } finally { if (tm) clearTimeout(tm); }
 }
 
@@ -2541,7 +2587,7 @@ async function fbLogin() {
   catch (e) { FB.err = /wrong-password|invalid-credential|user-not-found|invalid-login/i.test(e.code || e.message) ? '이메일이나 비밀번호가 맞지 않습니다.' : '로그인하지 못했습니다.\n' + (e.message || ''); }
   FB.busy = false; render();
 }
-async function fbLogout() { closePane(); try { await FB.auth.signOut(); } catch (_) { } toast('로그아웃했습니다'); render(); }
+async function fbLogout() { npClose(); closePane(); try { await FB.auth.signOut(); } catch (_) { } toast('로그아웃했습니다'); render(); }
 
 /* ---------- 계정에 쓰기 ---------- */
 function settings() { return settingsOf(S.settings); }
@@ -2776,110 +2822,194 @@ async function drMeet(id) {
   } catch (e) { toast(/permission/.test(String(e.code || e.message)) ? '회의록 저장 칸이 아직 잠겨 있습니다\n회의록 앱(block7.my/meet)의 안내대로 규칙을 한 번 붙여 주세요' : '회의록으로 보내지 못했습니다\n' + (e.message || '')); }
   S.apBusy = false; renderPane();
 }
-// [노트앱으로 보내기] — 모든 초안을 노트앱(sweeter.my/note) 받는 칸에. 다시 보내면 같은 칸 교체
-// 노트앱의 폴더 · 노트북 차례를 먼저 읽어 고르기 판(notepick)을 연다 — 못 읽거나 비었으면 예전처럼 받은함으로 바로
+// [노트앱으로 보내기] — 모든 초안을 노트앱(sweeter.my/note) 받는 칸에. 다시 보내면 같은 칸 교체(노트앱도 같은 노트의 제목 · 글 · 자리를 바꾼다)
+// 노트앱의 폴더 · 노트북을 먼저 읽어 고르기 판(#np)을 초안 판 위에 얹는다 — 못 읽거나 비었으면 예전처럼 받은함으로 바로
 const NB_LAST = 'plaudhub_nb_v1';   // 이 기기에서 마지막으로 고른 노트북 id 만(이름 ✗)
-function drNoteJ(id, nb) {
-  const D = DRAFT[id], r = S.recs[id] || {}, o = { schema_version: 1, source: 'plaudhub', rec_id: id, title: r.rest || r.title || '', md: D.md };
-  if (nb) o.nb = nb;
+/* 고르기 판에서 새로 만든 폴더 · 노트북 [{ id, n, up, f, c, s }] — 보낼 때 j.mk 에 함께 실어 보내면 노트앱이 받을 때 만든다. s = 처음 실어 보낸 때(0 = 아직).
+   노트앱이 받아 만들 때까지는 여기서 고르기 판에 보태 준다(안 그러면 방금 만든 노트북이 판에서 사라진다). 목록이 새것이라고 받았다는 뜻은 아니다(다른 노트를 고쳐도 적는다):
+   노트앱이 받은 이름표(tree.mk)에 있는데 목록에 없으면 노트앱에서 지운 것 → 버린다. 보낸 지 7일이 지난 뒤에 적은 목록에도 없으면 버린다 */
+const NB_NEW = 'plaudhub_nbnew_v1';
+const NP_MEM = [];   // 미리보기에서는 저장하지 않고 이 창에서만
+function npNew(uid) { if (DEMO) return NP_MEM.slice(); try { const o = JSON.parse(localStorage.getItem(NB_NEW) || '{}'); return o.uid === uid && Array.isArray(o.l) ? o.l.filter(b => b && /^b[a-z0-9]{6,24}$/.test(b.id) && b.n) : []; } catch (_) { return []; } }
+function npKeep(uid, l) { if (DEMO) { NP_MEM.splice(0, NP_MEM.length, ...l); return; } try { if (l.length) localStorage.setItem(NB_NEW, JSON.stringify({ uid, l: l.slice(-40) })); else localStorage.removeItem(NB_NEW); } catch (_) { } }
+function npMerge(tree, uid) {
+  const l = npNew(uid).filter(b => !tree.some(x => x.id === b.id) && !(b.s && ((tree.mk || []).includes(b.id) || tree.at > b.s + 7 * 864e5))); npKeep(uid, l);
+  for (const b of l) tree.push({ id: b.id, n: b.n, up: tree.some(x => x.id === b.up && x.f) ? b.up : '', f: b.f ? 1 : 0, c: b.c || 8, ic: '', ff: '', m: 0, nw: 1 });
+  // 받은함이 아직 없으면 노트앱이 만들 모습 그대로 맨 위에
+  if (!tree.some(b => b.id === 'inbox')) tree.unshift({ id: 'inbox', n: '받은함', up: '', f: 0, c: 9, ic: '', ff: '', m: 0 });
+  return tree;
+}
+function drNoteJ(id, nb, mk) {
+  const D = DRAFT[id], r = S.recs[id] || {}, o = { schema_version: 1, source: 'plaudhub', rec_id: id, title: titleRest(r.n), md: D.md };
+  if (nb) o.nb = nb; if (mk && mk.length) o.mk = mk.map(b => ({ id: b.id, n: b.n, up: b.up || '', f: b.f ? 1 : 0, c: b.c }));
   return JSON.stringify(o);
 }
 async function drNote(id) {
-  if (DEMO) return toast('미리보기에서는 보내지 않습니다');
   const D = DRAFT[id]; if (!D || S.apBusy) return;
+  if (DEMO) return npOpen(id, 'demo', npMerge(npRead(NP_DEMO), 'demo'));
   const uid = FB.user?.uid;
   if (!uid || FB.auth?.currentUser?.uid !== uid) return toast('로그인 상태가 바뀌었어요\n계정을 확인하고 다시 보내 주세요.');
   if (new Blob([drNoteJ(id, '')]).size > 399000) return toast('노트앱으로 보내지 못했습니다\n초안이 너무 깁니다');
   const from = S.pane;
   S.apBusy = S.npLoad = true; renderPane();
   const tree = await noteTree(uid);
-  S.apBusy = S.npLoad = false;
-  if (FB.user?.uid !== uid || FB.auth?.currentUser?.uid !== uid) return renderPane();
-  if (!tree || !tree.length) { renderPane(); return drNoteSend(id, ''); }
+  S.apBusy = S.npLoad = false; renderPane();
+  if (FB.user?.uid !== uid || FB.auth?.currentUser?.uid !== uid) return;
+  if (!tree || !tree.length && !tree.at) return drNoteSend(id, '');
   if (S.pane !== from) return;   // 읽는 사이에 판을 닫았거나 다른 판으로 감
-  let last = ''; try { last = localStorage.getItem(NB_LAST) || ''; } catch (_) { }
-  if (!tree.some(b => b.id === last && !b.f)) last = '';
-  const P = { kind: 'notepick', id, uid, tree, last, busy: '', open: new Set() };
-  const nbs = tree.filter(b => !b.f).length;
-  for (const b of tree) if (b.f && nbs <= 12) P.open.add(b.id);   // 적으면 모두 펼침 · 많으면 접어 두고 지난번 노트북 길만 펼침
-  for (const f of npUps(tree, last)) P.open.add(f);
-  openPane(P);
+  npOpen(id, uid, npMerge(tree, uid));
 }
 async function drNoteSend(id, nb, P) {
   const uid = FB.user?.uid, same = () => FB.auth?.currentUser?.uid === uid && FB.user?.uid === uid;
+  if (DEMO) return toast('미리보기에서는 보내지 않습니다');
   if (!uid || !same() || !DRAFT[id]) return;
+  const b = P && P.tree.find(x => x.id === nb);
   S.apBusy = true; if (P) { P.busy = nb || 'inbox'; npBusyPaint(P); } else renderPane();
   let ok = false;
   try {
-    await sendNote(uid, String(id).replace(/[^A-Za-z0-9_]/g, '_').slice(0, 64), drNoteJ(id, nb));
-    ok = true;
-    if (same()) { const b = nb && P && P.tree.find(x => x.id === nb); toast('노트앱에 보냈습니다\n' + (b ? "'" + b.n + "' 노트북에 새 노트로 보입니다" : '받은함에 새 노트로 보입니다')); }
+    const mk = npNew(uid);
+    await sendNote(uid, String(id).replace(/[^A-Za-z0-9_]/g, '_').slice(0, 64), drNoteJ(id, nb, mk));
+    ok = true; if (mk.length) npKeep(uid, mk.map(x => ({ ...x, s: x.s || Date.now() })));
+    if (same()) toast('노트앱에 보냈습니다\n' + (!b ? '받은함에서 볼 수 있습니다' : (b.nw ? '노트앱을 열면 새 ' : '') + "'" + b.n + "' " + (b.f ? '폴더' : '노트북') + (b.nw ? '이 생기고 그 안에 들어갑니다'.replace(/^이/, b.f ? '가' : '이') : '에서 볼 수 있습니다')));
   } catch (e) {
     if (same()) toast('노트앱으로 보내지 못했습니다\n' + (e instanceof TypeError ? '연결을 확인하고 다시 눌러 주세요.' : e.message));
   }
   S.apBusy = false;
-  if (ok && P) { try { if (nb) localStorage.setItem(NB_LAST, nb); else localStorage.removeItem(NB_LAST); } catch (_) { } if (S.pane === P) return closePane(); }
-  if (P) { P.busy = ''; if (S.pane === P) npBusyPaint(P); } else renderPane();
+  if (P) P.busy = '';
+  if (ok && P) { try { if (nb) localStorage.setItem(NB_LAST, nb); else localStorage.removeItem(NB_LAST); } catch (_) { } if (S.np === P) npClose(); }
+  else if (P && S.np === P) npBusyPaint(P);
+  renderPane();
 }
-// 고르기 판 — 노트앱 노트북 탭의 줄 모양(폴더 = 굵은 이름 + 접기 꺾쇠 · 노트북 = 들여쓰기 + 그림 자리)을 그대로
+/* ---------- 판 위에 얹는 판 — 고르기(#np) · 만들기(#nm). 닫으면 밑의 판이 보던 자리 그대로 있다. 닫기 셋(× · 제목줄 끌어내리기 · 왼쪽 가장자리)은 paneGest 를 같이 쓴다 ---------- */
+function upOpen(id, two, close) {
+  for (const q of ['#' + id, '#' + id + '-bg']) { const e = $(q); if (e) e.remove(); }
+  const bg = document.createElement('div'), el = document.createElement('div'); bg.className = 'sheet-bg upbg' + (two ? ' up2' : ''); bg.id = id + '-bg'; bg.dataset.act = id + 'x';
+  el.className = 'pane up' + (two ? ' up2' : ''); el.id = id; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); document.body.append(bg, el); paneGest(el, { on: () => S[id], bg: '#' + id + '-bg', close });
+  return () => { if (quiet() || !el.animate) return; el.animate([{ transform: 'translateY(100%)' }, { transform: 'none' }], { duration: 340, easing: 'cubic-bezier(.22,.8,.24,1)' }); bg.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220 }); };
+}
+function upClose(id, o) {
+  const el = $('#' + id), bg = $('#' + id + '-bg'); S[id] = null; if (!el) return;
+  el.removeAttribute('id'); if (bg) { bg.removeAttribute('id'); bg.style.pointerEvents = 'none'; } el.style.pointerEvents = 'none'; const done = () => { el.remove(); if (bg) bg.remove(); };
+  if (quiet() || !el.animate) return done(); const k = o || {}, ms = k.from ? 200 : 220;
+  el.animate([{ transform: k.from || 'none' }, { transform: k.to || 'translateY(100%)' }], { duration: ms, easing: 'ease-in', fill: 'forwards' }).onfinish = done;
+  if (bg) bg.animate([{ opacity: k.bg != null && k.bg !== '' ? +k.bg : 1 }, { opacity: 0 }], { duration: ms, fill: 'forwards' });
+}
+const npClose = o => { nmClose(); upClose('np', o); }, nmClose = o => { const a = document.activeElement; if (S.nm && a && a.blur) a.blur(); upClose('nm', o); };
+function npOpen(id, uid, tree) {
+  let last = ''; try { last = localStorage.getItem(NB_LAST) || ''; } catch (_) { }
+  if (!tree.some(b => b.id === last)) last = '';
+  const P = S.np = { id, uid, tree, last, busy: '', at: '', open: new Set() }, nbs = tree.filter(b => !b.f && !b.a).length;
+  for (const b of tree) if (b.f && nbs <= 12) P.open.add(b.id);   // 적으면 모두 펼침 · 많으면 접어 두고 지난번 노트북 길만 펼침
+  for (const f of npUps(tree, last)) P.open.add(f); if (last && tree.some(b => b.id === last && b.f)) P.open.add(last);
+  npFace(tree); const go = upOpen('np', 0, npClose), el = $('#np'); el.setAttribute('aria-label', '어느 노트북에 넣을까요?');
+  el.innerHTML = '<div class="phead">어느 노트북에 넣을까요?<small>' + esc(titleRest((S.recs[id] || {}).n) || '제목 없음') + '</small><button class="modal-x" data-act="npx" aria-label="닫기">' + XSVG + '</button></div><div class="pbody"></div>'
+    + '<div class="npadd"><button data-act="npnew" data-f="">' + npI(NP_IC.plus) + '새 노트북</button><button data-act="npnew" data-f="1">' + npI(NP_IC.foldp) + '새 폴더</button></div>';
+  npDraw(P); const on = el.querySelector('.nprow.last'), bd = el.querySelector('.pbody'); if (on && on.offsetTop + on.offsetHeight > bd.clientHeight) bd.scrollTop = on.offsetTop - bd.clientHeight / 2; go();
+}
+// 글씨 — 노트앱과 같은 Pretendard, 이름에 따로 고른 글꼴이 있으면 그것도(처음 쓸 때 한 번)
+const NP_FT = new Set();
+function npFace(tree) {
+  const css = u => { if (NP_FT.has(u)) return; NP_FT.add(u); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = u; document.head.appendChild(l); }; css('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
+  for (const f of Object.values(tree.font || {})) { f.css.forEach(css); if (!f.face.length || NP_FT.has(f.f)) continue; NP_FT.add(f.f); const z = document.createElement('style'); z.textContent = f.face.map(([u, w, t]) => '@font-face{font-family:' + f.f + ';font-weight:' + w + ';font-display:swap;' + (f.z ? 'size-adjust:' + f.z + '%;' : '') + 'src:url(' + u + ') format("' + (t || 'woff2') + '")}').join(''); document.head.appendChild(z); }
+}
+// 줄 — 노트앱 노트북 탭 그대로(폴더 = 옅은 바탕의 그림 + 굵은 이름 + 꺾쇠 · 노트북 = 색 그림 · 오른쪽 수 = 노트 수)
 const NP_IC = {
-  inbox: '<path d="M3 8.05C3 4.87 4.37 3.5 7.55 3.5L16.45 3.5C19.64 3.5 21 4.87 21 8.05L21 15.95C21 19.14 19.64 20.5 16.45 20.5L7.55 20.5C4.37 20.5 3 19.14 3 15.95L3 8.05Z"/><path d="M3 13.5L6.76 13.5C7.28 13.5 7.61 13.69 7.88 14.13L8.62 15.37C8.89 15.81 9.22 16 9.74 16L14.26 16C14.78 16 15.11 15.81 15.38 15.37L16.12 14.13C16.39 13.69 16.72 13.5 17.24 13.5L21 13.5" stroke-linecap="butt"/>',
   nb: '<path d="M6.25 7.3C6.25 4.12 7.4 2.75 10.4 2.75L15.6 2.75C18.6 2.75 19.75 4.12 19.75 7.3L19.75 16.7C19.75 19.89 18.6 21.25 15.6 21.25L10.4 21.25C7.4 21.25 6.25 19.89 6.25 16.7L6.25 7.3Z"/><path d="M4 7.5h4.25M4 12h4.25M4 16.5h4.25"/><path d="M12 7.75h4"/>',
   fold: '<path d="M2.75 7.09C2.75 5.45 3.45 4.75 5.09 4.75L8.63 4.75C9.06 4.75 9.37 4.9 9.64 5.24L10.86 6.76C11.13 7.1 11.44 7.25 11.88 7.25L18.07 7.25C20.29 7.25 21.25 8.21 21.25 10.44L21.25 14.7C21.25 17.89 19.89 19.25 16.7 19.25L7.3 19.25C4.12 19.25 2.75 17.89 2.75 14.7L2.75 7.09Z"/><path d="M2.75 11.25H21.25" stroke-linecap="butt"/>',
+  foldp: '<path d="M2.75 7.09C2.75 5.45 3.45 4.75 5.09 4.75L8.63 4.75C9.06 4.75 9.37 4.9 9.64 5.24L10.86 6.76C11.13 7.1 11.44 7.25 11.88 7.25L18.07 7.25C20.29 7.25 21.25 8.21 21.25 10.44L21.25 14.7C21.25 17.89 19.89 19.25 16.7 19.25L7.3 19.25C4.12 19.25 2.75 17.89 2.75 14.7L2.75 7.09Z"/><path d="M12 10.500v5.500M9.250 13.250h5.500"/>',
+  plus: '<path d="M12 5V19"/><path d="M5 12H19"/>', memo: '<path d="M4.75 7.3C4.75 4.12 6.12 2.75 9.3 2.75L13.18 2.75C13.4 2.75 13.57 2.82 13.73 2.98L19.02 8.27C19.18 8.43 19.25 8.6 19.25 8.82L19.25 16.7C19.25 19.89 17.89 21.25 14.7 21.25L9.3 21.25C6.12 21.25 4.75 19.89 4.75 16.7L4.75 7.3Z"/><path d="M12.5 2.75L12.5 7.55C12.5 8.91 13.09 9.5 14.45 9.5L19.25 9.5" stroke-linecap="butt"/><path d="M8.25 13.5H15.75"/><path d="M8.25 17.25H12.75"/>',
   chev: '<path d="M18 9L13.38 13.62C12.41 14.59 11.59 14.59 10.62 13.62L6 9" transform="translate(0 0.32)"/>',
 };
-const npI = (k, c) => '<svg class="npic' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + NP_IC[k] + '</svg>';
+const npI = (p, c) => '<svg class="npic' + (c ? ' ' + c : '') + '" viewBox="0 0 24 24" aria-hidden="true">' + p + '</svg>';
+const npOf = (tree, b) => (tree.art || {})[b.ic] || NP_IC[b.f ? 'fold' : 'nb'];
+const npFf = (tree, b) => { const f = b.ff && (tree.font || {})[b.ff]; return f ? ' style="font-family:' + esc(f.f) + ',\'Pretendard Variable\',Pretendard,sans-serif"' : ''; };
 const npIn = d => d <= 5 ? d * 18 : 90 + (d - 5) * 8;   // 노트앱 inPx 그대로
 function npUpOf(tree, b) { const p = b.up && tree.find(x => x.id === b.up); return p && p.f && p !== b ? p.id : ''; }
-function npKids(tree, up) { return tree.filter(b => npUpOf(tree, b) === up); }
+function npKids(tree, up) { return tree.filter(b => !b.a && npUpOf(tree, b) === up); }
 function npUps(tree, id) { const o = []; let b = id && tree.find(x => x.id === id), p = b && npUpOf(tree, b); while (p && !o.includes(p)) { o.push(p); p = npUpOf(tree, tree.find(x => x.id === p)); } return o; }
-function npCount(tree, fd, seen) { seen = seen || new Set([fd]); let n = 0; for (const b of npKids(tree, fd)) { if (seen.has(b.id)) continue; seen.add(b.id); n += b.f ? npCount(tree, b.id, seen) : 1; } return n; }
+function npLeaf(P, b, d, here) {
+  const me = b.id === P.last, tg = b.nw && !here ? '새로' : me ? '지난번' : b.id === 'inbox' && !P.last ? '기본' : '';
+  return '<button class="nprow' + (me && (!b.f || here) || tg === '기본' ? ' last' : '') + (here ? ' nphr' : '') + '" data-act="npgo" data-nb="' + esc(b.id) + '" style="--tin:' + npIn(d) + 'px;--c:var(--n' + b.c + ')"><span class="nbi">' + npI(here ? NP_IC.memo : npOf(P.tree, b)) + '</span><span class="mid"><span class="t"' + (here ? '' : npFf(P.tree, b)) + '>' + (here ? '이 폴더에 바로' : esc(b.n)) + '</span></span>'
+    + (tg ? '<span class="tg">' + tg + '</span>' : '') + '<span class="n">' + (here || b.nw ? '' : b.m) + '</span></button>';
+}
 function npRows(P, up, d, seen) {
   seen = seen || new Set();
   return npKids(P.tree, up).filter(b => !seen.has(b.id) && seen.add(b.id)).map(b => {
-    const st = ' style="--tin:' + npIn(d) + 'px"';
-    if (!b.f) return '<button class="nprow' + (b.id === P.last ? ' last' : '') + '" data-act="npgo" data-nb="' + esc(b.id) + '"' + st + '><span class="nbi">' + npI('nb') + '</span><span class="mid"><span class="t">' + esc(b.n) + '</span></span><span class="n">' + (b.id === P.last ? '지난번' : '') + '</span></button>';
-    const op = P.open.has(b.id), n = npCount(P.tree, b.id);
-    return '<button class="nprow npf" data-act="npfold" data-fd="' + esc(b.id) + '" data-d="' + d + '" aria-expanded="' + op + '"' + st + '><span class="nbi">' + npI('fold') + '</span><span class="mid"><span class="t">' + esc(b.n) + '</span></span><span class="n">' + (n || '') + '</span>' + npI('chev', 'cv') + '</button>'
+    if (!b.f) return npLeaf(P, b, d);
+    const op = P.open.has(b.id);
+    return '<button class="nprow npf" data-act="npfold" data-fd="' + esc(b.id) + '" data-d="' + d + '" aria-expanded="' + op + '" style="--tin:' + npIn(d) + 'px;--c:var(--n' + b.c + ')"><span class="nbi">' + npI(npOf(P.tree, b)) + '</span><span class="mid"><span class="t"' + npFf(P.tree, b) + '>' + esc(b.n) + '</span></span>' + (b.nw ? '<span class="tg">새로</span>' : '') + '<span class="n">' + (b.nw ? '' : b.m) + '</span>' + npI(NP_IC.chev, 'cv') + '</button>'
       + (op ? npBox(P, b.id, d, seen) : '');
   }).join('');
 }
-function npBox(P, fd, d, seen) { const inner = npRows(P, fd, d + 1, seen); return '<div class="npk" data-in="' + esc(fd) + '" style="--tin:' + npIn(d) + 'px">' + (inner || '<div class="npe" style="--tin:' + npIn(d + 1) + 'px">노트북이 없는 폴더입니다</div>') + '</div>'; }
-function npHtml(P) {
-  return '<div class="npw' + (P.busy ? ' busy' : '') + '">'
-    + '<button class="nprow npin' + (P.last ? '' : ' last') + '" data-act="npgo" data-nb=""><span class="nbi">' + npI('inbox') + '</span><span class="mid"><span class="t">받은함</span></span><span class="n">' + (P.last ? '' : '기본') + '</span></button>'
-    + '<div class="nptr">' + npRows(P, '', 0) + '</div></div>';
+// 펼친 폴더의 안 — 바로 둔 노트가 있는 폴더와 빈 폴더에는 '이 폴더에 바로' 를 맨 위에(노트앱의 '바로 둔 노트' 자리)
+function npBox(P, fd, d, seen) {
+  const b = P.tree.find(x => x.id === fd), inner = npRows(P, fd, d + 1, seen);
+  return '<div class="npk" data-in="' + esc(fd) + '" style="--tin:' + npIn(d) + 'px;--c:var(--n' + b.c + ')">' + (b.w || !inner || P.last === fd ? npLeaf(P, b, d + 1, 1) : '') + inner + '</div>';
 }
+function npDraw(P) { const el = $('#np'), bd = el && el.querySelector('.pbody'); if (!bd || S.np !== P) return; const y = bd.scrollTop; bd.innerHTML = '<div class="npw">' + npRows(P, '', 0) + '</div>'; bd.scrollTop = y; npBusyPaint(P); }
 // 보내는 동안 — 다시 그리지 않고 표만(누른 줄 = '보내는 중…', 나머지는 누름 막힘)
 function npBusyPaint(P) {
-  const w = document.querySelector('#pane .npw'); if (!w) return;
-  w.classList.toggle('busy', !!P.busy);
+  const el = $('#np'), w = el && el.querySelector('.npw'); if (!w) return;
+  w.classList.toggle('busy', !!P.busy); for (const b of el.querySelectorAll('.npadd button')) b.disabled = !!P.busy;
   for (const r of w.querySelectorAll('.nprow[data-act="npgo"]')) {
-    const me = P.busy && (r.dataset.nb || 'inbox') === P.busy, n = r.querySelector('.n');
-    r.classList.toggle('going', !!me); r.disabled = !!P.busy;
-    if (n) n.textContent = me ? '보내는 중…' : r.classList.contains('npin') ? (P.last ? '' : '기본') : r.dataset.nb === P.last ? '지난번' : '';
+    const me = !!P.busy && r.dataset.nb === P.busy, n = r.querySelector('.n'), b = P.tree.find(x => x.id === r.dataset.nb);
+    r.classList.toggle('going', me); r.disabled = !!P.busy; n.textContent = me ? '보내는 중…' : r.classList.contains('nphr') || b.nw ? '' : b.m;
   }
 }
-// 폴더 접고 펴기 — 판을 다시 그리지 않고 그 자리만(꺾쇠가 돌고 높이가 스르륵)
+// 폴더 접고 펴기 — 판을 다시 그리지 않고 그 자리만(꺾쇠가 돌고 높이가 스르륵). 판의 높이가 그대로라 늘 아래로 펼쳐진다
+const npFind = (q, k, v) => [...document.querySelectorAll('#np ' + q)].find(x => x.dataset[k] === v);
 function npFold(fd) {
-  const P = S.pane; if (!P || P.kind !== 'notepick' || P.busy) return;
-  const w = document.querySelector('#pane .npw'), row = w && [...w.querySelectorAll('.npf')].find(x => x.dataset.fd === fd); if (!row) return;
-  const box = () => [...w.querySelectorAll('.npk')].find(x => x.dataset.in === fd), EZ = 'cubic-bezier(.33,.62,.08,1)';
+  const P = S.np; if (!P || P.busy) return;
+  const row = npFind('.npf', 'fd', fd), EZ = 'cubic-bezier(.33,.62,.08,1)'; if (!row) return;
   if (P.open.has(fd)) {
-    P.open.delete(fd); row.setAttribute('aria-expanded', 'false');
-    const k = box(); if (!k) return;
+    P.open.delete(fd); if (P.at === fd) P.at = ''; row.setAttribute('aria-expanded', 'false');
+    const k = npFind('.npk', 'in', fd); if (!k) return;
     if (quiet() || !k.animate) return k.remove();
     k.style.overflow = 'hidden';
-    k.animate([{ height: k.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 240, easing: EZ }).onfinish = () => { if (!P.open.has(fd)) k.remove(); };
+    k.animate([{ height: k.offsetHeight + 'px', opacity: 1 }, { height: '0px', opacity: 0 }], { duration: 260, easing: EZ }).onfinish = () => { if (!P.open.has(fd)) k.remove(); };
   } else {
-    P.open.add(fd); row.setAttribute('aria-expanded', 'true');
-    const old = box(); if (old) old.remove();
+    P.open.add(fd); P.at = fd; row.setAttribute('aria-expanded', 'true');
+    const old = npFind('.npk', 'in', fd); if (old) old.remove();
     row.insertAdjacentHTML('afterend', npBox(P, fd, +row.dataset.d || 0));
-    const k = box(); if (!k || quiet() || !k.animate) return;
+    const k = npFind('.npk', 'in', fd); if (!k || quiet() || !k.animate) return;
     k.style.overflow = 'hidden';
-    k.animate([{ height: '0px', opacity: 0 }, { height: k.offsetHeight + 'px', opacity: 1 }], { duration: 300, easing: EZ }).onfinish = () => { k.style.overflow = ''; };
+    k.animate([{ height: '0px', opacity: 0 }, { height: k.offsetHeight + 'px', opacity: 1 }], { duration: 320, easing: EZ }).onfinish = () => { k.style.overflow = ''; npShow(row, k); };
   }
 }
+// 펼친 것이 아래로 가려졌으면 보이는 만큼만 부드럽게 올린다(누른 폴더 줄은 화면을 벗어나지 않게)
+function npShow(row, k) { const bd = k.closest('.pbody'); if (!bd) return; const B = bd.getBoundingClientRect(), y = Math.min(k.getBoundingClientRect().bottom - B.bottom + 8, row.getBoundingClientRect().top - B.top - 4); if (y > 4) bd.scrollBy({ top: y, behavior: quiet() ? 'auto' : 'smooth' }); }
+/* 새 노트북 · 새 폴더 — 노트북은 만들고 그 자리에서 바로 넣고, 폴더는 만들어 펼쳐 둔다(그 안에 바로 넣거나 노트북을 더 만든다) */
+const NP_C = [1, 5, 6, 7, 2, 11, 8, 3, 4, 10, 12, 9], NP_CN = ['', '빨강', '청록', '남보라', '자주', '주황', '황토', '초록', '파랑', '회색', '분홍', '하늘', '밤색'];
+function nmOpen(f) {
+  const P = S.np; if (!P || P.busy) return; const used = P.tree.filter(b => !!b.f === !!f).map(b => b.c), up = P.at && P.tree.some(b => b.id === P.at && b.f) ? P.at : '';
+  const o = S.nm = { f: f ? 1 : 0, c: [2, 8, 7, 3, 5, 1, 6, 4, 11, 10, 12].find(c => !used.includes(c)) || 2 }, w = f ? '폴더' : '노트북', go = upOpen('nm', 1, nmClose), el = $('#nm');
+  const opt = (u, d) => npKids(P.tree, u).filter(b => b.f).map(b => '<option value="' + esc(b.id) + '"' + (b.id === up ? ' selected' : '') + '>' + '\u00a0\u00a0'.repeat(d) + esc(b.n) + '</option>' + (d < 12 ? opt(b.id, d + 1) : '')).join('');
+  el.style.setProperty('--c', 'var(--n' + o.c + ')'); el.setAttribute('aria-label', '새 ' + w);
+  el.innerHTML = '<div class="phead">새 ' + w + '<button class="modal-x" data-act="nmx" aria-label="닫기">' + XSVG + '</button></div><div class="pbody"><div class="nmv"><span class="nmi' + (f ? ' f' : '') + '">' + npI(NP_IC[f ? 'fold' : 'nb']) + '</span><input id="nm-n" placeholder="' + w + ' 이름" maxlength="24" autocomplete="off" enterkeyhint="done" aria-label="' + w + ' 이름"></div>'
+    + '<label class="nmu"><span>담을 곳</span><select id="nm-up"><option value="">맨 바깥</option>' + opt('', 0) + '</select>' + npI(NP_IC.chev) + '</label><div class="nml">색</div><div class="nmc">' + NP_C.map(c => '<button data-act="nmc" data-c="' + c + '" style="--c:var(--n' + c + ')" aria-pressed="' + (c === o.c) + '" aria-label="' + NP_CN[c] + '"><i></i></button>').join('') + '</div></div>'
+    + '<div class="pfoot"><button class="nmgo" data-act="nmgo">' + (f ? '만들기' : '만들고 여기에 넣기') + '</button></div>';
+  go(); $('#nm-n').focus({ preventScroll: true }); nmFit();
+}
+// 키보드가 올라오면 판을 그 위로 — 만들기 단추가 가려지지 않게(아이폰은 화면 높이가 그대로라 보이는 높이로 잰다)
+function nmFit() {
+  const el = $('#nm'), v = window.visualViewport; if (!el || !v) return; const kb = Math.round(window.innerHeight - v.height - v.offsetTop), on = kb > 80 && v.scale < 1.05;
+  el.style.transition = quiet() ? '' : 'bottom .22s ease-out'; el.style.bottom = on ? kb + 'px' : ''; el.style.maxHeight = on ? Math.round(v.height - 8) + 'px' : ''; el.style.paddingBottom = on ? '0px' : '';
+}
+if (window.visualViewport) for (const k of ['resize', 'scroll']) window.visualViewport.addEventListener(k, () => { if (S.nm) nmFit(); });
+function nmColor(c) { if (!S.nm) return; S.nm.c = c; $('#nm').style.setProperty('--c', 'var(--n' + c + ')'); for (const b of document.querySelectorAll('#nm .nmc button')) b.setAttribute('aria-pressed', String(+b.dataset.c === c)); }
+function nmGo() {
+  const P = S.np, o = S.nm; if (!P || !o || P.busy || S.apBusy) return; const f = o.f, w = f ? '폴더' : '노트북', n = $('#nm-n').value.trim().slice(0, 24), up = $('#nm-up').value;
+  if (!n) { toast(w + ' 이름을 적어 주세요'); return $('#nm-n').focus(); }
+  if (P.tree.some(b => !b.a && !!b.f === !!f && npUpOf(P.tree, b) === up && b.n === n)) return toast('같은 자리에 같은 이름의 ' + w + (f ? '가' : '이') + ' 있습니다\n다른 이름으로 적어 주세요');
+  const b = { id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6).padEnd(4, '0'), n, up, f, c: o.c };
+  npKeep(P.uid, [...npNew(P.uid), { ...b, s: 0 }]); P.tree.push({ ...b, ic: '', ff: '', m: 0, nw: 1 }); for (const x of npUps(P.tree, b.id)) P.open.add(x); if (f) { P.open.add(b.id); P.at = b.id; }
+  nmClose(); npDraw(P); const row = npFind('.nprow', f ? 'fd' : 'nb', b.id), k = row && (f && npFind('.npk', 'in', b.id) || row);
+  if (row) { npShow(row, k); if (!quiet() && row.animate) for (const e of new Set([row, k])) e.animate([{ opacity: 0, transform: 'translateY(-6px)' }, { opacity: 1, transform: 'none' }], { duration: 320, easing: 'cubic-bezier(.33,.62,.08,1)' }); }
+  if (f) toast("'" + n + "' 폴더를 만들었습니다\n초안을 보낼 때 노트앱에도 생깁니다"); else drNoteSend(P.id, b.id, P);
+}
+// 미리보기(?demo=1)의 지어낸 목록
+const NP_DEMO = [{ id: 'inbox', n: '받은함', c: 9, m: 2 }, { id: 'd1', n: '예배', f: 1, c: 2, m: 14, w: 1, ic: 'k_cross', p: '<path d="M12 3.500v17M6.500 9h11"/>' }, { id: 'd2', n: '설교 메모', up: 'd1', c: 1, m: 8 }, { id: 'd3', n: '행사', f: 1, up: 'd1', c: 5, m: 5 }, { id: 'd4', n: '가을 나들이 준비와 마무리 모음', up: 'd3', c: 7, m: 5 },
+  { id: 'd5', n: '회의', f: 1, c: 8, m: 9 }, { id: 'd6', n: '나무위원 모임', up: 'd5', c: 3, m: 6 }, { id: 'd7', n: '살림 모임', up: 'd5', c: 6, m: 3 }, { id: 'd8', n: '빈 폴더', f: 1, c: 10, m: 0 }, { id: 'd9', n: '떠오른 생각', c: 11, m: 21 }, { m: 1, at: 1 }];
 // 지침 — 계정에는 잠가서. 기본 '심방' = cfg/guide(없으면 ChatGPT 운영 지침 v2.2) · 더한 지침 = cfg/g_…(1128 ①, 이름 · 연결 키워드는 설정 gd)
 function guideList() { openPane({ kind: 'guides' }); }
 async function guideOpen(id) {
@@ -3305,9 +3435,6 @@ function renderPane() {
         + (D && (dr === 'ok' || dr === 'sent') ? '<button class="btn ghost" data-act="drmeet" data-id="' + esc(P.id) + '"' + (S.apBusy ? ' disabled' : '') + '>회의록으로 보내기</button>' : '')
         + (D && (dr === 'ok' || dr === 'sent') ? '<button class="btn ghost" data-act="drnote" data-id="' + esc(P.id) + '"' + (S.apBusy ? ' disabled' : '') + '>' + (S.npLoad ? '노트북 읽는 중…' : '노트앱으로 보내기') + '</button>' : '');
     }
-  } else if (P.kind === 'notepick') {   // [노트앱으로 보내기] — 어느 노트북에 넣을까 (노트앱 노트북 탭 모양)
-    title = '어느 노트북에 넣을까요?';
-    body = '<div class="vmeta npsub">' + esc(titleRest((S.recs[P.id] || {}).n) || '제목 없음') + '</div>' + npHtml(P);
   } else if (P.kind === 'tagsel') {
     const ids = [...S.tsel], used = tagsAll(Object.values(S.recs));
     title = '태그 붙이기 (' + ids.length + '개)';
@@ -3441,7 +3568,6 @@ function renderPane() {
   }
   el.innerHTML = '<div class="phead">' + esc(title) + '<button class="modal-x" data-act="closepane" aria-label="닫기">' + XSVG + '</button></div><div class="pbody">' + body + '</div>' + (foot ? '<div class="pfoot">' + foot + '</div>' : '');
   const nb = el.querySelector('.pbody'); if (nb) nb.scrollTop = top;
-  if (P.kind === 'notepick' && P.busy) npBusyPaint(P);
 }
 // 메뉴 'AI 초안' — 저절로 · 모델 두 칸(저절로 · 첫 초안 / 다시 만들기) · 단가 · 환율 · Mac 마다 열쇠 · 지침 (P4e)
 // 권장 · 쓰지 말 것 · 종료 예정은 안내 글과 '권장' 표시에만 쓴다(HB 리서치 11/25, platform.openai.com/pricing) — 기본값으로 고르지 않는다
@@ -3486,9 +3612,9 @@ function pageLock(on) {
 }
 /* 판 손짓 닫기 (CLAUDE.md UI 원칙): 제목줄 끌어내리기 · 왼쪽 가장자리에서 오른쪽으로 밀기. 4분의 1(빠른 튕김 40px) 넘으면 닫힘 */
 const PG_EDGE = 24; var PG = { eat: 0 };
-function paneGest(el) {
-  let g = null;
-  const start = (x, y, tg, mouse) => { g = null; if (!S.pane || !tg.closest || tg.closest('input,textarea,select')) return;
+function paneGest(el, o) {   // o = 판 위에 얹은 판(upOpen)의 { on, bg, close }. 없으면 메뉴 판
+  const U = o || { on: () => S.pane, bg: '#pane-bg', close: closePane }; let g = null;
+  const start = (x, y, tg, mouse) => { g = null; if (!U.on() || !tg.closest || tg.closest('input,textarea,select')) return;
     const head = !!tg.closest('.phead'), edge = !mouse && x <= PG_EDGE; if (!head && !edge) return; g = { x0: x, y0: y, t0: Date.now(), head, edge, axis: '', d: 0 }; };
   const move = (x, y) => {
     if (!g) return false; const mx = x - g.x0, my = y - g.y0;
@@ -3500,10 +3626,10 @@ function paneGest(el) {
     const v = g.axis === 'x' ? mx : my, big = (g.axis === 'x' ? el.offsetWidth : el.offsetHeight) || 1;
     g.d = v > 0 ? v : Math.max(v * 0.2, -16);
     el.style.transform = g.axis === 'x' ? 'translateX(' + g.d + 'px)' : 'translateY(' + g.d + 'px)';
-    const bg = $('#pane-bg'); if (bg) bg.style.opacity = String(1 - Math.min(Math.max(g.d, 0) / big, 1) * 0.8);
+    const bg = $(U.bg); if (bg) bg.style.opacity = String(1 - Math.min(Math.max(g.d, 0) / big, 1) * 0.8);
     return true;
   };
-  const snap = () => { const k = g; g = null; if (!k || !k.axis) return; const from = el.style.transform, bg = $('#pane-bg'), bo = bg ? bg.style.opacity : '';
+  const snap = () => { const k = g; g = null; if (!k || !k.axis) return; const from = el.style.transform, bg = $(U.bg), bo = bg ? bg.style.opacity : '';
     el.style.transform = ''; if (bg) bg.style.opacity = ''; if (quiet() || !el.animate) return;
     el.animate([{ transform: from }, { transform: 'none' }], { duration: 220, easing: 'cubic-bezier(.22,.8,.24,1)' });
     if (bg && bo !== '') bg.animate([{ opacity: +bo }, { opacity: 1 }], { duration: 220 }); };
@@ -3511,8 +3637,8 @@ function paneGest(el) {
     if (!g) return; if (!g.axis) { g = null; return; } PG.eat = Date.now();
     const x = g.axis === 'x', big = (x ? el.offsetWidth : el.offsetHeight) || 1, fast = Date.now() - g.t0 < 250 && g.d > 40;
     if (cancel || !(g.d > big / 4 || fast)) return snap();
-    g = null; const from = el.style.transform, bg = $('#pane-bg'), bo = bg ? bg.style.opacity : ''; el.style.transform = ''; if (bg) bg.style.opacity = '';
-    closePane({ from, to: x ? 'translateX(100%)' : 'translateY(100%)', bg: bo });
+    g = null; const from = el.style.transform, bg = $(U.bg), bo = bg ? bg.style.opacity : ''; el.style.transform = ''; if (bg) bg.style.opacity = '';
+    U.close({ from, to: x ? 'translateX(100%)' : 'translateY(100%)', bg: bo });
   };
   el.addEventListener('touchstart', e => { if (e.touches.length !== 1) { g = null; return; } const t = e.touches[0]; start(t.clientX, t.clientY, e.target, false); }, { passive: true });
   el.addEventListener('touchmove', e => { if (e.touches.length !== 1) return end(true); const t = e.touches[0]; if (move(t.clientX, t.clientY) && e.cancelable) e.preventDefault(); }, { passive: false });
@@ -3676,7 +3802,12 @@ document.addEventListener('click', e => {
     case 'drmeet': return drMeet(d.id);
     case 'drnote': return drNote(d.id);
     case 'npfold': return npFold(d.fd);
-    case 'npgo': { const P = S.pane; if (!P || P.kind !== 'notepick' || P.busy || S.apBusy) return; return drNoteSend(P.id, d.nb || '', P); }
+    case 'npgo': { const P = S.np; if (!P || P.busy || S.apBusy) return; return drNoteSend(P.id, d.nb || '', P); }
+    case 'npx': return npClose();
+    case 'npnew': return nmOpen(d.f);
+    case 'nmx': return nmClose();
+    case 'nmc': return nmColor(+d.c);
+    case 'nmgo': return nmGo();
     case 'guidepane': return guideList();
     case 'gdedit': return guideOpen(d.id);
     case 'gdtpl': return guideTplAdd(d.tk);
@@ -3736,7 +3867,8 @@ document.addEventListener('change', e => { const t = e.target; if (!t) return;
     if (!Number.isFinite(x)) return toast('숫자로 적어 주세요'); p[+t.dataset.k] = x; return aiSave({ price: Object.assign({}, a.price, { [m]: p }) }, m + ' 단가를 적었습니다'); }
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape' && S.pane) { e.preventDefault(); closePane(); }
+  if (e.key === 'Escape' && (S.nm || S.np || S.pane)) { e.preventDefault(); if (S.nm) nmClose(); else if (S.np) npClose(); else closePane(); }
+  if (e.key === 'Enter' && !e.isComposing && e.target && e.target.id === 'nm-n') { e.preventDefault(); if (matchMedia('(hover: none)').matches) e.target.blur(); else nmGo(); }   // 폰의 '완료' 는 키보드만 내린다
   if (e.key === 'Enter' && e.target && e.target.id === 'fb-pw') fbLogin();
   if (e.key === 'Enter' && e.target && /^pw[12]$/.test(e.target.id)) lockSubmit();
   if (e.key === 'Enter' && !e.isComposing && e.target && e.target.id === 'tg-in') { e.preventDefault(); $('[data-act="tagnew"]').click(); }
