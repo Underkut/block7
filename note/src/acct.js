@@ -220,7 +220,8 @@ async function noteInTake(uid) {
         if (!S.notes.includes(old) || (S.id === id && S.edit) || JSON.stringify(packNt(old)) !== before) continue;
         old.title = j.title || old.title; old.up = jNow(); old.vs = vs;
       }
-      else S.notes.unshift({id, k:'etc', nb:null, day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs});
+      else { if (!(S.nbs = S.nbs || []).some(b => b.id === 'inbox')) S.nbs.unshift({id:'inbox', n:'받은함', c:9, ic:'', ff:'', k:'', v:'date'});   // (0102 HB) 들어온 초안은 받은함 노트북으로
+        S.notes.unshift({id, k:'etc', nb:'inbox', day:'', date:TODAY, up:jNow(), title:j.title || 'PlaudHub 초안', en:'', ref:'', vs}); }
       done.push({doc, key:'n_' + id, expected:jc(packNt(old || S.notes[0]))});
     } catch (_) {}
   }
@@ -425,7 +426,7 @@ const copyT = async t => { try { await navigator.clipboard.writeText(t); return 
 /* ----- 자정 · 다시 볼 때 · 닫을 때 ----- */
 function dayTick() { const d = dayNow(); if (d === TODAY) return; TODAY = d; if (!S.edit && !S.view && !S.sheet) render(); else drawList(); }
 function acFlush() { if (!AC.ready) return; acCollect(true); acDevKeep(); if (PDS.size) { acEm(1); acKeepNow(); } }
-window.addEventListener('pagehide', acFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) { acFlush(); acPushSoon(0); } else { dayTick(); if (AC.dbN) acKeep(0); if (AC.fb && AC.uid && !AC.un.length) acListen(); fbTry(); acPushSoon(0); } });
+window.addEventListener('pagehide', acFlush); document.addEventListener('visibilitychange', () => { if (document.hidden) { acFlush(); acPushSoon(0); } else { dayTick(); if (AC.dbN) acKeep(0); if (AC.fb && AC.uid && !AC.un.length) acListen(); fbTry(); acPushSoon(0); if (AC.uid) noteInTake(AC.uid).catch(() => {}); } });
 window.addEventListener('online', () => { fbTry(); if (AC.fb && AC.uid) { acListen(); acPushSoon(0); picMiss(); } }); window.addEventListener('offline', () => { if (AC.uid) acSt('off'); }); setInterval(() => { if (AC.fb && !document.hidden && Object.values(PQ).some(v => v > 1) && document.querySelector('[data-pw]')) picMiss(); }, 20e3); setInterval(() => { dayTick(); if (!document.hidden) acCollect(true); }, 60e3);
 // 노트를 가리키는 주소: sweeter.my/note#n/이름표
 function noteUrl(id) {
