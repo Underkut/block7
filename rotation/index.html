@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 26-1229-1 — 삭제 확인이 사진 위에 · 부산 일정 날짜 칸 유지 · 달력 그림 하나만 (HB 12/29) -->
+<!-- 섬김 로테이션(옛 이름 교역자 로테이션) v. 27-0102-1 — 내 부산 예약 사진 바로 보기: 부산 탭 맨 위 사진 · 다른 탭은 띠 (HB 1/2) -->
 <html lang="ko">
 <head>
 <meta charset="utf-8">
@@ -792,6 +792,12 @@ table.tsheet td.wsm button,table.grid td.wsm button{outline:1px dashed var(--war
 .pview .pvnav svg{width:26px;height:26px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .pview .pvnav.prev{left:max(6px,env(safe-area-inset-left))} .pview .pvnav.next{right:max(6px,env(safe-area-inset-right))}
 @media (hover:hover) and (pointer:fine){.pview.many .pvnav{display:grid}}
+/* 묶음 이름 칸(27-0102-1) — 내 부산 예약에서 열 때만: 내려가는 편 · 숙소 · 올라오는 편 */
+.pview .pvgrp{position:absolute;z-index:2;left:12px;right:60px;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;padding:4px;border-radius:13px;background:#3a3a3c;max-width:420px}
+.pview .pvgrp button{position:relative;z-index:1;flex:1 1 0;min-width:0;height:36px;padding:0;text-align:center;font-size:13.5px;color:#fff;transition:color .2s}.pview .pvgrp [aria-pressed="true"]{color:#222;font-weight:700}
+.pview .pvgrp i{position:absolute;top:4px;bottom:4px;left:4px;border-radius:10px;background:#fff;transition:transform .3s cubic-bezier(.22,.8,.24,1)}
+.pview.grp .pvcount{top:calc(env(safe-area-inset-top,0px) + 62px);white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}.pview.grp .pvslide{padding-top:calc(env(safe-area-inset-top,0px) + 90px)}
+@media (prefers-reduced-motion: reduce){.pview .pvgrp i{transition:none}}
 /* 부산 방문: 요약 + 항목 판 (R5b-C) */
 .vsec{display:grid;gap:2px;width:100%;text-align:left;border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .vsec.empty{border-style:dashed;color:var(--tx3)}
@@ -1184,6 +1190,18 @@ ul.wtx li{position:relative;padding-left:14px;margin:0 0 6px}ul.wtx li::before{c
 .njump button{flex:1;padding:14px 0;border-radius:16px;font-size:15px;font-weight:700;background:var(--tx);color:var(--bg)}
 .njump button.g{background:var(--paper);color:var(--tx);box-shadow:0 1px 2px rgba(0,0,0,.06)}
 #nowfix .banner.gsband{margin:6px 0 0;padding:8px 14px;border-radius:14px;width:100%;box-sizing:border-box;font-size:13.5px}   /* 1212-20 '이번 주 내 부산 · 섬기는 분 N' 띠 — 부산 지금 띠 아래에 붙박이 */
+/* 내 부산 예약 사진 (27-0102-1) — 부산 탭 맨 위 사진 칸(.mytp) · 다른 탭은 '부산 · 지금' 띠에 붙은 단추 줄(.mytb) */
+.mytp{background:var(--paper);border-radius:16px;padding:14px 14px 12px;margin:10px 0;box-shadow:0 1px 2px rgba(0,0,0,.06),0 6px 16px rgba(0,0,0,.05)}
+.mytp .h{display:flex;align-items:baseline;gap:8px;padding:0 2px 10px}.mytp .h b{font-size:17px;font-weight:700}.mytp .h small{font-size:13px;color:var(--tx2)}
+.mytp .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.mytp .g button{text-align:left;min-width:0;padding:0}
+.mytp .g img{display:block;width:100%;height:112px;object-fit:cover;object-position:50% 20%;border-radius:10px;background:var(--s2);box-shadow:inset 0 0 0 1px var(--line)}
+.mytp .g small{display:block;font-size:12px;color:var(--tx2);margin-top:7px}.mytp .g b{display:block;font-size:14px;font-weight:700;color:var(--tx);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mytb{display:flex;margin:8px 0 0;border-radius:14px;background:var(--bs-soft);color:var(--bs);overflow:hidden}
+.mytb button{flex:1;min-width:0;height:54px;padding:0 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--bs);position:relative}
+.mytb button+button::before{content:'';position:absolute;left:0;top:13px;bottom:13px;width:1px;background:color-mix(in srgb,var(--bs) 22%,transparent)}
+.mytb small{display:flex;gap:4px;align-items:center;font-size:12px}.mytb svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mytb b{font-size:14.5px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nowfix .nband:has(+.mytb){border-radius:14px 14px 0 0}#nowfix .nband+.mytb{margin:0;border-radius:0 0 14px 14px;border-top:1px solid color-mix(in srgb,var(--bs) 18%,transparent)}
 #nowfix[hidden]{display:none}#nowfix .nband{margin:8px 0 0;padding:9px 14px;border-radius:14px}   /* 1212-17 머리 줄 붙박이 — 탭 바로 위, 어느 탭에서나 */
 .nband{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bs-soft);border-radius:16px;padding:12px 16px;margin:2px 0 12px;color:var(--tx)}
 .nband .ndot{margin:0;flex:none}
@@ -3143,7 +3161,7 @@ html.atz #pane[data-k="batt"] .bkfoot .btn:disabled{min-height:28px;height:28px;
 //   visits[].issues : 특이사항 [{ cat:'예배팀', text }] — 메모(note)와 따로 (HB 11/14). visits[].hot : 메모 '중요'(빨강, 목록에도) · note : 메모 '일반'(판 안에서만, 1117-Z 5b). 나중에 교회 보고서의 부산 보고서를 여기에 잇는다(R7).
 // 모든 줄은 at(고친 때) · by(누가 — 처음엔 HB, R6 부터 교역자 각자)를 갖는다. 지우면 내용을 비우고 del:true 만 남긴다(표지).
 // 부산 교역자는 visits 한 곳에만 적는다. 예배 구성의 '부산 교역자' 줄은 visits 에서 읽어 보여 준다.
-const APP_VERSION = 'v. 26-1229-1';
+const APP_VERSION = 'v. 27-0102-1';
 const DOW = ['일', '월', '화', '수', '목', '금', '토'];
 // 보여 줄 때 일요일 **하루만** 쓸 땐 '주일' (HB 11/16) — '토일' · '금토일' 처럼 묶을 땐 '일' 그대로(1116-2 A). 자료(days 글자 · 교통 시각)는 '일'
 const DOWS = DOW.map(c => (c === '일' ? '주일' : c));
@@ -3447,6 +3465,26 @@ function trvPicRows(book, v) {
 function trvPics(book, v) { const o = []; for (const r of trvPicRows(book, v)) for (const id of r.imgs) if (!o.includes(id)) o.push(id); return o; }
 // 부산 일정의 사진 전부 — 숙소 다음 교통(카드 사진 아이콘 · 사진 빼기 · 사진 칸 치우기가 함께 본다)
 function visitPicsAll(book, v) { const o = visitPics(v); for (const id of trvPics(book, v)) if (!o.includes(id)) o.push(id); return o; }
+/* ---- 내 부산 예약 사진 (27-0102-1, HB 1/2 '호텔 · 교통 사진을 찾기 어려워 하네' → 시안 A + B '탭에 따라 하나씩') ----
+   그분이 든 부산 일정 중 아직 안 끝난 가장 이른 것(떠나기 MYTP_AHEAD 일 전부터 · 마지막 날까지). 사진이 있는 칸만: 내려가는 편 → 숙소 → 올라오는 편.
+   칸 안 차례 = 내 것(따로 움직이는 분 줄 · 남녀 숙소) → 나머지 → 예비. on = 오늘 머무는 중(다른 탭 띠는 이때만). 읽기만 · 새 저장 칸 없음. 사진이 하나도 없으면 null. */
+const MYTP_AHEAD = 7;
+function myTripPics(book, pid, today) {
+  if (!pid) return null;
+  const end = v => { const ds = stayDates(v).concat(v.date, (v.evs || []).map(e => e.d)).sort(); return [ds[0], ds[ds.length - 1]]; };
+  const v = live(book && book.visits).filter(x => (x.who || []).includes(pid) && end(x)[1] >= today).sort((a, b) => (a.date < b.date ? -1 : 1))[0]; if (!v) return null;
+  const [from, to] = end(v); if (addDays(today, MYTP_AHEAD) < from) return null;
+  const nm = (live(book.people).find(p => p.id === pid) || {}).name || '', gd = (live(book.gend).find(g => g.id === 'g|' + pid) || {}).s || '';
+  const mine = w => !!w && ((!!nm && w.includes(nm)) || (gd === 'm' && w === '남') || (gd === 'f' && w === '여')), rank = (w, alt) => (alt ? 9 : 0) + (mine(w) ? 0 : w ? 2 : 1);
+  const slot = (g, label, rows) => { const o = { g, label, name: '', pics: [] };
+    rows.filter(x => x.imgs.length).map((x, i) => ({ x, i })).sort((a, b) => rank(a.x.who, a.x.alt) - rank(b.x.who, b.x.alt) || a.i - b.i).forEach(({ x }) => { if (!o.pics.length) o.name = x.name;
+      for (const id of x.imgs) if (!o.pics.some(p => p.id === id)) o.pics.push({ id, t: [x.alt ? '예비' : '', x.who, x.name].filter(Boolean).join(' ') }); }); return o; };
+  const tr = trvPicRows(book, v), way = d => tr.filter(r => r.d === d).map(r => ({ imgs: r.imgs, who: r.t.who || '', alt: r.alt, name: [r.t.mode, String(r.t.time || '').replace(/^[일월화수목금토]\s*/, '')].filter(Boolean).join(' ') }));
+  const slots = [slot('down', '내려가는 편', way('down')),
+    slot('stay', '숙소', (v.stay || []).filter(x => x.status !== 'cancel').map(x => ({ imgs: x.imgs || [], who: x.for || '', alt: false, name: x.name || (x.kind === 'home' ? '성도님 댁' : '호텔') }))),
+    slot('up', '올라오는 편', way('up'))].filter(x => x.pics.length);
+  return slots.length ? { id: v.id, from, to, on: from <= today && today <= to, slots } : null;
+}
 function trviSet(book, v, pics, by, now) {
   if (!v || !isYmd(v.date)) return false; if (!book.trvi) book.trvi = [];
   const p = (pics || []).map(x => ({ d: x.d === 'up' ? 'up' : 'down', s: String(x.s), k: str(x.k, 60), imgs: trvImgs(x.imgs) })).filter(x => x.imgs.length && TRV_SLOT.test(x.s)).slice(0, 20);
@@ -9726,7 +9764,16 @@ function nowBandHtml() { if (!nowTlDay()) return ''; const M = nowOf(); if (!M) 
 function gsFixSun() { if (gsBandWaiting() || !nowOf()) return ''; const sun = visitSun(nowClock().today); return gsBand(S.book, gsData('bteam'), gsData('bserve'), sun, selfPid()) ? sun : ''; }
 function gsFixHtml() { const sun = gsFixSun(); if (!sun) return ''; const b = gsBand(S.book, gsData('bteam'), gsData('bserve'), sun, selfPid());
   return `<button class="banner gsband${b.mine ? ' me' : ''}" data-act="gsweek" data-sun="${sun}" data-band="1"><b>${b.mine ? '이번 주 내 부산' : '이번 주 부산'}</b><span>섬기는 분 ${b.n}</span><span class="chev">›</span></button>`; }
-function nowFixPaint() { const el = $('#nowfix'); if (!el) return; let h = ''; try { h = nowBandHtml() + gsFixHtml(); } catch (_) { }
+// 내 부산 예약 사진(27-0102-1, HB 1/2) — 부산 탭은 맨 위 사진 칸(떠나기 7일 전부터), 다른 탭은 머무는 날에만 띠. 같은 것이 한 화면에 두 번 나오지 않게 탭에 따라 하나만. 판단은 core myTripPics 한 곳 · 보기만
+function mytpOf() { if (!DEMO && !(FB.user && (FB.role === 'owner' || FB.role === 'staff'))) return null; return isServe() ? null : myTripPics(S.book, selfPid(), nowClock().today); }
+function mytpCard() { const T = mytpOf(); if (!T) return ''; const dl = d => mdOf(d) + ' ' + (dowOf(d) === 0 ? '주일' : DOW[dowOf(d)]);
+  T.slots.forEach(x => loadImg(x.pics[0].id));   // 맨 앞 사진만 미리 — 나머지는 열 때
+  return `<div class="mytp"><div class="h"><b>내 부산 예약</b><small>${dl(T.from)}${T.to !== T.from ? ' ~ ' + dl(T.to) : ''}</small></div><div class="g">${T.slots.map(x => `<button data-act="mytp" data-g="${x.g}" aria-label="${x.label} 사진 ${x.pics.length}장 보기"><img data-img="${esc(x.pics[0].id)}" alt="" src="${IMG.cache[x.pics[0].id] || BLANK_IMG}"><small>${x.label}</small><b>${esc(x.name)}</b></button>`).join('')}</div></div>`; }
+function mytpBand() { if (PREF.tab === 'busan') return ''; const T = mytpOf(); if (!T || !T.on) return '';
+  return `<div class="mytb">${T.slots.map(x => `<button data-act="mytp" data-g="${x.g}" aria-label="${x.label} 사진 ${x.pics.length}장 보기"><small>${PIC_SVG}${x.label}</small><b>${esc(x.name)}</b></button>`).join('')}</div>`; }
+function mytpOpen(g) { const T = mytpOf(); if (!T) return; const ps = [].concat(...T.slots.map(x => x.pics.map(p => ({ id: p.id, g: x.g, label: x.label, t: p.t }))));
+  openPhotos(ps.map(p => p.id), Math.max(0, ps.findIndex(p => p.g === g)), false, '', ps); }
+function nowFixPaint() { const el = $('#nowfix'); if (!el) return; let h = ''; try { h = nowBandHtml() + mytpBand() + gsFixHtml(); } catch (_) { }
   if (el.innerHTML !== h) el.innerHTML = h; el.hidden = !h;
   const nt = $('#ntfix'); if (nt) { let nh = ''; try { nh = isServe() ? '' : mtBandHtml(); } catch (_) { } if (nt.innerHTML !== nh) nt.innerHTML = nh; } }   // 1220 알림 띠 — 타이틀 아래, 부산·지금 띠 위, 모든 페이지 동일(성도 제외)
 setInterval(() => { if (document.visibilityState === 'visible') nowFixPaint(); }, 60000);   // 열어 둔 채 지금 일이 바뀌면 띠 글도 따라감(저장 · 다시 그리기 없음)
@@ -11546,7 +11593,7 @@ function specTable(lv, today) {
 }
 // 부산 탭 = 위 영역(#bstop — 챙길 것 · 알림 띠 · 일정에만 있는 불가 체크 칸 #bscol · 세그먼티드 버튼) + 아래 내용(#bsbody).
 //   일정 ↔ 자료를 바꿀 때 위는 다시 그리지 않고(bsSwap) 아래만 좌우로 갈아 끼운다 (1212-18, HB)
-function bsTopHtml() { return `<div id="bstop">${topBanner(gsBandNextHtml())}<div class="bscol" id="bscol">${bsColHtml()}</div>${bswHtml()}</div>`; }
+function bsTopHtml() { return `<div id="bstop">${mytpCard()}${topBanner(gsBandNextHtml())}<div class="bscol" id="bscol">${bsColHtml()}</div>${bswHtml()}</div>`; }
 function bsColHtml() { return PREF.bview === 'mat' ? '' : nobBandHtml(); }   // 일정에만 있는 칸 — 자료에서는 접힌다
 function bsBodyHtml() { return PREF.bview === 'mat' ? viewMat() : busanList(); }   // 사역 자료 판(1130 ⑨-1)
 function viewBusan() { return bsTopHtml() + `<div id="bsbody">${bsBodyHtml()}</div>`; }
@@ -13651,15 +13698,17 @@ $('#img-file').addEventListener('change', async (e) => {
    다운로드: 폰은 공유(파일 → '이미지 저장'), 안 되면 a[download]. '빼기' 는 숙소 판에서 열었을 때만 — 초안에서만 빼고 '저장' 해야 반영. */
 const BLANK_IMG = 'data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 const PV = { ids: [], i: 0, del: false, vid: '', z: { s: 1, x: 0, y: 0 } };   // z = 핀치 확대(1217-2 HB '핀치 확대축소 되게') — 사진 넘기면 처음으로
-function openPhotos(ids, i, del, vid) {
+function openPhotos(ids, i, del, vid, caps) {   // caps = 사진마다 { g 묶음, label, t 글 } — 위에 묶음 이름 칸(내 부산 예약, 27-0102-1)
   ids = (ids || []).filter(Boolean); if (!ids.length) return;
   closePhotos(true);
-  PV.ids = ids; PV.i = Math.max(0, Math.min(ids.length - 1, i | 0)); PV.del = !!del; PV.vid = vid || '';   // vid = 부산 카드에서 연 그 일정(1207-R 2-2b — 관리자 휴지통은 책에서 바로 뺀다)
+  PV.ids = ids; PV.i = Math.max(0, Math.min(ids.length - 1, i | 0)); PV.del = !!del; PV.caps = caps || null; PV.vid = vid || '';   // vid = 부산 카드에서 연 그 일정(1207-R 2-2b — 관리자 휴지통은 책에서 바로 뺀다)
   ids.forEach(loadImg);
-  const el = document.createElement('div'); el.className = 'pview lightbox' + (ids.length > 1 ? ' many' : ''); el.id = 'lightbox'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '예약 화면 사진');
+  const grs = caps ? caps.filter((c, k) => caps.findIndex(x => x.g === c.g) === k) : [];
+  const el = document.createElement('div'); el.className = 'pview lightbox' + (ids.length > 1 ? ' many' : '') + (caps ? ' grp' : ''); el.id = 'lightbox'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-label', '예약 화면 사진');
   const ch = (d) => `<svg viewBox="0 0 24 24"><path d="${d}"/></svg>`;
   el.innerHTML = `<div class="pvtrack">${ids.map(id => `<div class="pvslide"><img data-img="${esc(id)}" alt="예약 화면" src="${IMG.cache[id] || BLANK_IMG}" draggable="false"></div>`).join('')}</div>
-    ${ids.length > 1 ? `<span class="pvcount"></span><button class="pvnav prev" data-act="pvprev" aria-label="앞 사진">${ch('M15 5l-7 7 7 7')}</button><button class="pvnav next" data-act="pvnext" aria-label="다음 사진">${ch('M9 5l7 7-7 7')}</button>` : ''}
+    ${caps ? `<div class="pvgrp"><i style="width:calc((100% - 8px) / ${grs.length})"></i>${grs.map(c => `<button data-act="pvg" data-g="${c.g}">${esc(c.label)}</button>`).join('')}</div>` : ''}
+    ${caps && ids.length < 2 ? '<span class="pvcount"></span>' : ''}${ids.length > 1 ? `<span class="pvcount"></span><button class="pvnav prev" data-act="pvprev" aria-label="앞 사진">${ch('M15 5l-7 7 7 7')}</button><button class="pvnav next" data-act="pvnext" aria-label="다음 사진">${ch('M9 5l7 7-7 7')}</button>` : ''}
     <button class="iconbtn modal-x" data-act="closelb" aria-label="닫기">${ch('M6 6l12 12M18 6L6 18')}</button>
     <div class="pvbar"><button class="one" data-act="pvsave" aria-label="이 사진 다운로드" title="이 사진 다운로드">${ch('M12 4.5v4.5M7 10.5l5 5 5-5M5 19.5h14')}</button><button class="all" data-act="pvsaveall" aria-label="모두 다운로드" title="모두 다운로드">${ch('M7 4.5l5 5 5-5M7 10.5l5 5 5-5M5 19.5h14')}</button>${del ? `<button class="del" data-act="pvdel" aria-label="이 사진 빼기" title="이 사진 빼기">${ch('M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12')}</button>` : ''}</div>`;
   document.body.appendChild(el); pvPlace(false); pvSwipe(el);
@@ -13674,6 +13723,9 @@ function pvPlace(anim, from) {
   if (anim && !quiet() && tr.animate) tr.animate([{ transform: from || tr.style.transform || to }, { transform: to }], { duration: 300, easing: 'cubic-bezier(.22,.8,.24,1)' });
   tr.style.transform = to; PV.z = { s: 1, x: 0, y: 0 }; tr.querySelectorAll('.pvslide').forEach((x, k) => { x.style.opacity = ''; x.setAttribute('aria-hidden', k === PV.i ? 'false' : 'true'); const im = x.querySelector('img'); if (im) im.style.transform = ''; });
   const c = el.querySelector('.pvcount'); if (c) c.textContent = (PV.i + 1) + ' / ' + PV.ids.length;
+  const cp = PV.caps && PV.caps[PV.i]; if (cp) { const same = PV.caps.filter(x => x.g === cp.g), bs = [...el.querySelectorAll('.pvgrp button')];
+    if (c) c.textContent = cp.t + (same.length > 1 ? ' · ' + (same.indexOf(cp) + 1) + ' / ' + same.length : '');
+    bs.forEach((b, k) => { const on = b.dataset.g === cp.g; b.setAttribute('aria-pressed', on); if (on) el.querySelector('.pvgrp i').style.transform = `translateX(${k * 100}%)`; }); }
   const p = el.querySelector('.pvnav.prev'), n = el.querySelector('.pvnav.next'); if (p) p.disabled = PV.i === 0; if (n) n.disabled = PV.i === PV.ids.length - 1;
 }
 function pvGo(dir) { const j = PV.i + dir; if (j < 0 || j >= PV.ids.length) return; const tr = $('#lightbox .pvtrack'); const from = tr && tr.style.transform; PV.i = j; pvPlace(true, from); }
@@ -16319,6 +16371,8 @@ document.addEventListener('click', (e) => {
   if (d.act === 'vtrx') return growKeys(VROWS, vrowKey, () => { S.trx = S.trx || {}; S.trx[d.vid] = !S.trx[d.vid]; render(); });   // 예비 교통 펼치기 · 접기 — 그 줄만(1221, 저장 ✗ 화면 메모리)
   if (d.act === 'vtpics') { const v = live(S.book.visits).find(x => x.id === d.vid), r = v && trvPicRows(S.book, v).find(o => o.d + o.s === d.tk); return r && openPhotos(r.imgs, 0, !isStaff(), v.id); }   // 교통 줄 사진(1223 HB)
   if (d.act === 'vpics') { const v = live(S.book.visits).find(x => x.id === d.vid); return v && openPhotos(d.only === 'stay' ? visitPics(v) : visitPicsAll(S.book, v), 0, !isStaff(), v.id); }   // 펼친 카드 숙소 아이콘은 숙소 사진만(교통은 줄마다 vtpics — Codex #1534)   // 관리자만 휴지통(1207-R 2-2b)   // 부산 카드 사진 아이콘 (1119 H)
+  if (d.act === 'mytp') return mytpOpen(d.g);
+  if (d.act === 'pvg') { const k = (PV.caps || []).findIndex(c => c.g === d.g); return k >= 0 && pvGo(k - PV.i); }
   if (d.act === 'pvprev') return pvGo(-1);
   if (d.act === 'pvnext') return pvGo(1);
   if (d.act === 'pvsave') return pvSave();
@@ -16412,7 +16466,7 @@ document.addEventListener('click', (e) => {
   if (a === 'addtag') { const el = $('#mk-new'); const tg = (el && el.value || '').trim(); if (!tg) return; return markApply(m => { if (!m.tags.includes(tg)) m.tags.push(tg); }); }
 });
 /* 교역자(보기만)가 누를 수 있는 것 — 보기 · 넘기기 · 내 일정 · 자기 방문의 숙소 · 교통 · 자기 부재 · 가능 일정. 나머지는 HB 몫 (R6) */
-const STAFF_ACTS = new Set(['nobopen', 'chout', 'nowopen', 'bview', 'mfold', 'mtapp', 'mpill', 'mtile', 'mtsl', 'notion', 'notihow', 'menu', 'pastmore', 'pastless', 'pastreset', 'bdet', 'close', 'closepane', 'login', 'glogin', 'logout', 'upd', 'views', 'mgrid', 'wsort', 'wlay', 'wmode', 'wpast', 'wday', 'fold', 'closelb', 'myavail', 'avadd', 'namefmt', 'home', 'ads', 'afold', 'alset', 'alclose', 'alreset', 'alpsave', 'ktsel', 'ktcopy', 'ktnew', 'ktedit', 'ktcancel', 'ktsave', 'ktdel', 'kttok', 'gsweek', 'gsback', 'rpopen', 'svreload', 'svpast', 'vpics', 'vtrx', 'vtpics', 'pvprev', 'pvnext', 'pvsave', 'pvsaveall', 'bell', 'gso', 'batt', 'baback', 'tdback']);   // vpics · pv… = 숙소 사진 보기 · 받기 (1207-R R5 — 빼기 pvdel 은 HB 만)   // kt… = 카톡 글(1123-B B3) — 교역자는 자기 프리셋만 쓴다(ktWrite 가 자기 칸 kt/{uid} 로)
+const STAFF_ACTS = new Set(['nobopen', 'chout', 'nowopen', 'bview', 'mfold', 'mtapp', 'mpill', 'mtile', 'mtsl', 'notion', 'notihow', 'menu', 'pastmore', 'pastless', 'pastreset', 'bdet', 'close', 'closepane', 'login', 'glogin', 'logout', 'upd', 'views', 'mgrid', 'wsort', 'wlay', 'wmode', 'wpast', 'wday', 'fold', 'closelb', 'myavail', 'avadd', 'namefmt', 'home', 'ads', 'afold', 'alset', 'alclose', 'alreset', 'alpsave', 'ktsel', 'ktcopy', 'ktnew', 'ktedit', 'ktcancel', 'ktsave', 'ktdel', 'kttok', 'gsweek', 'gsback', 'rpopen', 'svreload', 'svpast', 'vpics', 'vtrx', 'mytp', 'pvg', 'vtpics', 'pvprev', 'pvnext', 'pvsave', 'pvsaveall', 'bell', 'gso', 'batt', 'baback', 'tdback']);   // vpics · pv… = 숙소 사진 보기 · 받기 (1207-R R5 — 빼기 pvdel 은 HB 만)   // kt… = 카톡 글(1123-B B3) — 교역자는 자기 프리셋만 쓴다(ktWrite 가 자기 칸 kt/{uid} 로)
 function staffOk(t, d) {
   if (t.closest('#pane') && S.pane && S.pane.kind === 'visit') {
     if (d.act === 'closepane' || d.act === 'vback' || d.act === 'closelb' || ((d.act === 'ads' || d.act === 'gsweek') && !S.pane.edit)) return true;   // 예배 순서(1121-G G3)도 누구 방문이든 본다   // 주일 광고는 누구 방문이든 볼 수 있다 (R12 C)
