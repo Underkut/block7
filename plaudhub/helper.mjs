@@ -29,8 +29,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 // h. 26-1212-3 — (1212) 비심방 답 꼴(템플릿 02~09 에서 온 지침)
 // h. 26-1212-4 — (1212) 템플릿 10~15 도 비심방 답 꼴(판단 덩어리 guideKind 가 '[목적]' 첫 줄이면 다음 줄까지 봄) — 판단 덩어리만 새로
 // h. 26-1212-5 — (1212 Codex 리뷰) 알림을 녹음별 줄(chainBy)로 — new → wait → get 이 뒤바뀌지 않게
-// h. 27-0101-1 — (회의록 FB25) 전사문 정리 맡기(meetTick). 회의록 앱이 이 판부터 일을 맡긴다(meet/index.html TPH)
-export const HELPER_VERSION = 'h. 27-0101-1';
+// h. 27-0102-1 — (회의록 FB25) 전사문 정리 맡기(meetTick). 회의록 앱이 이 판부터 일을 맡긴다(meet/index.html TPH)
+export const HELPER_VERSION = 'h. 27-0102-1';
 const HOME = os.homedir();
 const DIR = process.env.PLAUDHUB_DIR || path.join(HOME, 'Library', 'Application Support', 'plaudhub');
 const SITE = process.env.PLAUDHUB_SITE || 'https://block7.my/plaudhub/';
@@ -821,9 +821,15 @@ async function readGuide(id) {
 // 초안 기다리는 녹음 하나를 맡아(조건부 쓰기 — 두 Mac 이 겹치지 않게) 뒤에서 만든다
 async function draftTick(settings) {
   st.lastDraft = Date.now();
-  const warn = st.ai && !st.key ? 'OpenAI 열쇠는 있지만 잠금 키가 없어 AI 초안을 만들 수 없습니다 — 이 Mac 크롬에서 계기판 메뉴 › 전사 글 암호를 넣어 주세요' : '';
-  if (warn !== st.aiWarn) { st.aiWarn = warn; beat(true).catch(() => { }); }
-  if (!st.ai || !st.key || st.drafting) return;
+  if (!st.ai || !st.key) {   // (0102 HB) 기다리는 초안이 있는데 열쇠·암호가 없으면 카드에 까닭을 보임 — 조용히 멈춰 있지 않게
+    const js0 = await queryColl('job', 'dr', 'IN', ['wait']).catch(() => ({}));
+    const warn = Object.keys(js0).length ? (!st.ai ? '초안 기다리는 녹음이 있지만 이 Mac 에 OpenAI 열쇠가 없어 만들 수 없습니다 — 이 Mac 크롬에서 계기판 메뉴 › AI 초안에서 열쇠를 넣어 주세요'
+      : 'OpenAI 열쇠는 있지만 잠금 키가 없어 AI 초안을 만들 수 없습니다 — 이 Mac 크롬에서 계기판 메뉴 › 전사 글 암호를 넣어 주세요') : '';
+    if (warn !== st.aiWarn) { st.aiWarn = warn; beat(true).catch(() => { }); }
+    return;
+  }
+  if (st.aiWarn) { st.aiWarn = ''; beat(true).catch(() => { }); }
+  if (st.drafting) return;
   if (Date.now() - st.lastAim > 24 * 3600e3) { st.lastAim = Date.now(); try { st.aim = await aiList(st.ai); } catch (e) { st.aiWarn = 'AI 초안: ' + String(e.message || e); } }
   const js = await queryColl('job', 'dr', 'IN', ['wait', 'run', 'fail']), now = serverNow();
   const id = Object.keys(js).filter(k => PH.drTake(js[k], Date.parse(js[k]._ut), now, settings)).sort((a, b) => (js[a].dr === 'wait' ? 0 : 1) - (js[b].dr === 'wait' ? 0 : 1))[0];
@@ -938,7 +944,7 @@ async function tick() {
     if (await doCmds(settings)) settings = await readSettings(true);   // 요청을 처리했으면 설정을 바로 새로(HB 가 방금 바꿨을 수 있음)
     if (Date.now() - st.lastList > LIST_MS) { await refreshList(settings); if (st.err) log('알림', st.err); st.doing = '쉼'; await beat(false); }
     if (!st.job && Date.now() - st.lastJob > JOB_MS) await pickWork(settings);
-    if ((st.ai || st.aiWarn) && Date.now() - st.lastDraft > DRAFT_MS) await draftTick(settings);
+    if (Date.now() - st.lastDraft > DRAFT_MS) await draftTick(settings);   // (0102) 열쇠 없어도 기다리는 초안이 있으면 까닭을 알리려고 항상 봄
     if (st.ai && Date.now() - st.lastMeet >= MEET_MS - 1000) await meetTick(settings);
   } catch (e) { log('차례 실패', String(e.message || e)); }
   finally { st.busy = false; }

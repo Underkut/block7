@@ -967,7 +967,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㊳ 도우미: 비심방이면 심방 규격(pkValidate · 불러오기)을 안 쓰고 plainCheck · kind 를 잠근 초안에 적음', [/const plain = PH\.guideKind\(guide\) === 'plain'/.test(dO), /plain \? null : st\.CARE/.test(dO), /plain \? PH\.plainCheck\(p\.md\) : care\.pkValidate\(p\.packet\)/.test(dO), /kind: plain \? 'plain' : 'care'/.test(dO)], [true, true, true, true]);
   const dA = /async function drApprove[\s\S]*?\n}\n/.exec(HTML)[0];
   sc.eq('㊳ 계기판: 비심방 초안은 승인 단추 없음 · 승인 함수도 시트 앞에서 막음 · 이유 글', [/D\.kind !== 'plain' \? '<button class="btn" data-act="drok"/.test(HTML), dA.indexOf("D.kind === 'plain'") > 0 && dA.indexOf("D.kind === 'plain'") < dA.indexOf('gToken()'), /심방 기록이 아닌 요약\(템플릿 답 꼴\)이라 심방 노트 대기함에는 보내지 않습니다/.test(HTML)], [true, true, true]);
-  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 27-0101-1)', A.HELPER_LATEST, 'h. 27-0101-1');
+  sc.eq('㊳ 도우미 판 · 계기판이 아는 최신 판 함께 올림(h. 27-0102-1)', A.HELPER_LATEST, 'h. 27-0102-1');
 }
 // ㊴ (1212) 템플릿 10~15 — 15종 · 이름 번호 · 10~15 도 비심방 · '[목적]' 첫 줄 표지 · 직접 쓴 지침은 그대로 심방
 {
@@ -1024,7 +1024,7 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   await Promise.all([send('new', 'r1', 40), send('wait', 'r1', 1), send('get', 'r1', 1), send('get', 'r2', 1)]);
   sc.eq('㊶ 같은 녹음은 new → wait → get 차례 · 다른 녹음은 먼저 갈 수 있음', [out.filter(x => /r1/.test(x)).join(), out.indexOf('get:r2') < out.indexOf('new:r1')], ['new:r1,wait:r1,get:r1', true]);
   const hp = require('fs').readFileSync(require('path').join(__dirname, '..', 'plaudhub', 'helper.mjs'), 'utf8'), ix = require('fs').readFileSync(require('path').join(__dirname, '..', 'plaudhub', 'index.html'), 'utf8');
-  sc.eq('㊶ 배선 — 도우미 pushSend 가 녹음별 줄 · 계기판 kwTplSet 이 줄 · 도우미 판 올림', [/PH\.chainBy\(pushQ, id,/.test(hp), /Promise\.resolve\(p\)\.then/.test(hp), /chainBy\(KWQ, 'tpl'/.test(ix), /HELPER_VERSION = 'h\. 27-0101-1'/.test(hp) && /HELPER_LATEST = 'h\. 27-0101-1'/.test(ix)], [true, false, true, true]);
+  sc.eq('㊶ 배선 — 도우미 pushSend 가 녹음별 줄 · 계기판 kwTplSet 이 줄 · 도우미 판 올림', [/PH\.chainBy\(pushQ, id,/.test(hp), /Promise\.resolve\(p\)\.then/.test(hp), /chainBy\(KWQ, 'tpl'/.test(ix), /HELPER_VERSION = 'h\. 27-0102-1'/.test(hp) && /HELPER_LATEST = 'h\. 27-0102-1'/.test(ix)], [true, false, true, true]);
 }
 
 // ㊷ (1220) 전사 모델 업그레이드 — BuzzASR · Qwen3 추가 · 키워드별 모델(km) · Qwen 도우미 경로/폴백
@@ -1095,14 +1095,14 @@ const FILE = '\nFile Details:\n\n  id:           ' + ID('a') + '\n  name:       
   sc.eq('㊺ 규칙: rec 허용 칸에 tg · 목록 · 8개 상한', [/match \/rec\/\{id\}[\s\S]*?hasOnly\(\['n', 't', 'c', 'd', 'p', 'tg'\]\)/.test(rules), /d\(\)\.tg is list && d\(\)\.tg\.size\(\) <= 8/.test(rules), A.TAG_MAX], [true, true, 8]);
   sc.eq('㊺ 도우미는 rec 를 updateMask 로 n t c d p 만 씀 — tg 를 건드리지 않음(recPlan 은 tg 가 달라도 다시 쓰지 않음)',
     [/upd\(\['rec', x\.id\], x\.v\)/.test(hp), /tg/.test((/function recPlan[\s\S]*?\n}\n/.exec(ix) || [''])[0])], [true, false]);
-  sc.eq('㊺ 도우미 판 · HELPER_LATEST 그대로', [/HELPER_VERSION = 'h\. 27-0101-1'/.test(hp), A.HELPER_LATEST], [true, 'h. 27-0101-1']);
+  sc.eq('㊺ 도우미 판 · HELPER_LATEST 그대로', [/HELPER_VERSION = 'h\. 27-0102-1'/.test(hp), A.HELPER_LATEST], [true, 'h. 27-0102-1']);
   sc.eq('㊺ 화면 배선: 탭 아래 칩 줄(같은 칩 다시 누르면 풀림) · ⋯ 에 태그 · 저장은 tg 한 칸 update · 실패하면 되돌림 · 떼기는 되돌리기 토스트 · 탭을 바꿔도 필터 유지(S.tab 만 바뀜)',
     [/class="tagbar tabs"/.test(ix), /case 'tagf': S\.tagF = tagName\(S\.tagF\)\.toLowerCase\(\) === tagName\(d\.t\)\.toLowerCase\(\) \? ''/.test(ix), /태그 붙이기 · 떼기/.test(ix),
      /collection\('rec'\)\.doc\(id\)\.update\(\{ tg: list \}\)/.test(ix), /catch \(e\) \{ const c = S\.recs\[id\]; if \(c\) c\.tg = prev/.test(ix), /toast\("'" \+ d\.t \+ "' 태그를 뗐습니다", \(\) => tgSet\(d\.id, prev\)\)/.test(ix),
      /case 'tab': S\.tab = d\.k; uiSave\(\)/.test(ix) && !/case 'tab':[^\n]*tagF/.test(ix)], [true, true, true, true, true, true, true]);
   sc.eq('㊺ 창 닫기 세 가지(우상단 × · 헤더 끌어내리기 · 왼쪽 가장자리 밀기)는 기존 openPane/paneGest 를 그대로 씀 · 태그 창도 같은 판', [/function paneGest/.test(ix), /openPane\(\{ kind: 'tags'/.test(ix), /data-act="closepane" aria-label="닫기"/.test(ix)], [true, true, true]);
   sc.eq('㊺ 탭 줄: 일곱 칸 격자 · 가로 스크롤 없음(overflow-x 없음) · 칩 줄만 가로 스크롤', [/\.seg\.tabs\{display:grid;grid-template-columns:repeat\(7,minmax\(0,1fr\)\)/.test(ix), /\.seg\.tabs\{[^}]*overflow-x/.test(ix), /\.tagbar\{[^}]*overflow-x:auto/.test(ix)], [true, false, true]);
-  sc.eq('㊺ 버전 두 곳 같음 v. 26-0102-3', [/<!-- PLAUDHUB v\. 26-0102-3 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-0102-3']);
+  sc.eq('㊺ 버전 두 곳 같음 v. 26-0102-4', [/<!-- PLAUDHUB v\. 26-0102-4 -->/.test(ix.split('\n').slice(0, 3).join('\n')), A.APP_VERSION], [true, 'v. 26-0102-4']);
   // 0102-P (HB 1/2): 녹음 줄의 초안 기다림 · 만드는 중은 '초안…' 으로 줄이지 않고 core drLabel 글 그대로 · 좁은 폰에서 줄을 넘겨도 겹치지 않음
   sc.eq('0102-P 초안 상태 글 그대로(drLabel) · \'초안…\' 없음 · 좁은 화면 줄 넘김 · 폰은 길이 칸을 당김',
     [[A.drLabel('wait'), A.drLabel('run')], /'초안…'|>초안…</.test(ix), /drg \? '<span class="lnk dim dr drs">' \+ esc\(drLabel\(r\.dr\) \+ drProg\(r\.dr, r\.dra, now\(\)\)\) \+ '<\/span>'/.test(ix),
